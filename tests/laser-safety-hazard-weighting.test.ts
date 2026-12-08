@@ -110,3 +110,17 @@ test("UV pages: the laser MPE beside the incoherent limit (bug hunt 2026-12)", (
   assert.match(laserUvNote(30, 60), /30\.0 J\/m².*2\.00× lower/);
   assert.match(laserUvNote(1e4, 1e4), /the same as here/);
 });
+
+test("UV note: at 313 nm the laser MPE is higher than the incoherent limit, and says so", () => {
+  // ICNIRP 2013 Table 5, 313 ≤ λ < 315 nm: 6.3 kJ/m² (below ~1.6 s the 5.6×10³ t^0.25 term is lower; at 10 s it is
+  // 9958 J/m²). ICNIRP 2004, S(313 nm) = 0.006: 30/0.006 = 5000 J/m². The laser MPE is 6300/5000 = 1.26× the
+  // incoherent limit (the lamp limit is 0.794× the laser's), not "the same".
+  assert.equal(laserUvExposureLimit(313e-9, 10), 6300);
+  assert.equal(laserUvExposureLimit(313e-9, 28800), 6300);
+  assert.ok(Math.abs(uvMaxIrradiance(313e-9, 10) * 10 - 5000) < 1e-6);
+  const note = laserUvNote(6300, 5000);
+  assert.match(note, /6\.30e\+3 J\/m² for this exposure, 1\.26× higher than the limit here\./);
+  assert.doesNotMatch(note, /same as here|lower/);
+  // Within ±0.5 % it is still "the same".
+  assert.match(laserUvNote(1e4, 0.996e4), /the same as here/);
+});

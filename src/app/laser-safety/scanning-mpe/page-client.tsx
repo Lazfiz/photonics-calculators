@@ -8,7 +8,7 @@ import PulseTrainTable from "../../../components/pulse-train-table";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
-import { AVERSION_TIME, unintendedExposureTime } from "../../../physics/laser-safety/aversion-response";
+import { AVERSION_TIME, unintendedExposureTime, unintendedTimeWarning } from "../../../physics/laser-safety/aversion-response";
 import { exposureDuration, T_MAX } from "../../../physics/laser-safety/eye-exposure-limits";
 import { axisDiameterAt } from "../../../physics/laser-safety/hazard-distance";
 import { angularScan, scannedBeamLimits, stationaryMaxPower } from "../../../physics/laser-safety/scanned-beam";
@@ -16,15 +16,15 @@ import { angularScan, scannedBeamLimits, stationaryMaxPower } from "../../../phy
 const RULE_NAMES = { 1: "single pass", 2: "groups of passes (average)", 3: "C_P × single pass" } as const;
 const selectClass = "mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white";
 
-/** Why ICNIRP 2013 (p. 286) gives that unintended-viewing time at this wavelength (nm). */
+/** Where that unintended-viewing time at this wavelength (nm) comes from: ICNIRP 2013 (p. 286) or this site's stand-in. */
 const standardTimeNote = (nm: number) =>
   nm < 400
-    ? "UV: the longest time of ICNIRP's table, standing in for the longest anticipated exposure"
+    ? "UV: this site's conservative stand-in for the longest anticipated exposure (the longest time of ICNIRP's table)"
     : nm <= 700
       ? "visible: the aversion response ends the exposure"
       : nm <= 1400
         ? "near infrared: no aversion response; ICNIRP's 10 s"
-        : "infrared: no aversion response; every limit is constant from 10 s";
+        : "infrared: no aversion response; this site's stand-in, as every limit is constant from 10 s";
 
 export default function ScanningMPEPage() {
   const [wavelength, setWavelength] = useURLState("wavelength", 532, { min: 180, max: 1000000 }); // nm
@@ -121,11 +121,7 @@ export default function ScanningMPEPage() {
       </div>
 
       {custom && customT < standardT ? (
-        <p className="text-amber-300 mb-4">
-          ICNIRP 2013 (p. 286) assesses unintended viewing at {fmtNum(wavelength)} nm over {fmtNum(standardT)} s
-          {wavelength < 400 || wavelength > 700 ? " (an invisible beam triggers no aversion response)" : ""}; the{" "}
-          {fmtNum(customT)} s entered is shorter, so these limits are less conservative.
-        </p>
+        <p className="text-amber-300 mb-4">{unintendedTimeWarning(lambda, customT)}</p>
       ) : null}
 
       {result.status === "noClearance" ? (
@@ -216,10 +212,10 @@ export default function ScanningMPEPage() {
         <p>
           Exposure time: &quot;Unintended viewing&quot; follows ICNIRP 2013 (p. 286). At 400–700 nm, where purposeful staring
           isn&apos;t intended, the aversion response ends the exposure within 0.25 s; an invisible beam triggers none, and
-          ICNIRP gives 10 s at 700–1400 nm. Beyond that it asks for the longest anticipated exposure: here 10 s above
-          1400 nm (every limit there is 1 kW/m² from 10 s on, so a longer time gives the same limit) and 30 000 s below
-          400 nm (the longest time in its table; the UV limits are doses). Enter a time for intended viewing or a known
-          exposure.
+          ICNIRP gives 10 s at 700–1400 nm. Beyond that it asks for the longest anticipated exposure without giving a
+          number, and this site assumes one: 10 s above 1400 nm (every limit there is 1 kW/m² from 10 s on, so a longer
+          time gives the same limit) and, as a conservative assumption, 30 000 s below 400 nm (the longest time in
+          ICNIRP&apos;s table; the UV limits are doses). Enter a time for intended viewing or a known exposure.
         </p>
         <p>
           If the scanner stops, the beam is stationary: &quot;If the scan stops&quot; above gives the time a stopped beam takes

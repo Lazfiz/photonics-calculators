@@ -71,7 +71,8 @@ export const NEAR_IR_UNINTENDED_TIME = 10;
  * 400–700 nm (where purposeful staring isn't intended or anticipated) and 10 s at 700–1400 nm. Elsewhere ICNIRP asks
  * for T_max, the longest anticipated exposure, which it doesn't give as a number: above 1400 nm 10 s (every limit there
  * is 1 kW/m² from 10 s to 30 000 s, so a longer T_max gives the same irradiance limit), and below 400 nm 30 000 s, the
- * longest time of Table 5 (the UV limits are doses, so the time matters; a conservative stand-in for T_max).
+ * longest time of Table 5 (the UV limits are doses, so the time matters): both this site's stand-ins for T_max, the
+ * UV one a conservative assumption, not ICNIRP's.
  * NaN outside 180 nm – 1 mm.
  */
 export function unintendedExposureTime(lambda: number): number {
@@ -83,14 +84,31 @@ export function unintendedExposureTime(lambda: number): number {
 }
 
 /**
- * Warning when t is shorter than ICNIRP 2013's (p. 286) unintended-viewing time at λ (m): 0.25 s only holds for
- * 400–700 nm, 10 s for 700–1400 nm. The scanning-mpe warning (audit U4), for the NOHD and OD pages too.
- * Undefined when t is long enough.
+ * Where the unintended-viewing time at λ (m) comes from (`unintendedExposureTime`): ICNIRP 2013 p. 286 gives 0.25 s
+ * at 400–700 nm and 10 s at 700–1400 nm. Outside that it asks for the longest anticipated exposure T_max without a
+ * number, and the time is this site's stand-in: 30 000 s below 400 nm (conservative), 10 s above 1400 nm.
+ */
+export function unintendedTimeBasis(wavelength: number): string {
+  const standardTime = unintendedExposureTime(wavelength);
+  if (wavelength < AVERSION_LAMBDA_MIN * (1 - 1e-9)) {
+    return "For unintended viewing ICNIRP 2013 (p. 286) asks for the longest anticipated exposure without giving a " +
+      `number; below 400 nm this site assumes ${standardTime} s, the longest time of ICNIRP's Table 5, as a conservative ` +
+      "stand-in (an invisible beam triggers no aversion response)";
+  }
+  if (wavelength > 1400e-9 * (1 + 1e-9)) {
+    return "For unintended viewing ICNIRP 2013 (p. 286) asks for the longest anticipated exposure without giving a " +
+      `number; above 1400 nm this site uses ${standardTime} s, since every limit there is constant from 10 s on, so a ` +
+      "longer time gives the same limit (an invisible beam triggers no aversion response)";
+  }
+  return `ICNIRP 2013 (p. 286) assesses unintended viewing at this wavelength over ${standardTime} s` +
+    (wavelength > AVERSION_LAMBDA_MAX * (1 + 1e-9) ? " (an invisible beam triggers no aversion response)" : "");
+}
+
+/**
+ * Warning when t is shorter than the unintended-viewing time at λ (m) (`unintendedTimeBasis`): the scanning-mpe
+ * warning (audit U4), for the NOHD and OD pages too. Undefined when t is long enough.
  */
 export function unintendedTimeWarning(wavelength: number, exposure: number): string | undefined {
-  const standardTime = unintendedExposureTime(wavelength);
-  if (!(exposure < standardTime)) return undefined;
-  return `ICNIRP 2013 (p. 286) assesses unintended viewing at this wavelength over ${standardTime} s` +
-    (wavelength < 400e-9 || wavelength > 700e-9 ? " (an invisible beam triggers no aversion response)" : "") +
-    `; the ${exposure} s entered is shorter, so these limits are less conservative.`;
+  if (!(exposure < unintendedExposureTime(wavelength))) return undefined;
+  return `${unintendedTimeBasis(wavelength)}; the ${exposure} s entered is shorter, so these limits are less conservative.`;
 }
