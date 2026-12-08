@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laser Safety · Sheet 2, Photonics Calculators</title>
+<meta name="description" content="40 educational laser safety calculators in 6 groups: ICNIRP 2013 limits, hazard distances, pulsed beams, IEC 60825-1 classes, UV and blue light.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sheet.css">
+<style>
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 440px); gap: 24px 56px; align-items: start; }
+  .head h1 { margin-top: 2px; }
+  .contents { border-collapse: collapse; width: 100%; border: 1.5px solid var(--ink); background: rgba(243, 239, 228, 0.85); }
+  .contents caption { text-align: left; font: 600 17px/1.2 var(--cond); padding-bottom: 6px; }
+  .contents th { font: 500 14px/1.2 var(--cond); text-align: left; padding: 6px 8px; border-bottom: 1.5px solid var(--ink); }
+  .contents td { border-top: 1px solid var(--hair); padding: 0 8px; font-size: 15px; }
+  .contents td a { display: flex; align-items: center; min-height: 40px; font: 500 15.5px/1.25 var(--cond); text-decoration: none; }
+  .contents td a:hover { text-decoration: underline; }
+  .contents .n, .contents .q { font: 500 14px/1 var(--mono); width: 2.6em; }
+  .contents .q { text-align: right; }
+  .contents tfoot td { border-top: 1.5px solid var(--ink); padding: 8px; font: 600 15px/1 var(--cond); }
+  .contents tfoot .q { font-family: var(--mono); }
+
+  .spec { margin-top: 26px; }
+  .spec-box { border: 1px solid var(--ink); background: rgba(251, 248, 240, 0.55); padding: 4px 0 0; }
+  .spec svg { display: block; width: 100%; }
+  .spec .tk { font: 400 12px var(--mono); fill: var(--ink-2); }
+  .spec .dim { font: 500 13.5px var(--cond); fill: var(--ink); }
+  .spec .dim.red { fill: var(--red); }
+
+  .group { margin-top: 44px; scroll-margin-top: 12px; }
+  .group h2 { display: flex; align-items: baseline; gap: 14px; }
+  .group h2 .sn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 1.5px solid var(--ink); font: 600 19px/1 var(--mono); transform: translateY(4px); }
+  .group .sub { font-size: 16px; color: var(--ink-2); max-width: 78ch; margin: 8px 0 14px 48px; font-style: italic; }
+  .group .parts .nm { width: 28%; }
+  .parts td.what { font-size: 16px; }
+  .parts tr.here td { background: var(--hl); }
+  .parts .sheet-ref { display: inline-block; margin-left: 8px; font: 500 12.5px/1 var(--mono); color: var(--ink); border: 1px solid var(--ink); padding: 3px 5px; vertical-align: 2px; }
+
+  @media (max-width: 900px) { .head { grid-template-columns: 1fr; } }
+  @media (max-width: 720px) {
+    .group .sub { margin-left: 0; }
+    .group .parts .nm { width: auto; }
+    .group .parts td.what { display: none; }
+    .group .parts thead th.w { display: none; }
+    .group .parts td.nm .desc { display: block; font: 400 15px/1.42 var(--serif); margin-top: 3px; }
+    .parts .no { width: 3em; padding-right: 4px; font-size: 14px; }
+    .parts td, .parts th { padding-left: 8px; padding-right: 8px; }
+  }
+  @media (min-width: 721px) { .group .parts td.nm .desc { display: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="sheet">
+<div class="frame">
+
+  <header class="strip">
+    <a class="mark" href="index.html" aria-label="Photonics Calculators, index">
+      <svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><path d="M1 11h32" stroke="#1c1a16" stroke-width="1" stroke-dasharray="6 2 1.5 2"/><path d="M17 1.5q5 9.5 0 19q-5-9.5 0-19z" fill="#f3efe4" stroke="#1c1a16" stroke-width="1.5"/></svg>
+      Photonics Calculators
+    </a>
+    <nav aria-label="Main">
+      <a href="index.html">Index</a>
+      <a href="hub.html" aria-current="page">Laser Safety</a>
+      <a href="#">A–Z list</a>
+      <a href="#">About</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Index</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">Laser Safety</span></nav>
+
+    <div class="head">
+      <div>
+        <h1 id="h1">Laser Safety</h1>
+        <p class="lede" id="intro"></p>
+        <div class="note" role="note"><span class="tag">NOTE</span><p id="disc"></p></div>
+      </div>
+      <table class="contents" id="contents">
+        <caption>Contents of this sheet</caption>
+        <thead><tr><th>Sect.</th><th>Group</th><th class="q">Qty</th></tr></thead>
+        <tbody></tbody>
+        <tfoot><tr><td></td><td>Total</td><td class="q" id="tot"></td></tr></tfoot>
+      </table>
+    </div>
+
+    <figure class="fig spec">
+      <div class="spec-box"><svg id="spec" role="img" aria-labelledby="speccap"></svg></div>
+      <figcaption id="speccap"><b>Fig. 1</b>Wavelengths covered by the limits on this sheet, log scale. The ICNIRP 2013 tables run from 180 nm to 1 mm; between 400 and 1400 nm the eye focuses the beam onto the retina.</figcaption>
+    </figure>
+
+    <div id="groups"></div>
+  </main>
+
+  <footer class="sheet-foot">
+    <table class="revs">
+      <thead><tr><th>Rev</th><th>Description</th></tr></thead>
+      <tbody><tr><td class="mono">2026-12</td><td>Redrawn as a schedule; design mockup for review.</td></tr></tbody>
+    </table>
+    <div class="tblock" aria-label="Title block">
+      <div class="wide title"><b>Title</b><span>Laser Safety: schedule of calculators</span></div>
+      <div><b>Dwg no.</b><span>PC-100</span></div>
+      <div><b>Sheet</b><span>2 of 3</span></div>
+      <div><b>Scale</b><span>NTS</span></div>
+      <div><b>Units</b><span>SI</span></div>
+      <div><b>Rev</b><span>2026-12</span></div>
+      <div><b>Groups</b><span>6</span></div>
+      <div class="half"><b>Calculators</b><span>40</span></div>
+    </div>
+  </footer>
+
+</div>
+</div>
+
+<script src="../shared/data.js"></script>
+<script src="../shared/physics.js"></script>
+<script src="sheet.js"></script>
+<script>
+(function () {
+  const H = window.SITE.laserSafetyHub;
+  document.getElementById('intro').textContent = H.intro;
+  document.getElementById('disc').textContent = H.disclaimer;
+  // the export writes subscripts as C_E, α_max, C_P: set them as real subscripts
+  const fmt = (t) => t.replace(/([A-Za-zα])_([A-Za-z]+)/g, '$1<sub>$2</sub>');
+  const local = (href) => (href === '/laser-safety/nohd' ? 'calculator.html' : '#');
+
+  // contents + sections
+  const ct = document.querySelector('#contents tbody');
+  const box = document.getElementById('groups');
+  let total = 0;
+  H.groups.forEach((g, i) => {
+    const n = i + 1;
+    total += g.items.length;
+    const id = 'sect-' + n;
+    ct.insertAdjacentHTML('beforeend',
+      `<tr><td class="n">${n}</td><td><a href="#${id}">${g.title}</a></td><td class="q">${g.items.length}</td></tr>`);
+    const rows = g.items.map((it, j) => {
+      const here = it.href === '/laser-safety/nohd';
+      return `<tr${here ? ' class="here"' : ''}><td class="no">${n}.${j + 1}</td>` +
+        `<td class="nm"><a href="${local(it.href)}">${it.name}</a>${here ? '<span class="sheet-ref">Sheet 3</span>' : ''}<span class="desc">${fmt(it.desc)}</span></td>` +
+        `<td class="what">${fmt(it.desc)}</td></tr>`;
+    }).join('');
+    box.insertAdjacentHTML('beforeend',
+      `<section class="group" id="${id}" aria-labelledby="${id}-h">
+        <h2 id="${id}-h"><span class="sn">${n}</span><span>${g.title}</span></h2>
+        <p class="sub">${fmt(g.subtitle)}</p>
+        <table class="parts">
+          <thead><tr><th scope="col">Item</th><th scope="col">Calculator</th><th scope="col" class="w">What it does</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </section>`);
+  });
+  document.getElementById('tot').textContent = total;
+
+  // Fig. 1: the wavelength range, drawn at the width it is shown
+  const svg = document.getElementById('spec');
+  const NS = 'http://www.w3.org/2000/svg';
+  function draw() {
+    const W = Math.max(300, svg.parentNode.clientWidth);
+    const small = W < 600;
+    const Ht = 172;
+    svg.setAttribute('viewBox', `0 0 ${W} ${Ht}`);
+    svg.setAttribute('height', Ht);
+    const m = small ? 18 : 40;
+    const l0 = -7, l1 = -3; // log10 metres: 100 nm .. 1 mm
+    const X = (lam) => m + ((Math.log10(lam) - l0) / (l1 - l0)) * (W - 2 * m);
+    const yA = 104, bandT = 80;
+    let s = '';
+    // gradient for the visible band
+    let stops = '';
+    for (let nm = 400; nm <= 700; nm += 10) stops += `<stop offset="${((nm - 400) / 300 * 100).toFixed(1)}%" stop-color="${Optics.wavelengthToRGB(nm)}"/>`;
+    s += `<defs><linearGradient id="vis" x1="${X(400e-9)}" x2="${X(700e-9)}" y1="0" y2="0" gradientUnits="userSpaceOnUse">${stops}</linearGradient>
+      <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#1c1a16" stroke-width="0.6" stroke-opacity="0.55"/></pattern>
+      <marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1.8L10 5L0 8.2z" fill="#1c1a16"/></marker>
+      <marker id="ar" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1.8L10 5L0 8.2z" fill="#b3261e"/></marker></defs>`;
+    // band 180 nm .. 1 mm
+    s += `<rect x="${X(180e-9)}" y="${bandT}" width="${X(1e-3) - X(180e-9)}" height="${yA - bandT}" fill="url(#hatch)" stroke="#1c1a16" stroke-width="1"/>`;
+    s += `<rect x="${X(400e-9)}" y="${bandT}" width="${X(700e-9) - X(400e-9)}" height="${yA - bandT}" fill="url(#vis)" stroke="#1c1a16" stroke-width="1"/>`;
+    // axis
+    s += `<line x1="${m}" y1="${yA}" x2="${W - m}" y2="${yA}" stroke="#1c1a16" stroke-width="1.2"/>`;
+    const lab = ['100 nm', '1 µm', '10 µm', '100 µm', '1 mm'];
+    for (let d = l0; d <= l1; d++) {
+      const x = X(Math.pow(10, d));
+      s += `<line x1="${x}" y1="${yA}" x2="${x}" y2="${yA + 7}" stroke="#1c1a16"/>`;
+      const anchor = d === l0 ? 'start' : d === l1 ? 'end' : 'middle';
+      if (!small || d % 1 === 0) s += `<text class="tk" x="${x}" y="${yA + 21}" text-anchor="${anchor}">${lab[d - l0]}</text>`;
+      if (d < l1) for (let k = 2; k < 10; k++) { const xx = X(k * Math.pow(10, d)); s += `<line x1="${xx}" y1="${yA}" x2="${xx}" y2="${yA + 4}" stroke="#1c1a16" stroke-width="0.7"/>`; }
+    }
+    // dimension above: 180 nm .. 1 mm
+    const yD = 52, xa = X(180e-9), xb = X(1e-3);
+    s += `<path d="M${xa} ${bandT - 3}V${yD - 6}M${xb} ${bandT - 3}V${yD - 6}" stroke="#1c1a16" stroke-width="0.8"/>`;
+    s += `<line x1="${xa}" y1="${yD}" x2="${xb}" y2="${yD}" stroke="#1c1a16" stroke-width="0.9" marker-start="url(#a)" marker-end="url(#a)"/>`;
+    s += `<text class="dim" x="${(xa + xb) / 2}" y="${yD - 8}" text-anchor="middle">180 nm – 1 mm, ICNIRP 2013 tables</text>`;
+    // red dimension below: retinal hazard region 400..1400 nm
+    const yR = 146, xr0 = X(400e-9), xr1 = X(1400e-9);
+    s += `<path d="M${xr0} ${yA + 2}V${yR + 6}M${xr1} ${yA + 2}V${yR + 6}" stroke="#b3261e" stroke-width="0.8" stroke-dasharray="${small ? '0' : '0'}"/>`;
+    s += `<line x1="${xr0}" y1="${yR}" x2="${xr1}" y2="${yR}" stroke="#b3261e" stroke-width="1" marker-start="url(#ar)" marker-end="url(#ar)"/>`;
+    s += `<text class="dim red" x="${xr1 + 8}" y="${yR + 5}">Retinal hazard, 400–1400 nm</text>`;
+    // band labels
+    s += `<text class="tk" x="${X(260e-9)}" y="${bandT - 6}" text-anchor="middle">UV</text>`;
+    s += `<text class="tk" x="${X(40e-6)}" y="${bandT - 6}" text-anchor="middle">IR</text>`;
+    svg.innerHTML = s;
+  }
+  draw();
+  let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 80); });
+})();
+</script>
+</body>
+</html>

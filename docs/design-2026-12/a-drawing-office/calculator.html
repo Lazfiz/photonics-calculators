@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOHD Calculator · Sheet 3, Photonics Calculators</title>
+<meta name="description" content="Nominal ocular hazard distance of a direct laser beam from its power, diameter and divergence.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sheet.css">
+<style>
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 40px; align-items: end; }
+  .head h1 { font-size: clamp(30px, 3.6vw, 46px); max-width: 22ch; }
+  .spec { display: grid; grid-template-columns: auto auto; gap: 1px; background: var(--ink); border: 1.5px solid var(--ink); align-self: end; }
+  .spec > div { background: var(--paper); padding: 4px 10px 6px; }
+  .spec b { display: block; font: 500 13px/1.3 var(--cond); color: var(--ink-2); }
+  .spec span { font: 500 15px/1.3 var(--mono); }
+  .spec .wide { grid-column: span 2; }
+  .head .note { margin: 14px 0 0; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Fig. 1, the live side elevation */
+  .elev { margin-top: 26px; }
+  .elev-box { border: 1px solid var(--ink); background: rgba(251, 248, 240, 0.6); }
+  .elev svg, .plot svg { display: block; width: 100%; }
+  svg .tk { font: 400 11.5px var(--mono); fill: var(--ink-2); }
+  svg .lab { font: 500 13px var(--cond); fill: var(--ink); }
+  svg .lab.s { font-size: 12.5px; }
+  svg .dimtxt { font: 500 15.5px var(--mono); fill: var(--red); }
+  svg .val { font: 500 13px var(--mono); fill: var(--ink); }
+  svg .halo { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+
+  .work { display: grid; grid-template-columns: minmax(300px, 430px) minmax(0, 1fr); gap: 32px 48px; margin-top: 30px; align-items: start; }
+  .work h2 { font-size: 20px; margin-bottom: 10px; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .fields .span { grid-column: span 2; }
+  .fields .field { margin: 0; }
+  .swatch { display: inline-block; width: 26px; height: 0; border-top: 4px solid var(--beam); vertical-align: middle; transform: translateY(-2px); }
+  .fine { font: 400 13.5px/1.45 var(--serif); color: var(--ink-2); margin: 10px 0 0; }
+
+  .calc { width: 100%; border-collapse: collapse; border: 1.5px solid var(--ink); background: rgba(243, 239, 228, 0.88); }
+  .calc caption { text-align: left; font: 600 20px/1.2 var(--cond); padding-bottom: 10px; }
+  .calc th { font: 500 14px/1.2 var(--cond); text-align: left; padding: 7px 10px; border-bottom: 1.5px solid var(--ink); border-left: 1px solid var(--hair); }
+  .calc td { padding: 8px 10px; border-top: 1px solid var(--hair); border-left: 1px solid var(--hair); font-size: 15.5px; line-height: 1.35; vertical-align: baseline; }
+  .calc th:first-child, .calc td:first-child { border-left: 0; }
+  .calc .sy { font: italic 400 16px/1 var(--serif); white-space: nowrap; }
+  .calc .v { font: 500 17px/1.2 var(--mono); text-align: right; white-space: nowrap; }
+  .calc th.v { font: 500 14px/1.2 var(--cond); }
+  .calc .u { font: 400 15px/1.2 var(--mono); color: var(--ink-2); white-space: nowrap; }
+  .calc tr.key td { border-bottom: 1.5px solid var(--ink); padding-top: 12px; padding-bottom: 12px; }
+  .calc tr.key .v { font-size: 26px; }
+  .calc tr.key .q { font: 600 16px/1.25 var(--cond); }
+  .calc .gov { font: 500 15.5px/1.2 var(--cond); text-align: right; }
+  .plot { margin-top: 26px; }
+  .plot-box { border: 1px solid var(--ink); background: rgba(251, 248, 240, 0.6); }
+
+  .below { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 48px; margin-top: 40px; }
+  .below h2 { font-size: 20px; margin-bottom: 8px; }
+  .refs { margin: 0; padding-left: 1.6em; font-size: 15px; line-height: 1.5; }
+  .refs li { margin-bottom: 6px; }
+  .refs li::marker { font: 400 13px var(--mono); }
+  .method { font-size: 15.5px; line-height: 1.55; }
+  .method .eq { font: 400 15px/1.5 var(--mono); display: block; margin: 4px 0 8px 1.2em; }
+  .rel { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .rel a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border: 1px solid var(--ink); font: 500 15.5px/1 var(--cond); text-decoration: none; background: var(--paper); }
+  .rel a:hover { background: var(--hl); }
+
+  @media (max-width: 1000px) { .work { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { .head { grid-template-columns: 1fr; } .spec { justify-self: start; } .below { grid-template-columns: 1fr; } }
+  @media (max-width: 720px) {
+    .calc td, .calc th { padding-left: 7px; padding-right: 7px; }
+    .calc tr.key .v { font-size: 22px; }
+    .fields { gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="sheet">
+<div class="frame">
+
+  <header class="strip">
+    <a class="mark" href="index.html" aria-label="Photonics Calculators, index">
+      <svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><path d="M1 11h32" stroke="#1c1a16" stroke-width="1" stroke-dasharray="6 2 1.5 2"/><path d="M17 1.5q5 9.5 0 19q-5-9.5 0-19z" fill="#f3efe4" stroke="#1c1a16" stroke-width="1.5"/></svg>
+      Photonics Calculators
+    </a>
+    <nav aria-label="Main">
+      <a href="index.html">Index</a>
+      <a href="hub.html" aria-current="true">Laser Safety</a>
+      <a href="#">A–Z list</a>
+      <a href="#">About</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Index</a><span class="sep" aria-hidden="true">›</span><a href="hub.html">Laser Safety</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">NOHD</span></nav>
+
+    <div class="head">
+      <div>
+        <h1 id="title">Nominal Ocular Hazard Distance (NOHD)</h1>
+        <p class="lede" id="lede"></p>
+      </div>
+      <div class="spec" aria-label="Page data">
+        <div><b>Model</b><span>Exact</span></div>
+        <div><b>Item</b><span>2.1</span></div>
+        <div class="wide"><b>Limits</b><span>ICNIRP 2013</span></div>
+      </div>
+    </div>
+    <div class="note" role="note"><span class="tag">NOTE</span><p id="disc"></p></div>
+
+    <figure class="fig elev">
+      <div class="elev-box"><svg id="fig1" role="img" aria-labelledby="f1cap f1live"></svg></div>
+      <figcaption id="f1cap"><b>Fig. 1</b>Side elevation of the beam leaving the aperture, drawn in its own colour. Distance on a log scale, broken at the aperture; the 1/e² width on a symmetric log scale. The eye’s 7 mm aperture stands at the NOHD.</figcaption>
+      <p class="vh" id="f1live" aria-live="polite"></p>
+    </figure>
+
+    <div class="work">
+      <section aria-labelledby="inh">
+        <h2 id="inh">Input data</h2>
+        <div class="fields" id="fields">
+          <div class="field span" id="f-P">
+            <label for="P"><span>Power at the aperture</span><span class="sym">P</span></label>
+            <div class="box"><input id="P" type="number" inputmode="decimal" step="any" min="0" value="100"><span class="unit">mW</span></div>
+            <input id="Pr" type="range" min="0" max="4" step="0.01" value="2" aria-label="Power, logarithmic, 1 mW to 10 W">
+          </div>
+          <div class="field span" id="f-lam">
+            <label for="lam"><span>Wavelength <span class="swatch" aria-hidden="true"></span></span><span class="sym">λ</span></label>
+            <div class="box"><input id="lam" type="number" inputmode="decimal" step="any" value="532"><span class="unit">nm</span></div>
+            <input id="lamr" type="range" min="400" max="700" step="1" value="532" aria-label="Wavelength, 400 to 700 nm">
+          </div>
+          <div class="field" id="f-t">
+            <label for="t"><span>Exposure duration</span><span class="sym">t</span></label>
+            <div class="box"><input id="t" type="number" inputmode="decimal" step="any" value="0.25"><span class="unit">s</span></div>
+          </div>
+          <div class="field" id="f-SF">
+            <label for="SF"><span>Safety factor</span><span class="sym">SF</span></label>
+            <div class="box"><input id="SF" type="number" inputmode="decimal" step="any" value="1"><span class="unit">×</span></div>
+          </div>
+          <div class="field" id="f-a">
+            <label for="a"><span>Beam diameter, 1/e²</span><span class="sym">a</span></label>
+            <div class="box"><input id="a" type="number" inputmode="decimal" step="any" value="2"><span class="unit">mm</span></div>
+          </div>
+          <div class="field" id="f-phi">
+            <label for="phi"><span>Divergence, full</span><span class="sym">φ</span></label>
+            <div class="box"><input id="phi" type="number" inputmode="decimal" step="any" value="1"><span class="unit">mrad</span></div>
+          </div>
+          <div class="field span">
+            <span class="lab"><span>Beam definition</span></span>
+            <div class="fixed" id="bdef"></div>
+          </div>
+          <div class="field span">
+            <span class="lab"><span>Beam growth</span></span>
+            <div class="fixed" id="growth"></div>
+          </div>
+        </div>
+        <p class="fine">Mockup: visible CW beams only, λ 400–700 nm and t from 18 µs to 9.9 s (inputs outside are clamped); the real page covers 180 nm – 1 mm. Here the limit is the same at every wavelength, so λ only sets the colour of the beam.</p>
+      </section>
+
+      <section aria-labelledby="cb">
+        <table class="calc" aria-live="polite">
+          <caption id="cb">Calculation block</caption>
+          <thead><tr><th scope="col">Quantity</th><th scope="col">Sym.</th><th scope="col" class="v">Value</th><th scope="col">Unit</th></tr></thead>
+          <tbody>
+            <tr class="key"><td class="q">Nominal ocular hazard distance</td><td class="sy">NOHD</td><td class="v" id="o-nohd">99.75</td><td class="u">m</td></tr>
+            <tr><td>Governing limit</td><td class="sy"></td><td class="gov" colspan="2" id="o-gov">Retina, thermal</td></tr>
+            <tr><td>1/e² diameter at the NOHD</td><td class="sy">d</td><td class="v" id="o-d">9.98</td><td class="u">cm</td></tr>
+            <tr><td>Near-field length</td><td class="sy">a/φ</td><td class="v" id="o-ray">2.00</td><td class="u">m</td></tr>
+            <tr><td>Exposure limit</td><td class="sy">H</td><td class="v" id="o-H">6.36</td><td class="u">J/m²</td></tr>
+            <tr><td>Limiting aperture</td><td class="sy">D</td><td class="v" id="o-D">7.00</td><td class="u">mm</td></tr>
+          </tbody>
+        </table>
+
+        <figure class="fig plot">
+          <div class="plot-box"><svg id="fig2" role="img" aria-labelledby="f2cap"></svg></div>
+          <figcaption id="f2cap"><b>Fig. 2</b>Exposure over the limit against distance, log–log. The beam is safe to the right of where the trace crosses 1.</figcaption>
+        </figure>
+      </section>
+    </div>
+
+    <div class="below">
+      <section class="method" aria-labelledby="mh">
+        <h2 id="mh">Method</h2>
+        <p>The 1/e² diameter grows from the waist at the aperture as
+          <span class="eq">d(r) = √(a² + (rφ)²)</span>
+        The power through the 7 mm aperture, P·SF·(1 − e<sup>−2D²/d²</sup>), is compared with the retinal thermal limit H = 18 t<sup>0.75</sup> J/m² over the same aperture (ICNIRP 2013, small source). The NOHD is the distance at which the two are equal.</p>
+      </section>
+      <section aria-labelledby="rh">
+        <h2 id="rh">References</h2>
+        <ol class="refs" id="refs"></ol>
+      </section>
+      <section aria-labelledby="relh">
+        <h2 id="relh">Related</h2>
+        <ul class="rel" id="related"></ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="sheet-foot">
+    <table class="revs">
+      <thead><tr><th>Rev</th><th>Description</th></tr></thead>
+      <tbody><tr><td class="mono">2026-12</td><td>Redrawn with a live elevation; design mockup for review.</td></tr></tbody>
+    </table>
+    <div class="tblock" aria-label="Title block">
+      <div class="wide title"><b>Title</b><span>Nominal Ocular Hazard Distance</span></div>
+      <div><b>Dwg no.</b><span>PC-112</span></div>
+      <div><b>Sheet</b><span>3 of 3</span></div>
+      <div><b>Scale</b><span>As shown</span></div>
+      <div><b>Units</b><span>SI</span></div>
+      <div><b>Rev</b><span>2026-12</span></div>
+      <div><b>Model</b><span>Exact</span></div>
+      <div class="half"><b>Group</b><span>Laser Safety 2</span></div>
+    </div>
+  </footer>
+
+</div>
+</div>
+
+<script src="../shared/data.js"></script>
+<script src="../shared/physics.js"></script>
+<script src="sheet.js"></script>
+<script>
+(function () {
+  const N = window.SITE.nohd, O = window.Optics;
+  const $ = (id) => document.getElementById(id);
+  $('lede').textContent = N.lede;
+  $('disc').textContent = window.SITE.laserSafetyHub.disclaimer;
+  $('bdef').textContent = N.inputs.beamDefinition;
+  $('growth').textContent = N.inputs.growth;
+  N.references.forEach((r) => { const li = document.createElement('li'); li.textContent = r; $('refs').appendChild(li); });
+  N.related.forEach((r) => { const li = document.createElement('li'); li.innerHTML = `<a href="#">${r}</a>`; $('related').appendChild(li); });
+
+  const RED = '#b3261e', INK = '#1c1a16', PAPER = '#f3efe4';
+  const NS = 'http://www.w3.org/2000/svg';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // ---------- number formats ----------
+  const sig4 = (v) => (v >= 1e4 ? Math.round(v).toLocaleString('en-GB').replace(/,/g, ' ') : String(Number(v.toPrecision(4))));
+  const fixed = (v, n) => v.toFixed(n);
+  const nohdText = (r) => (!isFinite(r) ? '∞' : r >= 100 ? sig4(r) : r.toFixed(2));
+  function dist(r) { // tick labels
+    if (r < 1e-2) return +(r * 1e3).toPrecision(3) + ' mm';
+    if (r < 1) return +(r * 1e2).toPrecision(3) + ' cm';
+    if (r < 1e3) return +r.toPrecision(3) + ' m';
+    return +(r / 1e3).toPrecision(3) + ' km';
+  }
+  function diam(d) {
+    if (!isFinite(d)) return '—';
+    if (d < 0.01) return (d * 1e3).toPrecision(3) + ' mm';
+    if (d < 1) return (d * 1e2).toPrecision(3) + ' cm';
+    return d.toPrecision(3) + ' m';
+  }
+  const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+  const pow10 = (e) => (e === 0 ? '1' : e === 1 ? '10' : '10' + String(e).split('').map((c) => SUP[c]).join(''));
+
+  // ---------- inputs ----------
+  const spec = {
+    P:   { el: $('P'), f: $('f-P'), k: 1e-3, ok: (v) => v > 0 && v <= 1e7, msg: 'Enter a power above 0 mW.' },
+    lam: { el: $('lam'), f: $('f-lam'), k: 1, clamp: [400, 700], msg: 'This mockup covers 400–700 nm; using the nearest end.' },
+    t:   { el: $('t'), f: $('f-t'), k: 1, clamp: [1.8e-5, 9.9], msg: 'Mockup range 18 µs – 9.9 s; clamped.' },
+    SF:  { el: $('SF'), f: $('f-SF'), k: 1, ok: (v) => v > 0 && v <= 1e6, msg: 'Enter a factor above 0.' },
+    a:   { el: $('a'), f: $('f-a'), k: 1e-3, ok: (v) => v > 0 && v <= 1e4, msg: 'Enter a diameter above 0 mm.' },
+    phi: { el: $('phi'), f: $('f-phi'), k: 1e-3, ok: (v) => v > 0 && v <= 1e3, msg: 'Enter a divergence above 0 mrad.' },
+  };
+  function setErr(s, msg) {
+    let e = s.f.querySelector('.err');
+    s.f.classList.toggle('bad', !!msg && !s.clamp);
+    if (!msg) { if (e) e.remove(); return; }
+    if (!e) { e = document.createElement('div'); e.className = 'err'; s.f.appendChild(e); }
+    e.textContent = msg;
+  }
+  function read() {
+    const p = {}; let good = true;
+    for (const key in spec) {
+      const s = spec[key];
+      let v = parseFloat(s.el.value);
+      if (!isFinite(v)) { setErr(s, s.clamp ? 'Enter a number.' : s.msg); s.f.classList.add('bad'); good = false; continue; }
+      if (s.clamp) {
+        const c = Math.min(s.clamp[1], Math.max(s.clamp[0], v));
+        setErr(s, c !== v ? s.msg : '');
+        v = c;
+      } else if (!s.ok(v)) { setErr(s, s.msg); good = false; continue; } else setErr(s, '');
+      p[key] = v * s.k;
+    }
+    return good ? p : null;
+  }
+
+  // ---------- Fig. 1: side elevation ----------
+  const fig1 = $('fig1');
+  function range(p, res) {
+    let rmin = 0.01;
+    if (res.nohd > 0 && res.nohd < 0.03) rmin = res.nohd / 3;
+    let rmax = Math.max(10, res.nohd * 3, res.rayleigh * 5);
+    // keep room to the right of the NOHD for the eye and its label on narrow drawings
+    const W = fig1.parentNode.clientWidth || 800;
+    if (res.nohd > rmin && isFinite(res.nohd)) {
+      const room = W < 600 ? 0.72 : 0.84;
+      rmax = Math.max(rmax, rmin * Math.pow(res.nohd / rmin, 1 / room));
+    }
+    rmax = Math.min(rmax, 1e7);
+    return [rmin, rmax];
+  }
+  function drawFig1(p, res) {
+    const W = Math.max(300, fig1.parentNode.clientWidth);
+    const small = W < 600;
+    const H = small ? 256 : 340;
+    const xh = small ? 46 : 92, x0 = xh + (small ? 28 : 46), x1 = W - (small ? 14 : 28);
+    const dimY = small ? 30 : 34, yTop = small ? 60 : 70, yAxis = H - 36, yBot = yAxis - 14;
+    const yc = (yTop + yBot) / 2, half = (yBot - yTop) / 2;
+    const [rmin, rmax] = range(p, res);
+    const lr = Math.log10(rmax / rmin);
+    const X = (r) => x0 + (Math.log10(r / rmin) / lr) * (x1 - x0);
+    const h0 = 0.5e-3, F = (h) => Math.log10(1 + h / h0);
+    const hMax = Math.max(O.beamDiameter(p.a, p.phi, rmax) / 2, 6e-3) * 1.1;
+    const off = (h) => (half * F(h)) / F(hMax);
+    const beam = O.wavelengthToRGB(p.lam);
+    document.documentElement.style.setProperty('--beam', beam);
+    let s = `<defs>
+      <marker id="ra" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 1.6L10 5L0 8.4z" fill="${RED}"/></marker>
+      <marker id="ka" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1.8L10 5L0 8.2z" fill="${INK}"/></marker></defs>`;
+    svgSize(fig1, W, H);
+
+    // beam envelope
+    const top = [], bot = [];
+    const ha = p.a / 2;
+    top.push([xh, yc - off(ha)]); bot.push([xh, yc + off(ha)]);
+    const n = 160;
+    for (let i = 0; i <= n; i++) {
+      const r = rmin * Math.pow(10, (lr * i) / n);
+      const h = O.beamDiameter(p.a, p.phi, r) / 2;
+      top.push([X(r), yc - off(h)]); bot.push([X(r), yc + off(h)]);
+    }
+    const pts = top.concat(bot.reverse()).map((q) => q[0].toFixed(1) + ' ' + q[1].toFixed(1));
+    s += `<path d="M${pts.join('L')}Z" fill="${beam}" fill-opacity="0.55" stroke="${INK}" stroke-width="1"/>`;
+    // centre line (chain)
+    s += `<line x1="4" y1="${yc}" x2="${W - 4}" y2="${yc}" stroke="${INK}" stroke-width="0.8" stroke-dasharray="16 3 3 3"/>`;
+    // break line across the beam, between the aperture and the log axis
+    const xm = (xh + x0) / 2, bh = off(ha) + 16;
+    s += `<path d="M${xm - 3} ${yc - bh}L${xm + 3} ${yc - bh / 3}L${xm - 4} ${yc + bh / 3}L${xm + 3} ${yc + bh}" fill="none" stroke="${INK}" stroke-width="1.1"/>`;
+    // laser housing
+    const hh = small ? 17 : 24;
+    s += `<rect x="6" y="${yc - hh}" width="${xh - 6 - 5}" height="${hh * 2}" fill="${PAPER}" stroke="${INK}" stroke-width="1.6"/>`;
+    s += `<rect x="${xh - 5}" y="${yc - Math.max(off(ha) + 3, 7)}" width="5" height="${Math.max(off(ha) + 3, 7) * 2}" fill="${PAPER}" stroke="${INK}" stroke-width="1.3"/>`;
+    if (!small) s += `<text class="lab s" x="${(xh - 2) / 2 + 2}" y="${yc - hh - 7}" text-anchor="middle">Laser</text>`;
+
+    // distance axis
+    s += `<line x1="${x0}" y1="${yAxis}" x2="${x1}" y2="${yAxis}" stroke="${INK}" stroke-width="1.1"/>`;
+    s += `<line x1="${xh}" y1="${yAxis}" x2="${xm - 4}" y2="${yAxis}" stroke="${INK}" stroke-width="1.1"/>`;
+    s += `<path d="M${xm - 6} ${yAxis + 5}l5 -10M${xm} ${yAxis + 5}l5 -10" stroke="${INK}" stroke-width="1"/>`;
+    s += `<line x1="${xm + 4}" y1="${yAxis}" x2="${x0}" y2="${yAxis}" stroke="${INK}" stroke-width="1.1"/>`;
+    s += `<line x1="${xh}" y1="${yAxis}" x2="${xh}" y2="${yAxis + 6}" stroke="${INK}"/><text class="tk" x="${xh}" y="${yAxis + 19}" text-anchor="middle">0</text>`;
+    const d0 = Math.ceil(Math.log10(rmin) - 1e-9), d1 = Math.floor(Math.log10(rmax) + 1e-9);
+    const every = small && d1 - d0 > 5 ? 2 : 1;
+    for (let d = Math.floor(Math.log10(rmin)); d <= d1; d++) {
+      for (let k = 1; k < 10; k++) {
+        const r = k * Math.pow(10, d);
+        if (r < rmin * 0.999 || r > rmax * 1.001) continue;
+        const x = X(r);
+        if (k === 1) {
+          s += `<line x1="${x}" y1="${yAxis}" x2="${x}" y2="${yAxis + 7}" stroke="${INK}"/>`;
+          if ((d - d0) % every === 0) s += `<text class="tk" x="${x}" y="${yAxis + 20}" text-anchor="middle">${dist(r)}</text>`;
+        } else s += `<line x1="${x}" y1="${yAxis}" x2="${x}" y2="${yAxis + 3.5}" stroke="${INK}" stroke-width="0.7"/>`;
+      }
+    }
+    s += `<text class="tk" x="${x1}" y="${yAxis - 6}" text-anchor="end">r →</text>`;
+    // a/φ marker on the axis: where the spread takes over
+    if (res.rayleigh > rmin && res.rayleigh < rmax) {
+      const xr = X(res.rayleigh);
+      s += `<path d="M${xr} ${yAxis}l-4 -7h8z" fill="${INK}"/><text class="tk halo" x="${xr + 7}" y="${yAxis - 4}">a/φ</text>`;
+    }
+
+    let live;
+    if (res.nohd > 0 && isFinite(res.nohd)) {
+      const xN = X(res.nohd);
+      const hN = res.diameterAtNohd / 2, oN = off(hN), oE = off(O.D / 2);
+      // eye: the 7 mm aperture as a stop, with the eyeball behind it
+      const R = oE + (small ? 7 : 10);
+      s += `<circle cx="${xN + R}" cy="${yc}" r="${R}" fill="${PAPER}" fill-opacity="0.35" stroke="${INK}" stroke-width="1"/>`;
+      s += `<path d="M${xN} ${yc - oE}V${yc - oE - 14}M${xN} ${yc + oE}V${yc + oE + 14}" stroke="${INK}" stroke-width="3.2"/>`;
+      // the beam's diameter at the NOHD, ink dimension
+      const xd = xN - 10;
+      s += `<line x1="${xd}" y1="${yc - oN}" x2="${xd}" y2="${yc + oN}" stroke="${INK}" stroke-width="0.9" marker-start="url(#ka)" marker-end="url(#ka)"/>`;
+      if (oN > 34) s += `<text class="val halo" transform="translate(${xd - 6} ${yc}) rotate(-90)" text-anchor="middle">Ø ${diam(res.diameterAtNohd)}</text>`;
+      // eye label
+      const eyeTxt = small ? 'Ø 7 mm eye' : 'Ø 7 mm eye aperture';
+      const tw = eyeTxt.length * (small ? 6.4 : 7);
+      if (xN + 2 * R + 10 + tw < W - 4) s += `<text class="lab s halo" x="${xN + 2 * R + 8}" y="${yc + oE + 18}">${eyeTxt}</text>`;
+      else s += `<text class="lab s halo" x="${xN - 16}" y="${yc + oN + 13 > yAxis - 4 ? yc + oE + 30 : yc + oN + 14}" text-anchor="end">${eyeTxt}</text>`;
+      // the red NOHD dimension, extension lines down to the drawing
+      s += `<path d="M${xh} ${yc - hh - 4}V${dimY - 7}M${xN} ${yc - Math.max(oN, oE + 14) - 4}V${dimY - 7}" stroke="${RED}" stroke-width="0.9"/>`;
+      s += `<line x1="${xh}" y1="${dimY}" x2="${xN}" y2="${dimY}" stroke="${RED}" stroke-width="1.2" marker-start="url(#ra)" marker-end="url(#ra)"/>`;
+      const txt = 'NOHD = ' + nohdText(res.nohd) + ' m';
+      const tw2 = txt.length * 9.4;
+      let tx = (xh + xN) / 2, anchor = 'middle';
+      tx = Math.min(Math.max(tx, tw2 / 2 + 4), W - tw2 / 2 - 4);
+      s += `<text class="dimtxt halo" x="${tx}" y="${dimY - 9}" text-anchor="${anchor}">${txt}</text>`;
+      live = `NOHD ${nohdText(res.nohd)} metres; beam diameter there ${diam(res.diameterAtNohd)}.`;
+    } else {
+      s += `<text class="dimtxt halo" x="${xh}" y="${dimY - 4}">NOHD = 0 m</text>`;
+      s += `<text class="lab s halo" x="${xh}" y="${dimY + 14}">The beam is within the limit at the aperture.</text>`;
+      live = 'NOHD 0 metres: within the limit at the aperture.';
+    }
+    fig1.innerHTML = s;
+    return live;
+  }
+  function svgSize(svg, W, H) { svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H); }
+
+  // ---------- Fig. 2: exposure / limit, log-log on log paper ----------
+  const fig2 = $('fig2');
+  function drawFig2(p, res) {
+    const W = Math.max(280, fig2.parentNode.clientWidth);
+    const H = W < 500 ? 230 : 270;
+    svgSize(fig2, W, H);
+    const L = 50, Rm = 14, T = 16, B = 40;
+    const [rmin, rmax] = range(p, res);
+    const ratio = (r) => O.hazardRatio(p, r);
+    let yHi = Math.ceil(Math.log10(Math.max(ratio(rmin), 3)));
+    let yLo = Math.floor(Math.log10(Math.min(ratio(rmax), 0.3)));
+    if (yHi - yLo > 6) yLo = yHi - 6;
+    const xl0 = Math.log10(rmin), xl1 = Math.log10(rmax);
+    const X = (r) => L + ((Math.log10(r) - xl0) / (xl1 - xl0)) * (W - L - Rm);
+    const Y = (v) => T + ((yHi - Math.log10(v)) / (yHi - yLo)) * (H - T - B);
+    let s = '';
+    const G1 = 'rgba(122,104,66,0.26)', G2 = 'rgba(122,104,66,0.6)';
+    for (let d = Math.floor(xl0); d <= Math.ceil(xl1); d++) for (let k = 1; k < 10; k++) {
+      const r = k * Math.pow(10, d); if (r < rmin || r > rmax) continue;
+      s += `<line x1="${X(r)}" y1="${T}" x2="${X(r)}" y2="${H - B}" stroke="${k === 1 ? G2 : G1}" stroke-width="${k === 1 ? 1 : 0.6}"/>`;
+    }
+    for (let d = yLo; d <= yHi; d++) for (let k = 1; k < 10; k++) {
+      const v = k * Math.pow(10, d); if (Math.log10(v) > yHi + 1e-9) continue;
+      s += `<line x1="${L}" y1="${Y(v)}" x2="${W - Rm}" y2="${Y(v)}" stroke="${k === 1 ? G2 : G1}" stroke-width="${k === 1 ? 1 : 0.6}"/>`;
+    }
+    s += `<rect x="${L}" y="${T}" width="${W - L - Rm}" height="${H - T - B}" fill="none" stroke="${INK}" stroke-width="1.2"/>`;
+    // ticks
+    const step = W < 500 && xl1 - xl0 > 5 ? 2 : 1;
+    for (let d = Math.ceil(xl0 - 1e-9); d <= Math.floor(xl1 + 1e-9); d++) {
+      if ((d - Math.ceil(xl0 - 1e-9)) % step) continue;
+      s += `<text class="tk" x="${X(Math.pow(10, d))}" y="${H - B + 16}" text-anchor="middle">${dist(Math.pow(10, d))}</text>`;
+    }
+    const ystep = yHi - yLo > 4 && H < 250 ? 2 : 1;
+    for (let d = yLo; d <= yHi; d++) {
+      if ((yHi - d) % ystep) continue;
+      s += `<text class="tk" x="${L - 6}" y="${Y(Math.pow(10, d)) + 4}" text-anchor="end">${pow10(d)}</text>`;
+    }
+    s += `<text class="lab s" x="${W - Rm}" y="${H - 6}" text-anchor="end">distance r</text>`;
+    s += `<text class="lab s" x="${L}" y="${H - 6}">exposure ÷ limit</text>`;
+    // limit line
+    s += `<line x1="${L}" y1="${Y(1)}" x2="${W - Rm}" y2="${Y(1)}" stroke="${INK}" stroke-width="1.1" stroke-dasharray="6 4"/>`;
+    s += `<text class="lab s halo" x="${L + 6}" y="${Y(1) - 6}">limit</text>`;
+    // trace
+    const pts = [];
+    for (let i = 0; i <= 160; i++) {
+      const r = rmin * Math.pow(rmax / rmin, i / 160);
+      const v = Math.max(ratio(r), Math.pow(10, yLo - 1));
+      pts.push(X(r).toFixed(1) + ' ' + Math.min(Math.max(Y(v), T - 2), H - B + 2).toFixed(1));
+    }
+    s += `<clipPath id="c2"><rect x="${L}" y="${T}" width="${W - L - Rm}" height="${H - T - B}"/></clipPath>`;
+    s += `<path clip-path="url(#c2)" d="M${pts.join('L')}" fill="none" stroke="${INK}" stroke-width="2"/>`;
+    if (res.nohd > 0 && isFinite(res.nohd) && res.nohd >= rmin) {
+      const xN = X(res.nohd);
+      s += `<line x1="${xN}" y1="${Y(1)}" x2="${xN}" y2="${H - B}" stroke="${RED}" stroke-width="1" stroke-dasharray="3 3"/>`;
+      s += `<circle cx="${xN}" cy="${Y(1)}" r="4.5" fill="${PAPER}" stroke="${RED}" stroke-width="1.8"/>`;
+      const lt = nohdText(res.nohd) + ' m';
+      const right = xN + 8 + lt.length * 8 < W - Rm;
+      s += `<text class="val halo" style="fill:${RED}" x="${right ? xN + 8 : xN - 8}" y="${Y(1) + 18}" text-anchor="${right ? 'start' : 'end'}">${lt}</text>`;
+    }
+    fig2.innerHTML = s;
+  }
+
+  // ---------- calculation block ----------
+  function table(p, res) {
+    $('o-nohd').textContent = res.nohd > 0 ? nohdText(res.nohd) : '0';
+    $('o-gov').textContent = N.outputs.governing;
+    const d = res.diameterAtNohd;
+    $('o-d').textContent = isFinite(d) ? (d * 100 >= 1000 ? sig4(d * 100) : (d * 100).toPrecision(3)) : '—';
+    $('o-ray').textContent = res.rayleigh >= 1000 ? sig4(res.rayleigh) : fixed(res.rayleigh, 2);
+    $('o-H').textContent = res.H.toPrecision(3);
+    $('o-D').textContent = fixed(O.D * 1e3, 2);
+  }
+
+  // ---------- render, with a short tween between input states ----------
+  let shown = null, anim = 0;
+  function render(p) {
+    const res = O.nohd(p);
+    const live = drawFig1(p, res);
+    drawFig2(p, res);
+    return live;
+  }
+  function lerp(a, b, k) {
+    const o = {};
+    for (const key in b) o[key] = key === 'lam' ? a[key] + (b[key] - a[key]) * k : Math.exp(Math.log(a[key]) + (Math.log(b[key]) - Math.log(a[key])) * k);
+    return o;
+  }
+  function update() {
+    const target = read();
+    if (!target) return;
+    table(target, O.nohd(target));
+    const from = shown;
+    cancelAnimationFrame(anim);
+    if (!from || reduce.matches) { shown = target; $('f1live').textContent = render(target); return; }
+    const t0 = performance.now(), dur = 240;
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      shown = lerp(from, target, e);
+      const live = render(shown);
+      if (k < 1) anim = requestAnimationFrame(step); else { shown = target; $('f1live').textContent = live; }
+    };
+    anim = requestAnimationFrame(step);
+  }
+
+  // range sliders mirror the number fields
+  const P = $('P'), Pr = $('Pr'), lam = $('lam'), lamr = $('lamr');
+  Pr.addEventListener('input', () => { const v = Math.pow(10, +Pr.value); P.value = v >= 100 ? Math.round(v) : +v.toPrecision(3); update(); });
+  P.addEventListener('input', () => { const v = parseFloat(P.value); if (v > 0) Pr.value = Math.log10(v); });
+  lamr.addEventListener('input', () => { lam.value = lamr.value; update(); });
+  lam.addEventListener('input', () => { const v = parseFloat(lam.value); if (isFinite(v)) lamr.value = v; });
+  Object.values(spec).forEach((s) => s.el.addEventListener('input', update));
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => shown && render(shown), 60); });
+  update();
+})();
+</script>
+</body>
+</html>
