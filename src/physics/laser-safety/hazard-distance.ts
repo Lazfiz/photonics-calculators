@@ -273,21 +273,28 @@ export function diffuseExposure(lambda: number, reflectedPower: number, d: numbe
  */
 export function diffuseHazardDistance(lambda: number, reflectedPower: number, d: number, t: number): HazardDistance {
   if (!(reflectedPower >= 0 && d >= 0 && t >= T_MIN && t <= T_MAX)) return summarize([]);
-  const kinds = eyeLimits(lambda).map((l) => l.kind);
+  // Below 700 nm the anterior-segment limit (Table 5 note d) holds only while the spot subtends more than α_min, which
+  // it does most at the 10 cm near point (`diffuseExposure` takes α at max(r, 10 cm)): list the limits at that α, and
+  // end that limit's range where α falls to α_min, at r_α = d/(√2 α_min).
+  const nearLimits = eyeLimits(lambda, diffuseSpotSubtense(d, NEAR_POINT), "open");
+  const kinds = nearLimits.map((l) => l.kind);
+  const visibleAnterior = (kind: EyeLimitKind) => kind === "anteriorSegment" && !eyeLimits(lambda).some((l) => l.kind === kind);
   const ratioAt = (kind: EyeLimitKind, r: number) =>
     diffuseExposure(lambda, reflectedPower, d, r, t).limits.find((l) => l.kind === kind)?.ratio ?? NaN;
   return summarize(
     kinds.map((kind) => {
       if (reflectedPower === 0) return { kind, distance: 0 };
       // At the point-source range the spot subtends less or has a limit at least as high, so the ratio is ≤ 1 there.
-      const pointLimit = eyeLimits(lambda).find((l) => l.kind === kind)!;
+      // (The anterior-segment limit doesn't depend on α.)
+      const pointLimit = (eyeLimits(lambda).find((l) => l.kind === kind) ?? nearLimits.find((l) => l.kind === kind))!;
       const eMax = limitMaxIrradiance(pointLimit, t);
       const rPoint = Math.sqrt(reflectedPower / (Math.PI * eMax));
       if (!RETINAL.has(kind)) {
         if (d === 0) return { kind, distance: rPoint };
         if (lambertianSpotIrradiance(reflectedPower, d, 0) <= eMax) return { kind, distance: 0 };
         let a = 0;
-        let b = rPoint;
+        let b = visibleAnterior(kind) ? Math.min(rPoint, d / (Math.SQRT2 * ALPHA_MIN)) : rPoint;
+        if (lambertianSpotIrradiance(reflectedPower, d, b) > eMax) return { kind, distance: b };
         for (let i = 0; i < 200 && b - a > 1e-12 * b; i++) {
           const mid = (a + b) / 2;
           if (lambertianSpotIrradiance(reflectedPower, d, mid) > eMax) a = mid;

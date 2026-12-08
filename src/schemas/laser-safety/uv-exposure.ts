@@ -1,4 +1,4 @@
-import { actinicUvWeight, uvMaxIrradiance } from "../../physics/laser-safety/hazard-weighting";
+import { actinicUvWeight, laserUvExposureLimit, laserUvNote, uvMaxIrradiance } from "../../physics/laser-safety/hazard-weighting";
 import { defineSchema } from "../types";
 
 const ICNIRP_2004_UV = "ICNIRP (2004). Guidelines on limits of exposure to ultraviolet radiation of wavelengths between 180 nm " +
@@ -17,16 +17,30 @@ export default defineSchema({
     { key: "mpeIrradiance", label: "Highest irradiance within both limits", unit: "W/cm²", toSI: 1e4, siUnit: "W/m²" },
     { key: "mpeExposure", label: "Radiant exposure over the time", unit: "J/cm²", toSI: 1e4, siUnit: "J/m²" },
     { key: "maxPower", label: "Max power over the source area", unit: "W", toSI: 1, siUnit: "W" },
+    { key: "laserMpeExposure", label: "Laser MPE for the same exposure (ICNIRP 2013 Table 5)", unit: "J/cm²", toSI: 1e4, siUnit: "J/m²" },
   ],
   compute({ wavelength, exposureTime, beamArea }) {
     const E = uvMaxIrradiance(wavelength, exposureTime); // W/m²
+    // A laser has its own, lower limit (bug hunt 2026-12: the page called the incoherent limit "MPE" for any source).
+    const laserH = laserUvExposureLimit(wavelength, exposureTime);
+    const warnings: string[] = [];
+    const reasons: Partial<Record<"laserMpeExposure", string>> = {};
+    if (Number.isFinite(laserH)) warnings.push(laserUvNote(laserH, E * exposureTime));
+    else {
+      const visible = "At 400 nm the laser MPE is the retinal one (the MPE page).";
+      warnings.push(visible);
+      reasons.laserMpeExposure = visible;
+    }
     return {
       values: {
         weight: actinicUvWeight(wavelength),
         mpeIrradiance: E,
         mpeExposure: E * exposureTime,
         maxPower: E * beamArea,
+        laserMpeExposure: laserH,
       },
+      warnings,
+      reasons,
     };
   },
   checks: [
@@ -36,7 +50,8 @@ export default defineSchema({
       source: ICNIRP_2004_UV,
       basis: "computed",
       inputs: { wavelength: 254, exposureTime: 8, beamArea: 1 },
-      expect: { weight: 0.5, mpeIrradiance: 2.083333333e-7, mpeExposure: 6e-3, maxPower: 2.083333333e-7 },
+      // Laser MPE (ICNIRP 2013 Table 5, 180–302 nm): min(5.6×10³ t^0.25, 30) = 30 J/m² = 3e-3 J/cm², half the lamp limit.
+      expect: { weight: 0.5, mpeIrradiance: 2.083333333e-7, mpeExposure: 6e-3, maxPower: 2.083333333e-7, laserMpeExposure: 3e-3 },
       tolerance: 1e-9,
     },
     {
@@ -46,6 +61,15 @@ export default defineSchema({
       basis: "computed",
       inputs: { wavelength: 365, exposureTime: 8, beamArea: 1 },
       expect: { mpeIrradiance: 3.472222222e-5, mpeExposure: 1 },
+      tolerance: 1e-9,
+    },
+    {
+      // 355 nm, 1 s (2.777778e-4 h): lamp UVA 10⁴ J/m² = 1 J/cm² (actinic 30/S(355) is higher); laser MPE (ICNIRP 2013
+      // Table 5, 315–400 nm below 10 s) 5.6×10³ · 1^0.25 = 5.6×10³ J/m² = 0.56 J/cm².
+      source: ICNIRP_2004_UV,
+      basis: "computed",
+      inputs: { wavelength: 355, exposureTime: 1 / 3600, beamArea: 1 },
+      expect: { mpeExposure: 1, laserMpeExposure: 0.56 },
       tolerance: 1e-9,
     },
   ],

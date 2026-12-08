@@ -6,6 +6,8 @@ import {
   diffuseExposure, diffuseHazardDistance, effectiveDiameterAt, lambertianIrradiance, lambertianSpotIrradiance, limitMaxIrradiance,
   limitSafeDiameter, nominalOcularHazardDistance, rangeToDiameter, requiredOpticalDensity, roundBeam,
 } from "../src/physics/laser-safety/hazard-distance";
+import { schemas } from "../src/schemas";
+import { parseInputs, runSchema } from "../src/schemas/run";
 
 // Limits: ICNIRP, Health Phys. 105(3), 271–295 (2013), doi:10.1097/HP.0b013e3182983fd4, Table 5 (eye), Table 2 (C_E,
 // eqn 5 for an open field of view), Table 8 (apertures). NOHD formula: ANSI Z136.1 App. B, NOHD = (1/φ)√(4P/(πE) − a²)
@@ -154,6 +156,54 @@ test("diffuse reflection: Lambertian irradiance, open field of view", () => {
   assertRel(diffuseExposure(1064e-9, 0.5, 50e-3, 0.15, 10).limits[0].ratio, diffuseExposure(1064e-9, 0.5, 50e-3, 0.3, 10).limits[0].ratio, 1e-12, "plateau");
 });
 
+test("diffuse reflection below 700 nm: the anterior-segment limit of a large spot sets the hazard distance", () => {
+  // Bug hunt 2026-12: 650 nm, 100 W reflected from a 50 mm spot (1/e²), 10 s. From 10 cm the spot subtends
+  // 35.4 mm/0.1 m = 354 mrad > α_min, so ICNIRP 2013 Table 5 note d's anterior-segment limit applies:
+  // 1.1×10⁴ t^0.25 J/m² (C_A = 1) / t = 1956.1 W/m² at 10 s. The page showed the limit exceeded at 10 cm (ratio 1.53)
+  // but a hazard distance of 0, as that limit was left out of the distance search.
+  // Independent on-axis irradiance of a Lambertian Gaussian spot (exitance M₀e^(−8s²/d²), M₀ = 8ρP/(πd²)):
+  // E(r) = ∫ M(s) r²/(π(r² + s²)²) 2πs ds = M₀ r² ∫₀^∞ e^(−8u/d²)/(r² + u)² du (u = s²), Simpson in u.
+  const rho = 100;
+  const d = 50e-3;
+  const E = (r: number) => {
+    const U = (60 * d * d) / 8;
+    const n = 20000;
+    const h = U / n;
+    let sum = 0;
+    for (let i = 0; i <= n; i++) {
+      const u = i * h;
+      sum += (Math.exp((-8 * u) / (d * d)) / (r * r + u) ** 2) * (i === 0 || i === n ? 1 : i % 2 ? 4 : 2);
+    }
+    return ((8 * rho) / (Math.PI * d * d)) * r * r * sum * (h / 3);
+  };
+  const eMax = (1.1e4 * Math.pow(10, 0.25)) / 10;
+  let lo = 0.01;
+  let hi = 1;
+  for (let i = 0; i < 100; i++) {
+    const mid = (lo + hi) / 2;
+    if (E(mid) > eMax) lo = mid;
+    else hi = mid;
+  }
+  assertRel(hi, 0.1251, 1e-3, "hand: 0.1251 m");
+  const haz = diffuseHazardDistance(650e-9, rho, d, 10);
+  assertRel(haz.distance, hi, 1e-6, "diffuse hazard distance");
+  assert.equal(haz.limiting, "anteriorSegment");
+  // The same through the page's API (1000 W, ρ = 0.1, viewed from 10 cm): the ratio and the distance now agree.
+  const s = schemas.find((x) => x.href === "/laser-safety/diffuse-reflection")!;
+  const q = { power: 1e6, wavelength: 650, beamDiameter: 50, surfaceReflectance: 0.1, viewingDistance: 0.1, exposureTime: 10 };
+  const p = parseInputs(s, new URLSearchParams(Object.entries(q).map(([k, v]) => [k, String(v)])));
+  assert.ok(p.ok);
+  const out = runSchema(s, p.values).outputs;
+  assert.ok((out.ratio as number) > 1, "exceeded at 10 cm");
+  assertRel(out.hazardDistance as number, hi, 1e-6, "API hazardDistance");
+  // A 1 mm spot subtends α_min at r_α = 0.707 mm/1.5 mrad = 0.4714 m: beyond it the spot is a point source and the
+  // anterior-segment limit no longer applies, so its range ends there although 2000 W/(πr²) is still above the limit.
+  const small = diffuseHazardDistance(650e-9, 2000, 1e-3, 10);
+  assertRel(small.limits.find((l) => l.kind === "anteriorSegment")!.distance, 1e-3 / (Math.SQRT2 * 1.5e-3), 1e-12, "r_α");
+  // A spot too small to exceed α_min even from 10 cm (0.2 mm: 1.41 mrad) has no anterior-segment limit, as before.
+  assert.ok(!diffuseHazardDistance(650e-9, 2000, 0.2e-3, 10).limits.some((l) => l.kind === "anteriorSegment"));
+});
+
 test("Lambertian Gaussian spot: on-axis irradiance near and far", () => {
   // E = M₀ eˣE₂(x), M₀ = 8ρP/(πd²), x = 8r²/d². r = w = d/2: x = 2, 1 − 2e²E₁(2) = 1 − 2 · 0.3613286169 = 0.2773428
   // (A&S Table 5.1, E₁(2) = 0.04890051071).
@@ -220,4 +270,29 @@ test("Safe diameter with Table 5 note c: the peak below the 1/e edge of 1 mm", (
     assert.ok(limitMaxPower(ir, d, 0.25) >= P * (1 - 1e-9), `${P} W at ${d} m is within`);
     assert.ok(limitMaxPower(ir, d * (1 - 1e-6), 0.25) < P, `${P} W just below ${d} m is not`);
   }
+});
+
+test("NOHD and OD warn when t is shorter than ICNIRP's unintended-viewing time (bug hunt 2026-12)", () => {
+  const run = (href: string, q: Record<string, number | string>) => {
+    const s = schemas.find((x) => x.href === href)!;
+    const p = parseInputs(s, new URLSearchParams(Object.entries(q).map(([k, v]) => [k, String(v)])));
+    assert.ok(p.ok);
+    return runSchema(s, p.values);
+  };
+  const short = /assesses unintended viewing at this wavelength over 10 s/;
+  // 1064 nm, 1 W, 2 mm 1/e², 1 mrad, Gaussian growth. ICNIRP 2013 Table 5 (C_A = 5, C_C = 1): 90 t^0.75 J/m² up to 10 s,
+  // 0.25 s → 127.3 W/m²; 10 C_A C_C = 50 W/m² from 10 s. Far field, 7 mm aperture: P(1 − exp(−2D²/d²)) = E π D²/4,
+  // d² = a² + (rφ)², so r = √(−2D²/ln(1 − EπD²/(4P)) − a²)/φ.
+  const r = (E: number) => Math.sqrt((-2 * 49e-6) / Math.log(1 - (E * Math.PI * 49e-6) / 4) - 4e-6) / 1e-3;
+  const q = { power: 1000, wavelength: 1064, beamDia: 2, divergence: 1 };
+  const at025 = run("/laser-safety/nohd", { ...q, exposure: 0.25 });
+  const at10 = run("/laser-safety/nohd", { ...q, exposure: 10 });
+  assertRel(at025.outputs.nohd as number, r((90 * Math.pow(0.25, 0.75)) / 0.25), 1e-6, "0.25 s: 141.3 m");
+  assertRel(at10.outputs.nohd as number, r(50), 1e-6, "10 s: 225.6 m");
+  assert.ok(at025.warnings.some((w) => short.test(w)), "0.25 s at 1064 nm: 1.6× short, so warned");
+  assert.ok(!at10.warnings.some((w) => short.test(w)), "10 s: no warning");
+  assert.ok(!run("/laser-safety/nohd", { ...q, wavelength: 532, exposure: 0.25 }).warnings.some((w) => /unintended/.test(w)), "visible 0.25 s");
+  assert.ok(run("/laser-safety/optical-density", { wavelength: 1064, power: 1000, beamDiam: 3, exposure: 0.25 }).warnings.some((w) => short.test(w)), "OD");
+  assert.ok(run("/laser-safety/optical-density", { wavelength: 1550, power: 1000, beamDiam: 3, exposure: 1 }).warnings.some((w) => short.test(w)), "OD 1550 nm");
+  assert.ok(!run("/laser-safety/optical-density", { wavelength: 1064, power: 1000, beamDiam: 3, exposure: 10 }).warnings.some((w) => /unintended/.test(w)), "OD 10 s");
 });

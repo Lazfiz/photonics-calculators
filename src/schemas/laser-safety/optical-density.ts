@@ -1,3 +1,4 @@
+import { unintendedTimeWarning } from "../../physics/laser-safety/aversion-response";
 import { requiredOpticalDensity } from "../../physics/laser-safety/hazard-distance";
 import { defineSchema } from "../types";
 import { BEAM_DEFINITION, EXPOSURE, ICNIRP_2013, SAFETY_FACTOR, toOneOverESquared, WAVELENGTH } from "./common";
@@ -28,7 +29,10 @@ export default defineSchema({
         maxPower: pMax / safetyFactor,
         odWithoutSafetyFactor: Math.max(0, result.od - Math.log10(safetyFactor)),
       },
-      warnings: Number.isNaN(result.od) ? ["No ICNIRP limit applies at this wavelength and time."] : [],
+      warnings: [
+        Number.isNaN(result.od) ? "No ICNIRP limit applies at this wavelength and time." : undefined,
+        unintendedTimeWarning(wavelength, exposure),
+      ].filter((w) => w !== undefined),
     };
   },
   checks: [

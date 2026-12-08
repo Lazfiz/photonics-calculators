@@ -67,6 +67,42 @@ export function airyPeakNear(opticalThickness: number, wavelength: number, F: nu
 }
 
 /**
+ * Wavelengths, nm, to plot the Airy transmission around `peak` (airyPeakNear) of a cavity of optical thickness nd (m):
+ * the peak ± 1.2 FSR, uniform with step ≤ FWHM/10 (500–2000 points). When that cap is too coarse (high finesse), each
+ * peak λ_m = 2nd/m in the window adds 161 points at λ_m + w sinh(s)/2, |s| ≤ asinh 80: 0.03 FWHM apart at the top,
+ * widening to ≈ 2.5 FWHM at ±40 FWHM, where the uniform grid takes over. The window's lower edge λ_m(1 − 1.2/m) holds
+ * orders up to m/(1 − 1.2/m) ≤ m + 3; at m = 1 it is clamped to 1 nm, and only orders up to m + 4 are refined there
+ * (refining every order down to 1 nm took ~50 M points for a 100 µm cavity, freezing the page). Empty if not finite.
+ */
+export function airyPlotWavelengths(opticalThickness: number, peak: AiryPeak, F: number): number[] {
+  const centre_nm = peak.wavelength * 1e9;
+  const fsr_nm = peak.fsr * 1e9;
+  const fwhm_nm = peak.fwhm * 1e9;
+  const lo = Math.max(1, centre_nm - 1.2 * fsr_nm);
+  const hi = centre_nm + 1.2 * fsr_nm;
+  if (!(Number.isFinite(F) && Number.isFinite(lo) && Number.isFinite(hi) && hi > lo)) return [];
+  const wanted = Number.isFinite(fwhm_nm) && fwhm_nm > 0 ? Math.ceil((hi - lo) / (fwhm_nm / 10)) + 1 : 500;
+  const count = Math.min(2000, Math.max(500, wanted));
+  const grid: number[] = [];
+  for (let i = 0; i < count; i++) grid.push(lo + ((hi - lo) * i) / (count - 1));
+  if (wanted > count) {
+    const twoNd_nm = 2 * opticalThickness * 1e9;
+    const sMax = Math.asinh(80);
+    const mMax = Math.min(Math.floor(twoNd_nm / lo), peak.order + 4);
+    for (let m = Math.ceil(twoNd_nm / hi); m <= mMax; m++) {
+      const peak_nm = twoNd_nm / m;
+      const w = fwhm_nm * (peak_nm / centre_nm) ** 2; // FWHM ∝ λ² at fixed finesse
+      for (let j = -80; j <= 80; j++) {
+        const wl = peak_nm + (w * Math.sinh((sMax * j) / 80)) / 2;
+        if (wl > lo && wl < hi) grid.push(wl);
+      }
+    }
+    grid.sort((p, q) => p - q);
+  }
+  return grid;
+}
+
+/**
  * Spacing (m) between adjacent bright fringes along an air-wedge-like film of index n and small wedge
  * angle α (rad): the thickness step λ/(2n) per fringe over a slope tan α, Δx = λ/(2 n tan α)
  * (Hecht, Optics, 5th ed., §9.4). NaN unless λ, n > 0 and 0 < α < π/2 (no fringes on a flat film).

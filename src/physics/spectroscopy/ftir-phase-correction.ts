@@ -12,7 +12,7 @@
  *     symmetric half (M. L. Forman, W. H. Steel, G. A. Vanasse, J. Opt. Soc. Am. 56, 59 (1966));
  *   magnitude: |C| of a double-sided scan to ±L, no phase needed, but noise is rectified to a positive bias.
  */
-import { fftRadix2, nextPow2 } from "../fft";
+import { dft, fftRadix2, nextPow2 } from "../fft";
 import { cosineTransform } from "./ftir";
 import { unwrapPhase } from "../math";
 import { createRng, gaussian } from "../random";
@@ -60,8 +60,9 @@ function transform(I: readonly number[], z: number, m: number, n: number, P: num
   const re = new Array<number>(P).fill(0);
   const im = new Array<number>(P).fill(0);
   for (let j = -m; j < n; j++) re[(j + P) % P] = I[z + j] * w(j);
-  fftRadix2(re, im);
-  return { re, im };
+  // P = 2M in lowResolutionPhase need not be a power of two (the page takes any M from 16 to 512): dft is fftRadix2
+  // for powers of two and Bluestein otherwise.
+  return dft(re, im);
 }
 
 export interface LowResPhase {
@@ -141,12 +142,12 @@ export function forman(r: Record1, z: number, M: number): Spectrum {
     if (l > 0 && l < M) { re[P - l] = p.cos[l]; im[P - l] = p.sin[l]; }
   }
   im[M] = 0; // Nyquist bin of a real kernel
-  fftRadix2(re, im, true);
+  const kernel = dft(re, im, true).re;
   const J = r.I.length - z - M;
   if (J < 2) return { sigma: [], B: [] };
   const s = Array.from({ length: J }, (_, j) => {
     let acc = 0;
-    for (let m = -M; m < M; m++) acc += re[(m + P) % P] * r.I[z + j - m];
+    for (let m = -M; m < M; m++) acc += kernel[(m + P) % P] * r.I[z + j - m];
     return acc;
   });
   return cosineTransform(s, r.dx);

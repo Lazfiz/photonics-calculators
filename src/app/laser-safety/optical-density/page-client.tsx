@@ -10,6 +10,7 @@ import LaserSafetySuiteLinks from "../../../components/laser-safety-suite-links"
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
+import { unintendedTimeWarning } from "../../../physics/laser-safety/aversion-response";
 import { limitingAperture, eyeLimits, T_MAX, T_MIN } from "../../../physics/laser-safety/eye-exposure-limits";
 import { requiredOpticalDensity } from "../../../physics/laser-safety/hazard-distance";
 
@@ -36,6 +37,7 @@ export default function OpticalDensityPage() {
   const P = power * 1e-3 * safetyFactor; // W; the safety factor divides every limit, which multiplies the power
 
   const result = useMemo(() => requiredOpticalDensity(lambda, P, d, exposure), [lambda, P, d, exposure]);
+  const shortTime = unintendedTimeWarning(lambda, exposure);
   const covered = !Number.isNaN(result.od);
   const limits = useMemo(() => eyeLimits(lambda), [lambda]);
   const rows = result.limits
@@ -65,6 +67,8 @@ export default function OpticalDensityPage() {
         <ValidatedNumberInput label="Safety factor" value={safetyFactor} onChange={setSafetyFactor} min={1} step="any" />
         <LaserSafetyBeamDefinition value={beamDefinition} onChange={setBeamDefinition} withDivergence={false} />
       </div>
+
+      {shortTime && <p className="text-amber-300 mb-4">⚠️ {shortTime}</p>}
 
       {covered ? (
         <>

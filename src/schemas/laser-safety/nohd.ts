@@ -1,3 +1,4 @@
+import { unintendedTimeWarning } from "../../physics/laser-safety/aversion-response";
 import { eyeLimits } from "../../physics/laser-safety/eye-exposure-limits";
 import {
   limitSafeDiameter, nominalOcularHazardDistance, roundBeam, type BeamGrowth,
@@ -59,6 +60,8 @@ export default defineSchema({
       warnings.push(within);
       reasons.diameterAtNohd = within;
     }
+    const shortTime = unintendedTimeWarning(wavelength, exposure);
+    if (shortTime) warnings.push(shortTime);
     const hazard = Number.isFinite(nohd) && nohd > 0 && governing !== undefined;
     return {
       values: {
