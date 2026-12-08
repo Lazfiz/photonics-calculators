@@ -19,6 +19,8 @@
  * Σ E_λ S(λ) Δλ collapses to one term.
  */
 
+import { exposureLimit, eyeLimits, T_MAX, T_MIN } from "./eye-exposure-limits";
+
 type Table = readonly (readonly [number, number])[];
 
 /** λ (m) → nm, rounded to 1 fm so that 700e-9 m is 700 nm, not 700.0000000000001. */
@@ -119,6 +121,27 @@ export function uvMaxIrradiance(lambda: number, t: number): number {
   const S = actinicUvWeight(lambda);
   const actinic = S > 0 ? ACTINIC_UV_LIMIT / (S * t) : Infinity;
   return isUva(toNm(lambda)) ? Math.min(actinic, UVA_EYE_LIMIT / t) : actinic;
+}
+
+/**
+ * The laser MPE at the cornea, J/m², at λ (m) for an exposure of t (s): ICNIRP 2013 Table 5 (`eye-exposure-limits.ts`),
+ * which applies to a laser instead of the incoherent limits above. It is up to 46× lower: 30 J/m² at 180–302 nm against
+ * 30 J/m²/S(λ), and 5.6×10³ t^0.25 J/m² in the UVA below 10 s against 10⁴ J/m². NaN outside 180–400 nm or 1 ns – 30 ks.
+ */
+export function laserUvExposureLimit(lambda: number, t: number): number {
+  const limit = toNm(lambda) < 400 ? eyeLimits(lambda).find((l) => l.kind === "cornealUv") : undefined;
+  return limit && t >= T_MIN && t <= T_MAX ? exposureLimit(limit, t) : NaN;
+}
+
+/**
+ * The warning the UV pages give: their limits are ICNIRP 2004's for incoherent UV, and a laser has its own, lower MPE,
+ * `laserH` J/m² against `lampH` J/m² for the same exposure.
+ */
+export function laserUvNote(laserH: number, lampH: number): string {
+  const lower = lampH / laserH;
+  return "These are ICNIRP 2004 limits for incoherent UV (lamps, LEDs). A laser beam has its own MPE (ICNIRP 2013 " +
+    `Table 5, the MPE page): ${laserH.toPrecision(3)} J/m² for this exposure` +
+    (lower > 1.005 ? `, ${lower.toPrecision(3)}× lower than the limit here.` : ", the same as here.");
 }
 
 /** Small-source blue-light limits: H_B for 0.25 s ≤ t < 100 s, J/m²; E_B for t ≥ 100 s, W/m². */

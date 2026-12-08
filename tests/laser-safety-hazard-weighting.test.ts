@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import {
   actinicUvWeight, blueLightSmallSourceMaxDuration, blueLightSmallSourceRiskGroup, blueLightWeight,
-  uvExposureFraction, uvHazard, uvMaxIrradiance,
+  laserUvExposureLimit, laserUvNote, uvExposureFraction, uvHazard, uvMaxIrradiance,
 } from "../src/physics/laser-safety/hazard-weighting";
 
 function assertRel(actual: number, expected: number, tol: number, label: string) {
@@ -93,4 +93,20 @@ test("Blue light, small source: limits and IEC 62471 risk groups", () => {
   assert.equal(blueLightSmallSourceRiskGroup(400.01), "RG3");
   assert.equal(blueLightSmallSourceMaxDuration(1), Infinity);
   assertRel(blueLightSmallSourceMaxDuration(400), 0.25, 1e-12, "t_max at the RG2 limit");
+});
+
+test("UV pages: the laser MPE beside the incoherent limit (bug hunt 2026-12)", () => {
+  // The UV pages use ICNIRP 2004's limits for incoherent UV (30 J/m²/S(λ); 10⁴ J/m² UVA). For a laser ICNIRP 2013
+  // Table 5 applies: 30 J/m² at 180–302 nm, and 5.6×10³ t^0.25 J/m² at 315–400 nm below 10 s, 10⁴ J/m² from 10 s.
+  // At 254 nm (S = 0.5) the incoherent dose 60 J/m² is 2× the laser MPE; at 193 nm (S ≈ 0.0218) about 46×.
+  assert.equal(laserUvExposureLimit(254e-9, 28800), 30);
+  assert.equal(laserUvExposureLimit(193e-9, 1), 30);
+  assert.ok(30 / actinicUvWeight(193e-9) > 45, "193 nm incoherent limit ≥ 45× the laser MPE");
+  assert.ok(Math.abs(laserUvExposureLimit(355e-9, 1) - 5.6e3) < 1e-9);
+  assert.ok(Math.abs(laserUvExposureLimit(355e-9, 0.01) - 5.6e3 * Math.pow(0.01, 0.25)) < 1e-9);
+  assert.equal(laserUvExposureLimit(355e-9, 100), 1e4);
+  assert.ok(Number.isNaN(laserUvExposureLimit(400e-9, 1)), "400 nm is retinal");
+  assert.ok(Number.isNaN(laserUvExposureLimit(254e-9, 4e4)), "beyond 30 ks");
+  assert.match(laserUvNote(30, 60), /30\.0 J\/m².*2\.00× lower/);
+  assert.match(laserUvNote(1e4, 1e4), /the same as here/);
 });

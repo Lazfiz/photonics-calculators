@@ -5,7 +5,7 @@ import ChartPanel from "../../../components/chart-panel";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import { useURLState } from "../../../hooks/use-url-state";
 import ValidatedNumberInput from "../../../components/validated-number-input";
-import { actinicUvWeight, uvMaxIrradiance, UV_LIMIT_PERIOD } from "../../../physics/laser-safety/hazard-weighting";
+import { actinicUvWeight, laserUvExposureLimit, laserUvNote, uvMaxIrradiance, UV_LIMIT_PERIOD } from "../../../physics/laser-safety/hazard-weighting";
 
 export default function UVExposurePage() {
   const [wavelength, setWavelength] = useURLState("wavelength", 254, { min: 180, max: 400 }); // nm (UV-C, mercury line), the S(λ) table
@@ -19,7 +19,9 @@ export default function UVExposurePage() {
     const mpeUnweighted = uvMaxIrradiance(wavelength * 1e-9, t) / 1e4; // W/cm², within both limits
     const mpeUnweightedJ = mpeUnweighted * t; // J/cm² over the exposure
     const tlvFraction = t / UV_LIMIT_PERIOD; // fraction of the 8 h period the limits apply to
-    return { S, mpeUnweighted, mpeUnweightedJ, tlvFraction };
+    // A laser has its own, lower MPE (ICNIRP 2013 Table 5), J/m²; NaN at 400 nm.
+    const laserH = laserUvExposureLimit(wavelength * 1e-9, t);
+    return { S, mpeUnweighted, mpeUnweightedJ, tlvFraction, laserH };
   }, [wavelength, exposureTime]);
 
   const chartData = useMemo(() => {
@@ -68,6 +70,7 @@ export default function UVExposurePage() {
               { label: "MPE Irradiance", value: fmtSci(results.mpeUnweighted), unit: "W/cm²" },
               { label: "MPE Energy", value: fmtSci(results.mpeUnweightedJ), unit: "J/cm²" },
               { label: "Max Power (source)", value: fmtSci(results.mpeUnweighted * beamArea), unit: "W" },
+              { label: "Laser MPE (ICNIRP 2013)", value: Number.isFinite(results.laserH) ? fmtSci(results.laserH / 1e4) : "—", unit: "J/cm²" },
             ].map(item => (
               <div key={item.label} className="bg-[#0d0d14] rounded-lg p-4">
                 <p className="text-xs text-gray-500 mb-1">{item.label}</p>
@@ -75,6 +78,11 @@ export default function UVExposurePage() {
               </div>
             ))}
           </div>
+          {Number.isFinite(results.laserH) && (
+            <p className="mt-4 text-sm text-amber-300">
+              ⚠️ {laserUvNote(results.laserH, results.mpeUnweightedJ * 1e4)}
+            </p>
+          )}
           <div className="mt-4 bg-[#0d0d14] rounded-lg p-3">
             <p className="text-sm text-gray-400">
               {results.tlvFraction <= 1
