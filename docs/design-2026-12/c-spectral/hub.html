@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laser Safety Calculators</title>
+<meta name="description" content="Chapter 1, Laser Safety: forty educational calculators on the ICNIRP 2013 exposure limits and IEC 60825-1:2014 classes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Spectral+SC:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="spectral.css">
+<script src="../shared/data.js"></script>
+<script src="../shared/physics.js"></script>
+<script src="spectral.js"></script>
+</head>
+<body>
+<div class="page">
+  <header class="running">
+    <a class="rh-title" href="index.html">photonics calculators</a>
+    <span class="rh-mid">Chapter 1 · Laser Safety</span>
+    <span class="rh-lambda" title="This page's colour: 632.8 nm, the helium–neon line"><span class="swatch"></span>632.8 nm</span>
+  </header>
+
+  <figure class="ribbon-wrap wide">
+    <div class="ribbon" id="ribbon"></div>
+    <figcaption><span class="fig">Figure 1.1.</span> The span of this chapter. ICNIRP 2013 sets exposure limits from
+      180 nm to 1 mm; in the retinal hazard region, 400–1400 nm (outlined), the eye focuses the beam onto the retina, so the limits there are far lower.</figcaption>
+  </figure>
+
+  <main class="col">
+    <p class="crumbs"><a href="index.html">Contents</a><span class="sep">›</span>Laser Safety</p>
+    <p class="chapter-no">Chapter 1</p>
+    <h1 id="title">Laser Safety</h1>
+    <aside class="sn"><span class="lab">In this chapter.</span><span id="count">40</span> calculators in six sections.
+      The page is set in the red of the helium–neon line, 632.8 nm, the classic alignment laser.</aside>
+    <p class="lede" id="intro"></p>
+
+    <div class="notice" role="note" aria-labelledby="notice-lab">
+      <span class="lab" id="notice-lab"><b>Notice</b> · read before use</span>
+      <span id="disclaimer"></span>
+    </div>
+
+    <div id="groups"></div>
+  </main>
+
+  <footer class="colophon">
+    <nav class="cnav" aria-label="Site"><a href="#">About</a><a href="#">Sources</a><a href="#">Privacy</a></nav>
+    <p>Set in Spectral and JetBrains Mono. Spectral colours after D. Bruton (1996); the screen can only suggest a pure line.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  const H = window.SITE.laserSafetyHub, esc = Spectral.esc;
+  Spectral.applyAccent(632.8);
+  Spectral.ribbon(document.getElementById('ribbon'), {
+    highlight: [400, 1400],
+    brackets: [
+      { lo: 180, hi: 1e6, label: 'ICNIRP 2013 limits, 180 nm – 1 mm' },
+      { lo: 400, hi: 1400, label: 'retinal hazard region, 400–1400 nm' },
+    ],
+    label: 'Figure 1.1: the spectrum from 180 nm to 1 mm, all of it covered by this chapter; the retinal hazard region 400 to 1400 nm outlined',
+  });
+
+  // the intro: its opening words set in small caps, as a chapter opening
+  const intro = H.intro, cut = intro.indexOf(' ', 30);
+  document.getElementById('intro').innerHTML = `<span class="runin">${esc(intro.slice(0, cut))}</span>${esc(intro.slice(cut))}`;
+  const d = H.disclaimer, dash = d.indexOf('—');
+  document.getElementById('disclaimer').innerHTML = `<b>${esc(d.slice(0, dash).trim())}</b> — ${esc(d.slice(dash + 1).trim())}`;
+
+  // margin notes for the sections: standard clauses and scope
+  const notes = [
+    '<span class="lab">Standard.</span>ICNIRP 2013 limits for single exposures of 1 ns to 30 000 s. In the retinal hazard region the eye limits are averaged over a 7 mm aperture, the dark-adapted pupil.',
+    '<span class="lab">Definition.</span>The NOHD is the distance from the laser beyond which the beam’s exposure falls below the limit; inside it is the nominal hazard zone.',
+    '<span class="lab">Rule.</span>For a pulse train every rule is checked (single pulse, every group of pulses, the C<sub>P</sub> correction) and the most restrictive one binds.',
+    '<span class="lab">Standard.</span>IEC 60825-1:2014 classes: 1, 1C, 1M, 2, 2M, 3R, 3B and 4. Classifying a real product needs the standard itself and measurements.',
+    '<span class="lab">Standard.</span>IEC 62471 risk groups for lamps and LEDs: exempt, RG1, RG2 and RG3.',
+    '',
+  ];
+  // the registry writes C_E, C_P, α_max: set them as real subscripts
+  const sub = (t) => esc(t).replace(/([A-Zα])_([A-Za-z]+)/g, '<i>$1</i><sub>$2</sub>');
+  let n = 0;
+  document.getElementById('groups').innerHTML = H.groups.map((g, i) => `
+    <section aria-labelledby="s${i + 1}">
+      <h2 id="s${i + 1}"><span class="secno">1.${i + 1}</span>${esc(g.title)}</h2>
+      ${notes[i] ? `<aside class="sn">${notes[i]}</aside>` : ''}
+      <p class="subtitle">${sub(g.subtitle)}</p>
+      <ol class="entries">${g.items.map((it) => {
+        n++;
+        const here = it.href === '/laser-safety/nohd';
+        return `<li><span class="eno">${n}</span><a class="ename${here ? ' here' : ''}" href="${here ? 'calculator.html' : '#'}">${esc(it.name)}</a><span class="edesc">${sub(it.desc)}</span></li>`;
+      }).join('')}</ol>
+    </section>`).join('');
+  document.getElementById('count').textContent = n;
+})();
+</script>
+</body>
+</html>

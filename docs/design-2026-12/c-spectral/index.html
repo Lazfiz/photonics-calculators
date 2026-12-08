@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photonics Calculators</title>
+<meta name="description" content="415 free optics and photonics calculators in eleven chapters, from laser safety to spatial light modulators.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Spectral+SC:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="spectral.css">
+<script src="../shared/data.js"></script>
+<script src="../shared/physics.js"></script>
+<script src="spectral.js"></script>
+</head>
+<body>
+<div class="page">
+  <header class="running">
+    <a class="rh-title" href="index.html">photonics calculators</a>
+    <span class="rh-mid">Contents</span>
+    <span class="rh-lambda" title="This page's colour: 555 nm, the peak of the eye's daylight sensitivity"><span class="swatch"></span>555 nm</span>
+  </header>
+
+  <figure class="ribbon-wrap wide">
+    <div class="ribbon" id="ribbon"></div>
+    <figcaption><span class="fig">Figure 1.</span> Where each chapter applies on the spectrum, 180 nm to 1 mm, log scale.
+      Solid bars: where most of a chapter’s calculators are used; thin lines: where some still apply; dots: the two common
+      free-space link wavelengths; dotted: methods that hold at any wavelength. Ultraviolet is hatched and infrared grey
+      by CIE band; only the visible is drawn in colour.</figcaption>
+  </figure>
+
+  <main class="col">
+    <h1>Photonics Calculators</h1>
+    <p class="lede"><span class="runin">Four hundred and fifteen</span> free calculators for optics and photonics, in
+      eleven chapters from laser safety to spatial light modulators. Figure 1 shows where on the spectrum each one is used;
+      the contents follow.</p>
+    <aside class="sn"><span class="lab">Colour.</span>Every colour on this site is a wavelength. This page is set at
+      555 nm, the peak of the eye’s daylight sensitivity <i>V</i>(λ); a calculator takes the colour of its own beam.</aside>
+
+    <aside class="sn" id="q-note"><span class="lab">Search.</span>In this mockup the box searches the chapter names and the
+      <span id="nindexed">84</span> calculators named on these pages; the site searches all 415.</aside>
+    <div class="search" role="search">
+      <label for="q">Find a calculator</label>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="e.g. NOHD, Airy disk, Sellmeier" aria-describedby="q-note">
+      <ol class="results" id="results" aria-live="polite"></ol>
+    </div>
+
+    <h2 id="contents">Contents</h2>
+    <aside class="sn"><span class="lab">Ranges.</span>The spans in Figure 1 are where each chapter is usually used, not
+      hard limits: a Gaussian beam or a Jones matrix works at any wavelength, and fibre is not only for telecom.</aside>
+    <ol class="toc" id="toc"></ol>
+    <div class="total-line">In all<span class="leader"></span><span class="count">415</span></div>
+  </main>
+
+  <footer class="colophon">
+    <nav class="cnav" aria-label="Site"><a href="#">About</a><a href="#">Sources</a><a href="#">Privacy</a></nav>
+    <p>Set in Spectral and JetBrains Mono. Spectral colours from a wavelength-to-sRGB approximation after D. Bruton (1996);
+      the screen can only suggest a pure line.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  const S = window.SITE, esc = Spectral.esc;
+  Spectral.applyAccent(555);
+
+  // Where each chapter physically lives (nm). Typical, not limits.
+  const where = {
+    'laser-safety': { core: [[180, 1e6]], note: 'the whole ICNIRP 2013 span', range: '180 nm – 1 mm, the span of ICNIRP 2013' },
+    'fiber-optics': { core: [[1260, 1675]], ext: [[400, 2000]], note: 'telecom O to U bands', range: 'mostly the 1260–1675 nm telecom bands; silica guides from about 400 nm to 2 µm' },
+    'thin-film': { core: [[400, 2000]], note: 'coatings, visible to near-IR', range: '400 nm – 2 µm' },
+    'imaging': { core: [[400, 1000]], ext: [[350, 1700]], note: 'visible and near-IR', range: 'visible and near-IR, 400–1000 nm; OCT and SWIR to 1.7 µm' },
+    'spectroscopy': { core: [[190, 25000]], note: 'UV–vis absorption to FTIR', range: 'UV–visible absorption at 190 nm to mid-IR FTIR at 25 µm' },
+    'detectors': { core: [[200, 1700]], ext: [[1700, 14000]], note: 'Si, InGaAs; HgCdTe beyond', range: 'silicon and InGaAs, 200 nm – 1.7 µm; HgCdTe to about 14 µm' },
+    'materials': { core: [[200, 20000]], note: 'transparency of common glasses and crystals', range: 'transparency windows of common optical materials, 200 nm – 20 µm' },
+    'wave-optics': { any: true, note: 'scale-free: any wavelength', range: 'any wavelength' },
+    'polarization': { core: [[400, 1600]], any: true, note: 'methods hold at any wavelength', range: 'components mostly 400–1600 nm; Jones and Stokes methods at any wavelength' },
+    'free-space-comms': { points: [850, 1550], note: '850 and 1550 nm links', range: 'links at 850 and 1550 nm' },
+    'spatial-light-modulators': { core: [[400, 1100]], ext: [[1100, 1600]], note: 'visible and near-IR', range: 'DMDs and LCoS, visible to near-IR' },
+  };
+  const href = (c) => (c.id === 'laser-safety' ? 'hub.html' : '#ch-' + c.id);
+  const calcHref = (h) => (h === '/laser-safety/nohd' ? 'calculator.html' : '#');
+
+  const rows = S.categories.map((c, i) => Object.assign({ n: i + 1, label: c.label, href: href(c) }, where[c.id]));
+  Spectral.ribbon(document.getElementById('ribbon'), { rows, label: 'Figure 1: the spectrum from 180 nm to 1 mm with the eleven chapters placed where they apply' });
+
+  document.getElementById('toc').innerHTML = S.categories.map((c, i) => `
+    <li id="ch-${c.id}">
+      <span class="no">${i + 1}</span>
+      <div class="line"><a class="name" href="${href(c)}">${esc(c.heading)}</a><span class="leader" aria-hidden="true"></span><span class="count" aria-label="${c.count} calculators">${c.count}</span></div>
+      <p class="desc">${esc(c.description)}</p>
+      <p class="feat"><span class="lab">featured</span>${c.featured.map((f) => `<a href="${calcHref(f.href)}">${esc(f.name)}</a>`).join('<span class="dot" aria-hidden="true">·</span>')}</p>
+    </li>`).join('');
+
+  // search index: chapters, featured calculators and the forty laser-safety pages
+  const idx = [], seen = new Set();
+  const add = (name, ch, h, kind) => { const k = name.toLowerCase(); if (seen.has(k)) return; seen.add(k); idx.push({ name, ch, h, kind }); };
+  S.categories.forEach((c) => add(c.heading, 'Chapter', href(c), 'ch'));
+  S.laserSafetyHub.groups.forEach((g) => g.items.forEach((it) => add(it.name, 'Laser Safety', calcHref(it.href), 'calc')));
+  S.categories.forEach((c) => c.featured.forEach((f) => add(f.name, c.heading, calcHref(f.href), 'calc')));
+  document.getElementById('nindexed').textContent = idx.filter((x) => x.kind === 'calc').length;
+
+  const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const q = document.getElementById('q'), out = document.getElementById('results');
+  q.addEventListener('input', () => {
+    const t = norm(q.value.trim());
+    if (!t) { out.innerHTML = ''; return; }
+    const hits = idx.filter((x) => norm(x.name + ' ' + x.ch).includes(t)).slice(0, 8);
+    out.innerHTML = hits.length
+      ? hits.map((x) => `<li><a href="${x.h}"><span class="r-name">${esc(x.name)}</span><span class="r-ch">${esc(x.ch)}</span></a></li>`).join('')
+      : `<li class="r-empty">Nothing named “${esc(q.value.trim())}” on these pages.</li>`;
+  });
+})();
+</script>
+</body>
+</html>

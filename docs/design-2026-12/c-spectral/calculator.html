@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nominal Ocular Hazard Distance</title>
+<meta name="description" content="Nominal ocular hazard distance (NOHD) of a direct laser beam from its power, diameter and divergence, on the ICNIRP 2013 limits.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Spectral+SC:wght@400;500&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="spectral.css">
+<script src="../shared/data.js"></script>
+<script src="../shared/physics.js"></script>
+<script src="spectral.js"></script>
+</head>
+<body>
+<div class="page">
+  <header class="running">
+    <a class="rh-title" href="index.html">photonics calculators</a>
+    <span class="rh-mid">Chapter 1 · Laser Safety · § 12</span>
+    <span class="rh-lambda" title="This page's colour follows the beam's wavelength"><span class="swatch"></span><span id="rh-l">λ 532 nm</span></span>
+  </header>
+
+  <figure class="ribbon-wrap wide" aria-labelledby="ribbon-cap">
+    <div class="ribbon" id="ribbon"></div>
+    <div class="lambda-strip">
+      <label class="sc" for="lam-range" style="position:absolute;left:-9999px">Wavelength, nm</label>
+      <input type="range" id="lam-range" min="400" max="700" step="1" value="532" data-k="lam">
+    </div>
+    <div class="strip-ticks" aria-hidden="true"><span style="left:0">400 nm</span><span style="left:16.667%">450</span><span style="left:33.333%">500</span><span style="left:50%">550</span><span style="left:66.667%">600</span><span style="left:83.333%">650</span><span style="left:100%">700 nm</span></div>
+    <figcaption id="ribbon-cap"><span class="fig">Figure 12.1.</span> The beam’s wavelength on the spectrum, and the visible
+      band magnified below it: drag along the colours to change λ.
+      <span class="small-print">Mockup: visible CW beams, 400–700 nm and t up to 9.9 s; the real page covers 180 nm – 1 mm.</span></figcaption>
+  </figure>
+
+  <main class="col">
+    <p class="crumbs"><a href="index.html">Contents</a><span class="sep">›</span><a href="hub.html">Laser Safety</a><span class="sep">›</span>NOHD</p>
+    <p class="chapter-no">§ 12 · Hazard distances</p>
+    <h1>Nominal Ocular Hazard Distance <span class="abbr">(NOHD)</span></h1>
+    <p class="tier">Model: <b>Exact</b></p>
+    <aside class="sn"><span class="lab">Scope of the model.</span>Exact for a visible CW beam viewed for 1.8 × 10<sup>−5</sup> s ≤ <i>t</i> &lt; 10 s,
+      where the retinal thermal limit governs and the source is small.</aside>
+    <p class="lede" id="lede"></p>
+
+    <div class="notice" role="note">
+      <span class="lab"><b>Notice</b> · educational only</span>
+      <span id="disclaimer"></span>
+    </div>
+
+    <h2><span class="secno">12.1</span>The beam</h2>
+    <aside class="sn"><span class="lab">Assumption.</span>Beam: 1/e² diameter (data sheets). Growth: Gaussian
+      √(<i>a</i>² + (<i>r</i>φ)²), waist at the aperture (ANSI Z136.1 NOHD).</aside>
+    <p class="prose-inputs">Take a beam of
+      <input data-k="P" inputmode="decimal" aria-label="Power, mW" value="100"><span class="v" data-v="P">100</span>&#8239;<span class="unit">mW</span>
+      at <input data-k="lam" inputmode="decimal" aria-label="Wavelength, nm" value="532"><span class="v" data-v="lam">532</span>&#8239;<span class="unit">nm</span>,
+      <input data-k="a" inputmode="decimal" aria-label="Beam diameter at the aperture, mm" value="2"><span class="v" data-v="a">2</span>&#8239;<span class="unit">mm</span>
+      across at the aperture (1/e² diameter), spreading with a full divergence of
+      <input data-k="phi" inputmode="decimal" aria-label="Full divergence, mrad" value="1"><span class="v" data-v="phi">1</span>&#8239;<span class="unit">mrad</span>.
+      An eye looks into it for up to
+      <input data-k="t" inputmode="decimal" aria-label="Exposure time, s" value="0.25"><span class="v" data-v="t">0.25</span>&#8239;<span class="unit">s</span>,
+      and the power is multiplied by a safety factor of
+      <input data-k="SF" inputmode="decimal" aria-label="Safety factor" value="1"><span class="v" data-v="SF">1</span>.</p>
+
+    <div class="inblock" role="group" aria-label="Inputs">
+      <div class="row"><label for="m-P">Power <span class="sym">P</span></label><input id="m-P" data-k="P" inputmode="decimal" value="100"><span class="u">mW</span></div>
+      <div class="row"><label for="m-lam">Wavelength <span class="sym">λ</span></label><input id="m-lam" data-k="lam" inputmode="decimal" value="532"><span class="u">nm</span></div>
+      <div class="row"><label for="m-a">Beam diameter, 1/e² <span class="sym">a</span></label><input id="m-a" data-k="a" inputmode="decimal" value="2"><span class="u">mm</span></div>
+      <div class="row"><label for="m-phi">Divergence, full <span class="sym">φ</span></label><input id="m-phi" data-k="phi" inputmode="decimal" value="1"><span class="u">mrad</span></div>
+      <div class="row"><label for="m-t">Exposure time <span class="sym">t</span></label><input id="m-t" data-k="t" inputmode="decimal" value="0.25"><span class="u">s</span></div>
+      <div class="row"><label for="m-SF">Safety factor <span class="sym">SF</span></label><input id="m-SF" data-k="SF" inputmode="decimal" value="1"><span class="u">×</span></div>
+    </div>
+
+    <h2><span class="secno">12.2</span>Result</h2>
+    <div class="result-head" aria-live="polite">
+      <span class="what">nohd</span>
+      <span class="big" id="nohd-big">99.75&#8239;<span class="u">m</span></span>
+      <span class="gov" id="gov">Governing limit: retina, thermal (ICNIRP 2013, small source).</span>
+    </div>
+    <table class="results-t">
+      <tbody>
+        <tr><th scope="row">1/e² beam diameter at the NOHD, <span class="sym">d</span></th><td id="o-d"></td></tr>
+        <tr><th scope="row">Growth length, <span class="sym">a</span>/<span class="sym">φ</span> (diameter ×√2)</th><td id="o-ap"></td></tr>
+        <tr><th scope="row">Exposure limit, <span class="sym">H</span></th><td id="o-H"></td></tr>
+        <tr><th scope="row">As irradiance, <span class="sym">E</span><sub>MPE</sub> = <span class="sym">H</span>/<span class="sym">t</span></th><td id="o-E"></td></tr>
+        <tr><th scope="row">Largest power through the aperture</th><td id="o-Pmax"></td></tr>
+        <tr><th scope="row">Limiting aperture, <span class="sym">D</span></th><td id="o-D"></td></tr>
+      </tbody>
+    </table>
+    <aside class="sn"><span class="lab">Scope.</span>From 400 to 700 nm this limit does not depend on λ, so here the
+      wavelength changes only the colour. Above 700 nm the factor <i>C</i><sub>A</sub> raises the limit; the real page handles it.</aside>
+
+    <figure class="diagram wide" style="margin-top:30px">
+      <div id="beam"></div>
+      <figcaption id="beam-cap"></figcaption>
+    </figure>
+
+    <h2><span class="secno">12.3</span>Method</h2>
+    <aside class="sn"><span class="lab">Note.</span>A Gaussian beam of 1/e² diameter <i>d</i> puts a fraction
+      1 − e<sup>−2<i>D</i>²/<i>d</i>²</sup> of its power through a centred aperture <i>D</i>. Equation (2) finds the <i>d</i>
+      at which that power equals the limit; (1) finds how far the beam travels to grow to it.</aside>
+    <p>The distance is where the beam has spread enough that the power entering a 7&#8239;mm pupil falls to the exposure limit.</p>
+    <div class="eq" role="math" aria-label="NOHD equals one over phi times the square root of, d squared minus a squared">
+      <span class="body">NOHD&nbsp;=&nbsp;<span class="frac"><span>1</span><span><var>φ</var></span></span><span class="sqrt"><span class="rad">√</span><span class="under"><var>d</var>²&nbsp;−&nbsp;<var>a</var>²</span></span></span>
+      <span class="no">(1)</span>
+    </div>
+    <div class="eq" role="math" aria-label="d squared equals 2 D squared over minus the natural log of 1 minus x, where x equals pi D squared E MPE over 4 P times SF">
+      <span class="body"><var>d</var>²&nbsp;=&nbsp;<span class="frac"><span>2<var>D</var>²</span><span>−ln(1&nbsp;−&nbsp;<var>x</var>)</span></span>,&emsp;<var>x</var>&nbsp;=&nbsp;<span class="frac"><span>π<var>D</var>²<var>E</var><sub>MPE</sub></span><span>4<var>P</var>&#8202;·&#8202;SF</span></span></span>
+      <span class="no">(2)</span>
+    </div>
+    <aside class="sn"><span class="lab">Standard.</span>ICNIRP 2013, Table 5: retinal thermal limit for a small source,
+      400–700 nm, 1.8 × 10<sup>−5</sup> s ≤ <i>t</i> &lt; 10 s, with <i>C</i><sub>E</sub> = 1.</aside>
+    <div class="eq" role="math" aria-label="E MPE equals H over t, with H equal to 18 t to the 0.75 joules per square metre">
+      <span class="body"><var>E</var><sub>MPE</sub>&nbsp;=&nbsp;<span class="frac"><span><var>H</var></span><span><var>t</var></span></span>,&emsp;<var>H</var>&nbsp;=&nbsp;18&#8202;<var>t</var><sup>0.75</sup>&nbsp;J&#8202;m<sup>−2</sup></span>
+      <span class="no">(3)</span>
+    </div>
+    <ul class="where">
+      <li><var>P</var>, power; SF, safety factor on the power; <var>a</var>, 1/e² diameter at the aperture; <var>φ</var>, full divergence;</li>
+      <li><var>D</var> = 7&#8239;mm, limiting aperture; <var>t</var>, exposure time; <var>d</var>, 1/e² diameter at the NOHD.</li>
+    </ul>
+    <p class="worked" id="worked"></p>
+
+    <h2><span class="secno">12.4</span>References</h2>
+    <ol class="refs" id="refs"></ol>
+
+    <h2><span class="secno">12.5</span>Related</h2>
+    <ul class="related" id="related"></ul>
+  </main>
+
+  <footer class="colophon">
+    <nav class="cnav" aria-label="Site"><a href="#">About</a><a href="#">Sources</a><a href="#">Privacy</a></nav>
+    <p>Set in Spectral and JetBrains Mono. The beam and the page are drawn in an sRGB approximation of λ after D. Bruton (1996);
+      a screen can only suggest a pure spectral line.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  const S = window.SITE, N = S.nohd, esc = Spectral.esc, O = window.Optics;
+  document.getElementById('lede').innerHTML = esc(N.lede).replace(' up to t,', ' up to <i>t</i>,');
+  const d = S.laserSafetyHub.disclaimer, dash = d.indexOf('—');
+  document.getElementById('disclaimer').innerHTML = `<b>${esc(d.slice(0, dash).trim())}</b> — ${esc(d.slice(dash + 1).trim())}`;
+  document.getElementById('refs').innerHTML = N.references.map((r) => `<li>${esc(r).replace(/(Health Phys\.|Safety of laser products)/, '<i>$1</i>')}</li>`).join('');
+  document.getElementById('related').innerHTML = N.related.map((r) => `<li><a href="#">${esc(r)}</a></li>`).join('');
+
+  // inputs: one state, many fields (prose inputs, the phone block, the λ strip)
+  const LIM = { P: [0.001, 1e6], lam: [400, 700], a: [0.01, 100], phi: [0.01, 100], t: [1.8e-5, 9.9], SF: [1, 1000] };
+  const st = { P: N.inputs.power_mW, lam: N.inputs.wavelength_nm, a: N.inputs.beamDiameter_mm, phi: N.inputs.divergence_mrad, t: N.inputs.exposure_s, SF: N.inputs.safetyFactor };
+  const fields = [...document.querySelectorAll('[data-k]')];
+  const clamp = (k, v) => Math.min(LIM[k][1], Math.max(LIM[k][0], v));
+  const show = (v) => String(+v.toPrecision(6));
+  const sizeIt = (el) => { if (el.closest('.prose-inputs')) el.style.width = Math.max(3, el.value.length + 1) + 'ch'; };
+
+  function sync(except) {
+    fields.forEach((f) => { if (f !== except) { f.value = show(st[f.dataset.k]); sizeIt(f); } });
+    document.querySelectorAll('[data-v]').forEach((s) => (s.textContent = show(st[s.dataset.v])));
+  }
+  fields.forEach((f) => {
+    sizeIt(f);
+    f.addEventListener('input', () => {
+      const v = parseFloat(String(f.value).replace(',', '.'));
+      sizeIt(f);
+      if (!isFinite(v) || v <= 0) return;
+      st[f.dataset.k] = clamp(f.dataset.k, v);
+      sync(f); update();
+    });
+    f.addEventListener('change', () => sync(null));
+  });
+
+  const rb = Spectral.ribbon(document.getElementById('ribbon'), { marker: st.lam, zoom: [400, 700], label: 'Spectrum from 180 nm to 1 mm with the beam wavelength marked' });
+  document.getElementById('lam-range').style.setProperty('--strip', Spectral.cssSpectrum(400, 700));
+
+  const fmt = (v, dp) => v.toFixed(dp);
+  function dist(m) {
+    if (!isFinite(m)) return ['∞', ''];
+    if (m === 0) return ['0', 'm'];
+    if (m < 1) return [fmt(m * 100, 1), 'cm'];
+    if (m < 1000) return [fmt(m, 2), 'm'];
+    return [fmt(m / 1000, 2), 'km'];
+  }
+  const diam = (m) => (m < 1 ? [fmt(m * 100, 2), 'cm'] : [fmt(m, 2), 'm']);
+  const U = (pair) => `${pair[0]}&#8239;<span class="u">${pair[1]}</span>`;
+  const $ = (id) => document.getElementById(id);
+
+  let accent;
+  function update() {
+    const p = { P: st.P / 1000, a: st.a / 1000, phi: st.phi / 1000, t: st.t, SF: st.SF };
+    const r = O.nohd(p);
+    accent = Spectral.applyAccent(st.lam);
+    $('rh-l').textContent = `λ ${Spectral.fmtNm(st.lam)} nm`;
+    rb.setMarker(st.lam);
+
+    $('nohd-big').innerHTML = U(dist(r.nohd));
+    $('gov').textContent = r.nohd > 0
+      ? 'Governing limit: retina, thermal (ICNIRP 2013, small source).'
+      : 'Governing limit: retina, thermal. The beam is already within the limit at the aperture: there is no hazard zone.';
+    $('o-d').innerHTML = r.nohd > 0 ? U(diam(r.diameterAtNohd)) : '—';
+    $('o-ap').innerHTML = U([fmt(r.rayleigh, 2), 'm']);
+    $('o-H').innerHTML = U([fmt(r.H, 2), 'J/m²']);
+    $('o-E').innerHTML = U([fmt(r.mpe, 1), 'W/m²']);
+    $('o-Pmax').innerHTML = U([fmt((r.mpe * Math.PI * O.D * O.D) / 4 * 1000, 3), 'mW']);
+    $('o-D').innerHTML = U([fmt(O.D * 1000, 2), 'mm']);
+
+    const x = (r.mpe * Math.PI * O.D * O.D) / (4 * p.P * p.SF);
+    $('worked').innerHTML = r.nohd > 0
+      ? `<span class="runin">Worked through.</span> With the values above, <i>E</i><sub>MPE</sub> = <span class="num">${fmt(r.mpe, 2)}</span> W&#8202;m<sup>−2</sup>,
+         <i>x</i> = <span class="num">${x.toPrecision(3)}</span>, <i>d</i> = <span class="num">${diam(r.diameterAtNohd).join('&#8239;')}</span>, and so
+         NOHD = <span class="num">${dist(r.nohd).join('&#8239;')}</span>.`
+      : `<span class="runin">Worked through.</span> Here <i>x</i> = <span class="num">${x.toPrecision(3)}</span>${x >= 1 ? ' ≥ 1: even all of the beam through the aperture stays within the limit' : ': the beam leaves the aperture already wider than the <i>d</i> of (2)'}, so NOHD = 0.`;
+    drawBeam(r, p);
+  }
+
+  // Figure 12.2: the beam's 1/e² envelope in its own colour, NOHD marked
+  const host = $('beam');
+  function niceUp(v) {
+    const e = Math.pow(10, Math.floor(Math.log10(v))), m = v / e;
+    const s = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((q) => q >= m - 1e-9);
+    return s * e;
+  }
+  function tickStep(rmax) {
+    const raw = rmax / 4, e = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / e;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * e;
+  }
+  let lastR, lastP;
+  function drawBeam(r, p) {
+    lastR = r; lastP = p;
+    const W = Math.max(280, host.clientWidth), H = W < 560 ? 230 : 270;
+    const mT = 40, mB = 30, laserW = 14, x0 = laserW + 2, x1 = W - 12;
+    const unit = r.nohd >= 1000 ? 1000 : r.nohd < 1 && r.nohd > 0 ? 0.01 : 1, uName = unit === 1000 ? 'km' : unit === 0.01 ? 'cm' : 'm';
+    const rmax = r.nohd > 0 ? niceUp(r.nohd * 1.3 / unit) * unit : niceUp(Math.max(p.a / p.phi * 4, 1));
+    const X = (z) => x0 + (z / rmax) * (x1 - x0);
+    const cy = mT + (H - mT - mB) / 2, half = ((H - mT - mB) / 2) * 0.9;
+    const dmax = O.beamDiameter(p.a, p.phi, rmax);
+    const Y = (dd) => (dd / dmax) * half; // half-height for diameter dd
+    const ex = (half / (dmax / 2)) / ((x1 - x0) / rmax);
+    const beam = Optics.wavelengthToRGB(st.lam);
+    const o = [];
+    const N = 120, top = [], bot = [];
+    for (let i = 0; i <= N; i++) {
+      const z = (rmax * i) / N, h = Y(O.beamDiameter(p.a, p.phi, z));
+      top.push(`${X(z).toFixed(1)},${(cy - h).toFixed(1)}`); bot.unshift(`${X(z).toFixed(1)},${(cy + h).toFixed(1)}`);
+    }
+    const env = `M${top.join(' L')} L${bot.join(' L')} Z`;
+    o.push(`<defs><clipPath id="envc"><path d="${env}"/></clipPath></defs>`);
+    // axis
+    const ay = H - mB + 6, step = tickStep(rmax / unit) * unit;
+    o.push(`<line x1="${x0}" x2="${x1}" y1="${ay}" y2="${ay}" stroke="#1d1d1f" stroke-width="1"/>`);
+    for (let z = 0; z <= rmax + 1e-9; z += step) {
+      const last = z + step > rmax + 1e-9;
+      o.push(`<line x1="${X(z)}" x2="${X(z)}" y1="${ay}" y2="${ay + 5}" stroke="#1d1d1f"/>`);
+      o.push(`<text x="${X(z)}" y="${ay + 18}" text-anchor="${last ? 'end' : z === 0 ? 'start' : 'middle'}">${+(z / unit).toPrecision(4)}${last ? ' ' + uName : ''}</text>`);
+    }
+    o.push(`<line x1="${x0}" x2="${x1}" y1="${cy}" y2="${cy}" stroke="#1d1d1f" stroke-width="0.6" stroke-dasharray="6 4" opacity="0.5"/>`);
+    // beam: dense in the hazard zone, faint beyond it
+    const xn = r.nohd > 0 ? X(Math.min(r.nohd, rmax)) : x0;
+    o.push(`<g clip-path="url(#envc)"><rect x="${x0}" y="0" width="${xn - x0}" height="${H}" fill="${beam}" opacity="0.62"/><rect x="${xn}" y="0" width="${x1 - xn}" height="${H}" fill="${beam}" opacity="0.2"/></g>`);
+    o.push(`<path d="${env}" fill="none" stroke="${accent.text}" stroke-width="1.25"/>`);
+    // laser body
+    const lh = Math.max(14, 2 * Y(p.a) + 8);
+    o.push(`<rect x="0" y="${cy - lh / 2}" width="${laserW}" height="${lh}" fill="#1d1d1f"/>`);
+    if (r.nohd > 0) {
+      const hn = Y(r.diameterAtNohd), ha = Y(O.D);
+      o.push(`<line x1="${xn}" x2="${xn}" y1="${mT - 6}" y2="${ay}" stroke="#1d1d1f" stroke-width="1.2" stroke-dasharray="3 3"/>`);
+      o.push(`<rect x="${xn - 1.5}" y="${cy - ha}" width="3" height="${2 * ha}" fill="#1d1d1f"><title>7 mm aperture</title></rect>`);
+      const l1 = `NOHD ${dist(r.nohd).join(' ')}`, l2 = `d = ${diam(r.diameterAtNohd).join(' ')}`;
+      const anchor = xn > W - 70 ? 'end' : xn < 70 ? 'start' : 'middle';
+      o.push(`<text class="nlbl halo" x="${xn}" y="${mT - 24}" text-anchor="${anchor}">${l1}</text>`);
+      o.push(`<text class="halo" x="${xn}" y="${mT - 11}" text-anchor="${anchor}">${l2}</text>`);
+      const hz = (x0 + xn) / 2;
+      if (xn - x0 > 120) o.push(`<text class="lbl halo" x="${hz}" y="${cy - Y(O.beamDiameter(p.a, p.phi, rmax * (hz - x0) / (x1 - x0))) - 9}" text-anchor="middle">nominal hazard zone</text>`);
+      if (x1 - xn > 120) o.push(`<text class="lbl halo" x="${(xn + x1) / 2}" y="${ay - 8}" text-anchor="middle">below the limit</text>`);
+    } else {
+      o.push(`<text class="lbl halo" x="${(x0 + x1) / 2}" y="${mT - 14}" text-anchor="middle">no hazard zone: within the limit from the aperture on</text>`);
+    }
+    host.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Side view of the beam: its 1/e² envelope widening from the laser, with the NOHD marked">${o.join('')}</svg>`;
+    const exs = ex >= 100 ? Math.round(ex / 10) * 10 : Math.round(ex);
+    $('beam-cap').innerHTML = `<span class="fig">Figure 12.2.</span> The beam drawn in its own colour, λ = ${Spectral.fmtNm(st.lam)} nm: the 1/e²
+      envelope √(<i>a</i>² + (<i>r</i>φ)²) out to ${dist(rmax).join('&#8239;')}, side view, vertical scale ×${exs.toLocaleString('en-GB')}.
+      ${r.nohd > 0 ? 'Inside the NOHD (dense) the 7&#8239;mm aperture, the black bar, collects more than the limit; beyond it, less.' : ''}`;
+  }
+  new ResizeObserver(() => lastR && drawBeam(lastR, lastP)).observe(host);
+
+  sync(null);
+  update();
+})();
+</script>
+</body>
+</html>
