@@ -287,16 +287,11 @@
 
   // ---------- Fig. 1: side elevation ----------
   const fig1 = $('fig1');
+  let curRange = null;
   function range(p, res) {
     let rmin = 0.01;
     if (res.nohd > 0 && res.nohd < 0.03) rmin = res.nohd / 3;
     let rmax = Math.max(10, res.nohd * 3, res.rayleigh * 5);
-    // keep room to the right of the NOHD for the eye and its label on narrow drawings
-    const W = fig1.parentNode.clientWidth || 800;
-    if (res.nohd > rmin && isFinite(res.nohd)) {
-      const room = W < 600 ? 0.72 : 0.84;
-      rmax = Math.max(rmax, rmin * Math.pow(res.nohd / rmin, 1 / room));
-    }
     rmax = Math.min(rmax, 1e7);
     return [rmin, rmax];
   }
@@ -307,12 +302,23 @@
     const xh = small ? 46 : 92, x0 = xh + (small ? 28 : 46), x1 = W - (small ? 14 : 28);
     const dimY = small ? 30 : 34, yTop = small ? 60 : 70, yAxis = H - 36, yBot = yAxis - 14;
     const yc = (yTop + yBot) / 2, half = (yBot - yTop) / 2;
-    const [rmin, rmax] = range(p, res);
-    const lr = Math.log10(rmax / rmin);
-    const X = (r) => x0 + (Math.log10(r / rmin) / lr) * (x1 - x0);
     const h0 = 0.5e-3, F = (h) => Math.log10(1 + h / h0);
-    const hMax = Math.max(O.beamDiameter(p.a, p.phi, rmax) / 2, 6e-3) * 1.1;
-    const off = (h) => (half * F(h)) / F(hMax);
+    let [rmin, rmax] = range(p, res);
+    let lr, X, hMax, off;
+    const fit = () => {
+      lr = Math.log10(rmax / rmin);
+      X = (r) => x0 + (Math.log10(r / rmin) / lr) * (x1 - x0);
+      hMax = Math.max(O.beamDiameter(p.a, p.phi, rmax) / 2, 6e-3) * 1.1;
+      off = (h) => (half * F(h)) / F(hMax);
+    };
+    fit();
+    // widen the distance range until the eye symbol at the NOHD fits inside the drawing
+    for (let i = 0; i < 24 && res.nohd > 0 && isFinite(res.nohd) && rmax < 1e7; i++) {
+      const R = off(O.D / 2) + (small ? 7 : 10);
+      if (X(res.nohd) + 2 * R + 8 <= x1) break;
+      rmax *= 1.25; fit();
+    }
+    curRange = [rmin, rmax];
     const beam = O.wavelengthToRGB(p.lam);
     document.documentElement.style.setProperty('--beam', beam);
     let s = `<defs>
@@ -350,7 +356,7 @@
     s += `<line x1="${xm + 4}" y1="${yAxis}" x2="${x0}" y2="${yAxis}" stroke="${INK}" stroke-width="1.1"/>`;
     s += `<line x1="${xh}" y1="${yAxis}" x2="${xh}" y2="${yAxis + 6}" stroke="${INK}"/><text class="tk" x="${xh}" y="${yAxis + 19}" text-anchor="middle">0</text>`;
     const d0 = Math.ceil(Math.log10(rmin) - 1e-9), d1 = Math.floor(Math.log10(rmax) + 1e-9);
-    const every = small && d1 - d0 > 5 ? 2 : 1;
+    const every = Math.max(1, Math.ceil(50 / ((x1 - x0) / lr)));
     for (let d = Math.floor(Math.log10(rmin)); d <= d1; d++) {
       for (let k = 1; k < 10; k++) {
         const r = k * Math.pow(10, d);
@@ -412,7 +418,7 @@
     const H = W < 500 ? 230 : 270;
     svgSize(fig2, W, H);
     const L = 50, Rm = 14, T = 16, B = 40;
-    const [rmin, rmax] = range(p, res);
+    const [rmin, rmax] = curRange || range(p, res);
     const ratio = (r) => O.hazardRatio(p, r);
     let yHi = Math.ceil(Math.log10(Math.max(ratio(rmin), 3)));
     let yLo = Math.floor(Math.log10(Math.min(ratio(rmax), 0.3)));
@@ -432,7 +438,7 @@
     }
     s += `<rect x="${L}" y="${T}" width="${W - L - Rm}" height="${H - T - B}" fill="none" stroke="${INK}" stroke-width="1.2"/>`;
     // ticks
-    const step = W < 500 && xl1 - xl0 > 5 ? 2 : 1;
+    const step = Math.max(1, Math.ceil(50 / ((W - L - Rm) / (xl1 - xl0))));
     for (let d = Math.ceil(xl0 - 1e-9); d <= Math.floor(xl1 + 1e-9); d++) {
       if ((d - Math.ceil(xl0 - 1e-9)) % step) continue;
       s += `<text class="tk" x="${X(Math.pow(10, d))}" y="${H - B + 16}" text-anchor="middle">${dist(Math.pow(10, d))}</text>`;

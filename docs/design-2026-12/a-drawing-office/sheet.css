@@ -113,7 +113,7 @@ table.parts { width: 100%; border-collapse: collapse; border: 1.5px solid var(--
 .parts .no { font: 500 15px/1.4 var(--mono); width: 4.2em; white-space: nowrap; }
 .parts .qty { font: 500 16px/1.4 var(--mono); text-align: right; width: 4em; }
 .parts .nm a, .parts .nm { font: 600 17px/1.3 var(--cond); }
-.parts .nm a { display: inline-block; min-height: 24px; }
+.parts .nm a { display: inline-flex; align-items: center; min-height: 40px; margin: -8px 0; }
 .parts tr.hl td { background: var(--hl); }
 .parts tfoot td { border-top: 1.5px solid var(--ink); font: 600 16px/1.3 var(--cond); }
 .parts tfoot .qty { font-family: var(--mono); }
@@ -145,6 +145,7 @@ table.parts { width: 100%; border-collapse: collapse; border: 1.5px solid var(--
 .notes h2 { font-size: 17px; margin-bottom: 6px; }
 .notes ol { margin: 0; padding-left: 1.6em; font-size: 15px; line-height: 1.5; color: var(--ink); }
 .notes li { margin-bottom: 4px; }
+.notes a { display: inline-block; padding: 10px 0; margin: -10px 0; }
 .notes li::marker { font-family: var(--mono); font-size: 13px; }
 
 /* ---------- drawing fields (inputs) ---------- */

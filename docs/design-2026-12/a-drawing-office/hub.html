@@ -196,7 +196,7 @@
     s += `<text class="dim" x="${(xa + xb) / 2}" y="${yD - 8}" text-anchor="middle">180 nm – 1 mm, ICNIRP 2013 tables</text>`;
     // red dimension below: retinal hazard region 400..1400 nm
     const yR = 146, xr0 = X(400e-9), xr1 = X(1400e-9);
-    s += `<path d="M${xr0} ${yA + 2}V${yR + 6}M${xr1} ${yA + 2}V${yR + 6}" stroke="#b3261e" stroke-width="0.8" stroke-dasharray="${small ? '0' : '0'}"/>`;
+    s += `<path d="M${xr0} ${yA + 2}V${yR + 6}M${xr1} ${yA + 2}V${yR + 6}" stroke="#b3261e" stroke-width="0.8"/>`;
     s += `<line x1="${xr0}" y1="${yR}" x2="${xr1}" y2="${yR}" stroke="#b3261e" stroke-width="1" marker-start="url(#ar)" marker-end="url(#ar)"/>`;
     s += `<text class="dim red" x="${xr1 + 8}" y="${yR + 5}">Retinal hazard, 400–1400 nm</text>`;
     // band labels

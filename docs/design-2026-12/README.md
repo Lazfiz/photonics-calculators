@@ -55,3 +55,107 @@ outside hosts.)
 | [HyperPhysics](http://hyperphysics.phy-astr.gsu.edu/hphys.html) | A decades-old reference navigated by hand-drawn concept maps; click a variable on a formula page to solve for it. | A concept-map index linking calculators by the physics (power → irradiance → MPE → NOHD) instead of identical cards. |
 | [refractiveindex.info](https://refractiveindex.info/) | A data browser organised as shelf → book → page, with n and k plots and the source cited for every dataset. Its character is dense usefulness. | A material picker as a browsable library with the source and range beside every value. |
 | [Gwern.net](https://gwern.net/) | Monochrome book typography: sidenotes, drop caps, small caps, hover previews of links and annotations. | Hover previews for definitions ("Rayleigh range", "M²") and caveats as sidenotes, not modals. |
+
+## 3. Three directions
+
+Screenshots of every page at both widths are in `screenshots/<direction>/` (`index`, `hub`, `calculator` × `desktop`,
+`phone`).
+
+All three use the same real content: the 11 categories and their counts (415 calculators), the Laser Safety hub's six
+groups, and the NOHD calculator at its defaults (100 mW, 532 nm, 0.25 s, 2 mm, 1 mrad → **99.75 m**). The numbers are
+computed live in `shared/physics.js`, so moving an input in any mockup changes the result, the figure and the chart
+together. No framework: plain HTML, CSS and a little vanilla JS. Phone-first; neither width scrolls sideways. Body text
+and readouts pass WCAG AA (4.5:1) on their backgrounds.
+
+### A. Drawing office — `a-drawing-office/`
+
+An engineering drawing sheet: the site as the plates of an optical bench drawn by hand in a lab notebook.
+
+- **Type.** IBM Plex Sans Condensed for headings and labels, Plex Mono for every number and unit, Plex Serif for prose.
+- **Colour.** Drafting paper `#f3efe4` with a faint 5 mm grid, ink `#1c1a16`, and one red `#b3261e` used only for
+  hazards, dimension lines and the answer. No gradients, no shadows.
+- **Layout.** No hero: a plain title, one sentence of fact and a search box drawn as a title-block field. Lines are
+  ruled, not boxed; figures carry numbered captions.
+- **Signature.** The home page is an inked optical bench (laser, lens, splitter, fibre, grating, detector…) with **11
+  numbered balloons**, one per category, and a parts list beside it that links to each hub. On the calculator, Fig. 1 is
+  a live side view of the beam spreading from the aperture to the 7 mm pupil with a red dimension line "NOHD = 99.75 m";
+  Fig. 2 is the exposure/limit graph on log–log axes.
+- **Phone.** The bench figure scrolls sideways inside its own frame; the parts list below it is the real navigation.
+
+
+### B. Bench instrument — `b-instrument/`
+
+The site as a rack of lab instruments: every calculator is a front panel.
+
+- **Type.** Chivo Mono for legends (lowercase, like a device manual) and DSEG7, a seven-segment display font, for
+  readouts.
+- **Colour.** Dark, but warm graphite rather than navy: chassis `#1c1b19`, module `#262421`. P31 phosphor green
+  `#7dff9b` for live readouts, safety orange `#ff6b1a` for hazards and the answer. Nothing else is coloured.
+- **Layout.** Home is a rack on a 12-column, 1U-row grid with modules of different widths, like real gear: each
+  category shows its count on a segment display, its featured calculators as patch jacks, and an "all N" key with an
+  LED. The hub is an orange laser-warning placard over numbered key banks (1.01–6.06).
+- **Signature.** The calculator has an oscilloscope screen (canvas) tracing exposure against the limit on log–log
+  graticule, with the cursor at the NOHD. On phone the NOHD readout is a sticky strip, so the answer is always in view
+  while you scroll the knobs.
+- **Phone.** Inputs come after the readout and the scope.
+
+### C. Spectral reference — `c-spectral/`
+
+The site as a printed optics reference book whose one colour system is the spectrum itself.
+
+- **Type.** Spectral (serif) for text, Spectral SC for headings and running heads, JetBrains Mono for numbers.
+- **Colour.** Paper `#fbfaf7`, ink `#1d1d1f`, greys at 8.9:1 and 5.6:1. The only colour is light: `--beam` is the pure
+  spectral colour of the page's wavelength (beams, swatches) and `--accent` is the same hue darkened until it passes AA
+  on paper (links, numbers). On the NOHD page it follows the wavelength you type, so a 532 nm page is green and a 450 nm
+  page blue; pages without a wavelength take a fixed one (the home page uses 555 nm).
+- **Layout.** A book: chapters, a table of contents, numbered equations, figures with captions, references as footnotes.
+  Inputs sit inline in the prose ("A **100 mW** beam at **532 nm**, viewed for **0.25 s**…").
+- **Signature.** A 180 nm – 1 mm logarithmic spectrum ribbon. On the home page it is Figure 1, with each chapter hung at
+  the band it works in (laser safety across the whole ICNIRP span, fibre on the 1260–1675 nm telecom bands, free-space
+  comms at 850 and 1550 nm, wave optics marked "any wavelength"), and the table of contents below it. On the calculator, a magnified visible band *is* the wavelength slider,
+  and Fig. 12.2 draws the beam in its true colour.
+- **Phone.** The first screen is the title, ribbon and prose; the first input is in the second paragraph, the result
+  just below.
+
+## 4. Recommendation and effort
+
+**I'd pick C, the spectral reference, as the site's system, and borrow A's dimensioned drawings for calculator
+figures.**
+
+- It is the only one whose colour is physics. No other calculator site can use the spectrum as its palette, and an
+  r/Optics reader sees it in a second: the 532 nm page is green because 532 nm is green. That answers the brief's "made by
+  someone who loves optics" more directly than any styling.
+- The content is long, cited and text-heavy (ledes, model notes, references on every page). A book serif with numbered
+  equations and footnotes makes that a strength; B's all-mono panels make long notes hard to read.
+- It scales to 415 pages with almost no per-page design: 279 of the 415 calculators already take a wavelength input, so
+  they get their accent for free; the rest take a fixed wavelength for their chapter.
+- It is light, readable outdoors on a phone, and prints well, which a reference people cite should.
+- A's dimension-line figures ("NOHD = 99.75 m" drawn to the beam) are the best thing in A and fit C's figures with
+  no change of language. A as a whole is beautiful but the most expensive and the least practical on phone.
+
+**B is the alternative if the owner wants maximum wow and to stay dark.** It is the most striking on first sight, the
+cheapest to build (it keeps the dark base), and the sticky readout is the best phone pattern of the three; that pattern
+is worth taking whichever direction wins. Its risks are that "retro instrument UI" is a known look, and seven-segment
+digits tire on long pages.
+
+Caveats seen in the mockups: B's phone inputs come after the readout and scope; C's first phone screen shows neither an
+input nor the result; A's bench figure scrolls sideways on phone.
+
+### Rough work to build
+
+Measured on main: 415 page-clients; 432 files with a `bg-gray-8xx/9xx` surface; **7070** Tailwind colour utilities
+(`text-/bg-/border-<colour>-<n>`) in `src/app` and `src/components`; 7 chart/plot theme files.
+
+| | B: instrument | C: spectral | A: drawing office |
+|---|---|---|---|
+| Base theme | Stays dark: swap the palette for CSS tokens (graphite, phosphor, orange); most `gray-9xx` classes keep working. | Light theme: a codemod from the 7070 colour classes to ~15 semantic tokens (`surface`, `ink`, `muted`, `rule`, `hazard`, `accent`…), then fix what the codemod can't. | Same codemod as C. |
+| Fonts | 2 (Chivo Mono, DSEG7 self-hosted). | 3 via `next/font`. | 3 via `next/font`. |
+| Shared components | Shell, inputs as labelled knobs/keys, result card as segment readout, sticky readout strip. | Shell as chapter page, inline-prose inputs (optional per page; the normal form still works), equation and footnote styles, ribbon. | Shell as drawing sheet, title block, balloon/parts-list nav. |
+| Charts (7 themes) | Restyle to scope (dark graticule). | Restyle to paper figure. | Restyle to paper figure. |
+| Signature | Rack home and scope: moderate. | Spectrum ribbon and λ accent hook (`--accent` from the page's wavelength input): moderate. | Inked bench home: large, hand-drawn SVG; per-calculator dimensioned figures: large, per page. |
+| Removes the audit's tells | Yes, except dark-UI familiarity. | Yes. | Yes. |
+| **Rough size** | **Smallest: ~1–2 weeks** of focused work. | **Medium: ~2–3 weeks**, mostly the codemod and checking 415 pages. | **Largest: ~3–4 weeks**, plus ongoing figure work per page. |
+
+In any direction, do these first, since they are cheap and fix the worst tells whatever is chosen: delete the
+`hoverDescription`s and most eyebrows, replace the ⚠️ emoji with a drawn icon, stop colour-coding result tiles by
+position, choose real typefaces, and on phone put the first input above the disclaimer (a one-line summary that expands).
