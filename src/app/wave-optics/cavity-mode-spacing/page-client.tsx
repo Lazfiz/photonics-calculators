@@ -4,6 +4,7 @@ import SimpleLineChart from "../../../components/simple-line-chart";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
+import { editCavityLink, resolveCavityLink, type CavityKey, type LegacyKey } from "../../../lib/cavity-legacy-link";
 import {
   gParameter, mirrorRadius, oneWayGouyPhase, resonatorFsr, resonatorStability, transverseModeSpacing, twoMirrorMode,
 } from "../../../physics/wave-optics/two-mirror-resonator";
@@ -16,7 +17,7 @@ const round6 = (x: number) => Number(x.toPrecision(6));
 const ORDER_COLORS = ["#60a5fa", "#34d399", "#facc15", "#fb923c", "#f87171"];
 
 // Old-link keys are not inputs of the calculator (the API schema leaves them out), so they are read through a helper.
-const useLegacyParam = (key: string) => useURLState(key, NaN)[0];
+const useLegacyParam = (key: string) => useURLState(key, NaN);
 
 export default function CavityModeSpacingPage() {
   // Links from the old cavity-stability page carry L, r1, r2 (mm) at a fixed 1064 nm instead of these keys.
@@ -25,18 +26,17 @@ export default function CavityModeSpacingPage() {
   const [r2Raw, setR2] = useURLState("R2", 100);
   const [wavelengthRaw, setWavelength] = useURLState("wavelength", 1550); // nm
   const [nRaw, setN] = useURLState("n", 1);
-  const oldL = useLegacyParam("L");
-  const oldR1 = useLegacyParam("r1");
-  const oldR2 = useLegacyParam("r2");
-  const oldLink = [oldL, oldR1, oldR2].some(Number.isFinite);
-  // A new key at its default is absent from the URL (the store drops default values), so an old link's value applies.
-  const oldOr = (raw: number, dflt: number, old: number, oldDefault: number) =>
-    oldLink && raw === dflt ? (Number.isFinite(old) ? old : oldDefault) : raw;
-
-  const lengthIn = oldOr(lengthRaw, 150, oldL, 500);
-  const r1In = oldOr(r1Raw, 100, oldR1, 1000);
-  const r2In = oldOr(r2Raw, 100, oldR2, 1000);
-  const wavelengthIn = oldLink && wavelengthRaw === 1550 ? 1064 : wavelengthRaw;
+  const [oldL, setOldL] = useLegacyParam("L");
+  const [oldR1, setOldR1] = useLegacyParam("r1");
+  const [oldR2, setOldR2] = useLegacyParam("r2");
+  const link = resolveCavityLink(
+    { cavityLength: lengthRaw, R1: r1Raw, R2: r2Raw, wavelength: wavelengthRaw }, { L: oldL, r1: oldR1, r2: oldR2 },
+  );
+  const { cavityLength: lengthIn, R1: r1In, R2: r2In, wavelength: wavelengthIn } = link.inputs;
+  const setters: Record<CavityKey | LegacyKey, (value: number) => void> = {
+    cavityLength: setLength, R1: setR1, R2: setR2, wavelength: setWavelength, L: setOldL, r1: setOldR1, r2: setOldR2,
+  };
+  const edit = (key: CavityKey) => (value: number) => editCavityLink((k, v) => setters[k](v), link, key, value);
 
   const L_mm = clamp(lengthIn, 0.1, 1e5, 150);
   const R1_mm = clamp(r1In, -1e7, 1e7, 100);
@@ -91,10 +91,10 @@ export default function CavityModeSpacingPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ValidatedNumberInput label="Mirror spacing L (mm)" value={lengthIn} onChange={setLength} min={0.1} max={1e5} step="any" />
-        <ValidatedNumberInput label="Mirror 1 radius R₁ (mm; 0 = flat, < 0 convex)" value={r1In} onChange={setR1} min={-1e7} max={1e7} step="any" />
-        <ValidatedNumberInput label="Mirror 2 radius R₂ (mm; 0 = flat, < 0 convex)" value={r2In} onChange={setR2} min={-1e7} max={1e7} step="any" />
-        <ValidatedNumberInput label="Wavelength λ (nm, vacuum)" value={wavelengthIn} onChange={setWavelength} min={200} max={11000} />
+        <ValidatedNumberInput label="Mirror spacing L (mm)" value={lengthIn} onChange={edit("cavityLength")} min={0.1} max={1e5} step="any" />
+        <ValidatedNumberInput label="Mirror 1 radius R₁ (mm; 0 = flat, < 0 convex)" value={r1In} onChange={edit("R1")} min={-1e7} max={1e7} step="any" />
+        <ValidatedNumberInput label="Mirror 2 radius R₂ (mm; 0 = flat, < 0 convex)" value={r2In} onChange={edit("R2")} min={-1e7} max={1e7} step="any" />
+        <ValidatedNumberInput label="Wavelength λ (nm, vacuum)" value={wavelengthIn} onChange={edit("wavelength")} min={200} max={11000} />
         <ValidatedNumberInput label="Refractive index n filling the cavity" value={nRaw} onChange={setN} min={1} max={4} step="any" />
       </div>
 
