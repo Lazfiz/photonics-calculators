@@ -683,8 +683,9 @@ export const fiberOptics: CalculatorEntry[] = [
   },
   {
     slug: "mode-field-diameter",
-    title: "Mode Field Diameter",
-    description: "Mode-field diameter (Petermann II and Gaussian fit), effective area, V, b and core confinement of a step-index single-mode fiber, with its bend loss.",
+    title: "Mode Field Diameter (MFD) Calculator",
+    heading: "Mode Field Diameter",
+    description: "Mode field diameter (MFD) of a step-index single-mode fiber, Petermann II and Gaussian fit, with effective area, V number, b, confinement and bend loss.",
     tier: "textbook",
     modelNote: "Exact LP01 of a weakly guiding step-index fibre: Petermann II MFD in closed form, Marcuse's Gaussian-fit MFD and πw² area, Marcuse bend loss with the elasto-optic R_eff ≈ 1.25R (on by default). Graded and trench profiles need a mode solver.",
     references: [

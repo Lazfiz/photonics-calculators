@@ -642,8 +642,9 @@ export const imaging: CalculatorEntry[] = [
   },
   {
     slug: "optical-power",
-    title: "Optical Power (Diopters)",
-    description: "Optical power in dioptres from focal length, and a two-element eye: Gullstrand's equation, refractive error from axial length, spectacle and contact lens power.",
+    title: "Optical Power Calculator (Diopters)",
+    heading: "Optical Power (Diopters)",
+    description: "Lens power in diopters from focal length, eye power by Gullstrand's equation, refractive error from axial length, and spectacle and contact lens power.",
     lede: "Optical power in dioptres from focal length, and a two-element eye: total power by Gullstrand's equation, refractive error from the axial length, and contact-lens and spectacle corrections.",
     tier: "textbook",
     modelNote: "Paraxial, unaccommodated eye of two thin elements in one medium, with Gullstrand's exact-eye powers as defaults. Thin elements shift the rear focal point about 0.1 mm forward of the thick-lens eye's, about 0.2 D of refraction.",
@@ -1221,7 +1222,7 @@ export const imaging: CalculatorEntry[] = [
   {
     slug: "two-photon-microscopy",
     title: "Two-Photon Microscopy Calculator",
-    description: "Calculate resolution, excitation volume, peak intensity, and depth penetration for two-photon fluorescence microscopy.",
+    description: "Two-photon microscope lateral and axial resolution, excitation volume, pulse energy, peak power and intensity at focus, and ballistic power at depth.",
     keywords: ["Two-Photon Excitation"],
     tier: "textbook",
     modelNote: "Gaussian fit to the diffraction-limited focus of a filled pupil, with Gaussian pulses. Its volume is 68 % of the vectorial one (Zipfel's single ratio, no NA range given), so V/0.68 is shown too. The depth model counts only ballistic excitation photons; aberrations and out-of-focus background are not included.",

@@ -205,8 +205,9 @@ export const thinFilm: CalculatorEntry[] = [
   },
   {
     slug: "dichroic",
-    title: "Dichroic Beam Splitter",
-    description: "Dichroic beam splitter at oblique incidence. Shows s- and p-polarisation splitting characteristic of dichroic filters used at 45°.",
+    title: "Dichroic Beam Splitter Calculator",
+    heading: "Dichroic Beam Splitter",
+    description: "Dichroic beam splitter at 45° or any angle: the s- and p-polarized reflection edges split as the layers' effective thickness shifts with cos θ.",
     lede: "Dichroic beam splitter at oblique incidence. Shows s- and p-polarisation splitting characteristic of dichroic filters used at 45°. Effective optical thickness shifts with cos(θ).",
     tier: "exact",
     modelNote: "Transfer matrix for s and p with constant, lossless indices; layers are quarter waves at normal incidence; back surface ignored. Unpolarized R is the mean of R_s and R_p. The centre shift shown is first order.",
@@ -455,7 +456,8 @@ export const thinFilm: CalculatorEntry[] = [
   },
   {
     slug: "quarter-wave",
-    title: "Quarter-Wave Thickness",
+    title: "Quarter-Wave Optical Thickness (QWOT)",
+    heading: "Quarter-Wave Thickness",
     description: "Quarter-wave optical thickness (QWOT): nd = λ/4, and the single-layer reflectance at the design wavelength. Zero reflectance when nfilm = √(ninc·nsub).",
     lede: "Quarter-wave optical thickness (QWOT): nd = λ/4. Optimal AR when nfilm = √(ninc·nsub).",
     tier: "exact",

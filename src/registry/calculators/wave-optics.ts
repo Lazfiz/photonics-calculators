@@ -371,8 +371,9 @@ export const waveOptics: CalculatorEntry[] = [
   },
   {
     slug: "m2-factor",
-    title: "Beam Quality Factor M²",
-    description: "M² = (π w₀ θ)/λ. M² = 1 for ideal Gaussian, higher for multimode beams.",
+    title: "Laser Beam Quality M² Calculator",
+    heading: "Beam Quality Factor M²",
+    description: "Laser beam quality M² = πw₀θ/(2λ) from waist radius, full-angle divergence and wavelength, with the beam parameter product and Rayleigh range.",
     keywords: ["Beam Quality M² Measurement"],
     tier: "exact",
     modelNote: "M² from the second-moment waist radius and far-field half angle, as ISO 11146 defines it. The result is only as good as the widths: a 1/e² or knife-edge width of a non-Gaussian beam gives a different M².",
@@ -461,7 +462,8 @@ export const waveOptics: CalculatorEntry[] = [
   },
   {
     slug: "optical-parametric-oscillator",
-    title: "Optical Parametric Oscillator",
+    title: "Optical Parametric Oscillator (OPO)",
+    heading: "Optical Parametric Oscillator",
     description: "Parametric gain, walk-off-limited interaction length and singly-resonant OPO threshold from pump wavelength, d_eff, beam radius and cavity loss.",
     tier: "textbook",
     modelNote: "Plane-wave estimate: perfect phase matching, no pump depletion, no focusing optimisation, idler not resonated. Presets: BBO type I (angle cut) and PPLN type 0 (Zelmon e-indices, d_eff = 2d₃₃/π, Δk gives the grating period). Pump walk-off enters through a near-field overlap length (pump and signal mode of equal radius, pump centred at mid-crystal), our own derivation: L for no walk-off, 2^¼·√π·w/ρ for a long crystal.",
