@@ -97,8 +97,9 @@ export const laserSafety: CalculatorEntry[] = [
   },
   {
     slug: "beam-diameter-conversion",
-    title: "Beam Diameter Conversion",
-    description: "Convert Gaussian beam diameters between the 1/e², 1/e and FWHM definitions and the waist radius w₀, with relative intensity levels.",
+    title: "Beam Diameter Converter: 1/e², FWHM",
+    heading: "Beam Diameter Conversion",
+    description: "Convert a Gaussian laser beam diameter between 1/e², 1/e and FWHM and to the waist radius w₀, with the relative intensity at each level.",
     tier: "exact",
     modelNote: "TEM₀₀ round beam I = I₀ exp(−2r²/w²): d(1/e²) = 2w, d(1/e) = d(1/e²)/√2, FWHM = √(ln2/2) d(1/e²) = 0.5887 d(1/e²). Not modelled: elliptical or non-Gaussian beams, second-moment widths.",
     references: [
@@ -446,8 +447,9 @@ export const laserSafety: CalculatorEntry[] = [
   },
   {
     slug: "multiple-wavelength",
-    title: "Multiple Wavelength MPE",
-    description: "Eye exposure to a multi-wavelength beam on the ICNIRP 2013 limits: lines absorbed in the same tissue add, while the retina and cornea count independently.",
+    title: "Multi-Wavelength Laser MPE Calculator",
+    heading: "Multiple Wavelength MPE",
+    description: "Eye MPE for a laser with several wavelengths on the ICNIRP 2013 limits: lines absorbed in the same tissue add; retina and cornea count separately.",
     lede: "Eye exposure to a beam with several wavelengths on the ICNIRP 2013 limits: lines absorbed in the same tissue add, while the retina and the cornea count independently.",
     tier: "exact",
     modelNote: "ICNIRP 2013 eye limits per line (point source, averaged over each aperture or, under 1 mm (1/e) on the cornea below 0.35 s, the peak (Table 5 note c), exposures up to t); shares add per tissue (retina; cornea and lens) as on p. 279. Not modelled: skin, pulses, lines of different beam size.",

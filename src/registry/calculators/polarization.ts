@@ -378,8 +378,9 @@ export const polarization: CalculatorEntry[] = [
   },
   {
     slug: "polarizer-extinction",
-    title: "Polarizer Extinction Ratio",
-    description: "Analyze extinction ratio, Malus's law with imperfect polarizers, and cascaded extinction performance.",
+    title: "Polarizer Extinction Ratio Calculator",
+    heading: "Polarizer Extinction Ratio",
+    description: "Polarizer extinction ratio in dB, Malus's law transmission through imperfect polarizers, and the extinction of polarizers in series.",
     tier: "exact",
     modelNote: "Ideal diattenuators: linearly polarized light at θ to the pass axis gives T∥cos²θ + T⊥sin²θ; aligned polarizers in series multiply both. Not modelled: depolarization, misalignment, reflections.",
     references: [goldsteinMueller, shurcliffParameters],
@@ -437,8 +438,9 @@ export const polarization: CalculatorEntry[] = [
   },
   {
     slug: "stokes",
-    title: "Stokes Parameters",
-    description: "Analyze polarization state from Stokes vector components with Poincaré-sphere visualization.",
+    title: "Stokes Parameters Calculator",
+    heading: "Stokes Parameters",
+    description: "Stokes parameters S₀–S₃ to degree of polarization (DOP, DOLP, DOCP), orientation and ellipticity angles and handedness, on a Poincaré sphere.",
     lede: "Analyze polarization state from Stokes vector components with sliders, presets, and Poincaré sphere visualization.",
     keywords: ["poincare sphere", "polarization state", "stokes vector"],
     priority: 94,

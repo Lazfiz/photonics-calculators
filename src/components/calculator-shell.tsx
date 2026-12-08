@@ -7,8 +7,9 @@ import ReportProblem from "./report-problem";
 import ShareButton from "./share-button";
 import UrlStateReveal from "./url-state-reveal";
 import { JsonLdScript } from "../lib/json-ld";
-import { displayName, findCalculator, getCalculator, getCategory, type Calculator } from "../registry";
+import { displayName, getCalculator, getCategory, type Calculator } from "../registry";
 import { calculatorJsonLd } from "../registry/metadata";
+import { relatedCalculators as relatedInRegistry } from "../registry/related";
 
 interface CalculatorShellProps {
   /** The page's registry key, `/<category>/<slug>`. */
@@ -17,12 +18,13 @@ interface CalculatorShellProps {
   maxWidthClassName?: string;
 }
 
-/** The registry's hand-picked links (at most four), named and described by their targets. */
+/** The hand-picked links, topped up with similar pages in the category (four in all), named by their targets. */
 function relatedCalculators(calculator: Calculator): RelatedCalculatorItem[] {
-  return (calculator.related ?? []).slice(0, 4).flatMap((link) => {
-    const target = findCalculator(link.href);
-    return target ? [{ href: target.href, label: displayName(target), desc: link.note ?? target.description }] : [];
-  });
+  return relatedInRegistry(calculator).map(({ calculator: target, note }) => ({
+    href: target.href,
+    label: displayName(target),
+    desc: note ?? target.description,
+  }));
 }
 
 /**

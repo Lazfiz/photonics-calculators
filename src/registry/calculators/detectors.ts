@@ -104,8 +104,9 @@ export const detectors: CalculatorEntry[] = [
   },
   {
     slug: "boxcar-integrator",
-    title: "Boxcar Integrator",
-    description: "Gated signal averaging of a repetitive pulse: gate-averaged signal, gate noise e_n·√NEB, SNR after N averages and the optimum gate width.",
+    title: "Boxcar Integrator Calculator",
+    heading: "Boxcar Integrator",
+    description: "Boxcar integrator for a repetitive pulse: signal and noise in a rectangular (boxcar) gate, SNR after N averages and the optimum gate width.",
     tier: "textbook",
     modelNote: "Gaussian pulse averaged over a rectangular gate; white input noise behind a single-pole input bandwidth, so the gate noise tends to e_n/√(2T) for wide gates. Shots average independently (√N). The optimum gate is found for the entered B; the pulse itself is not band-limited, so results need B·FWHM ≫ 1. Baseline drift, gate jitter, exponential (moving) averaging and 1/f noise are left out.",
     references: [
@@ -699,7 +700,8 @@ export const detectors: CalculatorEntry[] = [
   },
   {
     slug: "quantum-efficiency",
-    title: "Quantum Efficiency",
+    title: "Detector Quantum Efficiency Calculator",
+    heading: "Quantum Efficiency",
     description: "Quantum efficiency of Si and InGaAs detectors vs wavelength: collecting thickness, diffusion length, dead layer, reflection, fill factor and microlens gain.",
     lede: "Detector QE from the absorption coefficient: silicon photodiode, back-illuminated and deep-depletion CCD and front-illuminated CMOS structures, and an InGaAs p-i-n, with reflection, dead-layer and fill-factor losses.",
     keywords: ["CCD quantum efficiency", "CMOS quantum efficiency", "fill factor"],
@@ -790,8 +792,9 @@ export const detectors: CalculatorEntry[] = [
   },
   {
     slug: "shot-noise",
-    title: "Shot Noise",
-    description: "Shot noise current, SNR, and noise vs signal analysis for photodetectors.",
+    title: "Shot Noise Calculator",
+    heading: "Shot Noise",
+    description: "Photodetector shot noise current √(2qIB) from photocurrent and bandwidth, the SNR it allows, and how noise and SNR grow with the signal.",
     tier: "textbook",
     modelNote: "Poisson arrivals with a flat spectrum, √(2q·I·B), valid below the inverse transit time. Thermal and amplifier noise are left out.",
     references: [
