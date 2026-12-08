@@ -81,3 +81,16 @@ export function unintendedExposureTime(lambda: number): number {
   if (lambda <= AVERSION_LAMBDA_MAX * (1 + 1e-9)) return AVERSION_TIME;
   return NEAR_IR_UNINTENDED_TIME;
 }
+
+/**
+ * Warning when t is shorter than ICNIRP 2013's (p. 286) unintended-viewing time at λ (m): 0.25 s only holds for
+ * 400–700 nm, 10 s for 700–1400 nm. The scanning-mpe warning (audit U4), for the NOHD and OD pages too.
+ * Undefined when t is long enough.
+ */
+export function unintendedTimeWarning(wavelength: number, exposure: number): string | undefined {
+  const standardTime = unintendedExposureTime(wavelength);
+  if (!(exposure < standardTime)) return undefined;
+  return `ICNIRP 2013 (p. 286) assesses unintended viewing at this wavelength over ${standardTime} s` +
+    (wavelength < 400e-9 || wavelength > 700e-9 ? " (an invisible beam triggers no aversion response)" : "") +
+    `; the ${exposure} s entered is shorter, so these limits are less conservative.`;
+}

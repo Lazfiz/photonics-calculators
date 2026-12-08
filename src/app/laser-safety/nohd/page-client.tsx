@@ -10,6 +10,7 @@ import LaserSafetySuiteLinks from "../../../components/laser-safety-suite-links"
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
+import { unintendedTimeWarning } from "../../../physics/laser-safety/aversion-response";
 import {
   exposureLimit, eyeLimits, limitingAperture, limitMaxPower, T_MAX, T_MIN,
 } from "../../../physics/laser-safety/eye-exposure-limits";
@@ -58,6 +59,7 @@ export default function NOHDPage() {
     () => nominalOcularHazardDistance(lambda, effectivePower, beam, exposure),
     [lambda, effectivePower, beam, exposure],
   );
+  const shortTime = unintendedTimeWarning(lambda, exposure);
   const covered = !Number.isNaN(result.distance);
 
   const rows = useMemo(
@@ -133,6 +135,8 @@ export default function NOHDPage() {
           </p>
         </div>
       </div>
+
+      {shortTime && <p className="text-amber-300 mb-4">⚠️ {shortTime}</p>}
 
       {covered ? (
         <>

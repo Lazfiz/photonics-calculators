@@ -714,7 +714,7 @@ export const laserSafety: CalculatorEntry[] = [
     description: "Exposure limit of a monochromatic UV source at 180–400 nm: the ICNIRP S(λ)-weighted and UVA eye limits as irradiance, dose and largest power for a time.",
     lede: "Exposure limit of a monochromatic UV source at 180–400 nm: the ICNIRP S(λ)-weighted limit and the UVA eye limit as irradiance, dose and the largest source power for an exposure time.",
     tier: "exact",
-    modelNote: "Monochromatic source: S(λ)-weighted limit of 30 J/m² plus ICNIRP's unweighted UVA limit of 10⁴ J/m² (315–400 nm), within 8 h. ACGIH and IEC relax the UVA limit after 1000 s; ICNIRP, used here, does not.",
+    modelNote: "Monochromatic incoherent source (lamp, LED): S(λ)-weighted limit of 30 J/m² plus ICNIRP's unweighted UVA limit of 10⁴ J/m² (315–400 nm), within 8 h. ACGIH and IEC relax the UVA limit after 1000 s; ICNIRP, used here, does not. A laser has its own MPE (ICNIRP 2013 Table 5), up to 46× lower, shown beside it.",
     references: [
       {
         citation: "ICNIRP (2004). Guidelines on limits of exposure to ultraviolet radiation of wavelengths between 180 nm and 400 nm (incoherent optical radiation). Health Phys. 87(2), 171–186. Table 1 (S(λ) and the exposure limits).",
@@ -728,7 +728,7 @@ export const laserSafety: CalculatorEntry[] = [
     title: "UV Hazard Calculator",
     description: "UV hazard assessment with the ICNIRP/ACGIH actinic weighting function S(λ) and the UVA eye limit. Covers 180–400 nm.",
     tier: "exact",
-    modelNote: "Monochromatic source: S(λ)-weighted limit of 30 J/m² plus ICNIRP's unweighted UVA limit of 10⁴ J/m² (315–400 nm), within 8 h. ACGIH and IEC relax the UVA limit after 1000 s; ICNIRP, used here, does not.",
+    modelNote: "Monochromatic incoherent source (lamp, LED): S(λ)-weighted limit of 30 J/m² plus ICNIRP's unweighted UVA limit of 10⁴ J/m² (315–400 nm), within 8 h. ACGIH and IEC relax the UVA limit after 1000 s; ICNIRP, used here, does not. A laser has its own MPE (ICNIRP 2013 Table 5), up to 46× lower, shown beside it.",
     references: [
       {
         citation: "ICNIRP (2004). Guidelines on limits of exposure to ultraviolet radiation of wavelengths between 180 nm and 400 nm (incoherent optical radiation). Health Phys. 87(2), 171–186. Table 1 (S(λ) and the exposure limits).",

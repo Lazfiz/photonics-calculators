@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import ChartPanel from "../../../components/chart-panel";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import { useURLState } from "../../../hooks/use-url-state";
@@ -12,7 +12,9 @@ const W_PER_M2_TO_W_PER_CM2 = 1e-4;
 export default function PowerDensityPage() {
   const [power, setPower] = useURLState("power", 1, { min: 0 }); // W
   const [diameter, setDiameter] = useURLState("diameter", 1, { min: 0.01 }); // mm (1/e²)
-  const [beamProfile, setBeamProfile] = useState<BeamProfile>("gaussian");
+  // In the URL, so a shared top-hat result reloads as top-hat (bug hunt 2026-12: it was component state).
+  const [profileRaw, setBeamProfile] = useURLState("profile", "gaussian");
+  const beamProfile: BeamProfile = profileRaw === "tophat" ? "tophat" : "gaussian";
 
   const results = useMemo(() => {
     const r = beamIrradiance(power, diameter * 1e-3, beamProfile);

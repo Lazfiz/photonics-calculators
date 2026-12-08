@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   airyPeakNear,
   airyPeakWidth,
+  airyPlotWavelengths,
   coefficientOfFinesse,
   firstReflectionExtrema,
   netReflectionPhase,
@@ -128,4 +129,40 @@ test("wedgeFringeSpacing: λ/(2 n tan α), Hecht §9.4", () => {
   close(wedgeFringeSpacing(550 * NM, 1.5, (0.1 * Math.PI) / 180), 1.0504e-4, 1e-4, "Δx");
   assert.ok(Number.isNaN(wedgeFringeSpacing(550 * NM, 1.5, 0)), "α = 0");
   assert.ok(Number.isNaN(wedgeFringeSpacing(550 * NM, 0, 0.001)), "n = 0");
+});
+
+// Fabry–Pérot page plot (bug hunt 2026-12): a 100 µm cavity (n 1.5) at 250 µm, R = 0.99, is order 1: λ₁ = 2nd = 300 µm,
+// F = 4R/(1 − R)² = 39600, FWHM ≈ λ₁ w/(2π) with w = 4 asin(1/√F) = 0.020101: 959.8 nm. The window's lower edge
+// clamps to 1 nm, and the plot refined every order down to it: ~48 M points, a 10 s freeze (100 µm, 1 mm, 0.999: a
+// RangeError). Now: a few thousand points, still resolving the peak, and every peak of a high-finesse window kept.
+test("interference: Airy plot grid stays bounded at order 1 and resolves every peak", () => {
+  const T = (nd: number, F: number, wlNm: number) => 1 / (1 + F * Math.sin((2 * Math.PI * nd) / (wlNm * NM)) ** 2);
+  const nd = 1.5 * 100e3 * NM;
+  const F = coefficientOfFinesse(0.99);
+  close(F, 39600, 1e-6, "F");
+  const peak = airyPeakNear(nd, 250e3 * NM, F);
+  assert.equal(peak.order, 1);
+  close(peak.fwhm / NM, (300e3 * 4 * Math.asin(1 / Math.sqrt(39600))) / (2 * Math.PI), 0.05, "FWHM ≈ 959.8 nm");
+  const grid = airyPlotWavelengths(nd, peak, F);
+  assert.ok(grid.length < 5000, `${grid.length} points`);
+  const nearest = grid.reduce((a, w) => (Math.abs(w - 300e3) < Math.abs(a - 300e3) ? w : a));
+  assert.ok(Math.abs(nearest - 300e3) < peak.fwhm / NM / 20, "a point within FWHM/20 of λ₁");
+  assert.ok(T(nd, F, nearest) > 0.99, "the plotted top reaches T ≈ 1");
+  // The other case reported: 349 µm at 1 mm, R = 0.999.
+  const big = airyPlotWavelengths(1.5 * 349e3 * NM, airyPeakNear(1.5 * 349e3 * NM, 1e6 * NM, coefficientOfFinesse(0.999)), coefficientOfFinesse(0.999));
+  assert.ok(big.length > 0 && big.length < 5000, `${big.length} points`);
+  // Higher orders keep every peak in the window refined: nd = 750 nm, R = 0.999, near 550 nm (m = 3, window 300–700 nm
+  // holds λ₂…λ₅ = 750 (outside), 500, 375, 300 (edge)).
+  for (const [ndNm, wl] of [[750, 550], [750, 760], [5000, 1000]]) {
+    const F2 = coefficientOfFinesse(0.999);
+    const p = airyPeakNear(ndNm * NM, wl * NM, F2);
+    const g = airyPlotWavelengths(ndNm * NM, p, F2);
+    const lo = g[0], hi = g[g.length - 1];
+    for (let m = 1; (2 * ndNm) / m > lo; m++) {
+      const lm = (2 * ndNm) / m;
+      if (lm >= hi) continue;
+      const w = (p.fwhm / NM) * (lm / (p.wavelength / NM)) ** 2;
+      assert.ok(g.some((x) => Math.abs(x - lm) < w / 20), `nd ${ndNm}: peak m = ${m} at ${lm} nm resolved`);
+    }
+  }
 });
