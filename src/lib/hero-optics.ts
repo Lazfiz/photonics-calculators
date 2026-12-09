@@ -50,14 +50,49 @@ export function wavelengthBand(nm: number): string {
   return "L-band";
 }
 
-/** Display colours of the beam for a vacuum wavelength in nm, plus a label with the true wavelength and band. */
+/** Approximate sRGB of a visible wavelength (380–780 nm), as [r, g, b] in 0–255. Illustrative, not colorimetric. */
+function visibleRgb(nm: number): [number, number, number] {
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  if (nm >= 380 && nm < 440) {
+    r = -(nm - 440) / 60;
+    b = 1;
+  } else if (nm < 490) {
+    g = (nm - 440) / 50;
+    b = 1;
+  } else if (nm < 510) {
+    g = 1;
+    b = -(nm - 510) / 20;
+  } else if (nm < 580) {
+    r = (nm - 510) / 70;
+    g = 1;
+  } else if (nm < 645) {
+    r = 1;
+    g = -(nm - 645) / 65;
+  } else if (nm <= 780) {
+    r = 1;
+  }
+  const f = nm < 420 ? 0.3 + (0.7 * (nm - 380)) / 40 : nm > 700 ? 0.3 + (0.7 * (780 - nm)) / 80 : 1;
+  const c = (v: number) => Math.round(255 * Math.pow(Math.max(0, v * f), 0.8));
+  return [c(r), c(g), c(b)];
+}
+
+const hex = (rgb: number[]) => `#${rgb.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+
+/**
+ * Display colours of the beam for a vacuum wavelength in nm, plus a label with the true wavelength and band. Visible
+ * light (≤ 700 nm) takes its own colour; beyond that the beam is invisible and is drawn as the instrument's phosphor
+ * trace, as an IR viewer or a detector display would show it.
+ */
 export function wavelengthToColor(nm: number): HeroBeamTheme {
   const name = `${nm} nm · ${wavelengthBand(nm)}`;
-  if (nm >= 475 && nm <= 515) return { core: "#a5ffff", glow: "#00f2ff", deep: "#0284c7", name };
-  if (nm < 450) return { core: "#e0c3fc", glow: "#8b5cf6", deep: "#4c1d95", name };
-  if (nm < 475) return { core: "#bae6fd", glow: "#38bdf8", deep: "#0369a1", name };
-  if (nm < 560) return { core: "#bbf7d0", glow: "#10b981", deep: "#047857", name };
-  if (nm < 610) return { core: "#fef08a", glow: "#f59e0b", deep: "#b45309", name };
-  if (nm < 700) return { core: "#fecdd3", glow: "#f43f5e", deep: "#be123c", name };
-  return { core: "#99ffff", glow: "#00f2ff", deep: "#0891b2", name };
+  if (!(nm <= 700)) return { core: "#effff3", glow: "#7dff9b", deep: "#1f8a45", name };
+  const rgb = visibleRgb(nm);
+  return {
+    core: hex(rgb.map((v) => v + (255 - v) * 0.78)),
+    glow: hex(rgb),
+    deep: hex(rgb.map((v) => v * 0.45)),
+    name,
+  };
 }

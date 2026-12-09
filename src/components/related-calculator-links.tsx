@@ -20,7 +20,7 @@ export default function RelatedCalculatorLinks({
 
   return (
     <div className="mt-8 rounded-xl border border-gray-800 bg-gray-900/80 p-4">
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-gray-400">{title}</p>
+      <p className="text-base font-semibold text-white">{title}</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {links.map((item) => (
           <Link

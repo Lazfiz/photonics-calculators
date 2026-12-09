@@ -89,11 +89,7 @@ export interface Category {
   /** Search ranking of the category page itself. */
   priority: number;
   home: {
-    eyebrow: string;
     description: string;
-    hoverDescription: string;
-    accentFrom: string;
-    accentTo: string;
     examples: string[];
   };
 }

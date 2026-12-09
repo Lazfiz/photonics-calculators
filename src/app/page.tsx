@@ -1,177 +1,173 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import AboutFooter from "./about-footer";
 import PhotonicChipHero from "../components/home/photonic-chip-hero";
 import SiteSearch from "../components/home/site-search";
-import {
-  heroBranches,
-  homeCategories,
-  totalCalculatorCount,
-} from "../lib/home-categories";
+import { heroBranches, homeCategories, totalCalculatorCount } from "../lib/home-categories";
 import { CONTINUUM_URL, LATTICE_URL } from "../lib/site";
 
+/**
+ * Rack layout of the category modules at lg+: columns (of 12). The widths vary like real gear; each row of modules
+ * fills the 12 columns, and the grid row takes the height of its tallest module. `md` is the span (of 6) between md and lg.
+ */
+const RACK: Record<string, { span: number; md: number; wide?: boolean; narrow?: boolean }> = {
+  "laser-safety": { span: 4, md: 6, wide: true },
+  "fiber-optics": { span: 3, md: 3 },
+  "thin-film": { span: 3, md: 3 },
+  "spatial-light-modulators": { span: 2, md: 6, narrow: true },
+  imaging: { span: 3, md: 3 },
+  spectroscopy: { span: 3, md: 3 },
+  detectors: { span: 4, md: 3, wide: true },
+  materials: { span: 2, md: 3, narrow: true },
+  "wave-optics": { span: 5, md: 6, wide: true },
+  polarization: { span: 3, md: 3 },
+  "free-space-comms": { span: 4, md: 3, wide: true },
+};
+const RACK_ORDER = [
+  "laser-safety",
+  "fiber-optics",
+  "thin-film",
+  "spatial-light-modulators",
+  "imaging",
+  "spectroscopy",
+  "detectors",
+  "materials",
+  "wave-optics",
+  "polarization",
+  "free-space-comms",
+];
+
 export default function Home() {
+  const byId = new Map(homeCategories.map((c) => [c.id, c]));
+  const ordered = [
+    ...RACK_ORDER.flatMap((id) => byId.get(id) ?? []),
+    ...homeCategories.filter((c) => !RACK[c.id]),
+  ];
+
   return (
-    <main className="min-h-screen bg-[#040712] text-white">
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(96,165,250,0.12),transparent_22%),radial-gradient(circle_at_85%_18%,rgba(192,132,252,0.10),transparent_18%),linear-gradient(180deg,#050816_0%,#040712_100%)]" />
-
-      <PhotonicChipHero branches={heroBranches}>
-        <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-slate-900/90 px-2.5 py-1 text-[11px] font-medium uppercase tracking-widest text-cyan-300">
-          <span className="inline-block h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.8)]" />
-          Photonics calculators
-        </div>
-
-        <h1 className="mt-3 text-3xl font-bold leading-[1.12] tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)] sm:text-4xl lg:text-3xl xl:text-4xl">
-          Precision photonics &amp;{" "}
-          <span className="bg-gradient-to-r from-cyan-300 via-sky-200 to-indigo-300 bg-clip-text text-transparent">
-            optical calculators
-          </span>
-        </h1>
-
-        <p className="mt-3 max-w-[420px] text-sm leading-relaxed text-slate-300 drop-shadow">
-          {totalCalculatorCount} calculators across {homeCategories.length} photonics domains, from laser safety
-          to free-space links. Follow a branch of the chip into a domain, or search the library below.
-        </p>
-
-        <div className="mt-4">
-          <Link
-            href="#all-categories"
-            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-5 py-2.5 text-sm font-medium text-white transition hover:border-white/20 hover:bg-white/[0.1]"
-          >
-            Browse all categories
-          </Link>
-        </div>
-      </PhotonicChipHero>
-
-      <section className="mx-auto max-w-7xl px-6 pb-14 pt-10 lg:px-8">
-        <SiteSearch total={totalCalculatorCount} />
-
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-            <p className="text-2xl font-semibold text-white">{totalCalculatorCount}</p>
-            <p className="mt-1 text-sm text-slate-400">Interactive calculators</p>
-          </div>
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-            <p className="text-2xl font-semibold text-white">{homeCategories.length}</p>
-            <p className="mt-1 text-sm text-slate-400">Photonics domains</p>
-          </div>
-        </div>
-      </section>
-
-      <section id="all-categories" className="px-6 pb-14 mx-auto max-w-7xl lg:px-8">
-        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="rack">
+      <div className="rack-rail" aria-hidden="true" />
+      <main className="rack-bay">
+        {/* Nameplate */}
+        <header className="mod flex flex-wrap items-center gap-x-7 gap-y-3 max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-2 max-sm:px-4 max-sm:py-3 sm:min-h-[88px]">
           <div>
-            <p className="text-xs uppercase tracking-[0.26em] text-slate-500">Full library</p>
-            <h2 className="mt-2 text-2xl font-semibold text-white sm:text-3xl">
-              All photonics categories
-            </h2>
+            <h1 className="eng font-mono text-[17px] font-bold leading-tight tracking-[-0.01em] text-legend sm:text-[22px]">
+              Photonics Calculators
+            </h1>
+            <p className="mt-1 hidden max-w-xl text-[13px] leading-snug text-legend-2 sm:block">
+              {totalCalculatorCount} free calculators for optics and photonics in {homeCategories.length} categories,
+              from laser safety to free-space links. Each one cites its model and sources.
+            </p>
           </div>
-          <p className="max-w-2xl text-sm leading-6 text-slate-400">
-            Every domain is one click away; the chip above links into three of them.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {homeCategories.map((category) => (
-            <Link
-              key={category.id}
-              href={category.href}
-              className="group rounded-2xl border border-white/10 bg-white/[0.03] p-5 transition hover:border-white/20 hover:bg-white/[0.05]"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-[11px] uppercase tracking-[0.24em] text-slate-500">
-                    {category.eyebrow}
-                  </p>
-                  <h3 className="mt-2 text-xl font-semibold text-white">{category.title}</h3>
-                </div>
-                <div
-                  className="rounded-full border px-3 py-1 text-xs font-medium"
-                  style={{
-                    borderColor: `${category.accentFrom}55`,
-                    color: category.accentFrom,
-                    background: `${category.accentFrom}14`,
-                  }}
-                >
-                  {category.count}
-                </div>
-              </div>
-
-              <p className="mt-4 text-sm leading-6 text-slate-300">{category.description}</p>
-              <p className="mt-3 text-xs leading-5 text-slate-500">{category.hoverDescription}</p>
-
-              <div className="mt-5 flex flex-wrap gap-2">
-                {category.examples.slice(0, 3).map((example) => (
-                  <span
-                    key={example}
-                    className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-slate-300"
-                  >
-                    {example}
-                  </span>
-                ))}
-              </div>
-
-              <div className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-white group-hover:text-slate-200">
-                Open {category.title}
-                <span className="transition-transform group-hover:translate-x-1" aria-hidden>
-                  →
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section aria-labelledby="simulators" className="mx-auto max-w-7xl px-6 pb-24 lg:px-8">
-        <div className="mb-6">
-          <p className="text-xs uppercase tracking-[0.26em] text-slate-500">Simulators</p>
-          <h2 id="simulators" className="mt-2 text-2xl font-semibold text-white sm:text-3xl">
-            Beyond single formulas
-          </h2>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-2">
-          <a
-            href={LATTICE_URL}
-            className="group block rounded-2xl border border-white/10 bg-white/[0.03] p-5 transition hover:border-white/20 hover:bg-white/[0.05]"
-          >
-            <p className="text-[11px] uppercase tracking-[0.24em] text-slate-500">Photonic crystals</p>
-            <h3 className="mt-2 text-xl font-semibold text-white">Lattice</h3>
-            <p className="mt-4 text-sm leading-6 text-slate-300">
-              Band structures, gap maps, isofrequency contours and slab transmission of 2D photonic crystals, and
-              spatial filtering of beams by low-contrast crystals, computed in the browser.
-            </p>
-            <p className="mt-3 text-xs leading-5 text-slate-500">
-              For agents: its MCP server is at /lattice/mcp on this site.
-            </p>
-            <div className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-white group-hover:text-slate-200">
-              Open Lattice
-              <span className="transition-transform group-hover:translate-x-1" aria-hidden>
-                →
-              </span>
+          <dl className="flex items-end gap-3 sm:ml-auto sm:gap-6">
+            <div className="grid justify-items-end gap-0.5">
+              <dt className="leg order-2 text-[11px] sm:text-[12.5px]">calculators</dt>
+              <dd className="order-1 m-0 font-mono text-lg font-bold tabular-nums leading-none text-legend sm:text-[26px]">
+                {totalCalculatorCount}
+              </dd>
             </div>
-          </a>
+            <div className="grid justify-items-end gap-0.5">
+              <dt className="leg order-2 text-[11px] sm:text-[12.5px]">categories</dt>
+              <dd className="order-1 m-0 font-mono text-lg font-bold tabular-nums leading-none text-legend sm:text-[26px]">
+                {homeCategories.length}
+              </dd>
+            </div>
+          </dl>
+        </header>
 
-          <a
-            href={CONTINUUM_URL}
-            className="group block rounded-2xl border border-white/10 bg-white/[0.03] p-5 transition hover:border-white/20 hover:bg-white/[0.05]"
-          >
-            <p className="text-[11px] uppercase tracking-[0.24em] text-slate-500">Supercontinuum</p>
-            <h3 className="mt-2 text-xl font-semibold text-white">Continuum</h3>
-            <p className="mt-4 text-sm leading-6 text-slate-300">
+        <PhotonicChipHero branches={heroBranches} />
+
+        <section aria-label="Find a calculator" className="mod">
+          <SiteSearch total={totalCalculatorCount} />
+        </section>
+
+        {/* The rack: one module per category */}
+        <section
+          id="all-categories"
+          aria-label="Calculator categories"
+          className="grid scroll-mt-2 grid-cols-1 gap-1 sm:gap-1.5 md:grid-cols-6 lg:grid-cols-12"
+        >
+          {ordered.map((category, i) => {
+            const layout = RACK[category.id] ?? { span: 3, md: 3 };
+            return (
+              <section
+                key={category.id}
+                aria-labelledby={`c-${category.id}`}
+                style={
+                  {
+                    "--span": layout.span,
+                    "--md": layout.md,
+                  } as CSSProperties
+                }
+                className={`mod flex flex-col pt-[18px] md:col-span-[var(--md)] md:min-h-[220px] lg:col-span-[var(--span)] ${
+                  category.id === "laser-safety" ? "bg-[#2a2824]" : ""
+                }`}
+              >
+                <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+                  <h2 id={`c-${category.id}`} className="eng min-w-0 font-mono text-[17px] font-bold leading-tight">
+                    <span className="mr-1.5 text-xs font-normal tabular-nums text-legend-3">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <Link href={category.href} className="hover:underline hover:underline-offset-[3px]">
+                      {category.title}
+                    </Link>
+                  </h2>
+                  <p className="ml-auto shrink-0 text-right font-mono text-legend">
+                    <span className="block text-xl font-bold tabular-nums leading-none">{category.count}</span>
+                    <span className="leg text-[11px]">calculators</span>
+                  </p>
+                </div>
+                <p className="mt-1 text-[13px] leading-snug text-legend-2">{category.description}</p>
+                <ul
+                  aria-label={`Featured in ${category.title}`}
+                  className={`mt-2 grid gap-x-4 ${layout.wide ? "lg:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]" : "divide-y divide-black/35"}`}
+                >
+                  {category.featured.slice(0, layout.narrow ? 2 : 3).map((calculator, j) => (
+                    <li key={calculator.href} className={j === 2 ? "max-sm:hidden" : ""}>
+                      <Link href={calculator.href} className="jack">
+                        {calculator.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-auto flex items-center justify-end pt-2">
+                  <Link href={category.href} className="key" aria-label={`All ${category.count} ${category.title} calculators`}>
+                    <span className={`led ${category.id === "laser-safety" ? "led-on" : ""}`} aria-hidden="true" />
+                    all {category.count}
+                  </Link>
+                </div>
+              </section>
+            );
+          })}
+        </section>
+
+        {/* Simulators: two larger instruments on their own pages */}
+        <section aria-labelledby="simulators" className="grid gap-1 sm:gap-1.5 md:grid-cols-2">
+          <h2 id="simulators" className="sr-only">
+            Simulators
+          </h2>
+          <a href={LATTICE_URL} className="mod group block no-underline">
+            <p className="leg">simulator · photonic crystals</p>
+            <h3 className="eng mt-1 font-mono text-lg font-bold group-hover:underline group-hover:underline-offset-[3px]">Lattice</h3>
+            <p className="mt-2 text-sm leading-relaxed text-legend-2">
+              Band structures, gap maps, isofrequency contours and slab transmission of 2D photonic crystals, and spatial
+              filtering of beams by low-contrast crystals, computed in the browser.
+            </p>
+            <p className="mt-2 text-xs text-legend-3">For agents: its MCP server is at /lattice/mcp on this site.</p>
+          </a>
+          <a href={CONTINUUM_URL} className="mod group block no-underline">
+            <p className="leg">simulator · supercontinuum</p>
+            <h3 className="eng mt-1 font-mono text-lg font-bold group-hover:underline group-hover:underline-offset-[3px]">Continuum</h3>
+            <p className="mt-2 text-sm leading-relaxed text-legend-2">
               Supercontinuum in the browser: solve the generalised nonlinear Schrödinger equation for soliton fission,
               dispersive waves and the Raman shift.
             </p>
-            <div className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-white group-hover:text-slate-200">
-              Open Continuum
-              <span className="transition-transform group-hover:translate-x-1" aria-hidden>
-                →
-              </span>
-            </div>
           </a>
-        </div>
-      </section>
+        </section>
 
-      <AboutFooter />
-    </main>
+        <AboutFooter />
+      </main>
+      <div className="rack-rail" aria-hidden="true" />
+    </div>
   );
 }

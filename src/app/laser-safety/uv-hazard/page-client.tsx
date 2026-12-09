@@ -1,5 +1,6 @@
 "use client";
 
+import WarningIcon from "@/components/warning-icon";
 import { useMemo } from "react";
 import ChartPanel from "../../../components/chart-panel";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
@@ -70,7 +71,7 @@ export default function UVHazardPage() {
           <p className={`text-2xl font-bold ${laserRatio > 1 ? "text-red-400" : "text-green-400"}`}>{Number.isFinite(laserRatio) ? laserRatio.toFixed(3) : "—"}</p>
         </div>
       </div>
-      {Number.isFinite(laserH) && <p className="text-sm text-amber-300 mb-4">⚠️ {laserUvNote(laserH, lampH)}</p>}
+      {Number.isFinite(laserH) && <p className="text-sm text-amber-300 mb-4"><WarningIcon className="mr-1.5" />{laserUvNote(laserH, lampH)}</p>}
       <p className="text-sm text-gray-400 mb-8">
         Limits for the eye within 8 h (ICNIRP 2004): S(λ)-weighted exposure ≤ 3 mJ/cm², and unweighted 315–400 nm
         exposure ≤ 1 J/cm². For a single wavelength, effective irradiance = irradiance × S(λ).

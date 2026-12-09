@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Calculator } from "../registry";
 import { tierInfo } from "../registry/tiers";
 import type { ModelTier } from "../registry/types";
+import WarningIcon from "./warning-icon";
 
 const BADGE_STYLES: Record<ModelTier | "unreviewed", string> = {
   exact: "border-emerald-700/70 bg-emerald-950/60 text-emerald-300",
@@ -32,7 +33,7 @@ export function ModelBadge({ tier }: { tier?: ModelTier }) {
 export function KnownIssueNotice({ text }: { text: string }) {
   return (
     <div role="note" className="mb-6 rounded-xl border-2 border-red-500/70 bg-red-950/50 p-4 text-sm">
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-red-300">Known error, under repair</p>
+      <p className="flex items-center gap-2 text-base font-bold text-red-200"><WarningIcon />Known error, under repair</p>
       <p className="mt-2 text-red-100">{text}</p>
       <p className="mt-2 font-semibold text-red-100">Don&apos;t use this page&apos;s numbers until it is fixed.</p>
     </div>
@@ -49,7 +50,7 @@ export function ModelReferences({ calculator }: { calculator: Calculator }) {
       aria-labelledby="model-heading"
       className="mt-8 scroll-mt-6 rounded-xl border border-gray-800 bg-gray-900/80 p-4 text-sm"
     >
-      <h2 id="model-heading" className="text-xs font-bold uppercase tracking-[0.2em] text-gray-400">
+      <h2 id="model-heading" className="text-base font-semibold text-white">
         Model and references
       </h2>
       <p className="mt-3 text-gray-300">

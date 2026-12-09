@@ -1,5 +1,6 @@
 "use client";
 
+import WarningIcon from "@/components/warning-icon";
 import Link from "next/link";
 import { useMemo } from "react";
 import SimpleLineChart from "../../../components/simple-line-chart";
@@ -68,7 +69,7 @@ export default function OpticalDensityPage() {
         <LaserSafetyBeamDefinition value={beamDefinition} onChange={setBeamDefinition} withDivergence={false} />
       </div>
 
-      {shortTime && <p className="text-amber-300 mb-4">⚠️ {shortTime}</p>}
+      {shortTime && <p className="text-amber-300 mb-4"><WarningIcon className="mr-1.5" />{shortTime}</p>}
 
       {covered ? (
         <>

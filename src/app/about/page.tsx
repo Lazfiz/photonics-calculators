@@ -1,3 +1,4 @@
+import WarningIcon from "@/components/warning-icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import ReportProblem from "../../components/report-problem";
@@ -190,7 +191,7 @@ export default function AboutPage() {
         </section>
 
         <section className="mt-12 p-6 bg-yellow-900/20 border border-yellow-800/50 rounded-xl">
-          <h2 className="text-xl font-semibold text-yellow-300">⚠️ Disclaimer</h2>
+          <h2 className="text-xl font-semibold text-yellow-300"><WarningIcon className="mr-2" />Disclaimer</h2>
           <p className="mt-3 text-sm leading-relaxed text-yellow-200/80">
             These calculators are provided for <strong>educational and reference
             purposes only</strong>. While every effort has been made to implement
