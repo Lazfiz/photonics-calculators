@@ -101,8 +101,8 @@ export const fiberOptics: CalculatorEntry[] = [
   },
   {
     slug: "connector-insertion-loss",
-    title: "Connector Insertion Loss Calculator",
-    description: "Calculate single-mode connector insertion loss from offset, tilt and gap, and build link budgets from IEC 61753-1 grades.",
+    title: "Fiber Connector Insertion Loss Calculator",
+    description: "Single-mode fiber connector insertion loss from lateral offset, tilt and end gap, the gap's return loss, and N connections against IEC 61753-1 grades.",
     heading: "Connector Insertion Loss",
     tier: "textbook",
     modelNote: "Gaussian mode overlap for offset, tilt (in glass at contact) and a gap of up to 5 µm, times the gap's Airy transmission. Budgets use IEC 61753-1 single-mode grades (random mate). No MFD mismatch.",
@@ -495,8 +495,9 @@ export const fiberOptics: CalculatorEntry[] = [
   },
   {
     slug: "fiber-loop-mirror",
-    title: "Fiber Loop Mirror (Sagnac)",
-    description: "Sagnac fiber loop mirror reflectance and transmission versus coupling ratio and loss, and the comb filter made by a polarization-maintaining section.",
+    title: "Sagnac Loop Mirror Calculator (Fiber Loop Mirror)",
+    heading: "Fiber Loop Mirror (Sagnac)",
+    description: "Sagnac loop mirror reflectance and transmission vs coupling ratio and loss, and the PM-fiber Sagnac comb: period λ²/(BL), extinction and transmission range.",
     tier: "textbook",
     modelNote: "Coupler with wavelength-flat coupling k; losses lumped into τ. PM comb at the full-contrast setting (counter-propagating waves on opposite axes); phase birefringence, no dispersion.",
     references: [

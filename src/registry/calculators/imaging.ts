@@ -1069,8 +1069,9 @@ export const imaging: CalculatorEntry[] = [
   },
   {
     slug: "strehl-ratio",
-    title: "Strehl Ratio and Wavefront Error",
-    description: "Strehl ratio from RMS or peak-to-valley wavefront error: Maréchal approximation vs exact for defocus, astigmatism, coma or spherical aberration; λ/14, S = 0.8.",
+    title: "Strehl Ratio Calculator (RMS Wavefront Error)",
+    heading: "Strehl Ratio and Wavefront Error",
+    description: "Strehl ratio from RMS or peak-to-valley wavefront error: Maréchal exp(−(2πσ/λ)²) vs exact for defocus, astigmatism, coma or spherical; λ/14 and S = 0.8.",
     lede: "Strehl ratio from an RMS or peak-to-valley wavefront error: the Maréchal approximation against the exact value for defocus, astigmatism, coma or spherical aberration, with the λ/14 and S = 0.8 tolerances.",
     keywords: ["Wavefront Error Analysis", "Maréchal criterion"],
     tier: "exact",
