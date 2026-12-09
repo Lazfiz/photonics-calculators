@@ -53,7 +53,7 @@ export default function DoubleRefractionPage() {
     const waves = t.map((x) => plateWaves(no, ne, geometry(x * DEG, alpha)));
     return [
       { x: t, y: waves.map((wv, i) => beamSeparation(wv, d, t[i] * DEG) * 1e3), type: "scatter" as const, mode: "lines" as const, name: "Beam separation (mm)", line: { color: "#34d399", width: 2 } },
-      { x: t, y: waves.map((wv) => plateRetardance(wv, d, lambda) / (2 * Math.PI)), type: "scatter" as const, mode: "lines" as const, name: "Retardance (waves)", line: { color: "#a78bfa", width: 2 }, yaxis: "y2" },
+      { x: t, y: waves.map((wv) => plateRetardance(wv, d, lambda) / (2 * Math.PI)), type: "scatter" as const, mode: "lines" as const, name: "Retardance (waves)", line: { color: "#c77a4a", width: 2 }, yaxis: "y2" },
     ];
   }, [no, ne, alpha, d, lambda]);
 
@@ -65,7 +65,7 @@ export default function DoubleRefractionPage() {
       const n = resolveCrystalIndices(material, x, cNo, cNe);
       return plateRetardance(plateWaves(n.no, n.ne, geometry(aoi, alpha)), d, x) / (2 * Math.PI);
     });
-    return [{ x: l.map((x) => x * 1e9), y, type: "scatter" as const, mode: "lines" as const, name: "Retardance (waves)", line: { color: "#a78bfa", width: 2 } }];
+    return [{ x: l.map((x) => x * 1e9), y, type: "scatter" as const, mode: "lines" as const, name: "Retardance (waves)", line: { color: "#c77a4a", width: 2 } }];
   }, [material, cNo, cNe, aoi, alpha, d]);
 
   const layout = (x: string, y: string, y2?: string) => ({

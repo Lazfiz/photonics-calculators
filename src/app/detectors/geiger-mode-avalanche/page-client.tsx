@@ -56,13 +56,13 @@ export default function GeigerModeAPDPage() {
   const biasChart = [
     { x: dvs, y: dvs.map((v) => triggerProbability(v, vc) * 100), type: "scatter" as const, mode: "lines" as const, name: "Trigger probability P_t (%)", line: { color: "#60a5fa" } },
     { x: dvs, y: dvs.map((v) => pdeMax * triggerProbability(v, vc) * 100), type: "scatter" as const, mode: "lines" as const, name: "PDE (%)", line: { color: "#34d399" } },
-    { x: dvs, y: dvs.map((v) => dcrAt(v, T_REF)), type: "scatter" as const, mode: "lines" as const, name: "DCR at 25 °C (cps)", line: { color: "#a78bfa", dash: "dash" as const }, yaxis: "y2" },
+    { x: dvs, y: dvs.map((v) => dcrAt(v, T_REF)), type: "scatter" as const, mode: "lines" as const, name: "DCR at 25 °C (cps)", line: { color: "#c77a4a", dash: "dash" as const }, yaxis: "y2" },
   ];
   // −40 to 85 °C (widened to include T) at the fixed supply: the breakdown voltage rises and the excess bias shrinks.
   const tLo = Math.min(-40, temperature);
   const temps = Array.from({ length: 126 }, (_, i) => tLo + (i * (Math.max(85, temperature) - tLo)) / 125);
   const tempChart = [
-    { x: temps, y: temps.map((t) => dcrAt(geigerOverbias(params, t), t)), type: "scatter" as const, mode: "lines" as const, name: "DCR (cps)", line: { color: "#a78bfa" } },
+    { x: temps, y: temps.map((t) => dcrAt(geigerOverbias(params, t), t)), type: "scatter" as const, mode: "lines" as const, name: "DCR (cps)", line: { color: "#c77a4a" } },
     { x: Number.isFinite(dcr) ? [temperature] : [], y: Number.isFinite(dcr) ? [dcr] : [], type: "scatter" as const, mode: "markers" as const, name: "Operating point", marker: { color: "#fbbf24", size: 8 } },
     { x: temps, y: temps.map((t) => pdeMax * triggerProbability(geigerOverbias(params, t), vc) * 100), type: "scatter" as const, mode: "lines" as const, name: "PDE (%)", line: { color: "#34d399" }, yaxis: "y2" },
   ];

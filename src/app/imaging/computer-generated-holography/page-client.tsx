@@ -54,7 +54,7 @@ export default function CGHPage() {
   const freq = (xMm: number) => (xMm * 1e-3) / (lambda * z); // spatial frequency on the SLM for replay position x
   const envChart = [
     { x: xs, y: xs.map((x) => pixelEnvelope(freq(x), dx, fill)), type: "scatter" as const, mode: "lines" as const, name: `Fill factor ${fill}`, line: { color: "#60a5fa" } },
-    { x: xs, y: xs.map((x) => pixelEnvelope(freq(x), dx, 1)), type: "scatter" as const, mode: "lines" as const, name: "Fill factor 1", line: { color: "#a78bfa", dash: "dot" } },
+    { x: xs, y: xs.map((x) => pixelEnvelope(freq(x), dx, 1)), type: "scatter" as const, mode: "lines" as const, name: "Fill factor 1", line: { color: "#c77a4a", dash: "dot" } },
   ];
 
   const layout = (x: string, y: string, extra: object = {}) => ({

@@ -14,7 +14,7 @@ type FogModel = AerosolLaw | FogType;
 const MODELS: { id: FogModel; label: string; color: string }[] = [
   { id: "kim", label: "Kim", color: "#06b6d4" },
   { id: "kruse", label: "Kruse", color: "#f43f5e" },
-  { id: "advection", label: "Al Naboulsi, advection fog", color: "#a78bfa" },
+  { id: "advection", label: "Al Naboulsi, advection fog", color: "#c77a4a" },
   { id: "radiation", label: "Al Naboulsi, radiation fog", color: "#facc15" },
 ];
 const isModel = (s: string): s is FogModel => MODELS.some((m) => m.id === s);

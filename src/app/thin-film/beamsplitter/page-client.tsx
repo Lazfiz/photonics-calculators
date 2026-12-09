@@ -57,7 +57,7 @@ export default function BeamsplitterPage() {
       traces.push({ x, y: R(design.layers), type: "scatter", mode: "lines", name: "Thinned", line: { color: "#fbbf24", width: 3 } });
     }
     if (Number.isFinite(middleIndex)) {
-      traces.push({ x, y: R(quarterWaveLayers([nH, middleIndex, nH], lambda0)), type: "scatter", mode: "lines", name: "H M H", line: { color: "#c084fc", width: 3 } });
+      traces.push({ x, y: R(quarterWaveLayers([nH, middleIndex, nH], lambda0)), type: "scatter", mode: "lines", name: "H M H", line: { color: "#c77a4a", width: 3 } });
     }
     traces.push({ x: [x[0], x[x.length - 1]], y: [target, target], type: "scatter", mode: "lines", name: "Target", line: { color: "#9ca3af", width: 1, dash: "dot" } });
     return traces;

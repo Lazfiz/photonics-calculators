@@ -24,7 +24,7 @@ function thicknessCurves(R: number, alphaPass: number, alphaBlock: number) {
 /** Thickening the film raises the extinction and lowers k₁; the dichroic ratio sets the curve (half, this, double). */
 function tradeOffCurves(R: number, alphaBlock: number, ratio: number) {
   const t = Array.from({ length: 300 }, (_, i) => 0.5 + i);
-  const colors = ["#9ca3af", "#a78bfa", "#34d399"];
+  const colors = ["#9ca3af", "#c77a4a", "#34d399"];
   return [ratio / 2, ratio, ratio * 2].map((r, j) => {
     const pts = t.map((x) => sheetMetrics(lnK(R, alphaBlock / r, x), lnK(R, alphaBlock, x)));
     return {

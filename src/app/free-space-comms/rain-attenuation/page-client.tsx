@@ -16,7 +16,7 @@ const ratePresets = [
   { label: "Very heavy", rate: 50 },
   { label: "Tropical", rate: 100 },
 ];
-const COLORS = ["#f43f5e", "#f97316", "#06b6d4", "#a78bfa", "#22c55e"];
+const COLORS = ["#f43f5e", "#f97316", "#06b6d4", "#c77a4a", "#22c55e"];
 const fmt = (x: number, digits = 3) =>
   !Number.isFinite(x) ? "—" : x === 0 ? "0" : Math.abs(x) >= 0.01 && Math.abs(x) < 1e5 ? x.toPrecision(digits) : x.toExponential(2);
 const muLabel = (mu: number) => `µ = ${mu < 0 ? "−" : ""}${Math.abs(mu)}`;

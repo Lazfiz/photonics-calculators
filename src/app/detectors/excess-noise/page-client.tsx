@@ -29,7 +29,7 @@ export default function ExcessNoisePage() {
       name: `${m.label} (k = ${m.k})`, line: { color: COLORS[i], width: 2 },
     })),
     { x: M, y: M.map((g) => excessNoiseFactor(g, 0)), type: "scatter" as const, mode: "lines" as const, name: "k = 0 (one carrier ionizes)", line: { color: "#34d399", width: 2, dash: "dash" as const } },
-    { x: M, y: M.map((g) => excessNoiseFactor(g, k)), type: "scatter" as const, mode: "lines" as const, name: `Entered (k = ${k})`, line: { color: "#a78bfa", width: 3 } },
+    { x: M, y: M.map((g) => excessNoiseFactor(g, k)), type: "scatter" as const, mode: "lines" as const, name: `Entered (k = ${k})`, line: { color: "#c77a4a", width: 3 } },
   ];
 
   // Shot-noise-limited SNR of N incident photons: √(ηN) for a p-i-n, √(ηN/F) for the APD.

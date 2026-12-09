@@ -22,7 +22,7 @@ const TEMPERATURE_MAX_C = 200;
 const CHART_MIN_UM = 1;
 const CHART_MAX_UM = 14;
 const CHART_POINTS = 120;
-const CHART_COLORS = ["#60a5fa", "#f87171", "#34d399", "#fbbf24", "#a78bfa", "#fb923c", "#f472b6", "#22d3ee", "#a3e635", "#e5e7eb", "#14b8a6"];
+const CHART_COLORS = ["#60a5fa", "#f87171", "#34d399", "#fbbf24", "#c77a4a", "#fb923c", "#f472b6", "#22d3ee", "#a3e635", "#e5e7eb", "#14b8a6"];
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 const bandText = (bands: readonly (readonly [number, number])[]) =>

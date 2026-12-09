@@ -21,7 +21,7 @@ const chartLayout = (xTitle: string, yTitle: string) => ({
 
 const combiners: { id: Combiner; label: string; color: string }[] = [
   { id: "sc", label: "Selection", color: "#06b6d4" },
-  { id: "egc", label: "Equal-gain", color: "#a78bfa" },
+  { id: "egc", label: "Equal-gain", color: "#c77a4a" },
   { id: "mrc", label: "Maximal-ratio", color: "#22c55e" },
 ];
 const marginDb = (t: number) => -10 * Math.log10(t);

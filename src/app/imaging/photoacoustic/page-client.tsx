@@ -76,7 +76,7 @@ export default function PhotoacousticPage() {
   const freqs = Array.from({ length: 61 }, (_, i) => 10 ** (-1 + (i * (logFmax + 1)) / 60)); // 0.1 … max(100, 2 f₀) MHz
   const resPlot = [
     { x: freqs, y: freqs.map((f) => paAxialResolution(v, (bwPct / 100) * f * 1e6) * 1e6), name: "Axial 0.88 v/Δf", line: { color: "#4ade80" }, type: "scatter", mode: "lines" },
-    { x: freqs, y: freqs.map((f) => paLateralResolution(v, na, f * 1e6) * 1e6), name: "Lateral 0.71 v/(NA f₀)", line: { color: "#c084fc" }, type: "scatter", mode: "lines" },
+    { x: freqs, y: freqs.map((f) => paLateralResolution(v, na, f * 1e6) * 1e6), name: "Lateral 0.71 v/(NA f₀)", line: { color: "#c77a4a" }, type: "scatter", mode: "lines" },
     { x: [f0, f0], y: [results.axialUm, results.lateralUm], name: "Current", marker: { color: "#fbbf24", size: 10 }, type: "scatter", mode: "markers" },
   ];
 

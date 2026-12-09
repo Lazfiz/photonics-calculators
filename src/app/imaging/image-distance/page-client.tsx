@@ -46,8 +46,8 @@ export default function ImageDistancePage() {
   };
   const chart = Math.abs(f) < 0.1 ? [] : [
     ...(f > 0
-      ? [branch((10 * f) / 9, oMax, "Real image (i > 0)", "#60a5fa"), branch(0.01 * f, (10 * f) / 11, "Virtual image (i < 0)", "#c084fc")]
-      : [branch(0.01 * af, oMax, "Virtual image (i < 0)", "#c084fc")]),
+      ? [branch((10 * f) / 9, oMax, "Real image (i > 0)", "#60a5fa"), branch(0.01 * f, (10 * f) / 11, "Virtual image (i < 0)", "#c77a4a")]
+      : [branch(0.01 * af, oMax, "Virtual image (i < 0)", "#c77a4a")]),
     ...(!problem && Math.abs(i) <= 10 * af
       ? [{ x: [o], y: [i], type: "scatter" as const, mode: "markers" as const, name: "Current", marker: { color: "#f87171", size: 10 } }]
       : []),

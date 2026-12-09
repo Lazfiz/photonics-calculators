@@ -59,7 +59,7 @@ export default function NonlinearEffectsPage() {
     const distances = Array.from({ length: 80 }, (_, i) => ((i + 1) / 80) * 2 * (L / 1e3)); // km
     const phaseVsDistance = [{
       x: distances, y: distances.map((d) => nonlinearPhase(gamma, P, effectiveLength(a, d * 1e3))),
-      type: "scatter" as const, mode: "lines" as const, name: "φ_SPM (rad)", line: { color: "#a78bfa", width: 2 },
+      type: "scatter" as const, mode: "lines" as const, name: "φ_SPM (rad)", line: { color: "#c77a4a", width: 2 },
     }];
 
     const spHi = Math.max(200, 1.2 * (df / 1e9)); // GHz

@@ -57,7 +57,7 @@ export default function FreeElectronLaserPage() {
     .filter((p) => Number.isFinite(p.y));
   const kSeries = [
     { name: "L_G with emittance, diffraction, energy spread (Xie)", color: "#60a5fa", points: gainVsK("gainLength") },
-    { name: "L_G0, 1D cold beam", color: "#a78bfa", dashed: true, points: gainVsK("gainLength1D") },
+    { name: "L_G0, 1D cold beam", color: "#c77a4a", dashed: true, points: gainVsK("gainLength1D") },
     { name: "Input K", color: "#f87171", showPoints: true, points: Number.isFinite(r.gainLength) ? [{ x: round6(input.K), y: round6(r.gainLength) }] : [] },
   ];
 

@@ -55,10 +55,10 @@ export default function OpticalAntennaPage() {
     const divAt = (cm: number) => ((gsm.width * lambda) / (Math.PI * cm * 1e-2)) * 1e6;
     return [
       { x: apertures, y: apertures.map(txAt), type: "scatter", mode: "lines", name: "TX gain (dBi)", line: { color: "#06b6d4" }, yaxis: "y" },
-      { x: apertures, y: apertures.map(rxAt), type: "scatter", mode: "lines", name: "RX gain (dBi)", line: { color: "#a78bfa", dash: "dot" }, yaxis: "y" },
+      { x: apertures, y: apertures.map(rxAt), type: "scatter", mode: "lines", name: "RX gain (dBi)", line: { color: "#c77a4a", dash: "dot" }, yaxis: "y" },
       { x: apertures, y: apertures.map(divAt), type: "scatter", mode: "lines", name: "Divergence (µrad)", line: { color: "#f59e0b" }, yaxis: "y2" },
       { x: [aperture], y: [txAt(aperture)], type: "scatter", mode: "markers", name: "Current TX", marker: { color: "#06b6d4", size: 9 }, yaxis: "y" },
-      { x: [aperture], y: [rxAt(aperture)], type: "scatter", mode: "markers", name: "Current RX", marker: { color: "#a78bfa", size: 9 }, yaxis: "y" },
+      { x: [aperture], y: [rxAt(aperture)], type: "scatter", mode: "markers", name: "Current RX", marker: { color: "#c77a4a", size: 9 }, yaxis: "y" },
       { x: [aperture], y: [divAt(aperture)], type: "scatter", mode: "markers", name: "Current divergence", marker: { color: "#f59e0b", size: 9 }, yaxis: "y2" },
     ];
   }, [aperture, wavelength, obscuration, efficiency, gsm]);

@@ -46,7 +46,7 @@ export default function LightSheetPage() {
   const nas = Array.from({ length: 59 }, (_, i) => 0.01 + i * 0.005);
   const naChart = [
     { x: nas, y: nas.map((a) => gaussianSheetFwhm(lambda, a) * 1e6), type: "scatter" as const, mode: "lines" as const, name: "Sheet FWHM (µm)", line: { color: "#60a5fa" } },
-    { x: nas, y: nas.map((a) => effectiveAxialFwhm(gaussianSheetFwhm(lambda, a), detAxial) * 1e6), type: "scatter" as const, mode: "lines" as const, name: "Effective axial FWHM (µm)", line: { color: "#c084fc" } },
+    { x: nas, y: nas.map((a) => effectiveAxialFwhm(gaussianSheetFwhm(lambda, a), detAxial) * 1e6), type: "scatter" as const, mode: "lines" as const, name: "Effective axial FWHM (µm)", line: { color: "#c77a4a" } },
     { x: nas, y: nas.map(() => detAxial * 1e6), type: "scatter" as const, mode: "lines" as const, name: "Detection axial FWHM (µm)", line: { color: "#f87171", dash: "dash" } },
     { x: nas, y: nas.map((a) => 2 * gaussianSheetRayleighRange(lambda, a, n) * 1e6), type: "scatter" as const, mode: "lines" as const, name: "Field of view 2z_R (µm)", line: { color: "#34d399" }, yaxis: "y2" },
   ];

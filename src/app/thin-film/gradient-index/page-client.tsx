@@ -106,7 +106,7 @@ export default function GradientIndexPage() {
       <div className="grid gap-4 sm:grid-cols-2 mb-4">
         <div className="bg-module rounded-lg p-4">
           <p className="text-sm text-legend-2 mb-2">Index Profile</p>
-          <ChartPanel data={[{ x: tmm.nProfile, y: tmm.heights, type: "scatter", mode: "lines", line: { color: "#a78bfa" } }]} layout={{
+          <ChartPanel data={[{ x: tmm.nProfile, y: tmm.heights, type: "scatter", mode: "lines", line: { color: "#c77a4a" } }]} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             font: { color: "#9ca3af", size: 11 }, xaxis: { title: "Refractive Index", gridcolor: "#374151" },
             yaxis: { title: "Height above substrate (nm)", gridcolor: "#374151" },

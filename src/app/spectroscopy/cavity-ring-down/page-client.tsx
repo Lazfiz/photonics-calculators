@@ -60,7 +60,7 @@ export default function CavityRingDownPage() {
   const tauVsLoss = (() => {
     const losses = Array.from({ length: 121 }, (_, i) => 1e-6 * 1e6 ** (i / 120));
     return [
-      { x: losses, y: losses.map((l) => ringDownTime(L, l) * 1e6), type: "scatter", mode: "lines", name: `τ, L = ${fmt(Lcm, 3)} cm`, line: { color: "#a78bfa", width: 2 } },
+      { x: losses, y: losses.map((l) => ringDownTime(L, l) * 1e6), type: "scatter", mode: "lines", name: `τ, L = ${fmt(Lcm, 3)} cm`, line: { color: "#c77a4a", width: 2 } },
       { x: [loss], y: [tau * 1e6], type: "scatter", mode: "markers", name: "Current", line: { color: "#fbbf24" }, marker: { color: "#fbbf24", size: 10 } },
     ];
   })();

@@ -58,7 +58,7 @@ export default function LockinAmplifierPage() {
     line: { color: ORDER_COLORS[N - 1], width: N === order ? 3 : 1 },
   }));
   if (deltaF > 0) {
-    chartData.push({ x: [deltaF, deltaF], y: [-120, 0], type: "scatter", mode: "lines", name: `Δf = ${fmt(deltaF, 3)} Hz`, line: { color: "#a78bfa", width: 1 } });
+    chartData.push({ x: [deltaF, deltaF], y: [-120, 0], type: "scatter", mode: "lines", name: `Δf = ${fmt(deltaF, 3)} Hz`, line: { color: "#c77a4a", width: 1 } });
   }
 
   const select = "w-full rounded bg-raised border border-legend-3/35 px-3 py-2 text-legend";

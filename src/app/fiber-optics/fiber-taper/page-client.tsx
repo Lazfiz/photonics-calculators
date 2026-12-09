@@ -56,7 +56,7 @@ export default function FiberTaperPage() {
     if (calc.tcc < 1) {
       traces.push({
         x: [zs[0], zs[zs.length - 1]], y: [calc.transitionDia_um, calc.transitionDia_um], type: "scatter" as const,
-        mode: "lines" as const, name: "Core–cladding transition Ø", line: { color: "#a78bfa", dash: "dash" },
+        mode: "lines" as const, name: "Core–cladding transition Ø", line: { color: "#c77a4a", dash: "dash" },
       });
     }
     return traces;

@@ -44,7 +44,7 @@ export default function PupilMatchingPage() {
     { x: nas, y: nas.map((a) => exitPupilDiameter(a, M) / mm), type: "scatter" as const, mode: "lines" as const, name: `Exit pupil at ${fmt(M, 0)}×`, line: { color: "#60a5fa" } },
     { x: [0.01, 1.71], y: [1, 1], type: "scatter" as const, mode: "lines" as const, name: "1 mm (M = 500·NA)", line: { color: "#34d399", dash: "dash" } },
     { x: [0.01, 1.71], y: [0.5, 0.5], type: "scatter" as const, mode: "lines" as const, name: "0.5 mm (M = 1000·NA)", line: { color: "#fbbf24", dash: "dash" } },
-    { x: [0.01, 1.71], y: [eyePupilMm, eyePupilMm], type: "scatter" as const, mode: "lines" as const, name: "Eye pupil", line: { color: "#a78bfa", dash: "dash" } },
+    { x: [0.01, 1.71], y: [eyePupilMm, eyePupilMm], type: "scatter" as const, mode: "lines" as const, name: "Eye pupil", line: { color: "#c77a4a", dash: "dash" } },
     { x: [na], y: [pupilMm], type: "scatter" as const, mode: "markers" as const, name: "Current objective", marker: { color: "#f87171", size: 10 } },
   ];
 

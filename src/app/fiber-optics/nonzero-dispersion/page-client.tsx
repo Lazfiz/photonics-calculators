@@ -30,7 +30,7 @@ export default function NonzeroDispersionPage() {
     const fiber = { D: dispAt1550 * PS_NM_KM, S: dispSlope * PS_NM2_KM };
     return [
       { x: wls, y: wls.map(w => presetDispersion("G652", w * nm) / PS_NM_KM), type: "scatter" as const, mode: "lines" as const, name: "SMF (G.652)", line: { color: "#f87171", dash: "dash" } },
-      { x: wls, y: wls.map(w => presetDispersion("DSF", w * nm) / PS_NM_KM), type: "scatter" as const, mode: "lines" as const, name: "DSF (G.653)", line: { color: "#a78bfa", dash: "dot" } },
+      { x: wls, y: wls.map(w => presetDispersion("DSF", w * nm) / PS_NM_KM), type: "scatter" as const, mode: "lines" as const, name: "DSF (G.653)", line: { color: "#c77a4a", dash: "dot" } },
       { x: wls, y: wls.map(w => linearDispersion(fiber, w * nm) / PS_NM_KM), type: "scatter" as const, mode: "lines" as const, name: "NZ-DSF (G.655)", line: { color: "#34d399", width: 2.5 } },
       { x: [wavelength], y: [valid ? calc.D / PS_NM_KM : null], type: "scatter" as const, mode: "markers" as const, name: "Selected λ", marker: { color: "#fbbf24", size: 12 } },
     ];
@@ -41,7 +41,7 @@ export default function NonzeroDispersionPage() {
     const toPsNm = (D: number) => (D * km) / (PS_NM_KM * km); // per km of length
     return [
       { x: lengths, y: lengths.map(l => l * toPsNm(calc.dSMF)), type: "scatter" as const, mode: "lines" as const, name: "SMF", line: { color: "#f87171" } },
-      { x: lengths, y: lengths.map(l => l * toPsNm(calc.dDSF)), type: "scatter" as const, mode: "lines" as const, name: "DSF", line: { color: "#a78bfa" } },
+      { x: lengths, y: lengths.map(l => l * toPsNm(calc.dDSF)), type: "scatter" as const, mode: "lines" as const, name: "DSF", line: { color: "#c77a4a" } },
       { x: lengths, y: lengths.map(l => l * toPsNm(calc.D)), type: "scatter" as const, mode: "lines" as const, name: "NZ-DSF", line: { color: "#34d399", width: 2 } },
       { x: [length], y: [valid ? length * toPsNm(calc.D) : null], type: "scatter" as const, mode: "markers" as const, name: "Link length", marker: { color: "#fbbf24", size: 10 } },
     ];

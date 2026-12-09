@@ -55,8 +55,8 @@ export default function FluorescenceSpectraPage() {
     line(wl, shape(dye2.ex), `${dye2.name} excitation`, "#fb923c", "dash"),
     line(wl, shape(dye2.em), `${dye2.name} emission`, "#f87171"),
     line(wl, wl.map((l) => (l >= center - width / 2 && l <= center + width / 2 ? 1 : 0)), "Emission filter", "#fbbf24", "dot"),
-    line([laser * 1e9, laser * 1e9], [0, 1.05], "Laser line", "#e879f9"),
-    line(wl, integrand.map((v) => (integrandMax > 0 ? v / integrandMax : 0)), "Förster integrand F_D ε_A λ⁴ (norm.)", "#a78bfa", "dot"),
+    line([laser * 1e9, laser * 1e9], [0, 1.05], "Laser line", "#e4dfd4"),
+    line(wl, integrand.map((v) => (integrandMax > 0 ? v / integrandMax : 0)), "Förster integrand F_D ε_A λ⁴ (norm.)", "#c77a4a", "dot"),
   ];
 
   const select = (value: string, onChange: (v: string) => void, label: string) => (

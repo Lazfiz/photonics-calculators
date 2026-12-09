@@ -10,7 +10,7 @@ import {
   shannonCapacity, shannonEbN0,
 } from "../../../physics/free-space-comms/channel-capacity";
 
-const COLORS: Record<Modulation, string> = { OOK: "#ef4444", BPSK: "#f59e0b", QPSK: "#22c55e", "8PSK": "#8b5cf6", "16QAM": "#ec4899" };
+const COLORS: Record<Modulation, string> = { OOK: "#ef4444", BPSK: "#f59e0b", QPSK: "#22c55e", "8PSK": "#c77a4a", "16QAM": "#ec4899" };
 const fmt = (x: number, digits = 3) =>
   !Number.isFinite(x) ? "—" : x === 0 ? "0" : Math.abs(x) >= 0.01 && Math.abs(x) < 1e5 ? x.toPrecision(digits) : x.toExponential(2);
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);

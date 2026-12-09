@@ -34,7 +34,7 @@ export default function UVHazardPage() {
   const chartData = useMemo(() => {
     const wls = Array.from({ length: 221 }, (_, i) => 180 + i);
     return [
-      { x: wls, y: wls.map(w => actinicUvWeight(w * 1e-9)), type: "scatter" as const, mode: "lines" as const, name: "S(λ)", line: { color: "#c084fc" } },
+      { x: wls, y: wls.map(w => actinicUvWeight(w * 1e-9)), type: "scatter" as const, mode: "lines" as const, name: "S(λ)", line: { color: "#c77a4a" } },
       ...(weight > 0 ? [{ x: [wavelength], y: [weight], type: "scatter" as const, mode: "markers" as const, name: "Selected λ", marker: { color: "#f87171", size: 10 } }] : []),
     ];
   }, [wavelength, weight]);

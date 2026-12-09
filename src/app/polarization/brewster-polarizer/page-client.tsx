@@ -31,7 +31,7 @@ export default function BrewsterPolarizerPage() {
     return [
       { x: a, y: piles.map((p) => p.Tp), type: "scatter" as const, mode: "lines" as const, name: "Tₚ (pile)", line: { color: "#f87171", width: 2 } },
       { x: a, y: piles.map((p) => p.Ts), type: "scatter" as const, mode: "lines" as const, name: "Tₛ (pile)", line: { color: "#60a5fa", width: 2 } },
-      { x: a, y: piles.map((p) => p.dop), type: "scatter" as const, mode: "lines" as const, name: "Degree of polarization", line: { color: "#a78bfa", width: 2, dash: "dash" } },
+      { x: a, y: piles.map((p) => p.dop), type: "scatter" as const, mode: "lines" as const, name: "Degree of polarization", line: { color: "#c77a4a", width: 2, dash: "dash" } },
       { x: [thetaB / DEG], y: [atB.dop], type: "scatter" as const, mode: "markers" as const, name: "Brewster", marker: { color: "#4ade80", size: 9 } },
     ];
   }, [n, m, thetaB, atB.dop]);
@@ -43,7 +43,7 @@ export default function BrewsterPolarizerPage() {
       return (p.TpSinglePass - p.TsSinglePass) / (p.TpSinglePass + p.TsSinglePass);
     });
     return [
-      { x: ms, y: ms.map((k) => pileDopAtBrewster(n, k)), type: "scatter" as const, mode: "lines+markers" as const, name: "With multiple reflections", line: { color: "#a78bfa", width: 2 } },
+      { x: ms, y: ms.map((k) => pileDopAtBrewster(n, k)), type: "scatter" as const, mode: "lines+markers" as const, name: "With multiple reflections", line: { color: "#c77a4a", width: 2 } },
       { x: ms, y: single, type: "scatter" as const, mode: "lines" as const, name: "Ignoring them, (1 − r)²ᵐ", line: { color: "#9ca3af", dash: "dash" } },
     ];
   }, [n, thetaB]);

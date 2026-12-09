@@ -43,7 +43,7 @@ export default function FluorescenceLifetimePage() {
     if (bi) {
       components.forEach((c, i) => traces.push({
         x: ts, y: ts.map((t) => decayIntensity([c], t * NS)), type: "scatter", mode: "lines",
-        name: `α${i + 1} e^(−t/τ${i + 1})`, line: { color: i === 0 ? "#60a5fa" : "#c084fc", width: 1, dash: "dash" },
+        name: `α${i + 1} e^(−t/τ${i + 1})`, line: { color: i === 0 ? "#60a5fa" : "#c77a4a", width: 1, dash: "dash" },
       }));
     }
     traces.push({ x: [0, tMax], y: [amplitude / Math.E, amplitude / Math.E], type: "scatter", mode: "lines",

@@ -12,7 +12,7 @@ import {
 import { fieldStopFraction, fieldStopHalfAngle, friedParameter, sphericalFriedParameter } from "../../../physics/free-space-comms/turbulence";
 import { excessNoiseFactor } from "../../../physics/detectors/apd";
 
-const COLORS = ["#06b6d4", "#3b82f6", "#a78bfa", "#22c55e", "#9ca3af", "#f59e0b"];
+const COLORS = ["#06b6d4", "#3b82f6", "#c77a4a", "#22c55e", "#9ca3af", "#f59e0b"];
 const fmt = (x: number, digits = 3) =>
   !Number.isFinite(x) ? "—" : x === 0 ? "0" : Math.abs(x) >= 0.01 && Math.abs(x) < 1e5 ? x.toPrecision(digits) : x.toExponential(2);
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);

@@ -12,7 +12,7 @@ import { MATERIALS, SCHOTT_GLASSES, type DispersionMaterial, type GlassId } from
 
 const GLASS_IDS = Object.keys(SCHOTT_GLASSES) as GlassId[];
 const DEFAULT_SELECTION = "N-BK7,N-SF11,N-LAK9,N-FK5";
-const COLORS = ["#60a5fa", "#f87171", "#34d399", "#fbbf24", "#a78bfa", "#fb923c", "#f472b6", "#22d3ee", "#84cc16", "#e879f9"];
+const COLORS = ["#60a5fa", "#f87171", "#34d399", "#fbbf24", "#c77a4a", "#fb923c", "#f472b6", "#22d3ee", "#84cc16", "#c77a4a"];
 // e-line (mercury 546.07 nm), where SCHOTT data sheets quote dn/dT.
 const LAMBDA_E = 546.07e-9;
 const [T_MIN_C, T_MAX_C] = SCHOTT_DNDT_RANGE_C;

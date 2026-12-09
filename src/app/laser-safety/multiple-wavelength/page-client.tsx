@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { SCOPE, SERIES } from "../../../components/chart-colors";
 import { fmtNum, fmtPower, LIMIT_LABELS } from "../../../components/eye-limit-labels";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import ResultCard from "../../../components/result-card";
@@ -10,7 +11,8 @@ import { T_MAX, T_MIN } from "../../../physics/laser-safety/eye-exposure-limits"
 import { EYE_SITES, multipleWavelengthExposure, type EyeSite } from "../../../physics/laser-safety/multiple-wavelength";
 
 const SITE_LABELS: Record<EyeSite, string> = { retina: "Retina", anteriorEye: "Anterior eye (cornea and lens)" };
-const LINE_COLORS = ["#60a5fa", "#34d399", "#f87171", "#fbbf24", "#c084fc", "#f472b6", "#22d3ee", "#a3e635"];
+// The stacked bars are plain HTML, so they take the scope colours directly (the old Tailwind ones showed through here).
+const LINE_COLORS = [SERIES.blue, SERIES.green, SERIES.red, SERIES.yellow, SERIES.copper, SCOPE.trace, SERIES.teal, SCOPE.title];
 
 const parseList = (s: string) =>
   s

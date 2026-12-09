@@ -45,7 +45,7 @@ export default function TemporalNoisePage() {
   const noiseVsTime = [
     { x: times, y: times.map(() => readNoise), type: "scatter" as const, mode: "lines" as const, name: "Read noise", line: { color: "#60a5fa", width: 2 } },
     { x: times, y: darkN, type: "scatter" as const, mode: "lines" as const, name: "Dark shot noise", line: { color: "#f87171", width: 2 } },
-    { x: times, y: times.map(() => oneOverFNoise), type: "scatter" as const, mode: "lines" as const, name: "1/f noise", line: { color: "#a78bfa", width: 2, dash: "dot" } },
+    { x: times, y: times.map(() => oneOverFNoise), type: "scatter" as const, mode: "lines" as const, name: "1/f noise", line: { color: "#c77a4a", width: 2, dash: "dot" } },
     { x: times, y: darkN.map(d => Math.hypot(readNoise, d, oneOverFNoise)), type: "scatter" as const, mode: "lines" as const, name: "Total noise", line: { color: "#fbbf24", width: 2.5 } },
   ];
 

@@ -10,7 +10,7 @@ import { pmtSnrAtDelta, pmtSummary } from "../../../physics/detectors/pmt";
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 const fmt = (x: number, digits = 2) => (Number.isFinite(x) ? x.toExponential(digits) : "—");
 const DELTAS = [2.5, 3.0, 3.5, 4.0, 4.5];
-const COLORS = ["#f87171", "#fbbf24", "#34d399", "#60a5fa", "#a78bfa"];
+const COLORS = ["#f87171", "#fbbf24", "#34d399", "#60a5fa", "#c77a4a"];
 
 // Illustrative defaults: ten equal dynodes at δ = 3.5 (Hamamatsu calls δ ≈ 6 typical at higher interstage voltage),
 // QE 25 % as in the handbook's worked example, and 1 nA anode dark current.
