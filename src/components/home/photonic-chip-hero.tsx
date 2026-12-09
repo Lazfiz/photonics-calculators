@@ -305,7 +305,7 @@ export default function PhotonicChipHero({ branches }: PhotonicChipHeroProps) {
               </div>
             ))}
           </dl>
-          <p className="mt-2.5 hidden font-mono text-[12.5px] leading-normal text-legend-2 md:block">
+          <p className="mt-1 font-mono text-[11px] leading-tight text-legend-2 md:mt-2.5 md:text-[12.5px] md:leading-normal">
             <b className="font-medium text-legend">P± = ½(1 ± sin Δφ)</b> · quadrature-biased MZI, 50/50 taps · % of input
           </p>
           <div className="mt-3 hidden flex-nowrap items-center gap-2 md:flex">
