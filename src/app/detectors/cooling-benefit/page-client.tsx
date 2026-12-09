@@ -50,27 +50,27 @@ export default function CoolingBenefitPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <label className="block text-sm text-gray-300">
+        <label className="block text-sm text-legend">
           <span className="mb-1 block">Si band gap</span>
-          <select value={siVarshni ? "varshni" : "fixed"} onChange={e => setSiGap(e.target.value)} className="w-full rounded bg-gray-800 border border-gray-700 px-3 py-2 text-white">
+          <select value={siVarshni ? "varshni" : "fixed"} onChange={e => setSiGap(e.target.value)} className="w-full rounded bg-raised border border-legend-3/35 px-3 py-2 text-legend">
             <option value="fixed">Fixed E_g (enter; the 0 K gap fits E_g(T) best)</option>
             <option value="varshni">Varshni E_g(T)</option>
           </select>
         </label>
         {siVarshni ? (
-          <p className="text-sm text-gray-400 self-end pb-2">Si E_g: {siGapAt(REFERENCE_TEMPERATURE_C + T0_CELSIUS).toFixed(3)} eV at 25 °C, {siGapAt(coolTemp + T0_CELSIUS).toFixed(3)} eV at {coolTemp} °C</p>
+          <p className="text-sm text-legend-2 self-end pb-2">Si E_g: {siGapAt(REFERENCE_TEMPERATURE_C + T0_CELSIUS).toFixed(3)} eV at 25 °C, {siGapAt(coolTemp + T0_CELSIUS).toFixed(3)} eV at {coolTemp} °C</p>
         ) : (
           <ValidatedNumberInput label="Si Band Gap (eV)" value={egSiRaw} onChange={setEgSi} min={0.1} max={6} step="0.01" />
         )}
-        <label className="block text-sm text-gray-300">
+        <label className="block text-sm text-legend">
           <span className="mb-1 block">InGaAs band gap</span>
-          <select value={inGaAsVurgaftman ? "vurgaftman" : "fixed"} onChange={e => setInGaAsGap(e.target.value)} className="w-full rounded bg-gray-800 border border-gray-700 px-3 py-2 text-white">
+          <select value={inGaAsVurgaftman ? "vurgaftman" : "fixed"} onChange={e => setInGaAsGap(e.target.value)} className="w-full rounded bg-raised border border-legend-3/35 px-3 py-2 text-legend">
             <option value="fixed">Fixed E_g (enter; the 0 K gap fits E_g(T) best)</option>
             <option value="vurgaftman">In₀.₅₃Ga₀.₄₇As E_g(T) (Vurgaftman)</option>
           </select>
         </label>
         {inGaAsVurgaftman ? (
-          <p className="text-sm text-gray-400 self-end pb-2">InGaAs E_g: {inGaAsGapAt(REFERENCE_TEMPERATURE_C + T0_CELSIUS).toFixed(3)} eV at 25 °C, {inGaAsGapAt(coolTemp + T0_CELSIUS).toFixed(3)} eV at {coolTemp} °C</p>
+          <p className="text-sm text-legend-2 self-end pb-2">InGaAs E_g: {inGaAsGapAt(REFERENCE_TEMPERATURE_C + T0_CELSIUS).toFixed(3)} eV at 25 °C, {inGaAsGapAt(coolTemp + T0_CELSIUS).toFixed(3)} eV at {coolTemp} °C</p>
         ) : (
           <ValidatedNumberInput label="InGaAs Band Gap (eV)" value={egInGaAsRaw} onChange={setEgInGaAs} min={0.1} max={6} step="0.01" />
         )}
@@ -82,12 +82,12 @@ export default function CoolingBenefitPage() {
         <ValidatedNumberInput label="Exposure Time (s)" value={exposureTimeRaw} onChange={setExposureTime} min={1e-6} max={1e5} step="0.1" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Si Dark Reduction" value={`×${fmtE(siReduction, 1)}`} tone="blue" subtext={`${fmtE(siDarkCooled)} e⁻/s at ${coolTemp} °C`} />
-        <ResultCard label="InGaAs Dark Reduction" value={`×${fmtE(inGaAsReduction, 1)}`} tone="orange" subtext={`${fmtE(inGaAsDarkCooled)} e⁻/s at ${coolTemp} °C; pure diffusion, an upper bound`} />
-        <ResultCard label="Si SNR (25 °C → cooled)" value={`${fmtF(siSnr25)} → ${fmtF(siSnrCooled)}`} tone="green" />
-        <ResultCard label="InGaAs SNR (25 °C → cooled)" value={`${fmtF(inGaAsSnr25)} → ${fmtF(inGaAsSnrCooled)}`} tone="yellow" />
+        <ResultCard label="Si Dark Reduction" value={`×${fmtE(siReduction, 1)}`} subtext={`${fmtE(siDarkCooled)} e⁻/s at ${coolTemp} °C`} />
+        <ResultCard label="InGaAs Dark Reduction" value={`×${fmtE(inGaAsReduction, 1)}`} subtext={`${fmtE(inGaAsDarkCooled)} e⁻/s at ${coolTemp} °C; pure diffusion, an upper bound`} />
+        <ResultCard label="Si SNR (25 °C → cooled)" value={`${fmtF(siSnr25)} → ${fmtF(siSnrCooled)}`} />
+        <ResultCard label="InGaAs SNR (25 °C → cooled)" value={`${fmtF(inGaAsSnr25)} → ${fmtF(inGaAsSnrCooled)}`} />
       </div>
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 font-mono space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend font-mono space-y-1">
         <p>Si (depletion generation): I ∝ n_i ∝ T^(3/2) · exp(−E_g/2k_BT)</p>
         <p>InGaAs (diffusion-limited): I ∝ n_i² ∝ T³ · exp(−E_g/k_BT)</p>
         <p>SNR = S / √(S + I_dark·t + σ_read²)</p>

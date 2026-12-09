@@ -105,51 +105,51 @@ export default function DispersionCompPage() {
       </div>
 
       {!dcfValid && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           No DCF length: D<sub>DCF</sub> must have the opposite sign of the span D to compensate it.
         </p>
       )}
 
       {Math.abs(channelWavelength - refWavelength) > MAX_BAND_NM && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           The channel is more than {MAX_BAND_NM} nm from λ₀: the linear D(λ) model is extrapolated and the results are unreliable.
         </p>
       )}
 
       <h3 className="text-lg font-semibold mb-3">Span without compensation (at {channelWavelength} nm)</h3>
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <ResultCard label="Accumulated dispersion" value={`${fmt(calc.Dacc_psnm, 4)} ps/nm`} tone="blue" subtext="(D + S(λ − λ₀)) · L" />
-        <ResultCard label="RMS broadening" value={`${fmt(calc.sigmaUnc_ps)} ps`} tone="purple" subtext={`σ_b = √(σ_D² + λ²|D_acc|/4πc), added to the optimum input pulse; 4Bσ_b = ${fmt(4 * bitRate * 1e-3 * calc.sigmaUnc_ps)}`} />
+        <ResultCard label="Accumulated dispersion" value={`${fmt(calc.Dacc_psnm, 4)} ps/nm`} subtext="(D + S(λ − λ₀)) · L" />
+        <ResultCard label="RMS broadening" value={`${fmt(calc.sigmaUnc_ps)} ps`} subtext={`σ_b = √(σ_D² + λ²|D_acc|/4πc), added to the optimum input pulse; 4Bσ_b = ${fmt(4 * bitRate * 1e-3 * calc.sigmaUnc_ps)}`} />
         <ResultCard
           label="Dispersion-limited bit rate"
           value={`${fmt(calc.Bmax_Gbps)} Gb/s`}
-          tone={calc.Bmax_Gbps < bitRate ? "red" : "green"}
+          status={calc.Bmax_Gbps < bitRate ? "red" : "green"}
           subtext={(calc.Bmax_Gbps < bitRate ? `below ${bitRate} Gb/s` : `above ${bitRate} Gb/s`) + "; 4Bσ ≤ 1, σ the total output width with the optimum input pulse (√(λ²|D_acc|/2πc) for a narrow source)"}
         />
-        <ResultCard label="Dispersion penalty" value={fmtPenalty(calc.penaltyUnc)} tone={penaltyTone(calc.penaltyUnc)} />
+        <ResultCard label="Dispersion penalty" value={fmtPenalty(calc.penaltyUnc)} status={penaltyTone(calc.penaltyUnc)} />
       </div>
 
       <h3 className="text-lg font-semibold mb-3">With DCF (dispersion nulled at λ₀ = {refWavelength} nm)</h3>
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="DCF length" value={dcfValid ? `${fmt(calc.Lc_km)} km` : "—"} tone="yellow" subtext="Lc = −D·L / DDCF" />
+        <ResultCard label="DCF length" value={dcfValid ? `${fmt(calc.Lc_km)} km` : "—"} subtext="Lc = −D·L / DDCF" />
         <ResultCard
           label="Residual slope"
           value={`${fmt(calc.Sres_psnm2)} ps/nm²`}
-          tone="purple"
+
           subtext={Number.isFinite(calc.slopeCompensation) ? `${(100 * calc.slopeCompensation).toFixed(0)} % of the span slope compensated` : undefined}
         />
         <ResultCard
           label={`Usable band (≤ ${TOLERANCE_PENALTY_DB} dB)`}
           value={!dcfValid ? "—" : band > MAX_BAND_NM ? `wider than ±${MAX_BAND_NM} nm` : band === 0 ? "none" : `${fmt(refWavelength - band, 5)}–${fmt(refWavelength + band, 5)} nm`}
-          tone={!dcfValid ? "gray" : band > 0 ? "green" : "red"}
+          status={!dcfValid ? "gray" : band > 0 ? "green" : "red"}
           subtext={!dcfValid ? undefined : band > MAX_BAND_NM ? "limited by the curvature of D(λ), not modelled" : band > 0 ? `λ₀ ± ${fmt(band)} nm` : "the penalty exceeds the limit even at λ₀"}
         />
-        <ResultCard label={`Residual at ${channelWavelength} nm`} value={dcfValid ? `${fmt(calc.Dres_psnm, 4)} ps/nm` : "—"} tone="blue" subtext="Sres · (λ − λ₀)" />
-        <ResultCard label="RMS broadening" value={dcfValid ? `${fmt(calc.sigmaComp_ps)} ps` : "—"} tone="purple" subtext="σ_b = √(σ_D² + λ²|D_acc|/4πc), optimum input pulse" />
-        <ResultCard label="Dispersion penalty" value={dcfValid ? fmtPenalty(calc.penaltyComp) : "—"} tone={dcfValid ? penaltyTone(calc.penaltyComp) : "gray"} />
+        <ResultCard label={`Residual at ${channelWavelength} nm`} value={dcfValid ? `${fmt(calc.Dres_psnm, 4)} ps/nm` : "—"} subtext="Sres · (λ − λ₀)" />
+        <ResultCard label="RMS broadening" value={dcfValid ? `${fmt(calc.sigmaComp_ps)} ps` : "—"} subtext="σ_b = √(σ_D² + λ²|D_acc|/4πc), optimum input pulse" />
+        <ResultCard label="Dispersion penalty" value={dcfValid ? fmtPenalty(calc.penaltyComp) : "—"} status={dcfValid ? penaltyTone(calc.penaltyComp) : "gray"} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-8">
+      <div className="bg-module rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Residual Dispersion after DCF vs Wavelength</h3>
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -158,15 +158,15 @@ export default function DispersionCompPage() {
           font: { color: "#e5e7eb" }, margin: { t: 20, r: 20, b: 40, l: 60 }, height: 320,
           legend: { x: 0.02, y: 0.98, bgcolor: "transparent", font: { color: "#9ca3af", size: 11 } },
         }} />
-        <p className="text-sm text-gray-400 mt-2">
+        <p className="text-sm text-legend-2 mt-2">
           The DCF cancels the span&apos;s dispersion only at λ₀. Elsewhere the residual is S<sub>res</sub>·(λ − λ₀); the dashed lines mark
           where the penalty reaches {TOLERANCE_PENALTY_DB} dB at {bitRate} Gb/s (±{fmt(calc.tolerance_psnm)} ps/nm).
         </p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">σ<sub>D</sub> = √((D<sub>acc</sub>σ<sub>λ</sub>)² + ½ (S<sub>acc</sub>σ<sub>λ</sub>²)²),   σ<sub>b</sub> = √(σ<sub>D</sub>² + λ²|D<sub>acc</sub>|/4πc),   δ = −5 log₁₀(1 − (4Bσ<sub>b</sub>)²) dB</p>
           <p className="font-mono">L<sub>c</sub> = −D·L / D<sub>DCF</sub>,   S<sub>res</sub> = S·L + S<sub>DCF</sub>·L<sub>c</sub>,   D<sub>acc</sub>(λ) = S<sub>res</sub>(λ − λ₀)</p>
           <p>

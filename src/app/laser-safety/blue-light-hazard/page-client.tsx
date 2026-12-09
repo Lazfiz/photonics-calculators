@@ -84,13 +84,13 @@ export default function BlueLightHazardPage() {
               { label: "Risk Group", value: results.riskGroup, unit: "" },
             ].map(item => (
               <div key={item.label} className="bg-[#0d0d14] rounded-lg p-4">
-                <p className="text-xs text-gray-500 mb-1">{item.label}</p>
-                <p className="text-lg font-bold">{item.value} <span className="text-sm text-gray-400">{item.unit}</span></p>
+                <p className="text-xs text-legend-3 mb-1">{item.label}</p>
+                <p className="text-lg font-bold">{item.value} <span className="text-sm text-legend-2">{item.unit}</span></p>
               </div>
             ))}
           </div>
           {results.tMax < 0.25 && (
-            <p className="mt-4 text-sm text-amber-400">
+            <p className="mt-4 text-sm text-legend">
               Below 0.25 s the retinal thermal limit governs, which this page doesn&apos;t evaluate.
             </p>
           )}

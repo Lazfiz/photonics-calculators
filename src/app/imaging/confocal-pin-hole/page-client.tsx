@@ -54,33 +54,33 @@ export default function ConfocalPinholePage() {
       </div>
 
       {!valid && (
-        <p className="text-red-400 mb-6">NA {na} is not possible in a medium of n = {n}: NA = n sin α must stay below n.</p>
+        <p className="text-legend mb-6">NA {na} is not possible in a medium of n = {n}: NA = n sin α must stay below n.</p>
       )}
 
       {valid && (
         <>
-          <div className="bg-gray-900 rounded p-4 mb-6 space-y-1">
-            <p className="text-gray-300">1 Airy unit at the sample = 1.22 λ/NA = <span className="text-blue-400 font-mono">{airyObjectNm.toFixed(1)} nm</span></p>
-            <p className="text-gray-300">1 Airy unit at the pinhole = <span className="text-blue-400 font-mono">{airyPinholeUm.toFixed(2)} µm</span></p>
-            <p className="text-gray-300">Pinhole diameter ({pinholeAU} AU) = <span className="text-blue-400 font-mono">{pinholeUm.toFixed(2)} µm</span></p>
-            <p className="text-gray-300">Throughput of an in-focus point = <span className="text-red-400 font-mono">{(100 * throughput).toFixed(1)} %</span></p>
-            <p className="text-gray-300">Lateral FWHM = <span className="text-green-400 font-mono">{lateralNm.toFixed(1)} nm</span></p>
-            <p className="text-gray-300">Optical section FWHM = <span className="text-blue-400 font-mono">{sectionNm.toFixed(0)} nm</span></p>
-            <p className="text-gray-300">
+          <div className="bg-module rounded p-4 mb-6 space-y-1">
+            <p className="text-legend">1 Airy unit at the sample = 1.22 λ/NA = <span className="text-legend font-mono">{airyObjectNm.toFixed(1)} nm</span></p>
+            <p className="text-legend">1 Airy unit at the pinhole = <span className="text-legend font-mono">{airyPinholeUm.toFixed(2)} µm</span></p>
+            <p className="text-legend">Pinhole diameter ({pinholeAU} AU) = <span className="text-legend font-mono">{pinholeUm.toFixed(2)} µm</span></p>
+            <p className="text-legend">Throughput of an in-focus point = <span className="text-legend font-mono">{(100 * throughput).toFixed(1)} %</span></p>
+            <p className="text-legend">Lateral FWHM = <span className="text-legend font-mono">{lateralNm.toFixed(1)} nm</span></p>
+            <p className="text-legend">Optical section FWHM = <span className="text-legend font-mono">{sectionNm.toFixed(0)} nm</span></p>
+            <p className="text-legend">
               Wilhelm&apos;s geometric formula (valid ≥ 1 AU) ={" "}
-              <span className="text-gray-400 font-mono">{wilhelmShown ? `${wilhelmNm.toFixed(0)} nm` : "—"}</span>
+              <span className="text-legend-2 font-mono">{wilhelmShown ? `${wilhelmNm.toFixed(0)} nm` : "—"}</span>
             </p>
           </div>
 
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+          <div className="bg-module border border-seam rounded-lg p-4 mb-6">
             <h3 className="text-lg font-semibold mb-2">Model</h3>
-            <div className="text-sm text-gray-300 space-y-1 font-mono">
+            <div className="text-sm text-legend space-y-1 font-mono">
               <p>1 AU = 1.22 λ/NA at the sample, × M at the pinhole</p>
               <p>Throughput = 1 − J₀²(v) − J₁²(v), v = 3.832 × pinhole (AU)</p>
               <p>Lateral FWHM: 0.37 λ/NA (pinhole → 0) to 0.51 λ/NA (open)</p>
               <p>Section FWHM: 0.68 λ/(n − √(n² − NA²)) (pinhole → 0), 0.877 at 1 AU, growing with the pinhole</p>
             </div>
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs text-legend-3 mt-2">
               Scalar paraxial theory of a confocal fluorescence microscope with equal excitation and emission
               wavelengths; a Stokes shift widens both FWHMs slightly. The optical section is the response to a thin
               fluorescent plane. Wilhelm&apos;s geometric formula √[(0.886 λ/(n − √(n² − NA²)))² + (√2 n PH/NA)²]{" "}

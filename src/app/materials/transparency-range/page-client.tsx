@@ -84,22 +84,22 @@ export default function TransparencyRangePage() {
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={WAVELENGTH_MIN_NM} max={WAVELENGTH_MAX_NM} />
         <div>
-          <label htmlFor="material" className="block text-sm text-gray-300 mb-1">Material</label>
+          <label htmlFor="material" className="block text-sm text-legend mb-1">Material</label>
           <select id="material" value={material} onChange={(e) => setMaterial(e.target.value)}
-            className="w-full rounded bg-gray-800 border border-gray-700 px-3 py-2 text-sm">
+            className="w-full rounded bg-raised border border-legend-3/35 px-3 py-2 text-sm">
             {WINDOW_IDS.map((id) => <option key={id} value={id}>{WINDOW_MATERIALS[id].name}</option>)}
           </select>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <ResultCard label={`n at ${um} µm`} value={Number.isFinite(sel.n) ? sel.n.toFixed(5) : "—"} tone="blue" subtext={nSubtext} />
-        <ResultCard label="Reflectance per surface" value={pct(surfaceReflectance(sel.n))} tone="orange" subtext="((n − 1)/(n + 1))², normal incidence" />
-        <ResultCard label="Fresnel-limited transmission" value={sel.inBand ? pct(sel.T) : "opaque"} tone="green" subtext={tSubtext} />
-        <ResultCard label="Transmission band" value={bandText(sel.m.bands)} tone="gray" subtext={sel.m.note} />
+        <ResultCard label={`n at ${um} µm`} value={Number.isFinite(sel.n) ? sel.n.toFixed(5) : "—"} subtext={nSubtext} />
+        <ResultCard label="Reflectance per surface" value={pct(surfaceReflectance(sel.n))} subtext="((n − 1)/(n + 1))², normal incidence" />
+        <ResultCard label="Fresnel-limited transmission" value={sel.inBand ? pct(sel.T) : "opaque"} subtext={tSubtext} />
+        <ResultCard label="Transmission band" value={bandText(sel.m.bands)} subtext={sel.m.note} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-3">{WINDOW_MATERIALS[material].name}: T_max and n across its bands</h3>
         {chart.length ? (
           <ChartPanel data={chart} layout={{
@@ -110,40 +110,40 @@ export default function TransparencyRangePage() {
             margin: { t: 20, r: 60, b: 50, l: 60 }, height: 340,
           }} />
         ) : (
-          <p className="text-sm text-gray-400">No dispersion formula for this material, so no curve: see the index note above.</p>
+          <p className="text-sm text-legend-2">No dispersion formula for this material, so no curve: see the index note above.</p>
         )}
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-3">Transmission Bands</h3>
         <TransmissionBands markerUm={um}
           rows={rows.map((r) => ({ key: r.id, name: r.m.name.split(" (")[0], selected: r.id === material, bands: r.m.bands.map(([lo, hi]) => [lo * 1e6, hi * 1e6] as const) }))} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 overflow-x-auto">
+      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
         <h3 className="text-lg font-semibold mb-3">All materials at {um} µm</h3>
         <table className="w-full text-sm">
-          <thead className="text-gray-400 text-left">
+          <thead className="text-legend-2 text-left">
             <tr><th className="py-1 pr-3">Material</th><th className="py-1 pr-3">Band</th><th className="py-1 pr-3">n</th><th className="py-1">T_max</th></tr>
           </thead>
           <tbody>
             {[...rows].sort((a, b) => Number(b.inBand) - Number(a.inBand)).map((r) => (
-              <tr key={r.id} className={`border-t border-gray-800 ${r.id === material ? "text-white font-semibold" : "text-gray-300"}`}>
+              <tr key={r.id} className={`border-t border-seam ${r.id === material ? "text-legend font-semibold" : "text-legend"}`}>
                 <td className="py-1 pr-3">
                   <button className="underline-offset-2 hover:underline" onClick={() => setMaterial(r.id)}>{r.m.name}</button>
                 </td>
                 <td className="py-1 pr-3">{bandText(r.m.bands)}</td>
                 <td className="py-1 pr-3">{Number.isFinite(r.n) ? r.n.toFixed(4) : "—"}</td>
-                <td className={`py-1 ${r.inBand ? "text-green-400" : "text-gray-500"}`}>{r.inBand ? pct(r.T) : "opaque"}</td>
+                <td className={`py-1 ${r.inBand ? "text-phosphor" : "text-legend-3"}`}>{r.inBand ? pct(r.T) : "opaque"}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">R = ((n − 1)/(n + 1))²,  T_max = (1 − R)/(1 + R) = 2n/(n² + 1)</p>
           <p>
             An uncoated window that does not absorb, at normal incidence, with the multiple reflections between its two

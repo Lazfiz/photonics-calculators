@@ -84,62 +84,62 @@ export default function JonesChainPage() {
   return (
     <>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
-        <p className="text-gray-300 text-sm font-mono">E_out = M_n ⋯ M₂ · M₁ · E_in (element 1 acts first)</p>
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
+        <p className="text-legend text-sm font-mono">E_out = M_n ⋯ M₂ · M₁ · E_in (element 1 acts first)</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Input Polarization</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Input Polarization</span>
           <select value={inputState} onChange={e => setInput(e.target.value)}
-            className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+            className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             {Object.entries(JONES_CHAIN_INPUTS).map(([id, st]) => <option key={id} value={id}>{st.label}</option>)}
           </select>
         </label>
       </div>
 
       <div className="flex items-center gap-3 mb-4">
-        <h2 className="text-lg font-semibold text-gray-200">Jones Elements</h2>
-        <button onClick={addElement} disabled={firstFree < 0} className="bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white text-sm px-3 py-1 rounded">+ Add</button>
+        <h2 className="text-lg font-semibold text-legend">Jones Elements</h2>
+        <button onClick={addElement} disabled={firstFree < 0} className="bg-screen hover:bg-screen disabled:opacity-40 text-phosphor text-sm px-3 py-1 rounded">+ Add</button>
       </div>
 
       <div className="space-y-2 mb-6">
         {active.map(({ id: el, slot }, i) => (
           <div key={slot} className="flex items-center gap-2">
-            <span className="text-gray-500 text-sm w-6">{i + 1}.</span>
+            <span className="text-legend-3 text-sm w-6">{i + 1}.</span>
             <select value={el} onChange={e => setters[slot](e.target.value)}
-              className="flex-1 bg-gray-900 border border-gray-700 rounded px-3 py-2 text-white text-sm">
+              className="flex-1 bg-module border border-legend-3/35 rounded px-3 py-2 text-legend text-sm">
               {Object.entries(JONES_CHAIN_ELEMENTS).map(([id, e]) => <option key={id} value={id}>{e.label}</option>)}
             </select>
-            <button onClick={() => removeElement(slot)} className="text-red-400 hover:text-red-300 text-sm px-2">✕</button>
+            <button onClick={() => removeElement(slot)} className="text-legend hover:text-signal text-sm px-2">✕</button>
           </div>
         ))}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Output E-field</p>
-          <p className="font-mono text-sm text-blue-400">Ex = {fmt(outputField[0])}</p>
-          <p className="font-mono text-sm text-green-400">Ey = {fmt(outputField[1])}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Output E-field</p>
+          <p className="font-mono text-sm text-legend">Ex = {fmt(outputField[0])}</p>
+          <p className="font-mono text-sm text-legend">Ey = {fmt(outputField[1])}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Intensity</p>
-          <p className="text-2xl font-bold text-yellow-400">{fix(outIntensity, 4)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Intensity</p>
+          <p className="text-2xl font-bold text-legend">{fix(outIntensity, 4)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Orientation ψ</p>
-          <p className="text-2xl font-bold text-purple-400">{degOrDash(psi)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Orientation ψ</p>
+          <p className="text-2xl font-bold text-legend">{degOrDash(psi)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Ellipticity angle χ</p>
-          <p className="text-2xl font-bold text-pink-400">{degOrDash(chi)}</p>
-          <p className="text-xs text-gray-500">axis ratio b/a = {Number.isNaN(ratio) ? "—" : ratio.toFixed(3)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Ellipticity angle χ</p>
+          <p className="text-2xl font-bold text-legend">{degOrDash(chi)}</p>
+          <p className="text-xs text-legend-3">axis ratio b/a = {Number.isNaN(ratio) ? "—" : ratio.toFixed(3)}</p>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="bg-gray-900 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Polarization Ellipse</h3>
+        <div className="bg-module rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Polarization Ellipse</h3>
           <ChartPanel data={chartData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             font: { color: "#9ca3af" },
@@ -149,13 +149,13 @@ export default function JonesChainPage() {
             showlegend: true, legend: { font: { size: 10 } },
           }} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Polarization Description</h3>
-          <div className="text-gray-300 text-sm space-y-1">
-            <p>State: <span className="text-white font-semibold">{label}</span></p>
-            <p>Transmission: <span className="text-white font-semibold">{(transmission * 100).toFixed(1)}%</span></p>
+        <div className="bg-module rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Polarization Description</h3>
+          <div className="text-legend text-sm space-y-1">
+            <p>State: <span className="text-legend font-semibold">{label}</span></p>
+            <p>Transmission: <span className="text-legend font-semibold">{(transmission * 100).toFixed(1)}%</span></p>
           </div>
-          <p className="mt-3 text-xs text-gray-500">{CONVENTION_NOTE}</p>
+          <p className="mt-3 text-xs text-legend-3">{CONVENTION_NOTE}</p>
         </div>
       </div>
     </>

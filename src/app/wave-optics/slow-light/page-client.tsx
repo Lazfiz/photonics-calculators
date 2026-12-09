@@ -64,9 +64,9 @@ export default function SlowLightPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Group index from</span>
-          <select value={resonance ? "resonance" : "index"} onChange={(e) => setModel(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Group index from</span>
+          <select value={resonance ? "resonance" : "index"} onChange={(e) => setModel(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="index">Given group index (photonic crystal, EIT, …)</option>
             <option value="resonance">Lorentzian resonance (Brillouin gain, EIT window)</option>
           </select>
@@ -90,31 +90,31 @@ export default function SlowLightPage() {
       </div>
 
       {wideSignal && (
-        <div className="mb-6 rounded-lg border border-yellow-800 bg-yellow-950/40 p-4 text-sm text-yellow-100">
+        <div className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-4 text-sm text-legend">
           The signal bandwidth {fmtHz(dnu)} is wider than the resonance ({fmt(fwhm_MHz)} MHz): the delay and gain vary across
           the signal, so pulses are distorted and the line-centre delay does not apply. Narrow the signal or widen the resonance.
         </div>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Group Index n_g" value={fmt(ng)} tone="blue"
+        <ResultCard label="Group Index n_g" value={fmt(ng)}
           subtext={resonance ? `n₀ + cτ_res/L; slowdown n_g/n₀ = ${fmt(ng / n0)}. G already includes the length; for Brillouin slow light in fibre use a km-scale L` : `slowdown n_g/n₀ = ${fmt(ng / n0)}`} />
-        <ResultCard label="Group Velocity c/n_g" value={ng > 0 ? `${fmt(vg)} m/s` : "negative"} tone="cyan"
+        <ResultCard label="Group Velocity c/n_g" value={ng > 0 ? `${fmt(vg)} m/s` : "negative"}
           subtext={ng > 0 ? `${fmt((100 * vg) / c)} % of c` : "n_g < 0: fast light, the output peak leaves before the input peak arrives"} />
-        <ResultCard label="Group Delay τ" value={fmtTime(tau)} tone="green" subtext={`${fmtTime((ng * 1e-3) / c)} per mm`} />
-        <ResultCard label="Excess Delay over n₀" value={fmtTime(excess)} tone="purple" subtext={`background alone: ${fmtTime(tau0)}`} />
-        <ResultCard label="Signal Bandwidth Δν" value={fmtHz(dnu)} tone="yellow" subtext={resonance ? "entered directly; must stay below the line FWHM" : `Δλ = ${fmt(dLambda * 1e9)} nm at ${fmt(lambda * 1e9)} nm`} />
-        <ResultCard label="Delay × Bandwidth τΔν" value={fmt(tau * dnu)} tone="orange"
+        <ResultCard label="Group Delay τ" value={fmtTime(tau)} subtext={`${fmtTime((ng * 1e-3) / c)} per mm`} />
+        <ResultCard label="Excess Delay over n₀" value={fmtTime(excess)} subtext={`background alone: ${fmtTime(tau0)}`} />
+        <ResultCard label="Signal Bandwidth Δν" value={fmtHz(dnu)} subtext={resonance ? "entered directly; must stay below the line FWHM" : `Δλ = ${fmt(dLambda * 1e9)} nm at ${fmt(lambda * 1e9)} nm`} />
+        <ResultCard label="Delay × Bandwidth τΔν" value={fmt(tau * dnu)}
           subtext={`excess Δτ·Δν = ${fmt(excess * dnu)} (≈ bits stored beyond plain propagation)`} />
         {resonance && (
-          <ResultCard label="Resonance Delay G/Γ" value={fmtTime(tauRes)} tone="red"
+          <ResultCard label="Resonance Delay G/Γ" value={fmtTime(tauRes)}
             subtext={`G = ${fmt(gainNp)} Np; τ_res·FWHM = G/2π = ${fmt(gainNp / (2 * Math.PI))}`} />
         )}
       </div>
 
       {resonance && (
-        <div className="bg-gray-900 rounded-lg p-4 mb-6">
-          <p className="text-sm text-gray-400 mb-2">Excess delay and gain across the resonance</p>
+        <div className="bg-module rounded-lg p-4 mb-6">
+          <p className="text-sm text-legend-2 mb-2">Excess delay and gain across the resonance</p>
           <ChartPanel data={resonanceChart(gainNp, fwhm_MHz)} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: `Detuning from ${fmt(c / lambda / 1e12, 6)} THz (MHz)`, gridcolor: "#374151" },
@@ -125,7 +125,7 @@ export default function SlowLightPage() {
         </div>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">τ = n_g L/c,   v_g = c/n_g,   Δν = c/(λ − Δλ/2) − c/(λ + Δλ/2)</p>
         <p className="font-mono">τ_res(Δ) = (G/2)·γ(γ² − Δ²)/(γ² + Δ²)²,   τ_res(0) = G/Γ,   γ = Γ/2 = π·FWHM</p>

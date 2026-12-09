@@ -11,8 +11,8 @@ const um = 1e-6;
 const nm = 1e-9;
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -55,32 +55,32 @@ export default function MTFPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Numerical aperture NA" value={naRaw} onChange={setNa} min={0.01} max={n} step="any" />
           <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={200} max={2000} step="any" />
           <ValidatedNumberInput label="Refractive index on the NA side, n" value={indexRaw} onChange={setIndex} min={1} max={1.8} step="any" />
           <ValidatedNumberInput label="Defocus Δz on the NA side (µm)" value={defocusRaw} onChange={setDefocus} min={-20} max={20} step="any" />
           <ValidatedNumberInput label="Normalised frequency ν = f/f_c" value={nuRaw} onChange={setNu} min={0} max={1} step="any" />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
-          {row("Cutoff f_c = 2NA/λ", fmt(fc * um, 4, " lp/µm"), "text-blue-400")}
+          {row("Cutoff f_c = 2NA/λ", fmt(fc * um, 4, " lp/µm"), "text-legend")}
           {row("Cutoff", fmt(fc * 1e-3, 0, " lp/mm"))}
           {row("Chosen frequency f = ν·f_c", fmt(nu * fc * 1e-3, 0, " lp/mm"))}
-          {row("In-focus MTF(ν)", fmt(inFocus, 5), "text-blue-400")}
+          {row("In-focus MTF(ν)", fmt(inFocus, 5), "text-legend")}
           {row("Paraxial W₀₂₀ = Δz·NA²/(2n)", fmt(w020, 4, " λ"))}
           {row("Defocused OTF(ν), paraxial (Hopkins)", fmt(defocused, 4))}
-          {row("Defocused OTF(ν), exact phase", fmt(exact, 4), exact < 0 ? "text-yellow-400" : "text-red-400")}
+          {row("Defocused OTF(ν), exact phase", fmt(exact, 4), exact < 0 ? "text-signal" : "text-signal")}
           {row("Strehl ratio, paraxial sinc²(kW₀₂₀/2)", fmt(strehl, 4))}
-          {row("Strehl ratio, exact phase", fmt(strehlExact, 4), "text-red-400")}
+          {row("Strehl ratio, exact phase", fmt(strehlExact, 4), "text-legend")}
           {paraxialOptimistic && (
-            <p className="text-sm text-yellow-400">
+            <p className="text-sm text-legend">
               Paraxial W₀₂₀ is {Math.round(100 * (1 - Math.abs(w020) / Math.abs(edgeWaves)))} % below the exact edge path n·Δz(1 − cos θ): at this NA the wavefront is not quadratic, so use the exact-phase values; the paraxial ones are unreliable (usually optimistic).
             </p>
           )}
-          {exact < 0 && <p className="text-sm text-yellow-400">Negative OTF: the pattern is imaged with reversed contrast.</p>}
-          {!Number.isFinite(exact) && <p className="text-sm text-yellow-400">The exact-phase OTF is not computed past {MAX_HIGH_NA_PHASE} rad of phase across the pupil overlap; the OTF there is close to 0.</p>}
-          <p className="text-xs text-gray-500">
+          {exact < 0 && <p className="text-sm text-legend">Negative OTF: the pattern is imaged with reversed contrast.</p>}
+          {!Number.isFinite(exact) && <p className="text-sm text-legend">The exact-phase OTF is not computed past {MAX_HIGH_NA_PHASE} rad of phase across the pupil overlap; the OTF there is close to 0.</p>}
+          <p className="text-xs text-legend-3">
             Scalar, uniform pupil amplitude in ρ = sin θ/(NA/n): an aplanatic lens weights it by (1 − (NAρ/n)²)^(−1/4), which
             lowers the defocused OTF further at high NA (by a third at NA 0.95, Δz 0.5 µm); no polarization. The exact phase is 2π(nΔz/λ)√(1 − (NAρ/n)²)
             (Debye integral); its path difference at the pupil edge, n·Δz(1 − cos θ), is {fmt(edgeWaves, 3)}λ here against the
@@ -89,7 +89,7 @@ export default function MTFPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h2 className="text-lg font-semibold mb-4">OTF vs spatial frequency</h2>
         <ChartPanel bare data={chart} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" },

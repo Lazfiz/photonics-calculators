@@ -79,45 +79,45 @@ export default function GreenLaserPointerPage() {
             <ResultCard
               label="Class (IEC 60825-1:2014)"
               value={`Class ${cls.laserClass}`}
-              tone={CLASS_TONES[cls.laserClass]}
+              status={CLASS_TONES[cls.laserClass]}
               subtext={visible ? "Class 2 up to 1 mW, 3R up to 5 mW, 3B up to 0.5 W (visible CW)" : "invisible: no blink reflex"}
             />
             <ResultCard
               label={`NOHD (eye exposure ${tEye} s)`}
               value={nohd.distance === 0 ? "0 — within the limit at the output" : fmtDistance(nohd.distance)}
               subtext={nohd.limiting ? LIMIT_LABELS[nohd.limiting] : undefined}
-              tone="red"
+
             />
             <ResultCard
               label={`At ${fmtDistance(r)}`}
               value={`${fmtNum(pupilAtR * 0.1)} mW/cm² over 7 mm`}
               subtext={`beam ${fmtNum(dAtR * 1e3)} mm; ${fmtPower(pupilAtR * Math.PI * 12.25e-6)} into a 7 mm pupil`}
-              tone="cyan"
+
             />
           </div>
           {outsideRule ? (
-            <p className="text-amber-300 mb-4">
+            <p className="text-signal mb-4">
               Outside 400–1400 nm ICNIRP 2013 uses the longest exposure expected; 10 s is assumed here.
             </p>
           ) : null}
           {visible ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-              <ResultCard label="Flash-blindness (100 µW/cm²) out to" value={fmtRange(dazzle.sensitive)} tone="orange" />
-              <ResultCard label="Glare (5 µW/cm²) out to" value={fmtRange(dazzle.critical)} tone="yellow" />
-              <ResultCard label="Distraction (50 nW/cm²) out to" value={fmtRange(dazzle.laserFree)} tone="blue" />
+              <ResultCard label="Flash-blindness (100 µW/cm²) out to" value={fmtRange(dazzle.sensitive)} />
+              <ResultCard label="Glare (5 µW/cm²) out to" value={fmtRange(dazzle.critical)} />
+              <ResultCard label="Distraction (50 nW/cm²) out to" value={fmtRange(dazzle.laserFree)} />
             </div>
           ) : (
-            <p className="text-sm text-gray-500 mb-8">Dazzle levels apply to visible beams only.</p>
+            <p className="text-sm text-legend-3 mb-8">Dazzle levels apply to visible beams only.</p>
           )}
-          <p className="text-sm text-gray-400 mb-8">
+          <p className="text-sm text-legend-2 mb-8">
             Peak irradiance at {fmtDistance(r)}: {fmtNum(peakAtR * 100)} µW/cm².
           </p>
         </>
       ) : (
-        <p className="text-amber-300 mb-8">The limits cover 180 nm to 1 mm.</p>
+        <p className="text-signal mb-8">The limits cover 180 nm to 1 mm.</p>
       )}
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -125,13 +125,13 @@ export default function GreenLaserPointerPage() {
           yaxis: { title: "Irradiance (µW/cm²)", type: "log", gridcolor: "#374151" },
           margin: { t: 30, r: 30, b: 50, l: 70 },
         }} />
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Peak irradiance of the beam against distance (log scales) and the ICAO levels for flash-blindness, glare and
           distraction.
         </p>
       </div>
 
-      <div className="text-sm text-gray-400 space-y-2">
+      <div className="text-sm text-legend-2 space-y-2">
         <p>
           Class: a visible CW pointer is Class 2 up to 1 mW (the blink reflex limits the exposure to 0.25 s), Class 3R
           up to 5 mW and Class 3B up to 0.5 W, measured through a 7 mm stop 100 mm from the beam and a 50 mm stop at 2 m

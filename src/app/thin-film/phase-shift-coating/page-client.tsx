@@ -65,36 +65,36 @@ export default function PhaseShiftCoatingPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Film thickness</p>
-          <p className="text-xl font-bold text-green-400">{valid ? `${(thickness / NM).toFixed(1)} nm` : "—"}</p>
-          <p className="text-sm text-gray-500 mt-1">Round trip 2β = {valid ? `${(fractionalThickness * 180).toFixed(1)}°` : "—"} at λ₀</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Film thickness</p>
+          <p className="text-xl font-bold text-legend">{valid ? `${(thickness / NM).toFixed(1)} nm` : "—"}</p>
+          <p className="text-sm text-legend-3 mt-1">Round trip 2β = {valid ? `${(fractionalThickness * 180).toFixed(1)}°` : "—"} at λ₀</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Reflected phase arg r at λ₀</p>
-          <p className="text-xl font-bold text-yellow-400">{deg(argR0)}</p>
-          <p className="text-sm text-gray-500 mt-1">R = {at0 ? `${(at0.R * 100).toFixed(3)} %` : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Reflected phase arg r at λ₀</p>
+          <p className="text-xl font-bold text-legend">{deg(argR0)}</p>
+          <p className="text-sm text-legend-3 mt-1">R = {at0 ? `${(at0.R * 100).toFixed(3)} %` : "—"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Transmitted phase arg t at λ₀</p>
-          <p className="text-xl font-bold text-blue-400">{deg(argT0)}</p>
-          <p className="text-sm text-gray-500 mt-1">T = {at0 ? `${(at0.T * 100).toFixed(3)} %` : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Transmitted phase arg t at λ₀</p>
+          <p className="text-xl font-bold text-legend">{deg(argT0)}</p>
+          <p className="text-sm text-legend-3 mt-1">T = {at0 ? `${(at0.T * 100).toFixed(3)} %` : "—"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Interface coefficients</p>
-          <p className="text-lg font-bold text-red-400 font-mono">r₀₁ = {r01.toFixed(4)}</p>
-          <p className="text-lg font-bold text-red-400 font-mono">r₁₂ = {r12.toFixed(4)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Interface coefficients</p>
+          <p className="text-lg font-bold text-legend font-mono">r₀₁ = {r01.toFixed(4)}</p>
+          <p className="text-lg font-bold text-legend font-mono">r₁₂ = {r12.toFixed(4)}</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
-        <h2 className="text-lg font-semibold mb-3 text-gray-200">Phase relations</h2>
-        <div className="space-y-2 text-sm text-gray-300 font-mono">
+      <div className="bg-module rounded-lg p-4 mb-6">
+        <h2 className="text-lg font-semibold mb-3 text-legend">Phase relations</h2>
+        <div className="space-y-2 text-sm text-legend font-mono">
           <p>2β = 4π·n·d / λ (round trip in the film); quarter wave: 2β = π at λ₀, half wave: 2π</p>
           <p>r = (r₀₁ + r₁₂·e^(2iβ)) / (1 + r₀₁·r₁₂·e^(2iβ))</p>
           <p>t = t₀₁·t₁₂·e^(iβ) / (1 + r₀₁·r₁₂·e^(2iβ)),  r<sub>ij</sub> = (n<sub>i</sub> − n<sub>j</sub>)/(n<sub>i</sub> + n<sub>j</sub>), t<sub>ij</sub> = 2n<sub>i</sub>/(n<sub>i</sub> + n<sub>j</sub>)</p>
         </div>
-        <p className="text-xs text-gray-400 mt-3">
+        <p className="text-xs text-legend-2 mt-3">
           Born &amp; Wolf §1.6.4, time dependence e^(−iωt); with e^(+iωt) (Macleod, Hecht) every phase changes sign. Normal incidence,
           lossless film. arg r is referred to the front face, arg t to the field at the substrate face over the incident field at the
           front face. The phase curves are unwrapped across the spectrum and placed in (−180°, 180°] at λ₀.

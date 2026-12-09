@@ -57,14 +57,14 @@ export default function ModeCouplingCalculator() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Coupled power P₂" value={`${fmt(fraction * P0)} mW`} subtext={`${fmt(fraction * 100, 4)} % of P₀`} tone="blue" />
-        <ResultCard label="Through power P₁" value={`${fmt((1 - fraction) * P0)} mW`} subtext={`${fmt((1 - fraction) * 100, 4)} % of P₀`} tone="red" />
+        <ResultCard label="Coupled power P₂" value={`${fmt(fraction * P0)} mW`} subtext={`${fmt(fraction * 100, 4)} % of P₀`} />
+        <ResultCard label="Through power P₁" value={`${fmt((1 - fraction) * P0)} mW`} subtext={`${fmt((1 - fraction) * 100, 4)} % of P₀`} />
         <ResultCard label="Maximum transfer κ²/ψ²" value={`${fmt(peak.fraction * 100, 4)} %`}
-          subtext={Number.isFinite(peak.length) ? `first reached at π/(2ψ) = ${fmt(peak.length, 4)} mm${deltaBeta === 0 ? " (coupling length L_c)" : ""}` : "no coupling"} tone="green" />
-        <ResultCard label="ψ = √(κ² + (Δβ/2)²)" value={`${fmt(psi, 4)} mm⁻¹`} subtext={Number.isFinite(beat) ? `exchange period π/ψ = ${fmt(beat, 4)} mm` : "—"} tone="orange" />
+          subtext={Number.isFinite(peak.length) ? `first reached at π/(2ψ) = ${fmt(peak.length, 4)} mm${deltaBeta === 0 ? " (coupling length L_c)" : ""}` : "no coupling"} />
+        <ResultCard label="ψ = √(κ² + (Δβ/2)²)" value={`${fmt(psi, 4)} mm⁻¹`} subtext={Number.isFinite(beat) ? `exchange period π/ψ = ${fmt(beat, 4)} mm` : "—"} />
       </div>
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6">
         <p>Two parallel guides exchange power through their overlapping evanescent fields. Launching P₀ into guide 1, the
           coupled-mode equations give P₂(z) = P₀(κ²/ψ²) sin²(ψz) and P₁ = P₀ − P₂, with ψ = √(κ² + (Δβ/2)²). Identical guides
           (Δβ = 0) transfer all the power after the coupling length L_c = π/(2κ). A mismatch speeds up the exchange but caps it

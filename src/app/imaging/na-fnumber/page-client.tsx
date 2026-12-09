@@ -35,16 +35,16 @@ export default function NAFNumberPage() {
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={200} max={20000} />
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6 space-y-1">
-        <p className="text-gray-300">NA = 1/(2N) = <span className="text-blue-400 font-mono">{na.toFixed(4)}</span></p>
-        <p className="text-gray-300">Half-angle of the cone = <span className="text-blue-400 font-mono">{halfAngle.toFixed(2)}°</span></p>
-        <p className="text-gray-300">Airy disk diameter 2.44 λN at {wavelength} nm = <span className="text-blue-400 font-mono">{(airyDiameter * 1e6).toFixed(2)} µm</span></p>
-        <p className="text-gray-500 text-sm">
+      <div className="bg-module rounded p-4 mb-6 space-y-1">
+        <p className="text-legend">NA = 1/(2N) = <span className="text-legend font-mono">{na.toFixed(4)}</span></p>
+        <p className="text-legend">Half-angle of the cone = <span className="text-legend font-mono">{halfAngle.toFixed(2)}°</span></p>
+        <p className="text-legend">Airy disk diameter 2.44 λN at {wavelength} nm = <span className="text-legend font-mono">{(airyDiameter * 1e6).toFixed(2)} µm</span></p>
+        <p className="text-legend-3 text-sm">
           Thin-lens tangent form 1/√(1 + 4N²) = {tanNa.toFixed(4)} ({((1 - tanNa / na) * 100).toFixed(1)} % lower).
         </p>
       </div>
 
-      <p className="text-sm text-gray-400 mb-6">
+      <p className="text-sm text-legend-2 mb-6">
         Object at infinity, lens in air. A corrected (aplanatic) lens obeys the sine condition, so its NA is exactly
         1/(2N) and f/0.5 is the limit NA = 1. Focused at a finite distance, the working f-number is about (1 + |m|)·N, which
         lowers the image-side NA.

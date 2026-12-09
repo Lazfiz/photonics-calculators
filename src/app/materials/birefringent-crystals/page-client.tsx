@@ -87,32 +87,32 @@ export default function BirefringentCrystalsPage() {
     <>
       <div className="grid gap-4 sm:grid-cols-3 mb-4">
         <label className="block">
-          <span className="block text-sm text-gray-400 mb-1">Crystal</span>
+          <span className="block text-sm text-legend-2 mb-1">Crystal</span>
           <select value={crystal} onChange={(e) => setCrystal(e.target.value)}
-            className="w-full bg-gray-900 border border-gray-700 rounded p-2 text-white">
+            className="w-full bg-module border border-legend-3/35 rounded p-2 text-legend">
             {CRYSTAL_IDS.map((id) => <option key={id} value={id}>{UNIAXIAL_CRYSTALS[id].name}</option>)}
           </select>
         </label>
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={WAVELENGTH_MIN_NM} max={WAVELENGTH_MAX_NM} step="1" />
         <ValidatedNumberInput label="Plate thickness (mm)" value={thicknessRaw} onChange={setThickness} min={THICKNESS_MIN_MM} max={THICKNESS_MAX_MM} step="0.1" />
       </div>
-      <p className={`text-xs mb-6 ${note.warn ? "text-yellow-400" : "text-gray-500"}`}>{note.text}</p>
+      <p className={`text-xs mb-6 ${note.warn ? "text-signal" : "text-legend-3"}`}>{note.text}</p>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-4">
-        <ResultCard label="nₒ (ordinary)" value={fmt(no, 5)} tone="blue" />
-        <ResultCard label="nₑ (extraordinary)" value={fmt(ne, 5)} tone="red" />
-        <ResultCard label="Δn = nₑ − nₒ" value={fmt(dn, 5)} tone="green"
+        <ResultCard label="nₒ (ordinary)" value={fmt(no, 5)} />
+        <ResultCard label="nₑ (extraordinary)" value={fmt(ne, 5)} />
+        <ResultCard label="Δn = nₑ − nₒ" value={fmt(dn, 5)}
           subtext={Number.isFinite(dn) ? (dn > 0 ? "positive uniaxial" : "negative uniaxial") : "outside the fit range"} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <ResultCard label={`Retardance of ${thickness} mm`} value={Number.isFinite(waves) ? `${waves.toFixed(3)} waves` : "—"} tone="orange"
+        <ResultCard label={`Retardance of ${thickness} mm`} value={Number.isFinite(waves) ? `${waves.toFixed(3)} waves` : "—"}
           subtext={Number.isFinite(waves) ? `${(360 * (waves % 1)).toFixed(1)}° modulo one wave; optic axis in the plate face, normal incidence` : undefined} />
-        <ResultCard label="Zero-order half-wave thickness" value={Number.isFinite(halfWave_um) ? `${halfWave_um.toFixed(2)} µm` : "—"} tone="purple"
+        <ResultCard label="Zero-order half-wave thickness" value={Number.isFinite(halfWave_um) ? `${halfWave_um.toFixed(2)} µm` : "—"}
           subtext="λ/(2|Δn|); a quarter-wave plate is half as thick" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-lg font-semibold mb-3">{shortName(crystal)}: nₒ and nₑ</h3>
           <ChartPanel data={nChart} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
@@ -121,7 +121,7 @@ export default function BirefringentCrystalsPage() {
             margin: { t: 20, r: 20, b: 50, l: 60 }, height: 340,
           }} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-lg font-semibold mb-3">Birefringence Δn, all crystals</h3>
           <ChartPanel data={dnChart} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
@@ -132,15 +132,15 @@ export default function BirefringentCrystalsPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 overflow-x-auto">
+      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
         <h3 className="text-lg font-semibold mb-3">All crystals at {wavelength} nm</h3>
         <table className="w-full text-sm">
-          <thead className="text-gray-400">
+          <thead className="text-legend-2">
             <tr><th className="text-left pr-4">Crystal</th><th className="text-right pr-4">nₒ</th><th className="text-right pr-4">nₑ</th><th className="text-right pr-4">Δn</th><th className="text-right">Fit range (nm)</th></tr>
           </thead>
           <tbody className="font-mono">
             {rows.map((r) => (
-              <tr key={r.id} className={r.id === crystal ? "text-white" : "text-gray-300"}>
+              <tr key={r.id} className={r.id === crystal ? "text-legend" : "text-legend"}>
                 <td className="pr-4 font-sans">{UNIAXIAL_CRYSTALS[r.id].name}</td>
                 <td className="text-right pr-4">{fmt(r.no, 4)}</td>
                 <td className="text-right pr-4">{fmt(r.ne, 4)}</td>
@@ -150,12 +150,12 @@ export default function BirefringentCrystalsPage() {
             ))}
           </tbody>
         </table>
-        <p className="text-xs text-gray-500 mt-2">&ldquo;—&rdquo;: the wavelength is outside that crystal&apos;s fit range.</p>
+        <p className="text-xs text-legend-3 mt-2">&ldquo;—&rdquo;: the wavelength is outside that crystal&apos;s fit range.</p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">Δn = nₑ − nₒ,  retardance = |Δn|·d/λ waves,  d(λ/2) = λ/(2|Δn|)</p>
           <p>
             nₒ(λ) and nₑ(λ) come from each crystal&apos;s published Sellmeier formula (the same data sets as the polarization

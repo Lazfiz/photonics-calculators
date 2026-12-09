@@ -10,10 +10,10 @@ const clamp = (x: number, lo: number, hi: number) => Math.min(Math.max(x, lo), h
 
 function Card({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone: string }) {
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-      <p className="text-sm text-gray-400">{label}</p>
+    <div className="bg-module border border-seam rounded-lg p-4">
+      <p className="text-sm text-legend-2">{label}</p>
       <p className={`text-xl font-bold ${tone}`}>{value}</p>
-      {sub && <p className="text-xs text-gray-400">{sub}</p>}
+      {sub && <p className="text-xs text-legend-2">{sub}</p>}
     </div>
   );
 }
@@ -80,45 +80,45 @@ export default function FiberLaserCalculator() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <Card label="Output Power" value={`${calc.out.toPrecision(4)} W`} sub="η_s(P_pump − P_th): uses the entered slope efficiency and threshold, not the cavity model below" tone="text-green-400" />
-        <Card label="Optical-to-Optical Efficiency" value={`${(100 * calc.optical).toFixed(1)} %`} sub="P_out/P_pump" tone="text-green-400" />
+        <Card label="Output Power" value={`${calc.out.toPrecision(4)} W`} sub="η_s(P_pump − P_th): uses the entered slope efficiency and threshold, not the cavity model below" tone="text-legend" />
+        <Card label="Optical-to-Optical Efficiency" value={`${(100 * calc.optical).toFixed(1)} %`} sub="P_out/P_pump" tone="text-legend" />
         <Card label="Stokes Efficiency" value={`${(100 * calc.stokes).toFixed(2)} %`}
           sub={calc.stokes > 1 ? "above 100 %: the pump wavelength is longer than the laser wavelength" : "λ_p/λ_l, the quantum-defect limit"}
-          tone={calc.stokes > 1 ? "text-red-400" : "text-blue-400"} />
+          tone={calc.stokes > 1 ? "text-signal" : "text-phosphor"} />
         <Card label="Efficiency Beyond Stokes" value={`${(100 * calc.beyond).toFixed(2)} %`}
           sub={calc.beyond > 1 ? "above 100 %: the slope exceeds the quantum limit" : "η_s/(λ_p/λ_l): losses other than the quantum defect"}
-          tone={calc.beyond > 1 ? "text-red-400" : "text-blue-400"} />
+          tone={calc.beyond > 1 ? "text-signal" : "text-phosphor"} />
         <Card label="Optimum Output Coupling" value={belowThreshold ? "below threshold" : loss_dB === 0 ? "→ 0" : `${(100 * calc.Topt).toFixed(1)} %`}
-          sub={loss_dB === 0 ? "lossless cavity: any small transmission extracts all the gain" : "Rigrod, at this gain and loss"} tone="text-yellow-400" />
+          sub={loss_dB === 0 ? "lossless cavity: any small transmission extracts all the gain" : "Rigrod, at this gain and loss"} tone="text-legend" />
         <Card label="Output at Your Coupler" value={belowThreshold ? "—" : `${((100 * calc.atT) / calc.optOut).toFixed(1)} % of optimum`}
-          sub={belowThreshold ? undefined : `${calc.atT.toPrecision(4)} vs ${calc.optOut.toPrecision(4)} × P_sat`} tone="text-yellow-400" />
+          sub={belowThreshold ? undefined : `${calc.atT.toPrecision(4)} vs ${calc.optOut.toPrecision(4)} × P_sat`} tone="text-legend" />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <Card label="V Number at the Laser Wavelength" value={V.toFixed(3)} sub="2πa·NA/λ_l" tone={V < 2.405 ? "text-green-400" : "text-red-400"} />
+        <Card label="V Number at the Laser Wavelength" value={V.toFixed(3)} sub="2πa·NA/λ_l" tone={V < 2.405 ? "text-phosphor" : "text-signal"} />
         <Card label="Guided Modes" value={Number.isFinite(modes) ? (V < 2.405 ? "single mode" : `${modes} modes`) : `≈ ${Math.round((V * V) / 2)} modes`}
-          sub={V < 2.405 ? "only LP01 (2 polarizations)" : "LP11 and higher are guided: the beam quality depends on bend and launch"} tone={V < 2.405 ? "text-green-400" : "text-red-400"} />
+          sub={V < 2.405 ? "only LP01 (2 polarizations)" : "LP11 and higher are guided: the beam quality depends on bend and launch"} tone={V < 2.405 ? "text-phosphor" : "text-signal"} />
         <Card label="LP01 Mode-Field Diameter" value={Number.isFinite(mfd) ? `${(mfd * 1e6).toFixed(2)} µm` : "—"}
-          sub={Number.isFinite(mfd) ? "Petermann II, exact step-index LP01" : "V < 0.5: the mode spreads far into the cladding"} tone="text-blue-400" />
-        <Card label="Single-Mode Cutoff Wavelength" value={`${(cutoff * 1e9).toFixed(0)} nm`} sub="LP11 cutoff 2πa·NA/2.405" tone="text-blue-400" />
+          sub={Number.isFinite(mfd) ? "Petermann II, exact step-index LP01" : "V < 0.5: the mode spreads far into the cladding"} tone="text-legend" />
+        <Card label="Single-Mode Cutoff Wavelength" value={`${(cutoff * 1e9).toFixed(0)} nm`} sub="LP11 cutoff 2πa·NA/2.405" tone="text-legend" />
       </div>
 
       {delta > LASER_MAX_DELTA && (
-        <div role="alert" className="bg-yellow-900/30 border border-yellow-700 text-yellow-200 rounded-lg p-3 mb-8 text-sm">
+        <div role="alert" className="bg-signal/10 border border-signal/50 text-legend rounded-lg p-3 mb-8 text-sm">
           Core–cladding Δ = {(delta * 100).toFixed(1)} % exceeds 2 %: weak-guidance formulas lose accuracy.
         </div>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Formulas</h3>
-        <div className="text-sm text-gray-300 space-y-2 font-mono">
+        <div className="text-sm text-legend space-y-2 font-mono">
           <p>P_out = η_s·(P_pump − P_th) (your measured slope and threshold)</p>
           <p>Stokes efficiency λ_p/λ_l; efficiency beyond Stokes = η_s/(λ_p/λ_l) ≤ 1</p>
           <p>Rigrod: P/P_sat = (1 − R₂)√R₁ (g₀L + ln√(R₁R₂)) / ((√R₁ + √R₂)(1 − √(R₁R₂)))</p>
           <p>R₂ = 1 − T, R₁ = 10^(−loss/10) (internal round-trip loss folded into the rear mirror), g₀L = gain/4.343</p>
           <p>V = 2πa·NA/λ; single mode for V &lt; 2.405 (LP11 cutoff); LP01 Petermann II diameter from the exact step-index mode</p>
         </div>
-        <p className="text-xs text-gray-400 mt-3">
+        <p className="text-xs text-legend-2 mt-3">
           Rigrod (1965) treats a homogeneously broadened standing-wave laser with gain of any size, so it holds for
           high-gain fibre lasers where the low-gain rule T_opt = √(2g₀L·L_i) − L_i fails. The higher the gain, the less the
           output depends on the coupler: the 3.4 % Fresnel reflection of a cleaved end gives 55 % of the optimum output at

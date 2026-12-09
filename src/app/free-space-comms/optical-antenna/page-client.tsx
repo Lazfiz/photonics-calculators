@@ -66,15 +66,15 @@ export default function OpticalAntennaPage() {
   return (
     <>
       <div className="grid lg:grid-cols-2 gap-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-5 space-y-4">
-          <h2 className="text-lg font-semibold text-cyan-400">Inputs</h2>
+        <div className="bg-module border border-seam rounded-xl p-5 space-y-4">
+          <h2 className="text-lg font-semibold text-legend">Inputs</h2>
           <ValidatedNumberInput label="Aperture diameter D (cm)" value={aperture} onChange={setAperture} min={0.1} max={1000} />
           <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={200} max={20000} />
           <ValidatedNumberInput label="Central obscuration ratio γ (diameter)" value={obscuration} onChange={setObscuration} min={0} max={0.5} />
           <ValidatedNumberInput label="Optics efficiency η (transmission, wavefront error)" value={efficiency} onChange={setEfficiency} min={0.01} max={1} />
           <ValidatedNumberInput label="Beam quality M² (1–10, Gaussian Schell model)" value={beamQuality} onChange={setBeamQuality} min={1} max={10} />
           <ValidatedNumberInput label="Fill ratio α = a/W₀ (aperture radius / beam radius)" value={fill} onChange={setFill} min={0.3} max={3} />
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-legend-3">
             For a coherent beam (M² = 1) the transmit gain peaks at α = {optimum.alpha.toFixed(3)} for γ = {obscuration} (g = {optimum.efficiency.toFixed(4)},{" "}
             {toDb(optimum.efficiency).toFixed(2)} dB).
           </p>
@@ -82,18 +82,18 @@ export default function OpticalAntennaPage() {
 
         <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <ResultCard label="Transmit gain (on axis)" value={`${calc.txGain.toFixed(2)} dBi`} tone="cyan"
+            <ResultCard label="Transmit gain (on axis)" value={`${calc.txGain.toFixed(2)} dBi`}
               subtext={beamQuality > 1
                 ? `g = ${calc.gGsm.toFixed(4)} (${toDb(calc.gGsm).toFixed(2)} dB); coherent g(α, γ) = ${calc.g.toFixed(4)}`
                 : `g(α, γ) = ${calc.g.toFixed(4)} (${toDb(calc.g).toFixed(2)} dB)`} />
-            <ResultCard label="Receive gain" value={`${calc.rxGain.toFixed(2)} dBi`} tone="purple" subtext="(πD/λ)² (1 − γ²) η" />
-            <ResultCard label="Directivity limit (πD/λ)²" value={`${calc.directivity.toFixed(2)} dBi`} tone="gray" subtext="uniform, unobscured" />
-            <ResultCard label="Beam waist W₀ = a/α (unclipped Gaussian)" value={`${fmt(calc.w0 * 1e3)} mm`} tone="blue" />
-            <ResultCard label="Far-field half-angle (1/e²)" value={`${fmt(calc.theta * 1e6)} µrad`} tone="orange"
+            <ResultCard label="Receive gain" value={`${calc.rxGain.toFixed(2)} dBi`} subtext="(πD/λ)² (1 − γ²) η" />
+            <ResultCard label="Directivity limit (πD/λ)²" value={`${calc.directivity.toFixed(2)} dBi`} subtext="uniform, unobscured" />
+            <ResultCard label="Beam waist W₀ = a/α (unclipped Gaussian)" value={`${fmt(calc.w0 * 1e3)} mm`} />
+            <ResultCard label="Far-field half-angle (1/e²)" value={`${fmt(calc.theta * 1e6)} µrad`}
               subtext={`unclipped Gaussian M²λ/(πW₀): ${fmt(calc.thetaGauss * 1e6)} µrad`} />
-            <ResultCard label="Rayleigh range πW₀²/(M²λ) (unclipped Gaussian)" value={`${fmt(calc.zR)} m`} tone="green" />
+            <ResultCard label="Rayleigh range πW₀²/(M²λ) (unclipped Gaussian)" value={`${fmt(calc.zR)} m`} />
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+          <div className="bg-module border border-seam rounded-xl p-4">
             <ChartPanel bare data={plotData} layout={{
               xaxis: { title: "Aperture (cm)", color: "#9ca3af", gridcolor: "#374151", type: "log" },
               yaxis: { title: "Gain (dBi)", color: "#06b6d4", gridcolor: "#374151" },
@@ -105,7 +105,7 @@ export default function OpticalAntennaPage() {
         </div>
       </div>
 
-      <div className="mt-6 bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="mt-6 bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">G_tx = (πD/λ)² · g · η,   g(α, γ) = (2/α²)[e^(−α²) − e^(−γ²α²)]² at M² = 1   (Klein &amp; Degnan 1974)</p>
         <p>
@@ -119,7 +119,7 @@ export default function OpticalAntennaPage() {
           the clipping makes it 1.44× the untruncated Gaussian λ/(πW₀); the two agree from α ≈ 2. The Rayleigh range is that
           of the Gaussian beam W₀.
         </p>
-        <p className="text-gray-500">
+        <p className="text-legend-3">
           A beam with M² &gt; 1 is modelled as a Gaussian Schell-model source (Gori 1980): Gaussian intensity of radius W₀
           and Gaussian degree of coherence of width σ_g = W₀/√(M⁴ − 1). Such a beam is an incoherent sum of coherent
           Gaussians tilted by a Gaussian spread of angles, so its far field is the clipped pattern above averaged over those

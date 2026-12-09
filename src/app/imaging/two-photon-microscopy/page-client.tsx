@@ -79,26 +79,26 @@ export default function TwoPhotonMicroscopyPage() {
       </div>
 
       {!valid && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           No result: the NA must be smaller than the refractive index, and the pulse width and repetition rate must be positive.
         </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="Lateral FWHM (2P)" value={valid ? fmt(fwhm.lateral * 1e9, 0, "nm") : "—"} tone="blue" subtext={`1P equivalent λ ${(wavelength / 2).toFixed(0)} nm; ${na <= 0.7 ? "Zipfel fit, NA ≤ 0.7 branch" : "Zipfel fit, NA > 0.7 branch"}`} />
-        <ResultCard label="Axial FWHM (2P)" value={fmt(fwhm.axial * 1e6, 2, "µm")} tone="yellow" subtext="Zipfel fit" />
-        <ResultCard label="Excitation volume" value={fmt(volume * 1e18, 3, "fL")} tone="purple" subtext="Gaussian fit, π^(3/2) ω_xy² ω_z (1 fL = 1 µm³)" />
-        <ResultCard label="Excitation volume (vectorial)" value={fmt(vectorialVolume * 1e18, 3, "fL")} tone="purple" subtext="V/0.68: the Gaussian misses the PSF wings (Zipfel)" />
-        <ResultCard label="Peak intensity at focus" value={valid ? fmt((peakIntensity * fractionAtDepth) / 1e16, 2, "TW/cm²") : "—"} tone="green" subtext={`At the focus depth, I_surface·e^(−µz); surface: ${valid ? fmt(peakIntensity / 1e16, 2, "TW/cm²") : "—"}`} />
-        <ResultCard label="Pulse energy" value={fmt(energy * 1e9, 3, "nJ")} tone="cyan" />
-        <ResultCard label="Peak power" value={fmt(peakPower / 1e3, 2, "kW")} tone="orange" subtext="0.94 E/τ (Gaussian pulse)" />
-        <ResultCard label="Ballistic power at depth" value={fmt(avgPower * fractionAtDepth, 2, "mW")} tone="yellow" subtext={`2P signal × ${Number.isFinite(fractionAtDepth) ? (fractionAtDepth ** 2).toExponential(2) : "—"}`} />
-        <ResultCard label="Scattering length 1/µ" value={scatteringCoeff > 0 ? fmt(1e4 / scatteringCoeff, 0, "µm") : "∞"} tone="red" />
+        <ResultCard label="Lateral FWHM (2P)" value={valid ? fmt(fwhm.lateral * 1e9, 0, "nm") : "—"} subtext={`1P equivalent λ ${(wavelength / 2).toFixed(0)} nm; ${na <= 0.7 ? "Zipfel fit, NA ≤ 0.7 branch" : "Zipfel fit, NA > 0.7 branch"}`} />
+        <ResultCard label="Axial FWHM (2P)" value={fmt(fwhm.axial * 1e6, 2, "µm")} subtext="Zipfel fit" />
+        <ResultCard label="Excitation volume" value={fmt(volume * 1e18, 3, "fL")} subtext="Gaussian fit, π^(3/2) ω_xy² ω_z (1 fL = 1 µm³)" />
+        <ResultCard label="Excitation volume (vectorial)" value={fmt(vectorialVolume * 1e18, 3, "fL")} subtext="V/0.68: the Gaussian misses the PSF wings (Zipfel)" />
+        <ResultCard label="Peak intensity at focus" value={valid ? fmt((peakIntensity * fractionAtDepth) / 1e16, 2, "TW/cm²") : "—"} subtext={`At the focus depth, I_surface·e^(−µz); surface: ${valid ? fmt(peakIntensity / 1e16, 2, "TW/cm²") : "—"}`} />
+        <ResultCard label="Pulse energy" value={fmt(energy * 1e9, 3, "nJ")} />
+        <ResultCard label="Peak power" value={fmt(peakPower / 1e3, 2, "kW")} subtext="0.94 E/τ (Gaussian pulse)" />
+        <ResultCard label="Ballistic power at depth" value={fmt(avgPower * fractionAtDepth, 2, "mW")} subtext={`2P signal × ${Number.isFinite(fractionAtDepth) ? (fractionAtDepth ** 2).toExponential(2) : "—"}`} />
+        <ResultCard label="Scattering length 1/µ" value={scatteringCoeff > 0 ? fmt(1e4 / scatteringCoeff, 0, "µm") : "∞"} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Formulas (textbook approximation)</h3>
-        <div className="space-y-2 text-gray-300 text-sm">
+        <div className="space-y-2 text-legend text-sm">
           <p className="font-mono">I²(r, z) ≈ exp(−r²/ω_xy² − z²/ω_z²), FWHM = 2√(ln 2)·ω</p>
           <p className="font-mono">ω_xy = 0.320λ/(√2 NA) (NA ≤ 0.7), 0.325λ/(√2 NA^0.91) (NA &gt; 0.7)</p>
           <p className="font-mono">ω_z = 0.532λ/(√2 (n − √(n² − NA²))), V = π^(3/2) ω_xy² ω_z, V_vectorial ≈ V/0.68</p>
@@ -109,10 +109,10 @@ export default function TwoPhotonMicroscopyPage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <ChartPanel bare data={resolutionChart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af", size: 11 }, title: { text: "2P resolution vs NA", font: { size: 13 } }, xaxis: { title: "NA", gridcolor: "#374151" }, yaxis: { title: "FWHM (µm)", gridcolor: "#374151", type: "log" }, legend: { orientation: "h", y: -0.2 }, margin: { t: 40, b: 55 } }} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <ChartPanel bare data={depthChart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af", size: 11 }, title: { text: "Power & signal vs depth (relative)", font: { size: 13 } }, xaxis: { title: "Depth (µm)", gridcolor: "#374151" }, yaxis: { title: "Relative to surface", gridcolor: "#374151", type: "log" }, legend: { orientation: "h", y: -0.2 }, margin: { t: 40, b: 55 } }} />
         </div>
       </div>

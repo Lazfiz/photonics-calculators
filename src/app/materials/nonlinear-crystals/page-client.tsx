@@ -107,7 +107,7 @@ export default function NonlinearCrystalsPage() {
       <div className="grid grid-cols-2 sm:grid-cols-7 gap-2 mb-6" role="group" aria-label="Crystal">
         {CHOICES.map((id) => (
           <button key={id} onClick={() => setMaterial(id)} aria-pressed={choice === id}
-            className={`px-3 py-2 rounded text-sm ${choice === id ? "bg-blue-600" : "bg-gray-800 hover:bg-gray-700"}`}>
+            className={`px-3 py-2 rounded text-sm ${choice === id ? "bg-screen" : "bg-raised hover:bg-legend-3/20"}`}>
             {id === "custom" ? "Custom" : SHG_CRYSTALS[id].name}
           </button>
         ))}
@@ -127,52 +127,52 @@ export default function NonlinearCrystalsPage() {
         <ValidatedNumberInput label="Pump peak power (W)" value={powerRaw} onChange={setPower} min={0} max={POWER_MAX_W} step="any" />
         <ValidatedNumberInput label="Focus waist w₀ (µm, 1/e² radius)" value={waistRaw} onChange={setWaist} min={WAIST_MIN_UM} max={WAIST_MAX_UM} step="1" />
       </div>
-      <p className="text-xs mb-6 text-gray-500">
+      <p className="text-xs mb-6 text-legend-3">
         {crystal
           ? `${crystal.cut}, ${lambda_nm} → ${lambda_nm / 2} nm: d_eff = ${sig(crystal.deff * 1e12, 4)} pm/V, n_ω = ${sig(crystal.nOmega, 5)}, n_2ω = ${sig(crystal.n2Omega, 5)}; ${crystal.source}.`
           : `Custom crystal, ${lambda_nm} → ${sig(lambda_nm / 2, 5)} nm, n_ω = n_2ω = ${sig(nCustom, 4)}.`}
       </p>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-4">
-        <ResultCard label="Second-harmonic power" value={watts(P2)} tone="green" subtext={`P_2ω = K P_ω², ${lambda_nm} → ${sig(lambda_nm / 2, 5)} nm`} />
-        <ResultCard label="Conversion efficiency" value={`${sig(100 * efficiency, 4)} %`} tone="blue"
+        <ResultCard label="Second-harmonic power" value={watts(P2)} subtext={`P_2ω = K P_ω², ${lambda_nm} → ${sig(lambda_nm / 2, 5)} nm`} />
+        <ResultCard label="Conversion efficiency" value={`${sig(100 * efficiency, 4)} %`}
           subtext={efficiency > DEPLETION_WARNING ? "pump depletion: the real value is lower" : "η = K P_ω (undepleted pump)"} />
-        <ResultCard label="Normalized efficiency K" value={`${sig(100 * shg.K, 4)} %/W`} tone="purple"
+        <ResultCard label="Normalized efficiency K" value={`${sig(100 * shg.K, 4)} %/W`}
           subtext={`ξ = ${sig(shg.xi, 3)}, B = ${sig(shg.B, 3)}, h = ${sig(shg.h, 3)}`} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <ResultCard label="Best focus at Δk = 0" value={`${sig(100 * KBest, 4)} %/W`} tone="orange"
+        <ResultCard label="Best focus at Δk = 0" value={`${sig(100 * KBest, 4)} %/W`}
           subtext={`w₀ = ${sig(wBest * 1e6, 3)} µm (ξ = ${sig(best.xi, 3)}, h = ${sig(best.h, 3)})`} />
-        <ResultCard label="Boyd–Kleinman optimum" value={`${sig(100 * prefactor * opt.h, 4)} %/W`} tone="gray"
+        <ResultCard label="Boyd–Kleinman optimum" value={`${sig(100 * prefactor * opt.h, 4)} %/W`}
           subtext={`w₀ = ${sig(wOpt * 1e6, 3)} µm (ξ = ${sig(opt.xi, 3)}) with Δk tuned to σ = ${sig(opt.sigma, 3)}, h = ${sig(opt.h, 3)}`} />
       </div>
       {shg.B > 1 && (
-        <p className="text-sm text-yellow-400 mb-6">
+        <p className="text-sm text-legend mb-6">
           Walk-off B = {sig(shg.B, 3)}: the SH beam leaves the fundamental within the crystal, so h falls from 0.646 to {sig(best.h, 3)}; a
           shorter crystal or a noncritical/QPM cut converts more per W².
         </p>
       )}
       {efficiency > DEPLETION_WARNING && (
-        <p className="text-sm text-yellow-400 mb-6">
+        <p className="text-sm text-legend mb-6">
           Above about 10 % conversion the pump depletes and P_2ω grows slower than P_ω²; this model overestimates it.
         </p>
       )}
 
       {chart.length > 0 && (
-        <div className="bg-gray-900 rounded-lg p-4 mb-6">
+        <div className="bg-module rounded-lg p-4 mb-6">
           <h3 className="text-lg font-semibold mb-3">Normalized efficiency over crystal length</h3>
           <ChartPanel data={chart} layout={layout("Crystal length (mm)", "K (%/W)")} />
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-legend-3 mt-2">
             A fixed waist gives K ∝ L² while L stays below the confocal parameter, then ∝ L⁰; refocusing for each length keeps K ∝ L.
           </p>
         </div>
       )}
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 overflow-x-auto">
+      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
         <h3 className="text-lg font-semibold mb-3">Crystals for 1064 → 532 nm</h3>
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-gray-400">
+            <tr className="text-left text-legend-2">
               <th className="pr-4 py-1">Crystal</th><th className="pr-4 py-1">Cut</th><th className="pr-4 py-1 text-right">d_eff (pm/V)</th>
               <th className="pr-4 py-1 text-right">n_ω / n_2ω</th><th className="pr-4 py-1 text-right">d²/(n_ω²n_2ω) (pm²/V²)</th>
               <th className="pr-4 py-1 text-right">ρ (mrad)</th><th className="pr-4 py-1 text-right">K, best focus</th><th className="pr-4 py-1">Transparency (nm)</th><th className="py-1">Source</th>
@@ -185,27 +185,27 @@ export default function NonlinearCrystalsPage() {
               const { xi } = bestFocus(walkOffParameter(c.walkOff, L, SHG_LAMBDA, c.nOmega));
               const K = focusedShg({ ...base, w0: waistForXi(SHG_LAMBDA, c.nOmega, L, xi) }).K;
               return (
-                <tr key={id} onClick={() => setMaterial(id)} className={`cursor-pointer hover:bg-gray-800 ${id === choice ? "bg-gray-800" : ""}`}>
+                <tr key={id} onClick={() => setMaterial(id)} className={`cursor-pointer hover:bg-raised ${id === choice ? "bg-raised" : ""}`}>
                   <td className="pr-4 py-1">{c.name}</td>
-                  <td className="pr-4 py-1 text-gray-300">{c.cut}</td>
+                  <td className="pr-4 py-1 text-legend">{c.cut}</td>
                   <td className="pr-4 py-1 text-right">{sig(c.deff * 1e12, 3)}</td>
                   <td className="pr-4 py-1 text-right">{sig(c.nOmega, 4)} / {sig(c.n2Omega, 4)}</td>
                   <td className="pr-4 py-1 text-right">{sig(shgFigureOfMerit(c.deff, c.nOmega, c.n2Omega) * 1e24, 3)}</td>
                   <td className="pr-4 py-1 text-right">{sig(c.walkOff * 1e3, 3)}</td>
                   <td className="pr-4 py-1 text-right">{sig(100 * K, 3)} %/W</td>
                   <td className="pr-4 py-1">{c.transparency.map((x) => Math.round(x * 1e9)).join("–")}</td>
-                  <td className="py-1 text-gray-400">{c.source}</td>
+                  <td className="py-1 text-legend-2">{c.source}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-        <p className="text-xs text-gray-500 mt-2">Click a row to select the crystal. K is for the length above at the best phase-matched focus.</p>
+        <p className="text-xs text-legend-3 mt-2">Click a row to select the crystal. K is for the length above at the best phase-matched focus.</p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">P_2ω = K P_ω²,  K = 16π² d_eff² L h(σ, B, ξ) / (ε₀ c n_ω n_2ω λ³),  ξ = L/b,  b = 2πn_ω w₀²/λ,  B = ρ√(L k_ω)/2</p>
           <p>
             Boyd–Kleinman focused Gaussian beam with the focus at the crystal centre, no absorption and an undepleted pump.

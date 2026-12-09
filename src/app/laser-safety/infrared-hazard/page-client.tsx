@@ -53,14 +53,14 @@ export default function InfraredHazardPage() {
       {governing ? (
         <>
           <div className="grid gap-4 sm:grid-cols-3 mb-4">
-            <ResultCard label="Governing limit" value={LIMIT_LABELS[governing.limit.kind]} tone="yellow" />
-            <ResultCard main="safety" label="Max power for this time" value={fmtPower(governing.pMax)} tone="green" />
-            <ResultCard label="Power / max power" value={`${fmtNum(ratio)}× ${ratio > 1 ? "(exceeds)" : "(within)"}`} tone={ratio > 1 ? "red" : "green"} />
+            <ResultCard label="Governing limit" value={LIMIT_LABELS[governing.limit.kind]} />
+            <ResultCard main="safety" label="Max power for this time" value={fmtPower(governing.pMax)} />
+            <ResultCard label="Power / max power" value={`${fmtNum(ratio)}× ${ratio > 1 ? "(exceeds)" : "(within)"}`} status={ratio > 1 ? "red" : "green"} />
           </div>
 
           <div className="overflow-x-auto mb-4">
-            <table className="w-full text-sm text-left text-gray-300">
-              <thead className="text-gray-400 border-b border-gray-800">
+            <table className="w-full text-sm text-left text-legend">
+              <thead className="text-legend-2 border-b border-seam">
                 <tr>
                   <th className="py-2 pr-4 font-normal">Limit</th>
                   <th className="py-2 pr-4 font-normal">Aperture (mm)</th>
@@ -72,7 +72,7 @@ export default function InfraredHazardPage() {
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.limit.kind} className="border-b border-gray-900">
+                  <tr key={r.limit.kind} className="border-b border-seam">
                     <td className="py-2 pr-4">{LIMIT_LABELS[r.limit.kind]}</td>
                     <td className="py-2 pr-4">{(r.D * 1e3).toFixed(2)}</td>
                     <td className="py-2 pr-4">{fmtNum(r.H)}</td>
@@ -83,16 +83,16 @@ export default function InfraredHazardPage() {
                 ))}
               </tbody>
             </table>
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs text-legend-3 mt-2">
               The photochemical limit applies from 10 s; before that only the thermal limit does.
             </p>
           </div>
         </>
       ) : (
-        <p className="text-amber-300 mb-4">The eye limits cover 180 nm to 1 mm.</p>
+        <p className="text-signal mb-4">The eye limits cover 180 nm to 1 mm.</p>
       )}
 
-      <p className="text-sm text-gray-400 mb-8">
+      <p className="text-sm text-legend-2 mb-8">
         Exposure limits for the eye from ICNIRP 2013 (Health Phys. 105:271, Tables 3, 5, 7 and 8) for a point source and
         one exposure of 1 ns to 30 000 s, at every wavelength from 180 nm to 1 mm. In the UV and from 1400 nm the cornea
         absorbs the beam: 1 mm aperture below 0.35 s, growing to 3.5 mm at 10 s (11 mm from 100 µm). From 400 to 1400 nm
@@ -104,7 +104,7 @@ export default function InfraredHazardPage() {
         A beam under 1 mm (1/e diameter, d/√2 for the 1/e² d) is held to its peak on the cornea below 0.35 s (ICNIRP 2013 Table 5 note c).
       </p>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -112,7 +112,7 @@ export default function InfraredHazardPage() {
           yaxis: { title: "Max power (W)", type: "log", gridcolor: "#374151" },
           margin: { t: 30, r: 30, b: 50, l: 70 },
         }} />
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Largest power of this beam within each limit, against exposure time. The beam is within the limits up to the
           time its power line meets the lowest curve.
         </p>

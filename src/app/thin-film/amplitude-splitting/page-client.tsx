@@ -43,39 +43,39 @@ export default function AmplitudeSplittingPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">r₀₁</p>
-          <p className="text-xl font-bold text-green-400">{fixed(r01, 4)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">r₀₁</p>
+          <p className="text-xl font-bold text-legend">{fixed(r01, 4)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">r₁₂</p>
-          <p className="text-xl font-bold text-blue-400">{fixed(r12, 4)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">r₁₂</p>
+          <p className="text-xl font-bold text-legend">{fixed(r12, 4)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Coefficient F</p>
-          <p className="text-xl font-bold text-yellow-400">{fixed(F, 4)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Coefficient F</p>
+          <p className="text-xl font-bold text-legend">{fixed(F, 4)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Finesse (FSR/FWHM)</p>
-          <p className="text-xl font-bold text-red-400">
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Finesse (FSR/FWHM)</p>
+          <p className="text-xl font-bold text-legend">
             {Number.isFinite(finesse) ? finesse.toFixed(2) : "— (F < 1: T never falls to half)"}
           </p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
-        <h2 className="text-lg font-semibold mb-3 text-gray-200">Amplitude Splitting Theory</h2>
-        <div className="space-y-2 text-sm text-gray-300 font-mono">
+      <div className="bg-module rounded-lg p-4 mb-6">
+        <h2 className="text-lg font-semibold mb-3 text-legend">Amplitude Splitting Theory</h2>
+        <div className="space-y-2 text-sm text-legend font-mono">
           <p>Eᵣ = r₀₁ + t₀₁t₁₀r₁₂e^(−iδ) + t₀₁t₁₀r₁₂²r₁₀e^(−2iδ) + ...</p>
           <p>Sum: r = (r₀₁ + r₁₂e^(−iδ)) / (1 + r₀₁r₁₂e^(−iδ)), &nbsp; T = (n₂/n₁)·|t|²</p>
-          <p className="text-xs text-gray-400">(e^(+iωt) convention; R and T don&apos;t depend on it)</p>
+          <p className="text-xs text-legend-2">(e^(+iωt) convention; R and T don&apos;t depend on it)</p>
           <p>Airy function: T = T_max / (1 + F·sin²((δ − δ_max)/2))</p>
           <p>F = 4√(R₁R₂) / (1 − √(R₁R₂))², &nbsp; R₁ = r₀₁², R₂ = r₁₂²</p>
           <p>Finesse ℱ = FSR/FWHM = 2π / (4 asin(1/√F)) ≈ π√F / 2 for F ≫ 1 (needs F ≥ 1)</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },

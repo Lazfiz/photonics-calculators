@@ -120,7 +120,7 @@ export default function Home() {
                 <p className="mt-1 text-[13px] leading-snug text-legend-2">{category.description}</p>
                 <ul
                   aria-label={`Featured in ${category.title}`}
-                  className={`mt-2 grid gap-x-4 ${layout.wide ? "lg:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]" : "divide-y divide-black/35"}`}
+                  className={`mt-2 grid gap-x-4 ${layout.wide ? "lg:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]" : "divide-y divide-seam/35"}`}
                 >
                   {category.featured.slice(0, layout.narrow ? 2 : 3).map((calculator, j) => (
                     <li key={calculator.href} className={j === 2 ? "max-sm:hidden" : ""}>

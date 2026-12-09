@@ -33,11 +33,11 @@ export default function ShotNoisePage() {
         <ValidatedNumberInput label="Bandwidth (Hz)" value={bandwidthRaw} onChange={setBandwidth} min={1e-3} max={1e12} />
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6">
-        <p className="text-gray-300">Shot noise current √(2qIB) = <span className="text-blue-400 font-mono">{iShot.toExponential(4)} A</span></p>
-        <p className="text-gray-300">SNR (amplitude) = <span className="text-blue-400 font-mono">{fmt(snrVal)}</span></p>
-        <p className="text-gray-300">SNR (power) I/(2qB) = <span className="text-blue-400 font-mono">{fmt(snrPower)}</span></p>
-        <p className="text-sm text-gray-500 mt-2">Shot-noise limit only: thermal and amplifier noise are left out. NEP = noise current / responsivity (see the NEP calculator).</p>
+      <div className="bg-module rounded p-4 mb-6">
+        <p className="text-legend">Shot noise current √(2qIB) = <span className="text-legend font-mono">{iShot.toExponential(4)} A</span></p>
+        <p className="text-legend">SNR (amplitude) = <span className="text-legend font-mono">{fmt(snrVal)}</span></p>
+        <p className="text-legend">SNR (power) I/(2qB) = <span className="text-legend font-mono">{fmt(snrPower)}</span></p>
+        <p className="text-sm text-legend-3 mt-2">Shot-noise limit only: thermal and amplifier noise are left out. NEP = noise current / responsivity (see the NEP calculator).</p>
       </div>
 
       <ChartPanel data={chartData} layout={{

@@ -58,17 +58,17 @@ export default function JacquinotPage() {
       </div>
 
       {res > wn && (
-        <div className="mb-6 rounded-lg border border-yellow-800 bg-yellow-950/40 p-4 text-sm text-yellow-100">
+        <div className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-4 text-sm text-legend">
           The resolution 1/L = {fmt(res)} cm⁻¹ is coarser than ν̃ = {fmt(wn)} cm⁻¹: increase the maximum path difference L.
         </div>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Resolution Δν̃ = 1/L" value={`${fmt(res)} cm⁻¹`} tone="blue" subtext={`resolving power R = ν̃L = ${fmt(R)}`} />
-        <ResultCard label="Max Solid Angle Ω = 2πΔν̃/ν̃" value={`${fmt(omega)} sr`} tone="green"
+        <ResultCard label="Resolution Δν̃ = 1/L" value={`${fmt(res)} cm⁻¹`} subtext={`resolving power R = ν̃L = ${fmt(R)}`} />
+        <ResultCard label="Max Solid Angle Ω = 2πΔν̃/ν̃" value={`${fmt(omega)} sr`}
           subtext={`half-angle ${fmt(alpha * 1e3)} mrad (${fmt(alpha / DEG, 3)}°)`} />
-        <ResultCard label="Field (J-) Stop Diameter" value={`${fmt(stop)} mm`} tone="purple" subtext="2f tan α at the collimator focus" />
-        <ResultCard label="FTS Étendue A·Ω" value={`${fmt(etendue)} cm²·sr`} tone="cyan" subtext={`beam area ${fmt(Math.PI * (D / 10) ** 2 / 4)} cm²`} />
+        <ResultCard label="Field (J-) Stop Diameter" value={`${fmt(stop)} mm`} subtext="2f tan α at the collimator focus" />
+        <ResultCard label="FTS Étendue A·Ω" value={`${fmt(etendue)} cm²·sr`} subtext={`beam area ${fmt(Math.PI * (D / 10) ** 2 / 4)} cm²`} />
       </div>
 
       <h2 className="text-xl font-semibold mb-4">Grating Spectrometer at the Same R and Beam Area</h2>
@@ -78,9 +78,9 @@ export default function JacquinotPage() {
         <ValidatedNumberInput label="Littrow Angle θ (°)" value={thRaw} onChange={setLittrowAngle} min={1} max={85} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <ResultCard label="Jacquinot Advantage Ω_FTS/Ω_slit" value={`${fmt(ratio)}×`} tone="yellow"
+        <ResultCard label="Jacquinot Advantage Ω_FTS/Ω_slit" value={`${fmt(ratio)}×`}
           subtext={`π f/(h tan θ); Jacquinot's 2πf/h = ${fmt((2 * Math.PI * fG) / h)} assumes 2 tan θ = 1`} />
-        <ResultCard label="Slit Width Needed for R" value={`${fmt(gratingSlit)} µm`} tone="orange"
+        <ResultCard label="Slit Width Needed for R" value={`${fmt(gratingSlit)} µm`}
           subtext="w = 2f tan θ/R (slit-limited; diffraction limit mNρ must exceed R)" />
       </div>
 
@@ -90,7 +90,7 @@ export default function JacquinotPage() {
         yaxis: { title: "Max Solid Angle Ω (sr)", gridcolor: "#374151", type: "log" },
         margin: { t: 20, b: 50, l: 70, r: 20 }, legend: { bgcolor: "transparent" },
       }} />
-      <p className="text-sm text-gray-400 mt-3">
+      <p className="text-sm text-legend-2 mt-3">
         The highest wavenumber in the band sets the field stop: a ray at angle θ sees the path difference x cos θ, so
         its lines appear at ν̃ cos θ; the field is limited to the cone where that shift stays below the resolution.
       </p>

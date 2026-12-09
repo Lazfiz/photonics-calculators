@@ -84,12 +84,12 @@ export default function BpskQpskPage() {
   return (
     <>
       <div className="grid lg:grid-cols-2 gap-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-5 space-y-4">
-          <h2 className="text-lg font-semibold text-cyan-400">Inputs</h2>
+        <div className="bg-module border border-seam rounded-xl p-5 space-y-4">
+          <h2 className="text-lg font-semibold text-legend">Inputs</h2>
           <div>
-            <label className="block text-sm text-gray-400 mb-1" htmlFor="modulation">Modulation</label>
+            <label className="block text-sm text-legend-2 mb-1" htmlFor="modulation">Modulation</label>
             <select id="modulation" value={modulation} onChange={(e) => setModulation(e.target.value)}
-              className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white">
+              className="w-full bg-raised border border-legend-3/35 rounded-lg px-3 py-2 text-legend">
               <option>BPSK</option><option>QPSK</option><option>OQPSK</option>
             </select>
           </div>
@@ -98,53 +98,53 @@ export default function BpskQpskPage() {
           <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={200} max={20000} step="any" />
           <ValidatedNumberInput label="Photodiode Quantum Efficiency η" value={etaRaw} onChange={setEta} min={0.01} max={1} step="any" />
           <div>
-            <label className="block text-sm text-gray-400 mb-1" htmlFor="receiver">Coherent Receiver</label>
+            <label className="block text-sm text-legend-2 mb-1" htmlFor="receiver">Coherent Receiver</label>
             <select id="receiver" value={receiver} onChange={(e) => setReceiver(e.target.value)}
-              className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white">
+              className="w-full bg-raised border border-legend-3/35 rounded-lg px-3 py-2 text-legend">
               <option value="heterodyne">Heterodyne / intradyne (two quadratures)</option>
               <option value="homodyne">Single-quadrature homodyne (BPSK only)</option>
             </select>
             {receiver === "homodyne" && modulation !== "BPSK" && (
-              <p className="mt-1 text-xs text-yellow-300">QPSK and OQPSK need both quadratures: N₀ is the two-quadrature value.</p>
+              <p className="mt-1 text-xs text-signal">QPSK and OQPSK need both quadratures: N₀ is the two-quadrature value.</p>
             )}
           </div>
           <ValidatedNumberInput label="RX Power (dBm)" value={rxPower} onChange={setRxPower} min={-100} max={30} />
         </div>
 
         <div className="space-y-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
-            <h2 className="text-lg font-semibold text-cyan-400 mb-3">Results</h2>
+          <div className="bg-module border border-seam rounded-xl p-5">
+            <h2 className="text-lg font-semibold text-legend mb-3">Results</h2>
             <div className="space-y-2 text-sm font-mono">
-              <div className="flex justify-between"><span className="text-gray-400">BER</span><span className={calc.ber < 1e-9 ? "text-green-400" : calc.ber < 1e-6 ? "text-yellow-400" : "text-red-400"}>
+              <div className="flex justify-between"><span className="text-legend-2">BER</span><span className={calc.ber < 1e-9 ? "text-phosphor" : calc.ber < 1e-6 ? "text-signal" : "text-signal"}>
                 {calc.ber < 1e-15 ? "< 10⁻¹⁵" : calc.ber.toExponential(2)}</span></div>
               {modulation !== "BPSK" && (
-                <div className="flex justify-between"><span className="text-gray-400">Symbol Error Rate</span><span>{calc.ser < 1e-15 ? "< 10⁻¹⁵" : calc.ser.toExponential(2)}</span></div>
+                <div className="flex justify-between"><span className="text-legend-2">Symbol Error Rate</span><span>{calc.ser < 1e-15 ? "< 10⁻¹⁵" : calc.ser.toExponential(2)}</span></div>
               )}
-              <div className="flex justify-between"><span className="text-gray-400">Spectral Efficiency</span><span>{calc.specEff} bit/s/Hz</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Symbol Rate</span><span>{calc.symbolRate.toPrecision(3)} Gbaud</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Required BW (Nyquist)</span><span>{calc.bw.toPrecision(3)} GHz</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Shot-noise N₀</span><span>{calc.n0dBmHz.toFixed(1)} dBm/Hz</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Photons per Bit at P<sub>req</sub></span><span>{calc.photonsPerBit.toPrecision(3)}</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Required RX Power</span><span>{calc.requiredPr.toFixed(1)} dBm</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Eb/N0 at RX power</span><span>{Number.isFinite(calc.ebn0AtRxDb) ? `${calc.ebn0AtRxDb.toFixed(1)} dB` : "—"}</span></div>
-              <div className="flex justify-between"><span className="text-gray-500 text-xs">BER at that Eb/N0</span><span className="text-xs">{!Number.isFinite(calc.berAtRx) ? "—" : calc.berAtRx < 1e-15 ? "< 10⁻¹⁵" : calc.berAtRx.toExponential(2)}</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Power Margin</span><span className={calc.margin > 0 ? "text-green-400" : "text-red-400"}>{calc.margin.toFixed(1)} dB</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Spectral Efficiency</span><span>{calc.specEff} bit/s/Hz</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Symbol Rate</span><span>{calc.symbolRate.toPrecision(3)} Gbaud</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Required BW (Nyquist)</span><span>{calc.bw.toPrecision(3)} GHz</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Shot-noise N₀</span><span>{calc.n0dBmHz.toFixed(1)} dBm/Hz</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Photons per Bit at P<sub>req</sub></span><span>{calc.photonsPerBit.toPrecision(3)}</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Required RX Power</span><span>{calc.requiredPr.toFixed(1)} dBm</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Eb/N0 at RX power</span><span>{Number.isFinite(calc.ebn0AtRxDb) ? `${calc.ebn0AtRxDb.toFixed(1)} dB` : "—"}</span></div>
+              <div className="flex justify-between"><span className="text-legend-3 text-xs">BER at that Eb/N0</span><span className="text-xs">{!Number.isFinite(calc.berAtRx) ? "—" : calc.berAtRx < 1e-15 ? "< 10⁻¹⁵" : calc.berAtRx.toExponential(2)}</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Power Margin</span><span className={calc.margin > 0 ? "text-phosphor" : "text-signal"}>{calc.margin.toFixed(1)} dB</span></div>
             </div>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
-            <h2 className="text-sm font-semibold text-gray-400 mb-2">Required Eb/N0 for Target BER</h2>
+          <div className="bg-module border border-seam rounded-xl p-5">
+            <h2 className="text-sm font-semibold text-legend-2 mb-2">Required Eb/N0 for Target BER</h2>
             <div className="space-y-1 text-xs font-mono">
               {calc.targetBERs.map((t, i) => (
-                <div key={t} className="flex justify-between"><span className="text-gray-500">BER {t.toExponential(0)}</span><span>{calc.reqEbN0[i].toFixed(1)} dB</span></div>
+                <div key={t} className="flex justify-between"><span className="text-legend-3">BER {t.toExponential(0)}</span><span>{calc.reqEbN0[i].toFixed(1)} dB</span></div>
               ))}
             </div>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-5 text-xs text-gray-500 space-y-1">
-            <p><strong className="text-gray-400">BPSK BER:</strong> P<sub>e</sub> = ½ erfc(√(E<sub>b</sub>/N<sub>0</sub>))</p>
-            <p><strong className="text-gray-400">QPSK / OQPSK (Gray-coded):</strong> same BER as BPSK; symbol error rate P<sub>s</sub> = 1 − (1 − P<sub>e</sub>)²</p>
-            <p><strong className="text-gray-400">P<sub>req</sub>:</strong> (E<sub>b</sub>/N<sub>0</sub>)·N<sub>0</sub>·R at the local-oscillator shot-noise limit, N<sub>0</sub> = hν/η (heterodyne or intradyne) or hν/2η (single-quadrature homodyne, BPSK only). At η = 1 a BER of 10⁻⁹ needs 18 photons per bit (heterodyne) or 9 (homodyne). Thermal noise, LO intensity noise and amplifier ASE come on top: enter a lower η or a higher E<sub>b</sub>/N<sub>0</sub> for them.</p>
+          <div className="bg-module border border-seam rounded-xl p-5 text-xs text-legend-3 space-y-1">
+            <p><strong className="text-legend-2">BPSK BER:</strong> P<sub>e</sub> = ½ erfc(√(E<sub>b</sub>/N<sub>0</sub>))</p>
+            <p><strong className="text-legend-2">QPSK / OQPSK (Gray-coded):</strong> same BER as BPSK; symbol error rate P<sub>s</sub> = 1 − (1 − P<sub>e</sub>)²</p>
+            <p><strong className="text-legend-2">P<sub>req</sub>:</strong> (E<sub>b</sub>/N<sub>0</sub>)·N<sub>0</sub>·R at the local-oscillator shot-noise limit, N<sub>0</sub> = hν/η (heterodyne or intradyne) or hν/2η (single-quadrature homodyne, BPSK only). At η = 1 a BER of 10⁻⁹ needs 18 photons per bit (heterodyne) or 9 (homodyne). Thermal noise, LO intensity noise and amplifier ASE come on top: enter a lower η or a higher E<sub>b</sub>/N<sub>0</sub> for them.</p>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+          <div className="bg-module border border-seam rounded-xl p-4">
             <ChartPanel bare data={plotData} layout={{
               xaxis: { title: "Eb/N0 (dB)", color: "#9ca3af", gridcolor: "#374151" },
               yaxis: { title: "Error rate", type: "log", color: "#9ca3af", gridcolor: "#374151" },

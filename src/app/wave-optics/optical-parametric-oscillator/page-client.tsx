@@ -93,16 +93,16 @@ export default function OPOCalculator() {
 
   return (
     <>
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 border border-gray-800">
-        <h3 className="text-cyan-400 font-semibold mb-2">Key Equations</h3>
-        <p className="font-mono text-gray-400 text-sm leading-relaxed">
+      <div className="bg-module rounded-lg p-4 mb-6 border border-seam">
+        <h3 className="text-legend font-semibold mb-2">Key Equations</h3>
+        <p className="font-mono text-legend-2 text-sm leading-relaxed">
           ωₚ = ωₛ + ωᵢ &nbsp;|&nbsp; λᵢ = λₚ·λₛ / (λₛ − λₚ)<br />
           g² = 2ωₛωᵢ d_eff² Iₚ / (nₚnₛnᵢ ε₀ c³), &nbsp; Iₚ = P/(πw²)<br />
           L_eff² = ∬ exp(−ρ²[(u+v)² + 2(u−v)²]/4w²) du dv over the crystal → 2^¼·√π·w/ρ &nbsp;|&nbsp; single-pass signal gain cosh²(g·L_eff) − 1<br />
           SRO threshold: cosh²(g·L_eff)·(1 − α) = 1 &nbsp;(g·L_eff ≈ √α)<br />
           Δk = kₚ − kₛ − kᵢ &nbsp;|&nbsp; QPM period Λ = 2π/|Δk|
         </p>
-        <p className="text-gray-500 text-xs mt-2">
+        <p className="text-legend-3 text-xs mt-2">
           Plane-wave estimate (Boyd, Nonlinear Optics §2.8–2.9): perfect phase matching assumed, no pump depletion,
           no focusing optimisation (Boyd–Kleinman). Walk-off: pump and signal mode of equal radius in the near field, pump centred on the signal axis at mid-crystal. α is the signal&apos;s round-trip power loss, output coupling included;
           the idler is not resonated. Iₚ is the beam-average intensity P/(πw²); the optical-parametric-amplifier and
@@ -112,15 +112,15 @@ export default function OPOCalculator() {
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
         <div className="md:col-span-4">
-          <div className="bg-gray-900 rounded-lg p-4 border border-gray-800">
-            <h3 className="text-orange-400 font-semibold mb-4">Parameters</h3>
+          <div className="bg-module rounded-lg p-4 border border-seam">
+            <h3 className="text-legend font-semibold mb-4">Parameters</h3>
 
             <ValidatedNumberInput label="Pump λ (nm)" value={pumpWavelength} onChange={setPumpWavelength} min={200} max={5000} />
             <ValidatedNumberInput label="Signal λ (nm)" value={signalWavelength} onChange={setSignalWavelength} min={201} max={20000} />
             <ValidatedNumberInput label="Crystal Length (mm)" value={crystalLength} onChange={setCrystalLength} min={0.1} max={200} />
             <ValidatedNumberInput label="d_eff (pm/V)" value={dEff} onChange={setDEff} min={0.01} max={100} />
 
-            <p className="text-xs text-gray-500 mb-2">Refractive Indices</p>
+            <p className="text-xs text-legend-3 mb-2">Refractive Indices</p>
             <div className="grid grid-cols-3 gap-2 mb-3">
               <ValidatedNumberInput label="nₚ" value={nPump} onChange={setNPump} min={1} max={5} />
               <ValidatedNumberInput label="nₛ" value={nSignal} onChange={setNSignal} min={1} max={5} />
@@ -132,8 +132,8 @@ export default function OPOCalculator() {
             <ValidatedNumberInput label="Walk-off (deg)" value={walkOff} onChange={setWalkOff} min={0} max={10} />
             <ValidatedNumberInput label="Signal round-trip loss (%)" value={cavityLoss} onChange={setCavityLoss} min={0.01} max={99} step="0.5" />
           </div>
-          <div className="bg-gray-900 rounded-lg p-4 mt-4 border border-gray-800 text-sm text-gray-300">
-            <h3 className="text-orange-400 font-semibold mb-2">BBO type I cut (e → o + o)</h3>
+          <div className="bg-module rounded-lg p-4 mt-4 border border-seam text-sm text-legend">
+            <h3 className="text-legend font-semibold mb-2">BBO type I cut (e → o + o)</h3>
             {Number.isFinite(cut.theta) ? (
               <>
                 <p>
@@ -141,30 +141,30 @@ export default function OPOCalculator() {
                   nᵢ = {cut.nIdler.toFixed(5)} (o); pump walk-off {fmt((cut.walkOff * 180) / Math.PI, 3, "°")}; d_eff ={" "}
                   {fmt(cut.dEff * 1e12, 3, "pm/V")}.
                 </p>
-                <button type="button" onClick={applyBbo} className="mt-2 text-blue-400 hover:text-blue-300">Use these BBO values</button>
+                <button type="button" onClick={applyBbo} className="mt-2 text-legend hover:text-phosphor">Use these BBO values</button>
               </>
             ) : (
               <p>No type I BBO cut: a wavelength lies outside 188–5200 nm or no angle phase-matches.</p>
             )}
-            <p className="text-gray-500 text-xs mt-2">
+            <p className="text-legend-3 text-xs mt-2">
               Indices from the Tamošauskas et al. 2018 Sellmeier fits (Opt. Mater. Express 8, 1410); d_eff = d₃₁ sinθ + d₂₂ cosθ with the
               EKSMA d₂₂ = 2.2 and d₃₁ = 0.08 pm/V (1064 nm, no Miller scaling). The defaults are this cut at 532 → 800 nm.
             </p>
           </div>
-          <div className="bg-gray-900 rounded-lg p-4 mt-4 border border-gray-800 text-sm text-gray-300">
-            <h3 className="text-orange-400 font-semibold mb-2">PPLN type 0 (e → e + e), quasi-phase-matched</h3>
+          <div className="bg-module rounded-lg p-4 mt-4 border border-seam text-sm text-legend">
+            <h3 className="text-legend font-semibold mb-2">PPLN type 0 (e → e + e), quasi-phase-matched</h3>
             {Number.isFinite(ppln.nIdler) && Number.isFinite(pplnPeriod) ? (
               <>
                 <p>
                   nₚ = {ppln.nPump.toFixed(5)}, nₛ = {ppln.nSignal.toFixed(5)}, nᵢ = {ppln.nIdler.toFixed(5)}; grating period Λ ={" "}
                   {fmt(pplnPeriod * 1e6, 2, "µm")}; d_eff = 2d₃₃/π = {fmt(pplnDeff * 1e12, 2, "pm/V")}; no walk-off.
                 </p>
-                <button type="button" onClick={applyPpln} className="mt-2 text-blue-400 hover:text-blue-300">Use these PPLN values</button>
+                <button type="button" onClick={applyPpln} className="mt-2 text-legend hover:text-phosphor">Use these PPLN values</button>
               </>
             ) : (
               <p>No PPLN values: a wavelength lies outside the 0.4–5 µm range of the index fit, or the signal isn&apos;t longer than the pump.</p>
             )}
-            <p className="text-gray-500 text-xs mt-2">
+            <p className="text-legend-3 text-xs mt-2">
               Extraordinary indices of congruent LiNbO₃ from Zelmon et al. 1997 (J. Opt. Soc. Am. B 14, 3319) at 21 °C; PPLN OPOs often run
               hot against photorefractive damage, which shifts Λ. d₃₃ = 19.5 pm/V (Shoji et al. 1997, SHG of 1.313 µm), 50 % duty cycle;
               d₃₃ rises towards shorter wavelengths (25.2 pm/V at 1.064 µm), so d_eff is low for a visible pump. The indices are used
@@ -175,12 +175,12 @@ export default function OPOCalculator() {
 
         <div className="md:col-span-8">
           {!valid && (
-            <p className="mb-4 text-sm text-yellow-300" role="status">
+            <p className="mb-4 text-sm text-signal" role="status">
               No result: the signal wavelength must be longer than the pump wavelength.
             </p>
           )}
-          <div className="bg-gray-900 rounded-lg p-4 mb-6 border border-gray-800">
-            <h3 className="text-orange-400 font-semibold mb-3">Results</h3>
+          <div className="bg-module rounded-lg p-4 mb-6 border border-seam">
+            <h3 className="text-legend font-semibold mb-3">Results</h3>
             <table className="w-full text-sm">
               <tbody>
                 {[
@@ -198,8 +198,8 @@ export default function OPOCalculator() {
                   ["First-order QPM period 2π/|Δk|", Number.isFinite(qpmPeriod_um) ? fmt(qpmPeriod_um, 2, "µm") : "— (Δk = 0)"],
                 ].map(([label, val], i) => (
                   <tr key={i}>
-                    <td className="text-gray-500 py-1">{label}</td>
-                    <td className="text-gray-200 font-semibold">{val}</td>
+                    <td className="text-legend-3 py-1">{label}</td>
+                    <td className="text-legend font-semibold">{val}</td>
                   </tr>
                 ))}
               </tbody>

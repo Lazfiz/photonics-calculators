@@ -58,16 +58,16 @@ export default function ApodizationComparisonPage() {
       <div className="flex flex-wrap gap-2 mb-8">
         {(Object.keys(WINDOWS) as WindowName[]).map(w => (
           <button key={w} onClick={() => toggle(w)} aria-pressed={selected.has(w)}
-            className={`px-3 py-1.5 rounded text-sm font-mono border ${selected.has(w) ? "border-blue-500 bg-blue-500/20 text-white" : "border-gray-700 bg-gray-900 text-gray-400"}`}>
+            className={`px-3 py-1.5 rounded text-sm font-mono border ${selected.has(w) ? "border-phosphor-dim bg-phosphor/10 text-legend" : "border-legend-3/35 bg-module text-legend-2"}`}>
             {WINDOWS[w].label} ({WINDOWS[w].sidelobeDb} dB, ENBW {WINDOWS[w].enbw.toFixed(2)})
           </button>
         ))}
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 space-y-1">
-        <p><span className="text-blue-400 font-mono">ILS(f) = |FT&#123;w(t)&#125;|</span> — the instrument line shape determines peak shape.</p>
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend space-y-1">
+        <p><span className="text-legend font-mono">ILS(f) = |FT&#123;w(t)&#125;|</span> — the instrument line shape determines peak shape.</p>
         <p>Lower sidelobe level → less ringing, but wider main lobe → lower resolution.</p>
-        <p className="text-gray-500">On the buttons: the highest sidelobe (dB) and the equivalent noise bandwidth N·Σw²/(Σw)² in bins (boxcar = 1), measured from these windows at N = 512. Window definitions: Harris, Proc. IEEE 66, 51 (1978); Nuttall, IEEE Trans. ASSP 29, 84 (1981).</p>
+        <p className="text-legend-3">On the buttons: the highest sidelobe (dB) and the equivalent noise bandwidth N·Σw²/(Σw)² in bins (boxcar = 1), measured from these windows at N = 512. Window definitions: Harris, Proc. IEEE 66, 51 (1978); Nuttall, IEEE Trans. ASSP 29, 84 (1981).</p>
       </div>
 
       <ChartPanel data={chartData} layout={{

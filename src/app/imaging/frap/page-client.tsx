@@ -10,8 +10,8 @@ import {
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -48,10 +48,10 @@ export default function FRAPPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <div>
-            <label className="block text-sm text-gray-400 mb-1">Bleach profile</label>
-            <select value={model} onChange={(e) => setModel(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white">
+            <label className="block text-sm text-legend-2 mb-1">Bleach profile</label>
+            <select value={model} onChange={(e) => setModel(e.target.value)} className="w-full bg-raised border border-legend-3/35 rounded px-3 py-2 text-legend">
               <option value="disk">Uniform disk (Soumpasis 1983)</option>
               <option value="gaussian">Gaussian beam (Axelrod 1976)</option>
             </select>
@@ -66,18 +66,18 @@ export default function FRAPPage() {
           )}
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
-          {row("Diffusion coefficient D", Number.isFinite(D) ? `${(D * 1e12).toPrecision(4)} µm²/s` : "—", "text-green-400")}
-          {row("γ = τ½/τ_D", fmt(gamma, 4), "text-yellow-400")}
+          {row("Diffusion coefficient D", Number.isFinite(D) ? `${(D * 1e12).toPrecision(4)} µm²/s` : "—", "text-legend")}
+          {row("γ = τ½/τ_D", fmt(gamma, 4), "text-legend")}
           {row("Diffusion time τ_D = w²/(4D)", fmt(tauD, 3, " s"))}
-          {row("Post-bleach F(0)/F_i", fmt(F0, 3), "text-blue-400")}
-          {row("Plateau F(∞)/F_i", fmt(Finf, 3), "text-blue-400")}
-          {row("Immobile fraction", fmt((1 - mobile) * 100, 1, " %"), "text-red-400")}
+          {row("Post-bleach F(0)/F_i", fmt(F0, 3), "text-legend")}
+          {row("Plateau F(∞)/F_i", fmt(Finf, 3), "text-legend")}
+          {row("Immobile fraction", fmt((1 - mobile) * 100, 1, " %"), "text-legend")}
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h2 className="text-lg font-semibold mb-4">Recovery curve</h2>
         <ChartPanel bare
           data={chart}
@@ -88,14 +88,14 @@ export default function FRAPPage() {
         />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-1 font-mono">
+        <div className="text-sm text-legend space-y-1 font-mono">
           <p>F(t) = F(0) + M (F_i − F(0)) f(t), τ_D = w²/(4D), D = γ w²/(4τ½)</p>
           <p>Disk: f(t) = e^(−2τ_D/t) [I₀(2τ_D/t) + I₁(2τ_D/t)], γ = 0.8946</p>
           <p>Gaussian: F(t)/F_i = Σ (−K)ⁿ/n! / (1 + n(1 + 2t/τ_D)), F(0)/F_i = (1 − e^(−K))/K</p>
         </div>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Free 2D diffusion after an instantaneous bleach, with an immobile fraction 1 − M that stays bleached. The
           fluorescence is collected over the bleached disk (Soumpasis) or through the same Gaussian beam (Axelrod). Soumpasis
           (1983) solved the uniformly bleached disk exactly (his D = 0.224 w²/τ½); Axelrod et al. (1976) the Gaussian beam,

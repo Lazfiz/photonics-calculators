@@ -10,8 +10,8 @@ const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.i
 const nm = 1e-9;
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -61,7 +61,7 @@ export default function StructuredIlluminationPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Numerical aperture (NA)" value={naRaw} onChange={setNa} min={0.1} max={1.7} step="0.01" />
           <ValidatedNumberInput label="Excitation wavelength (nm)" value={exRaw} onChange={setEx} min={200} max={2000} />
           <ValidatedNumberInput label="Emission wavelength (nm)" value={emRaw} onChange={setEm} min={200} max={2000} />
@@ -70,17 +70,17 @@ export default function StructuredIlluminationPage() {
           <ValidatedNumberInput label="Pattern angles" value={anglesRaw} onChange={setAngles} min={1} max={12} step="1" />
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
           {row("Widefield cut-off 2NA/λem", fmt(kc * perUm, 2, " cycles/µm"))}
-          {row("Widefield resolution λem/(2NA)", fmt(dWide / nm, 1, " nm"), "text-red-400")}
+          {row("Widefield resolution λem/(2NA)", fmt(dWide / nm, 1, " nm"), "text-legend")}
           {row("Pattern period 1/k₀", fmt(1 / k0 / nm, 1, " nm"))}
           {row("SIM cut-off 2NA/λem + m·k₀", fmt(kSim * perUm, 2, " cycles/µm"))}
-          {row("SIM resolution 1/k_c", fmt(dSim / nm, 1, " nm"), "text-blue-400")}
-          {row("Improvement over widefield", fmt(dWide / dSim, 2, "×"), "text-green-400")}
-          {row(`Raw images (${angles} angles × ${2 * orders + 1} phases)`, fmt(images, 0, ""), "text-yellow-400")}
-          {notes.map((n) => <p key={n} className="text-sm text-yellow-300">{n}</p>)}
-          <div className="text-xs text-gray-500 mt-2 space-y-1">
+          {row("SIM resolution 1/k_c", fmt(dSim / nm, 1, " nm"), "text-legend")}
+          {row("Improvement over widefield", fmt(dWide / dSim, 2, "×"), "text-legend")}
+          {row(`Raw images (${angles} angles × ${2 * orders + 1} phases)`, fmt(images, 0, ""), "text-legend")}
+          {notes.map((n) => <p key={n} className="text-sm text-signal">{n}</p>)}
+          <div className="text-xs text-legend-3 mt-2 space-y-1">
             <p>k₀ = p · 2NA/λex: two beams at the pupil edge give the finest pattern (p = 1). Linear SIM: k_c = 2NA/λem + k₀ (Gustafsson 2000).</p>
             <p>Saturated SIM adds harmonics m·k₀ (Gustafsson 2005). Separating orders −m … m needs 2m + 1 phases per angle.</p>
             <p>The resolution 1/k_c is the Abbe-type period, like λ/(2NA) for widefield. Reconstruction (Wiener filtering) and noise set how much of the support is usable.</p>
@@ -88,10 +88,10 @@ export default function StructuredIlluminationPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h2 className="text-lg font-semibold mb-4">Frequency support along one pattern direction</h2>
         <ChartPanel bare data={supportChart} layout={layout} />
-        <p className="text-xs text-gray-500 mt-2">Each copy is drawn at unit height; in the raw data the first orders carry half the modulation depth, and harmonics less.</p>
+        <p className="text-xs text-legend-3 mt-2">Each copy is drawn at unit height; in the raw data the first orders carry half the modulation depth, and harmonics less.</p>
       </div>
     </>
   );

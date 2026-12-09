@@ -51,9 +51,9 @@ export default function SnowAttenuationPage() {
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={400} max={2000} />
         <ValidatedNumberInput label="Link length (km)" value={range} onChange={setRange} min={0} max={20} step="0.1" />
         <div>
-          <label htmlFor="snow-type" className="block text-sm text-gray-400 mb-1">Snow type</label>
+          <label htmlFor="snow-type" className="block text-sm text-legend-2 mb-1">Snow type</label>
           <select id="snow-type" value={snowType} onChange={(e) => setSnowType(e.target.value)}
-            className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white">
+            className="w-full bg-raised border border-legend-3/35 rounded-lg px-3 py-2 text-legend">
             <option value="dry">Dry snow</option>
             <option value="wet">Wet snow</option>
           </select>
@@ -61,15 +61,15 @@ export default function SnowAttenuationPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="Specific attenuation γ" value={`${fmt(calc.specific)} dB/km`} tone="cyan"
+        <ResultCard label="Specific attenuation γ" value={`${fmt(calc.specific)} dB/km`}
           subtext={`a = ${calc.a.toFixed(4)}, b = ${calc.b}`} />
-        <ResultCard main label="Path attenuation" value={`${fmt(calc.total)} dB`} tone="orange" subtext={`over ${range} km`} />
-        <ResultCard label="Transmittance" value={`${fmt(calc.transmittance * 100, 4)} %`} tone="green" />
+        <ResultCard main label="Path attenuation" value={`${fmt(calc.total)} dB`} subtext={`over ${range} km`} />
+        <ResultCard label="Transmittance" value={`${fmt(calc.transmittance * 100, 4)} %`} />
         <ResultCard label="Koschmieder-equivalent visibility" value={Number.isFinite(calc.visibility) ? `${fmt(calc.visibility)} km` : "—"}
-          tone="purple" subtext="3.912/V = this extinction; not a forecast" />
+ subtext="3.912/V = this extinction; not a forecast" />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-3">Specific attenuation at {wavelength} nm</h3>
         <ChartPanel bare data={plotData} layout={{
           xaxis: { title: "Snowfall rate (mm/h water equiv.)", color: "#9ca3af", gridcolor: "#374151" },
@@ -79,7 +79,7 @@ export default function SnowAttenuationPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">γ = a·S^b [dB/km];  dry: a = 5.42×10⁻⁵ λ + 5.4958776, b = 1.38;  wet: a = 1.023×10⁻⁴ λ + 3.7855466, b = 0.72</p>
         <p>
@@ -89,7 +89,7 @@ export default function SnowAttenuationPage() {
           the wavelength, so λ changes a by under 3 % across 780–1600 nm. Dry snow attenuates more than wet snow above
           0.59 mm/h; below that the wet-snow law is the higher one.
         </p>
-        <p className="text-gray-500">
+        <p className="text-legend-3">
           Snowflake density, size and wetness vary widely, so a single rate can give a factor of several either way.
           Snow on the windows of the terminals, a common cause of outages, is not modelled.
         </p>

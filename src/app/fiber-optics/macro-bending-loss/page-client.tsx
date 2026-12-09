@@ -76,44 +76,44 @@ export default function MacrobendingLossPage() {
         <ValidatedNumberInput label="Core NA" value={coreNA} onChange={setCoreNA} min={0.01} max={0.5} step="0.001" />
         <ValidatedNumberInput label="Core Index n₁" value={coreIndex} onChange={setCoreIndex} min={1} max={4} step="0.0001" />
         <ValidatedNumberInput label="Number of Turns" value={numBends} onChange={setNumBends} min={1} max={10000} step="1" />
-        <label className="flex items-start gap-3 rounded-lg border border-gray-800 bg-gray-900 p-4">
+        <label className="flex items-start gap-3 rounded-lg border border-seam bg-module p-4">
           <input type="checkbox" className="mt-1" checked={eo} onChange={(e) => setElastoOptic(e.target.checked ? 1 : 0)} />
-          <span className="text-sm text-gray-300">
+          <span className="text-sm text-legend">
             Elasto-optic correction (R_eff = R/(1 − p_e) = {eoFactor > 0 ? eoFactor.toFixed(3) : "—"} R)
           </span>
         </label>
       </div>
 
       {!valid && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           No result: the model needs V ≥ {MIN_V} (here V = {Number.isFinite(calc.V) ? calc.V.toFixed(3) : "—"}) and NA &lt; n₁.
         </p>
       )}
       {valid && calc.V > LP11_CUTOFF_V && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           V = {calc.V.toFixed(2)}{" "}&gt; 2.405: the fibre is not single-mode at this wavelength. The loss shown is for LP01 only.
         </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="Loss per turn" value={`${fmtDb(calc.perTurn)} dB`} tone="red" subtext={`${fmtDb(calc.dBPerMetre)} dB/m of bent fibre`} />
+        <ResultCard label="Loss per turn" value={`${fmtDb(calc.perTurn)} dB`} subtext={`${fmtDb(calc.dBPerMetre)} dB/m of bent fibre`} />
         <ResultCard
           label={`Total loss (${numBends} turn${numBends === 1 ? "" : "s"})`}
           value={`${fmtDb(calc.total)} dB`}
-          tone={calc.total > 0.5 ? "red" : calc.total > 0.1 ? "yellow" : "green"}
+          status={calc.total > 0.5 ? "red" : calc.total > 0.1 ? "yellow" : "green"}
         />
-        <ResultCard label="V-number" value={Number.isFinite(calc.V) ? calc.V.toFixed(3) : "—"} tone="purple" subtext={`LP11 cutoff λc = ${Number.isFinite(calc.cutoff_nm) ? calc.cutoff_nm.toFixed(0) : "—"} nm`} />
+        <ResultCard label="V-number" value={Number.isFinite(calc.V) ? calc.V.toFixed(3) : "—"} subtext={`LP11 cutoff λc = ${Number.isFinite(calc.cutoff_nm) ? calc.cutoff_nm.toFixed(0) : "—"} nm`} />
         <ResultCard
           label="Mode-field diameter"
           value={Number.isFinite(calc.mfd_um) ? `${calc.mfd_um.toFixed(2)} µm` : "—"}
-          tone="blue"
+
           subtext={mfdInFit ? "Marcuse 1977 Gaussian fit" : "Marcuse 1977 fit, extrapolated outside V = 1.2–2.4"}
         />
-        <ResultCard label="Cladding index n₂" value={Number.isFinite(calc.n2) ? calc.n2.toFixed(4) : "—"} tone="gray" subtext="n₂ = √(n₁² − NA²)" />
+        <ResultCard label="Cladding index n₂" value={Number.isFinite(calc.n2) ? calc.n2.toFixed(4) : "—"} subtext="n₂ = √(n₁² − NA²)" />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-lg font-semibold mb-3">Loss per Turn vs Bend Radius</h3>
           <ChartPanel data={radiusData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -123,7 +123,7 @@ export default function MacrobendingLossPage() {
             legend: { bgcolor: "transparent", font: { color: "#9ca3af", size: 11 } },
           }} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-lg font-semibold mb-3">Loss per Turn vs Wavelength (R = {bendRadius} mm)</h3>
           <ChartPanel data={wavelengthData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -134,9 +134,9 @@ export default function MacrobendingLossPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">α = √π κ² exp(−2γ³R / 3β²) / (2 γ^(3/2) V² √R K₁²(W))   [1/m, power]</p>
           <p className="font-mono">κ = U/a, γ = W/a, β² = (n₁k)² − κ², U J₁(U)/J₀(U) = W K₁(W)/K₀(W)</p>
           <p>Marcuse&apos;s curvature-loss formula for the LP01 mode of a step-index fibre (J. Opt. Soc. Am. 66, 216, 1976), with the exact LP01 eigenvalues. Loss per turn = 4.343 α · 2πR dB.</p>

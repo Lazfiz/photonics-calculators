@@ -67,19 +67,19 @@ export default function GratingEfficiencyPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label={`Blaze Wavelength (Littrow, order ${order})`} value={`${(lambdaB * 1e9).toFixed(1)} nm`} tone="purple"
+        <ResultCard label={`Blaze Wavelength (Littrow, order ${order})`} value={`${(lambdaB * 1e9).toFixed(1)} nm`}
           subtext="λ_B = 2d·sin φ / m" />
-        <ResultCard label="Scalar Efficiency" value={Number.isFinite(theta) ? `${(eff * 100).toFixed(1)} %` : "—"} tone="green"
+        <ResultCard label="Scalar Efficiency" value={Number.isFinite(theta) ? `${(eff * 100).toFixed(1)} %` : "—"}
           subtext={Number.isFinite(theta) ? `shared over ${orders ? orders.max - orders.min + 1 : 0} orders; × coating reflectance` : `order ${order} cut off above 2d/m = ${(cutoff * 1e9).toFixed(0)} nm`} />
-        <ResultCard label="Littrow Angle θ" value={Number.isFinite(theta) ? `${(theta / DEG).toFixed(2)}°` : "—"} tone="blue"
+        <ResultCard label="Littrow Angle θ" value={Number.isFinite(theta) ? `${(theta / DEG).toFixed(2)}°` : "—"}
           subtext="sin θ = mλ / (2d)" />
-        <ResultCard label="Groove Spacing d" value={`${(d * 1e6).toFixed(4)} µm`} tone="cyan" />
-        <ResultCard label="λ / d" value={lambdaOverD.toFixed(3)} tone={lambdaOverD < 0.2 ? "green" : "yellow"} subtext={regime} />
-        <ResultCard label="Propagating Orders" value={orders ? `${orders.min} … ${orders.max}` : "—"} tone="red"
+        <ResultCard label="Groove Spacing d" value={`${(d * 1e6).toFixed(4)} µm`} />
+        <ResultCard label="λ / d" value={lambdaOverD.toFixed(3)} status={lambdaOverD < 0.2 ? "green" : "yellow"} subtext={regime} />
+        <ResultCard label="Propagating Orders" value={orders ? `${orders.min} … ${orders.max}` : "—"}
           subtext={orders ? `${orders.max - orders.min + 1} orders share the light` : undefined} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-3">Scalar Efficiency in Littrow vs Wavelength (dotted: Rayleigh anomalies)</h3>
         <ChartPanel data={chart} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -89,7 +89,7 @@ export default function GratingEfficiencyPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">I_m = sinc²(π·d·ρ·[sin(α − φ) + sin(β_m − φ)] / λ),   ρ = cos α / cos(α − φ),   η_m = I_m / Σ I_m′,   Littrow: α = β = θ</p>
         <p>
@@ -102,7 +102,7 @@ export default function GratingEfficiencyPage() {
           grazes the grating and passes off, and the real TM efficiency jumps there. In first order, above 2d/3 only
           orders 0 and 1 propagate, the range where gratings reach their highest efficiency. Order m stops at mλ = 2d.
         </p>
-        <p className="text-gray-500">
+        <p className="text-legend-3">
           References: R. Casini, P. G. Nelson, J. Opt. Soc. Am. A 31, 2179 (2014), eqs. 18–25; C. Palmer, E. Loewen,
           <em> Diffraction Grating Handbook</em>, 6th ed. (Newport, 2005), ch. 2; Lord Rayleigh, Proc. R. Soc. Lond. A 79,
           399 (1907).

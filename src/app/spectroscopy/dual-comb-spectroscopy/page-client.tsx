@@ -78,9 +78,9 @@ export default function DualCombSpectroscopyPage() {
       </div>
 
       {dfr === 0 ? (
-        <p className="mb-6 text-sm text-yellow-300" role="status">Equal repetition rates: the two combs give no dual-comb interferogram.</p>
+        <p className="mb-6 text-sm text-signal" role="status">Equal repetition rates: the two combs give no dual-comb interferogram.</p>
       ) : !map.aliasFree ? (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           Aliased: two or more optical teeth share an RF frequency.{" "}
           {calc.opticalBW > calc.limit
             ? `The optical band (${fmt(calc.opticalBW / 1e12)} THz) exceeds f_r²/(2Δf_r) = ${fmt(calc.limit / 1e12)} THz; reduce N or Δf_r, or filter the spectrum.`
@@ -89,25 +89,25 @@ export default function DualCombSpectroscopyPage() {
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Δf_r" value={`${fmt(dfr)} Hz`} tone="green" subtext={`compression f_r/Δf_r = ${fmt(Math.abs(fr / dfr))}`} />
-        <ResultCard label="Update time 1/Δf_r" value={`${fmt(1e3 / Math.abs(dfr))} ms`} tone="blue" subtext="one interferogram" />
-        <ResultCard label="Optical bandwidth" value={`${fmt(calc.opticalBW / 1e12)} THz`} tone="yellow" subtext={`${fmt(toNm(calc.opticalBW, centerWavelength))} nm`} />
+        <ResultCard label="Δf_r" value={`${fmt(dfr)} Hz`} subtext={`compression f_r/Δf_r = ${fmt(Math.abs(fr / dfr))}`} />
+        <ResultCard label="Update time 1/Δf_r" value={`${fmt(1e3 / Math.abs(dfr))} ms`} subtext="one interferogram" />
+        <ResultCard label="Optical bandwidth" value={`${fmt(calc.opticalBW / 1e12)} THz`} subtext={`${fmt(toNm(calc.opticalBW, centerWavelength))} nm`} />
         <ResultCard
           label="Alias-free limit f_r²/(2Δf_r)"
           value={`${fmt(calc.limit / 1e12)} THz`}
-          tone={calc.opticalBW <= calc.limit ? "green" : "red"}
+          status={calc.opticalBW <= calc.limit ? "green" : "red"}
           subtext={`${fmt(toNm(calc.limit, centerWavelength))} nm`}
         />
         <ResultCard
           label="RF image of the band"
           value={map.aliasFree ? `${fmt(map.rfMin / 1e6)}–${fmt(map.rfMax / 1e6)} MHz` : "aliased"}
-          tone={map.aliasFree ? "purple" : "red"}
+          status={map.aliasFree ? "red" : "red"}
           subtext={`N·Δf_r = ${fmt((calc.N * Math.abs(dfr)) / 1e6)} MHz of [0, ${fmt(fr / 2e6)}] MHz`}
         />
-        <ResultCard label="Resolution (tooth spacing)" value={`${fmt(fr / 1e6)} MHz`} tone="gray" subtext={`${fmt(toNm(fr, centerWavelength) * 1e3)} pm`} />
+        <ResultCard label="Resolution (tooth spacing)" value={`${fmt(fr / 1e6)} MHz`} subtext={`${fmt(toNm(fr, centerWavelength) * 1e3)} pm`} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-3">Optical → RF Mapping</h3>
         <ChartPanel data={mappingData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
@@ -116,15 +116,15 @@ export default function DualCombSpectroscopyPage() {
           margin: { t: 20, r: 20, b: 50, l: 60 }, height: 340,
           legend: { x: 0.02, y: 0.98, bgcolor: "transparent", font: { color: "#9ca3af", size: 11 } },
         }} />
-        <p className="text-sm text-gray-400 mt-2">
+        <p className="text-sm text-legend-2 mt-2">
           Each comb-1 tooth beats with the nearest comb-2 tooth. Alias-free, the points form one straight line inside
           [0, f_r/2]; a fold at 0 or at f_r/2 means two optical frequencies land on the same RF frequency.
         </p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">ν<sub>j</sub>(n) = n f<sub>r,j</sub> + f<sub>0,j</sub>,   f<sub>RF</sub>(n) = |wrap(n Δf<sub>r</sub> + Δf<sub>0</sub>)|  into [0, f<sub>r</sub>/2]</p>
           <p className="font-mono">Δν ≤ f<sub>r</sub>²/(2Δf<sub>r</sub>),   T<sub>update</sub> = 1/Δf<sub>r</sub>,   compression = f<sub>r</sub>/Δf<sub>r</sub></p>
           <p>

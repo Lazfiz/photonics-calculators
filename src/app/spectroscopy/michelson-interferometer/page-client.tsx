@@ -110,16 +110,16 @@ export default function MichelsonInterferometerPage() {
         <ValidatedNumberInput label="Linewidth, Gaussian FWHM (cm⁻¹)" value={widthRaw} onChange={setLinewidth} min={0} max={5000} />
         <ValidatedNumberInput label="Maximum OPD L (µm)" value={opdRaw} onChange={setMaxOPD} min={1} max={100000} />
         <ValidatedNumberInput label="Samples over 0 … L" value={pointsRaw} onChange={setNPoints} min={16} max={4096} step="1" />
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Apodization</span>
-          <select value={apod} onChange={(e) => setApodization(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Apodization</span>
+          <select value={apod} onChange={(e) => setApodization(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             {FTIR_APODIZATION_NAMES.map((name) => <option key={name} value={name}>{FTIR_APODIZATIONS[name].label}</option>)}
           </select>
         </label>
       </div>
 
       {(dropped > 0 || aliased.length > 0) && (
-        <div className="mb-6 rounded-lg border border-yellow-800 bg-yellow-950/40 p-4 text-sm text-yellow-100 space-y-1">
+        <div className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-4 text-sm text-legend space-y-1">
           {dropped > 0 && <p>{dropped} line{dropped === 1 ? " falls" : "s fall"} at or below zero wavenumber and {dropped === 1 ? "is" : "are"} left out: reduce the spacing.</p>}
           {aliased.length > 0 && (
             <p>
@@ -132,10 +132,10 @@ export default function MichelsonInterferometerPage() {
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Resolution δσ = 1/L" value={`${fmt(nominalResolution(L))} cm⁻¹`} tone="blue" subtext={`${fmt(1 / L_um)} µm⁻¹; Δλ = λ²/L = ${fmt((lambda_um ** 2 / L_um) * 1e3)} nm`} />
-        <ResultCard label="Resolving Power L/λ" value={fmt(L_um / lambda_um)} tone="green" subtext={`ILS FWHM ${fmt(ilsWidth)} cm⁻¹ (${FTIR_APODIZATIONS[apod].label})`} />
-        <ResultCard label="Nyquist Wavenumber" value={`${fmt(sigmaNyquist)} cm⁻¹`} tone="yellow" subtext={`step ${fmt(dx * 1e4)} µm; λ_min = ${fmt(2 * dx * 1e4)} µm`} />
-        <ResultCard label="Fringe Visibility ½ at" value={linewidth > 0 ? `${fmt(halfVisibilityOpd(linewidth) * 1e4)} µm` : "∞"} tone="purple" subtext="OPD where a line's fringes fade to half" />
+        <ResultCard label="Resolution δσ = 1/L" value={`${fmt(nominalResolution(L))} cm⁻¹`} subtext={`${fmt(1 / L_um)} µm⁻¹; Δλ = λ²/L = ${fmt((lambda_um ** 2 / L_um) * 1e3)} nm`} />
+        <ResultCard label="Resolving Power L/λ" value={fmt(L_um / lambda_um)} subtext={`ILS FWHM ${fmt(ilsWidth)} cm⁻¹ (${FTIR_APODIZATIONS[apod].label})`} />
+        <ResultCard label="Nyquist Wavenumber" value={`${fmt(sigmaNyquist)} cm⁻¹`} subtext={`step ${fmt(dx * 1e4)} µm; λ_min = ${fmt(2 * dx * 1e4)} µm`} />
+        <ResultCard label="Fringe Visibility ½ at" value={linewidth > 0 ? `${fmt(halfVisibilityOpd(linewidth) * 1e4)} µm` : "∞"} subtext="OPD where a line's fringes fade to half" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2 mb-6">
@@ -145,9 +145,9 @@ export default function MichelsonInterferometerPage() {
 
       <h2 className="text-xl font-semibold mb-4">Two-beam fringes at the central wavelength</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Interferometer</span>
-          <select value={type} onChange={(e) => setType(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Interferometer</span>
+          <select value={type} onChange={(e) => setType(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="michelson">Michelson</option>
             <option value="mz">Mach-Zehnder</option>
           </select>
@@ -165,16 +165,16 @@ export default function MichelsonInterferometerPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-        <ResultCard label="Optical Path Difference" value={`${fmt(opd_um)} µm`} tone="blue" subtext={type === "michelson" ? "2ΔL (light crosses each arm twice)" : "ΔL (single pass)"} />
-        <ResultCard label="Fringe Order OPD/λ" value={fmt(order, 6)} tone="cyan" subtext={`phase ${fmt(phaseDeg)}° past a bright fringe`} />
+        <ResultCard label="Optical Path Difference" value={`${fmt(opd_um)} µm`} subtext={type === "michelson" ? "2ΔL (light crosses each arm twice)" : "ΔL (single pass)"} />
+        <ResultCard label="Fringe Order OPD/λ" value={fmt(order, 6)} subtext={`phase ${fmt(phaseDeg)}° past a bright fringe`} />
         {fringes.map((o) => (
-          <ResultCard key={o.name} label={`${o.name}: Visibility V`} value={fmt(o.V)} tone="green"
+          <ResultCard key={o.name} label={`${o.name}: Visibility V`} value={fmt(o.V)}
             subtext={`I = ${fmt(o.I)} of the input; beams ${fmt(o.beams.I1)} and ${fmt(o.beams.I2)}`} />
         ))}
-        <ResultCard label="Coherence Factor |γ|" value={fmt(gamma)} tone="purple" subtext="Gaussian line of the FWHM above, at this OPD" />
+        <ResultCard label="Coherence Factor |γ|" value={fmt(gamma)} subtext="Gaussian line of the FWHM above, at this OPD" />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <ChartPanel data={fringeData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
           xaxis: { title: "Arm-length difference ΔL (µm)", gridcolor: "#374151" },
@@ -183,7 +183,7 @@ export default function MichelsonInterferometerPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">I(x) = Σ cos(2πσᵢx)·exp(−(πΓx)²/(4 ln 2))·A(x/L),   B(σ) = Δx[I₀ + 2Σ Iₙ cos(2πσnΔx)]</p>
         <p className="font-mono">δσ = 1/L,   σ_Nyquist = 1/(2Δx),   Δx = L/N</p>

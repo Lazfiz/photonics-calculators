@@ -93,12 +93,12 @@ export default function AcoustoOpticPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-6" role="group" aria-label="Material">
         {IDS.map((k) => (
           <button key={k} onClick={() => setMaterial(k)} aria-pressed={!isCustom && id === k}
-            className={`px-3 py-2 rounded text-sm ${!isCustom && id === k ? "bg-blue-600" : "bg-gray-800 hover:bg-gray-700"}`}>
+            className={`px-3 py-2 rounded text-sm ${!isCustom && id === k ? "bg-screen" : "bg-raised hover:bg-legend-3/20"}`}>
             {materialLabel(k)}
           </button>
         ))}
         <button onClick={() => setMaterial(CUSTOM)} aria-pressed={isCustom}
-          className={`px-3 py-2 rounded text-sm ${isCustom ? "bg-blue-600" : "bg-gray-800 hover:bg-gray-700"}`}>
+          className={`px-3 py-2 rounded text-sm ${isCustom ? "bg-screen" : "bg-raised hover:bg-legend-3/20"}`}>
           Custom
         </button>
       </div>
@@ -120,69 +120,69 @@ export default function AcoustoOpticPage() {
         <ValidatedNumberInput label="Beam width D (mm)" value={beamRaw} onChange={setBeam} min={0.01} max={100} step="0.1" />
       </div>
       {!isCustom && id === "teo2-shear" && (
-        <p className="text-xs mb-4 text-yellow-400">
+        <p className="text-xs mb-4 text-legend">
           TeO₂ slow-shear cells use anisotropic Bragg diffraction (light near the optic axis, polarization changes); their Bragg angles differ from these isotropic values.
         </p>
       )}
-      <p className="text-xs mb-6 text-gray-500">n = {sig(n, 4)}, v = {sig(v, 4)} m/s, M₂ = {sig(M2 * 1e15, 4)} ×10⁻¹⁵ s³/kg.</p>
+      <p className="text-xs mb-6 text-legend-3">n = {sig(n, 4)}, v = {sig(v, 4)} m/s, M₂ = {sig(M2 * 1e15, 4)} ×10⁻¹⁵ s³/kg.</p>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-4">
-        <ResultCard label="Bragg angle outside θ_B" value={Number.isFinite(thetaOut) ? `${sig(thetaOut / DEG, 4)}°` : "—"} tone="blue"
+        <ResultCard label="Bragg angle outside θ_B" value={Number.isFinite(thetaOut) ? `${sig(thetaOut / DEG, 4)}°` : "—"}
           subtext={Number.isFinite(thetaOut) ? "sin θ_B = λf/(2v)" : noAngle} />
-        <ResultCard label="Deflection 2θ_B" value={Number.isFinite(thetaOut) ? `${sig((2 * thetaOut) / DEG, 4)}°` : "—"} tone="green"
+        <ResultCard label="Deflection 2θ_B" value={Number.isFinite(thetaOut) ? `${sig((2 * thetaOut) / DEG, 4)}°` : "—"}
           subtext="angle between the zero and first order" />
-        <ResultCard label="Bragg angle inside the cell" value={Number.isFinite(thetaIn) ? `${sig(thetaIn / DEG, 4)}°` : "—"} tone="cyan"
+        <ResultCard label="Bragg angle inside the cell" value={Number.isFinite(thetaIn) ? `${sig(thetaIn / DEG, 4)}°` : "—"}
           subtext={Number.isFinite(thetaIn) ? "asin(λf/(2nv)); refraction restores the outside angle" : noAngle} />
       </div>
       <div className="grid gap-4 sm:grid-cols-3 mb-4">
-        <ResultCard label={`Scan range for Δf = ${bandwidth_MHz} MHz`} value={Number.isFinite(scan_mrad) ? `${sig(scan_mrad, 4)} mrad` : "—"} tone="orange"
+        <ResultCard label={`Scan range for Δf = ${bandwidth_MHz} MHz`} value={Number.isFinite(scan_mrad) ? `${sig(scan_mrad, 4)} mrad` : "—"}
           subtext="Δθ = λΔf/v, outside the cell" />
-        <ResultCard label="Klein–Cook parameter Q" value={sig(Q, 4)} tone="purple" subtext={regime} />
-        <ResultCard label="First-order efficiency η" value={Number.isFinite(eta) ? `${sig(eta, 4)} %` : "—"} tone="red"
+        <ResultCard label="Klein–Cook parameter Q" value={sig(Q, 4)} subtext={regime} />
+        <ResultCard label="First-order efficiency η" value={Number.isFinite(eta) ? `${sig(eta, 4)} %` : "—"}
           subtext={ramanNath ? "Bragg formula invalid (Q < 1)" : power_W > P100 ? "overdriven: past P₁₀₀ the power flows back into the zero order"
             : intermediate ? "intermediate regime, η approximate" : `at ${sig(power_W, 4)} W acoustic power`} />
       </div>
       {ramanNath && (
-        <p className="text-sm text-yellow-400 mb-4">
+        <p className="text-sm text-legend mb-4">
           Q &lt; 1: the cell is in the Raman–Nath regime, where the Bragg sin² efficiency does not apply. Several orders appear
           and the first order peaks near J₁² ≈ 34 %, so η and the power for 100 % shown here are not valid.
         </p>
       )}
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="Power for 100 %" value={powerText(P100)} tone="yellow" subtext={ramanNath ? "Bragg formula invalid (Q < 1)" : Number.isFinite(P100) ? (intermediate ? "λ²H/(2M₂L); intermediate regime, approximate" : "λ²H/(2M₂L)") : "M₂ or L is zero"} />
-        <ResultCard label="Access time τ = D/v" value={Number.isFinite(tau) ? `${sig(tau * 1e6, 4)} µs` : "—"} tone="gray" subtext="time for the sound to cross the beam" />
-        <ResultCard label="Resolvable spots N = τΔf" value={sig(spots, 4)} tone="green" subtext="for the swept bandwidth" />
+        <ResultCard label="Power for 100 %" value={powerText(P100)} subtext={ramanNath ? "Bragg formula invalid (Q < 1)" : Number.isFinite(P100) ? (intermediate ? "λ²H/(2M₂L); intermediate regime, approximate" : "λ²H/(2M₂L)") : "M₂ or L is zero"} />
+        <ResultCard label="Access time τ = D/v" value={Number.isFinite(tau) ? `${sig(tau * 1e6, 4)} µs` : "—"} subtext="time for the sound to cross the beam" />
+        <ResultCard label="Resolvable spots N = τΔf" value={sig(spots, 4)} subtext="for the swept bandwidth" />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-3">Efficiency against acoustic power</h3>
         {chart.length ? <ChartPanel data={chart} layout={layout("Acoustic power (W)", "η (%)")} />
-          : <p className="text-sm text-gray-400">No efficiency curve: M₂ or L is zero.</p>}
+          : <p className="text-sm text-legend-2">No efficiency curve: M₂ or L is zero.</p>}
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 overflow-x-auto">
+      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
         <h3 className="text-lg font-semibold mb-3">Presets</h3>
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-gray-400">
+            <tr className="text-left text-legend-2">
               <th className="pr-4 py-1">Material</th><th className="pr-4 py-1">Mode</th><th className="pr-4 py-1">n</th>
               <th className="pr-4 py-1">v (m/s)</th><th className="pr-4 py-1">M₂ (×10⁻¹⁵ s³/kg)</th><th className="py-1">Source</th>
             </tr>
           </thead>
           <tbody>
             {IDS.map((k) => (
-              <tr key={k} onClick={() => setMaterial(k)} className={`cursor-pointer hover:bg-gray-800 ${!isCustom && id === k ? "bg-gray-800" : ""}`}>
+              <tr key={k} onClick={() => setMaterial(k)} className={`cursor-pointer hover:bg-raised ${!isCustom && id === k ? "bg-raised" : ""}`}>
                 <td className="pr-4 py-1">{ACOUSTO_OPTIC[k].name}</td>
-                <td className="pr-4 py-1 text-gray-300">{ACOUSTO_OPTIC[k].mode}</td>
+                <td className="pr-4 py-1 text-legend">{ACOUSTO_OPTIC[k].mode}</td>
                 <td className="pr-4 py-1">{ACOUSTO_OPTIC[k].n}</td>
                 <td className="pr-4 py-1">{ACOUSTO_OPTIC[k].v}</td>
                 <td className="pr-4 py-1">{sig(ACOUSTO_OPTIC[k].M2 * 1e15, 4)}</td>
-                <td className="py-1 text-gray-400">{ACOUSTO_OPTIC[k].source}</td>
+                <td className="py-1 text-legend-2">{ACOUSTO_OPTIC[k].source}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           M₂ = n⁶p²/(ρv³) for the light direction and polarization given (TeO₂ and LiNbO₃ measured at 632.8 nm); using it at other wavelengths
           ignores the dispersion of n and p. TeO₂ and LiNbO₃: Uchida, Ohmachi, Niizeki &amp; Inamura, US Patent 3,661,441 (1972);
           PbMoO₄ and fused silica: Isomet application note AN4820 (vendor table; the patent lists PbMoO₄ as 3750 m/s and 37).
@@ -190,9 +190,9 @@ export default function AcoustoOpticPage() {
         </p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">sin θ_B = λ₀f/(2v) outside,  λ₀f/(2nv) inside,  Δθ = λ₀Δf/v</p>
           <p>
             Refraction at the entrance face restores the outside value of the Bragg angle. The diffracted beam leaves at 2θ_B.

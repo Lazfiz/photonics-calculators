@@ -63,7 +63,7 @@ export default function PolymerPolarizerPage() {
 
   return (
     <>
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 text-gray-300 text-sm font-mono space-y-1">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6 text-legend text-sm font-mono space-y-1">
         <p>stretched PVA–iodine film: chains along the stretch absorb E ∥ stretch (α<sub>∥</sub>), pass E ⟂ (α<sub>⟂</sub> = α<sub>∥</sub>/R<sub>d</sub>)</p>
         <p>k = (1 − R)² e<sup>−αd</sup>/(1 − R² e<sup>−2αd</sup>), &nbsp;k₁ = k(α<sub>⟂</sub>) pass, k₂ = k(α<sub>∥</sub>) block</p>
         <p>extinction k₁/k₂, &nbsp;efficiency (k₁ − k₂)/(k₁ + k₂), &nbsp;one sheet (k₁ + k₂)/2, &nbsp;crossed pair k₁k₂</p>
@@ -75,47 +75,47 @@ export default function PolymerPolarizerPage() {
         <ValidatedNumberInput label={<>Dichroic ratio R<sub>d</sub> = α∥/α⟂</>} value={ratioIn} onChange={setDichroicRatio} min={1} max={500} step="1" />
         <ValidatedNumberInput label="Film index n (face reflections)" value={nIn} onChange={setN} min={1} max={2.5} step="0.01" />
       </div>
-      <p className="text-xs text-gray-500 mb-6">
+      <p className="text-xs text-legend-3 mb-6">
         α is the natural-log (Napierian) absorption coefficient; a decadic absorbance A corresponds to αd = 2.303 A. One
         wavelength, normal incidence, uncoated faces in air. The defaults are illustrative, not a product&apos;s data.
       </p>
 
       <div className="flex flex-wrap gap-2 mb-6">
         {[20, 40, 80].map((r) => (
-          <button key={r} onClick={() => setDichroicRatio(r)} className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded px-2 py-1 text-gray-300">R<sub>d</sub> = {r}</button>
+          <button key={r} onClick={() => setDichroicRatio(r)} className="text-xs bg-raised hover:bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-legend">R<sub>d</sub> = {r}</button>
         ))}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">k₁ (pass, E ⟂ stretch)</p>
-          <p className="text-2xl font-bold text-green-400">{pct(m.k1, 2)}</p>
-          <p className="text-xs text-gray-500">face reflectance {pct(R, 2)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">k₁ (pass, E ⟂ stretch)</p>
+          <p className="text-2xl font-bold text-legend">{pct(m.k1, 2)}</p>
+          <p className="text-xs text-legend-3">face reflectance {pct(R, 2)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">k₂ (block, E ∥ stretch)</p>
-          <p className="text-2xl font-bold text-red-400">{fromLog10(m.log10K2)}</p>
-          <p className="text-xs text-gray-500">α∥d = {fix(alphaBlock * d, 2)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">k₂ (block, E ∥ stretch)</p>
+          <p className="text-2xl font-bold text-legend">{fromLog10(m.log10K2)}</p>
+          <p className="text-xs text-legend-3">α∥d = {fix(alphaBlock * d, 2)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Extinction ratio k₁/k₂</p>
-          <p className="text-2xl font-bold text-yellow-400">{fix(m.extinctionDb, 1)} dB</p>
-          <p className="text-xs text-gray-500">polarizing efficiency {fix(m.efficiency * 100, 4)} %</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Extinction ratio k₁/k₂</p>
+          <p className="text-2xl font-bold text-legend">{fix(m.extinctionDb, 1)} dB</p>
+          <p className="text-xs text-legend-3">polarizing efficiency {fix(m.efficiency * 100, 4)} %</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Unpolarized light</p>
-          <p className="text-lg font-bold text-purple-400">one sheet {pct(m.single, 1)}</p>
-          <p className="text-xs text-gray-500">parallel pair {pct(m.parallel, 1)}; crossed pair {fromLog10(m.log10Crossed)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Unpolarized light</p>
+          <p className="text-lg font-bold text-legend">one sheet {pct(m.single, 1)}</p>
+          <p className="text-xs text-legend-3">parallel pair {pct(m.parallel, 1)}; crossed pair {fromLog10(m.log10Crossed)}</p>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Principal transmittances against film thickness (log₁₀)</h3>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Principal transmittances against film thickness (log₁₀)</h3>
           <ChartPanel bare data={thicknessChart} layout={layout("Thickness (µm)", "log₁₀ k")} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Extinction against pass transmittance as the film thickens</h3>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Extinction against pass transmittance as the film thickens</h3>
           <ChartPanel bare data={tradeOff} layout={layout("k₁ (%)", "Extinction ratio (dB)")} />
         </div>
       </div>

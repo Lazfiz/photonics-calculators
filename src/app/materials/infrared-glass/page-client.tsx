@@ -96,7 +96,7 @@ export default function InfraredGlassPage() {
       <div className="grid grid-cols-2 sm:grid-cols-7 gap-2 mb-6" role="group" aria-label="Material">
         {IR_IDS.map((id) => (
           <button key={id} onClick={() => setMaterial(id)} aria-pressed={material === id}
-            className={`px-3 py-2 rounded text-xs ${material === id ? "bg-blue-600" : "bg-gray-800 hover:bg-gray-700"}`}>
+            className={`px-3 py-2 rounded text-xs ${material === id ? "bg-screen" : "bg-raised hover:bg-legend-3/20"}`}>
             {WINDOW_MATERIALS[id].name.split(" (")[0]}
           </button>
         ))}
@@ -108,20 +108,20 @@ export default function InfraredGlassPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-4">
-        <ResultCard label={`n at ${wavelength} µm, ${temperature} °C`} value={Number.isFinite(n) ? n.toFixed(4) : "—"} tone="blue" subtext={nSubtext} />
-        <ResultCard label="Fresnel-limited transmission" value={Number.isFinite(T) ? `${(100 * T).toFixed(1)} %` : "—"} tone="green"
+        <ResultCard label={`n at ${wavelength} µm, ${temperature} °C`} value={Number.isFinite(n) ? n.toFixed(4) : "—"} subtext={nSubtext} />
+        <ResultCard label="Fresnel-limited transmission" value={Number.isFinite(T) ? `${(100 * T).toFixed(1)} %` : "—"}
           subtext={!Number.isFinite(T) ? "needs the index at this wavelength" : mat.bands.length === 0 ? "2n/(n² + 1); no sourced transmission range"
             : inBand ? "2n/(n² + 1), uncoated, both surfaces, no absorption" : "outside the transmission band: absorbing"} />
-        <ResultCard label="Transmission band" value={bandText(mat.bands)} tone="gray" subtext={mat.note} />
+        <ResultCard label="Transmission band" value={bandText(mat.bands)} subtext={mat.note} />
       </div>
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="dn/dT" value={mat.dnDT === null ? "—" : `${mat.dnDT > 0 ? "+" : ""}${+(mat.dnDT * 1e6).toPrecision(4)} ×10⁻⁶/K`} tone="orange"
+        <ResultCard label="dn/dT" value={mat.dnDT === null ? "—" : `${mat.dnDT > 0 ? "+" : ""}${+(mat.dnDT * 1e6).toPrecision(4)} ×10⁻⁶/K`}
           subtext={dnDTConvention(mat)} />
-        <ResultCard label="Thermal conductivity" value={mat.conductivity === null ? "—" : `${mat.conductivity} W/(m·K)`} tone="purple" />
-        <ResultCard label="Knoop hardness" value={mat.knoop === null ? "—" : `${mat.knoop} kg/mm²`} tone="gray" />
+        <ResultCard label="Thermal conductivity" value={mat.conductivity === null ? "—" : `${mat.conductivity} W/(m·K)`} />
+        <ResultCard label="Knoop hardness" value={mat.knoop === null ? "—" : `${mat.knoop} kg/mm²`} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-3">Refractive Index vs Wavelength</h3>
         <ChartPanel data={indexChart} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
@@ -131,14 +131,14 @@ export default function InfraredGlassPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-3">Transmission Bands</h3>
         <TransmissionBands rows={bandRows} markerUm={wavelength} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">n(λ, T) = n(λ, T₀) + (dn/dT)(T − T₀),  T_max = 2n/(n² + 1)</p>
           <p>
             n(λ, T₀) comes from each material&apos;s published Sellmeier formula at the temperature T₀ of its measurements,

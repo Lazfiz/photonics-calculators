@@ -10,8 +10,8 @@ const nm = 1e-9;
 const um = 1e-6;
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -48,29 +48,29 @@ export default function DepthOfFieldPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Numerical aperture NA" value={naRaw} onChange={setNa} min={0.01} max={1.7} step="0.01" />
           <ValidatedNumberInput label="Vacuum wavelength λ₀ (nm)" value={wavelengthRaw} onChange={setWavelength} min={200} max={2000} step="any" />
           <ValidatedNumberInput label="Lateral magnification M (×)" value={magRaw} onChange={setMag} min={1} max={200} step="any" />
           <ValidatedNumberInput label="Detector resolution e in the image plane (µm, e.g. pixel pitch)" value={pixelRaw} onChange={setPixel} min={0.1} max={50} step="any" />
           <ValidatedNumberInput label="Immersion medium index n (air 1, water 1.333, oil 1.515)" value={nRaw} onChange={setN} min={1} max={2} step="0.001" />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
           {Number.isFinite(dof.total) ? (
             <>
-              {row("Wave term λ₀n/NA²", fmt(dof.wave / um, 4, " µm"), "text-green-400")}
-              {row("Detector term n·e/(M·NA)", fmt(dof.detector / um, 4, " µm"), "text-yellow-400")}
-              {row("Total depth of field", fmt(dof.total / um, 4, " µm"), "text-blue-400 text-lg font-bold")}
-              {row("Wave term without the paraxial step", fmt(exact / um, 4, " µm"), "text-purple-400")}
+              {row("Wave term λ₀n/NA²", fmt(dof.wave / um, 4, " µm"), "text-legend")}
+              {row("Detector term n·e/(M·NA)", fmt(dof.detector / um, 4, " µm"), "text-legend")}
+              {row("Total depth of field", fmt(dof.total / um, 4, " µm"), "text-legend text-lg font-bold")}
+              {row("Wave term without the paraxial step", fmt(exact / um, 4, " µm"), "text-legend")}
             </>
           ) : (
-            <p className="text-red-400">The NA must be smaller than the refractive index n.</p>
+            <p className="text-legend">The NA must be smaller than the refractive index n.</p>
           )}
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h2 className="text-lg font-semibold mb-4">Depth of field vs NA</h2>
         <ChartPanel bare data={chart} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" },
@@ -79,13 +79,13 @@ export default function DepthOfFieldPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-1 font-mono">
+        <div className="text-sm text-legend space-y-1 font-mono">
           <p>d = λ₀n/NA² + n·e/(M·NA)  (Inoué &amp; Spring)</p>
           <p>Non-paraxial wave term: λ₀/(2(n − √(n² − NA²)))</p>
         </div>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           The wave term is the full depth over which defocus adds at most a quarter wave of path at the aperture edge
           (paraxial), half the distance from focus to the first axial zero, 2nλ₀/NA². The detector term is the defocus
           whose geometric blur spans the detector&apos;s resolution e referred to the object, e/M. Take e as the pixel

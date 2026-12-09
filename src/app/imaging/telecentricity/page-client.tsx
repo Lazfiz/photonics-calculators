@@ -13,8 +13,8 @@ const nm = 1e-9;
 const deg = Math.PI / 180;
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -67,7 +67,7 @@ export default function TelecentricityPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Magnification |m|" value={magRaw} onChange={setMagnification} min={0.01} max={10} step="any" />
           <ValidatedNumberInput label="Object-side NA" value={naRaw} onChange={setNa} min={0.001} max={0.5} step="any" />
           <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={200} max={2000} step="any" />
@@ -77,26 +77,26 @@ export default function TelecentricityPage() {
           <ValidatedNumberInput label="Object displacement Δz, + away (mm)" value={dzRaw} onChange={setDz} min={-50} max={50} step="any" />
           <ValidatedNumberInput label="Telecentric lens: residual slope at h (°)" value={slopeRaw} onChange={setSlope} min={-2} max={2} step="any" />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
           {row("Ordinary: chief ray at h, atan(h/s_EP)", fmt(chiefDeg, 3, "°"))}
-          {row("Ordinary: Δm/m = −Δz/(s_EP + Δz)", fmt(100 * ordinary, 3, " %"), "text-red-400")}
-          {row("Ordinary: edge image shift", fmt(ordinaryShiftUm, 2, " µm"), "text-red-400")}
+          {row("Ordinary: Δm/m = −Δz/(s_EP + Δz)", fmt(100 * ordinary, 3, " %"), "text-legend")}
+          {row("Ordinary: edge image shift", fmt(ordinaryShiftUm, 2, " µm"), "text-legend")}
           {row("Telecentric: equivalent pupil h/tan θ_t", Number.isFinite(teleSMm) ? fmt(teleSMm, 0, " mm") : "∞")}
-          {row("Telecentric: Δm/m", fmt(100 * telecentric, 4, " %"), "text-blue-400")}
-          {row("Telecentric: edge image shift", fmt(teleShiftUm, 2, " µm"), "text-blue-400")}
+          {row("Telecentric: Δm/m", fmt(100 * telecentric, 4, " %"), "text-legend")}
+          {row("Telecentric: edge image shift", fmt(teleShiftUm, 2, " µm"), "text-legend")}
           {(Number.isNaN(ordinary) || Number.isNaN(telecentric)) && (
-            <p className="text-sm text-yellow-400">— : the displacement would move the object through the entrance pupil.</p>
+            <p className="text-sm text-legend">— : the displacement would move the object through the entrance pupil.</p>
           )}
           {t.outOfFocus && (
-            <p className="text-sm text-yellow-300" role="status">
+            <p className="text-sm text-signal" role="status">
               |Δz| exceeds half the depth of field ({fmt(dof.total / 2 / mm, 3, " mm")}): the image is out of focus; the edge shift is the blur centroid.
             </p>
           )}
           {row("Depth of field, wave λ/NA²", fmt(dof.wave / mm, 3, " mm"))}
           {row("Depth of field, geometric e/(m·NA)", fmt(dof.detector / mm, 3, " mm"))}
-          {row("Depth of field, total", fmt(dof.total / mm, 3, " mm"), "text-green-400")}
-          <p className="text-xs text-gray-500">
+          {row("Depth of field, total", fmt(dof.total / mm, 3, " mm"), "text-legend")}
+          <p className="text-xs text-legend-3">
             With the sensor fixed, an image point lands where its chief ray does, so a lens whose entrance pupil sits
             s_EP from the object changes magnification as the object moves. Telecentricity puts the pupil at infinity; a
             residual slope θ_t at the field edge acts like a distant pupil. A negative slope is hypercentric.
@@ -104,7 +104,7 @@ export default function TelecentricityPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h2 className="text-lg font-semibold mb-4">Magnification change vs object displacement</h2>
         <ChartPanel bare data={chart} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" },

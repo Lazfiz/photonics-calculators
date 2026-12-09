@@ -66,39 +66,39 @@ export default function SemiconductorBandgapPage() {
     <>
       <div className="mb-6 flex flex-wrap gap-2">
         {Object.entries(SEMICONDUCTORS).map(([key, s]) => (
-          <button key={key} onClick={() => toggle(key)} className={`px-3 py-1.5 rounded text-sm border ${selected.includes(key) ? "border-blue-500 bg-blue-500/20 text-blue-300" : "border-gray-700 text-gray-500"}`}>{s.name}{s.direct ? "" : " (ind)"}</button>
+          <button key={key} onClick={() => toggle(key)} className={`px-3 py-1.5 rounded text-sm border ${selected.includes(key) ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 text-legend-3"}`}>{s.name}{s.direct ? "" : " (ind)"}</button>
         ))}
       </div>
 
       <div className="mb-8">
-        <label className="block text-sm text-gray-400 mb-1">Temperature: {temperature} K ({(temperature - T0_CELSIUS).toFixed(0)} °C)</label>
+        <label className="block text-sm text-legend-2 mb-1">Temperature: {temperature} K ({(temperature - T0_CELSIUS).toFixed(0)} °C)</label>
         <input type="range" aria-label="Temperature (K)" min={T_MIN} max={T_MAX} step={5} value={temperature} onChange={e => setTemperature(+e.target.value)} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="bg-module rounded-lg p-4 mb-6 grid grid-cols-2 md:grid-cols-4 gap-4">
         {bandgaps.map(b => (
           <div key={b.key}>
-            <div className="text-xs text-gray-500">{b.name}</div>
+            <div className="text-xs text-legend-3">{b.name}</div>
             <div className="text-lg font-bold">{b.Eg.toFixed(3)} eV</div>
-            <div className="text-xs text-gray-500">λ<sub>edge</sub> = {egToWavelength(b.Eg).toFixed(0)} nm | {b.direct ? "Direct" : "Indirect"}</div>
+            <div className="text-xs text-legend-3">λ<sub>edge</sub> = {egToWavelength(b.Eg).toFixed(0)} nm | {b.direct ? "Direct" : "Indirect"}</div>
           </div>
         ))}
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <h3 className="text-sm font-bold mb-2">Bandgap Energy vs Temperature</h3>
         <ChartPanel data={chartData} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" }, xaxis: { title: "Temperature (K)", gridcolor: "#374151" }, yaxis: { title: "E_g (eV)", gridcolor: "#374151" }, legend: { orientation: "h", y: -0.25 }, margin: { t: 20, b: 70, l: 60, r: 20 } }} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <h3 className="text-sm font-bold mb-2">Absorption Edge Wavelength vs Temperature (shaded: visible, 380–750 nm)</h3>
         <ChartPanel data={[...wlChart, ...visRegion]} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" }, xaxis: { title: "Temperature (K)", gridcolor: "#374151" }, yaxis: { title: "λ_edge (nm)", gridcolor: "#374151", type: "log" }, legend: { orientation: "h", y: -0.25 }, margin: { t: 20, b: 70, l: 60, r: 20 } }} />
       </div>
 
-      <div className="mt-8 bg-gray-900 rounded-lg p-4 text-sm text-gray-400">
-        <p className="font-mono bg-gray-800 p-2 rounded mb-2">E<sub>g</sub>(T) = E<sub>g0</sub> − αT² / (T + β)</p>
-        <p className="font-mono bg-gray-800 p-2 rounded mb-2">λ<sub>edge</sub> = hc / E<sub>g</sub> = 1239.84 / E<sub>g</sub>(eV) nm</p>
-        <p className="font-mono bg-gray-800 p-2 rounded">E<sub>g</sub>(In<sub>x</sub>Ga<sub>1−x</sub>As) = (1−x)·E<sub>g,GaAs</sub> + x·E<sub>g,InAs</sub> − 0.477·x(1−x) eV</p>
+      <div className="mt-8 bg-module rounded-lg p-4 text-sm text-legend-2">
+        <p className="font-mono bg-raised p-2 rounded mb-2">E<sub>g</sub>(T) = E<sub>g0</sub> − αT² / (T + β)</p>
+        <p className="font-mono bg-raised p-2 rounded mb-2">λ<sub>edge</sub> = hc / E<sub>g</sub> = 1239.84 / E<sub>g</sub>(eV) nm</p>
+        <p className="font-mono bg-raised p-2 rounded">E<sub>g</sub>(In<sub>x</sub>Ga<sub>1−x</sub>As) = (1−x)·E<sub>g,GaAs</sub> + x·E<sub>g,InAs</sub> − 0.477·x(1−x) eV</p>
       </div>
     </>
   );

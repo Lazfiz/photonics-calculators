@@ -65,30 +65,30 @@ export default function SpliceLossPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Lateral</p>
-          <p className="text-xl font-bold text-red-400">{fmt(calc.latLoss)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Lateral</p>
+          <p className="text-xl font-bold text-legend">{fmt(calc.latLoss)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Angular</p>
-          <p className="text-xl font-bold text-blue-400">{fmt(calc.angLoss)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Angular</p>
+          <p className="text-xl font-bold text-legend">{fmt(calc.angLoss)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Gap</p>
-          <p className="text-xl font-bold text-yellow-400">{fmt(calc.gapLoss)}</p>
-          <p className="text-xs text-gray-500">reflections {fmt(calc.reflectionLoss)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Gap</p>
+          <p className="text-xl font-bold text-legend">{fmt(calc.gapLoss)}</p>
+          <p className="text-xs text-legend-3">reflections {fmt(calc.reflectionLoss)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">MFD Mismatch</p>
-          <p className="text-xl font-bold text-purple-400">{fmt(calc.mismatchLoss)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">MFD Mismatch</p>
+          <p className="text-xl font-bold text-legend">{fmt(calc.mismatchLoss)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Total (combined)</p>
-          <p className="text-xl font-bold text-green-400">{fmt(calc.totalLoss)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Total (combined)</p>
+          <p className="text-xl font-bold text-legend">{fmt(calc.totalLoss)}</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -100,7 +100,7 @@ export default function SpliceLossPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-1">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-1">
         <p>Equal modes (w = MFD/2): offset η = exp(−d²/w²), tilt η = exp(−(π n w θ/λ)²), gap η = 1/(1 + (λz/(2π n w²))²).</p>
         <p>MFD mismatch η = (2w₁w₂/(w₁² + w₂²))². The total is the full Gaussian overlap of all effects together, with the
           tilt in its unfavourable sense; with a gap it is not exactly the sum of the separate losses. n is the index of the

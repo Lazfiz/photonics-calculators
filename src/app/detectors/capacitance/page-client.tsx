@@ -49,7 +49,7 @@ export default function CapacitancePage() {
     <>
       <div role="group" aria-label="Doping profile" className="flex flex-wrap gap-2 mb-6">
         {PROFILES.map(p => (
-          <button key={p} onClick={() => setProfile(p)} className={`px-4 py-2 rounded text-sm font-medium ${profile === p ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300 hover:bg-gray-700"}`}>{LABELS[p]}</button>
+          <button key={p} onClick={() => setProfile(p)} className={`px-4 py-2 rounded text-sm font-medium ${profile === p ? "bg-screen text-phosphor" : "bg-raised text-legend hover:bg-legend-3/20"}`}>{LABELS[p]}</button>
         ))}
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
@@ -61,15 +61,15 @@ export default function CapacitancePage() {
         <ValidatedNumberInput label="Series R (Ω)" value={seriesResistanceRaw} onChange={setSeriesResistance} min={0} max={1e6} step="1" />
       </div>
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="Junction Capacitance" value={`${capacitance.toPrecision(4)} pF`} tone="green" />
-        <ResultCard label="RC Bandwidth" value={fmtHz(rcBw)} tone="blue" />
-        <ResultCard label="RC Time Constant" value={fmtTau(rcTime)} tone="yellow" />
+        <ResultCard label="Junction Capacitance" value={`${capacitance.toPrecision(4)} pF`} />
+        <ResultCard label="RC Bandwidth" value={fmtHz(rcBw)} />
+        <ResultCard label="RC Time Constant" value={fmtTau(rcTime)} />
       </div>
       <div className="grid gap-6 md:grid-cols-2">
         <ChartPanel data={capVsBias} layout={{ xaxis: { title: "Reverse Bias (V)", gridcolor: "#374151" }, yaxis: { title: "C_j (pF)", gridcolor: "#374151" } }} title="Capacitance vs Bias" />
         <ChartPanel data={bwVsBias} layout={{ xaxis: { title: "Reverse Bias (V)", gridcolor: "#374151" }, yaxis: { title: "f_3dB (MHz)", gridcolor: "#374151" } }} title="Bandwidth vs Bias" />
       </div>
-      <div className="bg-gray-900 rounded-lg p-4 mt-6 text-sm text-gray-300 font-mono space-y-1">
+      <div className="bg-module rounded-lg p-4 mt-6 text-sm text-legend font-mono space-y-1">
         <p>C_j = C_j0 / (1 + V_R/V_bi)^m</p>
         <p>f_3dB = 1 / (2π·(R_L + R_s)·C_j)</p>
         <p>Depletion approximation; ignores package and stray capacitance, and the transit-time limit.</p>

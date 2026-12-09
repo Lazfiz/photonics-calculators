@@ -44,26 +44,26 @@ export default function CavityDumpedLaserPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Round-trip time = pulse length" value={`${fmt(tNs)} ns`} subtext={`2L/c; one dump per round trip at most: ${fmt(fsr / 1e6)} MHz`} tone="cyan" />
-        <ResultCard label="Peak power" value={`${fmt(peak / 1e3)} kW`} subtext="E/τ_RT, equal to the circulating power before the dump" tone="purple" />
-        <ResultCard label="Average power" value={possible ? `${fmt(avg)} W` : "—"} subtext={possible ? "E × f" : "dump rate at or above c/2L"} tone="orange" />
-        <ResultCard label="Duty cycle" value={possible ? `${fmt(duty * 100)} %` : "—"} subtext="τ_RT × f" tone="green" />
+        <ResultCard label="Round-trip time = pulse length" value={`${fmt(tNs)} ns`} subtext={`2L/c; one dump per round trip at most: ${fmt(fsr / 1e6)} MHz`} />
+        <ResultCard label="Peak power" value={`${fmt(peak / 1e3)} kW`} subtext="E/τ_RT, equal to the circulating power before the dump" />
+        <ResultCard label="Average power" value={possible ? `${fmt(avg)} W` : "—"} subtext={possible ? "E × f" : "dump rate at or above c/2L"} />
+        <ResultCard label="Duty cycle" value={possible ? `${fmt(duty * 100)} %` : "—"} subtext="τ_RT × f" />
       </div>
 
       {!possible && (
-        <p className="mb-6 rounded-lg border border-yellow-700 bg-yellow-950/40 p-3 text-sm text-yellow-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           The dump rate is at or above the round-trip rate c/2L = {fmt(fsr / 1e6)} MHz. A dump empties the cavity, so it cannot repeat
           faster than once per round trip; in practice the circulating power also needs many round trips to build up again.
         </p>
       )}
 
       {possible && duty > 0.1 && (
-        <p className="mb-6 rounded-lg border border-yellow-700 bg-yellow-950/40 p-3 text-sm text-yellow-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           The dump rate is above 10 % of c/2L: fewer than 10 round trips between dumps, so the cavity can&apos;t rebuild the full circulating power; the real pulse energy is lower.
         </p>
       )}
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>A linear cavity of optical length L stores E = P_circ × 2L/c in the one-way circulating power P_circ. A fast switch (Pockels
           cell or acousto-optic dumper) that couples all of it out gives a pulse one round trip long, τ_RT = 2L/c, with peak power
           P_circ = E/τ_RT, whatever the gain medium. A partial dump scales E down; a mode-locked cavity dumps one mode-locked pulse instead.</p>

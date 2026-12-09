@@ -59,27 +59,27 @@ export default function DielectricStackPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Peak Reflectance</p>
-          <p className="text-xl font-bold text-green-400">{Number.isFinite(peakR) ? `${(peakR * 100).toFixed(2)}%` : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Peak Reflectance</p>
+          <p className="text-xl font-bold text-legend">{Number.isFinite(peakR) ? `${(peakR * 100).toFixed(2)}%` : "—"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">nH/nL Ratio</p>
-          <p className="text-xl font-bold text-blue-400">{Number.isFinite(nH / nL) ? (nH / nL).toFixed(3) : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">nH/nL Ratio</p>
+          <p className="text-xl font-bold text-legend">{Number.isFinite(nH / nL) ? (nH / nL).toFixed(3) : "—"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Total Layers</p>
-          <p className="text-xl font-bold text-yellow-400">{numPairs * 2}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Total Layers</p>
+          <p className="text-xl font-bold text-legend">{numPairs * 2}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Stop band (infinite-stack edges)</p>
-          <p className="text-xl font-bold text-red-400">{stopBand}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Stop band (infinite-stack edges)</p>
+          <p className="text-xl font-bold text-legend">{stopBand}</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
-        <h2 className="text-lg font-semibold mb-3 text-gray-200">Quarter-Wave Stack Theory</h2>
-        <div className="space-y-2 text-sm text-gray-300 font-mono">
+      <div className="bg-module rounded-lg p-4 mb-6">
+        <h2 className="text-lg font-semibold mb-3 text-legend">Quarter-Wave Stack Theory</h2>
+        <div className="space-y-2 text-sm text-legend font-mono">
           <p>Structure: n₀ | (H L)^N | n_sub</p>
           <p>d_H = λ₀/(4n_H), &nbsp; d_L = λ₀/(4n_L)</p>
           <p>R_peak = {`{[(nH/nL)^(2N) − q] / [(nH/nL)^(2N) + q]}`}²</p>
@@ -88,7 +88,7 @@ export default function DielectricStackPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },

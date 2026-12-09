@@ -10,8 +10,8 @@ const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.i
 const nm = 1e-9;
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -50,14 +50,14 @@ export default function ExpansionMicroscopyPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Expansion factor E (×)" value={expansionRaw} onChange={setExpansion} min={1} max={20} />
           <ValidatedNumberInput label="Microscope resolution d (nm)" value={resolutionRaw} onChange={setResolution} min={10} max={2000} />
           <ValidatedNumberInput label="Probe size (nm)" value={probeRaw} onChange={setProbe} min={0} max={100} />
           <ValidatedNumberInput label="Label-linker length (nm)" value={linkerRaw} onChange={setLinker} min={0} max={100} />
           <div>
-            <label className="block text-sm text-gray-400 mb-1" htmlFor="exm-labelling">Labelling</label>
-            <select id="exm-labelling" value={mode} onChange={(e) => setLabelling(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white">
+            <label className="block text-sm text-legend-2 mb-1" htmlFor="exm-labelling">Labelling</label>
+            <select id="exm-labelling" value={mode} onChange={(e) => setLabelling(e.target.value)} className="w-full bg-raised border border-legend-3/35 rounded px-3 py-2 text-legend">
               <option value="pre">Before expansion (label expands with the sample)</option>
               <option value="post">After expansion (label binds the expanded sample)</option>
             </select>
@@ -65,25 +65,25 @@ export default function ExpansionMicroscopyPage() {
           <ValidatedNumberInput label="Gel thickness before expansion (µm)" value={gelRaw} onChange={setGel} min={1} max={2000} />
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results (pre-expansion units)</h2>
           {row("Optical term d/E", fmt(d / E, 1, " nm"))}
           {row("Label displacement √(probe² + linker²)", fmt(L, 1, " nm"))}
-          {row(mode === "pre" ? "Label term (not reduced)" : "Label term L/E", fmt(labelTerm, 1, " nm"), "text-cyan-400")}
-          {row("Effective resolution", fmt(effective, 1, " nm"), "text-blue-400")}
+          {row(mode === "pre" ? "Label term (not reduced)" : "Label term L/E", fmt(labelTerm, 1, " nm"), "text-legend")}
+          {row("Effective resolution", fmt(effective, 1, " nm"), "text-legend")}
           {row(`With ${other}-expansion labelling`, fmt(sum.effectiveOther / nm, 1, " nm"))}
-          {row("Field of view (linear)", fmt(100 / E, 1, " %"), "text-purple-400")}
-          {row("Field of view (area)", fmt(100 / (E * E), 2, " %"), "text-purple-400")}
-          {row("Expanded gel thickness", fmt(gel * E, 0, " µm"), "text-red-400")}
+          {row("Field of view (linear)", fmt(100 / E, 1, " %"), "text-legend")}
+          {row("Field of view (area)", fmt(100 / (E * E), 2, " %"), "text-legend")}
+          {row("Expanded gel thickness", fmt(gel * E, 0, " µm"), "text-legend")}
           {row("Volume to image (× unexpanded)", fmt(sum.volumeFactor, 0, "×"))}
-          <div className="text-xs text-gray-500 mt-2 space-y-1">
+          <div className="text-xs text-legend-3 mt-2 space-y-1">
             <p>d_eff = √((d/E)² + L²) for labels applied before expansion; √((d/E)² + (L/E)²) for labels applied after it.</p>
             <p>Assumes isotropic expansion; distortion of a few per cent and incomplete labelling add to the error.</p>
           </div>
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h2 className="text-lg font-semibold mb-4">Effective resolution vs expansion factor</h2>
         <ChartPanel bare data={chart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" }, xaxis: { title: "Expansion factor E (×)", gridcolor: "#333" }, yaxis: { title: "Resolution (nm)", type: "log", gridcolor: "#333" }, margin: { l: 60, r: 20, t: 20, b: 60 } }} />
       </div>

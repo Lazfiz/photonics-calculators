@@ -53,38 +53,38 @@ export default function AversionResponsePage() {
       </div>
 
       {result === null && (
-        <p className="mb-6 rounded-lg border border-yellow-700 bg-yellow-950/40 p-4 text-sm text-yellow-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-4 text-sm text-legend">
           No aversion response is assumed outside 400–700 nm: an invisible beam does not make you blink, so the 0.25 s
           limit does not apply to it. Enter a visible wavelength.
         </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Radiant Exposure Limit at t = {AVERSION_TIME} s</p>
-          <p className="text-3xl font-bold text-blue-400">{fmt(H_mJcm2, 3)} mJ/cm²</p>
-          <p className="text-sm text-gray-500 mt-1">λ = {wavelength} nm, retinal thermal limit</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Radiant Exposure Limit at t = {AVERSION_TIME} s</p>
+          <p className="text-3xl font-bold text-legend">{fmt(H_mJcm2, 3)} mJ/cm²</p>
+          <p className="text-sm text-legend-3 mt-1">λ = {wavelength} nm, retinal thermal limit</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Irradiance Limit (mW/cm²)</p>
-          <p className="text-3xl font-bold text-green-400">{fmt(E_mWcm2, 3)}</p>
-          <p className="text-sm text-gray-500 mt-1">Averaged over a {fmt(aperture_mm, 0)} mm aperture</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Irradiance Limit (mW/cm²)</p>
+          <p className="text-3xl font-bold text-legend">{fmt(E_mWcm2, 3)}</p>
+          <p className="text-sm text-legend-3 mt-1">Averaged over a {fmt(aperture_mm, 0)} mm aperture</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Maximum Power into a {fmt(aperture_mm, 0)} mm Pupil</p>
-          <p className="text-3xl font-bold text-purple-400">{fmt(P_mW, 3)} mW</p>
-          <p className="text-sm text-gray-500 mt-1">
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Maximum Power into a {fmt(aperture_mm, 0)} mm Pupil</p>
+          <p className="text-3xl font-bold text-legend">{fmt(P_mW, 3)} mW</p>
+          <p className="text-sm text-legend-3 mt-1">
             {P_mW !== undefined ? `${fmt((100 * P_mW) / CLASS_2_MW, 1)} % of the Class 2 value` : "Visible only (400–700 nm)"}
           </p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Class 2 Power Limit (IEC 60825-1)</p>
-          <p className="text-3xl font-bold text-amber-400">{CLASS_2_MW.toFixed(1)} mW</p>
-          <p className="text-sm text-gray-500 mt-1">Visible only (400–700 nm)</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Class 2 Power Limit (IEC 60825-1)</p>
+          <p className="text-3xl font-bold text-legend">{CLASS_2_MW.toFixed(1)} mW</p>
+          <p className="text-sm text-legend-3 mt-1">Visible only (400–700 nm)</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         {chartData ? (
           <ChartPanel data={chartData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -95,20 +95,20 @@ export default function AversionResponsePage() {
             legend: { x: 0.01, y: 0.01, bgcolor: "rgba(0,0,0,0)" },
           }} />
         ) : (
-          <p className="text-sm text-gray-400">Enter a visible wavelength (400–700 nm) to see the chart.</p>
+          <p className="text-sm text-legend-2">Enter a visible wavelength (400–700 nm) to see the chart.</p>
         )}
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
+      <div className="bg-module border border-seam rounded-lg p-6">
         <h3 className="text-lg font-semibold mb-3">Formulas</h3>
-        <div className="text-gray-300 text-sm space-y-2 font-mono">
+        <div className="text-legend text-sm space-y-2 font-mono">
           <p>t<sub>aversion</sub> = 0.25 s (blink reflex, visible light only)</p>
           <p>H = 18 · t<sup>0.75</sup> J/m² (400–700 nm, 5 µs – 10 s; ICNIRP 2013 Table 5, C<sub>A</sub> = 1)</p>
           <p>E = H / t</p>
           <p>P<sub>max</sub> = E · π (D/2)², D = 7 mm</p>
           <p>Class 2 limit: P ≤ 1 mW (IEC 60825-1, relies on the aversion response)</p>
         </div>
-        <div className="text-gray-400 text-sm space-y-2 mt-4">
+        <div className="text-legend-2 text-sm space-y-2 mt-4">
           <p>
             Only visible light (400–700 nm) gets an aversion response. An invisible beam does not make you blink, so
             0.25 s does not apply to it: use the actual exposure duration instead.

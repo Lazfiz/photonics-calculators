@@ -56,18 +56,18 @@ export default function PhotonCountingPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="SNR per Interval √μ" value={`${snr.toFixed(1)} (${snrDb.toFixed(1)} dB)`} tone="green" />
-        <ResultCard label="Relative Error 1/√μ" value={`${(100 / snr).toFixed(2)}%`} tone="yellow" />
-        <ResultCard label="Dead Time Loss" value={`${(loss * 100).toFixed(1)}%`} tone="red" subtext={`recorded ${(measured / 1e6).toFixed(3)} of ${(countRate / 1e6).toFixed(3)} Mcps`} />
-        <ResultCard label={`Corrected-Rate SNR in ${integrationTime} s`} value={correctedSnr >= 1e4 ? correctedSnr.toExponential(3) : correctedSnr.toFixed(1)} tone="purple" subtext={`√N, N = ${recordedCounts.toExponential(3)} recorded`} />
+        <ResultCard label="SNR per Interval √μ" value={`${snr.toFixed(1)} (${snrDb.toFixed(1)} dB)`} />
+        <ResultCard label="Relative Error 1/√μ" value={`${(100 / snr).toFixed(2)}%`} />
+        <ResultCard label="Dead Time Loss" value={`${(loss * 100).toFixed(1)}%`} subtext={`recorded ${(measured / 1e6).toFixed(3)} of ${(countRate / 1e6).toFixed(3)} Mcps`} />
+        <ResultCard label={`Corrected-Rate SNR in ${integrationTime} s`} value={correctedSnr >= 1e4 ? correctedSnr.toExponential(3) : correctedSnr.toFixed(1)} subtext={`√N, N = ${recordedCounts.toExponential(3)} recorded`} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend space-y-1">
         <p>P(n) = μ<sup>n</sup>·e<sup>−μ</sup> / n!  [Poisson]; SNR = √μ (shot-noise limit)</p>
         <p>m = R / (1 + R·τ)  [non-paralyzable dead time]; corrected R̂ = m / (1 − m·τ)</p>
         <p>Recorded counts are sub-Poissonian: Var N / N = 1/(1 + R·τ)² = {fano.toFixed(4)}. The correction amplifies that
           smaller spread back, so the corrected rate has relative error 1/√N of the recorded counts.</p>
-        {stride > 1 && <p className="text-gray-400">The chart shows every {stride}th count value (P(n) per single count).</p>}
+        {stride > 1 && <p className="text-legend-2">The chart shows every {stride}th count value (P(n) per single count).</p>}
       </div>
 
       <h2 className="text-xl font-bold mb-4">Count Distribution</h2>

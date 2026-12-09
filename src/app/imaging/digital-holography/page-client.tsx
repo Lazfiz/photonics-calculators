@@ -10,8 +10,8 @@ import { sinc } from "../../../physics/math";
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -59,7 +59,7 @@ export default function DigitalHolographyPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Wavelength λ (nm)" value={lambdaRaw} onChange={setLambda} min={350} max={1100} step="1" />
           <ValidatedNumberInput label="Sensor pixel pitch Δx (µm)" value={pitchRaw} onChange={setPitch} min={0.5} max={20} step="0.1" />
           <ValidatedNumberInput label="Pixels per axis N" value={nRaw} onChange={setN} min={64} max={8192} step="64" />
@@ -67,20 +67,20 @@ export default function DigitalHolographyPage() {
           <ValidatedNumberInput label="Object size D (µm)" value={objRaw} onChange={setObj} min={0} max={20000} step="10" />
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
           {row("Sensor size NΔx", fmt(L * 1e3, 4, " mm"))}
-          {row("Numerical aperture sin(atan(NΔx/2z))", fmt(NA, 4), "text-blue-400")}
-          {row("Effective NA (pixel limit λ/2Δx)", fmt(NAeff, 4), "text-blue-400")}
+          {row("Numerical aperture sin(atan(NΔx/2z))", fmt(NA, 4), "text-legend")}
+          {row("Effective NA (pixel limit λ/2Δx)", fmt(NAeff, 4), "text-legend")}
           {row("Reconstruction grid λz/(NΔx)", fmt(pitch * 1e6, 4, " µm"))}
-          {row("Resolution λ/(2NA_eff)", fmt(res * 1e6, 4, " µm"), "text-green-400")}
+          {row("Resolution λ/(2NA_eff)", fmt(res * 1e6, 4, " µm"), "text-legend")}
           {row("Reconstructed field λz/Δx", fmt(field * 1e3, 4, " mm"))}
-          {row("Depth of focus λ/NA_eff²", fmt(dof * 1e6, 4, " µm"), "text-green-400")}
-          {row("Largest reference angle 2 arcsin(λ/4Δx)", fmt((thetaMax * 180) / Math.PI, 4, "°"), "text-purple-400")}
+          {row("Depth of focus λ/NA_eff²", fmt(dof * 1e6, 4, " µm"), "text-legend")}
+          {row("Largest reference angle 2 arcsin(λ/4Δx)", fmt((thetaMax * 180) / Math.PI, 4, "°"), "text-legend")}
           {row("Fresnel number (D/2)²/(λz)", fmt(NF, 4))}
-          {row("Shortest in-line distance Δx(NΔx + D)/λ", fmt(zMin * 1e3, 4, " mm"), "text-yellow-400")}
-          {row("In-line hologram sampled", sampled ? "yes" : "no: aliased", sampled ? "text-green-400" : "text-red-400")}
-          <p className="text-xs text-gray-500">
+          {row("Shortest in-line distance Δx(NΔx + D)/λ", fmt(zMin * 1e3, 4, " mm"), "text-legend")}
+          {row("In-line hologram sampled", sampled ? "yes" : "no: aliased", sampled ? "text-phosphor" : "text-signal")}
+          <p className="text-xs text-legend-3">
             At z = NΔx²/λ = {fmt(zMatched * 1e3, 4, " mm")} the image pixel equals the sensor pixel; closer in, the
             angular-spectrum method keeps Δx while the Fresnel transform gives a finer, undersampled grid.
           </p>
@@ -88,24 +88,24 @@ export default function DigitalHolographyPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h2 className="text-lg font-semibold mb-4">Image pixel against recording distance</h2>
           <ChartPanel bare data={pitchChart} layout={layout("Recording distance z (mm)", "Pixel (µm)")} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h2 className="text-lg font-semibold mb-4">Reconstructed point (one axis)</h2>
           <ChartPanel bare data={psfChart} layout={layout("Position (µm)", "Relative intensity", { range: [0, 1.05] })} />
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-1 font-mono">
+        <div className="text-sm text-legend space-y-1 font-mono">
           <p>Fresnel reconstruction: Δξ = λz/(NΔx), field NΔξ = λz/Δx, point image sinc²(πx/r) with r = λ/(2NA_eff)</p>
           <p>NA = sin(atan(NΔx/2z)), NA_eff = min(NA, λ/(2Δx)), resolution λ/(2NA_eff), depth of focus λ/NA_eff², θ_max = 2 arcsin(λ/(4Δx))</p>
           <p>In-line sampling: (NΔx + D)/(2z) ≤ λ/(2Δx) ⇒ z ≥ Δx(NΔx + D)/λ</p>
         </div>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Scalar, paraxial Fresnel diffraction with a plane reference wave and a square sensor of N × N square pixels with
           100 % fill factor assumed (Schnars & Jüptner 2002). The reconstructed point is drawn as a sinc whose first zero is the
           resolution λ/(2NA_eff). An off-axis hologram must also separate the twin image and

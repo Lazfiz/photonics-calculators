@@ -70,31 +70,31 @@ export default function AdaptiveOpticsPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="Fried parameter r₀" value={`${fmt(calc.r0 * 100)} cm`} tone="cyan" subtext={`D/r₀ = ${fmt(calc.DoverR0)}`} />
-        <ResultCard label="Greenwood frequency f_G" value={`${fmt(calc.fG)} Hz`} tone="blue" subtext="0.427 v/r₀" />
-        <ResultCard label="Isoplanatic angle θ₀" value={`${fmt(calc.theta0 * 1e6)} µrad`} tone="purple" />
-        <ResultCard label="Strehl (no AO)" value={fmt(calc.strehlNoAO)} tone="red" subtext={`σ² = 1.03 (D/r₀)^5/3 = ${fmt(calc.sigma2Open)} rad²`} />
-        <ResultCard label="Strehl (with AO)" value={fmt(calc.strehlAO)} tone="green"
+        <ResultCard label="Fried parameter r₀" value={`${fmt(calc.r0 * 100)} cm`} subtext={`D/r₀ = ${fmt(calc.DoverR0)}`} />
+        <ResultCard label="Greenwood frequency f_G" value={`${fmt(calc.fG)} Hz`} subtext="0.427 v/r₀" />
+        <ResultCard label="Isoplanatic angle θ₀" value={`${fmt(calc.theta0 * 1e6)} µrad`} />
+        <ResultCard label="Strehl (no AO)" value={fmt(calc.strehlNoAO)} subtext={`σ² = 1.03 (D/r₀)^5/3 = ${fmt(calc.sigma2Open)} rad²`} />
+        <ResultCard label="Strehl (with AO)" value={fmt(calc.strehlAO)}
           subtext={`pitch ${fmt(calc.pitch * 1e3)} mm; σ²_fit = ${fmt(calc.sigma2Fit)}, σ²_servo = ${fmt(calc.sigma2Servo)} rad²`} />
-        <ResultCard label="AO improvement" value={`${fmt(calc.improvement)}×`} tone="yellow" />
-        <ResultCard label="Rytov variance σ_R²" value={fmt(calc.rytov)} tone="purple" />
+        <ResultCard label="AO improvement" value={`${fmt(calc.improvement)}×`} />
+        <ResultCard label="Rytov variance σ_R²" value={fmt(calc.rytov)} />
       </div>
 
       {aoBandwidth < calc.fG && (
-        <div role="alert" className="mb-6 rounded-lg border border-yellow-600 bg-yellow-900/30 p-4 text-sm text-yellow-200">
+        <div role="alert" className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-4 text-sm text-legend">
           Loop bandwidth below the Greenwood frequency: (f_G/f₃dB)^(5/3) is a high-bandwidth asymptote, so the
           residual is capped at the open-loop variance (a first-order loop&apos;s |1 − H|² ≤ 1 never amplifies the
           phase).
         </div>
       )}
       {calc.rytov > 0.5 && (
-        <div role="alert" className="mb-6 rounded-lg border border-yellow-600 bg-yellow-900/30 p-4 text-sm text-yellow-200">
+        <div role="alert" className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-4 text-sm text-legend">
           Strong scintillation (σ_R² = {fmt(calc.rytov)}): amplitude fluctuations are not modelled and the Strehl is
           optimistic.
         </div>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-3">Fried parameter vs Cn²</h3>
         <ChartPanel bare data={plotData} layout={{
           xaxis: { title: "Cn² (m⁻²ᐟ³)", color: "#9ca3af", gridcolor: "#374151", type: "log" },
@@ -104,7 +104,7 @@ export default function AdaptiveOpticsPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">r₀ = (0.423 k² Cn² L)^(−3/5),   θ₀ = (2.91 · 3/8 · k² Cn² L^(8/3))^(−3/5),   f_G = 0.427 v/r₀</p>
         <p className="font-mono">d = D√(π/4N),   σ²_fit = 0.28 (d/r₀)^(5/3),   σ²_servo = (f_G/f₃dB)^(5/3)</p>
@@ -120,7 +120,7 @@ export default function AdaptiveOpticsPage() {
           JOSA 67, 390, 1977). The Strehl ratio adds the seeing halo to the Maréchal core (Parenti &amp; Sasiela,
           JOSA A 11, 288, 1994), so it tends to (r₀/D)² without correction instead of underflowing.
         </p>
-        <p className="text-gray-500">
+        <p className="text-legend-3">
           Not modelled: wavefront-sensor noise, anisoplanatism, scintillation (which degrades wavefront sensing once
           σ_R² ≳ 0.5) and a turbulence profile other than a uniform path with one wind speed.
         </p>

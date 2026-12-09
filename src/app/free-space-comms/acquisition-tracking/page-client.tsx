@@ -69,18 +69,18 @@ export default function AcquisitionTrackingPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="Stare acquisition probability" value={`${fmt(r.stare * 100)} %`} tone={r.stare > 0.9 ? "green" : "yellow"}
+        <ResultCard label="Stare acquisition probability" value={`${fmt(r.stare * 100)} %`} status={r.stare > 0.9 ? "green" : "yellow"}
           subtext="target inside the FOV without scanning" />
-        <ResultCard label="Raster scan" value={`${Number.isFinite(r.scan.lines) ? r.scan.lines : "—"} lines, ${fmt(r.scan.time)} s`} tone="orange"
+        <ResultCard label="Raster scan" value={`${Number.isFinite(r.scan.lines) ? r.scan.lines : "—"} lines, ${fmt(r.scan.time)} s`}
           subtext={`the 2U square holds ${fmt(r.coverage * 100, 4)} % of targets`} />
-        <ResultCard label="Beacon margin" value={`${fmt(r.margin)} dB`} tone={r.margin > 0 ? "green" : "red"} subtext={r.margin > 0 ? "above sensitivity" : "below sensitivity"} />
-        <ResultCard label="Tracking SNR (voltage)" value={`${fmt(r.snr)} (${fmt(20 * Math.log10(r.snr))} dB)`} tone="blue" subtext="P_beacon / (NEP·√B)" />
-        <ResultCard label="Quadrant-detector NEA (rms per axis)" value={`${fmt(r.nea * 1e6)} µrad`} tone="cyan" subtext="(3π/16)(λ/D)/SNR, point source" />
-        <ResultCard label="Diffraction angle λ/D" value={`${fmt(r.diffraction * 1e6)} µrad`} tone="gray" subtext="spot size on the quadrant cell" />
+        <ResultCard label="Beacon margin" value={`${fmt(r.margin)} dB`} status={r.margin > 0 ? "green" : "red"} subtext={r.margin > 0 ? "above sensitivity" : "below sensitivity"} />
+        <ResultCard label="Tracking SNR (voltage)" value={`${fmt(r.snr)} (${fmt(20 * Math.log10(r.snr))} dB)`} subtext="P_beacon / (NEP·√B)" />
+        <ResultCard label="Quadrant-detector NEA (rms per axis)" value={`${fmt(r.nea * 1e6)} µrad`} subtext="(3π/16)(λ/D)/SNR, point source" />
+        <ResultCard label="Diffraction angle λ/D" value={`${fmt(r.diffraction * 1e6)} µrad`} subtext="spot size on the quadrant cell" />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 mb-6">
-        <h2 className="text-sm font-semibold text-gray-300 mb-2">Stare probability and raster scan time vs FOV</h2>
+      <div className="bg-module border border-seam rounded-xl p-4 mb-6">
+        <h2 className="text-sm font-semibold text-legend mb-2">Stare probability and raster scan time vs FOV</h2>
         <ChartPanel bare data={plotData} layout={{
           xaxis: { title: "FOV, full angle (mrad)", color: "#9ca3af", gridcolor: "#374151" },
           yaxis: { title: "Stare probability (%)", color: "#06b6d4", gridcolor: "#374151", range: [0, 105] },
@@ -90,7 +90,7 @@ export default function AcquisitionTrackingPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-xl p-5 text-sm text-gray-400 space-y-2">
+      <div className="bg-module border border-seam rounded-xl p-5 text-sm text-legend-2 space-y-2">
         <p>
           Stare: with a circular Gaussian pointing error (σ = U/3 per axis), the target falls inside a FOV of full angle Θ
           with probability 1 − exp(−(Θ/2)²/2σ²). Raster: lines spaced by Θ sweep a square of side 2U, so

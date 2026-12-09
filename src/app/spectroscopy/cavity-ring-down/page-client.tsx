@@ -77,13 +77,13 @@ export default function CavityRingDownPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Empty-Cavity Ring-Down τ₀" value={fmtTime(tau0)} tone="blue" subtext={`effective path cτ₀ = ${fmt((c * tau0) / 1000)} km`} />
-        <ResultCard label="Ring-Down with Sample τ" value={fmtTime(tau)} tone="green" subtext={`round-trip loss Λ = ${fmt(loss)}`} />
-        <ResultCard label="Sample Absorption α" value={`${fmt(alpha / 100)} cm⁻¹`} tone="yellow" subtext="(1/c)(1/τ − 1/τ₀) = A ln 10/L" />
-        <ResultCard label="Minimum Detectable α" value={`${fmt(aMin / 100, 3)} cm⁻¹`} tone="red"
+        <ResultCard label="Empty-Cavity Ring-Down τ₀" value={fmtTime(tau0)} subtext={`effective path cτ₀ = ${fmt((c * tau0) / 1000)} km`} />
+        <ResultCard label="Ring-Down with Sample τ" value={fmtTime(tau)} subtext={`round-trip loss Λ = ${fmt(loss)}`} />
+        <ResultCard label="Sample Absorption α" value={`${fmt(alpha / 100)} cm⁻¹`} subtext="(1/c)(1/τ − 1/τ₀) = A ln 10/L" />
+        <ResultCard label="Minimum Detectable α" value={`${fmt(aMin / 100, 3)} cm⁻¹`}
           subtext={`(Δτ/τ)/(cτ₀); ${fmt(nea / 100, 3)} cm⁻¹ Hz⁻¹ᐟ² averaged`} />
-        <ResultCard label="Finesse ℱ" value={fmt(finesse)} tone="purple" subtext="π√ρ/(1 − ρ), ρ = e^(−Λ/2) ≈ 2π/Λ" />
-        <ResultCard label="Mode Spacing c/2L" value={`${fmt(fsr / 1e6)} MHz`} tone="cyan" subtext={`mode FWHM 1/(2πτ) = ${fmt(1 / (2 * Math.PI * tau) / 1e3)} kHz`} />
+        <ResultCard label="Finesse ℱ" value={fmt(finesse)} subtext="π√ρ/(1 − ρ), ρ = e^(−Λ/2) ≈ 2π/Λ" />
+        <ResultCard label="Mode Spacing c/2L" value={`${fmt(fsr / 1e6)} MHz`} subtext={`mode FWHM 1/(2πτ) = ${fmt(1 / (2 * Math.PI * tau) / 1e3)} kHz`} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">

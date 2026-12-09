@@ -66,8 +66,8 @@ export default function GradientIndexPage() {
         <ValidatedNumberInput label={<>n<sub>surface</sub></>} value={nSurface} onChange={setNSurface} min={0.1} step="0.01" />
         <ValidatedNumberInput label="Thickness (nm)" value={thickness} onChange={setThickness} min={1} />
         <ValidatedNumberInput label="Design λ (nm)" value={designWl} onChange={setDesignWl} min={1} />
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4"><span className="text-sm text-gray-300">Profile</span>
-          <select value={profile} onChange={e => setProfile(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4"><span className="text-sm text-legend">Profile</span>
+          <select value={profile} onChange={e => setProfile(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="linear">Linear</option>
             <option value="cosine">Cosine</option>
             <option value="exponential">Exponential</option>
@@ -75,26 +75,26 @@ export default function GradientIndexPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">R at Design λ</p>
-          <p className="text-3xl font-bold text-blue-400">{pct(tmm.designR)}</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">R at Design λ</p>
+          <p className="text-3xl font-bold text-legend">{pct(tmm.designR)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">T at Design λ</p>
-          <p className="text-3xl font-bold text-green-400">{pct(tmm.designT)}</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">T at Design λ</p>
+          <p className="text-3xl font-bold text-legend">{pct(tmm.designT)}</p>
         </div>
       </div>
 
       {!tmm.resolved && (
-        <p className="text-yellow-400 text-sm mb-4">
+        <p className="text-legend text-sm mb-4">
           The layer is too thick for {GRADED_MAX_SUBLAYERS} sublayers: below 2 per λ_min/n_max (λ_min = λ/2) the equal
           staircase steps act as a grating and add a false Bragg reflection to the short-wavelength end of the spectrum.
         </p>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-4">
-        <h3 className="text-sm font-semibold text-gray-300 mb-2">Formulas</h3>
-        <div className="space-y-1 text-sm text-gray-300 font-mono">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-4">
+        <h3 className="text-sm font-semibold text-legend mb-2">Formulas</h3>
+        <div className="space-y-1 text-sm text-legend font-mono">
           <p>linear: n_s + (n_t − n_s)f</p>
           <p>cosine: n_s + (n_t − n_s)(1 − cos πf)/2</p>
           <p>exponential: n_s(n_t/n_s)^f</p>
@@ -104,8 +104,8 @@ export default function GradientIndexPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-4">
-        <div className="bg-gray-900 rounded-lg p-4">
-          <p className="text-sm text-gray-400 mb-2">Index Profile</p>
+        <div className="bg-module rounded-lg p-4">
+          <p className="text-sm text-legend-2 mb-2">Index Profile</p>
           <ChartPanel data={[{ x: tmm.nProfile, y: tmm.heights, type: "scatter", mode: "lines", line: { color: "#a78bfa" } }]} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             font: { color: "#9ca3af", size: 11 }, xaxis: { title: "Refractive Index", gridcolor: "#374151" },
@@ -113,8 +113,8 @@ export default function GradientIndexPage() {
             margin: { t: 20, r: 20, b: 40, l: 55 }, height: 280,
           }} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
-          <p className="text-sm text-gray-400 mb-2">Reflectance / Transmittance</p>
+        <div className="bg-module rounded-lg p-4">
+          <p className="text-sm text-legend-2 mb-2">Reflectance / Transmittance</p>
           <ChartPanel data={[
             { x: tmm.wls, y: tmm.R, type: "scatter", mode: "lines", name: "R", line: { color: "#f87171" } },
             { x: tmm.wls, y: tmm.T, type: "scatter", mode: "lines", name: "T", line: { color: "#60a5fa" } },

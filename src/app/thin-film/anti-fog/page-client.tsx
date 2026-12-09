@@ -57,30 +57,30 @@ export default function AntiFogPage() {
         <ValidatedNumberInput label={<>n<sub>substrate</sub></>} value={nSub} onChange={setNSub} min={1} max={4} step="0.01" />
       </div>
 
-      {!valid && <p className="text-yellow-400 text-sm mb-6">Set positive indices, a thickness ≥ 0, a contact angle in 0–180° and water at −25 to 100 °C.</p>}
+      {!valid && <p className="text-legend text-sm mb-6">Set positive indices, a thickness ≥ 0, a contact angle in 0–180° and water at −25 to 100 °C.</p>}
 
       {valid && optics && (
         <div className="grid gap-4 sm:grid-cols-3 mb-6">
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">Light transmittance τ<sub>v</sub> into the substrate</p>
-            <p className="text-2xl font-bold text-blue-400">{pct(optics.Tdry)}</p>
-            <p className="text-sm text-gray-500 mt-1">Under a water film: {pct(optics.Twet)}; uncoated dry: {pct(optics.bareT)}</p>
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">Light transmittance τ<sub>v</sub> into the substrate</p>
+            <p className="text-2xl font-bold text-legend">{pct(optics.Tdry)}</p>
+            <p className="text-sm text-legend-3 mt-1">Under a water film: {pct(optics.Twet)}; uncoated dry: {pct(optics.bareT)}</p>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">Droplet area returning light by TIR</p>
-            <p className={`text-2xl font-bold ${tir > 0 ? "text-red-400" : "text-green-400"}`}>{contactAngle > 90 ? "θ > 90°: not modelled" : pct(tir)}</p>
-            <p className="text-sm text-gray-500 mt-1">Zero below θ = {onset.toFixed(1)}° (n<sub>water</sub> = {N_WATER})</p>
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">Droplet area returning light by TIR</p>
+            <p className={`text-2xl font-bold ${tir > 0 ? "text-signal" : "text-phosphor"}`}>{contactAngle > 90 ? "θ > 90°: not modelled" : pct(tir)}</p>
+            <p className="text-sm text-legend-3 mt-1">Zero below θ = {onset.toFixed(1)}° (n<sub>water</sub> = {N_WATER})</p>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">Adhesion tension γ cos θ</p>
-            <p className="text-2xl font-bold text-amber-400">{(wet.adhesionTension * 1e3).toFixed(1)} mN/m</p>
-            <p className="text-sm text-gray-500 mt-1">Work of adhesion γ(1 + cos θ) = {(wet.workOfAdhesion * 1e3).toFixed(1)} mN/m; γ = {(gamma * 1e3).toFixed(2)} mN/m</p>
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">Adhesion tension γ cos θ</p>
+            <p className="text-2xl font-bold text-legend">{(wet.adhesionTension * 1e3).toFixed(1)} mN/m</p>
+            <p className="text-sm text-legend-3 mt-1">Work of adhesion γ(1 + cos θ) = {(wet.workOfAdhesion * 1e3).toFixed(1)} mN/m; γ = {(gamma * 1e3).toFixed(2)} mN/m</p>
           </div>
         </div>
       )}
 
-      <div className="bg-gray-900 rounded p-4 mb-6">
-        <p className="text-gray-300 text-xs">
+      <div className="bg-module rounded p-4 mb-6">
+        <p className="text-legend text-xs">
           Fog is condensed water. On a surface it wets poorly it forms droplets, spherical caps that refract light away from the line of
           sight; above a contact angle of asin(1/n<sub>w</sub>) = {onset.toFixed(1)}° part of each droplet sends light back by total internal
           reflection, a fraction 1 − (1/(n<sub>w</sub> sin θ))² of its footprint (geometric optics, light crossing the window along the normal, θ ≤ 90°).

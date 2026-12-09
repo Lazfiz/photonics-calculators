@@ -47,27 +47,27 @@ export default function StokesShiftPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-4">
-        <ResultCard label="Stokes shift Δλ" value={`${fmt(dNm)} nm`} tone="blue" />
-        <ResultCard label="Stokes shift Δν̃" value={`${fmt(dCm, 5)} cm⁻¹`} tone="green" subtext={`= ${fmt((dCm * 100 * c) / 1e9, 4)} GHz`} />
-        <ResultCard label="Energy difference ΔE" value={`${fmt(dEv)} eV`} tone="orange" subtext={`= ${fmt(dEv * 1e3, 4)} meV`} />
+        <ResultCard label="Stokes shift Δλ" value={`${fmt(dNm)} nm`} />
+        <ResultCard label="Stokes shift Δν̃" value={`${fmt(dCm, 5)} cm⁻¹`} subtext={`= ${fmt((dCm * 100 * c) / 1e9, 4)} GHz`} />
+        <ResultCard label="Energy difference ΔE" value={`${fmt(dEv)} eV`} subtext={`= ${fmt(dEv * 1e3, 4)} meV`} />
       </div>
       {antiStokes && (
-        <p className="mb-4 text-sm text-amber-300">
+        <p className="mb-4 text-sm text-signal">
           The emission maximum lies at a shorter wavelength than the absorption maximum: an anti-Stokes shift, which a
           one-photon fluorophore shows only from thermally populated levels or by up-conversion.
         </p>
       )}
-      <p className="mb-8 text-sm text-gray-400">
+      <p className="mb-8 text-sm text-legend-2">
         Quote the shift in cm⁻¹ or eV: the same Δλ means a larger energy gap in the blue than in the red. The widths only
         shape the chart; the bands are drawn as Gaussians in wavelength for illustration.
       </p>
 
       <SimpleLineChart title="Absorption and emission bands" xLabel="Wavelength (nm)" yLabel="Normalised intensity" series={series} />
 
-      <div className="bg-gray-900 rounded-lg p-4 mt-6 text-sm text-gray-300 space-y-1">
-        <p className="font-mono text-blue-400">Δλ = λ_em − λ_abs</p>
-        <p className="font-mono text-green-400">Δν̃ = 10⁷ (1/λ_abs − 1/λ_em) cm⁻¹ (λ in nm)</p>
-        <p className="font-mono text-orange-400">ΔE = hc (1/λ_abs − 1/λ_em), hc = 1239.84 eV·nm</p>
+      <div className="bg-module rounded-lg p-4 mt-6 text-sm text-legend space-y-1">
+        <p className="font-mono text-legend">Δλ = λ_em − λ_abs</p>
+        <p className="font-mono text-legend">Δν̃ = 10⁷ (1/λ_abs − 1/λ_em) cm⁻¹ (λ in nm)</p>
+        <p className="font-mono text-legend">ΔE = hc (1/λ_abs − 1/λ_em), hc = 1239.84 eV·nm</p>
         <p>
           The Stokes shift is the gap between the absorption and emission maxima. After excitation the molecule relaxes
           vibrationally, and its surroundings reorganise, before it emits, so emission comes from a lower energy. Solvent

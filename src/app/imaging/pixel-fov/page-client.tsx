@@ -13,8 +13,8 @@ const arcsec = Math.PI / (180 * 3600);
 const deg = Math.PI / 180;
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -46,19 +46,19 @@ export default function PixelFovPage() {
 
   return (
     <>
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
-        <p className="text-gray-300 text-sm font-mono">IFOV = 2·atan(b·p / 2f) ≈ b·p / f</p>
-        <p className="text-gray-500 text-xs mt-1">p = pixel pitch, b = binning, f = focal length of a lens focused at infinity</p>
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
+        <p className="text-legend text-sm font-mono">IFOV = 2·atan(b·p / 2f) ≈ b·p / f</p>
+        <p className="text-legend-3 text-xs mt-1">p = pixel pitch, b = binning, f = focal length of a lens focused at infinity</p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Pixel size (µm)" value={pixelRaw} onChange={setPixelSizeUm} min={1} max={50} step="0.1" />
           <ValidatedNumberInput label="Focal length (mm)" value={focalRaw} onChange={setFocalLengthMm} min={1} max={10000} step="0.1" />
           <label className="block">
-            <span className="text-sm text-gray-300">Binning</span>
+            <span className="text-sm text-legend">Binning</span>
             <select value={binning} onChange={(e) => setBinning(+e.target.value)}
-              className="mt-2 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+              className="mt-2 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
               <option value={1}>1×1</option>
               <option value={2}>2×2</option>
               <option value={3}>3×3</option>
@@ -67,18 +67,18 @@ export default function PixelFovPage() {
           </label>
           <ValidatedNumberInput label="Pixels across the sensor" value={pixelsRaw} onChange={setPixels} min={1} max={20000} step="1" />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
-          {row("Pixel IFOV", fmt(ifov / arcsec, 2, "″"), "text-blue-400")}
-          {row("Pixel IFOV", fmt(ifov * 1e6, 1, " µrad"), "text-green-400")}
-          {row("Effective pixel", fmt(effectiveUm, 1, " µm"), "text-yellow-400")}
-          {row("Sensor Nyquist 1/(2bp)", fmt(sensorLpMm, 1, " lp/mm"), "text-purple-400")}
+          {row("Pixel IFOV", fmt(ifov / arcsec, 2, "″"), "text-legend")}
+          {row("Pixel IFOV", fmt(ifov * 1e6, 1, " µrad"), "text-legend")}
+          {row("Effective pixel", fmt(effectiveUm, 1, " µm"), "text-legend")}
+          {row("Sensor Nyquist 1/(2bp)", fmt(sensorLpMm, 1, " lp/mm"), "text-legend")}
           {row("Angular Nyquist 1/(2·IFOV)", fmt(angularNyquist, 2, " cycles/mrad"))}
           {row("Full field across the sensor", fmt(fullFieldDeg, 2, "°"))}
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h2 className="text-lg font-semibold mb-4">Pixel IFOV vs focal length</h2>
         <ChartPanel bare data={chart} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" },

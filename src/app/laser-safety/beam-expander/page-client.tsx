@@ -56,25 +56,25 @@ export default function BeamExpanderPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Output Diameter</p>
-          <p className="text-2xl font-bold text-green-400">{Number.isFinite(result.outputDiameter) ? fmt(result.outputDiameter * 1e3) + " mm" : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Output Diameter</p>
+          <p className="text-2xl font-bold text-legend">{Number.isFinite(result.outputDiameter) ? fmt(result.outputDiameter * 1e3) + " mm" : "—"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Input Irradiance</p>
-          <p className="text-2xl font-bold text-red-400">{Number.isFinite(irrIn) ? fmt(irrIn) + " W/cm²" : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Input Irradiance</p>
+          <p className="text-2xl font-bold text-legend">{Number.isFinite(irrIn) ? fmt(irrIn) + " W/cm²" : "—"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Output Irradiance</p>
-          <p className="text-2xl font-bold text-blue-400">{Number.isFinite(irrOut) ? fmt(irrOut) + " W/cm²" : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Output Irradiance</p>
+          <p className="text-2xl font-bold text-legend">{Number.isFinite(irrOut) ? fmt(irrOut) + " W/cm²" : "—"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Reduction Factor (M²)</p>
-          <p className="text-2xl font-bold text-yellow-400">{Number.isFinite(result.reduction) ? fmt(result.reduction) + "×" : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Reduction Factor (M²)</p>
+          <p className="text-2xl font-bold text-legend">{Number.isFinite(result.reduction) ? fmt(result.reduction) + "×" : "—"}</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8 text-sm text-legend space-y-2">
         <p className="font-mono">E = 4P / (π d²), E<sub>out</sub> = E<sub>in</sub> / M², θ<sub>out</sub> = θ<sub>in</sub> / M</p>
         <p>
           The diameter d is taken as the 1/e diameter (the ANSI Z136.1 / IEC 60825-1 convention, 63 % of the power), for
@@ -88,7 +88,7 @@ export default function BeamExpanderPage() {
         </p>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         {hasResult ? (
           <ChartPanel data={chartData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -97,7 +97,7 @@ export default function BeamExpanderPage() {
             margin: { t: 30, r: 30, b: 50, l: 70 },
           }} />
         ) : (
-          <p className="text-sm text-gray-400">Enter a power, a beam diameter and an expansion ratio to see the chart.</p>
+          <p className="text-sm text-legend-2">Enter a power, a beam diameter and an expansion ratio to see the chart.</p>
         )}
       </div>
     </>

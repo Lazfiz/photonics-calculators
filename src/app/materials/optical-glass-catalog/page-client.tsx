@@ -128,7 +128,7 @@ export default function OpticalGlassCatalogPage() {
         <div role="group" aria-label="Glasses" className="flex flex-wrap gap-2">
           {GLASS_IDS.map((id) => (
             <button key={id} onClick={() => toggleGlass(id)} aria-pressed={selected.includes(id)}
-              className={`px-3 py-1 rounded text-sm ${selected.includes(id) ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-400 hover:bg-gray-700"}`}>
+              className={`px-3 py-1 rounded text-sm ${selected.includes(id) ? "bg-screen text-phosphor" : "bg-raised text-legend-2 hover:bg-legend-3/20"}`}>
               {SCHOTT_GLASSES[id].name}
             </button>
           ))}
@@ -143,7 +143,7 @@ export default function OpticalGlassCatalogPage() {
       <div className="overflow-x-auto mb-8">
         <h3 className="text-lg font-semibold mb-3">SCHOTT Glass Properties</h3>
         <table className="w-full text-sm">
-          <thead><tr className="border-b border-gray-700 text-gray-400">
+          <thead><tr className="border-b border-legend-3/35 text-legend-2">
             <th className="py-2 px-3 text-left">Glass</th><th className="py-2 px-3">n<sub>d</sub></th><th className="py-2 px-3">V<sub>d</sub></th>
             <th className="py-2 px-3">ρ (g/cm³)</th><th className="py-2 px-3">dn/dT at 546 nm, 20 °C (×10⁻⁶/K)</th>
           </tr></thead>
@@ -152,7 +152,7 @@ export default function OpticalGlassCatalogPage() {
               const g = SCHOTT_GLASSES[id];
               const dndt = schottDnDt(g.model, g.thermal, LAMBDA_E, 20) * 1e6;
               return (
-                <tr key={id} className="border-b border-gray-800 hover:bg-gray-900">
+                <tr key={id} className="border-b border-seam hover:bg-module">
                   <td className="py-2 px-3 font-medium">{g.name}</td>
                   <td className="py-2 px-3 text-center">{g.nd.toFixed(5)}</td>
                   <td className="py-2 px-3 text-center">{g.vd.toFixed(2)}</td>
@@ -169,21 +169,21 @@ export default function OpticalGlassCatalogPage() {
         <h3 className="text-lg font-semibold mb-3">Abbe Number from the Dispersion Formula</h3>
         <div className="grid gap-4 sm:grid-cols-2 mb-4">
           <div>
-            <label htmlFor="abbe-material" className="block text-sm text-gray-400 mb-1">Material</label>
+            <label htmlFor="abbe-material" className="block text-sm text-legend-2 mb-1">Material</label>
             <select id="abbe-material" value={abbeId} onChange={(e) => setAbbe(e.target.value)}
-              className="w-full bg-gray-900 border border-gray-700 rounded p-2 text-white">
+              className="w-full bg-module border border-legend-3/35 rounded p-2 text-legend">
               {Object.entries(ABBE_OPTIONS).map(([k, v]) => <option key={k} value={k}>{v.name}</option>)}
             </select>
           </div>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
-          <ResultCard label="n_F (486.13 nm, H)" value={fmt(abbe.nF, 5)} tone="blue" />
-          <ResultCard label="n_d (587.56 nm, He)" value={fmt(abbe.nd, 5)} tone="orange" />
-          <ResultCard label="n_C (656.27 nm, H)" value={fmt(abbe.nC, 5)} tone="red" />
-          <ResultCard label="Abbe number V_d" value={fmt(abbe.vd, 2)} tone="green"
+          <ResultCard label="n_F (486.13 nm, H)" value={fmt(abbe.nF, 5)} />
+          <ResultCard label="n_d (587.56 nm, He)" value={fmt(abbe.nd, 5)} />
+          <ResultCard label="n_C (656.27 nm, H)" value={fmt(abbe.nC, 5)} />
+          <ResultCard label="Abbe number V_d" value={fmt(abbe.vd, 2)}
             subtext={Number.isFinite(abbe.catalog) ? `catalog ${abbe.catalog.toFixed(2)}` : abbeMaterial.reference} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <ChartPanel data={abbeData} layout={{
             ...baseLayout, height: 300,
             xaxis: { ...baseLayout.xaxis, title: { text: "Wavelength (nm)", font: { color: "#9ca3af" } } },
@@ -196,9 +196,9 @@ export default function OpticalGlassCatalogPage() {
         <h3 className="text-lg font-semibold mb-3">Temperature Coefficient dn/dT (TIE-19)</h3>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
           <div>
-            <label htmlFor="thermal-glass" className="block text-sm text-gray-400 mb-1">Glass</label>
+            <label htmlFor="thermal-glass" className="block text-sm text-legend-2 mb-1">Glass</label>
             <select id="thermal-glass" value={glassId} onChange={(e) => setGlass(e.target.value)}
-              className="w-full bg-gray-900 border border-gray-700 rounded p-2 text-white">
+              className="w-full bg-module border border-legend-3/35 rounded p-2 text-legend">
               {GLASS_IDS.map((id) => <option key={id} value={id}>{SCHOTT_GLASSES[id].name}</option>)}
             </select>
           </div>
@@ -208,18 +208,18 @@ export default function OpticalGlassCatalogPage() {
             min={T_MIN_C - T_MAX_C} max={T_MAX_C - T_MIN_C} />
         </div>
         {(heldAtEnd || outsideTable) && (
-          <p className="mb-4 text-sm text-yellow-300" role="status">
+          <p className="mb-4 text-sm text-signal" role="status">
             {heldAtEnd && `T₀ + ΔT is held at ${T1} °C, the end of the TIE-19 range (${T_MIN_C} to +${T_MAX_C} °C). `}
             {outsideTable && `${wavelength_nm} nm is outside ${SCHOTT_DNDT_RANGE_NM[0]}–${SCHOTT_DNDT_RANGE_NM[1]} nm, where SCHOTT states the dn/dT constants valid, so the formula is extrapolated.`}
           </p>
         )}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
-          <ResultCard label="n at 20 °C" value={fmt(thermal.n20, 6)} tone="blue" subtext="catalog formula (relative to air)" />
-          <ResultCard label="dn/dT at T₀" value={`${fmt(thermal.dndt0 * 1e6, 3)} ×10⁻⁶/K`} tone="green" subtext="absolute (vacuum)" />
-          <ResultCard label={`Δn, ${T0} → ${T1} °C`} value={thermal.dn === 0 ? "0" : thermal.dn.toExponential(3)} tone="orange" subtext="absolute (vacuum)" />
-          <ResultCard label="Mean dn/dT over ΔT" value={T1 === T0 ? "—" : `${fmt((thermal.dn / (T1 - T0)) * 1e6, 3)} ×10⁻⁶/K`} tone="purple" />
+          <ResultCard label="n at 20 °C" value={fmt(thermal.n20, 6)} subtext="catalog formula (relative to air)" />
+          <ResultCard label="dn/dT at T₀" value={`${fmt(thermal.dndt0 * 1e6, 3)} ×10⁻⁶/K`} subtext="absolute (vacuum)" />
+          <ResultCard label={`Δn, ${T0} → ${T1} °C`} value={thermal.dn === 0 ? "0" : thermal.dn.toExponential(3)} subtext="absolute (vacuum)" />
+          <ResultCard label="Mean dn/dT over ΔT" value={T1 === T0 ? "—" : `${fmt((thermal.dn / (T1 - T0)) * 1e6, 3)} ×10⁻⁶/K`} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <ChartPanel data={dndtData} layout={{
             ...baseLayout, height: 300,
             xaxis: { ...baseLayout.xaxis, title: { text: "Temperature (°C)", font: { color: "#9ca3af" } } },
@@ -228,9 +228,9 @@ export default function OpticalGlassCatalogPage() {
         </div>
       </section>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Data</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">n²(λ) = 1 + Σ Bᵢλ²/(λ² − Cᵢ),   V<sub>d</sub> = (n<sub>d</sub> − 1)/(n<sub>F</sub> − n<sub>C</sub>)</p>
           <p className="font-mono">Δn<sub>abs</sub>(T) = (n² − 1)/(2n) · (D₀ΔT + D₁ΔT² + D₂ΔT³ + (E₀ΔT + E₁ΔT²)/(λ² − λ<sub>TK</sub>²)),   ΔT = T − 20 °C</p>
           <p>

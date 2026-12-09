@@ -85,7 +85,7 @@ export default function ReportProblem({ open = false }: ReportProblemProps) {
               minLength={REPORT_LIMITS.minMessage}
               maxLength={REPORT_LIMITS.maxMessage}
               rows={4}
-              className="mt-1 block w-full rounded-[2px] border border-black bg-screen px-3 py-2 text-legend focus:outline-2 focus:outline-offset-2 focus:outline-phosphor"
+              className="mt-1 block w-full rounded-[2px] border border-seam bg-screen px-3 py-2 text-legend focus:outline-2 focus:outline-offset-2 focus:outline-phosphor"
             />
           </label>
           <label className="block">
@@ -96,7 +96,7 @@ export default function ReportProblem({ open = false }: ReportProblemProps) {
               onChange={(e) => setContact(e.target.value)}
               maxLength={REPORT_LIMITS.maxContact}
               autoComplete="email"
-              className="mt-1 block w-full rounded-[2px] border border-black bg-screen px-3 py-2 text-legend focus:outline-2 focus:outline-offset-2 focus:outline-phosphor"
+              className="mt-1 block w-full rounded-[2px] border border-seam bg-screen px-3 py-2 text-legend focus:outline-2 focus:outline-offset-2 focus:outline-phosphor"
             />
           </label>
           {/* Honeypot: hidden from people and screen readers; bots fill every field. */}

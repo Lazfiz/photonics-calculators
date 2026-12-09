@@ -97,9 +97,9 @@ export default function NonlinearEffectsPage() {
         <ValidatedNumberInput label="WDM Channels" value={numChannels} onChange={setNumChannels} min={1} step="1" />
         <ValidatedNumberInput label="Channel Spacing (GHz)" value={channelSpacing} onChange={setChannelSpacing} min={0} step="10" />
         <label className="block">
-          <span className="text-sm text-gray-300">SBS/SRS Polarization</span>
+          <span className="text-sm text-legend">SBS/SRS Polarization</span>
           <select value={polarization} onChange={e => setPolarization(e.target.value)}
-            className="mt-1 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+            className="mt-1 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             {Object.entries(POLARIZATIONS).map(([k, v]) => (
               <option key={k} value={k}>{v.label}: K = {v.sbs} / {v.srs}</option>
             ))}
@@ -110,36 +110,36 @@ export default function NonlinearEffectsPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <Card label="Nonlinear Coefficient γ" value={`${(calc.gamma * 1e3).toFixed(3)} /(W·km)`} sub="2πn₂/(λ·A_eff)" color="text-cyan-400" />
-        <Card label="Effective Length L_eff" value={`${(calc.Leff / 1e3).toFixed(2)} km`} color="text-cyan-400" />
-        <Card label="SPM Phase φ_SPM" value={`${calc.phiSPM.toFixed(3)} rad`} sub={`${(calc.phiSPM / Math.PI).toFixed(3)}π`} color="text-purple-400" />
-        <Card label="SPM RMS Broadening" value={`× ${calc.broadening.toFixed(3)}`} sub="unchirped Gaussian, no dispersion" color="text-purple-400" />
+        <Card label="Nonlinear Coefficient γ" value={`${(calc.gamma * 1e3).toFixed(3)} /(W·km)`} sub="2πn₂/(λ·A_eff)" color="text-legend" />
+        <Card label="Effective Length L_eff" value={`${(calc.Leff / 1e3).toFixed(2)} km`} color="text-legend" />
+        <Card label="SPM Phase φ_SPM" value={`${calc.phiSPM.toFixed(3)} rad`} sub={`${(calc.phiSPM / Math.PI).toFixed(3)}π`} color="text-legend" />
+        <Card label="SPM RMS Broadening" value={`× ${calc.broadening.toFixed(3)}`} sub="unchirped Gaussian, no dispersion" color="text-legend" />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <Card label={`XPM Phase, max (${calc.N - 1} other ch.)`} value={`${calc.phiXPM.toFixed(3)} rad`} sub="co-polarized, no walk-off" color="text-blue-400" />
-        <Card label="FWM Efficiency η" value={calc.N >= 2 ? calc.eta.toExponential(3) : "—"} sub={calc.N >= 2 ? `nearest product, ${channelSpacing} GHz` : "needs ≥ 2 channels"} color="text-yellow-400" />
+        <Card label={`XPM Phase, max (${calc.N - 1} other ch.)`} value={`${calc.phiXPM.toFixed(3)} rad`} sub="co-polarized, no walk-off" color="text-legend" />
+        <Card label="FWM Efficiency η" value={calc.N >= 2 ? calc.eta.toExponential(3) : "—"} sub={calc.N >= 2 ? `nearest product, ${channelSpacing} GHz` : "needs ≥ 2 channels"} color="text-legend" />
         <Card
           label="FWM Product / Channel"
           value={fwmDb === null ? "—" : `${fwmDb.toFixed(1)} dB`}
           sub={calc.N >= 3 ? "degenerate; non-degenerate +6.0 dB" : calc.N === 2 ? "falls on a channel only with ≥ 3 channels" : "needs ≥ 2 channels"}
-          color="text-yellow-400"
+          color="text-legend"
         />
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">SBS / SRS Threshold</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">SBS / SRS Threshold</p>
           <p className="text-xl font-bold">
-            <span className={sbsAbove ? "text-yellow-400" : "text-green-400"}>{calc.sbsDbm.toFixed(1)}</span>
+            <span className={sbsAbove ? "text-signal" : "text-phosphor"}>{calc.sbsDbm.toFixed(1)}</span>
             {" / "}
-            <span className={srsAbove ? "text-red-400" : "text-green-400"}>{calc.srsDbm.toFixed(1)}</span> dBm
+            <span className={srsAbove ? "text-signal" : "text-phosphor"}>{calc.srsDbm.toFixed(1)}</span> dBm
           </p>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-legend-3">
             K = {pol.sbs} / {pol.srs}, {sourceLinewidth > 0 ? `linewidth factor ×${sbsLinewidthFactor(sourceLinewidth, Math.max(brillouinBandwidth, 1)).toFixed(2)}` : "narrow CW line"}; modulated channels have a much higher threshold{sbsAbove ? " · launch exceeds the SBS threshold" : ""}{srsAbove ? " · above SRS" : ""}
           </p>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-lg font-semibold mb-3">Nonlinear Phase vs Launch Power</h3>
           <ChartPanel data={calc.phaseVsPower} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -149,7 +149,7 @@ export default function NonlinearEffectsPage() {
             legend: { bgcolor: "transparent", font: { color: "#9ca3af", size: 10 } },
           }} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-lg font-semibold mb-3">φ_SPM vs Distance</h3>
           <ChartPanel data={calc.phaseVsDistance} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -158,7 +158,7 @@ export default function NonlinearEffectsPage() {
             font: { color: "#e5e7eb" }, margin: { t: 20, r: 20, b: 40, l: 50 }, height: 320,
           }} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4 sm:col-span-2">
+        <div className="bg-module rounded-lg p-4 sm:col-span-2">
           <h3 className="text-lg font-semibold mb-3">FWM Product vs Channel Spacing</h3>
           <ChartPanel data={calc.fwmVsSpacing} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -169,9 +169,9 @@ export default function NonlinearEffectsPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Key Formulas</h3>
-        <div className="text-sm text-gray-300 space-y-2 font-mono">
+        <div className="text-sm text-legend space-y-2 font-mono">
           <p>γ = 2π·n₂ / (λ·A_eff),  L_eff = (1 − e^(−αL)) / α</p>
           <p>φ_SPM = γ·P·L_eff,  φ_XPM ≤ 2γ·P·L_eff·(N − 1)</p>
           <p>Δω_rms/Δω₀ = √(1 + 4φ²/(3√3))  [unchirped Gaussian]</p>
@@ -186,10 +186,10 @@ export default function NonlinearEffectsPage() {
 
 function Card({ label, value, sub, color }: { label: string; value: string; sub?: string; color: string }) {
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-      <p className="text-sm text-gray-400">{label}</p>
+    <div className="bg-module border border-seam rounded-lg p-4">
+      <p className="text-sm text-legend-2">{label}</p>
       <p className={`text-xl font-bold ${color}`}>{value}</p>
-      {sub && <p className="text-xs text-gray-500">{sub}</p>}
+      {sub && <p className="text-xs text-legend-3">{sub}</p>}
     </div>
   );
 }

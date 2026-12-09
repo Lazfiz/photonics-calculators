@@ -55,7 +55,7 @@ export default function VNumberCalculator() {
               id="v-input-mode"
               value={inputMode}
               onChange={(e) => setInputMode(e.target.value)}
-              className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:border-blue-500 focus:outline-none"
+              className="w-full bg-raised border border-legend-3/35 rounded-lg px-4 py-2 focus:border-phosphor focus:outline-none"
             >
               <option value="na">Numerical Aperture</option>
               <option value="indices">Core/Cladding Indices</option>
@@ -73,27 +73,27 @@ export default function VNumberCalculator() {
 
         <div className="space-y-4">
           {invalidReason ? (
-            <p className="text-sm text-yellow-300" role="status">No result: {invalidReason}</p>
+            <p className="text-sm text-signal" role="status">No result: {invalidReason}</p>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
-              <ResultCard main label="V-number" value={calc.V.toFixed(3)} tone={singleMode ? "green" : "yellow"} subtext={singleMode ? "V < 2.405: single-mode (LP01 only)" : "V ≥ 2.405: multimode"} />
-              <ResultCard label="Numerical aperture" value={calc.NA.toFixed(4)} tone="blue" subtext={Number.isFinite(calc.acceptanceDeg) ? `Acceptance half-angle ${calc.acceptanceDeg.toFixed(2)}° in air` : undefined} />
-              <ResultCard label="LP11 cutoff wavelength" value={`${calc.cutoff_nm.toFixed(0)} nm`} tone="purple" subtext="λc = 2πa·NA/2.405; single-mode above it" />
+              <ResultCard main label="V-number" value={calc.V.toFixed(3)} status={singleMode ? "green" : "yellow"} subtext={singleMode ? "V < 2.405: single-mode (LP01 only)" : "V ≥ 2.405: multimode"} />
+              <ResultCard label="Numerical aperture" value={calc.NA.toFixed(4)} subtext={Number.isFinite(calc.acceptanceDeg) ? `Acceptance half-angle ${calc.acceptanceDeg.toFixed(2)}° in air` : undefined} />
+              <ResultCard label="LP11 cutoff wavelength" value={`${calc.cutoff_nm.toFixed(0)} nm`} subtext="λc = 2πa·NA/2.405; single-mode above it" />
               <ResultCard
                 label="Guided modes"
                 value={Number.isFinite(calc.modes) ? `${calc.modes}` : `≈ ${Math.round(calc.approx)}`}
-                tone="cyan"
+
                 subtext={Number.isFinite(calc.modes) ? `Exact count (V²/2 ≈ ${calc.approx.toFixed(1)}); ${calc.lpModes.length} LP modes` : `V²/2 estimate (exact count up to V = ${MAX_EXACT_MODE_V})`}
               />
             </div>
           )}
           {!invalidReason && calc.lpModes.length > 0 && (
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-legend-2">
               Guided LP modes: {modeList}
               {calc.lpModes.length > MAX_LISTED_MODES ? ` and ${calc.lpModes.length - MAX_LISTED_MODES} more` : ""}.
             </p>
           )}
-          <div className="bg-gray-900 rounded-lg p-4 border border-gray-800 text-sm text-gray-300 space-y-1">
+          <div className="bg-module rounded-lg p-4 border border-seam text-sm text-legend space-y-1">
             <p className="font-mono">V = 2π a NA / λ,  NA = √(n₁² − n₂²)</p>
             <p>
               LP_lm is guided above its cutoff: the m-th zero of J_(l−1) (LP_0m: the (m−1)-th zero of J₁; LP01 has none).
@@ -103,7 +103,7 @@ export default function VNumberCalculator() {
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 border border-gray-800">
+      <div className="bg-module rounded-lg p-4 border border-seam">
         <h3 className="text-lg font-semibold mb-3">V-Number vs Wavelength</h3>
         <ChartPanel bare data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",

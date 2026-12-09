@@ -73,7 +73,7 @@ export default function NonlinearIndexPage() {
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-6" role="group" aria-label="Medium">
         {CHOICES.map((id) => (
           <button key={id} onClick={() => select(id)} aria-pressed={choice === id}
-            className={`px-3 py-2 rounded text-sm ${choice === id ? "bg-blue-600" : "bg-gray-800 hover:bg-gray-700"}`}>
+            className={`px-3 py-2 rounded text-sm ${choice === id ? "bg-screen" : "bg-raised hover:bg-legend-3/20"}`}>
             {id === "custom" ? "Custom" : KERR_MEDIA[id].name}
           </button>
         ))}
@@ -92,32 +92,32 @@ export default function NonlinearIndexPage() {
         <ValidatedNumberInput label="Length L (mm)" value={lengthRaw} onChange={setLength} min={LENGTH_MIN_MM} max={LENGTH_MAX_MM} step="any" />
         <ValidatedNumberInput label="Fibre effective area A_eff (µm²)" value={areaRaw} onChange={setArea} min={AREA_MIN_UM2} max={AREA_MAX_UM2} step="1" />
       </div>
-      <p className="text-xs mb-6 text-gray-500">
+      <p className="text-xs mb-6 text-legend-3">
         {medium
           ? `n₂ = ${exp(n2 * 1e4, 2)} cm²/W (${exp(n2, 2)} m²/W), n₀ = ${sig(n0, 4)} at ${fit ? sig(wavelength_nm, 6) : Math.round(medium.lambda * 1e9)} nm; ${medium.source}.`
           : `Custom medium: n₂ = ${exp(n2, 2)} m²/W.`}{" "}
-        {offReference && <span className="text-yellow-400">n₂ is the {Math.round(medium!.lambda * 1e9)} nm value; its dispersion is not modelled.</span>}
-        {at?.status === "held" && <span className="text-yellow-400">The n₂ fit covers {fitRange} nm only: n₂ is held at its long-wavelength end.</span>}
-        {at?.status === "below" && <span className="text-yellow-400">The n₂ fit starts at {fitRange.split("–")[0]} nm; below it n₂ rises steeply towards the band gap, so none is given.</span>}
+        {offReference && <span className="text-legend">n₂ is the {Math.round(medium!.lambda * 1e9)} nm value; its dispersion is not modelled.</span>}
+        {at?.status === "held" && <span className="text-legend">The n₂ fit covers {fitRange} nm only: n₂ is held at its long-wavelength end.</span>}
+        {at?.status === "below" && <span className="text-legend">The n₂ fit starts at {fitRange.split("–")[0]} nm; below it n₂ rises steeply towards the band gap, so none is given.</span>}
       </p>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-4">
-        <ResultCard label="Index change Δn = n₂I" value={exp(dn, 3)} tone="blue" subtext={`I = ${exp(I, 2)} W/m²`} />
-        <ResultCard label="Nonlinear phase φ = k₀n₂IL" value={`${sig(phi, 4)} rad`} tone="green"
+        <ResultCard label="Index change Δn = n₂I" value={exp(dn, 3)} subtext={`I = ${exp(I, 2)} W/m²`} />
+        <ResultCard label="Nonlinear phase φ = k₀n₂IL" value={`${sig(phi, 4)} rad`}
           subtext={`= ${sig(phi / Math.PI, 4)}π over ${sig(length_mm, 4)} mm; π at ${exp(Ipi * 1e-4, 3)} W/cm²`} />
-        <ResultCard label="Critical power P_cr (Gaussian beam)" value={watts(Pcr)} tone="orange" subtext="3.77 λ²/(8π n₀ n₂): bulk self-focusing" />
+        <ResultCard label="Critical power P_cr (Gaussian beam)" value={watts(Pcr)} subtext="3.77 λ²/(8π n₀ n₂): bulk self-focusing" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <ResultCard label="Fibre nonlinear coefficient γ" value={`${sig(gamma * 1e3, 4)} W⁻¹km⁻¹`} tone="purple"
+        <ResultCard label="Fibre nonlinear coefficient γ" value={`${sig(gamma * 1e3, 4)} W⁻¹km⁻¹`}
           subtext={`2πn₂/(λA_eff), A_eff = ${sig(area_um2, 4)} µm²`} />
-        <ResultCard label="Fibre SPM phase per watt" value={`${sig(gamma * L, 4)} rad/W`} tone="gray" subtext="γL, lossless length L" />
+        <ResultCard label="Fibre SPM phase per watt" value={`${sig(gamma * L, 4)} rad/W`} subtext="γL, lossless length L" />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 overflow-x-auto">
+      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
         <h3 className="text-lg font-semibold mb-3">Reference values</h3>
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-gray-400">
+            <tr className="text-left text-legend-2">
               <th className="pr-4 py-1">Medium</th><th className="pr-4 py-1 text-right">n₂ (cm²/W)</th><th className="pr-4 py-1 text-right">n₀</th>
               <th className="pr-4 py-1 text-right">λ (nm)</th><th className="pr-4 py-1 text-right">P_cr</th><th className="py-1">Source</th>
             </tr>
@@ -126,24 +126,24 @@ export default function NonlinearIndexPage() {
             {[...IDS].sort((a, b) => KERR_MEDIA[b].n2 - KERR_MEDIA[a].n2).map((id) => {
               const m = KERR_MEDIA[id];
               return (
-                <tr key={id} onClick={() => select(id)} className={`cursor-pointer hover:bg-gray-800 ${id === choice ? "bg-gray-800" : ""}`}>
+                <tr key={id} onClick={() => select(id)} className={`cursor-pointer hover:bg-raised ${id === choice ? "bg-raised" : ""}`}>
                   <td className="pr-4 py-1">{m.name}</td>
                   <td className="pr-4 py-1 text-right font-mono">{exp(m.n2 * 1e4, 2)}</td>
                   <td className="pr-4 py-1 text-right">{sig(m.n0, 4)}</td>
                   <td className="pr-4 py-1 text-right">{Math.round(m.lambda * 1e9)}</td>
                   <td className="pr-4 py-1 text-right">{watts(criticalPower(m.lambda, m.n0, m.n2))}</td>
-                  <td className="py-1 text-gray-400">{m.source}</td>
+                  <td className="py-1 text-legend-2">{m.source}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-        <p className="text-xs text-gray-500 mt-2">Click a row to select the medium; P_cr at each medium&apos;s own wavelength.</p>
+        <p className="text-xs text-legend-3 mt-2">Click a row to select the medium; P_cr at each medium&apos;s own wavelength.</p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">n = n₀ + n₂I,  φ = (2π/λ) n₂ I L,  γ = 2πn₂/(λA_eff)</p>
           <p>
             The electronic Kerr effect is instantaneous and the intensity uniform over L, so φ is the on-axis phase (the

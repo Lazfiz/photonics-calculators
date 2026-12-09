@@ -41,15 +41,15 @@ export default function WellCapacityPage() {
         <ValidatedNumberInput label="Voltage swing (V)" value={swingRaw} onChange={setVoltageSwing} min={0.01} max={10} step="0.1" />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
-        <p className="text-gray-300">Dynamic range = <span className="text-blue-400 font-mono">{fix(dynamicRange)} dB</span></p>
-        <p className="text-gray-300">Usable bits = <span className="text-blue-400 font-mono">{fix(usableBits, 1)} bits</span></p>
-        <p className="text-gray-300">Pixel capacitance = <span className="text-blue-400 font-mono">{fix(capacitance * 1e15, 3)} fF</span></p>
-        <p className="text-gray-300">Conversion gain = <span className="text-blue-400 font-mono">{fix(conversionGain_uV, 2)} µV/e⁻</span></p>
-        <p className="text-gray-300">Read noise at the sense node σ_r·q/C = <span className="text-blue-400 font-mono">{fix(senseNodeNoise * 1e6, 1)} µV</span></p>
-        <p className="text-gray-300">Full well density = <span className="text-blue-400 font-mono">{fix(wellDensity, 0)} e⁻/μm²</span></p>
-        <p className="text-gray-300">Min detectable (SNR = 3, read + shot noise) = <span className="text-blue-400 font-mono">{fix(minDetectable, 1)} e⁻</span></p>
-        <p className="text-gray-300 text-sm mt-1">DR = 20·log₁₀(N_well/σ_read), C = N_well·q/V_swing, S_min = (9 + √(81 + 36σ²))/2</p>
+      <div className="bg-module rounded-lg p-4 mb-6">
+        <p className="text-legend">Dynamic range = <span className="text-legend font-mono">{fix(dynamicRange)} dB</span></p>
+        <p className="text-legend">Usable bits = <span className="text-legend font-mono">{fix(usableBits, 1)} bits</span></p>
+        <p className="text-legend">Pixel capacitance = <span className="text-legend font-mono">{fix(capacitance * 1e15, 3)} fF</span></p>
+        <p className="text-legend">Conversion gain = <span className="text-legend font-mono">{fix(conversionGain_uV, 2)} µV/e⁻</span></p>
+        <p className="text-legend">Read noise at the sense node σ_r·q/C = <span className="text-legend font-mono">{fix(senseNodeNoise * 1e6, 1)} µV</span></p>
+        <p className="text-legend">Full well density = <span className="text-legend font-mono">{fix(wellDensity, 0)} e⁻/μm²</span></p>
+        <p className="text-legend">Min detectable (SNR = 3, read + shot noise) = <span className="text-legend font-mono">{fix(minDetectable, 1)} e⁻</span></p>
+        <p className="text-legend text-sm mt-1">DR = 20·log₁₀(N_well/σ_read), C = N_well·q/V_swing, S_min = (9 + √(81 + 36σ²))/2</p>
       </div>
 
       <ChartPanel data={chartData} layout={{

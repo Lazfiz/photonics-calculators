@@ -34,10 +34,10 @@ export default function ReadoutNoisePage() {
         <ValidatedNumberInput label="Exposure time (s)" value={exposureTimeRaw} onChange={setExposureTime} step="0.001" min={0} max={1e6} />
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6">
-        <p className="text-gray-300">Dark electrons = <span className="text-blue-400 font-mono">{darkElectrons.toFixed(3)} e⁻</span></p>
-        <p className="text-gray-300">Noise floor √(σ²<sub>read</sub> + dark) = <span className="text-blue-400 font-mono">{noiseFloor.toFixed(2)} e⁻</span></p>
-        <p className="text-gray-300">Read-noise-limited signal = <span className="text-blue-400 font-mono">{readNoiseLimitedSignal.toFixed(0)} e⁻</span> (shot = read noise)</p>
+      <div className="bg-module rounded p-4 mb-6">
+        <p className="text-legend">Dark electrons = <span className="text-legend font-mono">{darkElectrons.toFixed(3)} e⁻</span></p>
+        <p className="text-legend">Noise floor √(σ²<sub>read</sub> + dark) = <span className="text-legend font-mono">{noiseFloor.toFixed(2)} e⁻</span></p>
+        <p className="text-legend">Read-noise-limited signal = <span className="text-legend font-mono">{readNoiseLimitedSignal.toFixed(0)} e⁻</span> (shot = read noise)</p>
       </div>
 
       <ChartPanel data={chartData} layout={{

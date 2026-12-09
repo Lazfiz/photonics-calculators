@@ -12,10 +12,10 @@ const gy = (d: number) => (d >= 1e6 ? `${(d / 1e6).toPrecision(3)} MGy` : d >= 1
 
 function Card({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone: string }) {
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-      <p className="text-sm text-gray-400">{label}</p>
+    <div className="bg-module border border-seam rounded-lg p-4">
+      <p className="text-sm text-legend-2">{label}</p>
       <p className={`text-xl font-bold ${tone}`}>{value}</p>
-      {sub && <p className="text-xs text-gray-400">{sub}</p>}
+      {sub && <p className="text-xs text-legend-2">{sub}</p>}
     </div>
   );
 }
@@ -45,7 +45,7 @@ export default function RadiationDamagePage() {
 
   return (
     <>
-      <p className="text-sm text-gray-400 mb-4">
+      <p className="text-sm text-legend-2 mb-4">
         Enter A₁ and f fitted to measured induced loss for your glass or fibre at your wavelength, dose rate and
         temperature. The defaults are an example, not a material value.
       </p>
@@ -59,26 +59,26 @@ export default function RadiationDamagePage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
         <Card label="Induced Attenuation" value={show(A, () => `${A.toPrecision(4)} dB/m`)}
-          sub={show(A, () => `A₁D^f; ${(A * Math.LN10 / 10).toPrecision(4)} m⁻¹ (natural log)`)} tone="text-blue-400" />
+          sub={show(A, () => `A₁D^f; ${(A * Math.LN10 / 10).toPrecision(4)} m⁻¹ (natural log)`)} tone="text-legend" />
         <Card label="Induced Loss over the Path" value={show(lossDb, () => `${lossDb.toPrecision(4)} dB`)}
-          sub={`${gy(dose)} = ${(dose * 100).toPrecision(3)} rad`} tone="text-red-400" />
+          sub={`${gy(dose)} = ${(dose * 100).toPrecision(3)} rad`} tone="text-legend" />
         <Card label="Internal Transmission" value={show(T, () => `${(T * 100).toPrecision(4)} %`)}
-          sub="10^(−loss/10), induced loss only" tone="text-green-400" />
+          sub="10^(−loss/10), induced loss only" tone="text-legend" />
         <Card label="Dose at the Loss Budget" value={show(doseAtBudget, () => gy(doseAtBudget))}
-          sub={`(budget/(A₁L))^(1/f) for ${budget} dB`} tone="text-yellow-400" />
+          sub={`(budget/(A₁L))^(1/f) for ${budget} dB`} tone="text-legend" />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <SimpleLineChart bare title="Internal transmission against dose" xLabel="Dose (Gy)" yLabel="Transmission (%)" series={series} xScale="log" />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-3">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2 font-mono">
+        <div className="text-sm text-legend space-y-2 font-mono">
           <p>A(D) = A₁ D^f, 0 &lt; f ≤ 1</p>
           <p>loss = A L; T_int = 10^(−A L/10)</p>
         </div>
-        <p className="text-xs text-gray-400 mt-3">
+        <p className="text-xs text-legend-2 mt-3">
           Illustrative: a power law describes many measured growth curves of radiation-induced loss at one dose
           rate, temperature and wavelength, with f below 1 as the colour centres saturate (Griscom, Gingerich and
           Friebele 1994). A₁ varies by orders of magnitude between glasses and fibres, so no material presets

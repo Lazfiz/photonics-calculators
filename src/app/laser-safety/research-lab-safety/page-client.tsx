@@ -64,7 +64,7 @@ export default function ResearchLabSafetyPage() {
         <ValidatedNumberInput label="Divergence, 1/e² full angle (mrad)" value={divergence} onChange={setDivergence} min={0} step="any" />
         <div>
           <ValidatedNumberInput label="Eye exposure time (s)" value={exposureTime} onChange={setExposureTime} min={1e-9} max={30000} step="any" />
-          <p className="text-xs text-gray-500 mt-2">0.25 s for an unintended view of a visible beam, 10 s in the near infrared (700–1400 nm); outside 400–1400 nm ICNIRP 2013 (p. 286) uses the longest exposure expected.</p>
+          <p className="text-xs text-legend-3 mt-2">0.25 s for an unintended view of a visible beam, 10 s in the near infrared (700–1400 nm); outside 400–1400 nm ICNIRP 2013 (p. 286) uses the longest exposure expected.</p>
         </div>
         <ValidatedNumberInput label="Lab length (m)" value={labLength} onChange={setLabLength} min={0} step="any" />
         <ValidatedNumberInput label="Lab width (m)" value={labWidth} onChange={setLabWidth} min={0} step="any" />
@@ -73,18 +73,18 @@ export default function ResearchLabSafetyPage() {
       {valid && cls.laserClass ? (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-4">
-            <ResultCard label="Class (IEC 60825-1:2014)" value={`Class ${cls.laserClass}`} tone={CLASS_TONES[cls.laserClass]} />
+            <ResultCard label="Class (IEC 60825-1:2014)" value={`Class ${cls.laserClass}`} status={CLASS_TONES[cls.laserClass]} />
             <ResultCard
               label="NOHD, direct beam"
               value={nohd.distance === 0 ? "0 — within the limit at the output" : fmtDistance(nohd.distance)}
               subtext={nohd.limiting ? LIMIT_LABELS[nohd.limiting] : undefined}
-              tone="red"
+
             />
             <ResultCard
               label="Eyewear optical density"
               value={`OD ${od.od.toFixed(2)}`}
               subtext={od.od > 0 ? `for the ${fmtNum(d * 1e3)} mm beam; round up` : "none needed"}
-              tone="purple"
+
             />
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
@@ -92,26 +92,26 @@ export default function ResearchLabSafetyPage() {
               label="Direct beam across the room"
               value={nohd.distance > diagonal ? "Hazardous at every wall" : "Safe before the walls"}
               subtext={`room diagonal ${fmtDistance(diagonal)}; beam ${fmtNum(dWall * 1e3)} mm, ${fmtNum(peakIrradiance(P, dWall) / 1e4)} W/cm² peak there`}
-              tone={nohd.distance > diagonal ? "red" : "green"}
+              status={nohd.distance > diagonal ? "red" : "green"}
             />
             <ResultCard
               label="Diffuse reflection hazard, white wall"
               value={diffuse.distance === 0 ? "none" : fmtDistance(diffuse.distance)}
               subtext={diffuse.distance > 0 ? "viewing the spot closer than this exceeds the limit" : "the spot is safe to view at any distance"}
-              tone="orange"
+
             />
           </div>
         </>
       ) : (
-        <p className="text-amber-300 mb-8">The eye limits cover 180 nm to 1 mm.</p>
+        <p className="text-signal mb-8">The eye limits cover 180 nm to 1 mm.</p>
       )}
 
       {valid && P > 0 ? <HazardRatioChart ratios={ratios} rMin={rMin} rMax={rMax} markers={markers} /> : null}
-      <p className="text-xs text-gray-500 mt-2 mb-6">
+      <p className="text-xs text-legend-3 mt-2 mb-6">
         Direct-beam exposure over each eye limit against distance (log scales); above 1 the limit is exceeded.
       </p>
 
-      <div className="text-sm text-gray-400 space-y-2">
+      <div className="text-sm text-legend-2 space-y-2">
         <p>
           Class: IEC 60825-1:2014 for a CW beam (naked eye and binoculars). NOHD: the distance beyond which the direct
           beam stays within the ICNIRP 2013 eye limits for the exposure time, averaged over each limit&apos;s aperture,

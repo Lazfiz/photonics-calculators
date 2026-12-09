@@ -54,14 +54,14 @@ export default function DoubleLayerARPage() {
         <ValidatedNumberInput label="Design λ (nm)" value={designWl} onChange={setDesignWl} min={1} />
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6 space-y-1">
-        <p className="text-gray-300">d₁ = λ/(4n₁) = <span className="text-blue-400 font-mono">{fixed(d1, 1)} nm</span></p>
-        <p className="text-gray-300">d₂ = λ/(4n₂) = <span className="text-blue-400 font-mono">{fixed(d2, 1)} nm</span></p>
-        <p className="text-gray-300">n₂ for R = 0 at λ₀ (given n₁) = <span className="text-green-400 font-mono">{fixed(n2ForZero, 3)}</span></p>
-        <p className="text-gray-300">R at λ₀ = <span className="text-green-400 font-mono">{Number.isFinite(R0) ? `${(R0 * 100).toPrecision(4)}%` : "—"}</span></p>
-        <p className="text-gray-300">
-          Equal-step pair: n₁ = (n₀³n<sub>s</sub>)<sup>¼</sup> = <span className="text-green-400 font-mono">{fixed(optN1, 3)}</span>,
-          {" "}n₂ = (n₀n<sub>s</sub>³)<sup>¼</sup> = <span className="text-green-400 font-mono">{fixed(optN2, 3)}</span>
+      <div className="bg-module rounded p-4 mb-6 space-y-1">
+        <p className="text-legend">d₁ = λ/(4n₁) = <span className="text-legend font-mono">{fixed(d1, 1)} nm</span></p>
+        <p className="text-legend">d₂ = λ/(4n₂) = <span className="text-legend font-mono">{fixed(d2, 1)} nm</span></p>
+        <p className="text-legend">n₂ for R = 0 at λ₀ (given n₁) = <span className="text-legend font-mono">{fixed(n2ForZero, 3)}</span></p>
+        <p className="text-legend">R at λ₀ = <span className="text-legend font-mono">{Number.isFinite(R0) ? `${(R0 * 100).toPrecision(4)}%` : "—"}</span></p>
+        <p className="text-legend">
+          Equal-step pair: n₁ = (n₀³n<sub>s</sub>)<sup>¼</sup> = <span className="text-legend font-mono">{fixed(optN1, 3)}</span>,
+          {" "}n₂ = (n₀n<sub>s</sub>³)<sup>¼</sup> = <span className="text-legend font-mono">{fixed(optN2, 3)}</span>
           {" "}(one of many R = 0 pairs)
         </p>
       </div>

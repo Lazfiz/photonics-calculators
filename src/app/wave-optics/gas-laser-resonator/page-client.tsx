@@ -81,7 +81,7 @@ export default function GasLaserResonatorPage() {
             key={line.label}
             type="button"
             onClick={() => setWavelength(line.nm)}
-            className={`rounded-lg border px-3 py-1 text-sm ${Math.abs(wavelengthRaw - line.nm) < 1e-6 ? "border-blue-500 bg-blue-950/60 text-blue-200" : "border-gray-700 bg-gray-900 text-gray-300 hover:border-gray-500"}`}
+            className={`rounded-lg border px-3 py-1 text-sm ${Math.abs(wavelengthRaw - line.nm) < 1e-6 ? "border-phosphor-dim bg-screen/40 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}
           >
             {line.label}
           </button>
@@ -101,26 +101,26 @@ export default function GasLaserResonatorPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-4">
-        <ResultCard label="g₁g₂" value={fmt(g1 * g2)} subtext={`g₁ = ${fmt(g1)}, g₂ = ${fmt(g2)}; ${stability}`} tone={statusTone} />
-        <ResultCard label="TEM₀₀ waist w₀" value={`${fmt(mode.w0 * 1e6)} µm`} subtext={`${fmt(mode.z1 * 1e3)} mm from the HR`} tone="blue" />
-        <ResultCard label="Fresnel number a²/(λL)" value={fmt(fresnel)} subtext={`Largest mirror spot ${fmt(wMax * 1e6)} µm; bore radius ${fmt(a * 1e6)} µm`} tone="green" />
-        <ResultCard label="Power outside the bore" value={`${fmt(clipLoss * 100, 3)} %`} subtext="e^(−2a²/w²) at the larger mirror spot (not in the loss)" tone={clipLoss > 0.01 ? "red" : "cyan"} />
+        <ResultCard label="g₁g₂" value={fmt(g1 * g2)} subtext={`g₁ = ${fmt(g1)}, g₂ = ${fmt(g2)}; ${stability}`} status={statusTone} />
+        <ResultCard label="TEM₀₀ waist w₀" value={`${fmt(mode.w0 * 1e6)} µm`} subtext={`${fmt(mode.z1 * 1e3)} mm from the HR`} />
+        <ResultCard label="Fresnel number a²/(λL)" value={fmt(fresnel)} subtext={`Largest mirror spot ${fmt(wMax * 1e6)} µm; bore radius ${fmt(a * 1e6)} µm`} />
+        <ResultCard label="Power outside the bore" value={`${fmt(clipLoss * 100, 3)} %`} subtext="e^(−2a²/w²) at the larger mirror spot (not in the loss)" status={clipLoss > 0.01 ? "red" : "cyan"} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Threshold gain g_th" value={`${fmt(gTh)} 1/m`} subtext={`δ/(2L), δ = ${fmt(delta * 100)} % round trip; g₀ = ${fmt(g0)} 1/m`} tone="orange" />
-        <ResultCard label="Output power" value={`${fmt(pOut * 1e3)} mW`} subtext={`P_sat = I_sat π⟨w²⟩/2 = ${fmt(pSat * 1e3)} mW`} tone="purple" />
-        <ResultCard label="Optimum coupler reflectance" value={fmt(best.R2, 5)} subtext={`Rigrod optimum for this gain and loss`} tone="yellow" />
-        <ResultCard label="Output at the optimum" value={`${fmt(pBest * 1e3)} mW`} tone="yellow" />
+        <ResultCard label="Threshold gain g_th" value={`${fmt(gTh)} 1/m`} subtext={`δ/(2L), δ = ${fmt(delta * 100)} % round trip; g₀ = ${fmt(g0)} 1/m`} />
+        <ResultCard label="Output power" value={`${fmt(pOut * 1e3)} mW`} subtext={`P_sat = I_sat π⟨w²⟩/2 = ${fmt(pSat * 1e3)} mW`} />
+        <ResultCard label="Optimum coupler reflectance" value={fmt(best.R2, 5)} subtext={`Rigrod optimum for this gain and loss`} />
+        <ResultCard label="Output at the optimum" value={`${fmt(pBest * 1e3)} mW`} />
       </div>
 
       {!Number.isFinite(mode.w0) && (
-        <p className="mb-6 rounded-lg border border-yellow-700 bg-yellow-950/40 p-3 text-sm text-yellow-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           The cavity is {stability === "unstable" ? "unstable" : "on the stability boundary"}: there is no TEM₀₀ mode, so no waist or
           output power.
         </p>
       )}
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>Rigrod: P = P_sat (1 − R₂)√R₁′(g₀L + ln√(R₁′R₂))/((√R₁′ + √R₂)(1 − √(R₁′R₂))), R₁′ = R_HR(1 − loss)²; threshold g₀L = δ/2.
           For small losses the optimum transmission is T ≈ √(2g₀L δᵢ) − δᵢ, with δᵢ = 2L_i + (1 − R_HR) the round-trip internal loss.</p>
         <p>Mode: Kogelnik–Li, w₀² = (λ/π)L√(g₁g₂(1 − g₁g₂))/|g₁ + g₂ − 2g₁g₂|. Fresnel number N = a²/(λL).</p>

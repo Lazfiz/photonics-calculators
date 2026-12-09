@@ -84,12 +84,12 @@ export default function FiberLaserSafetyPage() {
         <ValidatedNumberInput label="Mode-field / core diameter (µm)" value={fiberCoreDia} onChange={setFiberCoreDia} min={1} step="any" />
         <ValidatedNumberInput label="Fiber length (m)" value={fiberLength} onChange={setFiberLength} min={0} step="any" />
         <ValidatedNumberInput label="Attenuation (dB/km)" value={attenuation} onChange={setAttenuation} min={0} step="any" />
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Fiber type</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Fiber type</span>
           <select
             value={multimode ? "multi" : "single"}
             onChange={(e) => setFiberType(e.target.value)}
-            className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white"
+            className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend"
           >
             <option value="single">Single-mode</option>
             <option value="multi">Multimode</option>
@@ -101,14 +101,14 @@ export default function FiberLaserSafetyPage() {
         <ValidatedNumberInput label="Exposure time (s)" value={exposureTime} onChange={setExposureTime} min={1e-9} max={30000} step="any" />
         <div>
           <ValidatedNumberInput label="Viewing distance (m)" value={viewingDistance} onChange={setViewingDistance} min={0} step="any" />
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-legend-3 mt-2">
             100 mm is the closest distance at which the eye focuses (IEC 60825-1 measurement condition 3).
           </p>
         </div>
       </div>
 
       {nonParaxial ? (
-        <p className="text-amber-300 mb-4">
+        <p className="text-signal mb-4">
           MFD close to the wavelength: the paraxial divergence λ/(πw₀) overstates the spread, so the NOHD is understated.
         </p>
       ) : null}
@@ -116,27 +116,27 @@ export default function FiberLaserSafetyPage() {
       {valid ? (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-4">
-            <ResultCard label="Output power" value={fmtPower(P)} tone="blue" subtext={`Fiber loss: ${lossDb.toPrecision(3)} dB`} />
-            <ResultCard main="safety" label="NOHD" value={nohdText} tone="red" />
-            <ResultCard label="Governing limit" value={nohd.limiting ? LIMIT_LABELS[nohd.limiting] : "None exceeded"} tone="yellow" />
+            <ResultCard label="Output power" value={fmtPower(P)} subtext={`Fiber loss: ${lossDb.toPrecision(3)} dB`} />
+            <ResultCard main="safety" label="NOHD" value={nohdText} />
+            <ResultCard label="Governing limit" value={nohd.limiting ? LIMIT_LABELS[nohd.limiting] : "None exceeded"} />
             <ResultCard
               label="Beam divergence, 1/e² full angle"
               value={`${(phi * 1e3).toPrecision(4)} mrad`}
-              tone="orange"
+
               subtext={multimode ? "2 tan(asin NA)" : `2λ / (π w₀); equivalent NA = ${equivalentNA.toPrecision(3)}`}
             />
-            <ResultCard label="Peak irradiance at the fiber end" value={`${fmtNum(peakIrradiance)} W/cm²`} tone="red" />
+            <ResultCard label="Peak irradiance at the fiber end" value={`${fmtNum(peakIrradiance)} W/cm²`} />
             <ResultCard
               label={`Optical density needed at ${fmtDistance(rView)}`}
               value={`OD ${od.od.toFixed(2)}`}
-              tone="purple"
+
               subtext={od.limiting ? `Set by: ${LIMIT_LABELS[od.limiting]}` : "No eyewear needed"}
             />
           </div>
 
           <div className="overflow-x-auto mb-4">
-            <table className="w-full text-sm text-left text-gray-300">
-              <thead className="text-gray-400 border-b border-gray-800">
+            <table className="w-full text-sm text-left text-legend">
+              <thead className="text-legend-2 border-b border-seam">
                 <tr>
                   <th className="py-2 pr-4 font-normal">Limit</th>
                   <th className="py-2 pr-4 font-normal">Aperture (mm)</th>
@@ -146,7 +146,7 @@ export default function FiberLaserSafetyPage() {
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.limit.kind} className="border-b border-gray-900">
+                  <tr key={r.limit.kind} className="border-b border-seam">
                     <td className="py-2 pr-4">{LIMIT_LABELS[r.limit.kind]}</td>
                     <td className="py-2 pr-4">{(r.D * 1e3).toFixed(2)}</td>
                     <td className="py-2 pr-4">{fmtNum(r.H)}</td>
@@ -158,10 +158,10 @@ export default function FiberLaserSafetyPage() {
           </div>
         </>
       ) : (
-        <p className="text-amber-300 mb-4">The eye limits cover 180 nm to 1 mm.</p>
+        <p className="text-signal mb-4">The eye limits cover 180 nm to 1 mm.</p>
       )}
 
-      <p className="text-sm text-gray-400 mb-8">
+      <p className="text-sm text-legend-2 mb-8">
         A bare fiber end is a Gaussian beam with its waist at the end face, so its diameter at range r is √(d² + (rφ)²).
         Single-mode: the mode diffracts at the half-angle λ/(πw₀). Multimode: the beam fills the NA (real profiles are not
         Gaussian, and NA is sometimes quoted at 5 % rather than 1/e²). The limits are ICNIRP 2013 (Health Phys. 105:271)
@@ -171,9 +171,9 @@ export default function FiberLaserSafetyPage() {
       </p>
 
       {valid && P > 0 ? (
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <HazardRatioChart ratios={ratios} rMin={rMin} rMax={rMax} markers={markers} />
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-legend-3 mt-2">
             Exposure over limit for each eye limit against distance from the fiber end. The beam is within the limits
             where every line is below the dashed line; the markers are the NOHD and the viewing distance.
           </p>

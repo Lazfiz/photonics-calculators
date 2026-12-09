@@ -79,9 +79,9 @@ export default function DiffractionIntegralPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Aperture</span>
-          <select value={slit ? "slit" : "circular"} onChange={(e) => setAperture(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Aperture</span>
+          <select value={slit ? "slit" : "circular"} onChange={(e) => setAperture(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="circular">Circular aperture (radius a)</option>
             <option value="slit">Single slit (half-width a)</option>
           </select>
@@ -93,45 +93,45 @@ export default function DiffractionIntegralPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Fresnel number N_F = a²/(λz)" value={fmt(NF)} subtext={regime} tone="blue" />
+        <ResultCard label="Fresnel number N_F = a²/(λz)" value={fmt(NF)} subtext={regime} />
         <ResultCard
           label="On-axis intensity I(0)/I₀"
           value={fmt(onAxis)}
           subtext={slit
             ? "Fresnel integrals at x = 0"
             : `exact Rayleigh–Sommerfeld; paraxial 4 sin²(πN_F/2) = ${fmt(onAxisParaxial)} (bright for odd N_F, dark for even)`}
-          tone="green"
+
         />
         <ResultCard
           label={slit ? "Far-field first zero λz/(2a)" : "Far-field first dark ring 1.22λz/(2a)"}
           value={`${fmt(zero_um)} µm`}
           subtext={NF < 0.1 ? "Valid here: N_F ≪ 1" : "Only once N_F ≪ 1; not the pattern at this distance"}
-          tone="orange"
+
         />
-        <ResultCard label="Far field starts beyond" value={`z ≫ a²/λ = ${fmt(zFar_mm)} mm`} subtext="The distance where N_F = 1" tone="purple" />
+        <ResultCard label="Far field starts beyond" value={`z ≫ a²/λ = ${fmt(zFar_mm)} mm`} subtext="The distance where N_F = 1" />
       </div>
 
       {tooNear && (
-        <p className="mb-6 rounded-lg border border-yellow-700 bg-yellow-950/40 p-3 text-sm text-yellow-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           N_F = {fmt(NF, 3)} is above {MAX_CIRCULAR_FRESNEL_NUMBER}: the screen is so close that the pattern is the
           aperture&apos;s geometric shadow with fine edge fringes. The on-axis value above is the exact Rayleigh–Sommerfeld one; move the screen
           further or shrink the aperture to plot the pattern.
         </p>
       )}
       {edgePhase > 0.1 && (
-        <p className="mb-6 rounded-lg border border-yellow-700 bg-yellow-950/40 p-3 text-sm text-yellow-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           The Fresnel approximation drops a phase πa⁴/(4λz³) = {fmt(edgePhase, 2)} rad at the aperture edge, which is not ≪ 1:
           the {slit ? "on-axis value and the " : ""}plotted Fresnel pattern {slit ? "are" : "is"} only approximate. Use a larger z or a smaller aperture.
         </p>
       )}
       {angle > 0.1 && (
-        <p className="mb-6 rounded-lg border border-yellow-700 bg-yellow-950/40 p-3 text-sm text-yellow-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           The edge of the plot is {fmt(angle, 2)} rad off axis: beyond the paraxial Fresnel approximation, so expect errors
           there. Use z ≫ a.
         </p>
       )}
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         {slit ? (
           <p>I/I₀ = ½[(C(ξ₂) − C(ξ₁))² + (S(ξ₂) − S(ξ₁))²], ξ₁,₂ = √(2/(λz)) (∓a − x), with C and S the Fresnel integrals.</p>
         ) : (
@@ -150,7 +150,7 @@ export default function DiffractionIntegralPage() {
           />
         )}
         {heat && (
-          <div className="rounded-lg bg-gray-900 p-4">
+          <div className="rounded-lg bg-module p-4">
             <ChartPanel data={heat} layout={{
               paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
               title: { text: "Pattern on the screen" },

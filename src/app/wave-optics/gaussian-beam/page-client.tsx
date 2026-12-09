@@ -53,7 +53,7 @@ export default function GaussianBeamPage() {
           <button
             key={preset}
             onClick={() => setWavelength(preset)}
-            className={`rounded-full border px-3 py-1 text-sm transition ${wavelength === preset ? "border-blue-400 bg-blue-500/15 text-blue-200" : "border-gray-700 bg-gray-900 text-gray-300 hover:border-gray-500"}`}
+            className={`rounded-full border px-3 py-1 text-sm transition ${wavelength === preset ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}
           >
             {preset} nm
           </button>
@@ -67,30 +67,30 @@ export default function GaussianBeamPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-4">
-        <ResultCard label="Rayleigh range z_R" value={`${fmt(zR_mm)} mm`} tone="blue" />
-        <ResultCard label="Far-field divergence θ (half angle)" value={`${fmt(theta_mrad)} mrad`} tone="green" />
-        <ResultCard label="Beam parameter product w₀θ" value={`${fmt(bpp)} mm·mrad`} tone="yellow" />
-        <ResultCard label="Confocal parameter 2z_R" value={`${fmt(2 * zR_mm)} mm`} tone="purple" />
+        <ResultCard label="Rayleigh range z_R" value={`${fmt(zR_mm)} mm`} />
+        <ResultCard label="Far-field divergence θ (half angle)" value={`${fmt(theta_mrad)} mrad`} />
+        <ResultCard label="Beam parameter product w₀θ" value={`${fmt(bpp)} mm·mrad`} />
+        <ResultCard label="Confocal parameter 2z_R" value={`${fmt(2 * zR_mm)} mm`} />
       </div>
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="Beam radius w(z)" value={`${fmt(w_um)} µm`} tone="cyan" />
+        <ResultCard label="Beam radius w(z)" value={`${fmt(w_um)} µm`} />
         <ResultCard
           label="Wavefront radius R(z)"
           value={Number.isFinite(R_mm) ? `${fmt(R_mm)} mm` : "∞"}
           subtext={z_mm === 0 ? "Flat wavefront at the waist" : "Minimum |R| = 2z_R at z = ±z_R"}
-          tone="orange"
+
         />
-        <ResultCard label="Gouy phase ψ(z)" value={`${fmt(psiDeg)}°`} subtext="Total shift through focus: 180° (π)" tone="purple" />
+        <ResultCard label="Gouy phase ψ(z)" value={`${fmt(psiDeg)}°`} subtext="Total shift through focus: 180° (π)" />
       </div>
 
       {!paraxial && (
-        <p className="mb-6 rounded-lg border border-yellow-700 bg-yellow-950/40 p-3 text-sm text-yellow-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           The divergence exceeds 0.1 rad: the waist is only a few wavelengths across, so the paraxial Gaussian beam
           model loses accuracy.
         </p>
       )}
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>z<sub>R</sub> = πw₀²/λ, &nbsp; θ = λ/(πw₀)</p>
         <p>w(z) = w₀ √(1 + (z/z<sub>R</sub>)²), &nbsp; R(z) = z (1 + (z<sub>R</sub>/z)²)</p>
         <p>ψ(z) = arctan(z/z<sub>R</sub>), the Gouy phase: the extra phase relative to a plane wave in step with the beam at the

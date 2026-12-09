@@ -96,44 +96,44 @@ export default function ScintillationPage() {
       <div role="group" aria-label="Turbulence presets" className="flex gap-2 mb-8">
         {presets.map((p) => (
           <button key={p.label} onClick={() => setCz(p.cn2)}
-            className={`px-3 py-1 text-xs rounded border transition ${cz === p.cn2 ? "bg-blue-600 border-blue-500" : "bg-gray-800 border-gray-700 hover:border-blue-500"}`}>
+            className={`px-3 py-1 text-xs rounded border transition ${cz === p.cn2 ? "bg-screen border-phosphor-dim" : "bg-raised border-legend-3/35 hover:border-phosphor-dim"}`}>
             {p.label} ({p.cn2.toExponential(1)})
           </button>
         ))}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="Rytov variance σ_R²" value={fmt(results.sigmaR2)} tone="blue" subtext={`${regime} fluctuations`} />
-        <ResultCard label="Scintillation index σ_I² (point)" value={fmt(results.sigmaI2Point)} tone="purple" />
-        <ResultCard label={`σ_I² with D = ${apertureDiameter} m`} value={fmt(results.sigmaI2)} tone="green"
+        <ResultCard label="Rytov variance σ_R²" value={fmt(results.sigmaR2)} subtext={`${regime} fluctuations`} />
+        <ResultCard label="Scintillation index σ_I² (point)" value={fmt(results.sigmaI2Point)} />
+        <ResultCard label={`σ_I² with D = ${apertureDiameter} m`} value={fmt(results.sigmaI2)}
           subtext={`aperture averaging factor ${fmt(results.apertureFactor)}`} />
-        <ResultCard label="Fresnel zone √(L/k)" value={`${fmt(results.fresnel * 100)} cm`} tone="cyan" subtext="sets the aperture-averaging scale" />
-        <ResultCard label="Fried parameter r₀" value={`${fmt(results.r0 * 100)} cm`} tone="gray" subtext="plane wave" />
-        <ResultCard label="Fade probability, gamma-gamma" value={`${fmt(results.fadeGg3)} / ${fmt(results.fadeGg10)}`} tone="orange"
+        <ResultCard label="Fresnel zone √(L/k)" value={`${fmt(results.fresnel * 100)} cm`} subtext="sets the aperture-averaging scale" />
+        <ResultCard label="Fried parameter r₀" value={`${fmt(results.r0 * 100)} cm`} subtext="plane wave" />
+        <ResultCard label="Fade probability, gamma-gamma" value={`${fmt(results.fadeGg3)} / ${fmt(results.fadeGg10)}`}
           subtext="P(I < ⟨I⟩ − 3 dB) / P(I < ⟨I⟩ − 10 dB); Al-Habash, Andrews & Phillips 2001; with the aperture" />
-        <ResultCard label="Fade probability, log-normal" value={`${fmt(results.fade3)} / ${fmt(results.fade10)}`} tone="orange"
+        <ResultCard label="Fade probability, log-normal" value={`${fmt(results.fade3)} / ${fmt(results.fade10)}`}
           subtext={results.sigmaR2 >= 1
             ? "σ_R² ≥ 1: log-normal underestimates deep fades for a small receiver; see gamma-gamma"
             : "P(I < ⟨I⟩ − 3 dB) / P(I < ⟨I⟩ − 10 dB), log-normal"} />
       </div>
       {results.sigmaR2 >= 1 && (
-        <p role="status" className="mb-8 -mt-4 text-sm text-amber-400">
+        <p role="status" className="mb-8 -mt-4 text-sm text-signal">
           σ_R² ≥ 1: log-normal underestimates deep fades. Use gamma-gamma for a point or small receiver; for an aperture much larger than the Fresnel zone the true value lies between the two.
         </p>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Fade probability</h2>
           <ChartPanel bare data={fadeData} layout={chartLayout("Fade threshold below the mean (dB)", "P(I < threshold)", true)} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Scintillation vs distance</h2>
           <ChartPanel bare data={distanceData} layout={chartLayout("Distance (km)", "Variance", true)} />
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">σ_R² = 1.23 Cn² k^(7/6) L^(11/6),   d² = kD²/(4L)</p>
         <p className="font-mono">

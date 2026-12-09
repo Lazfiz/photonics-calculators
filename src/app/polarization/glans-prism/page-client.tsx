@@ -93,7 +93,7 @@ export default function GlansPrismPage() {
 
   return (
     <>
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 text-gray-300 text-sm font-mono space-y-1">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6 text-legend text-sm font-mono space-y-1">
         <p>sin φ = k<sub>x</sub> (air) → o and e waves in the crystal; at the hypotenuse k<sub>t</sub> = k<sub>x</sub> cos θ<sub>h</sub> + k<sub>z</sub> sin θ<sub>h</sub></p>
         <p>total internal reflection when k<sub>t</sub> ≥ n<sub>gap</sub>; polarized: the higher-index wave reflected, the other transmitted</p>
         <p>length/aperture L/A = tan θ<sub>h</sub></p>
@@ -104,7 +104,7 @@ export default function GlansPrismPage() {
           <button
             key={t}
             onClick={() => { setType(t); setCutAngleDeg(TYPES[t].hypotenuse); }}
-            className={`text-sm px-4 py-2 rounded ${type === t ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300 border border-gray-600"}`}
+            className={`text-sm px-4 py-2 rounded ${type === t ? "bg-screen text-phosphor" : "bg-raised text-legend border border-legend-3/50"}`}
           >
             {TYPES[t].label}
           </button>
@@ -125,7 +125,7 @@ export default function GlansPrismPage() {
       </div>
       <CrystalNote material={material} lambda={lambda} />
 
-      <p className="text-xs text-gray-500 mb-4">
+      <p className="text-xs text-legend-3 mb-4">
         θ<sub>h</sub>{" "}is the axial ray&apos;s angle of incidence on the hypotenuse (the angle between hypotenuse and entrance
         face). φ is the ray&apos;s angle in air from the entrance-face normal, in the plane of incidence of the hypotenuse;
         φ &gt; 0 meets the hypotenuse more steeply. The optic axis is parallel to the entrance face.
@@ -133,7 +133,7 @@ export default function GlansPrismPage() {
 
       <div className="flex flex-wrap gap-2 mb-6">
         {Number.isFinite(balanced) && (
-          <button onClick={() => setCutAngleDeg(Math.round((balanced / DEG) * 100) / 100)} className="text-xs bg-blue-900 hover:bg-blue-800 border border-blue-700 rounded px-2 py-1 text-blue-300">
+          <button onClick={() => setCutAngleDeg(Math.round((balanced / DEG) * 100) / 100)} className="text-xs bg-screen/40 hover:bg-screen border border-legend-3/35 rounded px-2 py-1 text-legend">
             Balanced θₕ ({fix(balanced / DEG, 2)}°): window centred on the axis
           </button>
         )}
@@ -141,35 +141,35 @@ export default function GlansPrismPage() {
 
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">n<sub>o</sub> / n<sub>e</sub></p>
-          <p className="text-xl font-bold text-blue-400">{fix(no, 5)} / {fix(ne, 5)}</p>
-          <p className="text-xs text-gray-500">critical angles {deg(Math.asin(gapIndex / no))} (o), {deg(Math.asin(gapIndex / ne))} (e, axial); passes the {passed} ray</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">n<sub>o</sub> / n<sub>e</sub></p>
+          <p className="text-xl font-bold text-legend">{fix(no, 5)} / {fix(ne, 5)}</p>
+          <p className="text-xs text-legend-3">critical angles {deg(Math.asin(gapIndex / no))} (o), {deg(Math.asin(gapIndex / ne))} (e, axial); passes the {passed} ray</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Polarizing window (external φ)</p>
-          <p className="text-xl font-bold text-green-400">{deg(w.lower)} … {deg(w.upper)}</p>
-          <p className="text-xs text-gray-500">full width {deg(w.upper - w.lower)}{w.axialPolarized ? "" : "; the axial ray is not polarized"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Polarizing window (external φ)</p>
+          <p className="text-xl font-bold text-legend">{deg(w.lower)} … {deg(w.upper)}</p>
+          <p className="text-xs text-legend-3">full width {deg(w.upper - w.lower)}{w.axialPolarized ? "" : "; the axial ray is not polarized"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Symmetric half-field</p>
-          <p className="text-2xl font-bold text-yellow-400">±{deg(w.halfField)}</p>
-          <p className="text-xs text-gray-500">lower edge: {w.lowerLimit ? LIMIT_TEXT[w.lowerLimit] : "—"}; upper: {w.upperLimit ? LIMIT_TEXT[w.upperLimit] : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Symmetric half-field</p>
+          <p className="text-2xl font-bold text-legend">±{deg(w.halfField)}</p>
+          <p className="text-xs text-legend-3">lower edge: {w.lowerLimit ? LIMIT_TEXT[w.lowerLimit] : "—"}; upper: {w.upperLimit ? LIMIT_TEXT[w.upperLimit] : "—"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Length / aperture</p>
-          <p className="text-2xl font-bold text-purple-400">{fix(Math.tan(hypotenuse), 3)}</p>
-          <p className="text-xs text-gray-500">per prism pair, L/A = tan θ<sub>h</sub></p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Length / aperture</p>
+          <p className="text-2xl font-bold text-legend">{fix(Math.tan(hypotenuse), 3)}</p>
+          <p className="text-xs text-legend-3">per prism pair, L/A = tan θ<sub>h</sub></p>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="bg-gray-900 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Tangential wave vector at the hypotenuse against φ</h3>
+        <div className="bg-module rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Tangential wave vector at the hypotenuse against φ</h3>
           <ChartPanel data={ktChart} layout={layout("External angle φ (°)", "kₜ (units of k₀)")} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Window edges against wavelength (this θ<sub>h</sub>)</h3>
+        <div className="bg-module rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Window edges against wavelength (this θ<sub>h</sub>)</h3>
           <ChartPanel data={spectralChart} layout={layout("Wavelength (nm)", "External angle (°)")} />
         </div>
       </div>

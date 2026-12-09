@@ -31,12 +31,12 @@ export default function PulseTrainTable({
   unit?: "pulse" | "pass";
 }) {
   const w = WORDS[unit];
-  const cell = (on: boolean) => `py-2 pr-4 ${on ? "font-semibold text-white" : ""}`;
+  const cell = (on: boolean) => `py-2 pr-4 ${on ? "font-semibold text-legend" : ""}`;
   // A limit that doesn't apply within the exposure (the photochemical one before 10 s) has no binding rule.
   return (
     <div className="overflow-x-auto mb-4">
-      <table className="w-full text-sm text-left text-gray-300">
-        <thead className="text-gray-400 border-b border-gray-800">
+      <table className="w-full text-sm text-left text-legend">
+        <thead className="text-legend-2 border-b border-seam">
           <tr>
             <th className="py-2 pr-4 font-normal">Limit</th>
             <th className="py-2 pr-4 font-normal">{w.single}</th>
@@ -52,14 +52,14 @@ export default function PulseTrainTable({
             const ratio = value / l.qMax;
             const total = l.passes ?? result.pulses;
             return (
-              <tr key={l.kind} className="border-b border-gray-900 align-top">
+              <tr key={l.kind} className="border-b border-seam align-top">
                 <td className="py-2 pr-4">{LIMIT_LABELS[l.kind]}</td>
                 <td className={cell(applies && l.rule === 1)}>{Number.isFinite(l.singlePulse) ? w.fmt(l.singlePulse) : "n/a before 10 s"}</td>
                 <td className={cell(applies && l.rule === 2)}>
                   {Number.isFinite(l.group) ? (
                     <>
                       {w.fmt(l.group)}
-                      <span className="block text-xs text-gray-500">
+                      <span className="block text-xs text-legend-3">
                         {l.groupPulses === total ? "full train" : "worst group"}: {fmtCount(l.groupPulses)} {w.plural}
                       </span>
                     </>
@@ -71,7 +71,7 @@ export default function PulseTrainTable({
                   {Number.isFinite(l.reduced) ? (
                     <>
                       {w.fmt(l.reduced)}
-                      <span className="block text-xs text-gray-500">
+                      <span className="block text-xs text-legend-3">
                         C_P = {fmtNum(l.cp)}, n = {fmtCount(l.cpCount)}
                         {l.perGroup > 1 ? ` groups of ${fmtCount(l.perGroup)} ${w.plural} in T_i` : ""}
                       </span>
@@ -82,18 +82,18 @@ export default function PulseTrainTable({
                 </td>
                 <td className="py-2 pr-4">{w.fmt(l.qMax)}</td>
                 {applies ? (
-                  <td className={`py-2 ${ratio > 1 ? "text-red-400" : "text-green-400"}`}>
+                  <td className={`py-2 ${ratio > 1 ? "text-signal" : "text-phosphor"}`}>
                     {fmtNum(ratio)}× {ratio > 1 ? "(exceeds)" : "(within)"}
                   </td>
                 ) : (
-                  <td className="py-2 text-gray-500">doesn&apos;t apply</td>
+                  <td className="py-2 text-legend-3">doesn&apos;t apply</td>
                 )}
               </tr>
             );
           })}
         </tbody>
       </table>
-      <p className="text-xs text-gray-500 mt-2">
+      <p className="text-xs text-legend-3 mt-2">
         {w.note}{" "}Rule 3 applies to the retinal thermal limit only; &quot;—&quot; means the rule doesn&apos;t apply (rule 2
         needs two {w.plural}).
       </p>

@@ -47,14 +47,14 @@ export default function ModulationTransferPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-6">
-        <ResultCard label="Nyquist frequency" value={`${(nyquist / 1000).toFixed(1)} lp/mm`} subtext="f_N = 1/(2p)" tone="blue" />
-        <ResultCard label="MTF at Nyquist" value={pct(atNyquist.total)} subtext="product of the three terms" tone="yellow" />
-        <ResultCard label="Pixel aperture at Nyquist" value={pct(atNyquist.pixel)} subtext={`active width ${(aperture * 1e6).toFixed(2)} µm; 2/π = 63.7 % at 100 % fill`} tone="purple" />
-        <ResultCard label="Charge spread at Nyquist" value={pct(atNyquist.diffusion)} subtext="1/(1 + (2π f ℓ)²)" tone="green" />
-        <ResultCard label="Optical blur at Nyquist" value={pct(atNyquist.blur)} subtext="exp(−2π² σ² f²)" tone="red" />
+        <ResultCard label="Nyquist frequency" value={`${(nyquist / 1000).toFixed(1)} lp/mm`} subtext="f_N = 1/(2p)" />
+        <ResultCard label="MTF at Nyquist" value={pct(atNyquist.total)} subtext="product of the three terms" />
+        <ResultCard label="Pixel aperture at Nyquist" value={pct(atNyquist.pixel)} subtext={`active width ${(aperture * 1e6).toFixed(2)} µm; 2/π = 63.7 % at 100 % fill`} />
+        <ResultCard label="Charge spread at Nyquist" value={pct(atNyquist.diffusion)} subtext="1/(1 + (2π f ℓ)²)" />
+        <ResultCard label="Optical blur at Nyquist" value={pct(atNyquist.blur)} subtext="exp(−2π² σ² f²)" />
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6 text-sm text-gray-300 space-y-1">
+      <div className="bg-module rounded p-4 mb-6 text-sm text-legend space-y-1">
         <p>MTF(f) = |sinc(π f a)| · 1/(1 + (2π f ℓ)²) · exp(−2π² σ² f²), with a = p·√FF for a square active area.</p>
         <p>ℓ is the 1/e length of an exponential line spread, e<sup>−|x|/ℓ</sup>/(2ℓ). It is a fitted spread, not the minority-carrier diffusion length: for the Seib diffusion model with depletion depth and wavelength, use the pixel crosstalk calculator.</p>
       </div>

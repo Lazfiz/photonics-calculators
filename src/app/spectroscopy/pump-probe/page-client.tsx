@@ -108,7 +108,7 @@ export default function PumpProbePage() {
 
   return (
     <>
-      <h2 className="text-lg font-semibold text-white mb-3">Pump and sample</h2>
+      <h2 className="text-lg font-semibold text-legend mb-3">Pump and sample</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-6">
         <ValidatedNumberInput label="Pump Wavelength (nm)" value={pumpRaw} onChange={setPump} min={200} max={3000} step="10" />
         <ValidatedNumberInput label="Pump Fluence (µJ/cm²)" value={fluenceRaw} onChange={setFluence} min={0} max={1e5} step="10" />
@@ -117,7 +117,7 @@ export default function PumpProbePage() {
         <ValidatedNumberInput label="Ground-State Absorbance at Bleach Peak" value={gsAbsRaw} onChange={setGsAbs} min={0} max={5} step="0.05" />
       </div>
 
-      <h2 className="text-lg font-semibold text-white mb-3">Kinetics A → B → ground state</h2>
+      <h2 className="text-lg font-semibold text-legend mb-3">Kinetics A → B → ground state</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
         <ValidatedNumberInput label="τ₁, A → B (ps)" value={tau1Raw} onChange={setTau1} min={0.001} max={1e6} step="0.1" />
         <ValidatedNumberInput label="τ₂, B → ground state (ps)" value={tau2Raw} onChange={setTau2} min={0.001} max={1e6} step="1" />
@@ -125,7 +125,7 @@ export default function PumpProbePage() {
         <ValidatedNumberInput label="Max Delay (ps)" value={tMaxRaw} onChange={setTMax} min={0.01} max={1e6} step="5" />
       </div>
 
-      <h2 className="text-lg font-semibold text-white mb-3">Bands (Gaussian; strength = peak ε relative to the ground-state peak)</h2>
+      <h2 className="text-lg font-semibold text-legend mb-3">Bands (Gaussian; strength = peak ε relative to the ground-state peak)</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
         <ValidatedNumberInput label="Ground-State Band Centre (nm)" value={gsRaw} onChange={setGs} min={100} max={5000} step="5" />
         <ValidatedNumberInput label="Ground-State Band FWHM (nm)" value={gsWRaw} onChange={setGsW} min={1} max={2000} step="5" />
@@ -140,37 +140,37 @@ export default function PumpProbePage() {
         <ValidatedNumberInput label="ESA of B Strength" value={esbSRaw} onChange={setEsbS} min={0} max={100} step="0.1" />
       </div>
 
-      <h2 className="text-lg font-semibold text-white mb-3">Probe</h2>
+      <h2 className="text-lg font-semibold text-legend mb-3">Probe</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
         <ValidatedNumberInput label="Kinetic-Trace Wavelength (nm)" value={probeRaw} onChange={setProbe} min={100} max={5000} step="5" />
         <ValidatedNumberInput label="Spectrum From (nm)" value={minRaw} onChange={setMin} min={100} max={5000} step="10" />
         <ValidatedNumberInput label="Spectrum To (nm)" value={maxRaw} onChange={setMax} min={100} max={5000} step="10" />
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Spectrum Delays (ps, comma-separated, up to 8)</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Spectrum Delays (ps, comma-separated, up to 8)</span>
           <input type="text" value={delays} onChange={(e) => setDelays(e.target.value)}
-            className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white" />
+            className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend" />
         </label>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Mean Excited Fraction f̄" value={`${fmt(f * 100, 3)} %`} tone={saturated ? "orange" : "green"}
+        <ResultCard label="Mean Excited Fraction f̄" value={`${fmt(f * 100, 3)} %`} status={saturated ? "orange" : "green"}
           subtext={saturated ? `front face σJ = ${fmt(frontFace, 3)}: saturation, the linear estimate is too high` : `σ = ${fmt(sigmaPump * 1e4, 4)} cm², ${fmt(photons * 1e-4, 4)} photons/cm², front face ${fmt(frontFace * 100, 3)} %`} />
-        <ResultCard label={`Largest |ΔA| at ${fmt(probe * 1e9, 4)} nm`} value={`${fmt(peak * 1e3, 3)} mOD`} tone="blue"
+        <ResultCard label={`Largest |ΔA| at ${fmt(probe * 1e9, 4)} nm`} value={`${fmt(peak * 1e3, 3)} mOD`}
           subtext={`at ${fmt(times[peakIdx] / ps, 3)} ps; ΔT/T = ${fmt(deltaTOverT(peak) * 100, 3)} %`} />
-        <ResultCard label="B Population Maximum" value={`${fmt(tPeakB / ps, 4)} ps`} tone="yellow"
+        <ResultCard label="B Population Maximum" value={`${fmt(tPeakB / ps, 4)} ps`}
           subtext={`ln(k₁/k₂)/(k₁ − k₂) without IRF; n_B = ${fmt(sequentialPopulations(tPeakB, tau1, tau2).b, 4)}`} />
-        <ResultCard label="Photon Energies" value={`${fmt(hc_eV_nm / pumpNm, 4)} eV pump`} tone="purple"
+        <ResultCard label="Photon Energies" value={`${fmt(hc_eV_nm / pumpNm, 4)} eV pump`}
           subtext={`probe ${fmt(hc_eV_nm / (probe * 1e9), 4)} eV`} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend space-y-1">
         <p>Sequential populations after the pump: n_A = e^(−t/τ₁), n_B = τ₂/(τ₂ − τ₁) · (e^(−t/τ₂) − e^(−t/τ₁)); the ground state stays depleted by n_A + n_B until B decays.</p>
         <p>ΔA(λ, t) = f̄ · A_GS · [−(n_A + n_B) g_GS(λ) + n_A (r_ESA g_ESA(λ) − r_SE g_SE(λ)) + n_B r_B g_B(λ)]: bleach and stimulated emission are negative, excited-state absorption positive.</p>
         <p>Excited fraction (linear regime, averaged over depth): f̄ = σJ (1 − 10^(−A_p))/(A_p ln 10), σ = ln 10 · ε/N_A, J = Fλ/(hc). Each exponential is convolved with the Gaussian pump-probe cross-correlation in closed form.</p>
-        <p className="text-gray-400">A band with strength 0 drops out. ΔT/T = 10^(−ΔA) − 1. Coherent artefacts at time zero, anisotropy (magic-angle probing assumed) and pump saturation are not modelled.</p>
+        <p className="text-legend-2">A band with strength 0 drops out. ΔT/T = 10^(−ΔA) − 1. Coherent artefacts at time zero, anisotropy (magic-angle probing assumed) and pump saturation are not modelled.</p>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <ChartPanel data={kinetics} layout={{
           paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#d1d5db" },
           title: { text: `Kinetic Trace at ${fmt(probe * 1e9, 4)} nm`, font: { color: "white" } },
@@ -180,7 +180,7 @@ export default function PumpProbePage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <ChartPanel data={spectra} layout={{
           paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#d1d5db" },
           title: { text: "Transient Absorption Spectra", font: { color: "white" } },
@@ -190,7 +190,7 @@ export default function PumpProbePage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <ChartPanel data={populations} layout={{
           paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#d1d5db" },
           title: { text: "Populations (fraction of excited molecules)", font: { color: "white" } },

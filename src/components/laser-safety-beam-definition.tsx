@@ -22,20 +22,20 @@ export default function LaserSafetyBeamDefinition({
 }) {
   const id = useId();
   return (
-    <div className="rounded-lg border border-gray-800 bg-gray-900 p-4">
-      <label htmlFor={id} className="block text-sm text-gray-300">
+    <div className="rounded-lg border border-seam bg-module p-4">
+      <label htmlFor={id} className="block text-sm text-legend">
         {withDivergence ? "Diameter and divergence quoted at" : "Diameter quoted at"}
       </label>
       <select
         id={id}
         value={value}
         onChange={(e) => onChange(parseBeamDefinition(e.target.value))}
-        className="mt-3 w-full rounded border border-gray-700 bg-gray-950 px-3 py-2 text-white"
+        className="mt-3 w-full rounded border border-legend-3/35 bg-chassis px-3 py-2 text-legend"
       >
         <option value="1/e2">1/e² of peak (data sheets)</option>
         <option value="1/e">1/e of peak (ANSI Z136.1, IEC 60825-1)</option>
       </select>
-      <p className="mt-2 text-xs leading-5 text-gray-400">
+      <p className="mt-2 text-xs leading-5 text-legend-2">
         The standards use 1/e values; 1/e² values are divided by √2. If unsure, pick 1/e²: it errs on the safe side.
       </p>
     </div>

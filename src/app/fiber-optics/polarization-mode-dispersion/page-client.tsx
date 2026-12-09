@@ -89,31 +89,31 @@ export default function PMDPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="Mean DGD (PMD value)" value={`${fmt(calc.mean_ps)} ps`} tone="blue" subtext="⟨Δτ⟩ = PMD · √L" />
-        <ResultCard label="RMS DGD" value={`${fmt(calc.rms_ps)} ps`} tone="purple" subtext="⟨Δτ²⟩^½ = ⟨Δτ⟩ / 0.921" />
+        <ResultCard label="Mean DGD (PMD value)" value={`${fmt(calc.mean_ps)} ps`} subtext="⟨Δτ⟩ = PMD · √L" />
+        <ResultCard label="RMS DGD" value={`${fmt(calc.rms_ps)} ps`} subtext="⟨Δτ²⟩^½ = ⟨Δτ⟩ / 0.921" />
         <ResultCard
           label="Mean DGD / bit period"
           value={fmt(calc.meanOverT)}
-          tone={withinRule ? "green" : "red"}
+          status={withinRule ? "green" : "red"}
           subtext={withinRule ? "within the ≤ 0.1 rule of thumb" : "exceeds the ≤ 0.1 rule of thumb"}
         />
-        <ResultCard label="PMD-limited length" value={`${fmt(calc.maxLength_km)} km`} tone="yellow" subtext={`mean DGD ≤ 0.1 bit period at ${bitRate} Gb/s`} />
+        <ResultCard label="PMD-limited length" value={`${fmt(calc.maxLength_km)} km`} subtext={`mean DGD ≤ 0.1 bit period at ${bitRate} Gb/s`} />
         <ResultCard
           label={`Max DGD (${maxToMean} × mean)`}
           value={`${fmt(calc.maxDgd_ps)} ps`}
-          tone="orange"
+
           subtext={`${fmt(calc.maxOverT)} bit periods`}
         />
         <ResultCard
           label="Probability DGD exceeds it"
           value={fmt(calc.pOut)}
-          tone="gray"
+
           subtext={`≈ ${fmtOutage(calc.pOut)}`}
         />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-lg font-semibold mb-3">DGD Distribution (Maxwellian)</h3>
           <ChartPanel data={distributionData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -123,7 +123,7 @@ export default function PMDPage() {
             legend: { x: 0.6, y: 0.98, bgcolor: "transparent", font: { color: "#9ca3af", size: 11 } },
           }} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-lg font-semibold mb-3">Mean DGD / Bit Period vs Distance</h3>
           <ChartPanel data={distanceData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -135,9 +135,9 @@ export default function PMDPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">⟨Δτ⟩ = PMD·√L,   f(Δτ) = √(2/π) Δτ²/σ³ · exp(−Δτ²/2σ²),   σ = ⟨Δτ⟩√(π/8)</p>
           <p className="font-mono">P(DGD &gt; Δτ) = erfc(u/√2) + √(2/π) u e^(−u²/2),   u = Δτ/σ</p>
           <p>

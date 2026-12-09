@@ -56,7 +56,7 @@ export default function BeamDiameterConversionPage() {
             <p>I(r) = I₀ exp(−2r²/w²)</p>
             <p>P(inside d) / P = 1 − exp(−d² / (2w²))</p>
           </div>
-          <p className="text-sm text-gray-400">
+          <p className="text-sm text-legend-2">
             The IEC 60825-1 and ANSI Z136.1 &ldquo;beam diameter&rdquo;, used in the exposure limits and hazard
             distances, is the 1/e diameter (the circle that holds 63 % of the power). Datasheets often quote the 1/e²
             diameter instead, which is √2 larger.
@@ -67,12 +67,12 @@ export default function BeamDiameterConversionPage() {
           <h2 className="text-lg font-semibold mb-4">Input</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="diameter-type" className="block text-sm text-gray-400 mb-1">Diameter Type</label>
+              <label htmlFor="diameter-type" className="block text-sm text-legend-2 mb-1">Diameter Type</label>
               <select
                 id="diameter-type"
                 value={inputType}
                 onChange={(e) => setInputType(e.target.value)}
-                className="w-full bg-[#1a1a2e] border border-gray-700 rounded-lg p-2 text-white"
+                className="w-full bg-[#1a1a2e] border border-legend-3/35 rounded-lg p-2 text-legend"
               >
                 <option value="1e2">1/e² diameter</option>
                 <option value="1e">1/e diameter</option>
@@ -94,10 +94,10 @@ export default function BeamDiameterConversionPage() {
               { label: "FWHM", value: fmtLen(conversions.fwhm), unit: "mm", highlight: inputType === "fwhm", note: fmtPct(conversions.pFwhm) + " of the power inside" },
               { label: "Beam radius w (1/e²)", value: fmtLen(conversions.w), unit: "mm", highlight: false, note: "w = d(1/e²) / 2" },
             ].map(item => (
-              <div key={item.label} className={`bg-[#0d0d14] rounded-lg p-4 ${item.highlight ? "border border-blue-500" : ""}`}>
-                <p className="text-xs text-gray-500 mb-1">{item.label}</p>
-                <p className="text-xl font-bold">{item.value} <span className="text-sm text-gray-400">{item.unit}</span></p>
-                <p className="text-xs text-gray-400 mt-1">{item.note}</p>
+              <div key={item.label} className={`bg-[#0d0d14] rounded-lg p-4 ${item.highlight ? "border border-phosphor-dim" : ""}`}>
+                <p className="text-xs text-legend-3 mb-1">{item.label}</p>
+                <p className="text-xl font-bold">{item.value} <span className="text-sm text-legend-2">{item.unit}</span></p>
+                <p className="text-xs text-legend-2 mt-1">{item.note}</p>
               </div>
             ))}
           </div>
@@ -105,9 +105,9 @@ export default function BeamDiameterConversionPage() {
           <div className="mt-4 bg-[#0d0d14] rounded-lg p-4">
             <h3 className="text-sm font-semibold mb-2">Intensity Ratios (relative to peak)</h3>
             <div className="grid grid-cols-3 gap-4 text-sm">
-              <div><span className="text-gray-400">At 1/e² radius:</span> {fmtPct(conversions.i1e2)}</div>
-              <div><span className="text-gray-400">At 1/e radius:</span> {fmtPct(conversions.i1e)}</div>
-              <div><span className="text-gray-400">At FWHM radius:</span> {fmtPct(conversions.iFwhm)}</div>
+              <div><span className="text-legend-2">At 1/e² radius:</span> {fmtPct(conversions.i1e2)}</div>
+              <div><span className="text-legend-2">At 1/e radius:</span> {fmtPct(conversions.i1e)}</div>
+              <div><span className="text-legend-2">At FWHM radius:</span> {fmtPct(conversions.iFwhm)}</div>
             </div>
           </div>
         </div>
@@ -160,7 +160,7 @@ export default function BeamDiameterConversionPage() {
               }}
             />
           ) : (
-            <p className="text-sm text-gray-400">Enter a diameter above to see the profile.</p>
+            <p className="text-sm text-legend-2">Enter a diameter above to see the profile.</p>
           )}
         </div>
       </div>

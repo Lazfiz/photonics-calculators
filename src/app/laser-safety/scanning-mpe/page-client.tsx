@@ -14,7 +14,7 @@ import { axisDiameterAt } from "../../../physics/laser-safety/hazard-distance";
 import { angularScan, scannedBeamLimits, stationaryMaxPower } from "../../../physics/laser-safety/scanned-beam";
 
 const RULE_NAMES = { 1: "single pass", 2: "groups of passes (average)", 3: "C_P × single pass" } as const;
-const selectClass = "mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white";
+const selectClass = "mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend";
 
 /** Where that unintended-viewing time at this wavelength (nm) comes from: ICNIRP 2013 (p. 286) or this site's stand-in. */
 const standardTimeNote = (nm: number) =>
@@ -95,21 +95,21 @@ export default function ScanningMPEPage() {
         <ValidatedNumberInput label="Eye distance from the scanner (cm)" value={distanceRaw} onChange={setDistance} min={0.1} step="any" />
         <ValidatedNumberInput label="Scan angle, full (°)" value={scanAngleRaw} onChange={setScanAngle} min={0.01} max={360} step="any" />
         <ValidatedNumberInput label="Scan rate (sweeps or periods per s)" value={scanRateRaw} onChange={setScanRate} min={0.001} step="any" />
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Scan pattern (triangle: both; sawtooth, polygon: one)</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Scan pattern (triangle: both; sawtooth, polygon: one)</span>
           <select value={both ? "both" : "one"} onChange={(e) => setDirection(e.target.value)} className={selectClass}>
             <option value="both">Both directions</option>
             <option value="one">One direction</option>
           </select>
         </label>
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Exposure time</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Exposure time</span>
           <select value={custom ? "custom" : "standard"} onChange={(e) => setExposureBasis(e.target.value)} className={selectClass}>
             <option value="standard">Unintended viewing (ICNIRP 2013)</option>
             <option value="custom">Enter a time</option>
           </select>
           {!custom && Number.isFinite(standardT) ? (
-            <span className="mt-2 block text-xs text-gray-400">
+            <span className="mt-2 block text-xs text-legend-2">
               {fmtNum(standardT)} s: {standardTimeNote(wavelength)}
             </span>
           ) : null}
@@ -121,16 +121,16 @@ export default function ScanningMPEPage() {
       </div>
 
       {custom && customT < standardT ? (
-        <p className="text-amber-300 mb-4">{unintendedTimeWarning(lambda, customT)}</p>
+        <p className="text-signal mb-4">{unintendedTimeWarning(lambda, customT)}</p>
       ) : null}
 
       {result.status === "noClearance" ? (
-        <p className="text-amber-300 mb-4">
+        <p className="text-signal mb-4">
           At {fmtDistance(r)} the sweep is {fmtDistance(scan.sweep)} long, less than a limit&apos;s averaging aperture plus the{" "}
           {fmtNum(d * 1e3)} mm beam: the beam never leaves the eye. Treat it as a stationary beam (below).
         </p>
       ) : !ok ? (
-        <p className="text-amber-300 mb-4">
+        <p className="text-signal mb-4">
           {covered
             ? "The passes overlap or the exposure is shorter than one pass: treat the beam as stationary (below)."
             : "The eye limits cover 180 nm to 1 mm."}
@@ -141,25 +141,25 @@ export default function ScanningMPEPage() {
             <ResultCard main="safety"
               label="Max beam power, scanned"
               value={fmtPower(result.pMax)}
-              tone="yellow"
+
               subtext={`${result.limiting ? LIMIT_LABELS[result.limiting] : ""}, rule ${result.rule}: ${result.rule ? RULE_NAMES[result.rule] : ""}`}
             />
             <ResultCard
               label="Your power / max"
               value={`${fmtNum(ratio)}×`}
-              tone={ratio > 1 ? "red" : "green"}
+              status={ratio > 1 ? "red" : "green"}
               subtext={ratio > 1 ? `Exceeds: eyewear OD ${fmtNum(Math.log10(ratio))} needed` : "Within every eye limit"}
             />
             <ResultCard
               label="Pass over the eye"
               value={fmtTime(binding.passDuration)}
-              tone="blue"
+
               subtext={`${fmtNum(scan.speed)} m/s across ${binding.actual ? "the beam's peak" : `${fmtNum(binding.aperture * 1e3)} mm`}, ${binding.passes.toLocaleString("en-US")} passes in ${fmtNum(T)} s; beam ${fmtNum(d * 1e3)} mm`}
             />
             <ResultCard
               label="Scanning allows"
               value={`${fmtNum(result.pMax / stationary)}×`}
-              tone="cyan"
+
               subtext={`the power of the beam held still on the eye for ${fmtNum(T)} s (${fmtPower(stationary)})`}
             />
           </div>
@@ -172,7 +172,7 @@ export default function ScanningMPEPage() {
           <ResultCard
             label="If the scan stops: limit reached after"
             value={fmtTime(stopped.tMax)}
-            tone={stopped.tMax >= T ? "green" : "red"}
+            status={stopped.tMax >= T ? "green" : "red"}
             subtext={
               stopped.tMax >= T
                 ? `A stopped beam stays within the limits for ${fmtNum(T)} s.`
@@ -182,13 +182,13 @@ export default function ScanningMPEPage() {
           <ResultCard
             label="Max beam power, held still"
             value={fmtPower(stationary)}
-            tone={P > stationary ? "red" : "green"}
+            status={P > stationary ? "red" : "green"}
             subtext={`For ${fmtNum(T)} s; yours is ${fmtNum(P / stationary)}× that.`}
           />
         </div>
       ) : null}
 
-      <div className="text-sm text-gray-400 mb-8 space-y-2">
+      <div className="text-sm text-legend-2 mb-8 space-y-2">
         <p>
           A beam that sweeps across the eye delivers one pulse each time it crosses the pupil, and ICNIRP 2013
           (Health Phys. 105:271, p. 287) applies its repetitive-pulse rules to it: (1) each pass within the limit for one
@@ -224,7 +224,7 @@ export default function ScanningMPEPage() {
         </p>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <ChartPanel
           data={chartData}
           layout={{
@@ -233,7 +233,7 @@ export default function ScanningMPEPage() {
             margin: { t: 30, r: 30, b: 50, l: 70 },
           }}
         />
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Largest beam power against the distance of the eye from the scanner, scanned (blue) and held still (dotted), for this beam,
           scan and exposure. Closer in, the beam is slower and each pass longer, so the scanned limit falls; where the
           sweep no longer clears the pupil the scanned line stops.

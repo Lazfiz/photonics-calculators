@@ -58,27 +58,27 @@ export default function PointAheadPage() {
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={100} max={20000} step="any" />
         <ValidatedNumberInput label="TX Aperture Diameter (cm)" value={apertureRaw} onChange={setAperture} min={0.01} max={1000} step="any" />
       </div>
-      <div className="flex flex-wrap items-center gap-2 mb-8 text-xs text-gray-400">
+      <div className="flex flex-wrap items-center gap-2 mb-8 text-xs text-legend-2">
         <span>Presets:</span>
         {PRESETS.map((p) => (
           <button key={p.name} type="button" onClick={() => { setRange(Math.round(p.range / 1e3)); setVelocity(Number((p.v / 1e3).toFixed(3))); }}
-            className="bg-gray-800 hover:bg-gray-700 px-2 py-1 rounded text-gray-300">
+            className="bg-raised hover:bg-legend-3/20 px-2 py-1 rounded text-legend">
             {p.name} ({(p.v / 1e3).toFixed(2)} km/s)
           </button>
         ))}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="Point-ahead angle 2v⊥/c" value={`${(r.theta * 1e6).toFixed(2)} µrad`} tone="cyan" subtext="independent of range" />
-        <ResultCard label="Diffraction half-angle 1.22λ/D" value={`${fmt(r.airy * 1e6)} µrad`} tone="gray" subtext="first null of a uniformly filled aperture" />
-        <ResultCard label="Point-ahead / half-angle" value={fmt(r.ratio)} tone={r.ratio < 0.1 ? "green" : r.ratio < 1 ? "yellow" : "red"}
+        <ResultCard label="Point-ahead angle 2v⊥/c" value={`${(r.theta * 1e6).toFixed(2)} µrad`} subtext="independent of range" />
+        <ResultCard label="Diffraction half-angle 1.22λ/D" value={`${fmt(r.airy * 1e6)} µrad`} subtext="first null of a uniformly filled aperture" />
+        <ResultCard label="Point-ahead / half-angle" value={fmt(r.ratio)} status={r.ratio < 0.1 ? "green" : r.ratio < 1 ? "yellow" : "red"}
           subtext={r.ratio < 0.1 ? "small: the beam still covers the target" : "the beam must be steered ahead"} />
-        <ResultCard label="Miss distance without point-ahead" value={`${fmt(r.miss)} m`} tone="orange" subtext="θ_PA × R at the far terminal" />
-        <ResultCard label="One-way light time R/c" value={`${fmt(r.tof * 1e3)} ms`} tone="blue" subtext={`round trip ${fmt(2 * r.tof * 1e3)} ms`} />
+        <ResultCard label="Miss distance without point-ahead" value={`${fmt(r.miss)} m`} subtext="θ_PA × R at the far terminal" />
+        <ResultCard label="One-way light time R/c" value={`${fmt(r.tof * 1e3)} ms`} subtext={`round trip ${fmt(2 * r.tof * 1e3)} ms`} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 mb-6">
-        <h2 className="text-sm font-semibold text-gray-300 mb-2">Point-ahead angle vs transverse velocity</h2>
+      <div className="bg-module border border-seam rounded-xl p-4 mb-6">
+        <h2 className="text-sm font-semibold text-legend mb-2">Point-ahead angle vs transverse velocity</h2>
         <ChartPanel bare data={plotData} layout={{
           xaxis: { title: "v⊥ (km/s)", color: "#9ca3af", gridcolor: "#374151" },
           yaxis: { title: "Angle (µrad)", color: "#9ca3af", gridcolor: "#374151" },
@@ -86,7 +86,7 @@ export default function PointAheadPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-xl p-5 text-sm text-gray-400 space-y-2">
+      <div className="bg-module border border-seam rounded-xl p-5 text-sm text-legend-2 space-y-2">
         <p>
           The beacon from the far terminal shows where it was R/c ago, and the transmitted beam arrives R/c later, so the
           transmit direction must lead the received beacon by θ<sub>PA</sub>{" "}= 2v⊥/c. Use the transverse velocity in an

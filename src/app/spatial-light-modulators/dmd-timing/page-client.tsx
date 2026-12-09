@@ -29,10 +29,10 @@ const hz = (f: number) => (Number.isFinite(f) ? (f >= 1e3 ? `${sig(f / 1e3)} kHz
 function Toggle<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2">
-      <span className="text-sm text-gray-400 mr-1">{label}</span>
+      <span className="text-sm text-legend-2 mr-1">{label}</span>
       {options.map(([v, text]) => (
         <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)}
-          className={`text-sm px-4 py-2 rounded ${value === v ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300 border border-gray-600"}`}>
+          className={`text-sm px-4 py-2 rounded ${value === v ? "bg-screen text-phosphor" : "bg-raised text-legend border border-legend-3/50"}`}>
           {text}
         </button>
       ))}
@@ -70,41 +70,41 @@ function Timeline({ planes, grey, dark, tiMin }: { planes: number[]; grey: numbe
   return (
     <div ref={ref}>
       <svg width={width} height={TL_HEIGHT} role="img" aria-label={label} className="block">
-        <rect x={PAD.left} y={top} width={w} height={barH} fill="#030712" stroke="#374151" />
+        <rect x={PAD.left} y={top} width={w} height={barH} fill="#070d09" stroke="#3f6b4c" />
         {planes.map((p, i) => {
           const on = valid && ((grey >> i) & 1) === 1;
           const x0 = X(starts[i]), x1 = X(starts[i] + p);
           return (
             <g key={i}>
-              <rect x={x0} y={top} width={Math.max(x1 - x0, 0.5)} height={barH} fill={on ? "#fbbf24" : "#1f2937"} stroke="#030712" strokeWidth={x1 - x0 > 3 ? 1 : 0} />
-              {x1 - x0 > 22 && <text x={(x0 + x1) / 2} y={top + barH / 2 + 4} fill={on ? "#111827" : "#9ca3af"} fontSize={11} textAnchor="middle">b{i}</text>}
+              <rect x={x0} y={top} width={Math.max(x1 - x0, 0.5)} height={barH} fill={on ? "#b8921c" : "#1d3826"} stroke="#070d09" strokeWidth={x1 - x0 > 3 ? 1 : 0} />
+              {x1 - x0 > 22 && <text x={(x0 + x1) / 2} y={top + barH / 2 + 4} fill={on ? "#070d09" : "#b8b2a6"} fontSize={11} textAnchor="middle">b{i}</text>}
             </g>
           );
         })}
         {dark > 0 && (
           <g>
-            <rect x={X(exposure)} y={top} width={X(exposure + dark) - X(exposure)} height={barH} fill="url(#dark-hatch)" stroke="#374151" />
-            {X(exposure + dark) - X(exposure) > 36 && <text x={(X(exposure) + X(exposure + dark)) / 2} y={top - 6} fill="#9ca3af" fontSize={11} textAnchor="middle">dark</text>}
+            <rect x={X(exposure)} y={top} width={X(exposure + dark) - X(exposure)} height={barH} fill="url(#dark-hatch)" stroke="#3f6b4c" />
+            {X(exposure + dark) - X(exposure) > 36 && <text x={(X(exposure) + X(exposure + dark)) / 2} y={top - 6} fill="#b8b2a6" fontSize={11} textAnchor="middle">dark</text>}
           </g>
         )}
         <defs>
           <pattern id="dark-hatch" width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <line x1={0} y1={0} x2={0} y2={6} stroke="#4b5563" strokeWidth={2} />
+            <line x1={0} y1={0} x2={0} y2={6} stroke="#9a9488" strokeWidth={2} />
           </pattern>
         </defs>
         {Number.isFinite(tiMin) && (
           <g>
-            <line x1={X(tiMin)} x2={X(tiMin)} y1={top - 14} y2={top + barH + 6} stroke="#f87171" strokeDasharray="4 3" strokeWidth={1.5} />
-            <text x={Math.min(X(tiMin), PAD.left + w - 2)} y={top - 16} fill="#f87171" fontSize={11} textAnchor={X(tiMin) > PAD.left + w - 60 ? "end" : "middle"}>TI min</text>
+            <line x1={X(tiMin)} x2={X(tiMin)} y1={top - 14} y2={top + barH + 6} stroke="#d95f55" strokeDasharray="4 3" strokeWidth={1.5} />
+            <text x={Math.min(X(tiMin), PAD.left + w - 2)} y={top - 16} fill="#d95f55" fontSize={11} textAnchor={X(tiMin) > PAD.left + w - 60 ? "end" : "middle"}>TI min</text>
           </g>
         )}
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={X(t / k)} x2={X(t / k)} y1={top + barH} y2={top + barH + 5} stroke="#6b7280" />
-            <text x={X(t / k)} y={top + barH + 18} fill="#9ca3af" fontSize={TICK_FONT} textAnchor="middle">{formatTick(t, ticks)}</text>
+            <line x1={X(t / k)} x2={X(t / k)} y1={top + barH} y2={top + barH + 5} stroke="#9a9488" />
+            <text x={X(t / k)} y={top + barH + 18} fill="#b8b2a6" fontSize={TICK_FONT} textAnchor="middle">{formatTick(t, ticks)}</text>
           </g>
         ))}
-        <text x={PAD.left + w / 2} y={top + barH + 38} fill="#d1d5db" fontSize={12} textAnchor="middle">Time ({unit})</text>
+        <text x={PAD.left + w / 2} y={top + barH + 38} fill="#e4dfd4" fontSize={12} textAnchor="middle">Time ({unit})</text>
       </svg>
     </div>
   );
@@ -132,24 +132,24 @@ function MinTimeChart({ dmd, bits, exposure, binaryTime }: { dmd: Dlpc900Dmd | n
   return (
     <div ref={ref}>
       <svg width={width} height={MT_HEIGHT} role="img" aria-label={label} className="block">
-        <rect x={PAD.left} y={PAD.top} width={w} height={h} fill="#030712" stroke="#374151" />
+        <rect x={PAD.left} y={PAD.top} width={w} height={h} fill="#070d09" stroke="#3f6b4c" />
         {xTicks.map((b) => (
           <g key={`x${b}`}>
-            <line x1={X(b)} x2={X(b)} y1={PAD.top} y2={PAD.top + h} stroke="#1f2937" />
-            <text x={X(b)} y={PAD.top + h + 16} fill="#9ca3af" fontSize={TICK_FONT} textAnchor="middle">{b}</text>
+            <line x1={X(b)} x2={X(b)} y1={PAD.top} y2={PAD.top + h} stroke="#1d3826" />
+            <text x={X(b)} y={PAD.top + h + 16} fill="#b8b2a6" fontSize={TICK_FONT} textAnchor="middle">{b}</text>
           </g>
         ))}
         {yTicks.map(([e, t]) => (
           <g key={`y${e}`}>
-            <line x1={PAD.left} x2={PAD.left + w} y1={Y(10 ** e)} y2={Y(10 ** e)} stroke="#1f2937" />
-            <text x={PAD.left - 6} y={Y(10 ** e) + 4} fill="#9ca3af" fontSize={TICK_FONT} textAnchor="end">{t}</text>
+            <line x1={PAD.left} x2={PAD.left + w} y1={Y(10 ** e)} y2={Y(10 ** e)} stroke="#1d3826" />
+            <text x={PAD.left - 6} y={Y(10 ** e) + 4} fill="#b8b2a6" fontSize={TICK_FONT} textAnchor="end">{t}</text>
           </g>
         ))}
-        <text x={PAD.left + w / 2} y={MT_HEIGHT - 6} fill="#d1d5db" fontSize={12} textAnchor="middle">Bit depth b</text>
-        <text x={14} y={PAD.top + h / 2} fill="#d1d5db" fontSize={12} textAnchor="middle" transform={`rotate(-90 14 ${PAD.top + h / 2})`}>Pattern time (log)</text>
-        {Number.isFinite(t1) && <path d={naive} fill="none" stroke="#6b7280" strokeDasharray="4 4" strokeWidth={1.5} />}
-        {points.map((p) => <circle key={p.b} cx={X(p.b)} cy={Y(p.us)} r={4} fill="#f87171" />)}
-        <circle cx={X(bits)} cy={Y(exposure)} r={6} fill="none" stroke="#fbbf24" strokeWidth={2.5} />
+        <text x={PAD.left + w / 2} y={MT_HEIGHT - 6} fill="#e4dfd4" fontSize={12} textAnchor="middle">Bit depth b</text>
+        <text x={14} y={PAD.top + h / 2} fill="#e4dfd4" fontSize={12} textAnchor="middle" transform={`rotate(-90 14 ${PAD.top + h / 2})`}>Pattern time (log)</text>
+        {Number.isFinite(t1) && <path d={naive} fill="none" stroke="#9a9488" strokeDasharray="4 4" strokeWidth={1.5} />}
+        {points.map((p) => <circle key={p.b} cx={X(p.b)} cy={Y(p.us)} r={4} fill="#d95f55" />)}
+        <circle cx={X(bits)} cy={Y(exposure)} r={6} fill="none" stroke="#b8921c" strokeWidth={2.5} />
       </svg>
     </div>
   );
@@ -186,7 +186,7 @@ export default function DmdTimingPage() {
 
   return (
     <>
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 text-gray-300 text-sm font-mono space-y-1">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6 text-legend text-sm font-mono space-y-1">
         <p>b bit planes of 2^k LSB (k = 0 … b − 1): exposure = (2^b − 1) LSB</p>
         <p>grey level g: on for g·LSB; pattern rate = 1/(exposure + dark time)</p>
         <p>video: slot per colour = 1/(f N_c); binary data rate = mirrors × R₁</p>
@@ -207,24 +207,24 @@ export default function DmdTimingPage() {
         <ValidatedNumberInput label="Video frame rate f (Hz)" value={frameRateIn} onChange={setFrameRate} min={1} max={1000} step="1" />
         <ValidatedNumberInput label="Colours per video frame N_c" value={coloursIn} onChange={setColours} min={1} max={3} step="1" />
       </div>
-      <p className="text-xs text-gray-500 mb-6">
+      <p className="text-xs text-legend-3 mb-6">
         The defaults are the DLP6500 (1920 × 1080 mirrors, 9523 binary patterns/s) on the DLPC900, at TI&apos;s shortest
         8-bit pattern, 4046 µs.{" "}
         {Number.isFinite(r.tiMinPattern) && (
-          <button type="button" onClick={() => setExposure(Math.round(r.tiMinPattern * 1e6))} className="text-blue-400 underline">
+          <button type="button" onClick={() => setExposure(Math.round(r.tiMinPattern * 1e6))} className="text-legend underline">
             Set the exposure to TI&apos;s minimum for {bits} bits ({Math.round(r.tiMinPattern * 1e6)} µs)
           </button>
         )}
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="Least significant bit plane" tone="green" value={dur(r.lsb)}
+        <ResultCard label="Least significant bit plane" value={dur(r.lsb)}
           subtext={`${r.greyLevels} grey levels; the MSB lasts ${dur(r.msb)}`} />
-        <ResultCard label={`Mirror on-time, g = ${grey}`} tone="green" value={dur(r.onTime)}
+        <ResultCard label={`Mirror on-time, g = ${grey}`} value={dur(r.onTime)}
           subtext={Number.isFinite(r.onTime) ? `${pct(r.onFraction)} of the exposure, ${pct(r.meanFraction)} of the pattern period` : `none: a ${bits}-bit pattern has levels 0 to ${maxGrey}`} />
-        <ResultCard label="Pattern rate" tone="purple" value={hz(r.patternRate)}
+        <ResultCard label="Pattern rate" value={hz(r.patternRate)}
           subtext={`period ${dur(r.period)}; video pattern mode: ${r.patternsPerFrame} pattern${r.patternsPerFrame === 1 ? "" : "s"} per ${sig(frameRate)} Hz frame (at most ⌊24/b⌋)`} />
-        <ResultCard label={`TI minimum, ${bits}-bit`} tone={tooShort ? "yellow" : undefined} value={dur(r.tiMinPattern)}
+        <ResultCard label={`TI minimum, ${bits}-bit`} status={tooShort ? "yellow" : undefined} value={dur(r.tiMinPattern)}
           subtext={!dmd ? "no DLPC900 table selected" : Number.isFinite(r.tiMinPattern)
             ? `at most ${hz(r.tiMaxRate)} on the DLPC900 + ${dmd}${tooShort ? "; this exposure is shorter: expect an out-of-range error" : ""}`
             : `TI lists no ${bits}-bit patterns for the ${dmd}`} />
@@ -235,20 +235,20 @@ export default function DmdTimingPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 min-w-0">
-          <h3 className="text-sm text-gray-400 mb-3">One pattern: bit planes and grey level {grey}</h3>
+        <div className="bg-module border border-seam rounded-lg p-4 min-w-0">
+          <h3 className="text-sm text-legend-2 mb-3">One pattern: bit planes and grey level {grey}</h3>
           <Timeline planes={r.planes} grey={grey} dark={dark} tiMin={r.tiMinPattern} />
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-legend-3 mt-2">
             Each bar is one bit plane, least significant (b0) on the left, its width its duration. Amber: planes where
             g = {grey}{grey <= maxGrey ? ` (binary ${grey.toString(2).padStart(bits, "0")})` : ""}{" "}has its bit set, so the
             mirror is on. Hatched: dark time. Dashed red: TI&apos;s minimum pattern time for this bit depth. In video mode
             the DLPC900 shuffles and interleaves the planes; the total on-time is the same.
           </p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 min-w-0">
-          <h3 className="text-sm text-gray-400 mb-3">Shortest pattern against bit depth</h3>
+        <div className="bg-module border border-seam rounded-lg p-4 min-w-0">
+          <h3 className="text-sm text-legend-2 mb-3">Shortest pattern against bit depth</h3>
           <MinTimeChart dmd={dmd} bits={bits} exposure={exposureUs} binaryTime={r.binaryTime} />
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-legend-3 mt-2">
             {dmd ? `Red: TI's minimum pattern times on the DLPC900 + ${dmd} (Table 6-4). ` : ""}Dashed grey: (2^b − 1) times
             the {dmd ? "1-bit entry" : "shortest binary pattern 1/R₁"}, what each pattern would need if every LSB lasted a
             whole binary pattern. Amber ring: this exposure and bit depth.
@@ -256,7 +256,7 @@ export default function DmdTimingPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <p>
           <strong>Worked example (TI DLPC900 datasheet, Sec. 6.3).</strong>{" "}A 120 Hz, 24-bit RGB input gives each colour
           1/360 s, which TI rounds to 2.78 ms, and splits it into eight bit planes weighted 1, 2, 4 … 128. Set f = 120 Hz and

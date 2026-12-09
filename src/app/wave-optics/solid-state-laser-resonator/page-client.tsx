@@ -100,38 +100,38 @@ export default function SolidStateLaserResonatorPage() {
       </div>
 
       {!fits && (
-        <p className="mb-6 rounded-lg border border-red-700 bg-red-950/40 p-3 text-sm text-red-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           The crystal is longer than the cavity: shorten it or lengthen the cavity.
         </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-4">
-        <ResultCard label="g₁g₂" value={fmt(g1 * g2)} subtext={`g₁ = ${fmt(g1)}, g₂ = ${fmt(g2)}; ${stability}`} tone={statusTone} />
-        <ResultCard label="TEM₀₀ waist w₀" value={`${fmt(mode.w0 * 1e6)} µm`} subtext={`${fmt(waistPos * 1e3)} mm from the HR`} tone="green" />
-        <ResultCard label="TEM₀₀ spot in the rod" value={`${fmt(rodSpot * 1e6)} µm`} subtext={`Rod radius ${fmt(rodEdge)} µm; spot on OC ${fmt(mode.w2 * 1e6)} µm`} tone={clipped ? "red" : "cyan"} />
-        <ResultCard label="Effective cavity length" value={`${fmt(Leff * 1e3)} mm`} subtext="L − l(1 − 1/n)" tone="blue" />
+        <ResultCard label="g₁g₂" value={fmt(g1 * g2)} subtext={`g₁ = ${fmt(g1)}, g₂ = ${fmt(g2)}; ${stability}`} status={statusTone} />
+        <ResultCard label="TEM₀₀ waist w₀" value={`${fmt(mode.w0 * 1e6)} µm`} subtext={`${fmt(waistPos * 1e3)} mm from the HR`} />
+        <ResultCard label="TEM₀₀ spot in the rod" value={`${fmt(rodSpot * 1e6)} µm`} subtext={`Rod radius ${fmt(rodEdge)} µm; spot on OC ${fmt(mode.w2 * 1e6)} µm`} status={clipped ? "red" : "cyan"} />
+        <ResultCard label="Effective cavity length" value={`${fmt(Leff * 1e3)} mm`} subtext="L − l(1 − 1/n)" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Round-trip loss δ" value={`${fmt(delta * 100)} %`} subtext="−ln(R_HR R_OC) + 2αl" tone="orange" />
-        <ResultCard label="Threshold pump power" value={`${fmt(pTh)} W`} subtext={`Small-signal gain g₀l = ${fmt(g0l)} at ${fmt(pump)} W`} tone="red" />
-        <ResultCard label="Output power" value={`${fmt(pOut)} W`} subtext={`I_sat = ${fmt(iSat / 1e7)} kW/cm²`} tone="yellow" />
-        <ResultCard label="Slope efficiency" value={`${fmt(slope * 100)} %`} subtext={`Quantum defect limit λₚ/λ = ${fmt((lambdaP / lambda) * 100)} %`} tone="purple" />
+        <ResultCard label="Round-trip loss δ" value={`${fmt(delta * 100)} %`} subtext="−ln(R_HR R_OC) + 2αl" />
+        <ResultCard label="Threshold pump power" value={`${fmt(pTh)} W`} subtext={`Small-signal gain g₀l = ${fmt(g0l)} at ${fmt(pump)} W`} />
+        <ResultCard label="Output power" value={`${fmt(pOut)} W`} subtext={`I_sat = ${fmt(iSat / 1e7)} kW/cm²`} />
+        <ResultCard label="Slope efficiency" value={`${fmt(slope * 100)} %`} subtext={`Quantum defect limit λₚ/λ = ${fmt((lambdaP / lambda) * 100)} %`} />
       </div>
 
       {stability !== "stable" && fits && (
-        <p className="mb-6 rounded-lg border border-yellow-700 bg-yellow-950/40 p-3 text-sm text-yellow-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           The cavity is {stability === "unstable" ? "unstable" : "on the stability boundary"}: there is no TEM₀₀ mode. The threshold and
           output still describe a multimode laser only if the cavity confines the light.
         </p>
       )}
 
       {clipped && (
-        <p className="mb-6 rounded-lg border border-yellow-700 bg-yellow-950/40 p-3 text-sm text-yellow-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           TEM₀₀ spot (w) is larger than the rod radius: the mode is clipped and the aperture loss is not modelled.
         </p>
       )}
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>Four-level rod pumped uniformly over its area A = πd²/4: g₀l = ηₚστPₚλₚ/(hcA), threshold Pₜₕ = δhcA/(2ηₚστλₚ), I_sat = hc/(λστ).</p>
         <p>Rigrod output P = I_sat A (1 − R₂)√R₁′(g₀l + ln√(R₁′R₂))/((√R₁′ + √R₂)(1 − √(R₁′R₂))), R₁′ = R_HR e⁻²ᵅˡ; for small losses
           P ≈ I_sat A (T/2)(2g₀l/δ − 1).</p>

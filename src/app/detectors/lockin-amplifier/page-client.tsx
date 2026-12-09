@@ -61,7 +61,7 @@ export default function LockinAmplifierPage() {
     chartData.push({ x: [deltaF, deltaF], y: [-120, 0], type: "scatter", mode: "lines", name: `Δf = ${fmt(deltaF, 3)} Hz`, line: { color: "#a78bfa", width: 1 } });
   }
 
-  const select = "w-full rounded bg-gray-800 border border-gray-700 px-3 py-2 text-white";
+  const select = "w-full rounded bg-raised border border-legend-3/35 px-3 py-2 text-legend";
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
@@ -73,14 +73,14 @@ export default function LockinAmplifierPage() {
         <ValidatedNumberInput label="Input Noise Bandwidth (Hz)" value={inputBandwidthRaw} onChange={setInputBandwidth} min={1} max={1e10} step="1000" />
         <ValidatedNumberInput label="Time Constant τ (s)" value={timeConstantRaw} onChange={setTimeConstant} min={1e-6} max={1e5} step="0.1" />
         <ValidatedNumberInput label="Filter Order (1–4)" value={filterOrderRaw} onChange={setFilterOrder} min={1} max={4} step="1" />
-        <label className="block text-sm text-gray-300">
+        <label className="block text-sm text-legend">
           <span className="mb-1 block">Output filter</span>
           <select value={filter} onChange={e => setFilter(e.target.value)} className={select}>
             <option value="rc">Cascaded RC stages (lock-in standard)</option>
             <option value="butterworth">Butterworth, f_c = 1/2πτ</option>
           </select>
         </label>
-        <label className="block text-sm text-gray-300">
+        <label className="block text-sm text-legend">
           <span className="mb-1 block">Reference waveform</span>
           <select value={reference} onChange={e => setReference(e.target.value)} className={select}>
             <option value="sine">Sine (DSP lock-in)</option>
@@ -90,18 +90,18 @@ export default function LockinAmplifierPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="ENBW" value={`${fmt(enbw)} Hz`} tone="blue" subtext={`Detuning Δf = ${fmt(deltaF, 4)} Hz${match.pairedHarmonic ? ` from ${match.harmonic}·f_r and ${match.pairedHarmonic}·f_r, added coherently` : match.harmonic > 1 ? ` from ${match.harmonic}·f_r` : ""}`} />
+        <ResultCard label="ENBW" value={`${fmt(enbw)} Hz`} subtext={`Detuning Δf = ${fmt(deltaF, 4)} Hz${match.pairedHarmonic ? ` from ${match.harmonic}·f_r and ${match.pairedHarmonic}·f_r, added coherently` : match.harmonic > 1 ? ` from ${match.harmonic}·f_r` : ""}`} />
         <ResultCard
           label={deltaF === 0 ? "Output X (rms)" : "Output beat amplitude"}
           value={`${fmt(outputSignal * 1e6, 3)} µV`}
-          tone="green"
+
           subtext={`Output noise ${fmt(outputNoise * 1e9, 3)} nV rms`}
         />
-        <ResultCard label="SNR in → out" value={`${fmt(snrInput, 3)} → ${fmt(snrInput * snrGain, 3)}`} tone="yellow" />
-        <ResultCard label="SNR Improvement" value={`×${fmt(snrGain, 4)}`} tone="purple" subtext={`√(B_in/ENBW) = ×${fmt(Math.sqrt(inputBandwidth / enbw), 4)}`} />
+        <ResultCard label="SNR in → out" value={`${fmt(snrInput, 3)} → ${fmt(snrInput * snrGain, 3)}`} />
+        <ResultCard label="SNR Improvement" value={`×${fmt(snrGain, 4)}`} subtext={`√(B_in/ENBW) = ×${fmt(Math.sqrt(inputBandwidth / enbw), 4)}`} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend space-y-1">
         <p>X = g · (A/√2) · cos φ · |H(Δf)|, &nbsp;noise = e_n · √ENBW &nbsp;(g = 1 sine, 2√2/π square reference)</p>
         <p>A ±1 square reference also detects odd harmonics: g_k = 2√2/(kπ) at Δf_k = |f_s − k·f_r|, k = 3, 5, … At f_s = 2m·f_r the harmonics 2m ∓ j beat at the same |Δf| and add: √(g_a² + g_b² + 2g_a·g_b·cos 2φ) · |H(Δf)|</p>
         <p>RC cascade: ENBW = 1/4τ, 1/8τ, 3/32τ, 5/64τ (N = 1–4) &nbsp;| &nbsp;Butterworth: ENBW = (1/4Nτ)/sin(π/2N)</p>

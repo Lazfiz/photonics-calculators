@@ -8,8 +8,8 @@ import { ballisticDepth, ballisticFraction, clearedTissueSummary } from "../../.
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -53,7 +53,7 @@ export default function ClearedTissuePage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Objective NA" value={naRaw} onChange={setNa} min={0.05} max={1.7} step="0.05" />
           <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={300} max={2000} />
           <ValidatedNumberInput label="Sample (clearing medium) index n_s" value={nSampleRaw} onChange={setNSample} min={1} max={1.8} step="0.01" />
@@ -63,39 +63,39 @@ export default function ClearedTissuePage() {
           <ValidatedNumberInput label="Scattering µ_s (mm⁻¹)" value={muSRaw} onChange={setMuS} min={0} max={100} step="0.1" />
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
           {problem ? (
-            <p className="text-red-400">{problem}</p>
+            <p className="text-signal">{problem}</p>
           ) : (
             <>
-              {row("Lateral resolution λ/(2NA)", fmt(lateral * 1e9, 0, " nm"), "text-blue-400")}
-              {row("Axial FWHM, widefield PSF (index-matched)", fmt(axial * 1e6, 3, " µm"), "text-green-400")}
+              {row("Lateral resolution λ/(2NA)", fmt(lateral * 1e9, 0, " nm"), "text-legend")}
+              {row("Axial FWHM, widefield PSF (index-matched)", fmt(axial * 1e6, 3, " µm"), "text-legend")}
             </>
           )}
-          {row("Ballistic fraction at depth", ballistic === 0 ? "< 1e-300 %" : ballistic < 1e-4 ? `${(100 * ballistic).toExponential(2)} %` : fmt(100 * ballistic, ballistic < 0.01 ? 4 : 1, " %"), "text-yellow-400")}
-          {row("Ballistic loss", fmt(summary.lossDb, 1, " dB"), "text-orange-400")}
+          {row("Ballistic fraction at depth", ballistic === 0 ? "< 1e-300 %" : ballistic < 1e-4 ? `${(100 * ballistic).toExponential(2)} %` : fmt(100 * ballistic, ballistic < 0.01 ? 4 : 1, " %"), "text-legend")}
+          {row("Ballistic loss", fmt(summary.lossDb, 1, " dB"), "text-legend")}
           {row("Scattering length 1/µ_s", fmtMm(summary.scatteringLength))}
-          {row("Depth to 1/e (1/µ_t)", fmtMm(depth1e), "text-purple-400")}
-          {row("Depth to 1 %", fmtMm(depth1pc), "text-purple-400")}
-          {!problem && row("Focal shift factor, paraxial n_s/n_imm", fmt(fPar, 3, "×"), "text-cyan-400")}
-          {!problem && row("Focal shift factor, marginal ray", fmt(fMarg, 3, "×"), "text-cyan-400")}
+          {row("Depth to 1/e (1/µ_t)", fmtMm(depth1e), "text-legend")}
+          {row("Depth to 1 %", fmtMm(depth1pc), "text-legend")}
+          {!problem && row("Focal shift factor, paraxial n_s/n_imm", fmt(fPar, 3, "×"), "text-legend")}
+          {!problem && row("Focal shift factor, marginal ray", fmt(fMarg, 3, "×"), "text-legend")}
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h2 className="text-lg font-semibold mb-4">Ballistic fraction vs depth</h2>
         <ChartPanel bare data={chart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" }, xaxis: { title: "Depth (mm)", gridcolor: "#333" }, yaxis: { title: "Ballistic fraction (%)", type: "log", gridcolor: "#333" }, margin: { l: 60, r: 20, t: 20, b: 60 }, showlegend: true }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-1 font-mono">
+        <div className="text-sm text-legend space-y-1 font-mono">
           <p>Ballistic fraction = exp(−(µ_a + µ_s) z)</p>
           <p>Axial FWHM = 0.886 λ/(n_s − √(n_s² − NA²)); lateral = λ/(2NA)</p>
           <p>Focal shift: n_s/n_imm (paraxial) to tan α_imm/tan α_s (marginal ray), sin α = NA/n</p>
         </div>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Clearing lowers µ_s by matching the refractive indices inside the tissue; the default µ_a and µ_s are example
           values for a well-cleared sample, not measured data. The ballistic fraction is the unscattered light that still
           forms a sharp focus, one way at this wavelength; scattered light adds a diffuse background and is not counted.

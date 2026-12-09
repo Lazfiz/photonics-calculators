@@ -36,13 +36,13 @@ export default function AmplifierNoisePage() {
         <ValidatedNumberInput label="Signal level (e⁻)" value={signalRaw} onChange={setSignal} step="100" min={1} max={1e9} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 mb-8">
-        <ResultCard label="Read floor (DN)" value={noiseDn.toFixed(2)} tone="red" subtext={`Quantisation g/√12 = ${quantNoise.toFixed(2)} e⁻`} />
-        <ResultCard label="Shot noise (e⁻)" value={shotNoise.toFixed(1)} tone="orange" />
-        <ResultCard label="Total noise (e⁻)" value={totalNoise.toFixed(1)} tone="red" />
-        <ResultCard label="Total SNR" value={snrTotal.toFixed(1)} tone="blue" />
-        <ResultCard label="Min Detectable (3σ)" value={`${minDetectable.toFixed(2)} e⁻`} tone="yellow" />
+        <ResultCard label="Read floor (DN)" value={noiseDn.toFixed(2)} subtext={`Quantisation g/√12 = ${quantNoise.toFixed(2)} e⁻`} />
+        <ResultCard label="Shot noise (e⁻)" value={shotNoise.toFixed(1)} />
+        <ResultCard label="Total noise (e⁻)" value={totalNoise.toFixed(1)} />
+        <ResultCard label="Total SNR" value={snrTotal.toFixed(1)} />
+        <ResultCard label="Min Detectable (3σ)" value={`${minDetectable.toFixed(2)} e⁻`} />
       </div>
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 font-mono space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend font-mono space-y-1">
         <p>σ_total = √(S + eₙ² + g²/12) — quadrature sum of shot noise, amplifier noise and ADC quantisation (g in e⁻/DN)</p>
         <p>SNR = S / σ_total — at high signal, shot noise (√S) dominates; at low signal, amplifier noise (eₙ) dominates</p>
         <p>S_min = (9 + √(81 + 36·σ_r²)) / 2 with σ_r² = eₙ² + g²/12 — signal at which total SNR = 3</p>

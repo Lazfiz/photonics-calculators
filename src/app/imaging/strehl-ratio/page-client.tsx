@@ -22,8 +22,8 @@ const INPUTS = ["rms", "pv"] as const;
 type InputKind = (typeof INPUTS)[number];
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -31,7 +31,7 @@ const row = (label: string, value: string, color = "") => (
 const fmt = (x: number, digits: number, unit = "") => (Number.isFinite(x) ? `${x.toFixed(digits)}${unit}` : "—");
 
 const buttonClass = (active: boolean) =>
-  `px-3 py-2 rounded text-sm font-medium ${active ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300 hover:bg-gray-700"}`;
+  `px-3 py-2 rounded text-sm font-medium ${active ? "bg-screen text-phosphor" : "bg-raised text-legend hover:bg-legend-3/20"}`;
 
 export default function StrehlRatioPage() {
   const [wavelengthRaw, setWavelength] = useURLState("wavelengthNm", 550);
@@ -70,29 +70,29 @@ export default function StrehlRatioPage() {
         ))}
       </div>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={200} max={20000} step="any" />
           <div role="group" aria-label="Wavefront error given as" className="flex gap-2">
             <button onClick={() => setInput("rms")} className={buttonClass(input === "rms")}>RMS</button>
             <button onClick={() => setInput("pv")} className={buttonClass(input === "pv")}>Peak-to-valley</button>
           </div>
           <ValidatedNumberInput label={`Wavefront error, ${input === "rms" ? "RMS" : "PV"} (nm)`} value={wfeRaw} onChange={setWfe} min={0} max={10000} step="any" />
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-legend-3">
             PV/RMS is fixed only for a single Zernike term ({fmt(pvFromRms(1, mode), 3)} for {mode}). A measured
             surface mixes terms, so convert its PV with care; RMS is the number the Strehl ratio depends on.
           </p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
           {row("RMS wavefront error σ", fmt(rmsNm, 2, " nm"))}
           {row("σ in waves", fmt(waves, 4, " λ"))}
           {row(`PV for one ${mode} term`, fmt(pvNm, 2, " nm"))}
-          {row("Strehl, Maréchal exp(−(2πσ/λ)²)", fmt(marechal, 4), "text-blue-400")}
-          {row(`Strehl, exact for ${mode}`, fmt(exact, 4), "text-red-400")}
-          {row("Maréchal tolerance λ/14", fmt(lambda14Nm, 2, " nm"), rmsNm <= lambda14Nm ? "text-green-400" : "text-yellow-400")}
-          {row("σ for S = 0.8 with exp(−(2πσ/λ)²)", fmt(sigma08Nm, 2, " nm"), rmsNm <= sigma08Nm ? "text-green-400" : "text-yellow-400")}
-          {waves > MAX_STREHL_RMS_WAVES && <p className="text-sm text-yellow-400">— : the exact Strehl is computed up to {MAX_STREHL_RMS_WAVES} waves RMS.</p>}
-          <p className="text-xs text-gray-500">
+          {row("Strehl, Maréchal exp(−(2πσ/λ)²)", fmt(marechal, 4), "text-legend")}
+          {row(`Strehl, exact for ${mode}`, fmt(exact, 4), "text-legend")}
+          {row("Maréchal tolerance λ/14", fmt(lambda14Nm, 2, " nm"), rmsNm <= lambda14Nm ? "text-phosphor" : "text-signal")}
+          {row("σ for S = 0.8 with exp(−(2πσ/λ)²)", fmt(sigma08Nm, 2, " nm"), rmsNm <= sigma08Nm ? "text-phosphor" : "text-signal")}
+          {waves > MAX_STREHL_RMS_WAVES && <p className="text-sm text-legend">— : the exact Strehl is computed up to {MAX_STREHL_RMS_WAVES} waves RMS.</p>}
+          <p className="text-xs text-legend-3">
             Maréchal&apos;s λ/14 is where the first-order form 1 − (2πσ/λ)² reaches 0.8; the exponential form reaches 0.8
             at 0.0752λ. The exponential stays within 2 % of the exact Strehl of each term up to σ = 0.1λ (S ≈ 0.67);
             the first-order form is already 10 % low there. The exact Strehl is the squared pupil average of
@@ -101,7 +101,7 @@ export default function StrehlRatioPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h2 className="text-lg font-semibold mb-4">Strehl ratio vs RMS wavefront error</h2>
         <ChartPanel bare data={chart} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" },

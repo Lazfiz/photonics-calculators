@@ -77,23 +77,23 @@ export default function StrayLightPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="Measured Transmittance" value={fmt(Tm)} tone="blue" subtext={`true ${fmt(10 ** -A)}; (1 − s)T + s·T_s`} />
-        <ResultCard label="Measured Absorbance" value={`${fmt(Am)} AU`} tone="red" subtext="−log₁₀ T_m" />
-        <ResultCard label="Absorbance Error ΔA" value={`${fmt(dA, 3)} AU`} tone="yellow"
+        <ResultCard label="Measured Transmittance" value={fmt(Tm)} subtext={`true ${fmt(10 ** -A)}; (1 − s)T + s·T_s`} />
+        <ResultCard label="Measured Absorbance" value={`${fmt(Am)} AU`} subtext="−log₁₀ T_m" />
+        <ResultCard label="Absorbance Error ΔA" value={`${fmt(dA, 3)} AU`}
           subtext={A > 0 ? `${fmt((100 * dA) / A, 3)} % of A, read as concentration` : "A = 0"} />
-        <ResultCard label="Highest Readable Absorbance" value={Number.isFinite(aMax) ? `${fmt(aMax)} AU` : "∞ (no stray light)"} tone="purple"
+        <ResultCard label="Highest Readable Absorbance" value={Number.isFinite(aMax) ? `${fmt(aMax)} AU` : "∞ (no stray light)"}
           subtext="A_max = −log₁₀(s·T_s), as A → ∞" />
         <ResultCard label={`Largest s for |ΔA| ≤ ${tol} AU at A = ${A}`} value={Number.isFinite(sMax) ? `${fmt(sMax, 3)} (${fmt(sMax * 100, 3)} %)` : "—"}
-          tone="green" subtext={Number.isFinite(sMax) ? "T(10^δ − 1)/(T_s − T)" : "T_s ≤ T: stray light does not lower the reading"} />
-        <ResultCard label="Stray Light Level (optical density)" value={s > 0 ? `OD ${fmt(-Math.log10(s), 3)}` : "—"} tone="cyan"
+ subtext={Number.isFinite(sMax) ? "T(10^δ − 1)/(T_s − T)" : "T_s ≤ T: stray light does not lower the reading"} />
+        <ResultCard label="Stray Light Level (optical density)" value={s > 0 ? `OD ${fmt(-Math.log10(s), 3)}` : "—"}
           subtext="−log₁₀ s, the rejection quoted for monochromators" />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-3">Measured vs True Absorbance</h3>
         <ChartPanel data={charts.reading} layout={chartLayout("Absorbance (AU)")} />
       </div>
-      <div className="bg-gray-900 rounded-lg p-4 mb-8">
+      <div className="bg-module rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Absorbance Error ΔA = A_m − A</h3>
         <ChartPanel data={charts.error} layout={chartLayout("ΔA (AU)")} />
       </div>
@@ -107,17 +107,17 @@ export default function StrayLightPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
-        <ResultCard label="Order-Sorting Filter Pass Band" tone="yellow"
+        <ResultCard label="Order-Sorting Filter Pass Band"
           value={`${fmt(band.low * 1e9)} – ${Number.isFinite(band.high) ? `${fmt(band.high * 1e9)} nm` : "∞ (long-pass)"}`}
           subtext={order > 1 ? "block mλ/(m + 1) and mλ/(m − 1)" : "a long-pass above mλ/(m + 1) is enough in first order"} />
-        <ResultCard label={`Overlap-Free Band in ${lo}–${hi} nm (order ${order})`} tone="green"
+        <ResultCard label={`Overlap-Free Band in ${lo}–${hi} nm (order ${order})`}
           value={Number.isFinite(clean.low) ? `${fmt(clean.low * 1e9)} – ${fmt(clean.high * 1e9)} nm` : "none"}
           subtext={Number.isFinite(clean.low)
             ? "from max(λ_min, λ_max(m − 1)/m) to λ_min(m + 1)/m or λ_max"
             : `every λ of order ${order} shares its angle with another order inside the range; narrow it with filters`} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend">
         <h3 className="text-lg font-semibold mb-2">Wavelengths Arriving with {wl} nm (order {order})</h3>
         {overlaps.length === 0 ? (
           <p>No other order inside {lo}–{hi} nm reaches this angle.</p>
@@ -125,14 +125,14 @@ export default function StrayLightPage() {
           <ul className="space-y-1">
             {overlaps.map((o) => (
               <li key={o.order}>
-                Order {o.order}: <span className="text-yellow-400">{fmt(o.wavelength * 1e9)} nm</span>
+                Order {o.order}: <span className="text-legend">{fmt(o.wavelength * 1e9)} nm</span>
               </li>
             ))}
           </ul>
         )}
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">T_m = (1 − s)·T + s·T_s,   A_m = −log₁₀ T_m,   ΔA = −log₁₀(1 − s + s·T_s·10^A),   A_max = −log₁₀(s·T_s)</p>
         <p className="font-mono">n·λ′ = m·λ   (same diffraction angle at a fixed grating setting)</p>
@@ -150,7 +150,7 @@ export default function StrayLightPage() {
           groove density. These overlapping orders are not grating ghosts: ghosts (Rowland, Lyman) come from periodic
           ruling errors and are not modelled here, nor is the spectrum of the scattered light.
         </p>
-        <p className="text-gray-500">
+        <p className="text-legend-3">
           References: ASTM E387, Standard Test Method for Estimating Stray Radiant Power Ratio of Dispersive
           Spectrophotometers by the Opaque Filter Method; D. A. Skoog, F. J. Holler, S. R. Crouch, <em>Principles of
           Instrumental Analysis</em>, ch. 13; C. Palmer, E. Loewen, <em>Diffraction Grating Handbook</em>, 6th ed. (Newport,

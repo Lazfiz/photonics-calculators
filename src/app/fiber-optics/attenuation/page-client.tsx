@@ -72,29 +72,29 @@ export default function AttenuationPage() {
       </div>
 
       {outside && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           The fits are made for the 0.8–1.7 µm range; at {wavelength} nm the result is an extrapolation.
         </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <ResultCard label={`Attenuation at ${wavelength} nm`} value={fmt(calc.at.total, 3, " dB/km")} tone="red" subtext={`${fmt(calc.total_dB, 2, " dB")} over ${length} km`} />
+        <ResultCard label={`Attenuation at ${wavelength} nm`} value={fmt(calc.at.total, 3, " dB/km")} subtext={`${fmt(calc.total_dB, 2, " dB")} over ${length} km`} />
         <ResultCard
           label="Breakdown"
           value={`${fmt((100 * calc.at.rayleigh) / calc.at.total, 0, " %")} Rayleigh`}
-          tone="blue"
+
           subtext={`IR ${fmt(calc.at.infrared, 4)}, UV ${fmt(calc.at.ultraviolet, 4)}, OH ${fmt(calc.at.oh, 4)} dB/km`}
         />
-        <ResultCard label="Minimum Loss" value={fmt(calc.lambdaMin_nm, 0, " nm")} tone="green" subtext={`${fmt(calc.minLoss, 3, " dB/km")} (scattering meets the IR tail)`} />
+        <ResultCard label="Minimum Loss" value={fmt(calc.lambdaMin_nm, 0, " nm")} subtext={`${fmt(calc.minLoss, 3, " dB/km")} (scattering meets the IR tail)`} />
         <ResultCard
           label="Windows"
           value={`${fmt(calc.at1310, 3)} / ${fmt(calc.at1550, 3)}`}
-          tone="yellow"
+
           subtext={`dB/km at 1310 / 1550 nm; ${fmt(calc.at1383, 3)} at the 1383 nm water peak`}
         />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Attenuation Spectrum</h3>
         <ChartPanel bare data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -106,9 +106,9 @@ export default function AttenuationPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">α = A/λ⁴ + 7.81×10¹¹ e^(−48.48/λ) + 154.2x/(46.6x + 60)·10⁻² e^(4.63/λ) + α_OH(λ)   (λ in µm, dB/km)</p>
           <p>
             Rayleigh scattering from frozen-in density and composition fluctuations falls as λ⁻⁴; A is 0.7–0.9 dB·km⁻¹·µm⁴ for
@@ -121,7 +121,7 @@ export default function AttenuationPage() {
             gives about 63 dB/km at the peak, so 0.5 dB/km means ≈ 8 ppb. G.652.D (low water peak) caps the 1383 nm loss after hydrogen
             ageing at the 1310–1625 nm maximum, 0.40 dB/km for cable.
           </p>
-          <p className="text-gray-400">
+          <p className="text-legend-2">
             Not included: waveguide imperfections and bending, OH bands weaker than 1 dB/km per ppm (the 943 and 1246 nm bands are modelled, scaled from the 1383 nm peak), hydrogen ageing, and other
             impurities. The defaults (A 0.85, 4 mol % GeO₂) give 0.32 dB/km at 1310 nm and 0.19 dB/km at 1550 nm, typical of
             standard single-mode fibre.

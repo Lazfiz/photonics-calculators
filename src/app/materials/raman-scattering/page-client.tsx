@@ -58,7 +58,7 @@ export default function RamanScatteringPage() {
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-6" role="group" aria-label="Raman medium">
         {IDS.map((k) => (
           <button key={k} onClick={() => setMaterial(k)} aria-pressed={id === k}
-            className={`px-3 py-2 rounded text-sm ${id === k ? "bg-blue-600" : "bg-gray-800 hover:bg-gray-700"}`}>
+            className={`px-3 py-2 rounded text-sm ${id === k ? "bg-screen" : "bg-raised hover:bg-legend-3/20"}`}>
             {RAMAN_LINES[k].name}
           </button>
         ))}
@@ -69,28 +69,28 @@ export default function RamanScatteringPage() {
         <ValidatedNumberInput label="Pump intensity (GW/cm²)" value={intensityRaw} onChange={setIntensity} min={0} max={INTENSITY_MAX_GW_CM2} step="any" />
         <ValidatedNumberInput label="Length L (mm)" value={lengthRaw} onChange={setLength} min={LENGTH_MIN_MM} max={LENGTH_MAX_MM} step="any" />
       </div>
-      <p className="text-xs mb-6 text-gray-500">
+      <p className="text-xs mb-6 text-legend-3">
         {line.name}: Ω̃ = {sig(line.shift / 100, 5)} cm⁻¹, Δν̃ = {Number.isFinite(line.fwhm) ? `${sig(line.fwhm / 100, 3)} cm⁻¹` : "broad (glass)"};{" "}
         gain measured at {line.gains.map((p) => `${Math.round(p.lambda * 1e9)} nm`).join(", ")}; {line.source}.{" "}
-        <span className={basis === "scaled" ? "text-yellow-400" : ""}>g_R at {sig(pump_nm, 5)} nm is {BASIS_LABEL[basis]}.</span>
+        <span className={basis === "scaled" ? "text-signal" : ""}>g_R at {sig(pump_nm, 5)} nm is {BASIS_LABEL[basis]}.</span>
         {line.absorbsBelow && lambdaP < line.absorbsBelow && (
-          <span className="text-yellow-400"> {line.name} absorbs below {sig(line.absorbsBelow * 1e9, 3)} nm, so this pump is absorbed and g_R does not apply.</span>
+          <span className="text-legend"> {line.name} absorbs below {sig(line.absorbsBelow * 1e9, 3)} nm, so this pump is absorbed and g_R does not apply.</span>
         )}
       </p>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-4">
-        <ResultCard label="Stokes wavelength 1/λ_s = 1/λ_p − Ω̃" value={`${sig(lambdaS * 1e9, 6)} nm`} tone="blue"
+        <ResultCard label="Stokes wavelength 1/λ_s = 1/λ_p − Ω̃" value={`${sig(lambdaS * 1e9, 6)} nm`}
           subtext={`shift ${sig((c * line.shift) / 1e12, 4)} THz`} />
-        <ResultCard label="Peak Raman gain g_R" value={`${sig(g / 1e-11, 3)} cm/GW`} tone="green" subtext={`= ${Number.isFinite(g) ? g.toExponential(2) : "—"} m/W`} />
-        <ResultCard label="Dephasing time T₂ = 1/(πcΔν̃)" value={Number.isFinite(T2) ? `${sig(T2 * 1e12, 3)} ps` : "—"} tone="orange"
+        <ResultCard label="Peak Raman gain g_R" value={`${sig(g / 1e-11, 3)} cm/GW`} subtext={`= ${Number.isFinite(g) ? g.toExponential(2) : "—"} m/W`} />
+        <ResultCard label="Dephasing time T₂ = 1/(πcΔν̃)" value={Number.isFinite(T2) ? `${sig(T2 * 1e12, 3)} ps` : "—"}
           subtext={Number.isFinite(T2) ? `steady state needs pulses ≫ ${sig(T2 * 1e12, 2)} ps` : "glass line is not Lorentzian"} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <ResultCard label="Single-pass gain exponent G = g_R I L" value={sig(G, 4)} tone="purple" subtext={`Stokes grows by e^G = ${sig(4.342944819 * G, 4)} dB`} />
+        <ResultCard label="Single-pass gain exponent G = g_R I L" value={sig(G, 4)} subtext={`Stokes grows by e^G = ${sig(4.342944819 * G, 4)} dB`} />
       </div>
 
       {curve && (
-        <div className="bg-gray-900 rounded-lg p-4 mb-6">
+        <div className="bg-module rounded-lg p-4 mb-6">
           <h3 className="text-sm font-bold mb-2">{line.name} gain line at {sig(pump_nm, 5)} nm pump</h3>
           <ChartPanel
             data={[{ x: curve.x, y: curve.y, type: "scatter" as const, mode: "lines" as const, name: "g_R", line: { color: "#34d399", width: 2 } }]}
@@ -99,11 +99,11 @@ export default function RamanScatteringPage() {
         </div>
       )}
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 overflow-x-auto">
+      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
         <h3 className="text-lg font-semibold mb-3">Raman media at {sig(pump_nm, 5)} nm pump</h3>
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-gray-400">
+            <tr className="text-left text-legend-2">
               <th className="pr-4 py-1">Medium</th><th className="pr-4 py-1 text-right">Ω̃ (cm⁻¹)</th><th className="pr-4 py-1 text-right">Δν̃ (cm⁻¹)</th>
               <th className="pr-4 py-1 text-right">g_R (cm/GW)</th><th className="pr-4 py-1 text-right">Stokes λ (nm)</th><th className="py-1">Source</th>
             </tr>
@@ -113,24 +113,24 @@ export default function RamanScatteringPage() {
               const m = RAMAN_LINES[k];
               const r = ramanGainAtPump(m, lambdaP);
               return (
-                <tr key={k} onClick={() => setMaterial(k)} className={`cursor-pointer hover:bg-gray-800 ${k === id ? "bg-gray-800" : ""}`}>
+                <tr key={k} onClick={() => setMaterial(k)} className={`cursor-pointer hover:bg-raised ${k === id ? "bg-raised" : ""}`}>
                   <td className="pr-4 py-1">{m.name}</td>
                   <td className="pr-4 py-1 text-right">{sig(m.shift / 100, 5)}</td>
                   <td className="pr-4 py-1 text-right">{Number.isFinite(m.fwhm) ? sig(m.fwhm / 100, 3) : "broad"}</td>
                   <td className="pr-4 py-1 text-right font-mono">{sig(r.g / 1e-11, 3)}{r.basis === "scaled" ? "*" : ""}</td>
                   <td className="pr-4 py-1 text-right">{sig(stokesWavelength(lambdaP, m.shift) * 1e9, 6)}</td>
-                  <td className="py-1 text-gray-400">{m.source}</td>
+                  <td className="py-1 text-legend-2">{m.source}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-        <p className="text-xs text-gray-500 mt-2">Click a row to select the medium. * scaled as 1/λ_p outside the measured pump range.</p>
+        <p className="text-xs text-legend-3 mt-2">Click a row to select the medium. * scaled as 1/λ_p outside the measured pump range.</p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">1/λ_s = 1/λ_p − Ω̃,  g(Ω̃) = g_R / (1 + [2(Ω̃ − Ω̃₀)/Δν̃]²),  I_s(L) = I_s(0)·e^(g_R I_p L)</p>
           <p>
             Steady-state stimulated Raman scattering of a plane-wave pump that is not depleted. The gain holds for pulses much

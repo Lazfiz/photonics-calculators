@@ -35,7 +35,7 @@ const fmtTime = (t: number) =>
   !Number.isFinite(t) ? "—" : t >= 1e-6 ? `${fmt(t * 1e6)} µs` : t >= 1e-9 ? `${fmt(t * 1e9)} ns` : `${fmt(t * 1e12)} ps`;
 const pct = (approx: number, exact: number) => `${(approx / exact - 1 >= 0 ? "+" : "")}${fmt((approx / exact - 1) * 100, 2)} %`;
 const chip = (active: boolean) =>
-  `rounded-full border px-3 py-1 text-sm transition ${active ? "border-blue-400 bg-blue-500/15 text-blue-200" : "border-gray-700 bg-gray-900 text-gray-300 hover:border-gray-500"}`;
+  `rounded-full border px-3 py-1 text-sm transition ${active ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`;
 
 export default function SpectralLineBroadeningPage() {
   const [modeRaw, setMode] = useURLState("mode", "gas");
@@ -95,7 +95,7 @@ export default function SpectralLineBroadeningPage() {
     <>
       <div role="group" aria-label="Input mode" className="flex gap-2 mb-5 flex-wrap">
         {MODES.map((m) => (
-          <button key={m} onClick={() => setMode(m)} className={`px-3 py-1 rounded text-sm ${mode === m ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300"}`}>
+          <button key={m} onClick={() => setMode(m)} className={`px-3 py-1 rounded text-sm ${mode === m ? "bg-screen text-phosphor" : "bg-raised text-legend"}`}>
             {modeLabel[m]}
           </button>
         ))}
@@ -131,29 +131,29 @@ export default function SpectralLineBroadeningPage() {
           <ResultCard
             label="Gaussian FWHM Δ_G"
             value={u(fG)}
-            tone="blue"
+
             subtext={mode === "gas" ? `${inGas(fG)}; v_p = ${fmt(mostProbableSpeed(temperature, molecularMass * m_u))} m/s` : `σ = Δ_G/(2√(2 ln 2)) = ${fmt(fG / (2 * Math.sqrt(2 * Math.LN2)))}`}
           />
           <ResultCard
             label="Lorentzian FWHM Δ_L"
             value={u(fL)}
-            tone="green"
+
             subtext={mode === "gas"
               ? `collisional 2γP = ${fmt(collisional)} cm⁻¹; natural ${fmt(naturalWidth)} cm⁻¹ (τ = ${fmtTime(lifetimeFromFwhmHz(toHz(naturalWidth)))})`
               : `γ = Δ_L/2 = ${fmt(fL / 2)}`}
           />
-          <ResultCard label="Voigt FWHM (exact)" value={u(fV)} tone="red" subtext={mode === "gas" ? `${inGas(fV)}; ${regime}` : regime} />
+          <ResultCard label="Voigt FWHM (exact)" value={u(fV)} subtext={mode === "gas" ? `${inGas(fV)}; ${regime}` : regime} />
           <ResultCard
             label="Voigt FWHM approximations"
             value={u(fOlivero)}
-            tone="yellow"
+
             subtext={`Olivero ${pct(fOlivero, fV)}; TCH ${fmt(tch.fwhm)} (${pct(tch.fwhm, fV)}), η = ${fmt(tch.eta, 3)}; TCH profile within ${fmt(maxDev * 100, 2)} % of the peak`}
           />
         </div>
       ) : (
-        <p className="mb-4 text-sm text-amber-300">Both widths are zero, so there is no line shape to show: set a temperature, pressure or natural width above zero.</p>
+        <p className="mb-4 text-sm text-signal">Both widths are zero, so there is no line shape to show: set a temperature, pressure or natural width above zero.</p>
       )}
-      <p className="mb-8 text-sm text-gray-400">
+      <p className="mb-8 text-sm text-legend-2">
         The Voigt width is not Δ_G + Δ_L: widths of the same kind add (Lorentzians linearly, Gaussians in quadrature), but
         a Gaussian and a Lorentzian combine by convolution.
       </p>
@@ -167,11 +167,11 @@ export default function SpectralLineBroadeningPage() {
         />
       )}
 
-      <div className="bg-gray-900 rounded-lg p-4 mt-6 text-sm text-gray-300 space-y-1">
-        <p className="font-mono text-blue-400">Δ_G = σ̃₀ √(8 k_B T ln 2 / (m c²)), v_p = √(2 k_B T / m)</p>
-        <p className="font-mono text-green-400">Δ_L = 2γP + Δ_nat, Δν_nat = 1/(2πτ)</p>
-        <p className="font-mono text-red-400">V(x) = Re w((x + iΔ_L/2) / (σ√2)) / (σ√(2π)), σ = Δ_G / (2√(2 ln 2))</p>
-        <p className="font-mono text-yellow-400">Δ_V ≈ 0.5346 Δ_L + √(0.2166 Δ_L² + Δ_G²)</p>
+      <div className="bg-module rounded-lg p-4 mt-6 text-sm text-legend space-y-1">
+        <p className="font-mono text-legend">Δ_G = σ̃₀ √(8 k_B T ln 2 / (m c²)), v_p = √(2 k_B T / m)</p>
+        <p className="font-mono text-legend">Δ_L = 2γP + Δ_nat, Δν_nat = 1/(2πτ)</p>
+        <p className="font-mono text-legend">V(x) = Re w((x + iΔ_L/2) / (σ√2)) / (σ√(2π)), σ = Δ_G / (2√(2 ln 2))</p>
+        <p className="font-mono text-legend">Δ_V ≈ 0.5346 Δ_L + √(0.2166 Δ_L² + Δ_G²)</p>
         <p>
           Thermal motion of a gas in equilibrium gives a Gaussian (inhomogeneous) line; the finite lifetime of the levels and
           collisions in the impact approximation give a Lorentzian (homogeneous) line. The Voigt profile is their exact

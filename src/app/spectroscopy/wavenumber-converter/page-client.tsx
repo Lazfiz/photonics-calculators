@@ -50,7 +50,7 @@ export default function WavenumberConverterPage() {
     <>
       <div className="mb-5 flex flex-wrap gap-2">
         {rangePresets.map((preset) => (
-          <button key={preset.label} onClick={() => { setWavelengthMin(preset.min); setWavelengthMax(preset.max); }} className={`rounded-full border px-3 py-1 text-sm transition ${wavelengthMin === preset.min && wavelengthMax === preset.max ? "border-blue-400 bg-blue-500/15 text-blue-200" : "border-gray-700 bg-gray-900 text-gray-300 hover:border-gray-500"}`}>
+          <button key={preset.label} onClick={() => { setWavelengthMin(preset.min); setWavelengthMax(preset.max); }} className={`rounded-full border px-3 py-1 text-sm transition ${wavelengthMin === preset.min && wavelengthMax === preset.max ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>
             {preset.label}
           </button>
         ))}
@@ -62,14 +62,14 @@ export default function WavenumberConverterPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <ResultCard label="Range (cm⁻¹)" value={`${(lo.wavenumber / 100).toFixed(1)} — ${(hi.wavenumber / 100).toFixed(1)}`} tone="blue" />
-        <ResultCard label="Energy Range (eV)" value={`${(lo.energy / eV).toFixed(4)} — ${(hi.energy / eV).toFixed(4)}`} tone="green" />
+        <ResultCard label="Range (cm⁻¹)" value={`${(lo.wavenumber / 100).toFixed(1)} — ${(hi.wavenumber / 100).toFixed(1)}`} />
+        <ResultCard label="Energy Range (eV)" value={`${(lo.energy / eV).toFixed(4)} — ${(hi.energy / eV).toFixed(4)}`} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <div className="mb-3 flex flex-wrap gap-2">
           {singlePresets.map((preset) => (
-            <button key={preset} onClick={() => { setSingleValue(preset); setMode("wl-to-wn"); }} className={`rounded-full border px-3 py-1 text-sm transition ${wlMode && singleValue === preset ? "border-yellow-400 bg-yellow-500/15 text-yellow-200" : "border-gray-700 bg-gray-800 text-gray-300 hover:border-gray-500"}`}>
+            <button key={preset} onClick={() => { setSingleValue(preset); setMode("wl-to-wn"); }} className={`rounded-full border px-3 py-1 text-sm transition ${wlMode && singleValue === preset ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-raised text-legend hover:border-legend-3"}`}>
               {preset} nm
             </button>
           ))}
@@ -78,21 +78,21 @@ export default function WavenumberConverterPage() {
           <div className="min-w-[220px] flex-1">
             <ValidatedNumberInput label={wlMode ? "Wavelength (nm, vacuum)" : "Wavenumber (cm⁻¹)"} value={singleRaw} onChange={setSingleValue} min={1e-3} max={1e9} />
           </div>
-          <button onClick={() => setMode(wlMode ? "wn-to-wl" : "wl-to-wn")} aria-label="Swap conversion direction" className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded text-sm text-white">⇄</button>
-          <div className="min-w-[220px] flex-1 bg-gray-800 rounded px-3 py-2">
-            <p className="text-sm text-gray-400">{wlMode ? "Wavenumber" : "Wavelength (vacuum)"}</p>
-            <p className="text-lg font-bold text-yellow-400">{sig(converted, 7)} {wlMode ? "cm⁻¹" : "nm"}</p>
+          <button onClick={() => setMode(wlMode ? "wn-to-wl" : "wl-to-wn")} aria-label="Swap conversion direction" className="px-4 py-2 bg-legend-3/20 hover:bg-legend-3/30 rounded text-sm text-legend">⇄</button>
+          <div className="min-w-[220px] flex-1 bg-raised rounded px-3 py-2">
+            <p className="text-sm text-legend-2">{wlMode ? "Wavenumber" : "Wavelength (vacuum)"}</p>
+            <p className="text-lg font-bold text-legend">{sig(converted, 7)} {wlMode ? "cm⁻¹" : "nm"}</p>
           </div>
         </div>
-        <p className="text-sm text-gray-300">
-          Freq: <span className="text-purple-400">{sig(photon.frequency / 1e12, 6)} THz</span> | Energy: <span className="text-green-400">{sig(photon.energy / eV, 6)} eV</span>
+        <p className="text-sm text-legend">
+          Freq: <span className="text-legend">{sig(photon.frequency / 1e12, 6)} THz</span> | Energy: <span className="text-legend">{sig(photon.energy / eV, 6)} eV</span>
         </p>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 space-y-1">
-        <p><span className="text-blue-400 font-mono">ν̃ (cm⁻¹) = 10⁷ / λ (nm)</span></p>
-        <p><span className="text-green-400 font-mono">E (eV) = hc/(eλ) = 1239.842 / λ (nm)</span></p>
-        <p><span className="text-purple-400 font-mono">f (Hz) = c/λ = 2.99792458 × 10¹⁷ / λ (nm)</span></p>
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend space-y-1">
+        <p><span className="text-legend font-mono">ν̃ (cm⁻¹) = 10⁷ / λ (nm)</span></p>
+        <p><span className="text-legend font-mono">E (eV) = hc/(eλ) = 1239.842 / λ (nm)</span></p>
+        <p><span className="text-legend font-mono">f (Hz) = c/λ = 2.99792458 × 10¹⁷ / λ (nm)</span></p>
         <p>
           Wavelengths are vacuum values; c, h and e are exact in the SI, so the conversions are exact. A wavelength
           read in air is shorter by n_air ≈ 1.00027 (visible), so its wavenumber is about 0.03 % higher than the vacuum one.

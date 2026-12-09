@@ -12,7 +12,7 @@ import {
 const NM = 1e-9;
 const UM = 1e-6;
 
-const selectClass = "mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white";
+const selectClass = "mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend";
 
 export default function EmissivityControlPage() {
   const [sub, setSub] = useURLState("sub", "dielectric");
@@ -56,8 +56,8 @@ export default function EmissivityControlPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Opaque substrate</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Opaque substrate</span>
           <select value={sub} onChange={(e) => setSub(e.target.value)} className={selectClass}>
             <option value="dielectric">Index n + iκ (glass, oxide, paint…)</option>
             <option value="Ag">Silver (Yang 2015)</option>
@@ -65,8 +65,8 @@ export default function EmissivityControlPage() {
             <option value="Cr">Chromium (Rakić LD)</option>
           </select>
         </label>
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Metal film on it</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Metal film on it</span>
           <select value={isMetal(film) ? film : "none"} onChange={(e) => setFilm(e.target.value)} className={selectClass}>
             <option value="Ag">Silver</option>
             <option value="Al">Aluminium</option>
@@ -88,30 +88,30 @@ export default function EmissivityControlPage() {
         <ValidatedNumberInput label="Band to (µm)" value={bandHi} onChange={setBandHi} min={0.3} max={1000} step="1" />
       </div>
 
-      {!valid && <p className="text-yellow-400 text-sm mb-6">Set positive indices (κ ≥ 0), non-negative thicknesses, 50–3000 K and a band within 0.3–1000 µm.</p>}
+      {!valid && <p className="text-legend text-sm mb-6">Set positive indices (κ ≥ 0), non-negative thicknesses, 50–3000 K and a band within 0.3–1000 µm.</p>}
 
       {results && (
         <div className="grid gap-4 sm:grid-cols-3 mb-6">
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">Normal emittance ε<sub>n</sub>, coated</p>
-            <p className="text-2xl font-bold text-red-400">{results.eps.toFixed(3)}</p>
-            <p className="text-sm text-gray-500 mt-1">Bare substrate: {results.epsBare.toFixed(3)}</p>
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">Normal emittance ε<sub>n</sub>, coated</p>
+            <p className="text-2xl font-bold text-legend">{results.eps.toFixed(3)}</p>
+            <p className="text-sm text-legend-3 mt-1">Bare substrate: {results.epsBare.toFixed(3)}</p>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">Emitted in the band</p>
-            <p className="text-2xl font-bold text-amber-400">{wm2(results.emitted)}</p>
-            <p className="text-sm text-gray-500 mt-1">Bare: {wm2(results.emittedBare)} (ε<sub>n</sub> · F · σT⁴, normal-emittance estimate)</p>
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">Emitted in the band</p>
+            <p className="text-2xl font-bold text-legend">{wm2(results.emitted)}</p>
+            <p className="text-sm text-legend-3 mt-1">Bare: {wm2(results.emittedBare)} (ε<sub>n</sub> · F · σT⁴, normal-emittance estimate)</p>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">Blackbody power in the band</p>
-            <p className="text-2xl font-bold text-blue-400">{(results.fraction * 100).toFixed(1)} %</p>
-            <p className="text-sm text-gray-500 mt-1">of σT⁴ = {wm2(totalExitance(temp))} at {temp} K</p>
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">Blackbody power in the band</p>
+            <p className="text-2xl font-bold text-legend">{(results.fraction * 100).toFixed(1)} %</p>
+            <p className="text-sm text-legend-3 mt-1">of σT⁴ = {wm2(totalExitance(temp))} at {temp} K</p>
           </div>
         </div>
       )}
 
-      <div className="bg-gray-900 rounded p-4 mb-6">
-        <p className="text-gray-300 text-xs">
+      <div className="bg-module rounded p-4 mb-6">
+        <p className="text-legend text-xs">
           Kirchhoff&apos;s law: at each wavelength and direction a surface emits as well as it absorbs, ε(λ) = A(λ). The substrate is
           taken as opaque (it absorbs everything the coating lets into it), so A = 1 − R and ε<sub>n</sub>{" "}is the Planck-weighted 1 − R
           at normal incidence over the band. That holds for metals and for glass or oxides thick enough to absorb in the thermal IR; for a

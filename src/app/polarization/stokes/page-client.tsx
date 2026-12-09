@@ -65,13 +65,13 @@ export default function StokesPage() {
   return (
     <>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Stokes Vector Input</h2>
           <div className="mb-4">
-            <label className="text-sm text-gray-400 block mb-2">Presets</label>
+            <label className="text-sm text-legend-2 block mb-2">Presets</label>
             <div className="flex flex-wrap gap-2">
               {(Object.keys(presets) as Preset[]).map((p) => (
-                <button key={p} onClick={() => applyPreset(p)} className="px-3 py-1 text-xs bg-gray-800 border border-gray-700 rounded hover:border-blue-500 transition">
+                <button key={p} onClick={() => applyPreset(p)} className="px-3 py-1 text-xs bg-raised border border-legend-3/35 rounded hover:border-phosphor-dim transition">
                   {presets[p].label}
                 </button>
               ))}
@@ -85,12 +85,12 @@ export default function StokesPage() {
             <InputSlider label="V" value={V} onChange={setV} min={-1} max={1} step={0.01} />
           </div>
 
-          <div className="mt-4 text-sm text-gray-500">S = [{I.toFixed(2)}, {Q.toFixed(2)}, {U.toFixed(2)}, {V.toFixed(2)}]</div>
+          <div className="mt-4 text-sm text-legend-3">S = [{I.toFixed(2)}, {Q.toFixed(2)}, {U.toFixed(2)}, {V.toFixed(2)}]</div>
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Polarization Analysis</h2>
-          {problem && <p className="mb-3 text-red-400">{problem}</p>}
+          {problem && <p className="mb-3 text-signal">{problem}</p>}
           <div className="space-y-3">
             <ResultRow label="Degree of Polarization (DOP)" value={results ? fix(results.dop, 4) : "—"} />
             <ResultRow label="Degree of Linear Polarization (DOLP)" value={results ? fix(results.dolp, 4) : "—"} />
@@ -100,10 +100,10 @@ export default function StokesPage() {
             <ResultRow label="Axis ratio b/a" value={results ? fix(results.ar, 4) : "—"} />
             <ResultRow label="Handedness" value={results ? results.handedness : "—"} />
           </div>
-          <p className="mt-4 text-xs text-gray-500">{CONVENTION_NOTE}</p>
+          <p className="mt-4 text-xs text-legend-3">{CONVENTION_NOTE}</p>
         </div>
 
-        <div className="lg:col-span-2 bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="lg:col-span-2 bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Poincaré Sphere</h2>
           <ChartPanel bare
             data={[
@@ -126,8 +126,8 @@ export default function StokesPage() {
 
 function ResultRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between items-center py-1 border-b border-gray-800">
-      <span className="text-gray-400 text-sm">{label}</span>
+    <div className="flex justify-between items-center py-1 border-b border-seam">
+      <span className="text-legend-2 text-sm">{label}</span>
       <span className="font-mono text-sm">{value}</span>
     </div>
   );

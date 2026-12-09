@@ -96,18 +96,18 @@ export default function SpectralCalibrationPage() {
         <ValidatedNumberInput label="Pixel Count" value={pixelsRaw} onChange={setPixelCount} min={64} max={16384} step="1" />
         <ValidatedNumberInput label="Line Centroid Noise, 1σ (px)" value={noiseRaw} onChange={setCentroidNoise} min={0} max={5} />
         <ValidatedNumberInput label="Noise Seed" value={seedRaw} onChange={setSeed} min={1} max={1000000} step="1" />
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4 sm:col-span-2 lg:col-span-3">
-          <span className="text-sm text-gray-300">Calibration Line Wavelengths (nm, air; comma or space separated)</span>
+        <label className="block rounded-lg border border-seam bg-module p-4 sm:col-span-2 lg:col-span-3">
+          <span className="text-sm text-legend">Calibration Line Wavelengths (nm, air; comma or space separated)</span>
           <input type="text" value={lineText} onChange={(e) => setLineText(e.target.value)}
-            className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white" />
-          <button type="button" onClick={() => setLineText(HG_LINES)} className="mt-2 text-sm text-blue-400 underline">
+            className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend" />
+          <button type="button" onClick={() => setLineText(HG_LINES)} className="mt-2 text-sm text-legend underline">
             Mercury lines (NIST)
           </button>
         </label>
       </div>
 
       {(!reachable || ignored > 0 || missed > 0) && (
-        <div className="mb-6 rounded-lg border border-yellow-800 bg-yellow-950/40 p-4 text-sm text-yellow-100 space-y-1">
+        <div className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-4 text-sm text-legend space-y-1">
           {!reachable && (
             <p>Order {order} cannot reach {centre} nm at this deviation (needs mλ &lt; d(1 + cos D_v) = {fmt(d * (1 + Math.cos(deviation * DEG)) * 1e9)} nm).</p>
           )}
@@ -117,19 +117,19 @@ export default function SpectralCalibrationPage() {
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Detector Range (grating equation)" value={reachable ? `${fmt(lambdaLow * 1e9)} – ${fmt(lambdaHigh * 1e9)} nm` : "—"} tone="blue"
+        <ResultCard label="Detector Range (grating equation)" value={reachable ? `${fmt(lambdaLow * 1e9)} – ${fmt(lambdaHigh * 1e9)} nm` : "—"}
           subtext={reachable ? `α = ${(sp.incidence / DEG).toFixed(2)}°, β₀ = ${(sp.beta0 / DEG).toFixed(2)}°` : undefined} />
-        <ResultCard label="Dispersion at Centre (theory)" value={`${fmt(theorySlope * 1e9)} nm/px`} tone="cyan" subtext="d·cos β₀/(m·f) × pixel pitch" />
-        <ResultCard label="Linear Fit λ = a·i + b" value={linear ? `a = ${fmt(linSlope * 1e9, 6)} nm/px` : "—"} tone="green"
+        <ResultCard label="Dispersion at Centre (theory)" value={`${fmt(theorySlope * 1e9)} nm/px`} subtext="d·cos β₀/(m·f) × pixel pitch" />
+        <ResultCard label="Linear Fit λ = a·i + b" value={linear ? `a = ${fmt(linSlope * 1e9, 6)} nm/px` : "—"}
           subtext={linear ? `b = ${fmt(linIntercept * 1e9, 7)} nm at pixel 0` : "needs 2 lines on the detector"} />
-        <ResultCard label="Lines on Detector" value={`${onDetector.length}`} tone="purple" subtext="degree k needs k + 1 lines" />
+        <ResultCard label="Lines on Detector" value={`${onDetector.length}`} subtext="degree k needs k + 1 lines" />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 overflow-x-auto">
+      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
         <h3 className="text-lg font-semibold mb-3">Fit Quality</h3>
-        <table className="w-full text-sm text-gray-300">
+        <table className="w-full text-sm text-legend">
           <thead>
-            <tr className="text-left text-gray-400">
+            <tr className="text-left text-legend-2">
               <th className="py-1 pr-4">Degree</th><th className="py-1 pr-4">RMS residual at lines (nm)</th>
               <th className="py-1 pr-4">Max |fit − true| over detector (nm)</th><th className="py-1">Dispersion at centre (nm/px)</th>
             </tr>
@@ -138,7 +138,7 @@ export default function SpectralCalibrationPage() {
             {DEGREES.map((k, j) => {
               const fit = fits[j];
               return (
-                <tr key={k} className="border-t border-gray-800">
+                <tr key={k} className="border-t border-seam">
                   <td className="py-1 pr-4">{k}</td>
                   <td className="py-1 pr-4">{fit ? fmt(fit.rms * 1e9, 3) : "—"}</td>
                   <td className="py-1 pr-4">{fit ? fmt(maxCalibrationError(fit, sp) * 1e9, 3) : `— (needs ${k + 1} lines)`}</td>
@@ -151,21 +151,21 @@ export default function SpectralCalibrationPage() {
       </div>
 
       {chart.length > 0 && (
-        <div className="bg-gray-900 rounded-lg p-4 mb-6">
+        <div className="bg-module rounded-lg p-4 mb-6">
           <h3 className="text-lg font-semibold mb-3">Calibration Error λ_fit − λ_true</h3>
           <ChartPanel data={chart} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: "Pixel", gridcolor: "#374151" }, yaxis: { title: "Error (nm)", gridcolor: "#374151" },
             margin: { t: 30, r: 30, b: 50, l: 70 }, legend: { bgcolor: "transparent" },
           }} />
-          <p className="mt-2 text-sm text-gray-400">
+          <p className="mt-2 text-sm text-legend-2">
             Error of each fitted polynomial against the grating-equation truth at every pixel; dots mark the calibration lines.
             Outside the outermost lines the fit extrapolates.
           </p>
         </div>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">x = (i − (N − 1)/2)·p,   β = β₀ + atan(x/f),   λ = d(sin α + sin β)/m</p>
         <p className="font-mono">λ_fit(i) = Σ c_k·u^k,   u = (i − (N − 1)/2)/((N − 1)/2),   least squares over the lines</p>
@@ -178,7 +178,7 @@ export default function SpectralCalibrationPage() {
           reproducible). Aberrations, detector tilt and focal-plane curvature are not modelled. Enter air wavelengths:
           the grating equation holds for the wavelength in the air around the grating.
         </p>
-        <p className="text-gray-500">
+        <p className="text-legend-3">
           References: C. Palmer, E. Loewen, <em>Diffraction Grating Handbook</em>, 6th ed. (Newport, 2005), ch. 2;
           A. Kramida, Yu. Ralchenko, J. Reader and NIST ASD Team, NIST Atomic Spectra Database (Hg I lines);
           C. J. Sansonetti, M. L. Salit, J. Reader, Appl. Opt. 35, 74 (1996).

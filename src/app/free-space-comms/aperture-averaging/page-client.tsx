@@ -78,9 +78,9 @@ export default function ApertureAveragingPage() {
   return (
     <>
       <div className="mb-6 max-w-sm">
-        <label className="block text-sm text-gray-400 mb-1" htmlFor="aperture">Receiver aperture (for σ_I² and the reduction)</label>
+        <label className="block text-sm text-legend-2 mb-1" htmlFor="aperture">Receiver aperture (for σ_I² and the reduction)</label>
         <select id="aperture" value={hard ? "hard" : "gaussian"} onChange={(e) => setAperture(e.target.value)}
-          className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white">
+          className="w-full bg-raised border border-legend-3/35 rounded-lg px-3 py-2 text-legend">
           <option value="hard">Hard circular (a lens or telescope)</option>
           <option value="gaussian">Gaussian (exp(−κ²D²/16) model)</option>
         </select>
@@ -93,29 +93,29 @@ export default function ApertureAveragingPage() {
       </div>
 
       {results.sigmaR2 >= 1 && (
-        <div role="alert" className="mb-6 rounded-lg border border-yellow-600 bg-yellow-900/30 p-4 text-sm text-yellow-200">
+        <div role="alert" className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-4 text-sm text-legend">
           σ_R² ≥ 1: the weak-fluctuation aperture factor A no longer applies. Use the all-regime σ_I²(D) card instead.
         </div>
       )}
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="Fresnel zone √(L/k)" value={`${fmt(results.fresnel * 100)} cm`} tone="cyan" />
-        <ResultCard label="Aperture parameter d² = kD²/4L" value={fmt(results.d2)} tone="blue" />
-        <ResultCard label="A, plane wave (hard aperture)" value={fmt(results.aHard)} tone="green" subtext="uniform circular pupil" />
-        <ResultCard label="A, plane wave (Gaussian aperture)" value={fmt(results.aPlane)} tone="green" subtext={`Andrews 1992: ${fmt(results.andPlane)}`} />
-        <ResultCard label="A, spherical wave (Gaussian aperture)" value={fmt(results.aSph)} tone="purple" subtext={`Andrews 1992: ${fmt(results.andSph)}`} />
-        <ResultCard label="Rytov variance σ_R² / β₀²" value={`${fmt(results.sigmaR2)} / ${fmt(results.sigmaR2Sph)}`} tone="gray" subtext="plane / spherical" />
-        <ResultCard label="Weak σ_I²(D) = A·σ_R²" value={fmt(results.weakSigmaI2)} tone="orange" subtext={`plane wave, ${hard ? "hard" : "Gaussian"} aperture, weak fluctuations only`} />
-        <ResultCard label="All-regime σ_I²(D)" value={fmt(results.allSigmaI2)} tone="green" subtext="plane wave, Gaussian aperture; weak-to-strong interpolation" />
-        <ResultCard label="Scintillation reduction" value={`${fmt(results.reductionDb)} dB`} tone="cyan" subtext={`10·log10(1/A), plane wave, ${hard ? "hard" : "Gaussian"} aperture`} />
+        <ResultCard label="Fresnel zone √(L/k)" value={`${fmt(results.fresnel * 100)} cm`} />
+        <ResultCard label="Aperture parameter d² = kD²/4L" value={fmt(results.d2)} />
+        <ResultCard label="A, plane wave (hard aperture)" value={fmt(results.aHard)} subtext="uniform circular pupil" />
+        <ResultCard label="A, plane wave (Gaussian aperture)" value={fmt(results.aPlane)} subtext={`Andrews 1992: ${fmt(results.andPlane)}`} />
+        <ResultCard label="A, spherical wave (Gaussian aperture)" value={fmt(results.aSph)} subtext={`Andrews 1992: ${fmt(results.andSph)}`} />
+        <ResultCard label="Rytov variance σ_R² / β₀²" value={`${fmt(results.sigmaR2)} / ${fmt(results.sigmaR2Sph)}`} subtext="plane / spherical" />
+        <ResultCard label="Weak σ_I²(D) = A·σ_R²" value={fmt(results.weakSigmaI2)} subtext={`plane wave, ${hard ? "hard" : "Gaussian"} aperture, weak fluctuations only`} />
+        <ResultCard label="All-regime σ_I²(D)" value={fmt(results.allSigmaI2)} subtext="plane wave, Gaussian aperture; weak-to-strong interpolation" />
+        <ResultCard label="Scintillation reduction" value={`${fmt(results.reductionDb)} dB`} subtext={`10·log10(1/A), plane wave, ${hard ? "hard" : "Gaussian"} aperture`} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-5 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-5 mb-6">
         <h2 className="text-lg font-semibold mb-4">Aperture-averaging factor vs receiver diameter</h2>
         <ChartPanel bare data={factorData} layout={chartLayout("Receiver diameter (cm)", "A = σ_I²(D)/σ_I²(0)", true, true)} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">A = σ_I²(D)/σ_I²(0),   d² = kD²/(4L)</p>
         <p>

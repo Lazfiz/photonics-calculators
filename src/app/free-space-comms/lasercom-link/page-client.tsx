@@ -77,8 +77,8 @@ export default function LasercomLinkPage() {
   return (
     <>
       <div className="grid lg:grid-cols-2 gap-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-5 space-y-4">
-          <h2 className="text-lg font-semibold text-cyan-400">Inputs</h2>
+        <div className="bg-module border border-seam rounded-xl p-5 space-y-4">
+          <h2 className="text-lg font-semibold text-legend">Inputs</h2>
           {inputs.map((i) => (
             <div key={i.key}>
               <ValidatedNumberInput label={i.label} value={v[i.key]} onChange={raw[i.key][1]} min={i.min} max={i.max} />
@@ -87,19 +87,19 @@ export default function LasercomLinkPage() {
         </div>
 
         <div className="space-y-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
-            <h2 className="text-lg font-semibold text-cyan-400 mb-3">Results</h2>
+          <div className="bg-module border border-seam rounded-xl p-5">
+            <h2 className="text-lg font-semibold text-legend mb-3">Results</h2>
             <div className="space-y-2 text-sm font-mono">
-              <div className="flex justify-between"><span className="text-gray-400">TX gain</span><span>{calc.txGain.toFixed(2)} dBi</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">RX gain</span><span>{calc.rxGain.toFixed(2)} dBi</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Free-space path loss</span><span>{calc.fspl.toFixed(2)} dB</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Equivalent Gaussian spot radius (1/e²)</span><span>{fmt(calc.spot)} m</span></div>
-              <div className="text-xs text-gray-500">same on-axis gain as G<sub>t</sub> (η<sub>tx</sub> included)</div>
-              <div className="flex justify-between font-bold"><span className="text-gray-300">Received power</span><span>{calc.pr.toFixed(2)} dBm</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">TX gain</span><span>{calc.txGain.toFixed(2)} dBi</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">RX gain</span><span>{calc.rxGain.toFixed(2)} dBi</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Free-space path loss</span><span>{calc.fspl.toFixed(2)} dB</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Equivalent Gaussian spot radius (1/e²)</span><span>{fmt(calc.spot)} m</span></div>
+              <div className="text-xs text-legend-3">same on-axis gain as G<sub>t</sub> (η<sub>tx</sub> included)</div>
+              <div className="flex justify-between font-bold"><span className="text-legend">Received power</span><span>{calc.pr.toFixed(2)} dBm</span></div>
             </div>
           </div>
           {(nearField || bigCapture) && (
-            <p className="rounded-lg border border-yellow-700 bg-yellow-900/20 p-3 text-sm text-yellow-200">
+            <p className="rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
               {calc.capped
                 ? "Friis would put more power at the receiver than the transmitter sends, so the result is capped at P_t·η_tx·η_rx. "
                 : ""}
@@ -110,13 +110,13 @@ export default function LasercomLinkPage() {
                   : ""}
             </p>
           )}
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-5 text-xs text-gray-500 space-y-1">
-            <p><strong className="text-gray-400">Friis:</strong> P<sub>r</sub> = P<sub>t</sub> G<sub>t</sub> G<sub>r</sub> (λ / 4πR)² · L<sub>point</sub> · L<sub>atm</sub></p>
-            <p><strong className="text-gray-400">Gains:</strong> G = (π D / λ)² η, with η the antenna efficiency (Gaussian illumination, truncation, obscuration, optics)</p>
-            <p><strong className="text-gray-400">FSPL:</strong> 20 log₁₀(4πR/λ). It isn&apos;t a loss on its own: the gains cancel it, and together they count the beam spreading once.</p>
-            <p><strong className="text-gray-400">Spot radius:</strong> w = θR with θ = √(8/G<sub>t</sub>), the Gaussian beam with the same on-axis gain (η<sub>tx</sub> included). Above η<sub>tx</sub> = 0.8145 (Klein–Degnan Gaussian optimum) you need a flat-top beam.</p>
+          <div className="bg-module border border-seam rounded-xl p-5 text-xs text-legend-3 space-y-1">
+            <p><strong className="text-legend-2">Friis:</strong> P<sub>r</sub> = P<sub>t</sub> G<sub>t</sub> G<sub>r</sub> (λ / 4πR)² · L<sub>point</sub> · L<sub>atm</sub></p>
+            <p><strong className="text-legend-2">Gains:</strong> G = (π D / λ)² η, with η the antenna efficiency (Gaussian illumination, truncation, obscuration, optics)</p>
+            <p><strong className="text-legend-2">FSPL:</strong> 20 log₁₀(4πR/λ). It isn&apos;t a loss on its own: the gains cancel it, and together they count the beam spreading once.</p>
+            <p><strong className="text-legend-2">Spot radius:</strong> w = θR with θ = √(8/G<sub>t</sub>), the Gaussian beam with the same on-axis gain (η<sub>tx</sub> included). Above η<sub>tx</sub> = 0.8145 (Klein–Degnan Gaussian optimum) you need a flat-top beam.</p>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+          <div className="bg-module border border-seam rounded-xl p-4">
             <ChartPanel bare data={plotData} layout={{
               xaxis: { title: "Range (km)", color: "#9ca3af", gridcolor: "#374151" },
               yaxis: { title: "Rx power (dBm)", color: "#06b6d4", gridcolor: "#374151" },

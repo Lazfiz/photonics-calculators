@@ -70,10 +70,10 @@ export default function AbsorptionDepthPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Material</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Material</span>
           <select value={material} onChange={(e) => setMaterial(e.target.value)}
-            className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+            className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="silicon">{MATERIALS.silicon.label}</option>
             <option value="water">{MATERIALS.water.label}</option>
             <option value="custom">Custom α</option>
@@ -90,17 +90,17 @@ export default function AbsorptionDepthPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Absorption Coefficient α" value={`${fmt(alpha / 100)} cm⁻¹`} tone="red" subtext={model ? `at ${fmt(wlNm, 4)} nm; ${source}` : "entered"} />
-        <ResultCard label="Absorption Depth δ = 1/α" value={fmtLen(delta)} tone="green" subtext={alpha === 0 ? "no absorption" : "intensity falls to 1/e (36.8 %)"} />
-        <ResultCard label="Depth for 90 % Absorbed" value={fmtLen(d90)} tone="blue" subtext="ln 10 · δ = 2.303 δ" />
-        <ResultCard label="Absorbed within d" value={Number.isFinite(absorbed) ? `${fmt(absorbed * 100)} %` : "—"} tone="yellow" subtext="1 − e^(−αd), of the light that enters" />
+        <ResultCard label="Absorption Coefficient α" value={`${fmt(alpha / 100)} cm⁻¹`} subtext={model ? `at ${fmt(wlNm, 4)} nm; ${source}` : "entered"} />
+        <ResultCard label="Absorption Depth δ = 1/α" value={fmtLen(delta)} subtext={alpha === 0 ? "no absorption" : "intensity falls to 1/e (36.8 %)"} />
+        <ResultCard label="Depth for 90 % Absorbed" value={fmtLen(d90)} subtext="ln 10 · δ = 2.303 δ" />
+        <ResultCard label="Absorbed within d" value={Number.isFinite(absorbed) ? `${fmt(absorbed * 100)} %` : "—"} subtext="1 − e^(−αd), of the light that enters" />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend space-y-1">
         <p>I(z) = I₀ · exp(−αz),  δ = 1/α,  α = 4πk/λ₀</p>
         <p>Decadic absorbance of a layer: A = αd / ln 10. Surface reflection is not included: the percentages refer to the light that enters.</p>
-        {material === "water" && <p className="text-gray-400">Pure water. Below 380 nm the Segelstein compilation uses older data that later measurements find several times too high, so the curve steps between 375 and 380 nm.</p>}
-        {material === "silicon" && <p className="text-gray-400">Intrinsic silicon at 300 K, band-to-band absorption only. Free-carrier absorption in doped silicon adds to α beyond about 1.1 µm.</p>}
+        {material === "water" && <p className="text-legend-2">Pure water. Below 380 nm the Segelstein compilation uses older data that later measurements find several times too high, so the curve steps between 375 and 380 nm.</p>}
+        {material === "silicon" && <p className="text-legend-2">Intrinsic silicon at 300 K, band-to-band absorption only. Free-carrier absorption in doped silicon adds to α beyond about 1.1 µm.</p>}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">

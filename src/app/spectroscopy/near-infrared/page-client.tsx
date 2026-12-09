@@ -99,12 +99,12 @@ export default function NearInfraredPage() {
       })} />
       <div className="mt-4 mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4 text-sm">
         {peaks.map((p) => (
-          <div key={p.nm} className="rounded bg-gray-900 border border-gray-800 p-2">
-            <span className="text-blue-400">{p.nm} nm</span>: μ_a {fmt(p.mua / 100, 3)} cm⁻¹, depth 1/μ_a {fmtLen(1 / p.mua)}
+          <div key={p.nm} className="rounded bg-module border border-seam p-2">
+            <span className="text-legend">{p.nm} nm</span>: μ_a {fmt(p.mua / 100, 3)} cm⁻¹, depth 1/μ_a {fmtLen(1 / p.mua)}
           </div>
         ))}
       </div>
-      <p className="text-sm text-gray-400 mb-10">
+      <p className="text-sm text-legend-2 mb-10">
         Pure water (Segelstein 1981 compilation) scaled by the volume fraction, T = exp(−μ_a L). The peaks are the O–H
         combination and overtone bands of liquid water: about 970 nm (2ν₁ + ν₃), 1200 nm (ν₁ + ν₂ + ν₃), 1450 nm
         (ν₁ + ν₃) and 1940 nm (ν₂ + ν₃), found here as maxima of the data. Scattering is not included: in tissue it
@@ -118,10 +118,10 @@ export default function NearInfraredPage() {
       </div>
       <div className="overflow-x-auto mb-4">
         <table className="w-full text-sm">
-          <thead><tr className="text-gray-400 text-left"><th className="p-2">Band</th><th className="p-2">ν̃ (cm⁻¹)</th><th className="p-2">λ (nm)</th><th className="p-2">ν̃ / ν̃(0→1)</th></tr></thead>
+          <thead><tr className="text-legend-2 text-left"><th className="p-2">Band</th><th className="p-2">ν̃ (cm⁻¹)</th><th className="p-2">λ (nm)</th><th className="p-2">ν̃ / ν̃(0→1)</th></tr></thead>
           <tbody>
             {bands.map((b) => (
-              <tr key={b.v} className="border-t border-gray-800">
+              <tr key={b.v} className="border-t border-seam">
                 <td className="p-2">0 → {b.v}{b.v === 1 ? " (fundamental)" : ` (${b.v - 1}${b.v === 2 ? "st" : b.v === 3 ? "nd" : b.v === 4 ? "rd" : "th"} overtone)`}</td>
                 <td className="p-2">{fmt(b.nu, 6)}</td>
                 <td className="p-2">{fmt(1e7 / b.nu, 5)}</td>
@@ -131,7 +131,7 @@ export default function NearInfraredPage() {
           </tbody>
         </table>
       </div>
-      <p className="text-sm text-gray-400 mb-10">
+      <p className="text-sm text-legend-2 mb-10">
         ν̃(0→v) = v ω_e − ω_e x_e v(v + 1). Highest bound level v_max = {fmt(vMax, 3)}, Morse well depth
         D_e = ω_e²/(4ω_e x_e) = {fmt(morseWellDepth(we, wexe), 5)} cm⁻¹. Defaults: H³⁵Cl (ω_e 2990.946, ω_e x_e
         52.8186 cm⁻¹); observed bands 2886, 5668, 8347, 10 923 cm⁻¹. Overtones fall short of v times the fundamental,
@@ -146,10 +146,10 @@ export default function NearInfraredPage() {
         <ValidatedNumberInput label="ΔOD at λ₁" value={od1Raw} onChange={setDOD1} min={-10} max={10} step="0.0001" />
         <ValidatedNumberInput label="ΔOD at λ₂" value={od2Raw} onChange={setDOD2} min={-10} max={10} step="0.0001" />
         <ValidatedNumberInput label="Source–Detector Distance (cm)" value={distRaw} onChange={setDistance} min={0.1} max={20} step="0.1" />
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">DPF</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">DPF</span>
           <select value={dpfMode} onChange={(e) => setDpfMode(e.target.value)}
-            className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+            className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="age">Frontal head from age (Scholkmann–Wolf)</option>
             <option value="manual">Enter DPF values</option>
           </select>
@@ -161,14 +161,14 @@ export default function NearInfraredPage() {
             <ValidatedNumberInput label="DPF at λ₂" value={dpf2Raw} onChange={setDpf2} min={1} max={50} step="0.1" />
           </>}
       </div>
-      {outOfDpfRange && <p className="mb-4 text-sm text-yellow-400">The Scholkmann–Wolf equation is fitted for 690–832 nm: pick wavelengths in that range or enter DPF values.</p>}
+      {outOfDpfRange && <p className="mb-4 text-sm text-legend">The Scholkmann–Wolf equation is fitted for 690–832 nm: pick wavelengths in that range or enter DPF values.</p>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-        <ResultCard label="Δ[HbO₂]" value={`${fmt(toMicroMolar(dc.hbo2))} µM`} tone="red" subtext="oxyhaemoglobin" />
-        <ResultCard label="Δ[HbR]" value={`${fmt(toMicroMolar(dc.hbr))} µM`} tone="blue" subtext="deoxyhaemoglobin" />
-        <ResultCard label="Δ[HbT]" value={`${fmt(toMicroMolar(dc.hbo2 + dc.hbr))} µM`} tone="purple" subtext="total, Δ[HbO₂] + Δ[HbR]" />
-        <ResultCard label="DPF λ₁ / λ₂" value={`${fmt(dpf1, 3)} / ${fmt(dpf2, 3)}`} tone="yellow" subtext={`mean path d·DPF = ${fmt(dCm * dpf1, 3)} / ${fmt(dCm * dpf2, 3)} cm`} />
+        <ResultCard label="Δ[HbO₂]" value={`${fmt(toMicroMolar(dc.hbo2))} µM`} subtext="oxyhaemoglobin" />
+        <ResultCard label="Δ[HbR]" value={`${fmt(toMicroMolar(dc.hbr))} µM`} subtext="deoxyhaemoglobin" />
+        <ResultCard label="Δ[HbT]" value={`${fmt(toMicroMolar(dc.hbo2 + dc.hbr))} µM`} subtext="total, Δ[HbO₂] + Δ[HbR]" />
+        <ResultCard label="DPF λ₁ / λ₂" value={`${fmt(dpf1, 3)} / ${fmt(dpf2, 3)}`} subtext={`mean path d·DPF = ${fmt(dCm * dpf1, 3)} / ${fmt(dCm * dpf2, 3)} cm`} />
       </div>
-      <p className="text-sm text-gray-400 mb-6">
+      <p className="text-sm text-legend-2 mb-6">
         ΔOD(λ) = [ε_HbO₂(λ) Δ[HbO₂] + ε_HbR(λ) Δ[HbR]] · d · DPF(λ), solved at the two wavelengths. ε are decadic
         molar extinction coefficients (Prahl&apos;s compilation); DPF(λ, A) = 223.3 + 0.05624 A^0.8493 − 5.723·10⁻⁷ λ³
         + 0.001245 λ² − 0.9025 λ. The result averages over the sampled tissue and assumes the change is homogeneous;

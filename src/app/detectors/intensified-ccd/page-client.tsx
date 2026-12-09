@@ -78,9 +78,9 @@ export default function IntensifiedCCDPage() {
         <ValidatedNumberInput label="MCP Plates" value={platesRaw} onChange={setPlates} min={1} max={2} step="1" />
         <ValidatedNumberInput label="Intensifier Noise Factor K_f (SNR_in/SNR_out)" value={kfRaw} onChange={setKf} min={1} max={5} step="0.1" />
         <ValidatedNumberInput label="Screen Voltage (kV)" value={screenRaw} onChange={setScreenVoltage} min={3} max={10} step="0.5" />
-        <div className="rounded-lg border border-gray-800 bg-gray-900 p-3">
-          <label className="block text-xs text-gray-400" htmlFor="phosphor">Phosphor</label>
-          <select id="phosphor" value={phosphorId} onChange={(e) => setPhosphor(e.target.value)} className="mt-1 bg-gray-950 border border-gray-700 rounded px-2 py-1 text-sm text-white">
+        <div className="rounded-lg border border-seam bg-module p-3">
+          <label className="block text-xs text-legend-2" htmlFor="phosphor">Phosphor</label>
+          <select id="phosphor" value={phosphorId} onChange={(e) => setPhosphor(e.target.value)} className="mt-1 bg-chassis border border-legend-3/35 rounded px-2 py-1 text-sm text-legend">
             {PHOSPHOR_IDS.map((k) => <option key={k} value={k}>{PHOSPHOR_SCREENS[k].label}</option>)}
           </select>
         </div>
@@ -95,23 +95,23 @@ export default function IntensifiedCCDPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Photoelectrons" value={fix(photoelectrons)} tone="blue" subtext={`+ ${fmt(background)} background in the gate`} />
-        <ResultCard label="Phosphor Gain" value={`${fix(photonsPerElectron, 1)} photons/e⁻`} tone="cyan" subtext={`${ph.photonsAt5kV} at 5 kV ∝ V (effective η = ${fix(efficiency, 3)} at ${fix(ph.peak * 1e9, 0)} nm); decay ${ph.decay}`} />
-        <ResultCard label="CCD e⁻ per Photoelectron" value={fmt(ge)} tone="green" subtext={`MCP ${fmt(gain)} × ${fix(transfer, 1)} e⁻ per MCP electron`} />
-        <ResultCard label="Output Signal per Pixel" value={`${fmt(output)} e⁻`} tone={evenFieldFull || eventFull ? "orange" : "yellow"} subtext={evenFieldFull ? "Signal + background exceed the full well in an even field: lower the gain" : eventFull ? `One photoelectron puts ${fmt(eventPeak)} e⁻ in its centre pixel, above the full well: lower the gain` : `Even field. One photoelectron puts ${fmt(eventPeak)} e⁻ (mean; ${fix(spot.peak * 100, 1)} %) in its centre pixel`} />
-        <ResultCard label="Noise Factor F" value={fix(noiseFactor, 4)} tone="gray" subtext={`K_f² + 1/G_e (variance; phosphor and coupling)`} />
-        <ResultCard label="ICCD SNR per Element" value={fix(snr)} tone="purple" subtext={`Photoelectrons of one pixel area, read through the spot: read noise of N_eff = ${fix(noisePixels, 1)} pixels, background of κ = ${fix(spot.footprint, 2)}. High-gain limit ${fix(highGainLimit)}`} />
-        <ResultCard label="Bare CCD SNR" value={fix(bareSnr)} tone="orange" subtext="Same photons at the bare QE, no gate, no background" />
+        <ResultCard label="Photoelectrons" value={fix(photoelectrons)} subtext={`+ ${fmt(background)} background in the gate`} />
+        <ResultCard label="Phosphor Gain" value={`${fix(photonsPerElectron, 1)} photons/e⁻`} subtext={`${ph.photonsAt5kV} at 5 kV ∝ V (effective η = ${fix(efficiency, 3)} at ${fix(ph.peak * 1e9, 0)} nm); decay ${ph.decay}`} />
+        <ResultCard label="CCD e⁻ per Photoelectron" value={fmt(ge)} subtext={`MCP ${fmt(gain)} × ${fix(transfer, 1)} e⁻ per MCP electron`} />
+        <ResultCard label="Output Signal per Pixel" value={`${fmt(output)} e⁻`} status={evenFieldFull || eventFull ? "orange" : "yellow"} subtext={evenFieldFull ? "Signal + background exceed the full well in an even field: lower the gain" : eventFull ? `One photoelectron puts ${fmt(eventPeak)} e⁻ in its centre pixel, above the full well: lower the gain` : `Even field. One photoelectron puts ${fmt(eventPeak)} e⁻ (mean; ${fix(spot.peak * 100, 1)} %) in its centre pixel`} />
+        <ResultCard label="Noise Factor F" value={fix(noiseFactor, 4)} subtext={`K_f² + 1/G_e (variance; phosphor and coupling)`} />
+        <ResultCard label="ICCD SNR per Element" value={fix(snr)} subtext={`Photoelectrons of one pixel area, read through the spot: read noise of N_eff = ${fix(noisePixels, 1)} pixels, background of κ = ${fix(spot.footprint, 2)}. High-gain limit ${fix(highGainLimit)}`} />
+        <ResultCard label="Bare CCD SNR" value={fix(bareSnr)} subtext="Same photons at the bare QE, no gate, no background" />
       </div>
 
       {gainSaturated && (
-        <p className="mb-6 text-sm text-yellow-400">
+        <p className="mb-6 text-sm text-legend">
           MCP stack gain {fmt(gain)}{" "}is above the ≈ 10⁷ chevron saturation level (Wiza 1979); the model doesn&apos;t saturate.
         </p>
       )}
 
       <h2 className="text-xl font-semibold mb-2">Key Formulas</h2>
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-400 font-mono space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend-2 font-mono space-y-1">
         <p>N<sub>pe</sub> = N<sub>ph</sub>·QE<sub>pc</sub>; phosphor g = η·qV/(hc/λ)</p>
         <p>G<sub>e</sub> = G<sub>MCP</sub>·g·η<sub>coupling</sub>·QE<sub>CCD</sub> (CCD e⁻ per photoelectron)</p>
         <p>F = K<sub>f</sub>² + 1/G<sub>e</sub> (cascade: Poisson phosphor, binomial coupling)</p>

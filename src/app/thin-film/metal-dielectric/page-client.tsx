@@ -54,42 +54,42 @@ export default function MetalDielectricPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Absorptance @ 550 nm</p>
-          <p className="text-xl font-bold text-yellow-400">
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Absorptance @ 550 nm</p>
+          <p className="text-xl font-bold text-legend">
             {Number.isFinite(absorptance550) ? `${(absorptance550 * 100).toFixed(1)}%` : "—"}
           </p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">n²−k²</p>
-          <p className="text-xl font-bold text-green-400">{fixed(nEff, 2)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">n²−k²</p>
+          <p className="text-xl font-bold text-legend">{fixed(nEff, 2)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Intensity penetration depth 1/α = λ/(4πk) @ 550 nm</p>
-          <p className="text-xl font-bold text-red-400">
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Intensity penetration depth 1/α = λ/(4πk) @ 550 nm</p>
+          <p className="text-xl font-bold text-legend">
             {Number.isFinite(intensityDepth_nm) ? `${intensityDepth_nm.toFixed(1)} nm` : "—"}
           </p>
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="text-xs text-legend-2 mt-1">
             field (1/e amplitude) depth λ/(2πk) = {Number.isFinite(fieldDepth_nm) ? `${fieldDepth_nm.toFixed(1)} nm` : "—"}
           </p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
-        <h2 className="text-lg font-semibold mb-3 text-gray-200">Metal-Dielectric Theory</h2>
-        <div className="space-y-2 text-sm text-gray-300 font-mono">
+      <div className="bg-module rounded-lg p-4 mb-6">
+        <h2 className="text-lg font-semibold mb-3 text-legend">Metal-Dielectric Theory</h2>
+        <div className="space-y-2 text-sm text-legend font-mono">
           <p>Complex index: ñ = n + ik</p>
           <p>Single-pass attenuation in the metal: exp(−4πkd/λ)</p>
           <p>Intensity penetration depth: 1/α = λ/(4πk); field (amplitude) depth: λ/(2πk)</p>
           <p>R + T + A = 1 (energy conservation)</p>
           <p>Dielectric overcoat tunes R via interference</p>
-          <p className="text-xs text-gray-400 font-sans">
+          <p className="text-xs text-legend-2 font-sans">
             n and k are held constant over the plotted range. Real metals are dispersive, so use the n, k for the wavelength of interest.
           </p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },

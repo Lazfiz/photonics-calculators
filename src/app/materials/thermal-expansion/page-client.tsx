@@ -61,24 +61,24 @@ export default function ThermalExpansionPage() {
       </div>
 
       {Math.abs(dT) > 50 && (
-        <p className="text-sm mb-4 text-yellow-400">
+        <p className="text-sm mb-4 text-legend">
           α itself changes with temperature; over large ranges use the mean α of the range (Si: 2.92 × 10⁻⁶/K from 300 to 400 K
           vs 2.57 at 300 K, Okada &amp; Tokumaru 1984; the silicon section below integrates α(T)).
         </p>
       )}
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">ΔL (expansion)</p>
-          <p className="text-2xl font-bold text-blue-400 mt-1">{Math.abs(dL) >= 0.001 ? `${dL.toFixed(4)} mm` : `${(dL * 1000).toFixed(2)} µm`}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">ΔL (expansion)</p>
+          <p className="text-2xl font-bold text-legend mt-1">{Math.abs(dL) >= 0.001 ? `${dL.toFixed(4)} mm` : `${(dL * 1000).toFixed(2)} µm`}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Strain ε</p>
-          <p className="text-2xl font-bold text-green-400 mt-1">{strain.toExponential(3)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Strain ε</p>
+          <p className="text-2xl font-bold text-legend mt-1">{strain.toExponential(3)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">ΔL / λ (at 633nm)</p>
-          <p className="text-2xl font-bold text-amber-400 mt-1">{expansionWaves(dL * 1e-3, 633e-9).toFixed(1)} waves</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">ΔL / λ (at 633nm)</p>
+          <p className="text-2xl font-bold text-legend mt-1">{expansionWaves(dL * 1e-3, 633e-9).toFixed(1)} waves</p>
         </div>
       </div>
 
@@ -90,34 +90,34 @@ export default function ThermalExpansionPage() {
       </div>
       {siInRange ? (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-            <p className="text-sm text-gray-400">α(T₀) → α(T₀ + ΔT)</p>
-            <p className="text-2xl font-bold text-blue-400 mt-1">{(siliconAlpha(T1) * 1e6).toFixed(3)} → {(siliconAlpha(T2) * 1e6).toFixed(3)}</p>
-            <p className="text-xs text-gray-500 mt-1">10⁻⁶/K at {T1.toFixed(1)} K and {T2.toFixed(1)} K</p>
+          <div className="bg-module border border-seam rounded-lg p-4">
+            <p className="text-sm text-legend-2">α(T₀) → α(T₀ + ΔT)</p>
+            <p className="text-2xl font-bold text-legend mt-1">{(siliconAlpha(T1) * 1e6).toFixed(3)} → {(siliconAlpha(T2) * 1e6).toFixed(3)}</p>
+            <p className="text-xs text-legend-3 mt-1">10⁻⁶/K at {T1.toFixed(1)} K and {T2.toFixed(1)} K</p>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-            <p className="text-sm text-gray-400">Mean α over the range</p>
-            <p className="text-2xl font-bold text-green-400 mt-1">{siMean.toFixed(3)}</p>
-            <p className="text-xs text-gray-500 mt-1">10⁻⁶/K, ∫α dT / ΔT</p>
+          <div className="bg-module border border-seam rounded-lg p-4">
+            <p className="text-sm text-legend-2">Mean α over the range</p>
+            <p className="text-2xl font-bold text-legend mt-1">{siMean.toFixed(3)}</p>
+            <p className="text-xs text-legend-3 mt-1">10⁻⁶/K, ∫α dT / ΔT</p>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-            <p className="text-sm text-gray-400">ΔL of Si with α(T)</p>
-            <p className="text-2xl font-bold text-amber-400 mt-1">{fmtLength(siDL)}</p>
-            <p className="text-xs text-gray-500 mt-1">L · expm1(∫α dT)</p>
+          <div className="bg-module border border-seam rounded-lg p-4">
+            <p className="text-sm text-legend-2">ΔL of Si with α(T)</p>
+            <p className="text-2xl font-bold text-legend mt-1">{fmtLength(siDL)}</p>
+            <p className="text-xs text-legend-3 mt-1">L · expm1(∫α dT)</p>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-            <p className="text-sm text-gray-400">ΔL with α frozen at T₀</p>
-            <p className="text-2xl font-bold text-gray-300 mt-1">{fmtLength(siConstDL)}</p>
-            <p className="text-xs text-gray-500 mt-1">{siDL !== 0 ? `${(100 * (siConstDL / siDL - 1)).toFixed(1)} % vs α(T)` : "ΔT = 0"}</p>
+          <div className="bg-module border border-seam rounded-lg p-4">
+            <p className="text-sm text-legend-2">ΔL with α frozen at T₀</p>
+            <p className="text-2xl font-bold text-legend mt-1">{fmtLength(siConstDL)}</p>
+            <p className="text-xs text-legend-3 mt-1">{siDL !== 0 ? `${(100 * (siConstDL / siDL - 1)).toFixed(1)} % vs α(T)` : "ΔT = 0"}</p>
           </div>
         </div>
       ) : (
-        <p className="text-sm mb-4 text-yellow-400">
+        <p className="text-sm mb-4 text-legend">
           The fit holds from {SI_ALPHA_T_MIN} to {SI_ALPHA_T_MAX} K ({(SI_ALPHA_T_MIN - T0_CELSIUS).toFixed(2)} to {(SI_ALPHA_T_MAX - T0_CELSIUS).toFixed(2)} °C);
           T₀ = {T1.toFixed(1)} K and T₀ + ΔT = {T2.toFixed(1)} K must both lie in it.
         </p>
       )}
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <SimpleLineChart bare title="Silicon α(T), Okada & Tokumaru 1984 (±0.2 × 10⁻⁶/K)" xLabel="Temperature (K)" yLabel="α (10⁻⁶/K)"
           series={[
             { name: "α(T)", color: "#60a5fa", points: siCurve },
@@ -129,7 +129,7 @@ export default function ThermalExpansionPage() {
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-gray-400 border-b border-gray-800">
+            <tr className="text-legend-2 border-b border-seam">
               <th className="text-left py-2 px-3">Material</th>
               <th className="text-left py-2 px-3">Type</th>
               <th className="text-right py-2 px-3">α (10⁻⁶/K)</th>
@@ -139,13 +139,13 @@ export default function ThermalExpansionPage() {
           </thead>
           <tbody>
             {materials.map((m, i) => (
-              <tr key={i} className={`border-b border-gray-800/50 hover:bg-gray-900/50 cursor-pointer ${selected === m.name && alpha === m.ppm ? "bg-blue-900/20" : ""}`}
+              <tr key={i} className={`border-b border-seam/50 hover:bg-module/50 cursor-pointer ${selected === m.name && alpha === m.ppm ? "bg-screen/40" : ""}`}
                 onClick={() => { setSelected(m.name); setAlpha(m.ppm); }}>
                 <td className="py-2 px-3 font-medium">{m.name}</td>
-                <td className="py-2 px-3 text-gray-400">{m.type}</td>
-                <td className="py-2 px-3 text-right font-mono text-blue-400">{m.ppm}</td>
-                <td className="py-2 px-3 text-gray-500">{m.notes}</td>
-                <td className="py-2 px-3 text-gray-500">{m.source}</td>
+                <td className="py-2 px-3 text-legend-2">{m.type}</td>
+                <td className="py-2 px-3 text-right font-mono text-legend">{m.ppm}</td>
+                <td className="py-2 px-3 text-legend-3">{m.notes}</td>
+                <td className="py-2 px-3 text-legend-3">{m.source}</td>
               </tr>
             ))}
           </tbody>

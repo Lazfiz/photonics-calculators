@@ -35,22 +35,22 @@ export default function SaturationPage() {
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
         <ValidatedNumberInput label="Full Well Capacity (e⁻)" value={wellRaw} onChange={setFullWellCapacity} min={100} max={10000000} />
         <ValidatedNumberInput label="Read Noise (e⁻ rms)" value={readRaw} onChange={setReadNoise} min={0.01} max={1000} />
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4"><span className="text-sm text-gray-300">Bit Depth</span>
-          <select value={bitDepth} onChange={e => setBitDepth(+e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4"><span className="text-sm text-legend">Bit Depth</span>
+          <select value={bitDepth} onChange={e => setBitDepth(+e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             {BIT_DEPTHS.map(b => <option key={b} value={b}>{b}-bit</option>)}
           </select></label>
         <ValidatedNumberInput label="Nonlinearity at Full Well (% FS)" value={nlRaw} onChange={setNonlinearityPercent} min={0} max={50} step="0.1" />
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6">
-        <p className="text-gray-300">Dynamic range = <span className="text-blue-400 font-mono">{fix(dynamicRange)} dB</span> (read noise only)</p>
-        <p className="text-gray-300">Dynamic range with ADC = <span className="text-blue-400 font-mono">{fix(dynamicRangeAdc)} dB</span> (floor √(σ_read² + Δ²/12) = {fix(noiseFloor, 3)} e⁻)</p>
-        <p className="text-gray-300">SNR at FWC = <span className="text-blue-400 font-mono">{fix(snrSatDb)} dB</span> (shot + read + quantization noise)</p>
-        <p className="text-gray-300">Max DN = <span className="text-blue-400 font-mono">{dnMax}</span> | Conversion gain Δ = <span className="text-blue-400 font-mono">{fix(electronsPerDn, 3)} e⁻/DN</span></p>
+      <div className="bg-module rounded p-4 mb-6">
+        <p className="text-legend">Dynamic range = <span className="text-legend font-mono">{fix(dynamicRange)} dB</span> (read noise only)</p>
+        <p className="text-legend">Dynamic range with ADC = <span className="text-legend font-mono">{fix(dynamicRangeAdc)} dB</span> (floor √(σ_read² + Δ²/12) = {fix(noiseFloor, 3)} e⁻)</p>
+        <p className="text-legend">SNR at FWC = <span className="text-legend font-mono">{fix(snrSatDb)} dB</span> (shot + read + quantization noise)</p>
+        <p className="text-legend">Max DN = <span className="text-legend font-mono">{dnMax}</span> | Conversion gain Δ = <span className="text-legend font-mono">{fix(electronsPerDn, 3)} e⁻/DN</span></p>
         {quantNoise > readNoise && (
-          <p className="text-yellow-400 text-sm mt-1">ADC-limited: the quantization noise Δ/√12 = {fix(quantNoise)} e⁻ exceeds the read noise.</p>
+          <p className="text-signal text-sm mt-1">ADC-limited: the quantization noise Δ/√12 = {fix(quantNoise)} e⁻ exceeds the read noise.</p>
         )}
-        <p className="text-gray-300 text-sm mt-1">DR = 20·log₁₀(FWC / σ_floor); response S·(1 − n·S/FWC) up to full well, flat above</p>
+        <p className="text-legend text-sm mt-1">DR = 20·log₁₀(FWC / σ_floor); response S·(1 − n·S/FWC) up to full well, flat above</p>
       </div>
 
       <ChartPanel data={chartData} layout={{

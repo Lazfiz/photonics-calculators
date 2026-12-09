@@ -66,7 +66,7 @@ export default function SBSThresholdPage() {
   return (
     <>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Fiber Parameters</h2>
           <div className="mb-3">
             <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={400} max={2200} step="any" />
@@ -82,7 +82,7 @@ export default function SBSThresholdPage() {
           ))}
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Brillouin Parameters</h2>
           {[
             { label: "Brillouin Gain gB (m/W)", val: brillouinGain, set: setBrillouinGain },
@@ -93,12 +93,12 @@ export default function SBSThresholdPage() {
               <ValidatedNumberInput label={label} value={val} onChange={set} min={0} step="any" />
             </div>
           ))}
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-legend-3">
             The Brillouin gain bandwidth Δν_B is your value at this wavelength (it scales ≈ 1/λ²); the wavelength itself only sets the Brillouin shift.
           </p>
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Results</h2>
           <div className="space-y-3">
             <ResultRow label="Effective Length" value={`${(results.Leff / 1000).toFixed(3)} km`} />
@@ -112,24 +112,24 @@ export default function SBSThresholdPage() {
               />
             ))}
           </div>
-          <p className="text-xs text-gray-500 mt-3">
+          <p className="text-xs text-legend-3 mt-3">
             P_th = 21·K·A_eff·(1 + Δνs/ΔνB) / (gB·L_eff). The linewidth factor assumes a Lorentzian source; phase
             modulation or dithering of the source that spreads the spectrum over GHz raises the threshold much further, whereas
             on–off keying keeps about half the power in the carrier and so only roughly doubles it.
           </p>
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-legend-3 mt-2">
             ν_B = 2n·v_A/λ uses bulk silica (v_A = 5960 m/s, n = 1.45): 11.15 GHz at 1550 nm. GeO₂ in the core slows the
             acoustic wave: a standard matched-cladding fibre (3 wt % GeO₂) measures 12.81 GHz at 1.32 µm, ≈ 10.9 GHz scaled to
             1.55 µm, and the shift falls by 94 MHz per wt % GeO₂ (Nikles et al. 1997). The shift does not enter the threshold.
           </p>
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Threshold vs Source Linewidth</h2>
           <ChartPanel bare data={results.vsLinewidth} layout={chartLayout("Source Linewidth (MHz)")} />
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Threshold vs Fiber Length</h2>
           <ChartPanel bare data={results.vsLength} layout={chartLayout("Fiber Length (km)")} />
         </div>
@@ -140,8 +140,8 @@ export default function SBSThresholdPage() {
 
 function ResultRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between items-center gap-3 py-1 border-b border-gray-800">
-      <span className="text-gray-400 text-sm">{label}</span>
+    <div className="flex justify-between items-center gap-3 py-1 border-b border-seam">
+      <span className="text-legend-2 text-sm">{label}</span>
       <span className="font-mono text-sm text-right">{value}</span>
     </div>
   );

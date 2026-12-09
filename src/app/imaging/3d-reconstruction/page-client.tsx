@@ -76,10 +76,10 @@ export default function Reconstruction3DPage() {
         <ValidatedNumberInput label="Numerical Aperture" value={naRaw} onChange={setNa} min={0.1} max={1.7} step="0.05" />
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelengthNm} min={300} max={2000} />
         <ValidatedNumberInput label="Refractive Index" value={refractiveIndexRaw} onChange={setRefractiveIndex} min={1} max={1.8} step="0.01" />
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Method</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Method</span>
           <select value={method} onChange={(e) => setMethod(e.target.value)}
-            className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+            className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="widefield">Widefield (deconvolution)</option>
             <option value="confocal">Confocal</option>
             <option value="lightsheet">Light Sheet</option>
@@ -91,50 +91,50 @@ export default function Reconstruction3DPage() {
       </div>
 
       {!valid && (
-        <p className="text-red-400 mb-6">NA {na} is not possible in a medium of n = {n}: NA = n sin α must stay below n.</p>
+        <p className="text-legend mb-6">NA {na} is not possible in a medium of n = {n}: NA = n sin α must stay below n.</p>
       )}
 
       {valid && (
         <>
           <div className="grid gap-4 sm:grid-cols-4 mb-6">
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-              <p className="text-sm text-gray-400">Lateral FWHM</p>
-              <p className="text-2xl font-bold text-blue-400">{lateralNm.toFixed(0)} nm</p>
-              <p className={`text-xs ${xyOk ? "text-gray-500" : "text-yellow-400"}`}>pixel {xyOk ? "≤" : ">"} FWHM/2</p>
+            <div className="bg-module border border-seam rounded-lg p-4">
+              <p className="text-sm text-legend-2">Lateral FWHM</p>
+              <p className="text-2xl font-bold text-legend">{lateralNm.toFixed(0)} nm</p>
+              <p className={`text-xs ${xyOk ? "text-legend-3" : "text-signal"}`}>pixel {xyOk ? "≤" : ">"} FWHM/2</p>
             </div>
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-              <p className="text-sm text-gray-400">Axial FWHM</p>
-              <p className="text-2xl font-bold text-green-400">{axialNm.toFixed(0)} nm</p>
-              <p className={`text-xs ${zOk ? "text-gray-500" : "text-yellow-400"}`}>z-step {zOk ? "≤" : ">"} FWHM/2</p>
+            <div className="bg-module border border-seam rounded-lg p-4">
+              <p className="text-sm text-legend-2">Axial FWHM</p>
+              <p className="text-2xl font-bold text-legend">{axialNm.toFixed(0)} nm</p>
+              <p className={`text-xs ${zOk ? "text-legend-3" : "text-signal"}`}>z-step {zOk ? "≤" : ">"} FWHM/2</p>
             </div>
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-              <p className="text-sm text-gray-400">Total Voxels</p>
-              <p className="text-2xl font-bold text-yellow-400">{(totalVoxels / 1e6).toFixed(1)}M</p>
-              <p className="text-xs text-gray-500">{pixelsPerSide} × {pixelsPerSide} × {numSlices}</p>
+            <div className="bg-module border border-seam rounded-lg p-4">
+              <p className="text-sm text-legend-2">Total Voxels</p>
+              <p className="text-2xl font-bold text-legend">{(totalVoxels / 1e6).toFixed(1)}M</p>
+              <p className="text-xs text-legend-3">{pixelsPerSide} × {pixelsPerSide} × {numSlices}</p>
             </div>
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-              <p className="text-sm text-gray-400">Volume Size (16-bit)</p>
-              <p className="text-2xl font-bold text-purple-400">{(volumeBytes / 1e6).toFixed(1)} MB</p>
-              {method === "lightsheet" && <p className="text-xs text-gray-500">sheet length 2z_R = {sheetLengthUm.toFixed(0)} µm</p>}
+            <div className="bg-module border border-seam rounded-lg p-4">
+              <p className="text-sm text-legend-2">Volume Size (16-bit)</p>
+              <p className="text-2xl font-bold text-legend">{(volumeBytes / 1e6).toFixed(1)} MB</p>
+              {method === "lightsheet" && <p className="text-xs text-legend-3">sheet length 2z_R = {sheetLengthUm.toFixed(0)} µm</p>}
             </div>
           </div>
 
           {method === "lightsheet" && fovUm > sheetLengthUm && (
-            <p className="text-sm text-amber-400 mb-6">
+            <p className="text-sm text-legend mb-6">
               The FOV ({fovUm.toFixed(0)} µm) exceeds the sheet length 2z_R = {sheetLengthUm.toFixed(0)} µm: the axial FWHM holds at the
               waist only, and the sheet is thicker toward the edge of the FOV.
             </p>
           )}
 
           <div className="grid gap-6 md:grid-cols-2 mb-6">
-            <div className="bg-gray-900 rounded-lg p-4">
+            <div className="bg-module rounded-lg p-4">
               <h3 className="text-sm font-semibold mb-2">Resolution vs NA</h3>
               <ChartPanel data={resolutionVsNA} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
                 xaxis: { title: "NA", gridcolor: "#374151" }, yaxis: { title: "FWHM (nm)", gridcolor: "#374151" },
                 margin: { t: 30, r: 20, b: 50, l: 70 }, legend: { font: { size: 9 } },
               }} />
             </div>
-            <div className="bg-gray-900 rounded-lg p-4">
+            <div className="bg-module rounded-lg p-4">
               <h3 className="text-sm font-semibold mb-2">Voxel Count vs Z-Step</h3>
               <ChartPanel data={samplingChart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
                 xaxis: { title: "Z-Step (µm)", type: "log", gridcolor: "#374151" }, yaxis: { title: "Voxels (Millions)", gridcolor: "#374151" },
@@ -143,7 +143,7 @@ export default function Reconstruction3DPage() {
             </div>
           </div>
 
-          <div className="bg-gray-900 rounded-lg p-4 mb-6">
+          <div className="bg-module rounded-lg p-4 mb-6">
             <h3 className="text-sm font-semibold mb-2">Method Comparison</h3>
             <ChartPanel data={methodCompare} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
               xaxis: { title: "Method" }, yaxis: { title: "FWHM (nm)", gridcolor: "#374151" },
@@ -153,17 +153,17 @@ export default function Reconstruction3DPage() {
         </>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-3">Key Formulas</h3>
-        <div className="space-y-2 text-sm text-gray-300 font-mono">
-          <p><span className="text-blue-400">Lateral (widefield, light sheet):</span> FWHM = 0.51 λ/NA</p>
-          <p><span className="text-blue-400">Axial (widefield):</span> FWHM = 0.886 λ/(n − √(n² − NA²))</p>
-          <p><span className="text-blue-400">Confocal:</span> PSF = illumination × (detection ⊗ pinhole); 0.37 λ/NA and 0.64 λ/(n − √(n² − NA²)) as the pinhole → 0</p>
-          <p><span className="text-blue-400">Light sheet:</span> w₀ = λ/(π NA_sheet), FWHM_z = (1/FWHM_sheet² + 1/FWHM_det²)^(−1/2)</p>
-          <p><span className="text-blue-400">Sampling rule of thumb:</span> step ≤ FWHM/2</p>
-          <p><span className="text-blue-400">Volume size:</span> V = N_x × N_y × N_z × 2 bytes</p>
+        <div className="space-y-2 text-sm text-legend font-mono">
+          <p><span className="text-legend">Lateral (widefield, light sheet):</span> FWHM = 0.51 λ/NA</p>
+          <p><span className="text-legend">Axial (widefield):</span> FWHM = 0.886 λ/(n − √(n² − NA²))</p>
+          <p><span className="text-legend">Confocal:</span> PSF = illumination × (detection ⊗ pinhole); 0.37 λ/NA and 0.64 λ/(n − √(n² − NA²)) as the pinhole → 0</p>
+          <p><span className="text-legend">Light sheet:</span> w₀ = λ/(π NA_sheet), FWHM_z = (1/FWHM_sheet² + 1/FWHM_det²)^(−1/2)</p>
+          <p><span className="text-legend">Sampling rule of thumb:</span> step ≤ FWHM/2</p>
+          <p><span className="text-legend">Volume size:</span> V = N_x × N_y × N_z × 2 bytes</p>
         </div>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Scalar theory, uniformly filled pupil, no aberrations; the confocal values use equal excitation and emission
           wavelengths. Deconvolution can sharpen any of these, most of all widefield stacks, which have no optical sectioning.
         </p>

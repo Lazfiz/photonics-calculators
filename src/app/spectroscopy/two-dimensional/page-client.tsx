@@ -78,24 +78,24 @@ export default function TwoDimensionalSpectroscopyPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Exciton Energies E₋ / E₊" value={`${fmt(Em / 100, 6)} / ${fmt(Ep / 100, 6)} cm⁻¹`} tone="blue"
+        <ResultCard label="Exciton Energies E₋ / E₊" value={`${fmt(Em / 100, 6)} / ${fmt(Ep / 100, 6)} cm⁻¹`}
           subtext={Em > 0 ? `${fmt(1e9 / Em, 5)} / ${fmt(1e9 / Ep, 5)} nm` : "E₋ ≤ 0: reduce Δ or J"} />
-        <ResultCard label="Splitting √(Δ² + 4J²)" value={`${fmt(d.splitting / 100, 4)} cm⁻¹`} tone="purple"
+        <ResultCard label="Splitting √(Δ² + 4J²)" value={`${fmt(d.splitting / 100, 4)} cm⁻¹`}
           subtext={`mixing angle θ = ${fmt(d.theta / DEG, 3)}°`} />
-        <ResultCard label="Dipole Strengths |μ₀₋|² / |μ₀₊|²" value={`${fmt(strength[0], 3)} / ${fmt(strength[1], 3)}`} tone="green"
+        <ResultCard label="Dipole Strengths |μ₀₋|² / |μ₀₊|²" value={`${fmt(strength[0], 3)} / ${fmt(strength[1], 3)}`}
           subtext="in monomer units; sum = 2" />
-        <ResultCard label="Homogeneous FWHM 1/(πcT₂)" value={`${fmt(hom / 100, 4)} cm⁻¹`} tone="yellow"
+        <ResultCard label="Homogeneous FWHM 1/(πcT₂)" value={`${fmt(hom / 100, 4)} cm⁻¹`}
           subtext={`after T_w: P(E₋ | excited E₊) = ${fmt(P[1][0], 3)}`} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend space-y-1">
         <p>Dimer: sites ν₀ ∓ Δ/2 coupled by J form excitons E∓ = ν₀ ∓ ½√(Δ² + 4J²) with tan 2θ = 2J/Δ; the doubly excited state lies at 2ν₀ = E₋ + E₊.</p>
         <p>Absorptive spectrum S(ω₁, T_w, ω₃), the sum of rephasing and non-rephasing signals: ground-state bleach and stimulated emission (positive, red) at (Eₐ, E_b), excited-state absorption (negative, blue) at (Eₐ, 2ν₀ − E_b), weighted by the isotropic ⟨μμμμ⟩ for parallel pulse polarisations and by the population transfer P(b|a) during T_w.</p>
         <p>Lineshape: Lorentzian with FWHM 1/(πcT₂) across the diagonal, stretched along it by static inhomogeneous broadening. With J = 0 and T_w = 0 the cross peaks vanish: bleach and excited-state absorption cancel; at T_w &gt; 0 the model&apos;s transfer (an input rate, not derived from J) still builds a cross peak.</p>
-        <p className="text-gray-400">Not included: inter-exciton coherences (quantum beats) during T_w, spectral diffusion, ground-state recovery, biexciton binding and vibronic structure. Uphill transfer follows detailed balance at the given temperature.</p>
+        <p className="text-legend-2">Not included: inter-exciton coherences (quantum beats) during T_w, spectral diffusion, ground-state recovery, biexciton binding and vibronic structure. Uphill transfer follows detailed balance at the given temperature.</p>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <ChartPanel data={map} layout={{
           paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#d1d5db" },
           title: { text: "Absorptive 2D Electronic Spectrum", font: { color: "white" } },
@@ -105,7 +105,7 @@ export default function TwoDimensionalSpectroscopyPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <ChartPanel data={linear} layout={{
           paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#d1d5db" },
           title: { text: "Linear Absorption Spectrum", font: { color: "white" } },

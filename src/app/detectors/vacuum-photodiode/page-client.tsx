@@ -81,12 +81,12 @@ export default function VacuumPhotodiodePage() {
         <ValidatedNumberInput label="Stray Capacitance (pF, anode + wiring)" value={strayRaw} onChange={setStrayCapacitance} min={0} max={1000} step="0.5" />
       </div>
       <div role="group" aria-label="Photocathode dark emission" className="flex flex-wrap items-center gap-2 mb-8 text-sm">
-        <span className="text-gray-300">Dark emission at 25 °C (Burle Table I):</span>
+        <span className="text-legend">Dark emission at 25 °C (Burle Table I):</span>
         {PHOTOCATHODE_DARK_EMISSION.map((p) => {
           const v = p.jDark25 / FA_PER_CM2;
           return (
             <button key={p.name} onClick={() => setDarkEmission(v)} aria-pressed={Math.abs(dark_fA - v) < 1e-9 * v}
-              className={`px-3 py-1 rounded ${Math.abs(dark_fA - v) < 1e-9 * v ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300 border border-gray-600"}`}>
+              className={`px-3 py-1 rounded ${Math.abs(dark_fA - v) < 1e-9 * v ? "bg-screen text-phosphor" : "bg-raised text-legend border border-legend-3/50"}`}>
               {p.name}: {v} fA/cm²
             </button>
           );
@@ -94,19 +94,19 @@ export default function VacuumPhotodiodePage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Responsivity" value={`${fix(resp * 1e3, 3)} mA/W`} tone="blue" subtext={`Threshold ${fix(cutoff_nm, 0)} nm (hc/φ)`} />
-        <ResultCard label="Photocurrent" value={`${fmt(iPhoto)} A`} tone={overChild ? "orange" : "green"} subtext={`${fmt(iPhoto * load)} V across the load`} />
-        <ResultCard label="Thermionic Dark Current" value={`${fmt(iDark)} A`} tone="gray" subtext={`${Number(dark_fA.toPrecision(3))} fA/cm² at 25 °C, scaled to T over an effective ψ = ${fix(psi, 3)} eV`} />
-        <ResultCard label="Space-Charge Limit" value={`${fmt(iChild)} A`} tone={overChild ? "orange" : "yellow"} subtext={overChild ? "Photo + dark current exceed Child's law" : "Child's law; nonlinearity starts well below it"} />
-        <ResultCard label="Transit Time" value={`${fix(transit * 1e12, 1)} ps`} tone="cyan" subtext={`Transit limit ${fix(fTransit / 1e9, 3)} GHz (0.553/τ)`} />
-        <ResultCard label="Capacitance" value={`${fix(capacitance * 1e12, 3)} pF`} tone="cyan" subtext={`gap ε₀A/d ${fix(capGap * 1e12, 3)} pF + stray ${fix(stray_pF, 2)} pF; RC limit ${fix(fRC / 1e9, 3)} GHz`} />
-        <ResultCard label="Bandwidth" value={`${fix(bandwidth / 1e9, 3)} GHz`} tone="purple" subtext="1/√(1/f_RC² + 1/f_tr²), used as the noise bandwidth" />
-        <ResultCard label="SNR" value={`${fix(snrDb, 1)} dB`} tone={snrDb < 0 ? "red" : "green"}
+        <ResultCard label="Responsivity" value={`${fix(resp * 1e3, 3)} mA/W`} subtext={`Threshold ${fix(cutoff_nm, 0)} nm (hc/φ)`} />
+        <ResultCard label="Photocurrent" value={`${fmt(iPhoto)} A`} status={overChild ? "orange" : "green"} subtext={`${fmt(iPhoto * load)} V across the load`} />
+        <ResultCard label="Thermionic Dark Current" value={`${fmt(iDark)} A`} subtext={`${Number(dark_fA.toPrecision(3))} fA/cm² at 25 °C, scaled to T over an effective ψ = ${fix(psi, 3)} eV`} />
+        <ResultCard label="Space-Charge Limit" value={`${fmt(iChild)} A`} status={overChild ? "orange" : "yellow"} subtext={overChild ? "Photo + dark current exceed Child's law" : "Child's law; nonlinearity starts well below it"} />
+        <ResultCard label="Transit Time" value={`${fix(transit * 1e12, 1)} ps`} subtext={`Transit limit ${fix(fTransit / 1e9, 3)} GHz (0.553/τ)`} />
+        <ResultCard label="Capacitance" value={`${fix(capacitance * 1e12, 3)} pF`} subtext={`gap ε₀A/d ${fix(capGap * 1e12, 3)} pF + stray ${fix(stray_pF, 2)} pF; RC limit ${fix(fRC / 1e9, 3)} GHz`} />
+        <ResultCard label="Bandwidth" value={`${fix(bandwidth / 1e9, 3)} GHz`} subtext="1/√(1/f_RC² + 1/f_tr²), used as the noise bandwidth" />
+        <ResultCard label="SNR" value={`${fix(snrDb, 1)} dB`} status={snrDb < 0 ? "red" : "green"}
           subtext={`20·log₁₀(I/σ) in B; shot ${fmt(iShot)} A, Johnson (load at 25 °C) ${fmt(iJohnson)} A rms`} />
       </div>
 
       {loadCollapse && (
-        <p className="mb-6 text-sm text-yellow-400">
+        <p className="mb-6 text-sm text-legend">
           DC load line: I<sub>ph</sub>·R<sub>L</sub> = {fix(loadDrop, 1)} V against a {fix(voltage, 0)} V bias. The load drops that voltage out of the
           bias, so the anode voltage collapses and the current is limited to about V/R<sub>L</sub> = {fmt(voltage / load)} A. The results
           above assume the full bias on the gap.
@@ -114,7 +114,7 @@ export default function VacuumPhotodiodePage() {
       )}
 
       <h2 className="text-xl font-semibold mb-2">Key Formulas</h2>
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 space-y-1 text-sm font-mono text-gray-400">
+      <div className="bg-module rounded-lg p-4 mb-6 space-y-1 text-sm font-mono text-legend-2">
         <p>R = η·q·λ/(h·c) for λ ≤ hc/φ; I<sub>ph</sub> = P·R</p>
         <p>J<sub>th</sub> = A₀·T²·exp(−ψ/k<sub>B</sub>T), A₀ = 4π·m<sub>e</sub>·k<sub>B</sub>²·q/h³, ψ = k<sub>B</sub>T₂₅·ln(A₀T₂₅²/J₂₅) from the 25 °C dark emission</p>
         <p>τ = d·√(2m<sub>e</sub>/(qV)); f<sub>tr</sub> = 0.553/τ; f<sub>RC</sub> = 1/(2π·R<sub>L</sub>·(ε₀A/d + C<sub>s</sub>))</p>

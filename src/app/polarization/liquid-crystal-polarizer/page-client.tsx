@@ -87,7 +87,7 @@ export default function LiquidCrystalPolarizerPage() {
 
   return (
     <>
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 text-gray-300 text-sm font-mono space-y-1">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6 text-legend text-sm font-mono space-y-1">
         <p>Γ = 2πΔn·d/λ, &nbsp;X = √(Φ² + (Γ/2)²), &nbsp;J = R(−Φ)·[cos X·I + (sin X/X)·[[−iΓ/2, Φ], [−Φ, iΓ/2]]]</p>
         <p>90° TN, polarizer along the entrance director, parallel analyzer: T∥ = sin²X/(1 + u²), u = 2Δn·d/λ (Gooch &amp; Tarry)</p>
         <p>VA: Δn<sub>eff</sub> = n(θ<sub>tilt</sub>) − n<sub>o</sub>, &nbsp;1/n(θ)² = cos²θ/n<sub>o</sub>² + sin²θ/n<sub>e</sub>²</p>
@@ -95,21 +95,21 @@ export default function LiquidCrystalPolarizerPage() {
 
       <div className="flex flex-wrap gap-2 mb-6" role="group" aria-label="Presets">
         {PRESETS.map((p) => (
-          <button key={p.label} onClick={() => applyPreset(p)} className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded px-2 py-1 text-gray-300">
+          <button key={p.label} onClick={() => applyPreset(p)} className="text-xs bg-raised hover:bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-legend">
             {p.label}
           </button>
         ))}
         {!va && Math.abs(Math.abs(twist) - Math.PI / 2) < 1e-9 && (
-          <button onClick={() => setThickness(Number((firstMin * 1e6).toFixed(3)))} className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded px-2 py-1 text-gray-300">
+          <button onClick={() => setThickness(Number((firstMin * 1e6).toFixed(3)))} className="text-xs bg-raised hover:bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-legend">
             d at the first Gooch-Tarry minimum
           </button>
         )}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Cell</span>
-          <select value={va ? "va" : "twisted"} onChange={(e) => setCell(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Cell</span>
+          <select value={va ? "va" : "twisted"} onChange={(e) => setCell(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="twisted">Twisted or planar (director in the cell plane)</option>
             <option value="va">Vertically aligned (director tilted from the normal)</option>
           </select>
@@ -130,35 +130,35 @@ export default function LiquidCrystalPolarizerPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Retardance Γ</p>
-          <p className="text-2xl font-bold text-blue-400">{fix(gamma, 3)} rad</p>
-          <p className="text-xs text-gray-500">{fix(gamma / (2 * Math.PI), 3)} waves{va ? `; Δn_eff = ${fix(dnE, 4)}` : ""}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Retardance Γ</p>
+          <p className="text-2xl font-bold text-legend">{fix(gamma, 3)} rad</p>
+          <p className="text-xs text-legend-3">{fix(gamma / (2 * Math.PI), 3)} waves{va ? `; Δn_eff = ${fix(dnE, 4)}` : ""}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Δn·d/λ</p>
-          <p className="text-2xl font-bold text-green-400">{fix((dnE * d) / lambda, 3)}</p>
-          {!va && Math.abs(Math.abs(twist) - Math.PI / 2) < 1e-9 && <p className="text-xs text-gray-500">first minimum at √3/2 = 0.866: d = {fix(firstMin * 1e6, 3)} μm</p>}
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Δn·d/λ</p>
+          <p className="text-2xl font-bold text-legend">{fix((dnE * d) / lambda, 3)}</p>
+          {!va && Math.abs(Math.abs(twist) - Math.PI / 2) < 1e-9 && <p className="text-xs text-legend-3">first minimum at √3/2 = 0.866: d = {fix(firstMin * 1e6, 3)} μm</p>}
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Transmission</p>
-          <p className="text-2xl font-bold text-yellow-400">{fix(T * 100, 2)} %</p>
-          <p className="text-xs text-gray-500">of the light after the first polarizer</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Transmission</p>
+          <p className="text-2xl font-bold text-legend">{fix(T * 100, 2)} %</p>
+          <p className="text-xs text-legend-3">of the light after the first polarizer</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Configuration</p>
-          <p className="text-sm font-mono text-gray-200">{va ? `VA, tilt ${fix(tilt / DEG, 0)}°` : `twist ${fix(twist / DEG, 0)}°`}</p>
-          <p className="text-sm font-mono text-gray-200">P {fix(pol / DEG, 0)}°, A {fix(ana / DEG, 0)}°</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Configuration</p>
+          <p className="text-sm font-mono text-legend">{va ? `VA, tilt ${fix(tilt / DEG, 0)}°` : `twist ${fix(twist / DEG, 0)}°`}</p>
+          <p className="text-sm font-mono text-legend">P {fix(pol / DEG, 0)}°, A {fix(ana / DEG, 0)}°</p>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Transmission against wavelength (Δn held constant)</h3>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Transmission against wavelength (Δn held constant)</h3>
           <ChartPanel bare data={spectral} layout={layout("Wavelength (nm)")} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">{va ? "Transmission against director tilt" : "Transmission against Δn·d/λ"}</h3>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">{va ? "Transmission against director tilt" : "Transmission against Δn·d/λ"}</h3>
           <ChartPanel bare data={[
             { x: second.x, y: second.y, type: "scatter" as const, mode: "lines" as const, name: "Transmission", line: { color: "#f87171", width: 2 } },
             ...(second.minima.length ? [{ x: second.minima, y: second.minima.map((x) => lcTransmission(twist, 2 * Math.PI * x, pol, ana)), type: "scatter" as const, mode: "markers" as const, name: "Gooch-Tarry points (√3/2, √15/2, √35/2)", marker: { color: "#fbbf24", size: 8 } }] : []),
@@ -166,7 +166,7 @@ export default function LiquidCrystalPolarizerPage() {
           ]} layout={layout(second.title)} />
         </div>
       </div>
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-legend-3">
         Angles are counter-clockwise looking into the beam, from the entrance director (VA: from the plane the director leans
         in). Not modelled: pretilt, the field-dependent director profile, dispersion of Δn, oblique viewing, reflections.
       </p>

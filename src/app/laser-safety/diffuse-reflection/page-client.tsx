@@ -77,7 +77,7 @@ export default function DiffuseReflectionPage() {
       {covered ? (
         <>
           {retinal && viewingDistance < NEAR_POINT ? (
-            <p className="rounded-lg border border-amber-700/60 bg-amber-950/30 p-3 text-sm text-amber-200 mb-4">
+            <p className="rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend mb-4">
               Nearer than 10 cm the eye can&apos;t focus the spot, so the retinal limits are assessed at 10 cm.
             </p>
           ) : null}
@@ -86,38 +86,38 @@ export default function DiffuseReflectionPage() {
             <ResultCard
               label="Corneal irradiance at the viewer"
               value={`${fmtNum(at.irradiance)} W/m²`}
-              tone="blue"
+
               subtext={`${fmtNum(at.irradiance * 0.1)} mW/cm², from ${fmtNum(reflected)} W reflected`}
             />
             <ResultCard
               label="Apparent source size α"
               value={`${fmtNum(at.alpha * 1e3)} mrad`}
-              tone="cyan"
+
               subtext={retinal ? `C_E = ${fmtNum(cE)}${viewingDistance < NEAR_POINT ? ", at 10 cm" : ""}` : "C_E: — (applies from 400 to 1400 nm)"}
             />
             <ResultCard
               label="Governing limit"
               value={governing ? LIMIT_LABELS[governing.kind] : "—"}
-              tone="yellow"
+
               subtext={governing ? `Max irradiance ${fmtNum(governing.eMax)} W/m²` : undefined}
             />
             <ResultCard
               label="Exposure / limit"
               value={`${fmtNum(maxRatio)}× ${exceeds ? "(exceeds)" : "(within)"}`}
-              tone={exceeds ? "red" : "green"}
+              status={exceeds ? "red" : "green"}
             />
             <ResultCard
               label="Diffuse hazard distance"
               value={hazardText}
-              tone={haz.distance === 0 ? "green" : "red"}
+              status={haz.distance === 0 ? "green" : "red"}
               subtext={haz.limiting ? `Set by: ${LIMIT_LABELS[haz.limiting]}` : undefined}
             />
-            <ResultCard label="Optical density needed here" value={od.toFixed(2)} tone="purple" subtext="log₁₀ of the highest exposure / limit, at least 0" />
+            <ResultCard label="Optical density needed here" value={od.toFixed(2)} subtext="log₁₀ of the highest exposure / limit, at least 0" />
           </div>
 
           <div className="overflow-x-auto mb-4">
-            <table className="w-full text-sm text-left text-gray-300">
-              <thead className="text-gray-400 border-b border-gray-800">
+            <table className="w-full text-sm text-left text-legend">
+              <thead className="text-legend-2 border-b border-seam">
                 <tr>
                   <th className="py-2 pr-4 font-normal">Limit</th>
                   <th className="py-2 pr-4 font-normal">Max irradiance (W/m²)</th>
@@ -129,7 +129,7 @@ export default function DiffuseReflectionPage() {
                 {at.limits.map((l) => {
                   const dist = haz.limits.find((h) => h.kind === l.kind)?.distance ?? NaN;
                   return (
-                    <tr key={l.kind} className="border-b border-gray-900">
+                    <tr key={l.kind} className="border-b border-seam">
                       <td className="py-2 pr-4">{LIMIT_LABELS[l.kind]}</td>
                       <td className="py-2 pr-4">{fmtNum(l.eMax)}</td>
                       <td className="py-2 pr-4">{fmtNum(l.ratio)}</td>
@@ -139,16 +139,16 @@ export default function DiffuseReflectionPage() {
                 })}
               </tbody>
             </table>
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs text-legend-3 mt-2">
               The photochemical limit applies from 10 s; before that only the thermal limit does.
             </p>
           </div>
         </>
       ) : (
-        <p className="text-amber-300 mb-4">The eye limits cover 180 nm to 1 mm.</p>
+        <p className="text-signal mb-4">The eye limits cover 180 nm to 1 mm.</p>
       )}
 
-      <p className="text-sm text-gray-400 mb-8">
+      <p className="text-sm text-legend-2 mb-8">
         A matte (Lambertian) surface reflecting ρP gives ρP/(πr²) at distance r on its normal, once r is a few spot
         diameters. Nearer, the Gaussian spot gives ρP/(πr²) · x(1 − x eˣE₁(x)) with x = 8r²/d², which tends to the
         peak exitance 8ρP/(πd²) in contact. The eye focuses from 10 cm (ICNIRP 2013), so the retinal limits are assessed
@@ -158,13 +158,13 @@ export default function DiffuseReflectionPage() {
         view), so above α_max C_E = α²/(α_min α_max) (ICNIRP 2013, eqn 5) and close up the ratio stops rising. The
         blue-light limit counts the whole spot too, which errs high for spots larger than 11 mrad. Viewed off the normal
         the irradiance falls as cos θ. Specular (mirror) reflections are a direct beam: use the{" "}
-        <Link href="/laser-safety/nohd" className="underline hover:text-white">NOHD</Link> page.
+        <Link href="/laser-safety/nohd" className="underline hover:text-legend">NOHD</Link> page.
       </p>
 
       {covered ? (
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <HazardRatioChart ratios={ratios} rMin={rMin} rMax={rMax} markers={markers} />
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-legend-3 mt-2">
             Exposure over limit against viewing distance for each eye limit. The reflection is within the limits where
             every line is below the dashed limit line.
           </p>

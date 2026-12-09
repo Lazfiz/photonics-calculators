@@ -58,10 +58,10 @@ export default function PolarizerExtinctionPage() {
   return (
     <>
             
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
-        <p className="text-gray-300 text-sm font-mono">ER = T_max / T_min &nbsp;[linear]</p>
-        <p className="text-gray-300 text-sm font-mono mt-1">T(θ) = T∥·cos²θ + T⊥·sin²θ</p>
-        <p className="text-gray-300 text-sm font-mono mt-1">ER_cascaded = ER^n</p>
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
+        <p className="text-legend text-sm font-mono">ER = T_max / T_min &nbsp;[linear]</p>
+        <p className="text-legend text-sm font-mono mt-1">T(θ) = T∥·cos²θ + T⊥·sin²θ</p>
+        <p className="text-legend text-sm font-mono mt-1">ER_cascaded = ER^n</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
@@ -72,33 +72,33 @@ export default function PolarizerExtinctionPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">T_parallel</p>
-          <p className="text-2xl font-bold text-blue-400">{(T_parallel * 100).toFixed(1)}%</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">T_parallel</p>
+          <p className="text-2xl font-bold text-legend">{(T_parallel * 100).toFixed(1)}%</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">T_perpendicular</p>
-          <p className="text-2xl font-bold text-green-400">{(T_perp * 100).toExponential(2)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">T_perpendicular</p>
+          <p className="text-2xl font-bold text-legend">{(T_perp * 100).toExponential(2)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Contrast at {angleDeg}°</p>
-          <p className="text-2xl font-bold text-yellow-400">{Number.isFinite(contrastDb) ? `${contrastDb.toFixed(1)} dB` : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Contrast at {angleDeg}°</p>
+          <p className="text-2xl font-bold text-legend">{Number.isFinite(contrastDb) ? `${contrastDb.toFixed(1)} dB` : "—"}</p>
           {!Number.isFinite(contrastDb) && (
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-legend-3">
               {T_parallel === 0 ? "no transmission (T∥ = 0)" : "transmission at this angle underflows to 0: contrast unbounded"}
             </p>
           )}
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Cascaded ER</p>
-          <p className="text-2xl font-bold text-purple-400">{cascadedERdb.toFixed(1)} dB</p>
-          <p className="text-xs text-gray-500">T = {(cascadedT * 100).toFixed(1)}%</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Cascaded ER</p>
+          <p className="text-2xl font-bold text-legend">{cascadedERdb.toFixed(1)} dB</p>
+          <p className="text-xs text-legend-3">T = {(cascadedT * 100).toFixed(1)}%</p>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="bg-gray-900 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Transmission vs Angle</h3>
+        <div className="bg-module rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Transmission vs Angle</h3>
           <ChartPanel data={chartData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             font: { color: "#9ca3af" },
@@ -107,8 +107,8 @@ export default function PolarizerExtinctionPage() {
             margin: { t: 20, r: 20, b: 40, l: 60 },
           }} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Cascaded Extinction Ratio</h3>
+        <div className="bg-module rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Cascaded Extinction Ratio</h3>
           <ChartPanel data={cascadedChart} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             font: { color: "#9ca3af" },

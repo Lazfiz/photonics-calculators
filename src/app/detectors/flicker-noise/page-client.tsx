@@ -46,13 +46,13 @@ export default function FlickerNoisePage() {
         <ValidatedNumberInput label="f_high (Hz)" value={fHighRaw} onChange={setFHigh} min={1e-9} max={1e12} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="1/f Noise (rms)" value={fmtE(flickerNoiseRms, "A")} tone="blue" />
-        <ResultCard label="Shot Noise in Band (rms)" value={fmtE(shotRms, "A")} tone="green" />
-        <ResultCard label="Total (rms)" value={fmtE(totalRms, "A")} tone="red" />
-        <ResultCard label="1/f–Shot Corner" value={fmtE(cornerFreq, "Hz")} tone="yellow" />
+        <ResultCard label="1/f Noise (rms)" value={fmtE(flickerNoiseRms, "A")} />
+        <ResultCard label="Shot Noise in Band (rms)" value={fmtE(shotRms, "A")} />
+        <ResultCard label="Total (rms)" value={fmtE(totalRms, "A")} />
+        <ResultCard label="1/f–Shot Corner" value={fmtE(cornerFreq, "Hz")} />
       </div>
-      {!(fHigh > fLow) && <p className="text-amber-400 text-sm mb-4">f_high must be above f_low.</p>}
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 font-mono space-y-1">
+      {!(fHigh > fLow) && <p className="text-legend text-sm mb-4">f_high must be above f_low.</p>}
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend font-mono space-y-1">
         <p>σ_1/f = √(K_f · I^α · ln(f_high/f_low)) — the same noise in every decade</p>
         <p>f_c = K_f · I^α / (2qI) — where the 1/f density meets the shot noise of I</p>
         <p>σ_shot = √(2qI · (f_high − f_low)), σ_total = √(σ_1/f² + σ_shot²)</p>

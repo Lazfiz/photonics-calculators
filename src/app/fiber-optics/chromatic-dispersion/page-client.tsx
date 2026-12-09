@@ -68,7 +68,7 @@ export default function ChromaticDispersionPage() {
     ];
   }, [valid, S0, lambda0, length, wavelength, sigmaLambda, pulseFwhm, bitRate]);
 
-  const card = "bg-gray-900 border border-gray-800 rounded-lg p-4";
+  const card = "bg-module border border-seam rounded-lg p-4";
 
   return (
     <>
@@ -83,57 +83,57 @@ export default function ChromaticDispersionPage() {
       </div>
 
       {(lambda0 < 1300 || lambda0 > 1324) && (
-        <p className="text-xs text-yellow-400 mb-4">λ₀ = {lambda0} nm is outside the G.652 range 1300–1324 nm</p>
+        <p className="text-xs text-legend mb-4">λ₀ = {lambda0} nm is outside the G.652 range 1300–1324 nm</p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
         <div className={card}>
-          <p className="text-sm text-gray-400">D(λ)</p>
-          <p className="text-xl font-bold text-blue-400">{calc ? fmt(calc.D / PS_NM_KM, 2, "ps/(nm·km)") : "—"}</p>
-          <p className="text-xs text-gray-500">S(λ) = {calc ? (calc.S / PS_NM2_KM).toFixed(4) : "—"} ps/(nm²·km)</p>
+          <p className="text-sm text-legend-2">D(λ)</p>
+          <p className="text-xl font-bold text-legend">{calc ? fmt(calc.D / PS_NM_KM, 2, "ps/(nm·km)") : "—"}</p>
+          <p className="text-xs text-legend-3">S(λ) = {calc ? (calc.S / PS_NM2_KM).toFixed(4) : "—"} ps/(nm²·km)</p>
         </div>
         <div className={card}>
-          <p className="text-sm text-gray-400">Accumulated Dispersion D·L</p>
-          <p className="text-xl font-bold text-green-400">{calc ? fmt((calc.D * length * km) / (PS_NM_KM * km), 0, "ps/nm") : "—"}</p>
+          <p className="text-sm text-legend-2">Accumulated Dispersion D·L</p>
+          <p className="text-xl font-bold text-legend">{calc ? fmt((calc.D * length * km) / (PS_NM_KM * km), 0, "ps/nm") : "—"}</p>
         </div>
         <div className={card}>
-          <p className="text-sm text-gray-400">β₂ / β₃</p>
-          <p className="text-xl font-bold text-purple-400">{calc ? fmt(calc.beta2 / PS2_KM, 2, "ps²/km") : "—"}</p>
-          <p className="text-xs text-gray-500">β₃ = {calc ? (calc.beta3 / PS3_KM).toFixed(4) : "—"} ps³/km</p>
+          <p className="text-sm text-legend-2">β₂ / β₃</p>
+          <p className="text-xl font-bold text-legend">{calc ? fmt(calc.beta2 / PS2_KM, 2, "ps²/km") : "—"}</p>
+          <p className="text-xs text-legend-3">β₃ = {calc ? (calc.beta3 / PS3_KM).toFixed(4) : "—"} ps³/km</p>
         </div>
         <div className={card}>
-          <p className="text-sm text-gray-400">Dispersion Length L_D</p>
-          <p className="text-xl font-bold text-purple-400">{calc ? (calc.atZero ? "∞" : fmt(calc.LD / km, 2, "km")) : "—"}</p>
-          <p className="text-xs text-gray-500">T₀ = √2·σ₀ (1/e half-width)</p>
+          <p className="text-sm text-legend-2">Dispersion Length L_D</p>
+          <p className="text-xl font-bold text-legend">{calc ? (calc.atZero ? "∞" : fmt(calc.LD / km, 2, "km")) : "—"}</p>
+          <p className="text-xs text-legend-3">T₀ = √2·σ₀ (1/e half-width)</p>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
         <div className={card}>
-          <p className="text-sm text-gray-400">Output rms Width σ</p>
-          <p className="text-xl font-bold text-yellow-400">{calc ? fmt(calc.sigmaOut / ps, 2, "ps") : "—"}</p>
-          <p className="text-xs text-gray-500">from σ₀ = {calc ? (calc.sigma0 / ps).toFixed(2) : "—"} ps; V_ω = {calc ? calc.V.toFixed(2) : "—"}</p>
+          <p className="text-sm text-legend-2">Output rms Width σ</p>
+          <p className="text-xl font-bold text-legend">{calc ? fmt(calc.sigmaOut / ps, 2, "ps") : "—"}</p>
+          <p className="text-xs text-legend-3">from σ₀ = {calc ? (calc.sigma0 / ps).toFixed(2) : "—"} ps; V_ω = {calc ? calc.V.toFixed(2) : "—"}</p>
         </div>
         <div className={card}>
-          <p className="text-sm text-gray-400">Bit-Rate Limit, Optimum Pulse</p>
-          <p className="text-xl font-bold text-cyan-400">{calc ? fmt(calc.bOptimum / 1e9, 2, "Gb/s") : "—"}</p>
-          <p className="text-xs text-gray-500">4Bσ ≤ 1 with σ₀ chosen to minimise σ (this source)</p>
+          <p className="text-sm text-legend-2">Bit-Rate Limit, Optimum Pulse</p>
+          <p className="text-xl font-bold text-legend">{calc ? fmt(calc.bOptimum / 1e9, 2, "Gb/s") : "—"}</p>
+          <p className="text-xs text-legend-3">4Bσ ≤ 1 with σ₀ chosen to minimise σ (this source)</p>
         </div>
         <div className={card}>
-          <p className="text-sm text-gray-400">Limit for σ_λ → 0, β₃ = 0</p>
-          <p className="text-xl font-bold text-cyan-400">{calc ? (calc.atZero ? "∞" : fmt(calc.bCoherent / 1e9, 2, "Gb/s")) : "—"}</p>
-          <p className="text-xs text-gray-500">B√(|β₂|L) ≤ ¼</p>
+          <p className="text-sm text-legend-2">Limit for σ_λ → 0, β₃ = 0</p>
+          <p className="text-xl font-bold text-legend">{calc ? (calc.atZero ? "∞" : fmt(calc.bCoherent / 1e9, 2, "Gb/s")) : "—"}</p>
+          <p className="text-xs text-legend-3">B√(|β₂|L) ≤ ¼</p>
         </div>
         <div className={card}>
-          <p className="text-sm text-gray-400">Dispersion Penalty at {bitRate} Gb/s</p>
-          <p className={`text-xl font-bold ${!calc || !(calc.penalty <= 1) ? "text-red-400" : calc.penalty > 0.5 ? "text-yellow-400" : "text-green-400"}`}>
+          <p className="text-sm text-legend-2">Dispersion Penalty at {bitRate} Gb/s</p>
+          <p className={`text-xl font-bold ${!calc || !(calc.penalty <= 1) ? "text-signal" : calc.penalty > 0.5 ? "text-signal" : "text-phosphor"}`}>
             {calc ? (calc.penalty === Infinity ? "eye closed" : fmt(calc.penalty, 2, "dB")) : "—"}
           </p>
-          <p className="text-xs text-gray-500">−5 log₁₀(1 − (4Bσ_b)²), σ_b = √(σ² − σ₀²) the added rms broadening</p>
+          <p className="text-xs text-legend-3">−5 log₁₀(1 − (4Bσ_b)²), σ_b = √(σ² − σ₀²) the added rms broadening</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-8">
+      <div className="bg-module rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Dispersion vs Wavelength</h3>
         <ChartPanel data={spectralData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -144,7 +144,7 @@ export default function ChromaticDispersionPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-8">
+      <div className="bg-module rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Pulse Width & Penalty vs Length</h3>
         <ChartPanel data={lengthData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -156,9 +156,9 @@ export default function ChromaticDispersionPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Key Formulas</h3>
-        <div className="text-sm text-gray-300 space-y-2 font-mono">
+        <div className="text-sm text-legend space-y-2 font-mono">
           <p>D(λ) = (S₀/4)(λ − λ₀⁴/λ³)  [ITU-T G.652; S₀ ≤ 0.092, 1300 ≤ λ₀ ≤ 1324 nm]</p>
           <p>β₂ = −λ²D/(2πc),  β₃ = (λ²/2πc)²(S + 2D/λ)</p>
           <p>σ²/σ₀² = 1 + (1 + V²)(β₂L/2σ₀²)² + ½(1 + V²)²(β₃L/4σ₀³)²,  V = 2σ_ωσ₀  [Agrawal §2.4.2, unchirped]</p>

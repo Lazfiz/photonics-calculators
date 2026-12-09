@@ -60,15 +60,15 @@ export default function AfterpulsingPage() {
         <ValidatedNumberInput label="True Count Rate (cps)" value={countRateRaw} onChange={setCountRate} min={0} max={1e10} step="10000" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label={pAp > 1 ? "Afterpulses per Avalanche" : "Afterpulse Probability"} value={pAp > 1 ? pAp.toFixed(3) : `${(pAp * 100).toFixed(3)}%`} tone="red" subtext={pAp > 1 ? "mean number per recorded avalanche, can exceed 1" : "per recorded avalanche"} />
-        <ResultCard label="Afterpulse Rate" value={`${apRate.toExponential(3)} cps`} tone="yellow" subtext="recorded rate × P_ap" />
-        <ResultCard label="Recorded Rate" value={`${(measured / 1e6).toFixed(4)} Mcps`} tone="blue" subtext="non-paralyzable dead time" />
-        <ResultCard label={`Trap 1 Released in ${deadTime} ns`} value={`${(release1 * 100).toFixed(1)}%`} tone="green" subtext="1 − e^(−t_d/τ₁), harmless" />
+        <ResultCard label={pAp > 1 ? "Afterpulses per Avalanche" : "Afterpulse Probability"} value={pAp > 1 ? pAp.toFixed(3) : `${(pAp * 100).toFixed(3)}%`} subtext={pAp > 1 ? "mean number per recorded avalanche, can exceed 1" : "per recorded avalanche"} />
+        <ResultCard label="Afterpulse Rate" value={`${apRate.toExponential(3)} cps`} subtext="recorded rate × P_ap" />
+        <ResultCard label="Recorded Rate" value={`${(measured / 1e6).toFixed(4)} Mcps`} subtext="non-paralyzable dead time" />
+        <ResultCard label={`Trap 1 Released in ${deadTime} ns`} value={`${(release1 * 100).toFixed(1)}%`} subtext="1 − e^(−t_d/τ₁), harmless" />
       </div>
       {warnings.map((w) => (
-        <p key={w} className="mb-6 text-sm text-yellow-400">{w}</p>
+        <p key={w} className="mb-6 text-sm text-legend">{w}</p>
       ))}
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 font-mono space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend font-mono space-y-1">
         <p>P_ap = Σ η_k · exp(−t_d / τ_k)  [Cova 1991; Ziarkash 2018]</p>
         <p>R_ap = m · P_ap,  m = R / (1 + R·t_d)</p>
         <p>A carrier trapped during an avalanche and released after the dead time retriggers the diode. A longer dead time lets

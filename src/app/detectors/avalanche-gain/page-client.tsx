@@ -45,7 +45,7 @@ export default function AvalancheGainPage() {
     <>
       <div role="group" aria-label="Ionization ratio preset" className="flex flex-wrap gap-2 mb-6">
         {APD_K_TABLE.map((m) => (
-          <button key={m.id} onClick={() => setIonizationRatio(m.k)} className={`px-4 py-2 rounded text-sm font-medium ${k === m.k ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300 hover:bg-gray-700"}`}>
+          <button key={m.id} onClick={() => setIonizationRatio(m.k)} className={`px-4 py-2 rounded text-sm font-medium ${k === m.k ? "bg-screen text-phosphor" : "bg-raised text-legend hover:bg-legend-3/20"}`}>
             {m.label} (k = {m.k})
           </button>
         ))}
@@ -57,10 +57,10 @@ export default function AvalancheGainPage() {
         <ValidatedNumberInput label="Ionization Ratio k" value={kRaw} onChange={setIonizationRatio} min={0} max={1} step="0.01" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="V/V_br" value={ratio.toFixed(4)} tone="blue" />
-        <ResultCard label="Gain M" value={aboveBreakdown ? "— (at or above breakdown)" : gain.toFixed(3)} tone="green" />
-        <ResultCard label="Excess Noise F" value={aboveBreakdown ? "—" : F.toFixed(3)} tone="yellow" subtext={gain > 1 && !aboveBreakdown ? `F = M^${x.toFixed(3)}` : undefined} />
-        <ResultCard label="Noise Current Gain √F·M" value={aboveBreakdown ? "—" : fixed(noiseGain, 2)} tone="red" />
+        <ResultCard label="V/V_br" value={ratio.toFixed(4)} />
+        <ResultCard label="Gain M" value={aboveBreakdown ? "— (at or above breakdown)" : gain.toFixed(3)} />
+        <ResultCard label="Excess Noise F" value={aboveBreakdown ? "—" : F.toFixed(3)} subtext={gain > 1 && !aboveBreakdown ? `F = M^${x.toFixed(3)}` : undefined} />
+        <ResultCard label="Noise Current Gain √F·M" value={aboveBreakdown ? "—" : fixed(noiseGain, 2)} />
       </div>
       <div className="grid gap-6 md:grid-cols-2">
         <ChartPanel data={gainVsVoltage} layout={{ xaxis: { title: "Bias Voltage (V)", gridcolor: "#374151" }, yaxis: { title: "Gain M", type: "log", gridcolor: "#374151" } }} title="Gain vs Bias" />
@@ -69,7 +69,7 @@ export default function AvalancheGainPage() {
           <ChartPanel data={comparisonChart} layout={{ xaxis: { title: "Gain M", gridcolor: "#374151" }, yaxis: { title: "Excess Noise F", gridcolor: "#374151" } }} title="Material Comparison" />
         </div>
       </div>
-      <div className="bg-gray-900 rounded-lg p-4 mt-6 text-sm text-gray-300 font-mono space-y-1">
+      <div className="bg-module rounded-lg p-4 mt-6 text-sm text-legend font-mono space-y-1">
         <p>M = 1 / [1 − (V/V_br)^n]  [Miller 1955, empirical]</p>
         <p>F(M) = k·M + (1 − k)·(2 − 1/M)  [McIntyre 1966]</p>
         <p>k = ratio of the smaller to the larger ionization coefficient, for injection of the more ionizing carrier</p>

@@ -48,25 +48,25 @@ export default function FourierTransformPage() {
         <ValidatedNumberInput label="Sampling Rate f_s (Hz)" value={fsRaw} onChange={setSampleRate} min={0.001} max={1e9} />
         <ValidatedNumberInput label="Samples N" value={nRaw} onChange={setNPoints} min={4} max={8192} step="1" />
         <ValidatedNumberInput label="Noise, RMS σ" value={noiseRaw} onChange={setNoise} min={0} max={1e6} />
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Window</span>
-          <select value={win} onChange={(e) => setWindow(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Window</span>
+          <select value={win} onChange={(e) => setWindow(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             {WINDOW_NAMES.map((name) => <option key={name} value={name}>{WINDOWS[name].label}</option>)}
           </select>
         </label>
       </div>
 
       {aliased.length > 0 && (
-        <div className="mb-6 rounded-lg border border-yellow-800 bg-yellow-950/40 p-4 text-sm text-yellow-100">
+        <div className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-4 text-sm text-legend">
           Above the Nyquist frequency {fmt(fs / 2)} Hz: {aliased.map((t) => `${fmt(t.f)} Hz appears at ${fmt(t.fa)} Hz`).join(", ")}.
         </div>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Nyquist Frequency f_s/2" value={`${fmt(fs / 2)} Hz`} tone="blue" subtext={`record length T = N/f_s = ${fmt(N / fs)} s`} />
-        <ResultCard label="Bin Spacing Δf = f_s/N" value={`${fmt(df)} Hz`} tone="green" subtext={`ENBW ${fmt(WINDOWS[win].enbw, 3)} bins (${WINDOWS[win].label})`} />
+        <ResultCard label="Nyquist Frequency f_s/2" value={`${fmt(fs / 2)} Hz`} subtext={`record length T = N/f_s = ${fmt(N / fs)} s`} />
+        <ResultCard label="Bin Spacing Δf = f_s/N" value={`${fmt(df)} Hz`} subtext={`ENBW ${fmt(WINDOWS[win].enbw, 3)} bins (${WINDOWS[win].label})`} />
         {tones.map((t, i) => (
-          <ResultCard key={i} label={`Tone ${i + 1} Read Amplitude`} value={fmt(t.read)} tone={i === 0 ? "yellow" : "purple"}
+          <ResultCard key={i} label={`Tone ${i + 1} Read Amplitude`} value={fmt(t.read)} status={i === 0 ? "yellow" : "red"}
             subtext={`true ${fmt(t.a)} at ${fmt(t.fa)} Hz, bin ${fmt(t.bin)}`} />
         ))}
       </div>
@@ -76,7 +76,7 @@ export default function FourierTransformPage() {
         <SimpleLineChart title="One-sided amplitude spectrum" xLabel="Frequency (Hz)" yLabel="Amplitude" series={spectrumSeries} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">X_k = Σ wₙxₙ e^(−2πikn/N),   amplitude = 2|X_k|/Σwₙ,   f_k = k·f_s/N</p>
         <p className="font-mono">noise floor (RMS) = 2σ√(Σwₙ²)/Σwₙ = {fmt(floor)}</p>

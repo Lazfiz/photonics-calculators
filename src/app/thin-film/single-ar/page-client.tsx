@@ -46,7 +46,7 @@ export default function SingleARPage() {
     <>
       <div className="mb-5 flex flex-wrap gap-2">
         {substratePresets.map((preset) => (
-          <button key={preset} onClick={() => setNSubstrate(preset)} className={`rounded-full border px-3 py-1 text-sm transition ${nSubstrate === preset ? "border-blue-400 bg-blue-500/15 text-blue-200" : "border-gray-700 bg-gray-900 text-gray-300 hover:border-gray-500"}`}>nₛ = {preset}</button>
+          <button key={preset} onClick={() => setNSubstrate(preset)} className={`rounded-full border px-3 py-1 text-sm transition ${nSubstrate === preset ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>nₛ = {preset}</button>
         ))}
       </div>
 
@@ -59,16 +59,16 @@ export default function SingleARPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-8">
-        <ResultCard label="Optimal n_film" value={optimalNFilm.toFixed(3)} tone="green" subtext="Normal-incidence target" />
-        <ResultCard label="Quarter-wave thickness" value={tir ? "— (TIR in film)" : `${designThickness.toFixed(1)} nm`} tone="blue" subtext="Uses θ₁ inside film" />
-        <ResultCard label="R @ design λ" value={`${(100 * averageDesignR).toFixed(2)} %`} tone="yellow" subtext={tir ? "Bare substrate: no quarter-wave film under TIR" : "Unpolarized average"} />
-        <ResultCard label="Film angle θ₁" value={tir ? "TIR" : `${(theta1 * 180 / Math.PI).toFixed(2)}°`} tone="purple" subtext="Snell’s law" />
+        <ResultCard label="Optimal n_film" value={optimalNFilm.toFixed(3)} subtext="Normal-incidence target" />
+        <ResultCard label="Quarter-wave thickness" value={tir ? "— (TIR in film)" : `${designThickness.toFixed(1)} nm`} subtext="Uses θ₁ inside film" />
+        <ResultCard label="R @ design λ" value={`${(100 * averageDesignR).toFixed(2)} %`} subtext={tir ? "Bare substrate: no quarter-wave film under TIR" : "Unpolarized average"} />
+        <ResultCard label="Film angle θ₁" value={tir ? "TIR" : `${(theta1 * 180 / Math.PI).toFixed(2)}°`} subtext="Snell’s law" />
       </div>
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6">
         <p>
           The external angle propagates through each interface with Snell’s law, and the coating reflectance is evaluated separately for
-          <span className="text-pink-300"> s-polarized</span> and <span className="text-green-300"> p-polarized</span> light before averaging.
+          <span className="text-legend"> s-polarized</span> and <span className="text-legend"> p-polarized</span> light before averaging.
         </p>
         <p className="mt-2">
           The film is a quarter wave at the chosen angle (d = λ₀/(4n₁ cos θ₁)), so each angle shows a coating designed for that angle.

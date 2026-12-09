@@ -57,7 +57,7 @@ export default function SRSThresholdPage() {
   return (
     <>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Fiber Parameters</h2>
           <div className="mb-3">
             <ValidatedNumberInput label="Pump Wavelength (nm)" value={wavelength} onChange={setWavelength} min={400} max={2200} step="any" />
@@ -73,7 +73,7 @@ export default function SRSThresholdPage() {
           ))}
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Raman Parameters</h2>
           {[
             { label: "Peak Raman Gain gR at your pump wavelength (m/W)", val: ramanGain, set: setRamanGain },
@@ -83,17 +83,17 @@ export default function SRSThresholdPage() {
               <ValidatedNumberInput label={label} value={val} onChange={set} min={0} step="any" />
             </div>
           ))}
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-legend-3">
             g_R at your pump wavelength: the threshold uses the value typed here. The pump wavelength only sets the Stokes wavelength and the hint below.
           </p>
-          <div className="mt-4 p-3 bg-gray-800 rounded text-sm text-gray-400">
-            <p className="font-semibold text-gray-300 mb-1">Typical Values (fused silica):</p>
+          <div className="mt-4 p-3 bg-raised rounded text-sm text-legend-2">
+            <p className="font-semibold text-legend mb-1">Typical Values (fused silica):</p>
             <p>• gR ≈ 1×10⁻¹³ m/W for a 1 µm pump, scaling as 1/λp: {results.gRAtLambda.toExponential(2)} m/W at {wavelength} nm</p>
             <p>• Peak Raman shift ≈ 13.2 THz (≈ 113 nm at 1550 nm)</p>
           </div>
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Results</h2>
           <div className="space-y-3">
             <ResultRow label="Effective Length" value={`${(results.Leff / 1000).toFixed(3)} km`} />
@@ -106,18 +106,18 @@ export default function SRSThresholdPage() {
             ))}
             <ResultRow label="Stokes Wavelength" value={Number.isFinite(results.lambdaStokes) ? `${(results.lambdaStokes * 1e9).toFixed(1)} nm` : "—"} />
           </div>
-          <p className="text-xs text-gray-500 mt-3">
+          <p className="text-xs text-legend-3 mt-3">
             P_th = 16·K·A_eff / (gR·L_eff): the CW pump power at which the forward Stokes wave grown from noise equals
             the transmitted pump (Smith 1972). In standard fibre pump and Stokes lose their relative polarization, so K = 2.
           </p>
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Threshold vs Fiber Length</h2>
           <ChartPanel bare data={results.vsLength} layout={chartLayout("Fiber Length (km)", "SRS Threshold (W)")} />
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Raman On-Off Gain vs Pump Power</h2>
           <ChartPanel bare data={results.vsPump} layout={chartLayout("Pump Power (mW)", "On-Off Gain at the Gain Peak (dB)")} />
         </div>
@@ -128,8 +128,8 @@ export default function SRSThresholdPage() {
 
 function ResultRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between items-center gap-3 py-1 border-b border-gray-800">
-      <span className="text-gray-400 text-sm">{label}</span>
+    <div className="flex justify-between items-center gap-3 py-1 border-b border-seam">
+      <span className="text-legend-2 text-sm">{label}</span>
       <span className="font-mono text-sm text-right">{value}</span>
     </div>
   );

@@ -30,15 +30,15 @@ export const AEL_LABELS: Record<AelKind, string> = {
   skinA11: "Skin AEL (EN A11, EU)",
 };
 
-/** Colours of the laser classes, as text classes. */
-export const CLASS_TONES: Record<LaserClass, "green" | "cyan" | "yellow" | "orange" | "red" | "purple"> = {
+/** Status of the laser classes on a ResultCard: 1 and 1M pass, 2 and up are flagged in the warning colour. */
+export const CLASS_TONES: Record<LaserClass, "green" | "cyan" | "yellow" | "orange" | "red"> = {
   "1": "green",
   "1M": "cyan",
   "2": "yellow",
   "2M": "yellow",
   "3R": "orange",
   "3B": "red",
-  "4": "purple",
+  "4": "red",
 };
 
 /** A duration in s as ns / µs / ms / s; Infinity is "> 30 000 s", NaN "< 1 ns". */

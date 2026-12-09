@@ -12,13 +12,13 @@ const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.i
 const nm = 1e-9;
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
 const fmt = (x: number, digits: number, unit: string) => (Number.isFinite(x) ? `${x.toFixed(digits)}${unit}` : "—");
-const selectClass = "w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white";
+const selectClass = "w-full bg-raised border border-legend-3/35 rounded px-3 py-2 text-legend";
 
 export default function PALMSTORMPage() {
   const [wavelengthRaw, setWavelength] = useURLState("wavelength", 647); // emission, nm
@@ -81,28 +81,28 @@ export default function PALMSTORMPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Emission wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={400} max={900} />
           <ValidatedNumberInput label="Numerical aperture" value={naRaw} onChange={setNa} min={0.5} max={1.7} step="0.01" />
           <ValidatedNumberInput label="Detected photons per localization N" value={photonsRaw} onChange={setPhotons} min={10} max={1e6} />
           <ValidatedNumberInput label="Background b² (photons per pixel)" value={backgroundRaw} onChange={setBackground} min={0} max={1e4} />
           <ValidatedNumberInput label="Pixel size in the sample (nm)" value={pixelRaw} onChange={setPixel} min={10} max={300} />
           <div>
-            <label className="block text-sm text-gray-400 mb-1" htmlFor="palm-estimator">Fit</label>
+            <label className="block text-sm text-legend-2 mb-1" htmlFor="palm-estimator">Fit</label>
             <select id="palm-estimator" value={est} onChange={(e) => setEstimator(e.target.value)} className={selectClass}>
               <option value="ls">Least-squares Gaussian fit</option>
               <option value="mle">Maximum-likelihood Gaussian fit</option>
             </select>
           </div>
           <div>
-            <label className="block text-sm text-gray-400 mb-1" htmlFor="palm-camera">Camera</label>
+            <label className="block text-sm text-legend-2 mb-1" htmlFor="palm-camera">Camera</label>
             <select id="palm-camera" value={emccd ? "emccd" : "scmos"} onChange={(e) => setCamera(e.target.value)} className={selectClass}>
               <option value="scmos">sCMOS or CCD (no excess noise)</option>
               <option value="emccd">EMCCD (excess noise doubles the variance)</option>
             </select>
           </div>
           <div>
-            <label className="block text-sm text-gray-400 mb-1" htmlFor="palm-dim">Label density counted in</label>
+            <label className="block text-sm text-legend-2 mb-1" htmlFor="palm-dim">Label density counted in</label>
             <select id="palm-dim" value={dim} onChange={(e) => setDim(Number(e.target.value))} className={selectClass}>
               <option value={1}>1D (labels per µm along a filament)</option>
               <option value={2}>2D (labels per µm²)</option>
@@ -114,20 +114,20 @@ export default function PALMSTORMPage() {
           <ValidatedNumberInput label="Frame rate (frames/s)" value={fpsRaw} onChange={setFps} min={1} max={10000} />
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
           {row("PSF σ = 0.21 λ/NA", fmt(psfSigma / nm, 1, " nm"))}
-          {row(dim === 3 ? "Lateral localization precision σ_loc" : "Localization precision σ_loc", fmt(sigmaLoc / nm, 2, " nm"), "text-blue-400")}
+          {row(dim === 3 ? "Lateral localization precision σ_loc" : "Localization precision σ_loc", fmt(sigmaLoc / nm, 2, " nm"), "text-legend")}
           {row("Shot-noise limit σ/√N", fmt(shotLimit / nm, 2, " nm"))}
           {row("Localization FWHM 2.355 σ_loc", fmt((GAUSSIAN_FWHM_PER_SIGMA * sigmaLoc) / nm, 1, " nm"))}
           {row("Label spacing ρ^(−1/D)", fmt(nyquist / 2 / nm, 1, " nm"))}
-          {row("Nyquist resolution 2/ρ^(1/D)", fmt(nyquist / nm, 1, " nm"), "text-yellow-400")}
-          {row("Effective resolution", fmt(effective / nm, 1, " nm"), "text-green-400")}
+          {row("Nyquist resolution 2/ρ^(1/D)", fmt(nyquist / nm, 1, " nm"), "text-legend")}
+          {row("Effective resolution", fmt(effective / nm, 1, " nm"), "text-legend")}
           {row("Diffraction limit λ/(2NA)", fmt(diffraction / nm, 0, " nm"))}
-          {row("Acquisition time", fmt(acqTime, 0, " s"), "text-purple-400")}
-          {note && <p className="text-sm text-yellow-300">{note}</p>}
-          {dim === 3 && <p className="text-sm text-gray-400">Axial precision is typically 2–3× worse (astigmatic or biplane 3D).</p>}
-          <div className="text-xs text-gray-500 mt-2 space-y-1">
+          {row("Acquisition time", fmt(acqTime, 0, " s"), "text-legend")}
+          {note && <p className="text-sm text-signal">{note}</p>}
+          {dim === 3 && <p className="text-sm text-legend-2">Axial precision is typically 2–3× worse (astigmatic or biplane 3D).</p>}
+          <div className="text-xs text-legend-3 mt-2 space-y-1">
             <p>σ_a² = σ² + a²/12. Least squares: σ_loc² = σ_a²/N · (16/9 + 8π σ_a² b²/(N a²)) (Mortensen 2010, eq. 6).</p>
             <p>Maximum likelihood: σ_loc² = σ_a²/N · [1 + ∫₀¹ ln t / (1 + N a² t/(2π σ_a² b²)) dt]⁻¹ (eq. 5). EMCCD: × 2.</p>
             <p>Effective resolution = √((2.355 σ_loc)² + (2/ρ^(1/D))²) (Legant 2016). It assumes every label is localized once.</p>
@@ -137,11 +137,11 @@ export default function PALMSTORMPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h2 className="text-lg font-semibold mb-4">Localization precision vs photon count</h2>
           <ChartPanel bare data={precisionChart} layout={{ ...layout, xaxis: { title: "Detected photons N", type: "log", gridcolor: "#333" }, yaxis: { title: dim === 3 ? "lateral σ_loc (nm)" : "σ_loc (nm)", type: "log", gridcolor: "#333" } }} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h2 className="text-lg font-semibold mb-4">Effective resolution vs label density</h2>
           <ChartPanel bare data={densityChart} layout={{ ...layout, xaxis: { title: `Label density (${densityUnit})`, type: "log", gridcolor: "#333" }, yaxis: { title: "Resolution (nm)", type: "log", gridcolor: "#333" } }} />
         </div>

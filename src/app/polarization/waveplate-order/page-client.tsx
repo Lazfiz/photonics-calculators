@@ -55,7 +55,7 @@ export default function WaveplateOrderPage() {
       <CrystalNote material={material} lambda={lambda} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Results</h2>
           <div className="space-y-3">
             <ResultRow label="Birefringence Δn = nₑ − nₒ" value={fix(dn, 5)} />
@@ -69,9 +69,9 @@ export default function WaveplateOrderPage() {
             <ResultRow label="Zero-order QWP / HWP" value={`${fix(plateThickness(dn, lambda, 0.25) * 1e6, 2)} / ${fix(plateThickness(dn, lambda, 0.5) * 1e6, 2)} μm`} />
           </div>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-1">Transmission between crossed polarizers</h2>
-          <p className="text-xs text-gray-500 mb-3">Plate axes at 45° to the polarizer: T = sin²(Γ/2).</p>
+          <p className="text-xs text-legend-3 mb-3">Plate axes at 45° to the polarizer: T = sin²(Γ/2).</p>
           <ChartPanel bare data={[{ type: "scatter" as const, mode: "lines" as const, x: curves.nm, y: curves.transmission, line: { color: "#3b82f6", width: 1.5 } }]}
             layout={{
               xaxis: { title: "Wavelength (nm)", color: "#9ca3af", gridcolor: "#374151" },
@@ -80,7 +80,7 @@ export default function WaveplateOrderPage() {
             }}
           />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5 lg:col-span-2">
+        <div className="bg-module border border-seam rounded-lg p-5 lg:col-span-2">
           <h2 className="text-lg font-semibold mb-4">Retardance against wavelength, folded to one wave</h2>
           <ChartPanel bare data={[{ type: "scatter" as const, mode: "markers" as const, x: curves.nm, y: curves.phaseDeg, marker: { color: "#22c55e", size: 2 } }]}
             layout={{
@@ -97,8 +97,8 @@ export default function WaveplateOrderPage() {
 
 function ResultRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between items-center py-1 border-b border-gray-800">
-      <span className="text-gray-400 text-sm">{label}</span>
+    <div className="flex justify-between items-center py-1 border-b border-seam">
+      <span className="text-legend-2 text-sm">{label}</span>
       <span className="font-mono text-sm">{value}</span>
     </div>
   );

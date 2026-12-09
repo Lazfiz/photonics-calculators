@@ -70,11 +70,11 @@ export default function PartialReflectorPage() {
         <ValidatedNumberInput label="Thickness ratio (d / λ₀/4n)" value={thicknessRatio} onChange={setThicknessRatio} min={0.1} max={3} step="0.05" />
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6 space-y-1">
-        <p className="text-gray-300">R for a quarter-wave film = <span className="text-blue-400 font-mono">{pct(Rdesign)}</span></p>
-        <p className="text-gray-300">R at λ₀ for this thickness = <span className="text-blue-400 font-mono">{pct(Rthis)}</span></p>
-        <p className="text-gray-300">d = <span className="text-blue-400 font-mono">{Number.isFinite(thickness_nm) ? thickness_nm.toFixed(1) : "—"} nm</span></p>
-        <p className="text-gray-300 text-xs mt-2">R = [r₁² + r₂² + 2r₁r₂cos(2δ)] / [1 + r₁²r₂² + 2r₁r₂cos(2δ)] where δ = 2πn<sub>f</sub>d/λ</p>
+      <div className="bg-module rounded p-4 mb-6 space-y-1">
+        <p className="text-legend">R for a quarter-wave film = <span className="text-legend font-mono">{pct(Rdesign)}</span></p>
+        <p className="text-legend">R at λ₀ for this thickness = <span className="text-legend font-mono">{pct(Rthis)}</span></p>
+        <p className="text-legend">d = <span className="text-legend font-mono">{Number.isFinite(thickness_nm) ? thickness_nm.toFixed(1) : "—"} nm</span></p>
+        <p className="text-legend text-xs mt-2">R = [r₁² + r₂² + 2r₁r₂cos(2δ)] / [1 + r₁²r₂² + 2r₁r₂cos(2δ)] where δ = 2πn<sub>f</sub>d/λ</p>
       </div>
 
       <ChartPanel data={chartData.mainTraces} layout={{

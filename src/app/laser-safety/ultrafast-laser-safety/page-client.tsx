@@ -60,29 +60,29 @@ export default function UltrafastLaserSafetyPage() {
       </div>
 
       {overlap ? (
-        <p className="text-amber-300 mb-4">The pulses overlap: the repetition rate times the pulse duration is above 1.</p>
+        <p className="text-signal mb-4">The pulses overlap: the repetition rate times the pulse duration is above 1.</p>
       ) : !covered ? (
-        <p className="text-amber-300 mb-4">The eye limits cover 180 nm to 1 mm.</p>
+        <p className="text-signal mb-4">The eye limits cover 180 nm to 1 mm.</p>
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
-            <ResultCard label="Average power" value={fmtPower(Q * prf)} tone="blue" subtext={`Peak power E/τ: ${fmtPower(Q / tau)}`} />
+            <ResultCard label="Average power" value={fmtPower(Q * prf)} subtext={`Peak power E/τ: ${fmtPower(Q / tau)}`} />
             <ResultCard
               label="Max energy per pulse"
               value={fmtEnergy(result.qMax)}
-              tone="yellow"
+
               subtext={`${result.limiting ? LIMIT_LABELS[result.limiting] : ""}, ${result.rule ? RULE_NAMES[result.rule] : ""}`}
             />
             <ResultCard
               label="Eyewear OD needed"
               value={ratio > 1 ? fmtNum(od) : "0 (within)"}
-              tone={ratio > 1 ? "red" : "green"}
+              status={ratio > 1 ? "red" : "green"}
               subtext={`At the output, ${fmtNum(T)} s. The single-pulse rule alone ${odSingle > 0 ? `gives OD ${fmtNum(odSingle)}` : "would call it safe"}`}
             />
             <ResultCard
               label="NOHD"
               value={nohd === Infinity ? "∞ (the beam doesn't spread)" : nohd === 0 ? "0 — within at the output" : fmtDistance(nohd)}
-              tone={nohd === 0 ? "green" : "red"}
+              status={nohd === 0 ? "green" : "red"}
               subtext="Direct beam, diameter √(a² + (rφ)²)"
             />
           </div>
@@ -90,7 +90,7 @@ export default function UltrafastLaserSafetyPage() {
         </>
       )}
 
-      <div className="text-sm text-gray-400 mb-8 space-y-2">
+      <div className="text-sm text-legend-2 mb-8 space-y-2">
         <p>
           A mode-locked oscillator puts tens of millions of pulses into the eye each second, so the average power, not the
           single pulse, sets the limit: ICNIRP 2013&apos;s rule 2 holds every group of pulses to the limit for the time it
@@ -113,9 +113,9 @@ export default function UltrafastLaserSafetyPage() {
       </div>
 
       {covered && !overlap ? (
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <PulseTrainChart lambda={lambda} d={d} duration={tau} exposure={T} energy={Q} prf={prf} />
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-legend-3 mt-2">
             Largest energy per pulse against the repetition rate at the output, for this pulse duration and exposure. Which
             rule binds depends on the train: for exposures longer than 0.25 s the C_P rule usually binds first as the rate
             rises, then the group (rule 2) rule at high rates.

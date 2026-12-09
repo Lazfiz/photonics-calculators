@@ -55,33 +55,33 @@ export default function FabryPerotFilterPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Nearest peak: λ_m (order m)</p>
-          <p className="text-xl font-bold text-green-400">
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Nearest peak: λ_m (order m)</p>
+          <p className="text-xl font-bold text-legend">
             {Number.isFinite(peak_nm) ? `${peak_nm.toFixed(2)} nm (order ${peak.order})` : "—"}
           </p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">FSR: exact frequency c/(2nd)</p>
-          <p className="text-xl font-bold text-blue-400">{Number.isFinite(fsrHz) ? `${(fsrHz / 1e12).toPrecision(4)} THz` : "—"}</p>
-          <p className="text-xs text-gray-400">
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">FSR: exact frequency c/(2nd)</p>
+          <p className="text-xl font-bold text-legend">{Number.isFinite(fsrHz) ? `${(fsrHz / 1e12).toPrecision(4)} THz` : "—"}</p>
+          <p className="text-xs text-legend-2">
             Neighbour peaks: λ<sub>m+1</sub> = {Number.isFinite(upper_nm) ? `${upper_nm.toFixed(2)} nm` : "—"}, λ<sub>m−1</sub> = {Number.isFinite(lower_nm) ? `${lower_nm.toFixed(2)} nm` : "—"}
           </p>
-          <p className="text-xs text-gray-400">≈ λ²/2nd (first order) = {Number.isFinite(fsr_nm) ? `${fsr_nm.toFixed(2)} nm` : "—"}</p>
+          <p className="text-xs text-legend-2">≈ λ²/2nd (first order) = {Number.isFinite(fsr_nm) ? `${fsr_nm.toFixed(2)} nm` : "—"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">FWHM at the peak</p>
-          <p className="text-xl font-bold text-yellow-400">{Number.isFinite(fwhm_nm) ? `${fwhm_nm.toPrecision(3)} nm` : "— (T never falls below ½)"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">FWHM at the peak</p>
+          <p className="text-xl font-bold text-legend">{Number.isFinite(fwhm_nm) ? `${fwhm_nm.toPrecision(3)} nm` : "— (T never falls below ½)"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Finesse</p>
-          <p className="text-xl font-bold text-red-400">{Number.isFinite(finesse) ? finesse.toFixed(2) : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Finesse</p>
+          <p className="text-xl font-bold text-legend">{Number.isFinite(finesse) ? finesse.toFixed(2) : "—"}</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
-        <h2 className="text-lg font-semibold mb-3 text-gray-200">Airy Function</h2>
-        <div className="space-y-2 text-sm text-gray-300 font-mono">
+      <div className="bg-module rounded-lg p-4 mb-6">
+        <h2 className="text-lg font-semibold mb-3 text-legend">Airy Function</h2>
+        <div className="space-y-2 text-sm text-legend font-mono">
           <p>T = 1 / (1 + F·sin²(δ/2))</p>
           <p>δ = 4πnd/λ</p>
           <p>Peaks: δ = 2πm, i.e. λ_m = 2nd/m</p>
@@ -92,7 +92,7 @@ export default function FabryPerotFilterPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },

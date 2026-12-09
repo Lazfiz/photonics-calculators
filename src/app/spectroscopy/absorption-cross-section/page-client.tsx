@@ -33,7 +33,7 @@ export default function AbsorptionCrossSectionPage() {
     <>
       <div role="group" aria-label="Convert from" className="flex gap-2 mb-5 flex-wrap">
         {(["eps", "sigma"] as const).map((f) => (
-          <button key={f} onClick={() => setFrom(f)} className={`px-3 py-1 rounded text-sm ${from === f ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300"}`}>
+          <button key={f} onClick={() => setFrom(f)} className={`px-3 py-1 rounded text-sm ${from === f ? "bg-screen text-phosphor" : "bg-raised text-legend"}`}>
             {f === "eps" ? "ε → σ" : "σ → ε"}
           </button>
         ))}
@@ -50,21 +50,21 @@ export default function AbsorptionCrossSectionPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
         {from === "eps" ? (
-          <ResultCard label="Cross-section σ" value={`${fmt(sigma / CM2)} cm²`} tone="blue" subtext={`${fmt(sigma)} m², ${fmt(sigma / 1e-20)} Å²`} />
+          <ResultCard label="Cross-section σ" value={`${fmt(sigma / CM2)} cm²`} subtext={`${fmt(sigma)} m², ${fmt(sigma / 1e-20)} Å²`} />
         ) : (
-          <ResultCard label="Molar absorption coefficient ε" value={fmt(extinctionCoeff, 5)} tone="blue" subtext="L·mol⁻¹·cm⁻¹" />
+          <ResultCard label="Molar absorption coefficient ε" value={fmt(extinctionCoeff, 5)} subtext="L·mol⁻¹·cm⁻¹" />
         )}
-        <ResultCard label="Number density n" value={`${fmt(numberDensity_cm3)} cm⁻³`} tone="green" subtext="n = N_A · c" />
-        <ResultCard label="Napierian coefficient α" value={`${fmt(alpha_cm)} cm⁻¹`} tone="purple"
+        <ResultCard label="Number density n" value={`${fmt(numberDensity_cm3)} cm⁻³`} subtext="n = N_A · c" />
+        <ResultCard label="Napierian coefficient α" value={`${fmt(alpha_cm)} cm⁻¹`}
           subtext={alpha_cm > 0 ? `α = σ·n; 1/e length ${fmt(1 / alpha_cm)} cm` : "α = σ·n"} />
-        <ResultCard label="Absorbance over 1 cm" value={fmt(A1cm)} tone={A1cm > 2 ? "red" : "orange"}
+        <ResultCard label="Absorbance over 1 cm" value={fmt(A1cm)} status={A1cm > 2 ? "red" : "orange"}
           subtext={A1cm > 2 ? "above ≈ 2 a spectrometer can't measure it; dilute" : "A = ε·c·l = α·l / ln 10"} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 text-sm text-gray-300 space-y-1">
-        <p className="font-mono text-blue-400">σ = ln(10) · ε / N_A</p>
-        <p className="font-mono text-green-400">σ (cm²) = 3.8235 × 10⁻²¹ × ε (L·mol⁻¹·cm⁻¹)</p>
-        <p className="font-mono text-purple-400">T = e^(−σ·n·l) = 10^(−ε·c·l)</p>
+      <div className="bg-module rounded-lg p-4 text-sm text-legend space-y-1">
+        <p className="font-mono text-legend">σ = ln(10) · ε / N_A</p>
+        <p className="font-mono text-legend">σ (cm²) = 3.8235 × 10⁻²¹ × ε (L·mol⁻¹·cm⁻¹)</p>
+        <p className="font-mono text-legend">T = e^(−σ·n·l) = 10^(−ε·c·l)</p>
         <p>
           The 1000 in the lab-unit form is cm³ per litre, and ln 10 turns the decadic ε into the Napierian σ. Typical
           peak values: fluorescent proteins and dyes, ε ≈ 5 × 10⁴–2.5 × 10⁵, give σ ≈ 2–10 × 10⁻¹⁶ cm² (EGFP, ε = 55 900
@@ -73,7 +73,7 @@ export default function AbsorptionCrossSectionPage() {
           atom at rest peaks at 3λ²/2π, 1.66 × 10⁻⁹ cm² at the 589 nm sodium line, and Doppler broadening in a vapour
           lowers the peak by roughly two orders of magnitude.
         </p>
-        <p className="text-gray-500">
+        <p className="text-legend-3">
           References: IUPAC Gold Book, &quot;absorption cross section&quot;; FPbase (EGFP); Pace et al. (1995), Protein
           Sci. 4, 2411 (Trp, Tyr at 280 nm); Foot, Atomic Physics (2005) (resonant cross-section).
         </p>

@@ -59,19 +59,19 @@ export default function OpticalWaveguidePage() {
       </div>
 
       {!guided && (
-        <p className="mb-6 text-sm text-yellow-400">No guided modes: the core index must be higher than the cladding index (total internal reflection needs n₁ &gt; n₂).</p>
+        <p className="mb-6 text-sm text-legend">No guided modes: the core index must be higher than the cladding index (total internal reflection needs n₁ &gt; n₂).</p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="V-number" value={fmt(V)} subtext={`(πd/λ)√(n₁² − n₂²); NA = ${fmt(NA)}`} tone="green" />
+        <ResultCard label="V-number" value={fmt(V)} subtext={`(πd/λ)√(n₁² − n₂²); NA = ${fmt(NA)}`} />
         <ResultCard label="Guided modes" value={guided ? `${modes} TE + ${modes} TM` : "0"}
-          subtext={guided ? `⌊2V/π⌋ + 1; single-mode for d < λ/(2NA) = ${fmt(singleModeD * 1e6, 4)} µm` : "—"} tone="orange" />
-        <ResultCard label="TE₀ effective index" value={fmt(neffTE, 7)} subtext={`b = ${fmt(bTE, 5)}; TM₀: ${fmt(neffTM, 7)}`} tone="blue" />
+          subtext={guided ? `⌊2V/π⌋ + 1; single-mode for d < λ/(2NA) = ${fmt(singleModeD * 1e6, 4)} µm` : "—"} />
+        <ResultCard label="TE₀ effective index" value={fmt(neffTE, 7)} subtext={`b = ${fmt(bTE, 5)}; TM₀: ${fmt(neffTM, 7)}`} />
         <ResultCard label="TE₀ power in the core" value={`${fmt(confinement * 100, 4)} %`}
-          subtext={guided ? `θ_c = ${fmt(criticalAngle, 4)}°, acceptance ±${fmt(acceptance, 4)}° in air` : "—"} tone="purple" />
+          subtext={guided ? `θ_c = ${fmt(criticalAngle, 4)}°, acceptance ±${fmt(acceptance, 4)}° in air` : "—"} />
       </div>
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6">
         <p>A symmetric slab of thickness d and index n₁ between two claddings of index n₂. With u = V√(1 − b) and w = V√b, TE
           mode m satisfies u = mπ/2 + arctan(w/u), and TM modes have w multiplied by n₁²/n₂². The page solves these exactly
           by bisection. Mode m is cut off at V = mπ/2, so the fundamental TE₀ and TM₀ modes are always guided, and the

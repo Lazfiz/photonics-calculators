@@ -57,31 +57,31 @@ export default function ProtectedSilverPage() {
         <ValidatedNumberInput label="Adhesion layer (nm)" value={adhesionThick} onChange={setAdhesionThick} min={0} max={500} step="1" />
       </div>
 
-      {!valid && <p className="text-yellow-400 text-sm mb-6">Set positive indices and non-negative thicknesses.</p>}
+      {!valid && <p className="text-legend text-sm mb-6">Set positive indices and non-negative thicknesses.</p>}
 
       {results && (
         <div className="grid gap-4 sm:grid-cols-3 mb-6">
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">Mean R, 400–700 nm</p>
-            <p className="text-2xl font-bold text-blue-400">{pct(results.vis.mean)}</p>
-            <p className="text-sm text-gray-500 mt-1">Without overcoat: {pct(results.bareVis.mean)}</p>
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">Mean R, 400–700 nm</p>
+            <p className="text-2xl font-bold text-legend">{pct(results.vis.mean)}</p>
+            <p className="text-sm text-legend-3 mt-1">Without overcoat: {pct(results.bareVis.mean)}</p>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">Mean R, 700–1200 nm</p>
-            <p className="text-2xl font-bold text-green-400">{pct(results.nir.mean)}</p>
-            <p className="text-sm text-gray-500 mt-1">Minimum in 400–700 nm: {pct(results.vis.min)}</p>
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">Mean R, 700–1200 nm</p>
+            <p className="text-2xl font-bold text-legend">{pct(results.nir.mean)}</p>
+            <p className="text-sm text-legend-3 mt-1">Minimum in 400–700 nm: {pct(results.vis.min)}</p>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">Lowest R, 300–1200 nm</p>
-            <p className="text-2xl font-bold text-amber-400">{pct(results.min.R)}</p>
-            <p className="text-sm text-gray-500 mt-1">at {results.min.wl} nm</p>
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">Lowest R, 300–1200 nm</p>
+            <p className="text-2xl font-bold text-legend">{pct(results.min.R)}</p>
+            <p className="text-sm text-legend-3 mt-1">at {results.min.wl} nm</p>
           </div>
         </div>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
-        <h3 className="text-sm font-semibold text-gray-300 mb-2">Silver model</h3>
-        <p className="text-sm text-gray-300">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
+        <h3 className="text-sm font-semibold text-legend mb-2">Silver model</h3>
+        <p className="text-sm text-legend">
           Ag uses the n, k Yang et al. (2015) measured on template-stripped silver, which include the interband edge: R falls to about
           5 % near 310 nm and is under 80 % below about 345 nm, so silver is a poor UV mirror. The overcoat and adhesion layers are lossless with constant
           indices; under opaque Ag (≳ 50 nm) the adhesion layer hardly matters. Exact transfer matrix, normal incidence, back face ignored. Template-stripped silver is

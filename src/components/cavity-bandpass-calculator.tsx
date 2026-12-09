@@ -98,35 +98,35 @@ export default function CavityBandpassCalculator({ defaults, pairsKey, maxPairs 
         <ValidatedNumberInput label="Cavities" value={cavities} onChange={setCavities} min={1} max={6} step="1" />
       </div>
 
-      {!valid && <p className="text-yellow-400 text-sm mb-6">Set n<sub>H</sub> above n<sub>L</sub> (the mirrors need an index contrast), positive indices and λ₀ in 100–20 000 nm.</p>}
+      {!valid && <p className="text-legend text-sm mb-6">Set n<sub>H</sub> above n<sub>L</sub> (the mirrors need an index contrast), positive indices and λ₀ in 100–20 000 nm.</p>}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Peak transmittance</p>
-          <p className="text-2xl font-bold text-blue-400">{pct(band?.peakT ?? NaN)}</p>
-          <p className="text-sm text-gray-500 mt-1">
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Peak transmittance</p>
+          <p className="text-2xl font-bold text-legend">{pct(band?.peakT ?? NaN)}</p>
+          <p className="text-sm text-legend-3 mt-1">
             {!band || !Number.isFinite(band.peakT) ? "" : peakAtCentre ? "At λ₀" : `Ripple peaks at ${(band.peakShort / NM).toFixed(3)} and ${(band.peakLong / NM).toFixed(3)} nm`}
           </p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Transmittance at λ₀</p>
-          <p className="text-2xl font-bold text-blue-400">{pct(result?.T0 ?? NaN)}</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Transmittance at λ₀</p>
+          <p className="text-2xl font-bold text-legend">{pct(result?.T0 ?? NaN)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">FWHM</p>
-          <p className="text-2xl font-bold text-green-400">{width(fwhm)}</p>
-          <p className="text-sm text-gray-500 mt-1">{hasBand ? `${(band!.short / NM).toFixed(3)} – ${(band!.long / NM).toFixed(3)} nm` : valid ? "T doesn't fall to half: add mirror pairs" : ""}</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">FWHM</p>
+          <p className="text-2xl font-bold text-legend">{width(fwhm)}</p>
+          <p className="text-sm text-legend-3 mt-1">{hasBand ? `${(band!.short / NM).toFixed(3)} – ${(band!.long / NM).toFixed(3)} nm` : valid ? "T doesn't fall to half: add mirror pairs" : ""}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">λ₀ / FWHM</p>
-          <p className="text-2xl font-bold text-purple-400">{hasBand ? (lambda0 / fwhm).toPrecision(4) : "—"}</p>
-          <p className="text-sm text-gray-500 mt-1">Resolving power (Q), not a finesse</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">λ₀ / FWHM</p>
+          <p className="text-2xl font-bold text-legend">{hasBand ? (lambda0 / fwhm).toPrecision(4) : "—"}</p>
+          <p className="text-sm text-legend-3 mt-1">Resolving power (Q), not a finesse</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6 space-y-1">
-        <p className="text-gray-300">Layers: <span className="text-blue-400 font-mono">{result?.layerCount ?? "—"}</span>; mirror zone (infinite stack) {valid ? `${(lambda0 / (1 + dg) / NM).toFixed(1)} – ${(lambda0 / (1 - dg) / NM).toFixed(1)} nm` : "—"}</p>
-        <p className="text-gray-300 text-xs mt-2">
+      <div className="bg-module rounded p-4 mb-6 space-y-1">
+        <p className="text-legend">Layers: <span className="text-legend font-mono">{result?.layerCount ?? "—"}</span>; mirror zone (infinite stack) {valid ? `${(lambda0 / (1 + dg) / NM).toFixed(1)} – ${(lambda0 / (1 - dg) / NM).toFixed(1)} nm` : "—"}</p>
+        <p className="text-legend text-xs mt-2">
           Each cavity is (HL)<sup>p</sup> S (LH)<sup>p</sup> with a half-wave spacer S; cavities are coupled by a quarter-wave L layer.
           Exact transfer matrix at normal incidence from air, lossless and non-dispersive layers, back surface ignored.
           FWHM: from λ₀ outward to where T first falls to half the peak, found by bisection. There are no matching layers,

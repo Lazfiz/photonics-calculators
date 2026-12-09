@@ -66,27 +66,27 @@ export default function InjectionLockingPage() {
         <ValidatedNumberInput label="Injection facet reflectance R" value={facetRRaw} onChange={setFacetR} min={1e-4} max={0.9999} step="any" />
         <ValidatedNumberInput label="Group index n_g" value={ngRaw} onChange={setNg} min={1} max={6} step="any" />
       </div>
-      <p className="mb-8 text-sm text-gray-300">
+      <p className="mb-8 text-sm text-legend">
         k_c = (1 − R)/(τ_rt√R) = 2π × {fmt(kcFacet)} GHz, τ_rt = 2n_gL/c = {fmt(roundTrip * 1e12)} ps.{" "}
         <button type="button" disabled={!Number.isFinite(kcFacet)} onClick={() => setCoupling(Number(kcFacet.toPrecision(4)))}
-          className="text-blue-400 hover:text-blue-300 disabled:text-gray-500">Use this k_c</button>
+          className="text-legend hover:text-phosphor disabled:text-legend-3">Use this k_c</button>
       </p>
 
       {rho > 0.1 && (
-        <p className="mb-6 rounded-lg border border-yellow-700 bg-yellow-950/40 p-3 text-sm text-yellow-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           Strong injection (ρ &gt; −10 dB): the weak-injection locking range and its asymmetry are only estimates.
         </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Locking range" value={`${fmt(lower)} to +${fmt(upper)} GHz`} subtext={`width ${fmt(upper - lower)} GHz`} tone="blue" />
-        <ResultCard label="Injection ratio ρ" value={`${fmt(rhoDb, 4)} dB`} subtext={`P_inj/P = ${fmt(rho)}; √ρ = ${fmt(Math.sqrt(rho))}`} tone="purple" />
-        <ResultCard label="Adler range (α = 0)" value={`±${fmt(adler.upper)} GHz`} subtext={`α widens the red side by √(1+α²) = ${fmt(Math.hypot(1, alpha))}`} tone="orange" />
+        <ResultCard label="Locking range" value={`${fmt(lower)} to +${fmt(upper)} GHz`} subtext={`width ${fmt(upper - lower)} GHz`} />
+        <ResultCard label="Injection ratio ρ" value={`${fmt(rhoDb, 4)} dB`} subtext={`P_inj/P = ${fmt(rho)}; √ρ = ${fmt(Math.sqrt(rho))}`} />
+        <ResultCard label="Adler range (α = 0)" value={`±${fmt(adler.upper)} GHz`} subtext={`α widens the red side by √(1+α²) = ${fmt(Math.hypot(1, alpha))}`} />
         <ResultCard label="At this detuning" value={locked ? "In static range" : "Unlocked"}
-          subtext={locked ? "a locked steady state exists; it can still be dynamically unstable" : "the slave beats with the master (four-wave mixing, pulsations)"} tone={locked ? "green" : "red"} />
+          subtext={locked ? "a locked steady state exists; it can still be dynamically unstable" : "the slave beats with the master (four-wave mixing, pulsations)"} status={locked ? "green" : "red"} />
       </div>
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6">
         <p>A weak master field injected into a free-running slave laser pulls its frequency onto the master&apos;s when the
           detuning Δf = f_master − f_slave lies inside −(k_c/2π)√ρ√(1 + α²) ≤ Δf ≤ (k_c/2π)√ρ, with ρ = P_inj/P. For α = 0
           (gas and solid-state lasers) this is Adler&apos;s symmetric range. In a semiconductor laser the gain and the

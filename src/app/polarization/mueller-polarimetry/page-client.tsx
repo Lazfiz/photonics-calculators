@@ -82,9 +82,9 @@ export default function MuellerPolarimetryPage() {
     axis: number,
     setAxis: (v: number) => void,
   ) => (
-    <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-      <h3 className="text-sm text-gray-400 mb-3">{title}</h3>
-      <select value={kind} onChange={e => setKind(e.target.value as ElementKind)} aria-label={`${title} type`} className="w-full bg-gray-800 border border-gray-600 rounded px-3 py-2 text-white mb-3">
+    <div className="bg-module border border-seam rounded-lg p-4">
+      <h3 className="text-sm text-legend-2 mb-3">{title}</h3>
+      <select value={kind} onChange={e => setKind(e.target.value as ElementKind)} aria-label={`${title} type`} className="w-full bg-raised border border-legend-3/50 rounded px-3 py-2 text-legend mb-3">
         <option value="polarizer">Linear Polarizer</option>
         <option value="retarder">Retarder (QWP/HWP)</option>
         <option value="rotator">Rotator</option>
@@ -104,33 +104,33 @@ export default function MuellerPolarimetryPage() {
   return (
     <>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
-        <p className="text-gray-300 text-sm font-mono">S_out = M · S_in, M_total = M_n · ... · M_2 · M_1</p>
-        <p className="text-gray-500 text-xs mt-1">Mueller calculus: 4×4 matrices operate on 4×1 Stokes vectors</p>
-        <p className="text-gray-500 text-xs mt-1">{CONVENTION_NOTE}</p>
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
+        <p className="text-legend text-sm font-mono">S_out = M · S_in, M_total = M_n · ... · M_2 · M_1</p>
+        <p className="text-legend-3 text-xs mt-1">Mueller calculus: 4×4 matrices operate on 4×1 Stokes vectors</p>
+        <p className="text-legend-3 text-xs mt-1">{CONVENTION_NOTE}</p>
       </div>
 
-      <h2 className="text-lg font-semibold mb-3 text-gray-200">Input Stokes Vector</h2>
+      <h2 className="text-lg font-semibold mb-3 text-legend">Input Stokes Vector</h2>
       <div className="grid gap-4 sm:grid-cols-4 mb-6">
         {["S₀", "S₁", "S₂", "S₃"].map((label, i) => (
-          <label key={label} className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-            <span className="text-sm text-gray-300">{label}</span>
+          <label key={label} className="block rounded-lg border border-seam bg-module p-4">
+            <span className="text-sm text-legend">{label}</span>
             <input type="number" inputMode={numberInputMode()} value={inputS[i]} onChange={e => {
               const v = +e.target.value;
               if (Number.isFinite(v)) stokesSetters[i](v);
-            }} step="0.1" className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white" />
+            }} step="0.1" className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend" />
           </label>
         ))}
       </div>
 
       <div className={`flex flex-wrap gap-2 ${problem ? "mb-3" : "mb-8"}`}>
-        <button onClick={() => setInputS([1, 1, 0, 0])} className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded px-2 py-1 text-gray-300">H linear</button>
-        <button onClick={() => setInputS([1, 0, 1, 0])} className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded px-2 py-1 text-gray-300">+45° linear</button>
-        <button onClick={() => setInputS([1, 0, 0, 1])} className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded px-2 py-1 text-gray-300">RCP</button>
-        <button onClick={() => setInputS([1, 0.3, 0.2, 0.1])} className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded px-2 py-1 text-gray-300">Partial</button>
+        <button onClick={() => setInputS([1, 1, 0, 0])} className="text-xs bg-raised hover:bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-legend">H linear</button>
+        <button onClick={() => setInputS([1, 0, 1, 0])} className="text-xs bg-raised hover:bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-legend">+45° linear</button>
+        <button onClick={() => setInputS([1, 0, 0, 1])} className="text-xs bg-raised hover:bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-legend">RCP</button>
+        <button onClick={() => setInputS([1, 0.3, 0.2, 0.1])} className="text-xs bg-raised hover:bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-legend">Partial</button>
       </div>
 
-      {problem && <p className="mb-8 text-sm text-red-400">{problem}</p>}
+      {problem && <p className="mb-8 text-sm text-signal">{problem}</p>}
 
       <div className="grid gap-6 sm:grid-cols-2 mb-8">
         {elementCard("Element 1", element1, setElement1, param1, setParam1, axis1, setAxis1)}
@@ -138,24 +138,24 @@ export default function MuellerPolarimetryPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Output S₀</p>
-          <p className="text-2xl font-bold text-blue-400">{outputS ? fix(outputS[0], 3) : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Output S₀</p>
+          <p className="text-2xl font-bold text-legend">{outputS ? fix(outputS[0], 3) : "—"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Output DOP</p>
-          <p className="text-2xl font-bold text-green-400">{Number.isFinite(dopOut) ? `${fix(dopOut * 100, 1)}%` : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Output DOP</p>
+          <p className="text-2xl font-bold text-legend">{Number.isFinite(dopOut) ? `${fix(dopOut * 100, 1)}%` : "—"}</p>
         </div>
         <ValidatedNumberInput label="Analyzer angle (°)" value={analyzerAngle} onChange={setAnalyzerAngle} />
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Final Intensity</p>
-          <p className="text-2xl font-bold text-yellow-400">{fix(finalIntensity, 3)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Final Intensity</p>
+          <p className="text-2xl font-bold text-legend">{fix(finalIntensity, 3)}</p>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="bg-gray-900 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Analyzer Scan</h3>
+        <div className="bg-module rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Analyzer Scan</h3>
           {scanData ? (
             <ChartPanel data={scanData} layout={{
               paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -165,16 +165,16 @@ export default function MuellerPolarimetryPage() {
               margin: { t: 20, r: 20, b: 50, l: 50 },
             }} />
           ) : (
-            <p className="text-gray-500">—</p>
+            <p className="text-legend-3">—</p>
           )}
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Output Stokes</h3>
+        <div className="bg-module rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Output Stokes</h3>
           <div className="grid grid-cols-2 gap-4">
-            <div><p className="text-xs text-gray-500">S₁</p><p className="font-mono text-green-400">{outputS ? fix(outputS[1], 3) : "—"}</p></div>
-            <div><p className="text-xs text-gray-500">S₂</p><p className="font-mono text-yellow-400">{outputS ? fix(outputS[2], 3) : "—"}</p></div>
-            <div><p className="text-xs text-gray-500">S₃</p><p className="font-mono text-purple-400">{outputS ? fix(outputS[3], 3) : "—"}</p></div>
-            <div><p className="text-xs text-gray-500">|S|</p><p className="font-mono text-blue-400">{outputS ? fix(polarizedIntensity(outputS), 3) : "—"}</p></div>
+            <div><p className="text-xs text-legend-3">S₁</p><p className="font-mono text-legend">{outputS ? fix(outputS[1], 3) : "—"}</p></div>
+            <div><p className="text-xs text-legend-3">S₂</p><p className="font-mono text-legend">{outputS ? fix(outputS[2], 3) : "—"}</p></div>
+            <div><p className="text-xs text-legend-3">S₃</p><p className="font-mono text-legend">{outputS ? fix(outputS[3], 3) : "—"}</p></div>
+            <div><p className="text-xs text-legend-3">|S|</p><p className="font-mono text-legend">{outputS ? fix(polarizedIntensity(outputS), 3) : "—"}</p></div>
           </div>
         </div>
       </div>

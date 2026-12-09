@@ -83,33 +83,33 @@ export default function BraggReflectorPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Peak Reflectance (at λ₀)</p>
-          <p className="text-3xl font-bold text-blue-400">{Number.isFinite(peakR) ? `${(peakR * 100).toFixed(4)}%` : "—"}</p>
-          <p className="text-sm text-gray-500 mt-1">Δn = {Number.isFinite(nH - nL) ? (nH - nL).toFixed(2) : "—"}, {pairs} pairs, λ₀ = {designWavelength} nm</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Peak Reflectance (at λ₀)</p>
+          <p className="text-3xl font-bold text-legend">{Number.isFinite(peakR) ? `${(peakR * 100).toFixed(4)}%` : "—"}</p>
+          <p className="text-sm text-legend-3 mt-1">Δn = {Number.isFinite(nH - nL) ? (nH - nL).toFixed(2) : "—"}, {pairs} pairs, λ₀ = {designWavelength} nm</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Stop band (infinite-stack edges)</p>
-          <p className="text-xl font-bold text-green-400">{bandText}</p>
-          <p className="text-sm text-gray-500 mt-1">gap/midgap Δω/ω₀ = {Number.isFinite(gapMidgap) ? `${(gapMidgap * 100).toFixed(2)} %` : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Stop band (infinite-stack edges)</p>
+          <p className="text-xl font-bold text-legend">{bandText}</p>
+          <p className="text-sm text-legend-3 mt-1">gap/midgap Δω/ω₀ = {Number.isFinite(gapMidgap) ? `${(gapMidgap * 100).toFixed(2)} %` : "—"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Period Λ = d<sub>H</sub> + d<sub>L</sub></p>
-          <p className="text-xl font-bold text-purple-400">{Number.isFinite(period) ? `${(period * 1e9).toFixed(2)} nm` : "—"}</p>
-          <p className="text-sm text-gray-500 mt-1">
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Period Λ = d<sub>H</sub> + d<sub>L</sub></p>
+          <p className="text-xl font-bold text-legend">{Number.isFinite(period) ? `${(period * 1e9).toFixed(2)} nm` : "—"}</p>
+          <p className="text-sm text-legend-3 mt-1">
             d<sub>H</sub> = {(designWavelength / (4 * nH)).toFixed(2)} nm, d<sub>L</sub> = {(designWavelength / (4 * nL)).toFixed(2)} nm
           </p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Bloch decay at λ₀: κ = ln(n<sub>H</sub>/n<sub>L</sub>)</p>
-          <p className="text-xl font-bold text-orange-400">{kappa > 0 ? `${kappa.toFixed(4)} Np per period` : "no gap (n_H = n_L)"}</p>
-          <p className="text-sm text-gray-500 mt-1">
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Bloch decay at λ₀: κ = ln(n<sub>H</sub>/n<sub>L</sub>)</p>
+          <p className="text-xl font-bold text-legend">{kappa > 0 ? `${kappa.toFixed(4)} Np per period` : "no gap (n_H = n_L)"}</p>
+          <p className="text-sm text-legend-3 mt-1">
             {kappa > 0 ? `field falls to 1/e in ${(1 / kappa).toFixed(2)} periods (${((period / kappa) * 1e9).toFixed(0)} nm)` : ""}
           </p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" }, xaxis: { title: "Wavelength (nm)", gridcolor: "#374151" },
@@ -119,8 +119,8 @@ export default function BraggReflectorPage() {
       </div>
 
       {bands && (
-        <div className="bg-gray-900 rounded-lg p-4 mt-6">
-          <p className="text-sm text-gray-400 mb-2">Band structure of the infinite crystal (1D photonic crystal)</p>
+        <div className="bg-module rounded-lg p-4 mt-6">
+          <p className="text-sm text-legend-2 mb-2">Band structure of the infinite crystal (1D photonic crystal)</p>
           <ChartPanel data={bands} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             font: { color: "#9ca3af" }, xaxis: { title: "Normalised frequency ωΛ/2πc = Λ/λ", gridcolor: "#374151" },
@@ -128,7 +128,7 @@ export default function BraggReflectorPage() {
             yaxis2: { title: "Im KΛ (Np per period)", overlaying: "y", side: "right" },
             margin: { t: 30, r: 70, b: 50, l: 70 },
           }} />
-          <p className="text-sm text-gray-400 mt-3">
+          <p className="text-sm text-legend-2 mt-3">
             Bloch waves of the endless (HL) stack: cos KΛ = cos δ<sub>H</sub> cos δ<sub>L</sub> − ½(n<sub>H</sub>/n<sub>L</sub> + n<sub>L</sub>/n<sub>H</sub>) sin δ<sub>H</sub> sin δ<sub>L</sub>.
             Where |cos KΛ| &gt; 1 the wave decays by Im KΛ per period: these are the stop bands, at odd multiples of the
             design frequency for quarter-wave layers. N pairs between equal media reflect tanh²(N·Im KΛ) at the band centre.

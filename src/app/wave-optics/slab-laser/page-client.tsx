@@ -95,25 +95,25 @@ export default function SlabLaserPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-4">
-        <ResultCard label="Zigzag angle θ" value={`${fmt(theta * DEG)}°`} subtext={`face incidence ${fmt(90 - theta * DEG)}°; critical ${fmt(Math.asin(1 / n) * DEG)}°`} tone={tir ? "blue" : "red"} />
-        <ResultCard label="Zigzag path L/cos θ" value={`${fmt(pathLength * 1e3)} mm`} subtext={`aperture W t cos θ = ${fmt(area * 1e6)} mm²`} tone="cyan" />
-        <ResultCard label="Threshold (absorbed pump)" value={`${fmt(pTh)} W`} subtext={`δ = ${fmt(delta * 100)} % round trip`} tone="orange" />
-        <ResultCard label="Output power" value={tir ? `${fmt(pOut)} W` : "—"} subtext={tir ? `slope ${fmt(slope * 100)} %; P_sat = ${fmt(pSat)} W` : "no TIR: the zigzag beam leaks out of the faces"} tone="purple" />
+        <ResultCard label="Zigzag angle θ" value={`${fmt(theta * DEG)}°`} subtext={`face incidence ${fmt(90 - theta * DEG)}°; critical ${fmt(Math.asin(1 / n) * DEG)}°`} status={tir ? "blue" : "red"} />
+        <ResultCard label="Zigzag path L/cos θ" value={`${fmt(pathLength * 1e3)} mm`} subtext={`aperture W t cos θ = ${fmt(area * 1e6)} mm²`} />
+        <ResultCard label="Threshold (absorbed pump)" value={`${fmt(pTh)} W`} subtext={`δ = ${fmt(delta * 100)} % round trip`} />
+        <ResultCard label="Output power" value={tir ? `${fmt(pOut)} W` : "—"} subtext={tir ? `slope ${fmt(slope * 100)} %; P_sat = ${fmt(pSat)} W` : "no TIR: the zigzag beam leaks out of the faces"} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Heat density Q" value={`${fmt(Q / 1e6)} W/cm³`} subtext={`heat fraction × pump / W t L`} tone="yellow" />
-        <ResultCard label="Centre temperature rise" value={`${fmt(dTCentre)} K`} subtext={`Q t²/(8κ); mean ${fmt((2 * dTCentre) / 3)} K`} tone="red" />
-        <ResultCard label="Straight-through thermal lens" value={`${fmt(lens)} m`} subtext="κ/((dn/dT) Q L); the zigzag cancels it to first order" tone="green" />
+        <ResultCard label="Heat density Q" value={`${fmt(Q / 1e6)} W/cm³`} subtext={`heat fraction × pump / W t L`} />
+        <ResultCard label="Centre temperature rise" value={`${fmt(dTCentre)} K`} subtext={`Q t²/(8κ); mean ${fmt((2 * dTCentre) / 3)} K`} />
+        <ResultCard label="Straight-through thermal lens" value={`${fmt(lens)} m`} subtext="κ/((dn/dT) Q L); the zigzag cancels it to first order" />
       </div>
 
       {!tir && (
-        <p className="mb-6 rounded-lg border border-yellow-700 bg-yellow-950/40 p-3 text-sm text-yellow-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           The face incidence angle is below the critical angle: the beam leaks out of the faces instead of totally reflecting.
           Use fewer bounces or a longer slab.
         </p>
       )}
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>θ = atan(N t/L). Four-level gain: P_th = δ h c A/(2η_p σ τ λ_p), A = W t cos θ, δ = −ln R_oc + 2α_s L/cos θ; output from Rigrod
           with the mode filling the slab.</p>
         <p>ΔT(y) = Q(t²/4 − y²)/(2κ). A straight-through ray sees n(y) = n₀ − (dn/dT)Qy²/(2κ), a lens f = κ/((dn/dT)QL); each zigzag

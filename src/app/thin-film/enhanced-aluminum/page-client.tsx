@@ -58,31 +58,31 @@ export default function EnhancedAluminumPage() {
         <ValidatedNumberInput label={<>n<sub>substrate</sub></>} value={nSub} onChange={setNSub} min={1} max={5} step="0.01" />
       </div>
 
-      {!valid && <p className="text-yellow-400 text-sm mb-6">Set positive indices, non-negative thicknesses and λ₀ in 250–1200 nm.</p>}
+      {!valid && <p className="text-legend text-sm mb-6">Set positive indices, non-negative thicknesses and λ₀ in 250–1200 nm.</p>}
 
       {results && (
         <div className="grid gap-4 sm:grid-cols-3 mb-6">
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">R at λ₀ = {designWl} nm</p>
-            <p className="text-2xl font-bold text-blue-400">{pct(results.R0)}</p>
-            <p className="text-sm text-gray-500 mt-1">Bare Al: {pct(results.bareR0)}; T = {results.T0 < 1e-4 ? results.T0.toExponential(1) : pct(results.T0)}</p>
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">R at λ₀ = {designWl} nm</p>
+            <p className="text-2xl font-bold text-legend">{pct(results.R0)}</p>
+            <p className="text-sm text-legend-3 mt-1">Bare Al: {pct(results.bareR0)}; T = {results.T0 < 1e-4 ? results.T0.toExponential(1) : pct(results.T0)}</p>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">Mean R, 400–700 nm</p>
-            <p className="text-2xl font-bold text-green-400">{pct(results.vis.mean)}</p>
-            <p className="text-sm text-gray-500 mt-1">Bare Al: {pct(results.bareVis.mean)}; minimum {pct(results.vis.min)}</p>
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">Mean R, 400–700 nm</p>
+            <p className="text-2xl font-bold text-legend">{pct(results.vis.mean)}</p>
+            <p className="text-sm text-legend-3 mt-1">Bare Al: {pct(results.bareVis.mean)}; minimum {pct(results.vis.min)}</p>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">Opaque-Al limit at λ₀</p>
-            <p className="text-2xl font-bold text-amber-400">{pct(results.qw)}</p>
-            <p className="text-sm text-gray-500 mt-1">|(1 − Y)/(1 + Y)|², Y = (n<sub>H</sub>/n<sub>L</sub>)<sup>2N</sup>(n + iκ)</p>
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">Opaque-Al limit at λ₀</p>
+            <p className="text-2xl font-bold text-legend">{pct(results.qw)}</p>
+            <p className="text-sm text-legend-3 mt-1">|(1 − Y)/(1 + Y)|², Y = (n<sub>H</sub>/n<sub>L</sub>)<sup>2N</sup>(n + iκ)</p>
           </div>
         </div>
       )}
 
-      <div className="bg-gray-900 rounded p-4 mb-6 space-y-1">
-        <p className="text-gray-300">Quarter waves at λ₀: d<sub>L</sub> = <span className="text-blue-400 font-mono">{(designWl / (4 * nL)).toFixed(1)} nm</span>, d<sub>H</sub> = <span className="text-blue-400 font-mono">{(designWl / (4 * nH)).toFixed(1)} nm</span></p>
-        <p className="text-gray-300 text-xs mt-2">
+      <div className="bg-module rounded p-4 mb-6 space-y-1">
+        <p className="text-legend">Quarter waves at λ₀: d<sub>L</sub> = <span className="text-legend font-mono">{(designWl / (4 * nL)).toFixed(1)} nm</span>, d<sub>H</sub> = <span className="text-legend font-mono">{(designWl / (4 * nH)).toFixed(1)} nm</span></p>
+        <p className="text-legend text-xs mt-2">
           Each quarter-wave pair turns the metal&apos;s admittance Y = n + iκ into (n<sub>H</sub>/n<sub>L</sub>)² Y, which raises R near λ₀ and
           lowers it away from λ₀ (the enhanced band is narrower than the metal&apos;s). Al and Cr use the Rakić et al. (1998) Lorentz–Drude n, k,
           which includes aluminium&apos;s interband dip near 800 nm; the dielectrics have constant indices. Exact transfer matrix, normal

@@ -93,47 +93,47 @@ export default function BendInsensitivePage() {
         <ValidatedNumberInput label="Core Index n₁" value={coreIndex} onChange={setCoreIndex} min={1} max={4} step="0.0001" />
         <ValidatedNumberInput label="Design Core Radius (µm)" value={designRadius} onChange={setDesignRadius} min={1} max={10} step="0.1" />
         <ValidatedNumberInput label="Design NA" value={designNA} onChange={setDesignNA} min={0.05} max={0.35} step="0.005" />
-        <label className="flex items-start gap-3 rounded-lg border border-gray-800 bg-gray-900 p-4">
+        <label className="flex items-start gap-3 rounded-lg border border-seam bg-module p-4">
           <input type="checkbox" className="mt-1" checked={elastoOptic === 1} onChange={(e) => setElastoOptic(e.target.checked ? 1 : 0)} />
-          <span className="text-sm text-gray-300">Elasto-optic correction (R_eff = R/(1 − p_e) ≈ 1.25 R)</span>
+          <span className="text-sm text-legend">Elasto-optic correction (R_eff = R/(1 − p_e) ≈ 1.25 R)</span>
         </label>
       </div>
 
       {!valid && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           No result: the model needs V ≥ {MIN_V}{" "}for both fibres and NA &lt; n₁.
         </p>
       )}
 
       {valid && calc.smf.V > LP11_CUTOFF_V && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           Standard SMF V = {calc.smf.V.toFixed(2)} &gt; 2.405 at {wavelength} nm: LP11 is guided too (theory; a real G.652 fibre cuts it off
           below its cable cutoff of 1260 nm or less). Its LP01 bend loss is still shown.
         </p>
       )}
 
       {valid && calc.design.V > LP11_CUTOFF_V && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           Design V = {calc.design.V.toFixed(2)} &gt; 2.405 at {wavelength} nm: LP11 is guided too, so the design is not
           single-mode here (its LP11 cutoff is {fmt(calc.design.cutoff_nm, 0, " nm")}).
         </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <ResultCard label={`Standard SMF at ${radius} mm`} value={`${fmtDb(calc.smf.loss)} dB/turn`} tone="red" subtext={classText(calc.smf.category, calc.smf.mfd1310_um)} />
-        <ResultCard label={`Design at ${radius} mm`} value={`${fmtDb(calc.design.loss)} dB/turn`} tone="green" subtext={classText(calc.design.category, calc.design.mfd1310_um)} />
+        <ResultCard label={`Standard SMF at ${radius} mm`} value={`${fmtDb(calc.smf.loss)} dB/turn`} subtext={classText(calc.smf.category, calc.smf.mfd1310_um)} />
+        <ResultCard label={`Design at ${radius} mm`} value={`${fmtDb(calc.design.loss)} dB/turn`} subtext={classText(calc.design.category, calc.design.mfd1310_um)} />
         <ResultCard
           label="Design MFD"
           value={fmt(calc.design.mfd1310_um, 2, " µm at 1310 nm")}
-          tone="blue"
+
           subtext={`${fmt(calc.design.mfd1550_um, 2, " µm at 1550 nm")} (SMF ${fmt(calc.smf.mfd1550_um, 2, " µm")})${
             calc.design.mfd1310_um < G657_MIN_MFD_UM ? `; below the ${G657_MIN_MFD_UM} µm that G.657 allows` : ""
           }`}
         />
-        <ResultCard label="Design LP11 cutoff" value={fmt(calc.design.cutoff_nm, 0, " nm")} tone="purple" subtext={`V = ${fmt(calc.design.V, 3)} at ${wavelength} nm (SMF λc ${fmt(calc.smf.cutoff_nm, 0, " nm")})`} />
+        <ResultCard label="Design LP11 cutoff" value={fmt(calc.design.cutoff_nm, 0, " nm")} subtext={`V = ${fmt(calc.design.V, 3)} at ${wavelength} nm (SMF λc ${fmt(calc.smf.cutoff_nm, 0, " nm")})`} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Bend Loss vs Radius ({wavelength} nm)</h3>
         <ChartPanel bare data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -144,10 +144,10 @@ export default function BendInsensitivePage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8 overflow-x-auto">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8 overflow-x-auto">
         <h3 className="text-lg font-semibold mb-3">Design vs ITU-T G.657 Macrobend Limits</h3>
         <table className="w-full text-sm">
-          <thead className="text-gray-400">
+          <thead className="text-legend-2">
             <tr className="text-left">
               <th className="py-1 pr-3">Category</th>
               <th className="py-1 pr-3">Radius</th>
@@ -157,28 +157,28 @@ export default function BendInsensitivePage() {
               <th className="py-1">Meets</th>
             </tr>
           </thead>
-          <tbody className="font-mono text-gray-300">
+          <tbody className="font-mono text-legend">
             {specRows.map((r) => (
-              <tr key={`${r.cat}-${r.R}`} className="border-t border-gray-800">
+              <tr key={`${r.cat}-${r.R}`} className="border-t border-seam">
                 <td className="py-1 pr-3">{r.cat}</td>
                 <td className="py-1 pr-3">{r.R * 1e3} mm</td>
                 <td className="py-1 pr-3">{r.turns}</td>
                 <td className="py-1 pr-3">{r.max1550} / {r.max1625} dB</td>
                 <td className="py-1 pr-3">{fmtDb(r.d1550)} / {fmtDb(r.d1625)} dB</td>
-                <td className={`py-1 ${r.pass ? "text-green-400" : "text-red-400"}`}>{r.pass ? "yes" : "no"}</td>
+                <td className={`py-1 ${r.pass ? "text-phosphor" : "text-signal"}`}>{r.pass ? "yes" : "no"}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        <p className="mt-2 text-xs text-gray-500">
+        <p className="mt-2 text-xs text-legend-3">
           Macrobend limits only. G.657 also limits the cable cutoff (≤ 1260 nm) and the MFD at 1310 nm. Commercial A2 and B3
           fibres keep an MFD of about 8.5–9 µm at 1310 nm, which a plain step profile cannot combine with B3 bend loss.
         </p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">α = √π κ² exp(−2γ³R / 3β²) / (2 γ^(3/2) V² √R K₁²(W)),  loss/turn = 4.343 α · 2πR</p>
           <p>
             Marcuse&apos;s curvature loss of the LP01 mode (J. Opt. Soc. Am. 66, 216, 1976) for two step-index fibres: an SMF-28-like

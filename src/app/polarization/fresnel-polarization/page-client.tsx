@@ -59,14 +59,14 @@ export default function FresnelPolarizationPage() {
 
   const coeff = (label: string, z: { re: number; im: number }) => (
     <div>
-      <p className="text-xs text-gray-500">{label}</p>
-      <p className="font-mono text-gray-200">{fix(abs(z), 4)} ∠ {deg(phaseOf(z), 1)}</p>
+      <p className="text-xs text-legend-3">{label}</p>
+      <p className="font-mono text-legend">{fix(abs(z), 4)} ∠ {deg(phaseOf(z), 1)}</p>
     </div>
   );
 
   return (
     <>
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 text-gray-300 text-sm font-mono space-y-1">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6 text-legend text-sm font-mono space-y-1">
         <p>r<sub>s</sub> = (n₁cos θ₁ − N₂cos θ₂)/(n₁cos θ₁ + N₂cos θ₂), &nbsp;r<sub>p</sub> = (N₂cos θ₁ − n₁cos θ₂)/(N₂cos θ₁ + n₁cos θ₂)</p>
         <p>n₁ sin θ₁ = N₂ sin θ₂, &nbsp;N₂ = n₂ − iκ₂; &nbsp;in total internal reflection N₂cos θ₂ = −i√(n₁²sin²θ₁ − n₂²)</p>
         <p>T<sub>s</sub> = Re(N₂cos θ₂)/(n₁cos θ₁)·|t<sub>s</sub>|², &nbsp;R + T = 1</p>
@@ -78,46 +78,46 @@ export default function FresnelPolarizationPage() {
         <ValidatedNumberInput label="κ₂ (absorption index)" value={k2In} onChange={setK2} min={0} max={20} step="0.01" />
         <ValidatedNumberInput label="Angle of incidence (°)" value={thetaIn} onChange={setThetaIDeg} min={0} max={89.9} step="0.5" />
       </div>
-      <p className="text-xs text-gray-500 mb-4">
+      <p className="text-xs text-legend-3 mb-4">
         Convention: time factor e<sup>i(ωt − kz)</sup>, so absorption is N = n − iκ and a positive phase is an advance;
         r<sub>p</sub> = −r<sub>s</sub>{" "}at normal incidence (Born &amp; Wolf, Hecht; the ellipsometry convention, Δ = 180° there).
       </p>
 
       <div className="flex flex-wrap gap-2 mb-6">
-        <button onClick={() => { setN1(1); setN2(1.52); setK2(0); }} className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded px-2 py-1 text-gray-300">Air → glass (1.52)</button>
-        <button onClick={() => { setN1(1); setN2(3.48); setK2(0); }} className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded px-2 py-1 text-gray-300">Air → silicon (3.48, 1.55 µm)</button>
-        <button onClick={() => { setN1(1.52); setN2(1); setK2(0); }} className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded px-2 py-1 text-gray-300">Glass → air</button>
+        <button onClick={() => { setN1(1); setN2(1.52); setK2(0); }} className="text-xs bg-raised hover:bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-legend">Air → glass (1.52)</button>
+        <button onClick={() => { setN1(1); setN2(3.48); setK2(0); }} className="text-xs bg-raised hover:bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-legend">Air → silicon (3.48, 1.55 µm)</button>
+        <button onClick={() => { setN1(1.52); setN2(1); setK2(0); }} className="text-xs bg-raised hover:bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-legend">Glass → air</button>
         {lossless && Number.isFinite(brewster) && (
-          <button onClick={() => setThetaIDeg(Math.round((brewster / DEG) * 100) / 100)} className="text-xs bg-blue-900 hover:bg-blue-800 border border-blue-700 rounded px-2 py-1 text-blue-300">Set Brewster angle</button>
+          <button onClick={() => setThetaIDeg(Math.round((brewster / DEG) * 100) / 100)} className="text-xs bg-screen/40 hover:bg-screen border border-legend-3/35 rounded px-2 py-1 text-legend">Set Brewster angle</button>
         )}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Refraction angle θ₂</p>
-          <p className="text-2xl font-bold text-blue-400">{f.tir ? "TIR" : deg(f.thetaT)}</p>
-          <p className="text-xs text-gray-500">{f.tir ? "no wave propagates into medium 2" : lossless ? "" : "complex in an absorbing medium"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Refraction angle θ₂</p>
+          <p className="text-2xl font-bold text-legend">{f.tir ? "TIR" : deg(f.thetaT)}</p>
+          <p className="text-xs text-legend-3">{f.tir ? "no wave propagates into medium 2" : lossless ? "" : "complex in an absorbing medium"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Brewster / critical angle</p>
-          <p className="text-2xl font-bold text-green-400">{deg(brewster)} / {deg(critical)}</p>
-          <p className="text-xs text-gray-500">{lossless ? "Rₚ = 0 at Brewster; TIR above the critical angle" : "defined for lossless media only"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Brewster / critical angle</p>
+          <p className="text-2xl font-bold text-legend">{deg(brewster)} / {deg(critical)}</p>
+          <p className="text-xs text-legend-3">{lossless ? "Rₚ = 0 at Brewster; TIR above the critical angle" : "defined for lossless media only"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">R (unpolarized light)</p>
-          <p className="text-2xl font-bold text-yellow-400">{pct((f.Rs + f.Rp) / 2)}</p>
-          <p className="text-xs text-gray-500">reflected light polarized {pct((f.Rs - f.Rp) / (f.Rs + f.Rp), 1)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">R (unpolarized light)</p>
+          <p className="text-2xl font-bold text-legend">{pct((f.Rs + f.Rp) / 2)}</p>
+          <p className="text-xs text-legend-3">reflected light polarized {pct((f.Rs - f.Rp) / (f.Rs + f.Rp), 1)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Δ = arg(r<sub>p</sub>/r<sub>s</sub>), ψ</p>
-          <p className="text-2xl font-bold text-purple-400">{deg(delta, 1)}</p>
-          <p className="text-xs text-gray-500">tan ψ = |r<sub>p</sub>|/|r<sub>s</sub>|: ψ = {deg(Math.atan2(abs(f.rp), abs(f.rs)), 2)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Δ = arg(r<sub>p</sub>/r<sub>s</sub>), ψ</p>
+          <p className="text-2xl font-bold text-legend">{deg(delta, 1)}</p>
+          <p className="text-xs text-legend-3">tan ψ = |r<sub>p</sub>|/|r<sub>s</sub>|: ψ = {deg(Math.atan2(abs(f.rp), abs(f.rs)), 2)}</p>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Amplitude coefficients (magnitude ∠ phase)</h3>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Amplitude coefficients (magnitude ∠ phase)</h3>
           <div className="grid grid-cols-2 gap-3">
             {coeff("rₛ", f.rs)}
             {coeff("rₚ", f.rp)}
@@ -125,24 +125,24 @@ export default function FresnelPolarizationPage() {
             {coeff("tₚ", f.tp)}
           </div>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Power</h3>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Power</h3>
           <div className="grid grid-cols-2 gap-3 font-mono">
-            <div><p className="text-xs text-gray-500">R<sub>s</sub></p><p className="text-blue-400">{pct(f.Rs, 3)}</p></div>
-            <div><p className="text-xs text-gray-500">R<sub>p</sub></p><p className="text-red-400">{pct(f.Rp, 3)}</p></div>
-            <div><p className="text-xs text-gray-500">T<sub>s</sub></p><p className="text-blue-400">{pct(f.Ts, 3)}</p></div>
-            <div><p className="text-xs text-gray-500">T<sub>p</sub></p><p className="text-red-400">{pct(f.Tp, 3)}</p></div>
+            <div><p className="text-xs text-legend-3">R<sub>s</sub></p><p className="text-legend">{pct(f.Rs, 3)}</p></div>
+            <div><p className="text-xs text-legend-3">R<sub>p</sub></p><p className="text-legend">{pct(f.Rp, 3)}</p></div>
+            <div><p className="text-xs text-legend-3">T<sub>s</sub></p><p className="text-legend">{pct(f.Ts, 3)}</p></div>
+            <div><p className="text-xs text-legend-3">T<sub>p</sub></p><p className="text-legend">{pct(f.Tp, 3)}</p></div>
           </div>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="bg-gray-900 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Reflectance and transmittance against the angle of incidence</h3>
+        <div className="bg-module rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Reflectance and transmittance against the angle of incidence</h3>
           <ChartPanel data={powerChart} layout={layout("Angle of incidence (°)", "Fraction", [0, 1])} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Reflection phases (°)</h3>
+        <div className="bg-module rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Reflection phases (°)</h3>
           <ChartPanel data={phaseChart} layout={layout("Angle of incidence (°)", "Phase (°)", [-180, 180])} />
         </div>
       </div>

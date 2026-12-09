@@ -52,34 +52,34 @@ export default function PulsedMPEPage() {
       </div>
 
       {overlap ? (
-        <p className="text-amber-300 mb-4">The pulses overlap: the repetition rate times the pulse duration is above 1.</p>
+        <p className="text-signal mb-4">The pulses overlap: the repetition rate times the pulse duration is above 1.</p>
       ) : !covered ? (
-        <p className="text-amber-300 mb-4">The eye limits cover 180 nm to 1 mm.</p>
+        <p className="text-signal mb-4">The eye limits cover 180 nm to 1 mm.</p>
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
             <ResultCard main="safety"
               label="Max energy per pulse"
               value={fmtEnergy(result.qMax)}
-              tone="yellow"
+
               subtext={`${result.limiting ? LIMIT_LABELS[result.limiting] : ""}, rule ${result.rule}: ${result.rule ? RULE_NAMES[result.rule] : ""}`}
             />
             <ResultCard
               label="Your pulse / max"
               value={`${fmtNum(ratio)}×`}
-              tone={ratio > 1 ? "red" : "green"}
+              status={ratio > 1 ? "red" : "green"}
               subtext={ratio > 1 ? `Exceeds: eyewear OD ${fmtNum(Math.log10(ratio))} needed` : "Within every eye limit"}
             />
             <ResultCard
               label="Pulses in the exposure"
               value={result.pulses >= 1e5 ? result.pulses.toExponential(2) : result.pulses.toLocaleString("en-US")}
-              tone="blue"
+
               subtext={`${fmtNum(T)} s from the start of the first pulse to the end of the last`}
             />
             <ResultCard
               label="Max average power"
               value={prf > 0 && result.pulses > 1 ? fmtPower(result.qMax * prf) : "—"}
-              tone="cyan"
+
               subtext={prf > 0 ? `Yours: ${fmtPower(Q * prf)}` : "One pulse"}
             />
           </div>
@@ -87,7 +87,7 @@ export default function PulsedMPEPage() {
         </>
       )}
 
-      <div className="text-sm text-gray-400 mb-8 space-y-2">
+      <div className="text-sm text-legend-2 mb-8 space-y-2">
         <p>
           ICNIRP 2013 (Health Phys. 105:271, p. 287) applies three rules to every repetitively pulsed or scanned
           exposure, and the lowest wins: (1) each pulse within the limit for one pulse of its duration; (2) every group
@@ -117,9 +117,9 @@ export default function PulsedMPEPage() {
       </div>
 
       {covered && !overlap ? (
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <PulseTrainChart lambda={lambda} d={d} duration={tau} exposure={T} alpha={alpha} energy={Q} prf={prf} />
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-legend-3 mt-2">
             Largest energy per pulse against the repetition rate for this pulse duration, exposure and beam: the single-pulse
             limit is flat, the C_P rule falls as n^−0.25 once it applies, and the average-power rule falls as 1/f at high
             rates. The thick line is the lowest; your pulse is within the limits where it lies below it.

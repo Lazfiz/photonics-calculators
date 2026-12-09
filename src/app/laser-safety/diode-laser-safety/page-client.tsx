@@ -75,22 +75,22 @@ export default function DiodeLaserSafetyPage() {
         <ValidatedNumberInput label="Slow-axis divergence, full angle (mrad)" value={divergenceH} onChange={setDivergenceH} min={0} step="any" />
         <ValidatedNumberInput label="Fast-axis divergence, full angle (mrad)" value={divergenceV} onChange={setDivergenceV} min={0} step="any" />
         <div>
-          <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-            <span className="text-sm text-gray-300">Divergences are quoted at</span>
+          <label className="block rounded-lg border border-seam bg-module p-4">
+            <span className="text-sm text-legend">Divergences are quoted at</span>
             <select
               value={fwhm ? "fwhm" : "1/e2"}
               onChange={(e) => setAngleDefinition(e.target.value)}
-              className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white"
+              className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend"
             >
               <option value="1/e2">1/e² intensity</option>
               <option value="fwhm">FWHM (half maximum)</option>
             </select>
           </label>
-          <p className="text-xs text-gray-500 mt-2">Diode data sheets usually quote FWHM, 1.7× narrower than the 1/e² angle.</p>
+          <p className="text-xs text-legend-3 mt-2">Diode data sheets usually quote FWHM, 1.7× narrower than the 1/e² angle.</p>
         </div>
         <div>
           <ValidatedNumberInput label="Exposure time (s)" value={exposureTime} onChange={setExposureTime} min={1e-9} max={30000} step="any" />
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-legend-3 mt-2">
             ICNIRP 2013, p. 286: 0.25 s (the blink reflex) for an unintended view of a visible beam, 10 s at
             700–1400 nm.
           </p>
@@ -100,21 +100,21 @@ export default function DiodeLaserSafetyPage() {
       {valid ? (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-4">
-            <ResultCard main="safety" label="NOHD" value={nohdText} tone="red" />
-            <ResultCard label="Governing limit" value={nohd.limiting ? LIMIT_LABELS[nohd.limiting] : "None exceeded"} tone="yellow" />
-            <ResultCard label="Beam size at the NOHD, slow × fast (1/e²)" value={sizeAtNohd} tone="orange" />
+            <ResultCard main="safety" label="NOHD" value={nohdText} />
+            <ResultCard label="Governing limit" value={nohd.limiting ? LIMIT_LABELS[nohd.limiting] : "None exceeded"} />
+            <ResultCard label="Beam size at the NOHD, slow × fast (1/e²)" value={sizeAtNohd} />
             <ResultCard
               label="Optical density needed at the aperture"
               value={`OD ${od.od.toFixed(2)}`}
-              tone="purple"
+
               subtext={od.limiting ? `Set by: ${LIMIT_LABELS[od.limiting]}` : "No eyewear needed"}
             />
-            <ResultCard label="Peak irradiance at the aperture" value={`${fmtNum(peakIrradiance)} W/cm²`} tone="blue" />
+            <ResultCard label="Peak irradiance at the aperture" value={`${fmtNum(peakIrradiance)} W/cm²`} />
           </div>
 
           <div className="overflow-x-auto mb-4">
-            <table className="w-full text-sm text-left text-gray-300">
-              <thead className="text-gray-400 border-b border-gray-800">
+            <table className="w-full text-sm text-left text-legend">
+              <thead className="text-legend-2 border-b border-seam">
                 <tr>
                   <th className="py-2 pr-4 font-normal">Limit</th>
                   <th className="py-2 pr-4 font-normal">Aperture (mm)</th>
@@ -124,7 +124,7 @@ export default function DiodeLaserSafetyPage() {
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.limit.kind} className="border-b border-gray-900">
+                  <tr key={r.limit.kind} className="border-b border-seam">
                     <td className="py-2 pr-4">{LIMIT_LABELS[r.limit.kind]}</td>
                     <td className="py-2 pr-4">{(r.D * 1e3).toFixed(2)}</td>
                     <td className="py-2 pr-4">{fmtNum(r.H)}</td>
@@ -136,10 +136,10 @@ export default function DiodeLaserSafetyPage() {
           </div>
         </>
       ) : (
-        <p className="text-amber-300 mb-4">The eye limits cover 180 nm to 1 mm.</p>
+        <p className="text-signal mb-4">The eye limits cover 180 nm to 1 mm.</p>
       )}
 
-      <p className="text-sm text-gray-400 mb-8">
+      <p className="text-sm text-legend-2 mb-8">
         An elliptical beam counts as the round beam with the same peak irradiance, of diameter √(d<sub>slow</sub>{" "}
         d<sub>fast</sub>), each axis growing as √(a² + (rφ)²), a Gaussian beam with its waist at the aperture (the beam of ANSI Z136.1&apos;s NOHD
         formula; the linear a + rφ would give a shorter NOHD). The limits are ICNIRP 2013
@@ -150,9 +150,9 @@ export default function DiodeLaserSafetyPage() {
       </p>
 
       {valid && P > 0 ? (
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <HazardRatioChart ratios={ratios} rMin={rMin} rMax={rMax} markers={markers} />
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-legend-3 mt-2">
             Exposure over limit for each eye limit against distance from the emitter. The beam is within the limits
             where every line is below the dashed line; the marker is the NOHD.
           </p>

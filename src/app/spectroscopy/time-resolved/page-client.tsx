@@ -84,23 +84,23 @@ export default function TimeResolvedPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Pulse Period 1/f" value={`${fmt(period / ns, 4)} ns`} tone={leftover > 0.01 ? "orange" : "green"}
+        <ResultCard label="Pulse Period 1/f" value={`${fmt(period / ns, 4)} ns`} status={leftover > 0.01 ? "orange" : "green"}
           subtext={`decay left at the next pulse e^(−T/τ) = ${fmt(leftover, 3)}; ${fmt(late * 100, 3)} % of the photons arrive after it`} />
-        <ResultCard label="Centroid Shift ⟨t⟩ − t₀" value={`${fmt(tauInt / ns, 4)} ns`} tone="blue"
+        <ResultCard label="Centroid Shift ⟨t⟩ − t₀" value={`${fmt(tauInt / ns, 4)} ns`}
           subtext={`= intensity-weighted ⟨τ⟩ (one pulse, full decay); amplitude-weighted ${fmt(tauAmp / ns, 4)} ns`} />
-        <ResultCard label="Measured Peak After t₀" value={t0 < range ? `${fmt((times[peakIdx] - t0) / ns * 1e3, 3)} ps` : "—"} tone="purple"
+        <ResultCard label="Measured Peak After t₀" value={t0 < range ? `${fmt((times[peakIdx] - t0) / ns * 1e3, 3)} ps` : "—"}
           subtext={t0 < range ? `IRF σ = ${fmt(sigma * 1e12, 3)} ps; τ₁/FWHM = ${irf > 0 ? fmt(tau1 / irf, 3) : "∞"}` : "t₀ lies outside the window"} />
-        <ResultCard label="Transform-Limited Bandwidth" value={`${fmt(bw.hz / 1e12, 4)} THz`} tone="cyan"
+        <ResultCard label="Transform-Limited Bandwidth" value={`${fmt(bw.hz / 1e12, 4)} THz`}
           subtext={`${fmt(bw.lambda * 1e9, 4)} nm at ${fmt(laserNm, 4)} nm (Gaussian, Δν·Δt = 0.4413)`} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend space-y-1">
         <p>IRF: Gaussian R(t) of FWHM w centred at t₀ (σ = w/2.3548). Measured: I(t) = R ⊗ Σ αᵢ e^(−t/τᵢ), computed in closed form as the exponentially modified Gaussian ½ e^(σ²/2τ² − (t−t₀)/τ) erfc((σ²/τ − (t − t₀))/(σ√2)).</p>
         <p>At repetition rate f the decay of earlier pulses adds: I_f(t) = Σₙ I(t + n/f). The centroid of a complete single-pulse decay is shifted from the IRF centre by the intensity-weighted lifetime Σαᵢτᵢ²/Σαᵢτᵢ (method of moments).</p>
-        <p className="text-gray-400">The IRF combines laser pulse, detector jitter and electronics; the curves are noiseless, without pile-up of photon counts (count rate ≪ f assumed) and without background.</p>
+        <p className="text-legend-2">The IRF combines laser pulse, detector jitter and electronics; the curves are noiseless, without pile-up of photon counts (count rate ≪ f assumed) and without background.</p>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <ChartPanel data={chart} layout={{
           paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#d1d5db" },
           title: { text: "TCSPC Decay with IRF (log scale)", font: { color: "white" } },

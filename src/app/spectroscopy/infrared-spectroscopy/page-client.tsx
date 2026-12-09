@@ -68,24 +68,24 @@ export default function InfraredSpectroscopyPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Molecule</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Molecule</span>
           <select value={key} onChange={(e) => setMolecule(e.target.value)}
-            className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+            className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="hcl">{DIATOMICS.hcl.label} (hydrogen chloride)</option>
             <option value="co">{DIATOMICS.co.label} (carbon monoxide)</option>
           </select>
         </label>
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Band</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Band</span>
           <select value={vUp} onChange={(e) => setBand(Number(e.target.value))}
-            className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+            className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value={1}>Fundamental, v = 1 ← 0</option>
             <option value={2}>First overtone, v = 2 ← 0</option>
             <option value={3}>Second overtone, v = 3 ← 0</option>
           </select>
         </label>
-        <label className="flex items-center gap-3 rounded-lg border border-gray-800 bg-gray-900 p-4 text-sm text-gray-300">
+        <label className="flex items-center gap-3 rounded-lg border border-seam bg-module p-4 text-sm text-legend">
           <input type="checkbox" checked={showMinor} onChange={(e) => setIsotopes(e.target.checked ? 1 : 0)} />
           Show {p.minor.label} at natural abundance ({fmt((100 * p.minor.abundance) / (p.abundance + p.minor.abundance), 3)} %)
         </label>
@@ -94,7 +94,7 @@ export default function InfraredSpectroscopyPage() {
       </div>
 
       {(tRaw > tMax || main.length === 0) && (
-        <div className="mb-6 rounded-lg border border-yellow-800 bg-yellow-950/40 p-4 text-sm text-yellow-100">
+        <div className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-4 text-sm text-legend">
           {main.length === 0
             ? "The rotational sum does not converge at this temperature: the levels turn over before the populations die out."
             : `${p.label} is shown at ${tMax} K: with one centrifugal-distortion term D its rotational levels turn over near J = 56, and above ≈ 1230 K the partition sum no longer converges below that J.`}
@@ -102,23 +102,23 @@ export default function InfraredSpectroscopyPage() {
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-        <ResultCard label="Band Origin ν₀" value={`${cm1(origin).toFixed(2)} cm⁻¹`} tone="blue"
+        <ResultCard label="Band Origin ν₀" value={`${cm1(origin).toFixed(2)} cm⁻¹`}
           subtext={`G(${vUp}) − G(0); λ = ${fmt(1e6 / origin, 5)} µm`} />
-        <ResultCard label="R(0) / P(1)" value={R0 && P1 ? `${cm1(R0.sigma).toFixed(2)} / ${cm1(P1.sigma).toFixed(2)}` : "—"} tone="green"
+        <ResultCard label="R(0) / P(1)" value={R0 && P1 ? `${cm1(R0.sigma).toFixed(2)} / ${cm1(P1.sigma).toFixed(2)}` : "—"}
           subtext={`cm⁻¹; gap ≈ 2(B₀ + B_v) = ${cm1(2 * (B0 + B1)).toFixed(2)} cm⁻¹, no Q branch`} />
-        <ResultCard label="Strongest R / P Lines" value={strongestR && strongestP ? `R(${strongestR.J}) / P(${strongestP.J})` : "—"} tone="purple"
+        <ResultCard label="Strongest R / P Lines" value={strongestR && strongestP ? `R(${strongestR.J}) / P(${strongestP.J})` : "—"}
           subtext={strongestR && strongestP ? `${cm1(strongestR.sigma).toFixed(2)} / ${cm1(strongestP.sigma).toFixed(2)} cm⁻¹; most populated J = ${mostPopulatedJ(B0, T)}` : "—"} />
-        <ResultCard label="Isotope Shift of ν₀" value={`${cm1(originMinor - origin).toFixed(3)} cm⁻¹`} tone="red"
+        <ResultCard label="Isotope Shift of ν₀" value={`${cm1(originMinor - origin).toFixed(3)} cm⁻¹`}
           subtext={`${p.minor.label} − ${p.label}; ρ = √(μ/μᵢ) = ${fmt(rho, 6)}`} />
-        <ResultCard label="Harmonic Frequency ω_e" value={`${cm1(p.we).toFixed(2)} cm⁻¹`} tone="cyan"
+        <ResultCard label="Harmonic Frequency ω_e" value={`${cm1(p.we).toFixed(2)} cm⁻¹`}
           subtext={`fundamental ${cm1(fundamental).toFixed(2)} cm⁻¹ (anharmonic)`} />
-        <ResultCard label="Force Constant k" value={`${fmt(k, 4)} N/m`} tone="yellow" subtext="k = μ(2πcω_e)²" />
-        <ResultCard label="Anharmonicity ω_e x_e" value={`${cm1(p.wexe).toFixed(3)} cm⁻¹`} tone="orange"
+        <ResultCard label="Force Constant k" value={`${fmt(k, 4)} N/m`} subtext="k = μ(2πcω_e)²" />
+        <ResultCard label="Anharmonicity ω_e x_e" value={`${cm1(p.wexe).toFixed(3)} cm⁻¹`}
           subtext={`Morse well depth ω_e²/(4ω_e x_e) = ${fmt((morseDe / 1e9) * hc_eV_nm, 3)} eV (rough)`} />
-        <ResultCard label="B₀ / B_v" value={`${cm1(B0).toFixed(4)} / ${cm1(B1).toFixed(4)}`} tone="gray" subtext="cm⁻¹; B_v = B_e − α_e(v + ½)" />
+        <ResultCard label="B₀ / B_v" value={`${cm1(B0).toFixed(4)} / ${cm1(B1).toFixed(4)}`} subtext="cm⁻¹; B_v = B_e − α_e(v + ½)" />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <ChartPanel data={chart} layout={{
           paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#d1d5db" },
           title: { text: `${p.label} ${vUp === 1 ? "Fundamental" : vUp === 2 ? "First Overtone" : "Second Overtone"} at ${T} K`, font: { color: "white" } },
@@ -128,13 +128,13 @@ export default function InfraredSpectroscopyPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 text-sm text-gray-300 space-y-1">
-        <p className="font-mono text-blue-400">ν = G(v) − G(0) + F_v(J′) − F₀(J″),  G(v) = ω_e(v+½) − ω_e x_e(v+½)² + ω_e y_e(v+½)³ + ω_e z_e(v+½)⁴,  F_v(J) = B_vJ(J+1) − DJ²(J+1)²</p>
+      <div className="bg-module rounded-lg p-4 text-sm text-legend space-y-1">
+        <p className="font-mono text-legend">ν = G(v) − G(0) + F_v(J′) − F₀(J″),  G(v) = ω_e(v+½) − ω_e x_e(v+½)² + ω_e y_e(v+½)³ + ω_e z_e(v+½)⁴,  F_v(J) = B_vJ(J+1) − DJ²(J+1)²</p>
         <p>R(J″): J′ = J″ + 1, P(J″): J′ = J″ − 1; a ¹Σ molecule has no ΔJ = 0 line, hence the gap at ν₀. Line strengths are relative:
           σ × Hönl–London factor (J″+1 for R, J″ for P) × Boltzmann fraction × (1 − e^(−hcσ/kT)), convolved with a Gaussian of the chosen
           resolution. The isotopologue uses the same potential with ω_e ∝ μ^(−½), ω_e x_e ∝ μ⁻¹, B_e ∝ μ⁻¹, and its band is scaled by ρ, the harmonic
           ratio of squared transition dipoles (|⟨1|x|0⟩|² ∝ 1/μω); for overtones that ratio is only approximate. Constants: NIST WebBook (Huber &amp; Herzberg).</p>
-        <p className="text-gray-400">No Herman–Wallis factor (vibration–rotation interaction makes real P and R lines of equal J unequal, by several per cent at moderate J in the HCl fundamental and more in overtones), no pressure or Doppler broadening, no
+        <p className="text-legend-2">No Herman–Wallis factor (vibration–rotation interaction makes real P and R lines of equal J unequal, by several per cent at moderate J in the HCl fundamental and more in overtones), no pressure or Doppler broadening, no
           absolute band strength: the y-axis shows shape, not absorbance. Polyatomic molecules have 3N − 6 modes and group frequencies
           (C=O ≈ 1700, O–H ≈ 3300, C–H ≈ 2900 cm⁻¹) that this page does not model.</p>
       </div>

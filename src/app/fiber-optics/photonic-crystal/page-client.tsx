@@ -93,22 +93,22 @@ export default function PhotonicCrystalFiberCalculator() {
       </div>
 
       {(geometryBad || lambdaBad) && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           No result: {geometryBad ? "the holes must be smaller than the pitch (0 < d < Λ)." : "the wavelength must lie between 300 and 3000 nm."}
         </p>
       )}
       {dOutOfFit ? (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           No result: d/Λ = {r.toFixed(3)} is outside the fitted range {FIT_D_OVER_PITCH[0]}–{FIT_D_OVER_PITCH[1]}, where the
           empirical relations diverge.
         </p>
       ) : mode && !mode.physical ? (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           No result: at λ/Λ = {mode.lambdaOverPitch.toFixed(2)} the fitted W is {mode.W.toFixed(3)}, outside 0 &lt; W &lt; V
           (it would put n_eff below the cladding index). The fit breaks down at long wavelengths for small d/Λ.
         </p>
       ) : mode && !mode.inFitRange ? (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           λ/Λ = {mode.lambdaOverPitch.toFixed(2)} is beyond the fitted range (λ/Λ ≤ {FIT_MAX_LAMBDA_OVER_PITCH}): the relations
           are extrapolated and less reliable.
         </p>
@@ -118,13 +118,13 @@ export default function PhotonicCrystalFiberCalculator() {
         <ResultCard
           label="V_eff (a_eff = Λ/√3)"
           value={fmt(mode?.V ?? NaN, 3)}
-          tone="yellow"
+
           subtext={`d/Λ = ${fmt(holeDiameter / pitch, 3)}, λ/Λ = ${fmt(mode?.lambdaOverPitch ?? NaN, 3)}; W = ${fmt(mode?.W ?? NaN, 3)}`}
         />
         <ResultCard
           label="Guidance"
           value={guidance === "none" ? "—" : guidance === "endlessly-single-mode" ? "Endlessly single-mode" : guidance === "single-mode" ? "Single-mode" : "Multimode"}
-          tone={!mode || guidance === "none" ? "gray" : mode.singleMode ? "green" : "orange"}
+          status={!mode || guidance === "none" ? "gray" : mode.singleMode ? "green" : "orange"}
           subtext={
             !mode || guidance === "none"
               ? undefined
@@ -141,13 +141,13 @@ export default function PhotonicCrystalFiberCalculator() {
         <ResultCard
           label="Effective cladding NA"
           value={fmt(mode?.na ?? NaN, 3)}
-          tone="cyan"
+
           subtext="√(n_co² − n_FSM²)"
         />
         <ResultCard
           label="Mode-field diameter"
           value={fmt((mode?.mfd ?? NaN) * 1e6, 2, " µm")}
-          tone="purple"
+
           subtext={mode && mode.physical && mode.vPcf < NIELSEN_V_RANGE[0]
             ? `V_PCF ${fmt(mode.vPcf, 2)} < ${NIELSEN_V_RANGE[0]}: below Nielsen's fit (weakly confined mode)`
             : `A_eff = πw² = ${fmt((mode?.effectiveArea ?? NaN) * 1e12, 1, " µm²")}; Nielsen fit at V_PCF ${fmt(mode?.vPcf ?? NaN, 2)}${
@@ -156,12 +156,12 @@ export default function PhotonicCrystalFiberCalculator() {
         <ResultCard
           label="Dispersion D"
           value={fmt(D_ps, 1, " ps/(nm·km)")}
-          tone={D_ps > 0 ? "green" : "blue"}
+          status={D_ps > 0 ? "green" : "blue"}
           subtext={`${D_ps > 0 ? "anomalous" : "normal"}; silica ${fmt((mode?.materialDispersion ?? NaN) / PS_NM_KM, 1)} + waveguide ${fmt((mode?.waveguideDispersion ?? NaN) / PS_NM_KM, 1)}`}
         />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Chromatic Dispersion</h3>
         <ChartPanel bare data={dispersionData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -171,7 +171,7 @@ export default function PhotonicCrystalFiberCalculator() {
           legend: { x: 0.01, y: 0.98 },
           margin: { t: 20, r: 30, b: 50, l: 70 }, height: 320,
         }} />
-        <p className="mt-2 text-sm text-gray-400">
+        <p className="mt-2 text-sm text-legend-2">
           Total dispersion of the fundamental mode (blue) and of bulk fused silica (grey, dashed); the gap is the waveguide
           contribution of the air-hole cladding. The blue curve stops where the fit is invalid (W ≤ 0 or d/Λ outside
           {" "}{FIT_D_OVER_PITCH[0]}–{FIT_D_OVER_PITCH[1]}).{" "}
@@ -181,7 +181,7 @@ export default function PhotonicCrystalFiberCalculator() {
         </p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Effective V-Number vs Wavelength</h3>
         <ChartPanel bare data={vData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -191,19 +191,19 @@ export default function PhotonicCrystalFiberCalculator() {
           legend: { x: 0.7, y: 0.98 },
           margin: { t: 20, r: 30, b: 50, l: 70 }, height: 300,
         }} />
-        <p className="mt-2 text-sm text-gray-400">
+        <p className="mt-2 text-sm text-legend-2">
           The fibre carries one mode where V_eff (amber) is below 2.405 (red, dashed). V_eff levels off at short wavelengths, so
           for d/Λ below {ESM_LIMIT.toFixed(3)} it never reaches 2.405: the fibre is endlessly single-mode.
         </p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">V = A₁ + A₂/(1 + A₃ e^(A₄λ/Λ)),  W = B₁ + B₂/(1 + B₃ e^(B₄λ/Λ)),  A_i, B_i polynomials in d/Λ</p>
           <p className="font-mono">n_eff² = n_silica(λ)² − (V² − W²)(λ/2πa_eff)²,  a_eff = Λ/√3</p>
           <p className="font-mono">D = −(λ/c) d²n_eff/dλ²;  w = a_eff(0.65 + 1.619V^−1.5 + 2.879V^−6)</p>
-          <p className="text-gray-400">
+          <p className="text-legend-2">
             Solid-core fibre with a triangular lattice of air holes. Confinement loss depends on the number of hole rings and
             is not modelled; for a few rings and small d/Λ it can dominate.
           </p>

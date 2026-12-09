@@ -64,23 +64,23 @@ export default function ChannelPMTPage() {
         <ValidatedNumberInput label="Photons per Pulse" value={photonsRaw} onChange={setPhotonsPerPulse} min={1} max={1e7} step="10" />
         <ValidatedNumberInput label="Linear Limit (e⁻ per pulse)" value={limitRaw} onChange={setLimit} min={1e5} max={1e10} step="1e6" />
       </div>
-      <p className="text-sm text-gray-400 mb-6">
+      <p className="text-sm text-legend-2 mb-6">
         F ≈ 2 for an unsaturated channel, whose pulse heights are near-exponential. Above a gain of about 10⁷ the
         channel saturates and the single-electron peak narrows to about 50 % FWHM, so F = 1 + (0.5/2.355)² ≈ 1.05 for
         single photons. A saturated pulse no longer grows with the number of photoelectrons.
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="Anode Sensitivity" value={`${fmt(sensitivity)} A/W`} tone="blue" subtext={`QE·eλ/(hc)·G at ${wavelength_nm} nm`} />
-        <ResultCard label="Photoelectron Rate" value={`${fmt(signalRate)} /s`} tone="green" subtext={`Signal anode current ${fmt(signalCurrent)} A`} />
-        <ResultCard label="Dark Anode Current" value={`${fmt(darkCurrent)} A`} tone="orange" subtext="Dark counts × e × G (photocathode emission)" />
-        <ResultCard label="Photon-Counting SNR" value={Number.isFinite(countSnr) ? countSnr.toFixed(2) : "—"} tone="cyan"
+        <ResultCard label="Anode Sensitivity" value={`${fmt(sensitivity)} A/W`} subtext={`QE·eλ/(hc)·G at ${wavelength_nm} nm`} />
+        <ResultCard label="Photoelectron Rate" value={`${fmt(signalRate)} /s`} subtext={`Signal anode current ${fmt(signalCurrent)} A`} />
+        <ResultCard label="Dark Anode Current" value={`${fmt(darkCurrent)} A`} subtext="Dark counts × e × G (photocathode emission)" />
+        <ResultCard label="Photon-Counting SNR" value={Number.isFinite(countSnr) ? countSnr.toFixed(2) : "—"}
           subtext={saturated ? `${gate} s gate; saturated single-electron peak` : `${gate} s gate; below a gain of 10⁷ single pulses sit close to the electronic noise`} />
-        <ResultCard label="Analog SNR" value={Number.isFinite(analog) ? analog.toFixed(2) : "—"} tone="purple" subtext={`Bandwidth 1/(2T); the gain spread costs √F = ${Math.sqrt(enf).toFixed(3)}${saturated ? "; saturated, analog output no longer proportional" : ""}`} />
-        <ResultCard label="Pulse Resolution" value={Number.isFinite(resolution) ? `${(resolution * 100).toFixed(1)} % FWHM` : "—"} tone="red"
+        <ResultCard label="Analog SNR" value={Number.isFinite(analog) ? analog.toFixed(2) : "—"} subtext={`Bandwidth 1/(2T); the gain spread costs √F = ${Math.sqrt(enf).toFixed(3)}${saturated ? "; saturated, analog output no longer proportional" : ""}`} />
+        <ResultCard label="Pulse Resolution" value={Number.isFinite(resolution) ? `${(resolution * 100).toFixed(1)} % FWHM` : "—"}
           subtext={linear ? `${nPe.toFixed(1)} photoelectrons, ${(pulseElectrons * q * 1e12).toPrecision(3)} pC` : `${fmt(pulseElectrons)} e⁻ exceeds the linear limit: the pulse is clipped`} />
       </div>
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 font-mono space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend font-mono space-y-1">
         <p>S<sub>anode</sub> = QE · eλ/(hc) · G</p>
         <p>SNR<sub>count</sub> = R<sub>s</sub>T / √((R<sub>s</sub> + R<sub>d</sub>)T), R<sub>s</sub> = Φ · QE</p>
         <p>SNR<sub>analog</sub> = R<sub>s</sub> / √(2B(R<sub>s</sub> + R<sub>d</sub>)F), B = 1/(2T)</p>

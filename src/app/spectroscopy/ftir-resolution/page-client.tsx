@@ -59,9 +59,9 @@ export default function FtirResolutionPage() {
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
         <ValidatedNumberInput label="Maximum OPD L (cm)" value={opdRaw} onChange={setMaxOPD} min={0.001} max={500} />
         <ValidatedNumberInput label="Highest Wavenumber σ_max (Nyquist, cm⁻¹)" value={rangeRaw} onChange={setSpectralRange} min={100} max={20000} />
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Apodization</span>
-          <select value={apod} onChange={(e) => setApodization(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Apodization</span>
+          <select value={apod} onChange={(e) => setApodization(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             {FTIR_APODIZATION_NAMES.map((name) => <option key={name} value={name}>{FTIR_APODIZATIONS[name].label}</option>)}
           </select>
         </label>
@@ -69,24 +69,24 @@ export default function FtirResolutionPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Nominal Resolution 1/L" value={`${fmt(resolution)} cm⁻¹`} tone="blue" subtext={`boxcar ILS FWHM ${fmt(boxFwhm / L)} cm⁻¹`} />
-        <ResultCard label="ILS FWHM (apodized)" value={`${fmt(row.fwhm / L)} cm⁻¹`} tone="green" subtext={`${fmt(row.fwhm / boxFwhm, 3)} × boxcar`} />
-        <ResultCard label="Points, Single-Sided Scan" value={Math.round(points).toLocaleString("en-US")} tone="yellow" subtext={`step Δx = 1/(2σ_max) = ${fmt(dx_um)} µm`} />
-        <ResultCard label="Scan Time L/(2v)" value={`${fmt(time)} s`} tone="purple" subtext={`modulation at σ_max: ${fmt(fMax / 1000)} kHz`} />
+        <ResultCard label="Nominal Resolution 1/L" value={`${fmt(resolution)} cm⁻¹`} subtext={`boxcar ILS FWHM ${fmt(boxFwhm / L)} cm⁻¹`} />
+        <ResultCard label="ILS FWHM (apodized)" value={`${fmt(row.fwhm / L)} cm⁻¹`} subtext={`${fmt(row.fwhm / boxFwhm, 3)} × boxcar`} />
+        <ResultCard label="Points, Single-Sided Scan" value={Math.round(points).toLocaleString("en-US")} subtext={`step Δx = 1/(2σ_max) = ${fmt(dx_um)} µm`} />
+        <ResultCard label="Scan Time L/(2v)" value={`${fmt(time)} s`} subtext={`modulation at σ_max: ${fmt(fMax / 1000)} kHz`} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 overflow-x-auto">
+      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
         <h3 className="text-lg font-semibold mb-3">Apodization Functions</h3>
-        <table className="w-full text-sm text-gray-300">
+        <table className="w-full text-sm text-legend">
           <thead>
-            <tr className="text-left text-gray-400">
+            <tr className="text-left text-legend-2">
               <th className="py-1 pr-4">Window</th><th className="py-1 pr-4">ILS FWHM (× 1/L)</th><th className="py-1 pr-4">× boxcar</th>
               <th className="py-1 pr-4">FWHM at this L (cm⁻¹)</th><th className="py-1">Largest sidelobe</th>
             </tr>
           </thead>
           <tbody>
             {table.map((t) => (
-              <tr key={t.name} className={`border-t border-gray-800 ${t.name === apod ? "text-yellow-300" : ""}`}>
+              <tr key={t.name} className={`border-t border-seam ${t.name === apod ? "text-signal" : ""}`}>
                 <td className="py-1 pr-4">{FTIR_APODIZATIONS[t.name].label}</td>
                 <td className="py-1 pr-4">{t.fwhm.toFixed(4)}</td>
                 <td className="py-1 pr-4">{(t.fwhm / boxFwhm).toFixed(3)}</td>
@@ -103,7 +103,7 @@ export default function FtirResolutionPage() {
         <SimpleLineChart title="Instrument line shape" xLabel="σ − σ₀ (cm⁻¹)" yLabel="ILS (normalized)" series={ilsSeries} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">B(σ) = ∫ I(x)·A(x/L)·cos(2πσx) dx over −L … L,   ILS(s) ∝ ∫₀¹ A(u) cos(2πsu) du,   s = (σ − σ₀)·L</p>
         <p className="font-mono">δσ = 1/L,   N = 2Lσ_max,   t = L/(2v),   f = 2vσ</p>

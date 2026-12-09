@@ -11,8 +11,8 @@ import {
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -69,7 +69,7 @@ export default function ContrastMethodsPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <h2 className="text-lg font-semibold">Sample</h2>
           <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={300} max={1100} />
           <ValidatedNumberInput label="Objective NA" value={naRaw} onChange={setNa} min={0.05} max={1.5} step="0.05" />
@@ -77,8 +77,8 @@ export default function ContrastMethodsPage() {
           <ValidatedNumberInput label="Index step Δn (object − medium)" value={dnRaw} onChange={setDn} min={-0.2} max={0.2} step="0.001" />
           <h2 className="text-lg font-semibold pt-2">Phase contrast</h2>
           <div>
-            <label className="block text-sm text-gray-400 mb-1">Phase ring</label>
-            <select value={ring} onChange={(e) => setRing(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white">
+            <label className="block text-sm text-legend-2 mb-1">Phase ring</label>
+            <select value={ring} onChange={(e) => setRing(e.target.value)} className="w-full bg-raised border border-legend-3/35 rounded px-3 py-2 text-legend">
               <option value="positive">Positive: direct light advanced λ/4 (denser objects dark)</option>
               <option value="negative">Negative: direct light retarded λ/4 (denser objects bright)</option>
             </select>
@@ -91,25 +91,25 @@ export default function ContrastMethodsPage() {
           <ValidatedNumberInput label="Stray light I_c (% of parallel polarisers)" value={strayRaw} onChange={setStray} min={0} max={10} step="0.05" />
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Sample</h2>
           {row("Optical path difference Δn·t", fmt(dn * thickness * 1e3, 1, " nm"))}
-          {row("Phase φ", `${fmt(phi, 4, " rad")} (${fmt((phi * 180) / Math.PI, 1, "°")})`, "text-yellow-400")}
+          {row("Phase φ", `${fmt(phi, 4, " rad")} (${fmt((phi * 180) / Math.PI, 1, "°")})`, "text-legend")}
           {row("Lateral resolution 0.61λ/NA", fmt(resolution, 0, " nm"))}
           <h2 className="text-lg font-semibold pt-2">Phase contrast</h2>
-          {row("Contrast (I − I_bg)/I_bg", pct(pc), "text-blue-400")}
+          {row("Contrast (I − I_bg)/I_bg", pct(pc), "text-legend")}
           {row("Small-φ limit 2φ sin δ/a", pct(pcLinear))}
           <h2 className="text-lg font-semibold pt-2">DIC</h2>
           {row("Phase difference across the shear Δφ", fmt(dPhi, 4, " rad"))}
-          {row("Contrast, +Δφ edge", pct(dicPlus), "text-red-400")}
-          {row("Contrast, −Δφ edge", pct(dicMinus), "text-green-400")}
+          {row("Contrast, +Δφ edge", pct(dicPlus), "text-legend")}
+          {row("Contrast, −Δφ edge", pct(dicMinus), "text-legend")}
           {warnings.map((w) => (
-            <p key={w} className="text-yellow-400 text-sm">{w}</p>
+            <p key={w} className="text-legend text-sm">{w}</p>
           ))}
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h2 className="text-lg font-semibold mb-4">Contrast vs object thickness</h2>
         <ChartPanel bare
           data={chart}
@@ -120,14 +120,14 @@ export default function ContrastMethodsPage() {
         />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-1 font-mono">
+        <div className="text-sm text-legend space-y-1 font-mono">
           <p>φ = 2π Δn t/λ</p>
           <p>Phase contrast: U = a e^(iδ) + e^(iφ) − 1, C = (|U|² − a²)/a², a² = ring transmission, δ = ∓π/2</p>
           <p>DIC: I/I_p = sin²((Γ ± Δφ)/2) + I_c, Δφ = φ·min(s, w)/w</p>
         </div>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Zernike&apos;s (1942) ideal phase contrast: all of the direct light passes the ring and all of the diffracted light
           misses it, so halos and shade-off from the finite ring width are not modelled. For |φ| ≪ a the contrast is
           2φ sin δ/a; the attenuating ring raises it by 1/a, but the image reverses once tan(|φ|/2) &gt; a. DIC follows the sin² law of a de Sénarmont or biased Nomarski

@@ -73,20 +73,20 @@ export default function SiliconPhotodiodePage() {
         <ValidatedNumberInput label="Generation Lifetime τ_g (ms)" value={lifetimeRaw} onChange={setLifetime} min={0.001} max={100} step="0.1" />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-6 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-6 mb-8">
         <h2 className="text-lg font-semibold mb-4">Results</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <ResultCard label="Bandgap E_g" value={`${fmt(Eg, 4)} eV`} tone="blue" subtext={`h·c/E_g = ${fmt(bandGapWavelength, 0)} nm`} />
-          <ResultCard label="Peak Responsivity" value={`${fmt(resp[peakIndex], 3)} A/W`} tone="blue" subtext={`at ${wl[peakIndex]} nm`} />
-          <ResultCard label="QE @ 700 nm" value={`${fmt(qeAt(700) * 100, 1)}%`} tone="blue" />
-          <ResultCard label="Responsivity @ 900 nm" value={`${fmt(responsivityAt(900), 3)} A/W`} tone="blue" subtext={`QE ${fmt(qeAt(900) * 100, 1)}%`} />
-          <ResultCard label="Dark Current (generation)" value={fmtCurrent(darkCurrent)} tone="blue" />
-          <ResultCard label="Junction Capacitance" value={`${fmt(capPF, 2)} pF`} tone="blue" />
+          <ResultCard label="Bandgap E_g" value={`${fmt(Eg, 4)} eV`} subtext={`h·c/E_g = ${fmt(bandGapWavelength, 0)} nm`} />
+          <ResultCard label="Peak Responsivity" value={`${fmt(resp[peakIndex], 3)} A/W`} subtext={`at ${wl[peakIndex]} nm`} />
+          <ResultCard label="QE @ 700 nm" value={`${fmt(qeAt(700) * 100, 1)}%`} />
+          <ResultCard label="Responsivity @ 900 nm" value={`${fmt(responsivityAt(900), 3)} A/W`} subtext={`QE ${fmt(qeAt(900) * 100, 1)}%`} />
+          <ResultCard label="Dark Current (generation)" value={fmtCurrent(darkCurrent)} />
+          <ResultCard label="Junction Capacitance" value={`${fmt(capPF, 2)} pF`} />
         </div>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-3">Spectral Response (absorption at 300 K)</h3>
           <ChartPanel bare data={spectralChart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             font: { color: "#9ca3af" }, xaxis: { title: "Wavelength (nm)", gridcolor: "#374151" },
@@ -94,13 +94,13 @@ export default function SiliconPhotodiodePage() {
             yaxis2: { title: "ℛ (A/W)", overlaying: "y", side: "right", gridcolor: "#374151" },
             margin: { t: 20, b: 40, l: 60, r: 60 } }} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-3">QE vs Depletion Width</h3>
           <ChartPanel bare data={qeVsWidth} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             font: { color: "#9ca3af" }, xaxis: { title: "Depletion Width (μm)", gridcolor: "#374151" },
             yaxis: { title: "QE (%)", gridcolor: "#374151" }, margin: { t: 20, b: 40, l: 60, r: 20 } }} />
         </div>
-        <div className="md:col-span-2 bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="md:col-span-2 bg-module border border-seam rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-3">Dark Current vs Temperature</h3>
           <ChartPanel bare data={darkVsTemp} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             font: { color: "#9ca3af" }, xaxis: { title: "Temperature (K)", gridcolor: "#374151" },
@@ -108,8 +108,8 @@ export default function SiliconPhotodiodePage() {
         </div>
       </div>
 
-      <div className="mt-8 bg-gray-900/50 border border-gray-800 rounded-lg p-4 text-sm text-gray-400 space-y-1">
-        <h3 className="text-white font-semibold mb-2">Formulas</h3>
+      <div className="mt-8 bg-module/50 border border-seam rounded-lg p-4 text-sm text-legend-2 space-y-1">
+        <h3 className="text-legend font-semibold mb-2">Formulas</h3>
         <p>E_g(T) = 1.170 − 4.73×10⁻⁴·T²/(T + 636) eV (Varshni, Sze)</p>
         <p>η(λ) = (1 − R)·[1 − e^(−αW)/(1 + αL)] (Gärtner: depletion region plus diffusion from the substrate)</p>
         <p>ℛ(λ) = η·q·λ/(h·c)</p>

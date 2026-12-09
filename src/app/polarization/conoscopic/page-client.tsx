@@ -19,10 +19,10 @@ const clamp = (v: number, lo: number, hi: number) => (Number.isFinite(v) ? Math.
 function Toggle<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2">
-      <span className="text-sm text-gray-400 mr-1">{label}</span>
+      <span className="text-sm text-legend-2 mr-1">{label}</span>
       {options.map(([v, text]) => (
         <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)}
-          className={`text-sm px-4 py-2 rounded ${value === v ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300 border border-gray-600"}`}>
+          className={`text-sm px-4 py-2 rounded ${value === v ? "bg-screen text-phosphor" : "bg-raised text-legend border border-legend-3/50"}`}>
           {text}
         </button>
       ))}
@@ -98,7 +98,7 @@ export default function ConoscopicPage() {
 
   return (
     <>
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 text-gray-300 text-sm font-mono space-y-1">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6 text-legend text-sm font-mono space-y-1">
         <p>cos²V<sub>z</sub> = (n<sub>β</sub><sup>−2</sup> − n<sub>γ</sub><sup>−2</sup>)/(n<sub>α</sub><sup>−2</sup> − n<sub>γ</sub><sup>−2</sup>), &nbsp;2V = acute optic axial angle</p>
         <p>each pupil point ν = NA·r: k<sub>z</sub> = √(n(s)² − ν²) per eigenwave, &nbsp;Γ = k<sub>0</sub>d(k<sub>z,slow</sub> − k<sub>z,fast</sub>)</p>
         <p>crossed polars: T = sin²2(ψ − P) sin²(Γ/2); &nbsp;parallel: T = 1 − sin²2(ψ − P) sin²(Γ/2)</p>
@@ -110,9 +110,9 @@ export default function ConoscopicPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-2">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Crystal</span>
-          <select value={crystal} onChange={(e) => setCrystal(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Crystal</span>
+          <select value={crystal} onChange={(e) => setCrystal(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             {CRYSTAL_IDS.map((c) => <option key={c} value={c}>Uniaxial: {UNIAXIAL_CRYSTALS[c].name}</option>)}
             <option value={BIAXIAL}>Biaxial (custom indices)</option>
           </select>
@@ -131,41 +131,41 @@ export default function ConoscopicPage() {
         <InputSlider label="Conoscope NA" value={naIn} onChange={setNa} min={0.1} max={1.3} step={0.05} />
       </div>
       <CrystalNote material={crystal} lambda={lambda} />
-      <p className="text-xs text-gray-500 -mt-4 mb-6">Tilt is that of the optic axis (uniaxial) or the acute bisectrix (biaxial); the stage rotation turns the tilt direction from x.</p>
-      {heldMono && <p className="text-sm text-amber-400 mb-4">Indices held at the data-range edge ({lambdaUsed_nm} nm): the Sellmeier fit does not cover {fix(lambda_nm, 0)} nm.</p>}
-      {heldWhite && <p className="text-sm text-amber-400 mb-4">The Sellmeier fit starts at {Math.round(lo * 1e9)} nm: below it the indices are held at the range edge.</p>}
-      {valid && NA < NAin && <p className="text-sm text-yellow-400 mb-4">The NA is limited to 0.98 n<sub>α</sub> = {fix(NA, 3)}, the largest cone the plate accepts.</p>}
-      {valid && NA > 1 && <p className="text-sm text-gray-400 mb-4">An NA above 1 needs immersion of index ≥ NA (oil, n ≈ 1.52) between the lenses and the plate.</p>}
-      {!valid && <p className="text-sm text-red-400 mb-4" role="alert">{invalidText}</p>}
+      <p className="text-xs text-legend-3 -mt-4 mb-6">Tilt is that of the optic axis (uniaxial) or the acute bisectrix (biaxial); the stage rotation turns the tilt direction from x.</p>
+      {heldMono && <p className="text-sm text-legend mb-4">Indices held at the data-range edge ({lambdaUsed_nm} nm): the Sellmeier fit does not cover {fix(lambda_nm, 0)} nm.</p>}
+      {heldWhite && <p className="text-sm text-legend mb-4">The Sellmeier fit starts at {Math.round(lo * 1e9)} nm: below it the indices are held at the range edge.</p>}
+      {valid && NA < NAin && <p className="text-sm text-legend mb-4">The NA is limited to 0.98 n<sub>α</sub> = {fix(NA, 3)}, the largest cone the plate accepts.</p>}
+      {valid && NA > 1 && <p className="text-sm text-legend-2 mb-4">An NA above 1 needs immersion of index ≥ NA (oil, n ≈ 1.52) between the lenses and the plate.</p>}
+      {!valid && <p className="text-sm text-signal mb-4" role="alert">{invalidText}</p>}
 
       {valid && (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
             <ResultCard label="Optic sign" value={axial.sign === "+" ? "Positive (+)" : axial.sign === "−" ? "Negative (−)" : "—"}
               subtext={`n_α / n_β / n_γ = ${fix(n1, 4)} / ${fix(n2, 4)} / ${fix(n3, 4)}`} />
-            <ResultCard label="Acute optic axial angle 2V" tone="green" value={id ? "0° (uniaxial)" : `${fix(axial.twoV / DEG, 1)}°`}
+            <ResultCard label="Acute optic axial angle 2V" value={id ? "0° (uniaxial)" : `${fix(axial.twoV / DEG, 1)}°`}
               subtext={id ? "the two optic axes coincide" : `V = ${fix(axial.twoV / 2 / DEG, 1)}°`} />
-            <ResultCard label="Birefringence n_γ − n_α" tone="yellow" value={fix(n3 - n1, 4)} />
-            <ResultCard label="Largest retardance in the field" tone="purple" value={figure ? `${fix(figure.maxR * 1e6, 2)} µm` : "—"}
+            <ResultCard label="Birefringence n_γ − n_α" value={fix(n3 - n1, 4)} />
+            <ResultCard label="Largest retardance in the field" value={figure ? `${fix(figure.maxR * 1e6, 2)} µm` : "—"}
               subtext={`${fix(orders, 1)} orders at ${fix(lambda_nm, 0)} nm; NA ${fix(NA, 2)}`} />
             {!id && (
-              <ResultCard label="Melatope position ν = n_β sin V" tone="cyan" value={fix(melatope, 3)}
+              <ResultCard label="Melatope position ν = n_β sin V" value={fix(melatope, 3)}
                 subtext={`${melatope < NA ? "inside" : "outside"} the NA of ${fix(NA, 2)}${tilt > 0 ? "; value for no tilt, tilting moves it" : ""}`} />
             )}
           </div>
 
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-            <h3 className="text-sm text-gray-400 mb-3">Conoscopic figure, {crossed ? "crossed" : "parallel"} polars, {light === "white" ? "white light" : `${fix(lambda_nm, 0)} nm`}</h3>
+          <div className="bg-module border border-seam rounded-lg p-4">
+            <h3 className="text-sm text-legend-2 mb-3">Conoscopic figure, {crossed ? "crossed" : "parallel"} polars, {light === "white" ? "white light" : `${fix(lambda_nm, 0)} nm`}</h3>
             {figure && (
               <RgbaCanvas rgba={figure.rgba} size={SIZE} stale={deferred !== params}
                 label={`Conoscopic figure of a ${fix(d * 1e6, 0)} micrometre plate with NA ${fix(NA, 2)} between ${crossed ? "crossed" : "parallel"} polarizers: ${axial.sign === "+" ? "positive" : "negative"} crystal, 2V ${id ? "0" : fix(axial.twoV / DEG, 1)} degrees`} />
             )}
-            <p className="text-sm text-gray-300 mt-3">
+            <p className="text-sm text-legend mt-3">
               {crossed
                 ? "Isochromes are lines of equal retardance; the dark isogyres are where the slow axis is parallel to a polarizer."
                 : "Isochromes are lines of equal retardance, in complementary colours; with parallel polars the isogyres, where the slow axis is parallel to a polarizer, are bright."}
             </p>
-            <p className="text-xs text-gray-500 mt-1">Polarizer P along x (E–W); the figure spans ±NA. {light === "white" ? whiteNote : ""}</p>
+            <p className="text-xs text-legend-3 mt-1">Polarizer P along x (E–W); the figure spans ±NA. {light === "white" ? whiteNote : ""}</p>
           </div>
         </>
       )}

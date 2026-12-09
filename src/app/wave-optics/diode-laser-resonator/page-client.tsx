@@ -133,25 +133,25 @@ export default function DiodeLaserResonatorPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-4">
-        <ResultCard label="Threshold modal gain Γg_th" value={`${fmt(gTh / 100)} 1/cm`} subtext={`α_i + α_m, mirror loss α_m = ${fmt(alphaM / 100)} 1/cm`} tone="blue" />
-        <ResultCard label="Threshold carrier density" value={`${fmt(nTh / 1e24)} × 10¹⁸ cm⁻³`} subtext={`material gain g_th = ${fmt(gTh / gamma / 100)} 1/cm; lifetime ${fmt(tauN * 1e9)} ns`} tone="cyan" />
-        <ResultCard label="Threshold current I_th" value={`${fmt(iTh * 1e3)} mA`} subtext={`J_th = ${fmt(jTh / 1e4)} A/cm²; radiative share ${fmt(radShare * 100)} %`} tone="green" />
-        <ResultCard label="Differential efficiency η_d" value={`${fmt(etaD * 100)} %`} subtext={`η_i α_m/(α_i + α_m), both facets`} tone="yellow" />
+        <ResultCard label="Threshold modal gain Γg_th" value={`${fmt(gTh / 100)} 1/cm`} subtext={`α_i + α_m, mirror loss α_m = ${fmt(alphaM / 100)} 1/cm`} />
+        <ResultCard label="Threshold carrier density" value={`${fmt(nTh / 1e24)} × 10¹⁸ cm⁻³`} subtext={`material gain g_th = ${fmt(gTh / gamma / 100)} 1/cm; lifetime ${fmt(tauN * 1e9)} ns`} />
+        <ResultCard label="Threshold current I_th" value={`${fmt(iTh * 1e3)} mA`} subtext={`J_th = ${fmt(jTh / 1e4)} A/cm²; radiative share ${fmt(radShare * 100)} %`} />
+        <ResultCard label="Differential efficiency η_d" value={`${fmt(etaD * 100)} %`} subtext={`η_i α_m/(α_i + α_m), both facets`} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Slope efficiency" value={`${fmt(slope)} W/A`} subtext={`${fmt(front * 100)} % of it from the front facet`} tone="purple" />
-        <ResultCard label="Fast-axis divergence θ⊥" value={`${fmt(fast.fwhm * DEG)}° FWHM`} subtext={`1/e² half-angle ${fmt(fast.halfAngle * DEG)}°`} tone="red" />
-        <ResultCard label="Slow-axis divergence θ∥" value={`${fmt(slow.fwhm * DEG)}° FWHM`} subtext={`1/e² half-angle ${fmt(slow.halfAngle * DEG)}°`} tone="orange" />
-        <ResultCard label="Longitudinal mode spacing" value={`${fmt(dLambda * 1e9)} nm`} subtext={`λ²/(2n_gL); c/(2n_gL) = ${fmt(c / (2 * ng * L) / 1e9)} GHz`} tone="cyan" />
+        <ResultCard label="Slope efficiency" value={`${fmt(slope)} W/A`} subtext={`${fmt(front * 100)} % of it from the front facet`} />
+        <ResultCard label="Fast-axis divergence θ⊥" value={`${fmt(fast.fwhm * DEG)}° FWHM`} subtext={`1/e² half-angle ${fmt(fast.halfAngle * DEG)}°`} />
+        <ResultCard label="Slow-axis divergence θ∥" value={`${fmt(slow.fwhm * DEG)}° FWHM`} subtext={`1/e² half-angle ${fmt(slow.halfAngle * DEG)}°`} />
+        <ResultCard label="Longitudinal mode spacing" value={`${fmt(dLambda * 1e9)} nm`} subtext={`λ²/(2n_gL); c/(2n_gL) = ${fmt(c / (2 * ng * L) / 1e9)} GHz`} />
       </div>
 
       {!Number.isFinite(nTh) && Number.isFinite(gTh) && (
-        <p className="mb-6 rounded-lg border border-yellow-700 bg-yellow-950/40 p-3 text-sm text-yellow-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           The material gain needed, {fmt(gTh / gamma / 100)} 1/cm, is more than {MAX_LOG_GAIN_RATIO} g₀ (N above e² N_tr): beyond the range where the logarithmic gain fit was checked (McIlroy et al. 1985), so no threshold is computed. Lengthen it, raise the facet reflectance or add wells.
         </p>
       )}
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>Γg_th = α_i + ln(1/(R₁R₂))/(2L); g = g₀ ln(N/N_tr) gives N_th = N_tr e^(g_th/g₀).</p>
         <p>I_th = qwdL(AN_th + BN_th² + CN_th³)/η_i; above threshold P = η_d(hc/qλ)(I − I_th), η_d = η_i α_m/(α_i + α_m).</p>
         <p>Front share (1 − R₂)√R₁/((1 − R₂)√R₁ + (1 − R₁)√R₂). Far field of a Gaussian near field: θ₀ = atan(λ/πw), FWHM = √(2 ln 2) θ₀;

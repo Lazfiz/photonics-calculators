@@ -70,7 +70,7 @@ export default function FiberDelayLineCalculator() {
   };
 
   const row = (label: string, value: string, cls = "font-mono") => (
-    <div className="flex justify-between"><span className="text-gray-400">{label}</span><span className={cls}>{value}</span></div>
+    <div className="flex justify-between"><span className="text-legend-2">{label}</span><span className={cls}>{value}</span></div>
   );
   const show = (v: number | undefined, digits: number, unit: string) =>
     v !== undefined && Number.isFinite(v) ? `${v.toFixed(digits)} ${unit}` : "—";
@@ -89,26 +89,26 @@ export default function FiberDelayLineCalculator() {
           </div>
 
           <div className="space-y-4">
-            <div className="bg-gray-900 rounded-lg p-6 border border-gray-800">
+            <div className="bg-module rounded-lg p-6 border border-seam">
               <h2 className="text-lg font-semibold mb-4">Results</h2>
               <div className="space-y-3">
-                {row("Propagation delay:", show(calc ? calc.tau * 1e9 : undefined, 3, "ns"), "font-mono text-green-400 text-lg")}
+                {row("Propagation delay:", show(calc ? calc.tau * 1e9 : undefined, 3, "ns"), "font-mono text-legend text-lg")}
                 {row("Group velocity:", show(calc ? calc.vg / 1e8 : undefined, 4, "× 10⁸ m/s"))}
                 {row("Group path n_g·L:", show(calc ? calc.groupPath : undefined, 2, "m"))}
-                {row("Bit slots stored:", show(calc?.bitSlots, 1, "bits"), "font-mono text-blue-400")}
+                {row("Bit slots stored:", show(calc?.bitSlots, 1, "bits"), "font-mono text-legend")}
                 {row("SMF dispersion D(λ):", show(calc ? calc.D / PS_NM_KM : undefined, 2, "ps/(nm·km)"))}
-                {row("rms dispersive spread:", show(calc ? calc.broadening / ps : undefined, 3, "ps"), "font-mono text-yellow-400")}
+                {row("rms dispersive spread:", show(calc ? calc.broadening / ps : undefined, 3, "ps"), "font-mono text-legend")}
                 {row(`Delay change vs ${T_REF} °C:`, show(calc ? calc.thermal / ps : undefined, 2, "ps"))}
                 {row("Loop FSR:", show(calc ? calc.fsr / 1e6 : undefined, 4, "MHz"))}
               </div>
               {narrowSource && (
-                <p className="mt-3 text-xs text-yellow-400">
+                <p className="mt-3 text-xs text-legend">
                   Narrow source (σ_λ &lt; {NARROW_SOURCE_FACTOR}λ²B/c): the broad-source spread above underestimates the broadening.
                 </p>
               )}
             </div>
-            <div className="bg-gray-900 rounded-lg p-4 border border-gray-800">
-              <h3 className="text-sm font-medium text-gray-400 mb-2">Formulas</h3>
+            <div className="bg-module rounded-lg p-4 border border-seam">
+              <h3 className="text-sm font-medium text-legend-2 mb-2">Formulas</h3>
               <p className="font-mono text-sm">τ = n_g · L / c</p>
               <p className="font-mono text-sm mt-1">FSR = c / (n_g · L)</p>
               <p className="font-mono text-sm mt-1">D(λ) = (S₀/4)(λ − λ₀⁴/λ³), S₀ = 0.092, λ₀ = 1310 nm</p>
@@ -119,10 +119,10 @@ export default function FiberDelayLineCalculator() {
         </div>
 
         <div className="mt-8 grid md:grid-cols-2 gap-8">
-          <div className="bg-gray-900 rounded-lg p-6 border border-gray-800">
+          <div className="bg-module rounded-lg p-6 border border-seam">
             <ChartPanel bare data={delayCurve} layout={layout1} />
           </div>
-          <div className="bg-gray-900 rounded-lg p-6 border border-gray-800">
+          <div className="bg-module rounded-lg p-6 border border-seam">
             <ChartPanel bare data={dispersionCurve} layout={layout2} />
           </div>
         </div>

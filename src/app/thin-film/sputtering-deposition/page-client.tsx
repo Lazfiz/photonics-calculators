@@ -84,9 +84,9 @@ export default function SputteringDepositionPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Target (elemental)</span>
-          <select value={id} onChange={(e) => setTarget(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Target (elemental)</span>
+          <select value={id} onChange={(e) => setTarget(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             {IDS.map((k) => <option key={k} value={k}>{SPUTTER_TARGETS[k].name}</option>)}
           </select>
         </label>
@@ -100,21 +100,21 @@ export default function SputteringDepositionPage() {
         <ValidatedNumberInput label="Substrate temperature (°C)" value={substrateTemp} onChange={setSubstrateTemp} min={-T0_CELSIUS} step="10" />
       </div>
 
-      <p className="text-gray-500 mb-6 text-xs">
+      <p className="text-legend-3 mb-6 text-xs">
         {t.name}: Y(500 eV Ar⁺) = {fmt(t.Y500, 2)} atoms/ion, U<sub>s</sub> = {fmt(t.Us, 2)} eV, ρ = {fmt(t.rho / 1e3, 2)} g/cm³,
         T<sub>m</sub> = {fmt(t.Tm, 0)} K. The ions reach the target with ≈ the full discharge voltage.
       </p>
 
       {errors.length > 0 && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">No result: {errors.join("; ")}.</p>
+        <p className="mb-6 text-sm text-signal" role="status">No result: {errors.join("; ")}.</p>
       )}
       {valid && useTable && Math.abs(voltage - 500) > 100 && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           The table yield is for 500 eV; at {fmt(voltage, 0, " V")} enter a measured yield for this voltage.
         </p>
       )}
       {r && Number.isFinite(r.thermalised) && (
-        <p className="mb-6 text-sm text-gray-400">
+        <p className="mb-6 text-sm text-legend-2">
           {r.thermalised < 0.01
             ? <>Ballistic: only atoms ejected below E* = {fmtE(r.Es)} are thermalised before the substrate at {fmt(distance, 1, " cm")}, under 1 % of the
                 Thompson distribution. The atoms still collide about {fmt(r.d / (1.25 * r.th.lambda), 1)} times on average and lose some energy.</>
@@ -127,9 +127,9 @@ export default function SputteringDepositionPage() {
 
       {r && (
         <div className="grid gap-4 sm:grid-cols-3 mb-6">
-          <ResultCard label="On-axis deposition rate" value={fmt(r.rate * 1e9, 3, " nm/s")} tone="yellow" subtext={`${fmt(r.rate * 1e10 * 60, 0, " Å/min")}; collisionless`} />
-          <ResultCard label="Ion current to the target" value={fmt(r.Ii, 3, " A")} tone="cyan" subtext={`I/(1+γ), I = P/V = ${fmt(r.I, 3, " A")}`} />
-          <ResultCard label="Sputtered atoms" value={fmtExp(r.Phi, 2, " s⁻¹")} tone="green" subtext={`(Iᵢ/e) Y, Y = ${fmt(Y, 2)}${useTable ? " (500 eV table)" : ""}`} />
+          <ResultCard label="On-axis deposition rate" value={fmt(r.rate * 1e9, 3, " nm/s")} subtext={`${fmt(r.rate * 1e10 * 60, 0, " Å/min")}; collisionless`} />
+          <ResultCard label="Ion current to the target" value={fmt(r.Ii, 3, " A")} subtext={`I/(1+γ), I = P/V = ${fmt(r.I, 3, " A")}`} />
+          <ResultCard label="Sputtered atoms" value={fmtExp(r.Phi, 2, " s⁻¹")} subtext={`(Iᵢ/e) Y, Y = ${fmt(Y, 2)}${useTable ? " (500 eV table)" : ""}`} />
           <ResultCard
             label="Thermalised before the substrate"
             value={fmt(r.thermalised * 100, 0, " %")}
@@ -148,8 +148,8 @@ export default function SputteringDepositionPage() {
         </div>
       )}
 
-      <div className="bg-gray-900 rounded p-4 mb-6 text-sm text-gray-400">
-        <p className="font-semibold text-gray-200 mb-2">Model</p>
+      <div className="bg-module rounded p-4 mb-6 text-sm text-legend-2">
+        <p className="font-semibold text-legend mb-2">Model</p>
         <p>Iᵢ = P / (V(1 + γ)); Φ = (Iᵢ/e)·Y; F = Φ / (π(a² + d²)); r = F·M / (ρ N<sub>A</sub>)</p>
         <p>Thompson peak E₀ = U<sub>s</sub>/2; λ = k<sub>B</sub>T / (π((σ<sub>s</sub> + σ<sub>g</sub>)/2)² p √(1 + M<sub>s</sub>/M<sub>g</sub>)), σ<sub>g</sub> = 0.29 nm, σ<sub>s</sub> 0.30–0.45 nm</p>
         <p>η′ = ln(v<sub>g</sub>/v₀) / ln(ν′/ν), v<sub>g</sub>/v₀ = √(k<sub>B</sub>T/E₀), ν′/ν Jeans&apos; persistence for M<sub>g</sub>/M<sub>s</sub>; D = 1.25 η′λ (Westwood 1978)</p>

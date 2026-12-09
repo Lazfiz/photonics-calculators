@@ -15,15 +15,15 @@ const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.i
 const fmt = (x: number, digits: number, unit = "") => (Number.isFinite(x) ? `${x.toFixed(digits)}${unit}` : "—");
 
 const card = (label: string, value: string, sub: string, color: string) => (
-  <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-    <p className="text-sm text-gray-400">{label}</p>
+  <div className="bg-module border border-seam rounded-lg p-4">
+    <p className="text-sm text-legend-2">{label}</p>
     <p className={`text-2xl font-bold ${color}`}>{value}</p>
-    <p className="text-xs text-gray-500 mt-1">{sub}</p>
+    <p className="text-xs text-legend-3 mt-1">{sub}</p>
   </div>
 );
 
 const buttonClass = (active: boolean) =>
-  `px-3 py-2 rounded text-sm font-medium ${active ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300 hover:bg-gray-700"}`;
+  `px-3 py-2 rounded text-sm font-medium ${active ? "bg-screen text-phosphor" : "bg-raised text-legend hover:bg-legend-3/20"}`;
 
 const PROFILES: BlendProfile[] = ["linear", "cosine"];
 const PROFILE_LABELS: Record<BlendProfile, string> = { linear: "Linear ramp", cosine: "Raised cosine (cos²)" };
@@ -83,14 +83,14 @@ export default function StitchingPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-        {card("Mosaic size", Number.isFinite(g.width) ? `${g.width} × ${g.height}` : "—", `${cols} × ${rows} = ${g.tiles} tiles, overlap ${g.overlapX} × ${g.overlapY} px`, "text-blue-400")}
-        {card("Stitching efficiency", fmt(g.efficiency * 100, 2, " %"), "Mosaic pixels / acquired pixels", "text-yellow-400")}
-        {card("Worst tile, global optimisation", noOverlap ? "—" : fmt(sigma * globalErr.max, 2, " px"), `RMS over tiles ${noOverlap ? "—" : fmt(sigma * globalErr.rms, 2, " px")}, per axis`, "text-green-400")}
-        {card("Worst tile, chained", noOverlap ? "—" : fmt(sigma * chain.max, 2, " px"), `σ√(C + R − 2); RMS over tiles ${noOverlap ? "—" : fmt(sigma * chain.rms, 2, " px")}`, "text-red-400")}
+        {card("Mosaic size", Number.isFinite(g.width) ? `${g.width} × ${g.height}` : "—", `${cols} × ${rows} = ${g.tiles} tiles, overlap ${g.overlapX} × ${g.overlapY} px`, "text-legend")}
+        {card("Stitching efficiency", fmt(g.efficiency * 100, 2, " %"), "Mosaic pixels / acquired pixels", "text-legend")}
+        {card("Worst tile, global optimisation", noOverlap ? "—" : fmt(sigma * globalErr.max, 2, " px"), `RMS over tiles ${noOverlap ? "—" : fmt(sigma * globalErr.rms, 2, " px")}, per axis`, "text-legend")}
+        {card("Worst tile, chained", noOverlap ? "—" : fmt(sigma * chain.max, 2, " px"), `σ√(C + R − 2); RMS over tiles ${noOverlap ? "—" : fmt(sigma * chain.rms, 2, " px")}`, "text-legend")}
       </div>
 
       {noOverlap && (
-        <p className="text-sm text-yellow-300 mb-4" role="status">No overlap: the tiles can&apos;t be registered.</p>
+        <p className="text-sm text-signal mb-4" role="status">No overlap: the tiles can&apos;t be registered.</p>
       )}
       <div role="group" aria-label="Blend profile" className="flex flex-wrap gap-2 mb-4">
         {PROFILES.map((p) => (
@@ -109,12 +109,12 @@ export default function StitchingPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
-        {card("Seam without blending", fmt(gain, 1, " % step"), "A tile-to-tile gain mismatch shows as a sharp edge", "text-gray-200")}
-        {card("Seam with blending, peak gradient", blend > 0 ? fmt(seamSlope, 3, " %/px") : "—", blend > 0 ? `The same step spread over ${fmt(blend, 0, " px")}${profile === "cosine" ? " (cos² peaks at π/2 × the mean slope)" : ""}: weights sum to 1, so no bright or dark band` : "Blend width 0: hard seam", "text-gray-200")}
+        {card("Seam without blending", fmt(gain, 1, " % step"), "A tile-to-tile gain mismatch shows as a sharp edge", "text-legend")}
+        {card("Seam with blending, peak gradient", blend > 0 ? fmt(seamSlope, 3, " %/px") : "—", blend > 0 ? `The same step spread over ${fmt(blend, 0, " px")}${profile === "cosine" ? " (cos² peaks at π/2 × the mean slope)" : ""}: weights sum to 1, so no bright or dark band` : "Blend width 0: hard seam", "text-legend")}
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 mb-6">
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-2">Blend weights across the seam</h3>
           {blend > 0 ? (
             <ChartPanel data={blendChart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
@@ -123,10 +123,10 @@ export default function StitchingPage() {
               margin: { t: 30, r: 20, b: 50, l: 60 },
             }} />
           ) : (
-            <p className="text-sm text-gray-400">{noOverlap ? "No overlap, so there is nothing to blend." : "Blend width 0: a hard seam, so there are no blend weights to plot."}</p>
+            <p className="text-sm text-legend-2">{noOverlap ? "No overlap, so there is nothing to blend." : "Blend width 0: a hard seam, so there are no blend weights to plot."}</p>
           )}
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-2">Worst-tile position error in an n × n grid</h3>
           <ChartPanel data={errorChart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: "Tiles per side n", type: "log", gridcolor: "#374151" },
@@ -136,16 +136,16 @@ export default function StitchingPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-3">Key Formulas</h3>
-        <div className="space-y-2 text-sm text-gray-300 font-mono">
-          <p><span className="text-blue-400">Mosaic width:</span> W = C·w − (C − 1)·round(o·w), and the same for the height with h</p>
-          <p><span className="text-blue-400">Efficiency:</span> η = W·H / (C·R·w·h)</p>
-          <p><span className="text-blue-400">Blend:</span> I = α·I_A + (1 − α)·I_B, α = 1 − t or cos²(πt/2), t ∈ [0, 1]</p>
-          <p><span className="text-blue-400">Chained:</span> σ_ij = σ·√(i + j) for tile (i, j) placed from tile (0, 0)</p>
-          <p><span className="text-blue-400">Global:</span> σ_ij = σ·√R_eff(00, ij), the effective resistance of the tile grid with unit edges</p>
+        <div className="space-y-2 text-sm text-legend font-mono">
+          <p><span className="text-legend">Mosaic width:</span> W = C·w − (C − 1)·round(o·w), and the same for the height with h</p>
+          <p><span className="text-legend">Efficiency:</span> η = W·H / (C·R·w·h)</p>
+          <p><span className="text-legend">Blend:</span> I = α·I_A + (1 − α)·I_B, α = 1 − t or cos²(πt/2), t ∈ [0, 1]</p>
+          <p><span className="text-legend">Chained:</span> σ_ij = σ·√(i + j) for tile (i, j) placed from tile (0, 0)</p>
+          <p><span className="text-legend">Global:</span> σ_ij = σ·√R_eff(00, ij), the effective resistance of the tile grid with unit edges</p>
         </div>
-        <p className="mt-3 text-xs text-gray-500">
+        <p className="mt-3 text-xs text-legend-3">
           Each pair of neighbouring tiles is registered with an independent error σ per axis, and the first tile is the
           anchor. Chaining adds errors like a random walk; a global least-squares fit over all pairwise offsets (as in
           Preibisch&apos;s stitching plugin) has the variance of an electrical network, which grows only logarithmically with

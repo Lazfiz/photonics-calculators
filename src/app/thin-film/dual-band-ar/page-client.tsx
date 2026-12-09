@@ -54,30 +54,30 @@ export default function DualBandARPage() {
         <ValidatedNumberInput label={<>n<sub>substrate</sub></>} value={nSub} onChange={setNSub} min={1} max={5} step="0.01" />
       </div>
 
-      {!valid && <p className="text-yellow-400 text-sm mb-6">Set positive indices and wavelengths in 200–5000 nm.</p>}
+      {!valid && <p className="text-legend text-sm mb-6">Set positive indices and wavelengths in 200–5000 nm.</p>}
 
       {fit && (
         <div className="grid gap-4 sm:grid-cols-3 mb-6">
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">R at λ₁ = {wl1} nm</p>
-            <p className="text-2xl font-bold text-blue-400">{pct(fit.R1)}</p>
-            <p className="text-sm text-gray-500 mt-1">R &lt; 1 %: {bandText(bands?.[0] ?? null)}</p>
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">R at λ₁ = {wl1} nm</p>
+            <p className="text-2xl font-bold text-legend">{pct(fit.R1)}</p>
+            <p className="text-sm text-legend-3 mt-1">R &lt; 1 %: {bandText(bands?.[0] ?? null)}</p>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">R at λ₂ = {wl2} nm</p>
-            <p className="text-2xl font-bold text-green-400">{pct(fit.R2)}</p>
-            <p className="text-sm text-gray-500 mt-1">R &lt; 1 %: {bandText(bands?.[1] ?? null)}</p>
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">R at λ₂ = {wl2} nm</p>
+            <p className="text-2xl font-bold text-legend">{pct(fit.R2)}</p>
+            <p className="text-sm text-legend-3 mt-1">R &lt; 1 %: {bandText(bands?.[1] ?? null)}</p>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">Fitted thicknesses (outer → substrate)</p>
-            <p className="text-lg font-bold text-amber-400 font-mono">{fit.thicknesses.map((d) => (d / NM).toFixed(1)).join(" / ")} nm</p>
-            <p className="text-sm text-gray-500 mt-1">Uncoated face: R = {pct(bare, 2)}</p>
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">Fitted thicknesses (outer → substrate)</p>
+            <p className="text-lg font-bold text-legend font-mono">{fit.thicknesses.map((d) => (d / NM).toFixed(1)).join(" / ")} nm</p>
+            <p className="text-sm text-legend-3 mt-1">Uncoated face: R = {pct(bare, 2)}</p>
           </div>
         </div>
       )}
 
-      <div className="bg-gray-900 rounded p-4 mb-6">
-        <p className="text-gray-300 text-xs">
+      <div className="bg-module rounded p-4 mb-6">
+        <p className="text-legend text-xs">
           The three thicknesses are fitted to minimise R(λ₁) + R(λ₂): a grid search with each layer between 0 and a half wave at the
           longer wavelength, refined by Nelder–Mead. Three layers have enough freedom for two zeros only for some index sets; otherwise the
           fit returns the best compromise it finds, which need not be the global one. Quarter waves at each wavelength (the usual first

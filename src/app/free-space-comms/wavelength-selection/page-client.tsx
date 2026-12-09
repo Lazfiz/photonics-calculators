@@ -44,19 +44,19 @@ export default function WavelengthSelectionPage() {
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
         <ValidatedNumberInput label="Range (km)" value={range} onChange={setRange} min={0.01} max={50} step="0.1" />
         <ValidatedNumberInput label="Visibility (km)" value={visibility} onChange={setVisibility} min={0.05} max={100} step="0.1" />
-        <label className="flex items-center gap-2 text-sm text-gray-300 sm:mt-7">
+        <label className="flex items-center gap-2 text-sm text-legend sm:mt-7">
           <input type="checkbox" checked={prioritiseEyes} onChange={(e) => setEyePriority(e.target.checked ? 1 : 0)} className="rounded" />
           Prioritise eye safety
         </label>
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h3 className="text-lg font-semibold mb-1">Ranking</h3>
-          <div className="text-2xl font-bold text-green-400 mb-3">{best && Number.isFinite(best.total) ? best.name : "—"}</div>
+          <div className="text-2xl font-bold text-legend mb-3">{best && Number.isFinite(best.total) ? best.name : "—"}</div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="text-gray-400">
+              <thead className="text-legend-2">
                 <tr className="text-left">
                   <th className="py-1 pr-3 font-normal">λ</th>
                   <th className="py-1 pr-3 font-normal">Class 1 limit</th>
@@ -66,7 +66,7 @@ export default function WavelengthSelectionPage() {
               </thead>
               <tbody>
                 {ranked.map((s) => (
-                  <tr key={s.name} className={s === best ? "text-green-400 font-semibold" : "text-gray-300"}>
+                  <tr key={s.name} className={s === best ? "text-phosphor font-semibold" : "text-legend"}>
                     <td className="py-1 pr-3">{s.name}</td>
                     <td className="py-1 pr-3">{fmtPower(s.classOneLimit)}</td>
                     <td className="py-1 pr-3">{fmt(s.lossDb)} dB</td>
@@ -77,7 +77,7 @@ export default function WavelengthSelectionPage() {
             </table>
           </div>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <ChartPanel bare data={plotData} layout={{
             polar: { radialaxis: { visible: true, range: [0, 100], color: "#9ca3af", gridcolor: "#374151" } },
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -88,7 +88,7 @@ export default function WavelengthSelectionPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">How the scores are made</h3>
         <p>
           <strong>Eye safety</strong>: the IEC 60825-1:2014 Class 1 limit for a CW point source over 100 s, on a log
@@ -105,7 +105,7 @@ export default function WavelengthSelectionPage() {
           safety (0.05 when it isn&apos;t prioritised), 0.35 atmosphere, 0.2 components and 0.15 cost; the total is
           divided by their sum.
         </p>
-        <p className="text-gray-500">
+        <p className="text-legend-3">
           A qualitative guide: link margin, receiver sensitivity, background light and turbulence also set the choice.
         </p>
       </div>

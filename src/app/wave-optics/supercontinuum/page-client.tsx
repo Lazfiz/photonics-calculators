@@ -91,10 +91,10 @@ export default function SupercontinuumPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Peak power" value={`${fmt(peak / 1e3)} kW`} subtext={`sech²: E/(2T₀), T₀ = FWHM/1.7627 = ${fmt(t0 * 1e15)} fs`} tone="blue" />
-        <ResultCard label="Soliton number N" value={fmt(N, 3)} subtext={`√(P/P₁), fundamental soliton P₁ = |β₂|/(γT₀²) = ${fmt(P1)} W`} tone="green" />
-        <ResultCard label="Dispersion length L_D" value={`${fmt(LD * 100)} cm`} subtext="T₀²/|β₂|" tone="orange" />
-        <ResultCard label="Fission length L_fiss" value={anomalous ? `${fmt(Lfiss * 100)} cm` : "—"} subtext={anomalous ? "≈ L_D/N" : "needs anomalous dispersion (β₂ < 0)"} tone="yellow" />
+        <ResultCard label="Peak power" value={`${fmt(peak / 1e3)} kW`} subtext={`sech²: E/(2T₀), T₀ = FWHM/1.7627 = ${fmt(t0 * 1e15)} fs`} />
+        <ResultCard label="Soliton number N" value={fmt(N, 3)} subtext={`√(P/P₁), fundamental soliton P₁ = |β₂|/(γT₀²) = ${fmt(P1)} W`} />
+        <ResultCard label="Dispersion length L_D" value={`${fmt(LD * 100)} cm`} subtext="T₀²/|β₂|" />
+        <ResultCard label="Fission length L_fiss" value={anomalous ? `${fmt(Lfiss * 100)} cm` : "—"} subtext={anomalous ? "≈ L_D/N" : "needs anomalous dispersion (β₂ < 0)"} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
         <ResultCard
@@ -105,12 +105,12 @@ export default function SupercontinuumPage() {
             : Number.isFinite(lambdaDW)
               ? `β₂Ω²/2 + β₃Ω³/6 = γP_s/2, first ejected soliton P_s = ${fmt(Ps / 1e3)} kW: Ω = 2π × ${fmt(shift / (2 * Math.PI * 1e12))} THz from the pump; with P₀: ${fmt(lambdaDWP0 * 1e9)} nm, leading order −3β₂/β₃: ${fmt(lambdaDW0 * 1e9)} nm. A full GNLSE puts it bluer still.`
               : beta3 === 0 ? "β₃ = 0: no phase-matched dispersive wave" : N < 0.5 ? "N < ½: no soliton forms" : "the phase-matched Ω lies beyond zero frequency"}
-          tone="purple"
+
         />
-        <ResultCard label="Regime" value={!anomalous ? "Normal dispersion" : N < 1 ? "Linear" : fibre < Lfiss ? "Before fission" : N > MI_ORDER ? "Modulation instability" : "Soliton fission"} subtext={regime} tone="cyan" />
+        <ResultCard label="Regime" value={!anomalous ? "Normal dispersion" : N < 1 ? "Linear" : fibre < Lfiss ? "Before fission" : N > MI_ORDER ? "Modulation instability" : "Soliton fission"} subtext={regime} />
       </div>
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>A femtosecond pulse in the anomalous dispersion of a photonic crystal fibre is a higher-order soliton of order
           N = √(γP₀T₀²/|β₂|). Higher-order dispersion and the Raman response break it up near the fission length
           L_fiss ≈ L_D/N into about N fundamental solitons. They shift to longer wavelengths, and each one radiates a

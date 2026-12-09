@@ -63,19 +63,19 @@ export default function ConnectorInsertionLossPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">IEC 61753-1 Attenuation Grade</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">IEC 61753-1 Attenuation Grade</span>
           <select value={ilGrade} onChange={e => setIlGrade(e.target.value)}
-            className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+            className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             {Object.entries(IL_GRADES).map(([g, v]) => (
               <option key={g} value={g}>Grade {g}: {v.mean} dB mean, {v.max} dB max{v.note ? ` (${v.note})` : ""}</option>
             ))}
           </select>
         </label>
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">IEC 61753-1 Return-Loss Grade</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">IEC 61753-1 Return-Loss Grade</span>
           <select value={rlGrade} onChange={e => setRlGrade(e.target.value)}
-            className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+            className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             {Object.entries(RL_GRADES).map(([g, v]) => (
               <option key={g} value={g}>Grade {g}: ≥ {v.rl} dB{v.note ? ` (${v.note})` : ""}</option>
             ))}
@@ -92,43 +92,43 @@ export default function ConnectorInsertionLossPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Lateral Loss</p>
-          <p className="text-xl font-bold text-red-400">{fmt(calc.latLoss)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Lateral Loss</p>
+          <p className="text-xl font-bold text-legend">{fmt(calc.latLoss)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Angular Loss</p>
-          <p className="text-xl font-bold text-blue-400">{fmt(calc.angLoss)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Angular Loss</p>
+          <p className="text-xl font-bold text-legend">{fmt(calc.angLoss)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Gap (diffraction + reflection)</p>
-          <p className="text-xl font-bold text-yellow-400">{fmt(calc.gapLoss)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Gap (diffraction + reflection)</p>
+          <p className="text-xl font-bold text-legend">{fmt(calc.gapLoss)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Total per Connection</p>
-          <p className="text-xl font-bold text-green-400">{fmt(calc.totalLoss)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Total per Connection</p>
+          <p className="text-xl font-bold text-legend">{fmt(calc.totalLoss)}</p>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">This Joint ×{n}</p>
-          <p className="text-xl font-bold text-cyan-400">{fmt(calc.totalLoss * n)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">This Joint ×{n}</p>
+          <p className="text-xl font-bold text-legend">{fmt(calc.totalLoss * n)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Grade {ilGrade} Mean ×{n}</p>
-          <p className="text-xl font-bold text-green-400">{(grade.mean * n).toFixed(2)} dB</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Grade {ilGrade} Mean ×{n}</p>
+          <p className="text-xl font-bold text-legend">{(grade.mean * n).toFixed(2)} dB</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Grade {ilGrade} Limit ×{n}</p>
-          <p className="text-xl font-bold text-red-400">{(grade.max * n).toFixed(2)} dB</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Grade {ilGrade} Limit ×{n}</p>
+          <p className="text-xl font-bold text-legend">{(grade.max * n).toFixed(2)} dB</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Return Loss of the Joint (gap)</p>
-          <p className="text-xl font-bold text-purple-400">
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Return Loss of the Joint (gap)</p>
+          <p className="text-xl font-bold text-legend">
             {calc.jointRl === Infinity ? "∞ dB (no gap)" : Number.isFinite(calc.jointRl) ? `${calc.jointRl.toFixed(1)} dB` : "—"}
           </p>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-legend-2">
             −10 log₁₀(1 − T);{" "}
             {Number.isFinite(calc.jointRl)
               ? `${calc.jointRl >= RL_GRADES[rlGrade].rl ? "meets" : "does not meet"} grade ${rlGrade} (≥ ${RL_GRADES[rlGrade].rl} dB)`
@@ -138,7 +138,7 @@ export default function ConnectorInsertionLossPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-lg font-semibold mb-3">Loss vs Lateral Offset</h3>
           <ChartPanel data={offsetData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -148,7 +148,7 @@ export default function ConnectorInsertionLossPage() {
             shapes: [{ type: "line" as const, x0: lateralOffset, x1: lateralOffset, yref: "paper" as const, y0: 0, y1: 1, line: { color: "#fbbf24", dash: "dash" } }],
           }} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-lg font-semibold mb-3">Link Budget vs Number of Connections</h3>
           <ChartPanel data={budgetData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -160,9 +160,9 @@ export default function ConnectorInsertionLossPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Formulas & Notes</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">Lateral: η = exp(−d²/w²); angular: η = exp(−(π n_gap w θ/λ)²); gap: η = 1/(1 + (λz/(2π n_gap w²))²)</p>
           <p className="font-mono">Gap reflections (Airy): T = 1/(1 + F sin²(2π n_gap z/λ)), F = 4R/(1 − R)², R = ((n_core − n_gap)/(n_core + n_gap))²</p>
           <p>Return loss of the joint: −10 log₁₀(1 − T) is the Fresnel/Airy reflection of the end-face gap alone (lossless, multiple

@@ -57,32 +57,32 @@ export default function OpticalSectioningPage() {
       </div>
 
       {!valid && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           No result: the NA must be smaller than the refractive index of the immersion medium.
         </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="Widefield (focus to first axial zero, λ/(n − √(n² − NA²)))" value={fmtUm(results.widefield)} tone="blue" subtext="No true sectioning: out-of-focus light is blurred, not rejected" />
+        <ResultCard label="Widefield (focus to first axial zero, λ/(n − √(n² − NA²)))" value={fmtUm(results.widefield)} subtext="No true sectioning: out-of-focus light is blurred, not rejected" />
         <ResultCard
           label={`Confocal section, Wilhelm (${pinholeAU} AU)`}
           value={fmtUm(results.confocal)}
-          tone="green"
+
           subtext={pinholeAU < WILHELM_MIN_PINHOLE_AU ? `Below 1 AU this overestimates; point-pinhole limit ${fmtUm(results.pointPinhole)}` : `Point-pinhole limit ${fmtUm(results.pointPinhole)}`}
         />
         <ResultCard
           label={`Confocal section, wave-optical (${pinholeAU} AU)`}
           value={fmtUm(results.waveOptical)}
-          tone="purple"
+
           subtext={Number.isFinite(results.waveOptical) ? `Scalar paraxial theory; Wilhelm is ${((results.confocal / results.waveOptical - 1) * 100).toFixed(0)} % above it` : "—"}
         />
-        <ResultCard label="Two-photon axial FWHM (point object, at 2λ)" value={fmtUm(results.twoPhoton)} tone="yellow" subtext={`λ_exc = ${(TWO_PHOTON_WAVELENGTH_FACTOR * wavelength).toFixed(0)} nm; a thin-plane section is ≈ 8 % larger (0.677 vs 0.638 in scalar theory)`} />
-        <ResultCard label="Pinhole diameter (object side)" value={fmtUm(results.pinholeDiameter)} tone="purple" subtext="× magnification at the pinhole plane" />
+        <ResultCard label="Two-photon axial FWHM (point object, at 2λ)" value={fmtUm(results.twoPhoton)} subtext={`λ_exc = ${(TWO_PHOTON_WAVELENGTH_FACTOR * wavelength).toFixed(0)} nm; a thin-plane section is ≈ 8 % larger (0.677 vs 0.638 in scalar theory)`} />
+        <ResultCard label="Pinhole diameter (object side)" value={fmtUm(results.pinholeDiameter)} subtext="× magnification at the pinhole plane" />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-2">Formulas (FWHM, textbook approximations)</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">Confocal: √[(0.886λ / (n − √(n² − NA²)))² + (√2·n·PH / NA)²], PH = AU × 1.22λ/NA</p>
           <p className="font-mono">Point pinhole: 0.64λ / (n − √(n² − NA²))</p>
           <p className="font-mono">Wave-optical: FWHM of S(u) = ∫d²r |h(u, r)|² ∫<sub>pinhole</sub> |h(u, r − w)|² d²w, a thin fluorescent plane at defocus u</p>
@@ -91,7 +91,7 @@ export default function OpticalSectioningPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" }, xaxis: { title: "NA", gridcolor: "#374151" },

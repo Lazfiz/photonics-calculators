@@ -65,11 +65,11 @@ export default function MedicalLaserSafetyPage() {
   );
   const markers = useMemo(() => (nohdFinite ? [{ r: nohd.distance, label: "NOHD" }] : []), [nohdFinite, nohd.distance]);
 
-  const selectClass = "mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white";
+  const selectClass = "mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend";
   return (
     <>
       <LaserSafetyDisclaimer />
-      <h2 className="text-lg font-semibold text-gray-200 mb-3">Laser and handpiece</h2>
+      <h2 className="text-lg font-semibold text-legend mb-3">Laser and handpiece</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-6">
         <ValidatedNumberInput label="Power (mW)" value={power} onChange={setPower} min={0} step="any" />
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={180} max={1000000} step="any" />
@@ -78,19 +78,19 @@ export default function MedicalLaserSafetyPage() {
         <div>
           <ValidatedNumberInput label="Spot diameter at the focus, 1/e² (mm)" value={spotSize} onChange={setSpotSize} min={0.0001} step="any" />
           {spot < minSpot * (1 - 1e-9) ? (
-            <p className="text-xs text-amber-300 mt-2">
+            <p className="text-xs text-signal mt-2">
               Smaller than the diffraction limit 4λf/(πb₀) = {fmtNum(minSpot * 1e3)} mm of this beam and lens.
             </p>
           ) : null}
         </div>
       </div>
 
-      <h2 className="text-lg font-semibold text-gray-200 mb-3">Tissue</h2>
+      <h2 className="text-lg font-semibold text-legend mb-3">Tissue</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-6">
         <ValidatedNumberInput label="Pulse or dwell time on tissue (s)" value={exposureTime} onChange={setExposureTime} min={0} step="any" />
         <ValidatedNumberInput label="Target size (µm)" value={targetSize} onChange={setTargetSize} min={0} step="any" />
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Target shape</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Target shape</span>
           <select value={shape} onChange={(e) => setTargetShape(e.target.value)} className={selectClass}>
             {(Object.keys(SHAPES) as TargetShape[]).map((k) => (
               <option key={k} value={k}>
@@ -101,12 +101,12 @@ export default function MedicalLaserSafetyPage() {
         </label>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="Power density at the spot, P/(πd²/4)" value={`${fmtNum(powerDensity)} W/cm²`} tone="red" />
-        <ResultCard label="Fluence per pulse or dwell" value={`${fmtNum(fluence)} J/cm²`} tone="yellow" />
+        <ResultCard label="Power density at the spot, P/(πd²/4)" value={`${fmtNum(powerDensity)} W/cm²`} />
+        <ResultCard label="Fluence per pulse or dwell" value={`${fmtNum(fluence)} J/cm²`} />
         <ResultCard
           label="Thermal relaxation time of the target"
           value={fmtTime(trt)}
-          tone="orange"
+
           subtext={
             tTissue <= trt
               ? "Pulse within it: the heat stays in the target"
@@ -115,11 +115,11 @@ export default function MedicalLaserSafetyPage() {
         />
       </div>
 
-      <h2 className="text-lg font-semibold text-gray-200 mb-3">Eyes of the staff</h2>
+      <h2 className="text-lg font-semibold text-legend mb-3">Eyes of the staff</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-6">
         <div>
           <ValidatedNumberInput label="Eye exposure time (s)" value={eyeExposure} onChange={setEyeExposure} min={1e-9} max={30000} step="any" />
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-legend-3 mt-2">
             0.25 s for an unintended view of a visible beam and 10 s in the near infrared, 700–1400 nm; outside
             400–1400 nm ICNIRP 2013 (p. 286) uses the longest exposure expected.
           </p>
@@ -130,29 +130,29 @@ export default function MedicalLaserSafetyPage() {
           <ResultCard
             label="NOHD beyond the focus"
             value={nohd.distance === 0 ? "0 — within the limits at the focus" : fmtDistance(nohd.distance)}
-            tone="red"
+
             subtext={`Beam spreads at ${fmtNum(phi * 1e3)} mrad (b₀/f)`}
           />
-          <ResultCard label="Governing limit" value={nohd.limiting ? LIMIT_LABELS[nohd.limiting] : "None exceeded"} tone="yellow" />
+          <ResultCard label="Governing limit" value={nohd.limiting ? LIMIT_LABELS[nohd.limiting] : "None exceeded"} />
           <ResultCard
             label="Eyewear optical density"
             value={`OD ${odFocus.od.toFixed(2)}`}
-            tone="purple"
+
             subtext={`For the beam at its focus (all of it inside the aperture; its peak below 1 mm and 0.35 s, ICNIRP note c); OD ${odLens.od.toFixed(2)} for the ${fmtNum(b0 * 1e3)} mm beam at the lens`}
           />
         </div>
       ) : (
-        <p className="text-amber-300 mb-6">The eye limits cover 180 nm to 1 mm.</p>
+        <p className="text-signal mb-6">The eye limits cover 180 nm to 1 mm.</p>
       )}
 
       {valid && P > 0 ? (
         <HazardRatioChart ratios={ratios} rMin={rMin} rMax={rMax} markers={markers} />
       ) : null}
-      <p className="text-xs text-gray-500 mt-2 mb-6">
+      <p className="text-xs text-legend-3 mt-2 mb-6">
         Exposure over each eye limit against distance beyond the focus (log scales); above 1 the limit is exceeded.
       </p>
 
-      <div className="text-sm text-gray-400 space-y-2">
+      <div className="text-sm text-legend-2 space-y-2">
         <p>
           Tissue: the power density is the clinical P/A over the 1/e² spot (the peak of a Gaussian spot is twice it). The
           thermal relaxation time is the time for the centre of a Gaussian temperature profile of 1/e diameter d to cool

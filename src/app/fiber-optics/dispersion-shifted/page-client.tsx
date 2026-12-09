@@ -57,7 +57,7 @@ export default function DispersionShiftedCalculator() {
 
   const exceeds = fiberLength * km > calc.Lmax;
   const row = (label: string, value: string, cls = "font-mono") => (
-    <div className="flex justify-between"><span className="text-gray-400">{label}</span><span className={cls}>{value}</span></div>
+    <div className="flex justify-between"><span className="text-legend-2">{label}</span><span className={cls}>{value}</span></div>
   );
   const show = (v: number, digits: number, unit: string) =>
     !valid ? "—" : v === Infinity ? "∞" : Number.isFinite(v) ? `${v.toFixed(digits)} ${unit}` : "—";
@@ -69,7 +69,7 @@ export default function DispersionShiftedCalculator() {
             <div>
               <label className="block text-sm font-medium mb-2">Fiber Type</label>
               <select value={key} onChange={(e) => setFiberKey(e.target.value)}
-                className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:border-blue-500 focus:outline-none">
+                className="w-full bg-raised border border-legend-3/35 rounded-lg px-4 py-2 focus:border-phosphor focus:outline-none">
                 {KEYS.map(k => <option key={k} value={k}>{FIBER_PRESETS[k].label}</option>)}
               </select>
             </div>
@@ -80,29 +80,29 @@ export default function DispersionShiftedCalculator() {
           </div>
 
           <div className="space-y-4">
-            <div className="bg-gray-900 rounded-lg p-6 border border-gray-800">
+            <div className="bg-module rounded-lg p-6 border border-seam">
               <h2 className="text-lg font-semibold mb-4">Results</h2>
               <div className="space-y-3">
                 {row("Zero-dispersion λ₀:", key !== "G652" && !(calc.lambda0 >= BAND_MIN * nm && calc.lambda0 <= BAND_MAX * nm) ? "outside 1460–1625 nm" : show(calc.lambda0 / nm, 0, "nm"))}
                 {row("Dispersion slope S(λ):", show(calc.S / PS_NM2_KM, 4, "ps/(nm²·km)"))}
-                {row("D(λ):", show(calc.D / PS_NM_KM, 2, "ps/(nm·km)"), "font-mono text-lg text-blue-400")}
+                {row("D(λ):", show(calc.D / PS_NM_KM, 2, "ps/(nm·km)"), "font-mono text-lg text-legend")}
                 {row("Accumulated D·L:", show(calc.total / (PS_NM_KM * km), 0, "ps/nm"))}
                 {row("Attenuation (typical):", `${p.alphaDbPerKm} dB/km`)}
                 {row("Fibre loss:", show(calc.loss, 1, "dB"))}
-                {row("Dispersion-limited length:", show(calc.Lmax / km, 1, "km"), valid && exceeds ? "font-mono text-red-400" : "font-mono text-green-400")}
+                {row("Dispersion-limited length:", show(calc.Lmax / km, 1, "km"), valid && exceeds ? "font-mono text-signal" : "font-mono text-phosphor")}
               </div>
               {valid && (
-                <p className={`mt-2 text-xs ${exceeds ? "text-red-400" : "text-green-400"}`}>
+                <p className={`mt-2 text-xs ${exceeds ? "text-signal" : "text-phosphor"}`}>
                   {exceeds ? "entered length exceeds L_max" : "within limit"}
                 </p>
               )}
               {valid && calc.Lmax / km > 1000 && (
-                <p className="mt-2 text-xs text-yellow-400">PMD and fibre nonlinearity, not included, limit such links first</p>
+                <p className="mt-2 text-xs text-legend">PMD and fibre nonlinearity, not included, limit such links first</p>
               )}
-              <p className="mt-3 text-xs text-gray-500">Limit: 4Bσ ≤ 1 on the output rms width, with the input pulse width chosen to minimise it (Agrawal; covers broad and narrow sources and β₃ at λ₀).</p>
+              <p className="mt-3 text-xs text-legend-3">Limit: 4Bσ ≤ 1 on the output rms width, with the input pulse width chosen to minimise it (Agrawal; covers broad and narrow sources and β₃ at λ₀).</p>
             </div>
-            <div className="bg-gray-900 rounded-lg p-4 border border-gray-800">
-              <h3 className="text-sm font-medium text-gray-400 mb-2">Formulas</h3>
+            <div className="bg-module rounded-lg p-4 border border-seam">
+              <h3 className="text-sm font-medium text-legend-2 mb-2">Formulas</h3>
               <p className="font-mono text-sm">D(λ) = D₁₅₅₀ + S·(λ − 1550 nm)</p>
               <p className="font-mono text-sm mt-1">G.652: D(λ) = (S₀/4)(λ − λ₀⁴/λ³)</p>
               <p className="font-mono text-sm mt-1">σ_D = L·√((Dσ_λ)² + ½(Sσ_λ²)²)</p>
@@ -111,7 +111,7 @@ export default function DispersionShiftedCalculator() {
           </div>
         </div>
 
-        <div className="mt-8 bg-gray-900 rounded-lg p-6 border border-gray-800">
+        <div className="mt-8 bg-module rounded-lg p-6 border border-seam">
           <ChartPanel bare data={plotData} layout={layout} />
         </div>
     </>

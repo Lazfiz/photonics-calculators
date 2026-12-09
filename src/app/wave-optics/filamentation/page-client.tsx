@@ -83,20 +83,20 @@ export default function FilamentationPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Critical power P_cr" value={`${fmt(Pcr * 1e-6)} MW`} subtext={`3.77 λ²/(8π n₀ n₂); ${fmt(energyAtPcr * 1e6)} µJ at this duration`} tone="blue" />
-        <ResultCard label="Peak power" value={`${fmt(power * 1e-6)} MW`} subtext={`0.9394 E/FWHM; P/P_cr = ${fmt(ratio)}`} tone={collapses ? "green" : "red"} />
+        <ResultCard label="Critical power P_cr" value={`${fmt(Pcr * 1e-6)} MW`} subtext={`3.77 λ²/(8π n₀ n₂); ${fmt(energyAtPcr * 1e6)} µJ at this duration`} />
+        <ResultCard label="Peak power" value={`${fmt(power * 1e-6)} MW`} subtext={`0.9394 E/FWHM; P/P_cr = ${fmt(ratio)}`} status={collapses ? "green" : "red"} />
         <ResultCard
           label="Collapse distance"
           value={collapses ? fmtLength(zHere) : "none"}
           subtext={collapses
             ? Number.isFinite(f) ? `collimated z_sf = ${fmtLength(zsf)}; 1/z′ = 1/z_sf + 1/f` : "Marburger, collimated beam"
             : "P ≤ P_cr: Kerr focusing only slows diffraction"}
-          tone="purple"
+
         />
-        <ResultCard label="Rayleigh range z_R" value={fmtLength(zR)} subtext="π n₀ w²/λ inside the medium" tone="cyan" />
+        <ResultCard label="Rayleigh range z_R" value={fmtLength(zR)} subtext="π n₀ w²/λ inside the medium" />
       </div>
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>Above the critical power the Kerr lens beats diffraction and a Gaussian beam self-focuses. A collimated beam
           collapses after z_sf = 0.367 z_R / √((√(P/P_cr) − 0.852)² − 0.0219), Dawes and Marburger&apos;s fit to numerical
           solutions. Near the collapse the intensity climbs until multiphoton ionisation makes a plasma that defocuses the
@@ -104,7 +104,7 @@ export default function FilamentationPage() {
           filament forms. The filament&apos;s length and plasma density need a full propagation model; this page gives the
           threshold and where the filament starts. P uses the pulse&apos;s peak power, which self-focuses first. Far above
           P_cr, small irregularities in the beam make it break into several filaments.</p>
-        {lensNote && <p className="text-yellow-400">{lensNote}</p>}
+        {lensNote && <p className="text-legend">{lensNote}</p>}
       </div>
 
       <SimpleLineChart title="Collapse distance against peak power" xLabel="Peak power (MW)" yLabel="Collapse distance (mm)" series={curves} xScale="log" yScale="log" />

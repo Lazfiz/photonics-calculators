@@ -65,7 +65,7 @@ export default function CircularDichroismPage() {
 
   return (
     <>
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 text-gray-300 text-sm font-mono space-y-1">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6 text-legend text-sm font-mono space-y-1">
         <p>ΔA = A<sub>L</sub> − A<sub>R</sub> = Δε c l, &nbsp;tan θ = tanh(ln 10 · ΔA / 4)</p>
         <p>θ (mdeg) ≈ 32 980 ΔA &nbsp;(small ΔA), &nbsp;[θ] = 3298.2 Δε &nbsp;(deg·cm²·dmol⁻¹, Δε in M⁻¹cm⁻¹)</p>
         <p>g = 2ΔA / (A<sub>L</sub> + A<sub>R</sub>), &nbsp;[θ]<sub>MRE</sub> = [θ] / (N − 1), &nbsp;S/N ∝ A·10<sup>−A/2</sup> (best at A = 2/ln 10)</p>
@@ -78,31 +78,31 @@ export default function CircularDichroismPage() {
         <ValidatedNumberInput label="Path length l (mm)" value={l_mm} onChange={setL} min={0} max={100} step="0.1" />
         <ValidatedNumberInput label="Residues N (0 = not a protein)" value={residues} onChange={setN} min={0} max={100000} step="1" />
       </div>
-      <p className="text-xs text-gray-500 mb-6">
+      <p className="text-xs text-legend-3 mb-6">
         Δε needs c &gt; 0 and l &gt; 0. The mean-residue ellipticity is shown for a whole number of residues N ≥ 2 and uses N − 1 peptide bonds.
         {residues > 0 && !Number.isInteger(residues) ? " Enter N as a whole number." : ""}
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="ΔA = A_L − A_R" value={val(dA, 5)} tone="blue" />
-        <ResultCard label="Ellipticity θ (exact)" value={val(theta_mdeg, 3, " mdeg")} tone="green"
+        <ResultCard label="ΔA = A_L − A_R" value={val(dA, 5)} />
+        <ResultCard label="Ellipticity θ (exact)" value={val(theta_mdeg, 3, " mdeg")}
           subtext={`small-angle ${val(thetaLin_mdeg, 3, " mdeg")}`} />
-        <ResultCard label="Δε" value={val(dEps * DELTA_EPS_CONV_PER_SI, 3, " M⁻¹cm⁻¹")} tone="yellow"
+        <ResultCard label="Δε" value={val(dEps * DELTA_EPS_CONV_PER_SI, 3, " M⁻¹cm⁻¹")}
           subtext={Number.isFinite(dEps) ? undefined : "Needs c > 0 and l > 0."} />
-        <ResultCard label="Molar ellipticity [θ]" value={sci(molar * MOLAR_ELLIPTICITY_CONV_PER_SI, " deg·cm²·dmol⁻¹")} tone="purple" />
+        <ResultCard label="Molar ellipticity [θ]" value={sci(molar * MOLAR_ELLIPTICITY_CONV_PER_SI, " deg·cm²·dmol⁻¹")} />
         {residues >= 2 && (
-          <ResultCard label="Mean-residue ellipticity" value={sci(mre * MOLAR_ELLIPTICITY_CONV_PER_SI, " deg·cm²·dmol⁻¹")} tone="orange"
+          <ResultCard label="Mean-residue ellipticity" value={sci(mre * MOLAR_ELLIPTICITY_CONV_PER_SI, " deg·cm²·dmol⁻¹")}
             subtext={Number.isFinite(mre) ? `[θ] / (N − 1), N = ${residues}` : "N must be a whole number."} />
         )}
-        <ResultCard label="Dissymmetry factor g" value={val(g, 5)} tone="cyan" subtext="2ΔA / (A_L + A_R)" />
-        <ResultCard label="Mean absorbance" value={val(meanA, 4)} tone="blue" subtext={`optimum for S/N: ${fix(CD_OPTIMUM_ABSORBANCE, 3)}`} />
-        <ResultCard label="Relative S/N" value={val(snr, 3)} tone="green" subtext="1 at the optimum (shot-noise limit)" />
+        <ResultCard label="Dissymmetry factor g" value={val(g, 5)} subtext="2ΔA / (A_L + A_R)" />
+        <ResultCard label="Mean absorbance" value={val(meanA, 4)} subtext={`optimum for S/N: ${fix(CD_OPTIMUM_ABSORBANCE, 3)}`} />
+        <ResultCard label="Relative S/N" value={val(snr, 3)} subtext="1 at the optimum (shot-noise limit)" />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-        <h3 className="text-sm text-gray-400 mb-2">Relative CD signal-to-noise against absorbance</h3>
+      <div className="bg-module border border-seam rounded-lg p-4">
+        <h3 className="text-sm text-legend-2 mb-2">Relative CD signal-to-noise against absorbance</h3>
         <ChartPanel bare data={chart} layout={layout} />
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           At fixed g the shot-noise-limited S/N is proportional to A·10<sup>−A/2</sup>: it peaks at A = {fix(CD_OPTIMUM_ABSORBANCE, 3)}{" "}
           and falls on either side, so adjust c or l to bring the mean absorbance close to it.
         </p>

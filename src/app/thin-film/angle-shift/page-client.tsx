@@ -45,14 +45,14 @@ export default function AngleShiftPage() {
       </div>
 
       {!valid && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           No result: the index must be at least 1, the wavelength positive, the angle between 0° and 89° and the maximum angle between 1° and 89°.
         </p>
       )}
 
-      <div className="bg-gray-900 rounded p-4 mb-6">
-        <p className="text-gray-300">Effective λ at {angle}° = <span className="text-blue-400 font-mono">{Number.isFinite(atAngle) ? `${atAngle.toFixed(1)} nm` : "—"}</span></p>
-        <p className="text-gray-300">Blue shift at {angle}° = <span className="text-blue-400 font-mono">{Number.isFinite(atAngle) ? `${(designWl - atAngle).toFixed(1)} nm` : "—"}</span></p>
+      <div className="bg-module rounded p-4 mb-6">
+        <p className="text-legend">Effective λ at {angle}° = <span className="text-legend font-mono">{Number.isFinite(atAngle) ? `${atAngle.toFixed(1)} nm` : "—"}</span></p>
+        <p className="text-legend">Blue shift at {angle}° = <span className="text-legend font-mono">{Number.isFinite(atAngle) ? `${(designWl - atAngle).toFixed(1)} nm` : "—"}</span></p>
       </div>
 
       <ChartPanel data={chartData} layout={{ paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#9ca3af" }, xaxis: { title: "Angle of Incidence (°)", gridcolor: "#374151" }, yaxis: { title: "Effective λ (nm)", gridcolor: "#374151" }, margin: { t: 20, b: 40, l: 60, r: 20 }, autosize: true }} />

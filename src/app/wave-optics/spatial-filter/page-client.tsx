@@ -74,31 +74,31 @@ export default function SpatialFilterPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-4">
-        <ResultCard label="Focal spot 1/e² diameter 2w_f" value={`${fmt(2 * w_um)} µm`} subtext={m2 > 1 ? `TEM₀₀: ${fmt(2 * wf * 1e6)} µm` : "w_f = M²λf/(πw_in)"} tone="blue" />
-        <ResultCard label="Recommended pinhole 3w_f" value={`${fmt(recommended_um)} µm`} subtext="1.5 × the spot diameter: passes 98.89 %" tone="green" />
-        <ResultCard label="Smallest pinhole for 99 %" value={`${fmt(d99_um)} µm`} tone="green" />
-        <ResultCard label="Your pinhole passes" value={pct(T)} subtext={`${fmt(pinhole_um / (2 * w_um), 3)} × the spot diameter`} tone="yellow" />
+        <ResultCard label="Focal spot 1/e² diameter 2w_f" value={`${fmt(2 * w_um)} µm`} subtext={m2 > 1 ? `TEM₀₀: ${fmt(2 * wf * 1e6)} µm` : "w_f = M²λf/(πw_in)"} />
+        <ResultCard label="Recommended pinhole 3w_f" value={`${fmt(recommended_um)} µm`} subtext="1.5 × the spot diameter: passes 98.89 %" />
+        <ResultCard label="Smallest pinhole for 99 %" value={`${fmt(d99_um)} µm`} />
+        <ResultCard label="Your pinhole passes" value={pct(T)} subtext={`${fmt(pinhole_um / (2 * w_um), 3)} × the spot diameter`} />
       </div>
       <div className="grid gap-4 sm:grid-cols-3 mb-6">
-        <ResultCard label="Finest input structure passed" value={`${fmt(cutoffPeriod_um)} µm period`} subtext="Noise of shorter period, λf/a, is blocked" tone="purple" />
-        <ResultCard label="Output beam 1/e² diameter" value={`${fmt(dOut_mm)} mm`} subtext="After the collimating lens, uncut beam" tone="cyan" />
-        <ResultCard label="Airy diameter 2.44λf/D (flat-top input)" value={`${fmt(airy_um)} µm`} subtext="For comparison: a uniformly filled aperture" tone="orange" />
+        <ResultCard label="Finest input structure passed" value={`${fmt(cutoffPeriod_um)} µm period`} subtext="Noise of shorter period, λf/a, is blocked" />
+        <ResultCard label="Output beam 1/e² diameter" value={`${fmt(dOut_mm)} mm`} subtext="After the collimating lens, uncut beam" />
+        <ResultCard label="Airy diameter 2.44λf/D (flat-top input)" value={`${fmt(airy_um)} µm`} subtext="For comparison: a uniformly filled aperture" />
       </div>
 
       {T < 0.9 && (
-        <p className="mb-6 rounded-lg border border-yellow-700 bg-yellow-950/40 p-3 text-sm text-yellow-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           The pinhole clips the Gaussian itself: it passes {pct(T)} and adds diffraction rings to the output beam (lower
           chart). A pinhole of about 1.5 × the spot diameter keeps the beam clean while still blocking the noise.
         </p>
       )}
       {m2 > 1 && (
-        <p className="mb-6 rounded-lg border border-gray-700 bg-gray-900/60 p-3 text-sm text-gray-300">
+        <p className="mb-6 rounded-lg border border-legend-3/35 bg-module/60 p-3 text-sm text-legend">
           For M² &gt; 1 the spot and the throughput use a Gaussian M² times wider: an estimate. A spatial filter passes the
           TEM₀₀ part and strips the rest, so the real throughput of a poor beam is lower.
         </p>
       )}
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>w<sub>f</sub> = M²λf/(πw<sub>in</sub>), &nbsp; T = 1 − exp(−2a²/w<sub>f</sub>²) for a pinhole of radius a</p>
         <p>Output field: E(ρ) ∝ ∫₀ᵃ exp(−r²/w<sub>f</sub>²) J₀(2πrρ/(λf₂)) r dr, the Hankel transform of the cut Gaussian.</p>
       </div>

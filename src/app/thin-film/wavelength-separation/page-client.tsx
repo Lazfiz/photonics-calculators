@@ -72,18 +72,18 @@ export default function WavelengthSeparationPage() {
         <ValidatedNumberInput label="λ₂/λ₁" value={sepRatio} onChange={setSepRatio} min={1.05} max={3} step="0.05" />
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6 space-y-1">
-        <p className="text-gray-300">λ₁ = <span className="text-blue-400 font-mono">{lambda1} nm</span>, λ₂ = <span className="text-blue-400 font-mono">{lambda2.toFixed(0)} nm</span></p>
-        <p className="text-gray-300">R<sub>A</sub>(λ₁) = <span className="text-blue-400 font-mono">{pct(RA1)}</span></p>
-        <p className="text-gray-300">T<sub>A</sub>(λ₂) = 1 − R<sub>A</sub>(λ₂) = <span className="text-blue-400 font-mono">{pct(TA2)}</span> (stack A alone)</p>
-        <p className="text-gray-300">Smallest λ₂/λ₁ for separate stop bands = <span className="text-green-400 font-mono">{Number.isFinite(minRatio) ? minRatio.toFixed(3) : "—"}</span></p>
+      <div className="bg-module rounded p-4 mb-6 space-y-1">
+        <p className="text-legend">λ₁ = <span className="text-legend font-mono">{lambda1} nm</span>, λ₂ = <span className="text-legend font-mono">{lambda2.toFixed(0)} nm</span></p>
+        <p className="text-legend">R<sub>A</sub>(λ₁) = <span className="text-legend font-mono">{pct(RA1)}</span></p>
+        <p className="text-legend">T<sub>A</sub>(λ₂) = 1 − R<sub>A</sub>(λ₂) = <span className="text-legend font-mono">{pct(TA2)}</span> (stack A alone)</p>
+        <p className="text-legend">Smallest λ₂/λ₁ for separate stop bands = <span className="text-legend font-mono">{Number.isFinite(minRatio) ? minRatio.toFixed(3) : "—"}</span></p>
         {overlap && (
-          <p className="text-yellow-400 text-sm">
+          <p className="text-legend text-sm">
             λ₂/λ₁ = {sepRatio.toFixed(3)} is below {minRatio.toFixed(3)}: the stop bands overlap.
           </p>
         )}
-        <p className="text-gray-300">Total layers (combined) = <span className="text-blue-400 font-mono">{layerCount}</span></p>
-        <p className="text-gray-300 text-xs mt-2">Each stack: (HL)<sup>N</sup>. Combined: Stack₁ | Stack₂ on substrate.</p>
+        <p className="text-legend">Total layers (combined) = <span className="text-legend font-mono">{layerCount}</span></p>
+        <p className="text-legend text-xs mt-2">Each stack: (HL)<sup>N</sup>. Combined: Stack₁ | Stack₂ on substrate.</p>
       </div>
 
       <ChartPanel data={chartData} layout={{

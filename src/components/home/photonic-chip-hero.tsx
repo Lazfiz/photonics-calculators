@@ -340,7 +340,7 @@ export default function PhotonicChipHero({ branches }: PhotonicChipHeroProps) {
                 <span>{hoveredVisual.formulaLabel}</span>
                 <code className="text-[12.5px] text-phosphor">{hoveredVisual.formula}</code>
               </div>
-              <ul className="mt-1 divide-y divide-black/35">
+              <ul className="mt-1 divide-y divide-seam/35">
                 {hoveredBranch.calculators.map((calc) => (
                   <li key={calc.href}>
                     <Link href={calc.href} className="jack min-h-[34px] py-0.5">

@@ -14,10 +14,10 @@ const nm = (x: number) => (x * 1e9).toFixed(1);
 
 function Card({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone: string }) {
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-      <p className="text-sm text-gray-400">{label}</p>
+    <div className="bg-module border border-seam rounded-lg p-4">
+      <p className="text-sm text-legend-2">{label}</p>
       <p className={`text-xl font-bold ${tone}`}>{value}</p>
-      {sub && <p className="text-xs text-gray-400">{sub}</p>}
+      {sub && <p className="text-xs text-legend-2">{sub}</p>}
     </div>
   );
 }
@@ -52,10 +52,10 @@ export default function ColorCentersPage() {
       <div className="mb-6">
         <label htmlFor="center" className="block text-sm font-medium mb-2">Centre</label>
         <select id="center" value={id} onChange={(e) => choose(e.target.value)}
-          className="w-full sm:w-80 bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:border-blue-500 focus:outline-none">
+          className="w-full sm:w-80 bg-raised border border-legend-3/35 rounded-lg px-4 py-2 focus:border-phosphor focus:outline-none">
           {IDS.map((k) => <option key={k} value={k}>{COLOR_CENTERS[k].name} in {COLOR_CENTERS[k].host}</option>)}
         </select>
-        <p className="text-xs text-gray-400 mt-2">
+        <p className="text-xs text-legend-2 mt-2">
           Choosing a centre fills its band maxima at room temperature{Number.isFinite(center.sigmaA)
             ? ` and its absorption cross-section at ${nm(center.sigmaLambda)} nm`
             : "; no cross-section is cited for it, so enter one to get the absorption"}. Edit any value for another centre.
@@ -72,29 +72,29 @@ export default function ColorCentersPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
         <Card label="Stokes Shift" value={show(s.energyEv, () => `${s.energyEv.toFixed(3)} eV`)}
-          sub={show(s.wavenumber, () => `${(s.wavenumber / 100).toFixed(0)} cm⁻¹, ${((emPeak - absPeak) * 1e9).toFixed(1)} nm`)} tone="text-yellow-400" />
+          sub={show(s.wavenumber, () => `${(s.wavenumber / 100).toFixed(0)} cm⁻¹, ${((emPeak - absPeak) * 1e9).toFixed(1)} nm`)} tone="text-legend" />
         <Card label="Quantum Defect" value={show(s.quantumDefect, () => `${(s.quantumDefect * 100).toFixed(1)} %`)}
-          sub="1 − λ_abs/λ_em: energy left as heat per photon at unit quantum yield" tone="text-red-400" />
+          sub="1 − λ_abs/λ_em: energy left as heat per photon at unit quantum yield" tone="text-legend" />
         <Card label="Zero-Phonon Line" value={absRaw > 0 || emRaw > 0 ? "—" : show(center.zpl, () => `${nm(center.zpl)} nm`)}
-          sub={absRaw > 0 || emRaw > 0 ? "preset peaks edited" : Number.isFinite(center.zpl) ? "between the band maxima" : "not listed for this centre"} tone="text-gray-200" />
+          sub={absRaw > 0 || emRaw > 0 ? "preset peaks edited" : Number.isFinite(center.zpl) ? "between the band maxima" : "not listed for this centre"} tone="text-legend" />
         <Card label="Absorption Coefficient α" value={show(r.alpha, () => `${(r.alpha / 100).toPrecision(4)} cm⁻¹`)}
-          sub={Number.isFinite(sigmaA) ? "σN at the cross-section's wavelength" : "enter a cross-section"} tone="text-yellow-400" />
-        <Card label="Optical Density" value={show(od, () => od.toPrecision(4))} sub="αd/ln 10" tone="text-gray-200" />
+          sub={Number.isFinite(sigmaA) ? "σN at the cross-section's wavelength" : "enter a cross-section"} tone="text-legend" />
+        <Card label="Optical Density" value={show(od, () => od.toPrecision(4))} sub="αd/ln 10" tone="text-legend" />
         <Card label="Transmitted" value={show(r.transmission, () => `${(r.transmission * 100).toPrecision(4)} %`)}
-          sub="e^(−αd), no surface reflections" tone="text-green-400" />
+          sub="e^(−αd), no surface reflections" tone="text-legend" />
       </div>
       {s.energyEv < 0 && (
-        <p role="alert" className="mb-8 rounded-lg border border-yellow-700 bg-yellow-950 p-3 text-sm text-yellow-200">
+        <p role="alert" className="mb-8 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           The emission peak is below the absorption peak: an anti-Stokes shift, which band maxima of a single centre do
           not show. Check the two wavelengths.
         </p>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8 overflow-x-auto">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8 overflow-x-auto">
         <h2 className="text-lg font-semibold mb-3">Preset Centres</h2>
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-gray-400 border-b border-gray-800">
+            <tr className="text-legend-2 border-b border-seam">
               <th className="text-left py-1">Centre</th><th className="text-right py-1">Absorption (nm)</th>
               <th className="text-right py-1">ZPL (nm)</th><th className="text-right py-1">Emission (nm)</th>
               <th className="text-right py-1">Stokes (eV)</th><th className="text-right py-1">σ_a (×10⁻¹⁷ cm²)</th>
@@ -105,7 +105,7 @@ export default function ColorCentersPage() {
               const cc = COLOR_CENTERS[k];
               const ss = stokesShift(cc.absorptionPeak, cc.emissionPeak);
               return (
-                <tr key={k} className="border-b border-gray-800/50">
+                <tr key={k} className="border-b border-seam/50">
                   <td className="py-1">{cc.name} ({cc.host})</td>
                   <td className="text-right py-1">{nm(cc.absorptionPeak)}</td>
                   <td className="text-right py-1">{show(cc.zpl, () => nm(cc.zpl))}</td>
@@ -119,14 +119,14 @@ export default function ColorCentersPage() {
         </table>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-3">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2 font-mono">
+        <div className="text-sm text-legend space-y-2 font-mono">
           <p>ΔE = hc(1/λ_abs − 1/λ_em)</p>
           <p>quantum defect = 1 − λ_abs/λ_em</p>
           <p>α = σN; OD = αd/ln 10; T = e^(−αd)</p>
         </div>
-        <p className="text-xs text-gray-400 mt-3">
+        <p className="text-xs text-legend-2 mt-3">
           The lattice relaxes after absorption, so a centre emits at lower energy than it absorbs: the Stokes shift
           between the band maxima. In the linear coupling model it is about 2Sħω, with S the Huang–Rhys factor and
           ħω the phonon energy, but that holds only approximately. Band maxima only; band shapes, their temperature

@@ -32,10 +32,10 @@ const PRESETS = [
 
 function Card({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone: string }) {
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-      <p className="text-sm text-gray-400">{label}</p>
+    <div className="bg-module border border-seam rounded-lg p-4">
+      <p className="text-sm text-legend-2">{label}</p>
       <p className={`text-xl font-bold ${tone}`}>{value}</p>
-      {sub && <p className="text-xs text-gray-400">{sub}</p>}
+      {sub && <p className="text-xs text-legend-2">{sub}</p>}
     </div>
   );
 }
@@ -147,11 +147,11 @@ export default function FiberAmplifierCalculator() {
       <div className="mb-6">
         <label htmlFor="preset" className="block text-sm font-medium mb-2">Load measured values</label>
         <select id="preset" value="" onChange={(e) => loadPreset(e.target.value)}
-          className="w-full sm:w-80 bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:border-blue-500 focus:outline-none">
+          className="w-full sm:w-80 bg-raised border border-legend-3/35 rounded-lg px-4 py-2 focus:border-phosphor focus:outline-none">
           <option value="" disabled>Choose a preset…</option>
           {PRESETS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select>
-        <p className="text-xs text-gray-400 mt-2">
+        <p className="text-xs text-legend-2 mt-2">
           Presets fill measured cross-sections (Er in alumino-germanosilicate, Barnes et al. 1991; Yb in aluminosilicate,
           Melkumov et al. 2004; Tm in Al/La silica, Agger &amp; Povlsen 2006, signal at 1900 nm; Ho in silica, Le Gouët et
           al. 2020, signal at 2120 nm). They vary with the
@@ -177,32 +177,32 @@ export default function FiberAmplifierCalculator() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <Card label="Signal Gain" value={show(calc.gain, () => `${calc.gain.toFixed(2)} dB`)} sub={Number.isFinite(calc.gain) ? `full-inversion bound ${calc.fullInv.toFixed(1)} dB` : "signal fully absorbed"} tone={calc.gain > 25 ? "text-yellow-400" : "text-green-400"} />
-        <Card label="Output Signal" value={show(calc.outDbm, () => `${calc.outDbm.toFixed(2)} dBm`)} sub={show(calc.outDbm, () => `${(10 ** (calc.outDbm / 10)).toPrecision(4)} mW`)} tone="text-blue-400" />
-        <Card label="Noise Figure" value={show(calc.nf, () => `${calc.nf.toFixed(2)} dB`)} sub="signal–spontaneous limit, ≥ 3 dB at high gain" tone="text-yellow-400" />
-        <Card label="Residual Pump" value={`${calc.pumpOut.toPrecision(4)} mW`} sub={`${((100 * calc.pumpOut) / Math.max(pump_mW, 1e-30)).toFixed(1)} % of launched`} tone="text-purple-400" />
-        <Card label="Small-Signal Absorption" value={`${calc.alphaP.toPrecision(4)} dB/m`} sub={`at the pump; ${calc.alphaS.toPrecision(4)} dB/m at the signal`} tone="text-gray-200" />
-        <Card label="Signal Saturation Power" value={show(calc.pSat, () => `${calc.pSat.toPrecision(4)} mW`)} sub="hνA/(Γ(σ_a + σ_e)τ)" tone="text-gray-200" />
-        <Card label="Upper-State Fraction n₂" value={`${calc.n2In.toFixed(3)} → ${calc.n2Out.toFixed(3)}`} sub="input → output end" tone="text-gray-200" />
+        <Card label="Signal Gain" value={show(calc.gain, () => `${calc.gain.toFixed(2)} dB`)} sub={Number.isFinite(calc.gain) ? `full-inversion bound ${calc.fullInv.toFixed(1)} dB` : "signal fully absorbed"} tone={calc.gain > 25 ? "text-signal" : "text-phosphor"} />
+        <Card label="Output Signal" value={show(calc.outDbm, () => `${calc.outDbm.toFixed(2)} dBm`)} sub={show(calc.outDbm, () => `${(10 ** (calc.outDbm / 10)).toPrecision(4)} mW`)} tone="text-legend" />
+        <Card label="Noise Figure" value={show(calc.nf, () => `${calc.nf.toFixed(2)} dB`)} sub="signal–spontaneous limit, ≥ 3 dB at high gain" tone="text-legend" />
+        <Card label="Residual Pump" value={`${calc.pumpOut.toPrecision(4)} mW`} sub={`${((100 * calc.pumpOut) / Math.max(pump_mW, 1e-30)).toFixed(1)} % of launched`} tone="text-legend" />
+        <Card label="Small-Signal Absorption" value={`${calc.alphaP.toPrecision(4)} dB/m`} sub={`at the pump; ${calc.alphaS.toPrecision(4)} dB/m at the signal`} tone="text-legend" />
+        <Card label="Signal Saturation Power" value={show(calc.pSat, () => `${calc.pSat.toPrecision(4)} mW`)} sub="hνA/(Γ(σ_a + σ_e)τ)" tone="text-legend" />
+        <Card label="Upper-State Fraction n₂" value={`${calc.n2In.toFixed(3)} → ${calc.n2Out.toFixed(3)}`} sub="input → output end" tone="text-legend" />
         <Card label="Best Length (0–3L)" value={charts.atEdge ? `≥ ${charts.bestLength.toPrecision(3)} m` : show(charts.bestGain, () => `${charts.bestLength.toPrecision(3)} m`)}
-          sub={charts.atEdge ? "gain still rising at 3L: the pump is not used up" : show(charts.bestGain, () => `${charts.bestGain.toFixed(2)} dB at this pump`)} tone="text-gray-200" />
+          sub={charts.atEdge ? "gain still rising at 3L: the pump is not used up" : show(charts.bestGain, () => `${charts.bestGain.toFixed(2)} dB at this pump`)} tone="text-legend" />
       </div>
 
       {calc.gain > 25 && (
-        <div role="alert" className="bg-yellow-900/30 border border-yellow-700 text-yellow-200 rounded-lg p-3 mb-8 text-sm">
+        <div role="alert" className="bg-signal/10 border border-signal/50 text-legend rounded-lg p-3 mb-8 text-sm">
           ASE self-saturation is not modelled; the real gain is lower above ≈ 20–25 dB.
         </div>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2 font-mono">
+        <div className="text-sm text-legend space-y-2 font-mono">
           <p>n₂/N = Σ Γ_kσ_akφ_k / (1/τ + Σ Γ_k(σ_ak + σ_ek)φ_k), φ_k = P_k/(hν_kA)</p>
           <p>dP_k/dz = Γ_k N (σ_ek n₂ − σ_ak n₁) P_k (n₁ = 1 − n₂), solved exactly (Saleh et al. 1990)</p>
           <p>NF = (1 + 2n_ASE)/G, n_ASE = G ∫ Γσ_e N n₂(z)/G(z) dz</p>
           <p>Full-inversion bound: G = 4.343·Γσ_e N L dB</p>
         </div>
-        <p className="text-xs text-gray-400 mt-3">
+        <p className="text-xs text-legend-2 mt-3">
           Two-level, co-propagating pump and signal at one wavelength each, uniform intensity over the doped area. ASE is
           not fed back into the inversion, so above about 20–25 dB of gain the model overestimates it, as it does with
           ion clustering, excited-state absorption or a backward pump. Er pumped at 980 nm is a two-level system here

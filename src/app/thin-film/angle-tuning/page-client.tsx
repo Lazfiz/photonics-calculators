@@ -76,10 +76,10 @@ export default function AngleTuningPage() {
         <ValidatedNumberInput label="Design λ₀ (nm)" value={designWl} onChange={setDesignWl} min={1} step="10" />
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6 space-y-1">
-        <p className="text-gray-300">Total layers = <span className="text-blue-400 font-mono">{numPairs * 2}</span></p>
-        <p className="text-gray-300 text-xs">Solid lines = TE (s-pol), Dashed = TM (p-pol). Each color = different angle.</p>
-        <p className="text-gray-300 text-xs font-mono">
+      <div className="bg-module rounded p-4 mb-6 space-y-1">
+        <p className="text-legend">Total layers = <span className="text-legend font-mono">{numPairs * 2}</span></p>
+        <p className="text-legend text-xs">Solid lines = TE (s-pol), Dashed = TM (p-pol). Each color = different angle.</p>
+        <p className="text-legend text-xs font-mono">
           λ_c(θ) ≈ λ₀(cos θ_H + cos θ_L)/2, cos θ_i = √(1 − (n₀ sin θ/n_i)²) (first order)
         </p>
       </div>

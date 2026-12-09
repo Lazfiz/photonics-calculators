@@ -73,9 +73,9 @@ export default function DielectricHRPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Design</span>
-          <select value={outer} onChange={(e) => setOuterKey(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Design</span>
+          <select value={outer} onChange={(e) => setOuterKey(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="high">(HL)ᴺH: high index on both faces</option>
             <option value="low">(LH)ᴺ: low index facing the incident medium</option>
           </select>
@@ -88,30 +88,30 @@ export default function DielectricHRPage() {
         <ValidatedNumberInput label="Pairs (N)" value={pairs} onChange={setPairs} min={1} max={40} step="1" />
       </div>
 
-      {!valid && <p className="text-yellow-400 text-sm mb-6">Set n<sub>H</sub> above n<sub>L</sub>, positive indices and λ₀ in 100–20 000 nm.</p>}
+      {!valid && <p className="text-legend text-sm mb-6">Set n<sub>H</sub> above n<sub>L</sub>, positive indices and λ₀ in 100–20 000 nm.</p>}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Reflectance at λ₀</p>
-          <p className="text-2xl font-bold text-blue-400">{Number.isFinite(R0) ? `${(R0 * 100).toFixed(4)} %` : "—"}</p>
-          <p className="text-sm text-gray-500 mt-1">1 − R = {Number.isFinite(R0) ? (1 - R0).toExponential(2) : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Reflectance at λ₀</p>
+          <p className="text-2xl font-bold text-legend">{Number.isFinite(R0) ? `${(R0 * 100).toFixed(4)} %` : "—"}</p>
+          <p className="text-sm text-legend-3 mt-1">1 − R = {Number.isFinite(R0) ? (1 - R0).toExponential(2) : "—"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Stop band (R ≥ 50 %)</p>
-          <p className="text-2xl font-bold text-green-400">{hasBand ? nm(band.long - band.short, 0) : "—"}</p>
-          <p className="text-sm text-gray-500 mt-1">{hasBand ? `${nm(band.short)} – ${nm(band.long)}` : valid ? "R(λ₀) is below 50 %" : ""}</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Stop band (R ≥ 50 %)</p>
+          <p className="text-2xl font-bold text-legend">{hasBand ? nm(band.long - band.short, 0) : "—"}</p>
+          <p className="text-sm text-legend-3 mt-1">{hasBand ? `${nm(band.short)} – ${nm(band.long)}` : valid ? "R(λ₀) is below 50 %" : ""}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Group delay at λ₀</p>
-          <p className="text-2xl font-bold text-purple-400">{Number.isFinite(delay.groupDelay) ? `${(delay.groupDelay / FS).toFixed(3)} fs` : "—"}</p>
-          <p className="text-sm text-gray-500 mt-1">Semi-infinite stack: {Number.isFinite(delayLimit) ? `${(delayLimit / FS).toFixed(3)} fs` : "—"}; GDD(λ₀) = 0</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Group delay at λ₀</p>
+          <p className="text-2xl font-bold text-legend">{Number.isFinite(delay.groupDelay) ? `${(delay.groupDelay / FS).toFixed(3)} fs` : "—"}</p>
+          <p className="text-sm text-legend-3 mt-1">Semi-infinite stack: {Number.isFinite(delayLimit) ? `${(delayLimit / FS).toFixed(3)} fs` : "—"}; GDD(λ₀) = 0</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6 space-y-1">
-        <p className="text-gray-300">Zone of the infinite stack: <span className="text-blue-400 font-mono">{nm(zone.short)} – {nm(zone.long)}</span> ({nm(zone.long - zone.short, 0)}, Δg = {Number.isFinite(dg) ? dg.toFixed(4) : "—"})</p>
-        <p className="text-gray-300">Layers: <span className="text-blue-400 font-mono">{indices.length}</span>; d<sub>H</sub> = <span className="text-blue-400 font-mono">{nm(lambda0 / (4 * nH))}</span>, d<sub>L</sub> = <span className="text-blue-400 font-mono">{nm(lambda0 / (4 * nL))}</span></p>
-        <p className="text-gray-300 text-xs mt-2">
+      <div className="bg-module rounded p-4 mb-6 space-y-1">
+        <p className="text-legend">Zone of the infinite stack: <span className="text-legend font-mono">{nm(zone.short)} – {nm(zone.long)}</span> ({nm(zone.long - zone.short, 0)}, Δg = {Number.isFinite(dg) ? dg.toFixed(4) : "—"})</p>
+        <p className="text-legend">Layers: <span className="text-legend font-mono">{indices.length}</span>; d<sub>H</sub> = <span className="text-legend font-mono">{nm(lambda0 / (4 * nH))}</span>, d<sub>L</sub> = <span className="text-legend font-mono">{nm(lambda0 / (4 * nL))}</span></p>
+        <p className="text-legend text-xs mt-2">
           R(λ₀) = ((n₀ − Y)/(n₀ + Y))², each quarter-wave layer mapping the admittance Y → n²/Y from Y = n<sub>s</sub>. The stop band is
           the actual stack&apos;s, from λ₀ out to the first 50 % points (side lobes excluded); the zone λ₀/(1 ± Δg),
           Δg = (2/π) asin((n<sub>H</sub> − n<sub>L</sub>)/(n<sub>H</sub> + n<sub>L</sub>)), is the limit of many pairs. Group delay

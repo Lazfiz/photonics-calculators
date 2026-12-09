@@ -10,10 +10,10 @@ import { T_MAX, T_MIN } from "../../../physics/laser-safety/eye-exposure-limits"
 import { aelEnergy, cwClassLimit, type AelClass, type ClassOptions } from "../../../physics/laser-safety/laser-classes";
 
 const CLASSES: { cls: AelClass; name: string; color: string }[] = [
-  { cls: "1", name: "Class 1 / 1M", color: "#4ade80" },
-  { cls: "2", name: "Class 2 / 2M", color: "#facc15" },
-  { cls: "3R", name: "Class 3R", color: "#fb923c" },
-  { cls: "3B", name: "Class 3B", color: "#f87171" },
+  { cls: "1", name: "Class 1 / 1M", color: "#38b05c" },
+  { cls: "2", name: "Class 2 / 2M", color: "#b8921c" },
+  { cls: "3R", name: "Class 3R", color: "#ff6b1a" },
+  { cls: "3B", name: "Class 3B", color: "#d95f55" },
 ];
 
 // The A11 rows: Class 1 / 1M and Class 3R (3R at 1×, the cautious reading; see the schema's A11_CLASSES).
@@ -67,7 +67,7 @@ export default function AELLimitsPage() {
     return traces;
   }, [lambda, t, opts, euOpts, rows]);
 
-  const selectClass = "mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white";
+  const selectClass = "mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend";
   return (
     <>
       <LaserSafetyDisclaimer />
@@ -75,8 +75,8 @@ export default function AELLimitsPage() {
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={180} max={1000000} step="any" />
         <ValidatedNumberInput label="Emission duration (s)" value={emissionDuration} onChange={setEmissionDuration} min={1e-9} max={30000} step="any" />
         <ValidatedNumberInput label="Apparent source α (mrad)" value={alphaMrad} onChange={setAlphaMrad} min={0} max={100} step="any" />
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Time base above 400 nm</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Time base above 400 nm</span>
           <select value={longTerm} onChange={(e) => setLongTerm(Number(e.target.value))} className={selectClass}>
             <option value={0}>100 s</option>
             <option value={1}>30 000 s (intended long-term viewing)</option>
@@ -86,16 +86,16 @@ export default function AELLimitsPage() {
 
       {inRange ? (
         <div className="overflow-x-auto mb-8">
-          <table className="w-full text-sm text-gray-300">
+          <table className="w-full text-sm text-legend">
             <thead>
-              <tr className="border-b border-gray-700 text-gray-400 text-left">
+              <tr className="border-b border-legend-3/35 text-legend-2 text-left">
                 <th className="py-2 pr-4">Class</th>
                 <th className="py-2 pr-4">One emission of {fmtTime(t)}</th>
                 <th className="py-2 pr-4">CW (power through the stop)</th>
                 <th className="py-2">CW set by</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-800">
+            <tbody className="divide-y divide-seam">
               {rows.map((r) => (
                 <tr key={r.name}>
                   <td className="py-2 pr-4 font-medium" style={{ color: r.color }}>{r.name}</td>
@@ -109,17 +109,17 @@ export default function AELLimitsPage() {
                 </tr>
               ))}
               <tr>
-                <td className="py-2 pr-4 font-medium text-purple-400">Class 4</td>
+                <td className="py-2 pr-4 font-medium text-legend">Class 4</td>
                 <td className="py-2 pr-4" colSpan={3}>Anything above Class 3B</td>
               </tr>
             </tbody>
           </table>
         </div>
       ) : (
-        <p className="text-amber-300 mb-8">IEC 60825-1 covers 180 nm to 1 mm.</p>
+        <p className="text-signal mb-8">IEC 60825-1 covers 180 nm to 1 mm.</p>
       )}
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -127,13 +127,13 @@ export default function AELLimitsPage() {
           yaxis: { title: "AEL (J through the stop)", type: "log", gridcolor: "#374151" },
           margin: { t: 30, r: 30, b: 50, l: 70 },
         }} />
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           AEL of one emission against its duration, 1 ns to 30 000 s, at this wavelength, as energy through the stop
           (log scales). Class 2 exists only at 400–700 nm and Class 3R only from 302.5 nm.
         </p>
       </div>
 
-      <div className="text-sm text-gray-400 space-y-2">
+      <div className="text-sm text-legend-2 space-y-2">
         <p>
           An accessible emission limit (AEL) is the most a product may emit through a measurement stop: the eye&apos;s
           exposure limit times the stop&apos;s area for Classes 1, 1M, 2, 2M and 3R, fixed values for 3B. Here they are

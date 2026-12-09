@@ -72,13 +72,13 @@ export default function OpticalFrequencyCombPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Tooth nearest the centre" value={`${fmt(nuN / 1e12, 12)} THz`} subtext={`n = ${n0}; ν_n = n f_rep + f_ceo, f_ceo = ${fmt(fceo / 1e6, 6)} MHz`} tone="blue" />
-        <ResultCard label="CE phase slip per pulse" value={`${fmt(slip, 4)} rad`} subtext={`Δφ_CE = 2π f_ceo/f_rep = ${fmt(slip / Math.PI, 4)}π; ${Number.isFinite(repeat) ? `f_rep/f_ceo = ${fmt(repeat, 6)}` : "every pulse has the same CEP"}`} tone="purple" />
-        <ResultCard label="Teeth in the spectral FWHM" value={fmt(dnu / frep)} subtext={`transform-limited Gaussian, Δν = 0.4413/τ = ${fmt(dnu / 1e12)} THz`} tone="green" />
-        <ResultCard label="Optical cycles in the FWHM" value={fmt(tau / period, 3)} subtext={`period ${fmt(period * 1e15)} fs, pulse spacing ${fmt(1e9 / frep)} ns`} tone="cyan" />
+        <ResultCard label="Tooth nearest the centre" value={`${fmt(nuN / 1e12, 12)} THz`} subtext={`n = ${n0}; ν_n = n f_rep + f_ceo, f_ceo = ${fmt(fceo / 1e6, 6)} MHz`} />
+        <ResultCard label="CE phase slip per pulse" value={`${fmt(slip, 4)} rad`} subtext={`Δφ_CE = 2π f_ceo/f_rep = ${fmt(slip / Math.PI, 4)}π; ${Number.isFinite(repeat) ? `f_rep/f_ceo = ${fmt(repeat, 6)}` : "every pulse has the same CEP"}`} />
+        <ResultCard label="Teeth in the spectral FWHM" value={fmt(dnu / frep)} subtext={`transform-limited Gaussian, Δν = 0.4413/τ = ${fmt(dnu / 1e12)} THz`} />
+        <ResultCard label="Optical cycles in the FWHM" value={fmt(tau / period, 3)} subtext={`period ${fmt(period * 1e15)} fs, pulse spacing ${fmt(1e9 / frep)} ns`} />
       </div>
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>A mode-locked pulse train is a comb of teeth ν_n = n f_rep + f_ceo. When the carrier slips by Δφ_CE against the envelope
           from one pulse to the next, the whole comb shifts by f_ceo = (Δφ_CE/2π) f_rep from the harmonics of f_rep. An f-to-2f
           interferometer measures it as 2ν_n − ν_2n; locking f_ceo, or setting it to zero, stabilizes the carrier-envelope phase.

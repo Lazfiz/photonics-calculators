@@ -21,10 +21,10 @@ const tauGrid = (lo: number, hi: number) => Array.from({ length: CHART_POINTS + 
 
 function Card({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone: string }) {
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-      <p className="text-sm text-gray-400">{label}</p>
+    <div className="bg-module border border-seam rounded-lg p-4">
+      <p className="text-sm text-legend-2">{label}</p>
       <p className={`text-xl font-bold ${tone}`}>{value}</p>
-      {sub && <p className="text-xs text-gray-400">{sub}</p>}
+      {sub && <p className="text-xs text-legend-2">{sub}</p>}
     </div>
   );
 }
@@ -62,7 +62,7 @@ export default function DamageThresholdPage() {
 
   return (
     <>
-      <p className="text-sm text-gray-400 mb-4">
+      <p className="text-sm text-legend-2 mb-4">
         Enter the optic&apos;s rated damage threshold and the pulse duration it was measured at, from its data sheet
         (same wavelength as your laser). The defaults are an example, not a material value.
       </p>
@@ -77,40 +77,40 @@ export default function DamageThresholdPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
         <Card label="LIDT at Your Pulse" value={show(fTh, () => `${(fTh / J_CM2).toPrecision(4)} J/cm²`)}
-          sub={`F_ref (τ/τ_ref)^${exponent}`} tone="text-blue-400" />
+          sub={`F_ref (τ/τ_ref)^${exponent}`} tone="text-legend" />
         <Card label="Peak Fluence" value={show(fPeak, () => `${(fPeak / J_CM2).toPrecision(4)} J/cm²`)}
-          sub={show(fPeak, () => `2E/(πw²); mean over πw² ${(fPeak / 2 / J_CM2).toPrecision(4)} J/cm²`)} tone="text-yellow-400" />
+          sub={show(fPeak, () => `2E/(πw²); mean over πw² ${(fPeak / 2 / J_CM2).toPrecision(4)} J/cm²`)} tone="text-legend" />
         <Card label="Threshold / Peak" value={show(margin, () => (margin === Infinity ? "∞" : `${margin.toPrecision(3)}×`))}
           sub={margin >= 1 ? "below the rated threshold" : "at or above the rated threshold: damage likely"}
-          tone={margin >= 1 ? "text-green-400" : "text-red-400"} />
+          tone={margin >= 1 ? "text-phosphor" : "text-signal"} />
         <Card label="Energy at Threshold" value={show(eMax, () => (eMax >= 1 ? `${eMax.toPrecision(4)} J` : `${(eMax * 1000).toPrecision(4)} mJ`))}
-          sub="πw²F_th/2 for this beam" tone="text-gray-200" />
+          sub="πw²F_th/2 for this beam" tone="text-legend" />
       </div>
       {outsideScaling && (
-        <p role="alert" className="mb-8 rounded-lg border border-yellow-700 bg-yellow-950 p-3 text-sm text-yellow-200">
+        <p role="alert" className="mb-8 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           A pulse duration is below 20 ps, where damage is driven by multiphoton and avalanche ionisation and the
           threshold depends on τ more weakly than √τ: the scaled value is not reliable there.
         </p>
       )}
 
       {longPulse && (
-        <p role="alert" className="mb-8 rounded-lg border border-yellow-700 bg-yellow-950 p-3 text-sm text-yellow-200">
+        <p role="alert" className="mb-8 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           Beyond ≈ 1 µs heating approaches the long-pulse/CW regime; the √τ law isn&apos;t validated there.
         </p>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 my-8">
+      <div className="bg-module border border-seam rounded-lg p-4 my-8">
         <SimpleLineChart bare title="Damage threshold against pulse duration" xLabel="Pulse Duration (ns)" yLabel="Fluence (J/cm²)"
           series={series} xScale="log" yScale="log" />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-3">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2 font-mono">
+        <div className="text-sm text-legend space-y-2 font-mono">
           <p>F_th(τ) = F_ref (τ/τ_ref)^a, a = ½ for τ ≳ 20 ps</p>
           <p>F_peak = 2E/(πw²), w the 1/e² radius</p>
         </div>
-        <p className="text-xs text-gray-400 mt-3">
+        <p className="text-xs text-legend-2 mt-3">
           The √τ law comes from heat diffusion during the pulse and was measured for fused silica and CaF₂ above
           about 20 ps (Stuart et al. 1996). Real optics scatter around it, as defects set the threshold. A Gaussian
           beam&apos;s peak fluence is twice the mean over πw² (the ISO 21254 effective area πw²/2), so compare it, not

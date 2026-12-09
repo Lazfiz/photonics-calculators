@@ -61,31 +61,31 @@ export default function DispersionMapPage() {
       </div>
 
       {dispDCF * dispSMF > 0 && (
-        <p className="mb-4 text-sm text-yellow-300" role="status">
+        <p className="mb-4 text-sm text-signal" role="status">
           D<sub>DCF</sub> has the same sign as the span D, so the DCF adds dispersion instead of compensating it.
         </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Net Dispersion</p>
-          <p className="text-2xl font-bold text-cyan-400">{netDispersion.toFixed(0)} ps/nm</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Net Dispersion</p>
+          <p className="text-2xl font-bold text-legend">{netDispersion.toFixed(0)} ps/nm</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">SMF Total</p>
-          <p className="text-2xl font-bold text-blue-400">{totalDispSMF.toFixed(0)} ps/nm</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">SMF Total</p>
+          <p className="text-2xl font-bold text-legend">{totalDispSMF.toFixed(0)} ps/nm</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">DCF Total</p>
-          <p className="text-2xl font-bold text-purple-400">{totalDispDCF.toFixed(0)} ps/nm</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">DCF Total</p>
+          <p className="text-2xl font-bold text-legend">{totalDispDCF.toFixed(0)} ps/nm</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Residual Slope</p>
-          <p className="text-2xl font-bold text-orange-400">{residualSlope.toFixed(3)} ps/nm²</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Residual Slope</p>
+          <p className="text-2xl font-bold text-legend">{residualSlope.toFixed(3)} ps/nm²</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" }, xaxis: { title: "Wavelength (nm)", gridcolor: "#374151" },

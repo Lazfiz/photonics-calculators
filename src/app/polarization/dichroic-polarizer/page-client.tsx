@@ -62,7 +62,7 @@ export default function DichroicPolarizerPage() {
 
   return (
     <>
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 text-gray-300 text-sm font-mono space-y-1">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6 text-legend text-sm font-mono space-y-1">
         <p>each principal axis: N = n − iκ, &nbsp;α = 4πκ/λ, &nbsp;R = ((n − 1)² + κ²)/((n + 1)² + κ²)</p>
         <p>k = (1 − R)²(1 + κ²/n²) e<sup>−αd</sup>/(1 − R² e<sup>−2αd</sup>) &nbsp;(normal incidence, incoherent reflections)</p>
         <p>extinction k₁/k₂, &nbsp;efficiency (k₁ − k₂)/(k₁ + k₂), &nbsp;crossed pair H₉₀ = k₁k₂</p>
@@ -78,44 +78,44 @@ export default function DichroicPolarizerPage() {
         <ValidatedNumberInput label="n, block axis" value={nBlockIn} onChange={setNBlock} min={1} max={5} step="0.01" />
         <ValidatedNumberInput label="κ, block axis" value={kBlockIn} onChange={setKBlock} min={0} max={10} step="0.0001" />
       </div>
-      <p className="text-xs text-gray-500 mb-6">
+      <p className="text-xs text-legend-3 mb-6">
         κ is the imaginary part of the index (absorption index), not an absorption coefficient: κ = 3 × 10⁻³ at 550 nm is
         α = 68.5 mm⁻¹. A metal has κ of order 1 to 10 and blocks both axes. The defaults are illustrative, not a measured material.
       </p>
 
-      {d < 10 * lambda && <p className="text-sm text-yellow-400 mb-4">The sheet is less than 10 wavelengths thick: interference between its faces, which this incoherent model leaves out, can change k₁ and k₂.</p>}
-      {swapped && <p className="text-sm text-yellow-400 mb-4">The &quot;block&quot; axis transmits more than the &quot;pass&quot; axis: the ratios below are below 1 (negative dB).</p>}
+      {d < 10 * lambda && <p className="text-sm text-legend mb-4">The sheet is less than 10 wavelengths thick: interference between its faces, which this incoherent model leaves out, can change k₁ and k₂.</p>}
+      {swapped && <p className="text-sm text-legend mb-4">The &quot;block&quot; axis transmits more than the &quot;pass&quot; axis: the ratios below are below 1 (negative dB).</p>}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">k₁ (pass axis)</p>
-          <p className="text-2xl font-bold text-green-400">{pct(m.k1, 2)}</p>
-          <p className="text-xs text-gray-500">α = {fix(alpha(kPass) * 1e-3, 4)} mm⁻¹, R = {pct(faceReflectance(nPass, kPass), 2)} per face</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">k₁ (pass axis)</p>
+          <p className="text-2xl font-bold text-legend">{pct(m.k1, 2)}</p>
+          <p className="text-xs text-legend-3">α = {fix(alpha(kPass) * 1e-3, 4)} mm⁻¹, R = {pct(faceReflectance(nPass, kPass), 2)} per face</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">k₂ (block axis)</p>
-          <p className="text-2xl font-bold text-red-400">{fromLog10(m.log10K2)}</p>
-          <p className="text-xs text-gray-500">α = {fix(alpha(kBlock) * 1e-3, 2)} mm⁻¹, R = {pct(faceReflectance(nBlock, kBlock), 2)} per face</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">k₂ (block axis)</p>
+          <p className="text-2xl font-bold text-legend">{fromLog10(m.log10K2)}</p>
+          <p className="text-xs text-legend-3">α = {fix(alpha(kBlock) * 1e-3, 2)} mm⁻¹, R = {pct(faceReflectance(nBlock, kBlock), 2)} per face</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Extinction ratio k₁/k₂</p>
-          <p className="text-2xl font-bold text-yellow-400">{fix(m.extinctionDb, 1)} dB</p>
-          <p className="text-xs text-gray-500">efficiency {fix(m.efficiency * 100, 4)} %; κ ratio {kPass > 0 ? fix(kBlock / kPass, 0) : "∞"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Extinction ratio k₁/k₂</p>
+          <p className="text-2xl font-bold text-legend">{fix(m.extinctionDb, 1)} dB</p>
+          <p className="text-xs text-legend-3">efficiency {fix(m.efficiency * 100, 4)} %; κ ratio {kPass > 0 ? fix(kBlock / kPass, 0) : "∞"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Unpolarized light</p>
-          <p className="text-lg font-bold text-purple-400">one sheet {pct(m.single, 2)}</p>
-          <p className="text-xs text-gray-500">two crossed: {fromLog10(m.log10Crossed)}; parallel: {pct(m.parallel, 2)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Unpolarized light</p>
+          <p className="text-lg font-bold text-legend">one sheet {pct(m.single, 2)}</p>
+          <p className="text-xs text-legend-3">two crossed: {fromLog10(m.log10Crossed)}; parallel: {pct(m.parallel, 2)}</p>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Principal transmittances against thickness (log₁₀)</h3>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Principal transmittances against thickness (log₁₀)</h3>
           <ChartPanel bare data={thicknessChart.logT} layout={layout("log₁₀ k")} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Extinction ratio and pass transmittance against thickness</h3>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Extinction ratio and pass transmittance against thickness</h3>
           <ChartPanel bare data={thicknessChart.er} layout={layout("Extinction (dB)", "k₁ (%)")} />
         </div>
       </div>

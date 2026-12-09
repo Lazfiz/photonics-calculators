@@ -114,21 +114,21 @@ export default function QuantumKeyDistributionPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="Secure key rate" value={hasKey ? SI_RATE(r.res.keyPerPulse * repRate) : "No secure key"} tone={hasKey ? "green" : "red"}
+        <ResultCard label="Secure key rate" value={hasKey ? SI_RATE(r.res.keyPerPulse * repRate) : "No secure key"} status={hasKey ? "green" : "red"}
           subtext={`${fmt(r.res.keyPerPulse)} bit per pulse`} />
-        <ResultCard label="QBER E_μ" value={`${fmt(r.res.qber * 100)} %`} tone="orange" subtext={`single-photon error e₁ = ${fmt(r.res.e1 * 100)} %`} />
-        <ResultCard label="Channel loss / overall η" value={`${fmt(r.lossDb)} dB`} tone="gray" subtext={`η = η_ch·η_Bob = ${fmt(r.eta)}`} />
-        <ResultCard label="Gain Q_μ / single-photon gain Q₁" value={`${fmt(r.res.gain)} / ${fmt(r.res.q1)}`} tone="blue" subtext="detections per pulse" />
-        <ResultCard label="Maximum distance (key > 0)" tone="cyan" {...maxDistanceCard(r.maxLoss, r.maxRange, alpha, fixedLoss)} />
-        <ResultCard label="Optimal μ here" value={fmt(r.muOpt)} tone="purple" subtext={r.optKey > 0 ? `key ${fmt(r.optKey)} bit per pulse` : "no key at any 0.01 ≤ μ ≤ 1"} />
-        <ResultCard label="PLOB bound (channel)" value={Number.isFinite(r.plob) ? SI_RATE(r.plob * repRate) : "unbounded"} tone="gray"
+        <ResultCard label="QBER E_μ" value={`${fmt(r.res.qber * 100)} %`} subtext={`single-photon error e₁ = ${fmt(r.res.e1 * 100)} %`} />
+        <ResultCard label="Channel loss / overall η" value={`${fmt(r.lossDb)} dB`} subtext={`η = η_ch·η_Bob = ${fmt(r.eta)}`} />
+        <ResultCard label="Gain Q_μ / single-photon gain Q₁" value={`${fmt(r.res.gain)} / ${fmt(r.res.q1)}`} subtext="detections per pulse" />
+        <ResultCard label="Maximum distance (key > 0)" {...maxDistanceCard(r.maxLoss, r.maxRange, alpha, fixedLoss)} />
+        <ResultCard label="Optimal μ here" value={fmt(r.muOpt)} subtext={r.optKey > 0 ? `key ${fmt(r.optKey)} bit per pulse` : "no key at any 0.01 ≤ μ ≤ 1"} />
+        <ResultCard label="PLOB bound (channel)" value={Number.isFinite(r.plob) ? SI_RATE(r.plob * repRate) : "unbounded"}
           subtext={Number.isFinite(r.plob) ? `${fmt(r.plob)} bit per pulse, any protocol` : "lossless channel, η_ch = 1"} />
-        <ResultCard label="Mean optical power" value={`${fmt(10 * Math.log10(r.power * 1e3))} dBm`} tone="gray" subtext={`${fmt(r.power)} W = μ·f_rep·hc/λ`} />
+        <ResultCard label="Mean optical power" value={`${fmt(10 * Math.log10(r.power * 1e3))} dBm`} subtext={`${fmt(r.power)} W = μ·f_rep·hc/λ`} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-          <h2 className="text-sm font-semibold text-gray-300 mb-2">Secure key per pulse vs {xName}</h2>
+        <div className="bg-module border border-seam rounded-xl p-4">
+          <h2 className="text-sm font-semibold text-legend mb-2">Secure key per pulse vs {xName}</h2>
           <ChartPanel bare data={keyPlot} layout={{
             xaxis: { title: xTitle, color: "#9ca3af", gridcolor: "#374151" },
             yaxis: { title: "bit per pulse", type: "log", color: "#9ca3af", gridcolor: "#374151" },
@@ -136,8 +136,8 @@ export default function QuantumKeyDistributionPage() {
             legend: { x: 0.4, y: 0.98, bgcolor: "rgba(0,0,0,0)" },
           }} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
-          <h2 className="text-sm font-semibold text-gray-300 mb-2">QBER vs {xName}</h2>
+        <div className="bg-module border border-seam rounded-xl p-4">
+          <h2 className="text-sm font-semibold text-legend mb-2">QBER vs {xName}</h2>
           <ChartPanel bare data={qberPlot} layout={{
             xaxis: { title: xTitle, color: "#9ca3af", gridcolor: "#374151" },
             yaxis: { title: "QBER (%)", color: "#9ca3af", gridcolor: "#374151", range: [0, 50] },
@@ -146,7 +146,7 @@ export default function QuantumKeyDistributionPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-xl p-5 text-sm text-gray-400 space-y-2">
+      <div className="bg-module border border-seam rounded-xl p-5 text-sm text-legend-2 space-y-2">
         <p>
           Key rate (GLLP with infinitely many decoy states, Ma et al. 2005):
           {"R = ½·{−f·Q_μ·H₂(E_μ) + Q₁[1 − H₂(e₁)]}"}{" "}per pulse, where Q_μ = 1 − (1 − Y₀)e^(−ημ),

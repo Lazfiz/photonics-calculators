@@ -90,11 +90,11 @@ export default function PolarimetryPage() {
   return (
     <>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
-        <p className="text-gray-300 text-sm font-mono">S = [S₀, S₁, S₂, S₃]ᵀ</p>
-        <p className="text-gray-300 text-sm font-mono">DOP = √(S₁² + S₂² + S₃²) / S₀</p>
-        <p className="text-gray-300 text-sm font-mono">ψ = ½atan2(S₂, S₁), χ = ½asin(S₃/|S|)</p>
-        <p className="text-gray-500 text-xs mt-1">{CONVENTION_NOTE}</p>
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
+        <p className="text-legend text-sm font-mono">S = [S₀, S₁, S₂, S₃]ᵀ</p>
+        <p className="text-legend text-sm font-mono">DOP = √(S₁² + S₂² + S₃²) / S₀</p>
+        <p className="text-legend text-sm font-mono">ψ = ½atan2(S₂, S₁), χ = ½asin(S₃/|S|)</p>
+        <p className="text-legend-3 text-xs mt-1">{CONVENTION_NOTE}</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
@@ -106,45 +106,45 @@ export default function PolarimetryPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
         <ValidatedNumberInput label="Analyzer angle (°)" value={analyzerAngleDeg} onChange={setAnalyzerAngleDeg} step="1" />
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Transmitted intensity</p>
-          <p className="text-2xl font-bold text-blue-400">{fix(transmitted, 3)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Transmitted intensity</p>
+          <p className="text-2xl font-bold text-legend">{fix(transmitted, 3)}</p>
         </div>
       </div>
 
-      {problem && <p className="mb-4 text-sm text-red-400">{problem}</p>}
+      {problem && <p className="mb-4 text-sm text-signal">{problem}</p>}
 
       <div className="flex flex-wrap gap-2 mb-6">
-        <button onClick={() => { setS0(1); setS1(1); setS2(0); setS3(0); }} className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded px-2 py-1 text-gray-300">H linear</button>
-        <button onClick={() => { setS0(1); setS1(0); setS2(1); setS3(0); }} className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded px-2 py-1 text-gray-300">+45° linear</button>
-        <button onClick={() => { setS0(1); setS1(0.707); setS2(0); setS3(0.707); }} className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded px-2 py-1 text-gray-300">Elliptical</button>
-        <button onClick={() => { setS0(1); setS1(0); setS2(0); setS3(1); }} className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded px-2 py-1 text-gray-300">RCP</button>
-        <button onClick={() => { setS0(1); setS1(0); setS2(0); setS3(-1); }} className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded px-2 py-1 text-gray-300">LCP</button>
-        <button onClick={() => { setS0(1); setS1(0); setS2(0); setS3(0); }} className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded px-2 py-1 text-gray-300">Unpolarized</button>
+        <button onClick={() => { setS0(1); setS1(1); setS2(0); setS3(0); }} className="text-xs bg-raised hover:bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-legend">H linear</button>
+        <button onClick={() => { setS0(1); setS1(0); setS2(1); setS3(0); }} className="text-xs bg-raised hover:bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-legend">+45° linear</button>
+        <button onClick={() => { setS0(1); setS1(0.707); setS2(0); setS3(0.707); }} className="text-xs bg-raised hover:bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-legend">Elliptical</button>
+        <button onClick={() => { setS0(1); setS1(0); setS2(0); setS3(1); }} className="text-xs bg-raised hover:bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-legend">RCP</button>
+        <button onClick={() => { setS0(1); setS1(0); setS2(0); setS3(-1); }} className="text-xs bg-raised hover:bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-legend">LCP</button>
+        <button onClick={() => { setS0(1); setS1(0); setS2(0); setS3(0); }} className="text-xs bg-raised hover:bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-legend">Unpolarized</button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">DOP</p>
-          <p className="text-2xl font-bold text-blue-400">{physical ? `${fix(dop * 100, 1)}%` : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">DOP</p>
+          <p className="text-2xl font-bold text-legend">{physical ? `${fix(dop * 100, 1)}%` : "—"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">DOLP</p>
-          <p className="text-2xl font-bold text-green-400">{physical ? `${fix(dolp * 100, 1)}%` : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">DOLP</p>
+          <p className="text-2xl font-bold text-legend">{physical ? `${fix(dolp * 100, 1)}%` : "—"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">DOCP (S₃/S₀, + = right)</p>
-          <p className="text-2xl font-bold text-yellow-400">{physical ? `${fix(docp * 100, 1)}%` : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">DOCP (S₃/S₀, + = right)</p>
+          <p className="text-2xl font-bold text-legend">{physical ? `${fix(docp * 100, 1)}%` : "—"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Orientation ψ / Ellipticity χ</p>
-          <p className="text-lg font-bold text-purple-400">{physical ? `${degOrDash(psi)} / ${degOrDash(chi)}` : "— / —"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Orientation ψ / Ellipticity χ</p>
+          <p className="text-lg font-bold text-legend">{physical ? `${degOrDash(psi)} / ${degOrDash(chi)}` : "— / —"}</p>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <div className="bg-gray-900 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Poincaré Sphere</h3>
+        <div className="bg-module rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Poincaré Sphere</h3>
           <ChartPanel data={poincareData} layout={{
             paper_bgcolor: "transparent",
             font: { color: "#9ca3af" },
@@ -157,8 +157,8 @@ export default function PolarimetryPage() {
             showlegend: false,
           }} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Analyzer Transmission</h3>
+        <div className="bg-module rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Analyzer Transmission</h3>
           {analyzerData ? (
             <ChartPanel data={analyzerData} layout={{
               paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -168,18 +168,18 @@ export default function PolarimetryPage() {
               margin: { t: 20, r: 20, b: 50, l: 50 },
             }} />
           ) : (
-            <p className="text-gray-500">—</p>
+            <p className="text-legend-3">—</p>
           )}
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-        <h3 className="text-sm text-gray-400 mb-2">Stokes Vector</h3>
+      <div className="bg-module border border-seam rounded-lg p-4">
+        <h3 className="text-sm text-legend-2 mb-2">Stokes Vector</h3>
         <div className="grid grid-cols-4 gap-4 text-center">
-          <div><p className="text-xs text-gray-500">S₀</p><p className="font-mono text-blue-400">{fix(s0, 3)}</p></div>
-          <div><p className="text-xs text-gray-500">S₁</p><p className="font-mono text-green-400">{fix(s1, 3)}</p></div>
-          <div><p className="text-xs text-gray-500">S₂</p><p className="font-mono text-yellow-400">{fix(s2, 3)}</p></div>
-          <div><p className="text-xs text-gray-500">S₃</p><p className="font-mono text-purple-400">{fix(s3, 3)}</p></div>
+          <div><p className="text-xs text-legend-3">S₀</p><p className="font-mono text-legend">{fix(s0, 3)}</p></div>
+          <div><p className="text-xs text-legend-3">S₁</p><p className="font-mono text-legend">{fix(s1, 3)}</p></div>
+          <div><p className="text-xs text-legend-3">S₂</p><p className="font-mono text-legend">{fix(s2, 3)}</p></div>
+          <div><p className="text-xs text-legend-3">S₃</p><p className="font-mono text-legend">{fix(s3, 3)}</p></div>
         </div>
       </div>
     </>

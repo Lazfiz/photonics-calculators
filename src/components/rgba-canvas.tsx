@@ -21,7 +21,7 @@ export default function RgbaCanvas({ rgba, size, label, stale }: { rgba: Uint8Cl
       height={size}
       role="img"
       aria-label={label}
-      className={`w-full max-w-[360px] aspect-square rounded-lg border border-gray-800 bg-gray-950 ${stale ? "opacity-60" : ""}`}
+      className={`w-full max-w-[360px] aspect-square rounded-lg border border-seam bg-chassis ${stale ? "opacity-60" : ""}`}
     />
   );
 }

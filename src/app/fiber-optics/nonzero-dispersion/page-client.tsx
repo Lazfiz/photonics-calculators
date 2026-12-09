@@ -64,35 +64,35 @@ export default function NonzeroDispersionPage() {
       </div>
 
       {fwmRisk && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           D runs from {(calc.dCMin / PS_NM_KM).toFixed(2)} to {(calc.dCMax / PS_NM_KM).toFixed(2)} ps/(nm·km) over {C_BAND[0]}–{C_BAND[1]} nm
           (linear model): four-wave mixing risk. NZ-DSF keeps |D| ≥ 1 ps/(nm·km) across the C band.
         </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">D(λ) NZ-DSF</p>
-          <p className="text-xl font-bold text-green-400">{show(calc.D / PS_NM_KM, 2, " ps/nm/km")}</p>
-          <p className="text-xs text-gray-500">{!valid ? "λ₀ = —" : calc.lambda0InBand ? `λ₀ = ${(calc.lambda0 / nm).toFixed(0)} nm` : `no zero in ${BAND_MIN}–${BAND_MAX} nm`}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">D(λ) NZ-DSF</p>
+          <p className="text-xl font-bold text-legend">{show(calc.D / PS_NM_KM, 2, " ps/nm/km")}</p>
+          <p className="text-xs text-legend-3">{!valid ? "λ₀ = —" : calc.lambda0InBand ? `λ₀ = ${(calc.lambda0 / nm).toFixed(0)} nm` : `no zero in ${BAND_MIN}–${BAND_MAX} nm`}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Accumulated D·L</p>
-          <p className="text-xl font-bold text-yellow-400">{show(calc.totalDisp / (PS_NM_KM * km), 0, " ps/nm")}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Accumulated D·L</p>
+          <p className="text-xl font-bold text-legend">{show(calc.totalDisp / (PS_NM_KM * km), 0, " ps/nm")}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Channel Spacing Δλ</p>
-          <p className="text-xl font-bold text-blue-400">{show(calc.deltaLambda / nm, 3, " nm")}</p>
-          <p className="text-xs text-gray-500">FWM Δβ = {show(calc.deltaBeta * km, 3, " rad/km")}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Channel Spacing Δλ</p>
+          <p className="text-xl font-bold text-legend">{show(calc.deltaLambda / nm, 3, " nm")}</p>
+          <p className="text-xs text-legend-3">FWM Δβ = {show(calc.deltaBeta * km, 3, " rad/km")}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">SMF (G.652) at this λ</p>
-          <p className="text-xl font-bold text-red-400">{show(calc.dSMF / PS_NM_KM, 1, " ps/nm/km")}</p>
-          <p className="text-xs text-gray-500">{!valid ? "—" : nzZero ? "NZ-DSF D ≈ 0 here" : `|D| ${ratio.toFixed(1)}× the NZ-DSF value`}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">SMF (G.652) at this λ</p>
+          <p className="text-xl font-bold text-legend">{show(calc.dSMF / PS_NM_KM, 1, " ps/nm/km")}</p>
+          <p className="text-xs text-legend-3">{!valid ? "—" : nzZero ? "NZ-DSF D ≈ 0 here" : `|D| ${ratio.toFixed(1)}× the NZ-DSF value`}</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Chromatic Dispersion vs Wavelength</h3>
         <ChartPanel bare data={dispCurveData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -103,7 +103,7 @@ export default function NonzeroDispersionPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Accumulated Dispersion vs Distance</h3>
         <ChartPanel bare data={accumulatedData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -114,9 +114,9 @@ export default function NonzeroDispersionPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Key Formulas</h3>
-        <div className="text-sm text-gray-300 space-y-2 font-mono">
+        <div className="text-sm text-legend space-y-2 font-mono">
           <p>D(λ) = D(1550) + S · (λ − 1550 nm),  λ₀ = 1550 nm − D(1550)/S</p>
           <p>G.652 reference: D(λ) = (S₀/4)(λ − λ₀⁴/λ³), S₀ = 0.092, λ₀ = 1310 nm</p>
           <p>Δλ = λ² · Δν / c</p>

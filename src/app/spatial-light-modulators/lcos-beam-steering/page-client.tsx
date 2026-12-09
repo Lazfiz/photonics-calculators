@@ -19,10 +19,10 @@ const deg = (rad: number, digits = 3) => (Number.isFinite(rad) ? `${fmt((rad * 1
 function Toggle<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2">
-      <span className="text-sm text-gray-400 mr-1">{label}</span>
+      <span className="text-sm text-legend-2 mr-1">{label}</span>
       {options.map(([v, text]) => (
         <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)}
-          className={`text-sm px-4 py-2 rounded ${value === v ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300 border border-gray-600"}`}>
+          className={`text-sm px-4 py-2 rounded ${value === v ? "bg-screen text-phosphor" : "bg-raised text-legend border border-legend-3/50"}`}>
           {text}
         </button>
       ))}
@@ -47,21 +47,21 @@ function Frame({ w, h, x, y, xTicks, yTicks, xLabel, yLabel }: {
 }) {
   return (
     <>
-      <rect x={PAD.left} y={PAD.top} width={w} height={h} fill="#030712" stroke="#374151" />
+      <rect x={PAD.left} y={PAD.top} width={w} height={h} fill="#070d09" stroke="#3f6b4c" />
       {xTicks.map(([f, t]) => (
         <g key={`x${t}`}>
-          <line x1={x(f)} x2={x(f)} y1={PAD.top} y2={PAD.top + h} stroke="#1f2937" />
-          <text x={x(f)} y={PAD.top + h + 16} fill="#9ca3af" fontSize={TICK_FONT} textAnchor="middle">{t}</text>
+          <line x1={x(f)} x2={x(f)} y1={PAD.top} y2={PAD.top + h} stroke="#1d3826" />
+          <text x={x(f)} y={PAD.top + h + 16} fill="#b8b2a6" fontSize={TICK_FONT} textAnchor="middle">{t}</text>
         </g>
       ))}
       {yTicks.map(([f, t]) => (
         <g key={`y${t}`}>
-          <line x1={PAD.left} x2={PAD.left + w} y1={y(f)} y2={y(f)} stroke="#1f2937" />
-          <text x={PAD.left - 6} y={y(f) + 4} fill="#9ca3af" fontSize={TICK_FONT} textAnchor="end">{t}</text>
+          <line x1={PAD.left} x2={PAD.left + w} y1={y(f)} y2={y(f)} stroke="#1d3826" />
+          <text x={PAD.left - 6} y={y(f) + 4} fill="#b8b2a6" fontSize={TICK_FONT} textAnchor="end">{t}</text>
         </g>
       ))}
-      <text x={PAD.left + w / 2} y={HEIGHT - 6} fill="#d1d5db" fontSize={12} textAnchor="middle">{xLabel}</text>
-      <text x={14} y={PAD.top + h / 2} fill="#d1d5db" fontSize={12} textAnchor="middle" transform={`rotate(-90 14 ${PAD.top + h / 2})`}>{yLabel}</text>
+      <text x={PAD.left + w / 2} y={HEIGHT - 6} fill="#e4dfd4" fontSize={12} textAnchor="middle">{xLabel}</text>
+      <text x={14} y={PAD.top + h / 2} fill="#e4dfd4" fontSize={12} textAnchor="middle" transform={`rotate(-90 14 ${PAD.top + h / 2})`}>{yLabel}</text>
     </>
   );
 }
@@ -91,19 +91,19 @@ function OrderMap({ N, F, gap, blazed, nuMax }: { N: number; F: number; gap: Gap
       <svg width={width} height={HEIGHT} role="img" aria-label={label} className="block">
         <Frame w={w} h={h} x={x} y={y} xLabel="ν = d sin θ/λ (cycles per pixel)" yLabel="Power (log)"
           xTicks={[-1.5, -1, -0.5, 0, 0.5, 1, 1.5].map((nu) => [(nu + NU) / (2 * NU), fmt(nu, 1)])} yTicks={yTicks} />
-        <path d={envelope} fill="none" stroke="#6b7280" strokeDasharray="4 4" />
+        <path d={envelope} fill="none" stroke="#9a9488" strokeDasharray="4 4" />
         {grid.map((o) => (
           <g key={`g${o.k}`}>
-            <line x1={X(o.nu)} x2={X(o.nu)} y1={Y(LOG_FLOOR)} y2={Y(o.p)} stroke="#f87171" strokeWidth={3} />
-            <circle cx={X(o.nu)} cy={Y(o.p)} r={4} fill="#f87171" />
+            <line x1={X(o.nu)} x2={X(o.nu)} y1={Y(LOG_FLOOR)} y2={Y(o.p)} stroke="#d95f55" strokeWidth={3} />
+            <circle cx={X(o.nu)} cy={Y(o.p)} r={4} fill="#d95f55" />
           </g>
         ))}
         {ramp.map((o) => (
           <g key={`r${o.k}`}>
-            <line x1={X(o.nu)} x2={X(o.nu)} y1={Y(LOG_FLOOR)} y2={Y(o.p)} stroke={o.k === 0 ? "#34d399" : "#60a5fa"} strokeWidth={3} />
-            <circle cx={X(o.nu)} cy={Y(o.p)} r={4} fill={o.k === 0 ? "#34d399" : "#60a5fa"} />
+            <line x1={X(o.nu)} x2={X(o.nu)} y1={Y(LOG_FLOOR)} y2={Y(o.p)} stroke={o.k === 0 ? "#38b05c" : "#4a9fe8"} strokeWidth={3} />
+            <circle cx={X(o.nu)} cy={Y(o.p)} r={4} fill={o.k === 0 ? "#38b05c" : "#4a9fe8"} />
             {(o.k === 0 || o.k === -1) && o.p > LOG_FLOOR && (
-              <text x={X(o.nu)} y={Y(o.p) - 8} fill="#e5e7eb" fontSize={11} textAnchor="middle">{fmt(o.p * 100, 1)}%</text>
+              <text x={X(o.nu)} y={Y(o.p) - 8} fill="#e4dfd4" fontSize={11} textAnchor="middle">{fmt(o.p * 100, 1)}%</text>
             )}
           </g>
         ))}
@@ -127,10 +127,10 @@ function EfficiencyCurve({ N, F, eta, absorbing, blazed }: { N: number; F: numbe
         <Frame w={w} h={h} x={x} y={y} xLabel="Grating period N (pixels, log)" yLabel="Steered power"
           xTicks={[2, 5, 10, 20, 50, 100, 200, 500, 1000].map((n) => [logN(n), String(n)])}
           yTicks={[0, 0.2, 0.4, 0.6, 0.8, 1].map((f) => [f, `${f * 100}%`])} />
-        <path d={line((n) => rampOrderEfficiency(n, 1, 0))} fill="none" stroke="#6b7280" strokeDasharray="4 4" strokeWidth={1.5} />
-        {absorbing && <path d={line((n) => rampOrderEfficiency(n, F, 0) / F ** 2)} fill="none" stroke="#a78bfa" strokeDasharray="1 3" strokeWidth={2} />}
-        <path d={line((n) => rampOrderEfficiency(n, F, 0))} fill="none" stroke="#34d399" strokeWidth={2} />
-        {Number.isFinite(eta) && <circle cx={x(logN(N))} cy={y(eta)} r={5} fill="#fbbf24" />}
+        <path d={line((n) => rampOrderEfficiency(n, 1, 0))} fill="none" stroke="#9a9488" strokeDasharray="4 4" strokeWidth={1.5} />
+        {absorbing && <path d={line((n) => rampOrderEfficiency(n, F, 0) / F ** 2)} fill="none" stroke="#e4dfd4" strokeDasharray="1 3" strokeWidth={2} />}
+        <path d={line((n) => rampOrderEfficiency(n, F, 0))} fill="none" stroke="#38b05c" strokeWidth={2} />
+        {Number.isFinite(eta) && <circle cx={x(logN(N))} cy={y(eta)} r={5} fill="#b8921c" />}
       </svg>
     </div>
   );
@@ -164,7 +164,7 @@ export default function LcosBeamSteeringPage() {
 
   return (
     <>
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 text-gray-300 text-sm font-mono space-y-1">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6 text-legend text-sm font-mono space-y-1">
         <p>sin θ = λ/(N d); orders at ν = k + 1/N cycles per pixel, power F² sinc²(π√F (k + 1/N))</p>
         <p>steered (k = 0): F² sinc²(π√F/N) → sinc²(π/N) at F = 1, → F² for long periods</p>
         <p>reflective cell: δ = 4π Δn t/λ; 2π needs t = λ/(2Δn)</p>
@@ -184,49 +184,49 @@ export default function LcosBeamSteeringPage() {
         <ValidatedNumberInput label="Fourier lens focal length (mm)" value={focalIn} onChange={setFocal} min={1} max={5000} step="1" />
         <ValidatedNumberInput label="Pixels across the steering direction" value={pixelsIn} onChange={setPixels} min={16} max={8192} step="1" />
       </div>
-      <p className="text-xs text-gray-500 mb-6">
+      <p className="text-xs text-legend-3 mb-6">
         The defaults are Hamamatsu&apos;s X15213 (1272 × 1024 pixels, 12.5 µm pitch, fill factor 96.8 %) at 633 nm with the
         4-level grating of its application note. Δn and t are illustrative: enter your cell&apos;s. Zhang et al. give 0.05 to
         0.45 as the range of Δn for liquid crystals.
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="Steering angle" tone="green" value={deg(r.angle)}
+        <ResultCard label="Steering angle" value={deg(r.angle)}
           subtext={`${Number.isFinite(r.angle) ? "" : "evanescent: λ/(N d) > 1, so the first order doesn't leave the SLM; "}period ${fmt(r.periodLength * 1e6, 2)} µm, ${fmt(r.gratingFrequency / 1e3, 2)} lp/mm; at most ${deg(r.maxAngle)} (N = 2)`} />
-        <ResultCard label="Steered power" tone="green" value={pct(r.efficiency)}
+        <ResultCard label="Steered power" value={pct(r.efficiency)}
           subtext={!Number.isFinite(r.angle) ? "none: the steered order is evanescent" : short || `of the incident power; ${gap === "absorbing" ? `${pct(r.relativeEfficiency)} of the unpatterned zero order. ` : ""}Pixelation sinc²(π/N) ${pct(r.pixelation)}; F² ${pct(r.fillLimit)}`} />
-        <ResultCard label="Alias order (other side)" tone="yellow" value={pct(r.aliasEfficiency)}
+        <ResultCard label="Alias order (other side)" value={pct(r.aliasEfficiency)}
           subtext={Number.isFinite(r.aliasAngle) ? `at ${deg(r.aliasAngle)}${short ? `; ${short}` : ""}` : "none: λ(1 − 1/N)/d > 1, so the alias order is evanescent"} />
         <ResultCard label="Zero order" value={pct(r.zeroOrder, 3)}
           subtext={short || (gap === "absorbing" ? "none: non-reflective gaps and a 2π ramp leave nothing undeflected" : "(1 − F)² from the unmodulated gaps")} />
-        <ResultCard label="Phase stroke at λ" tone="purple" value={`${fmt(r.stroke / (2 * Math.PI), 3)} waves`}
+        <ResultCard label="Phase stroke at λ" value={`${fmt(r.stroke / (2 * Math.PI), 3)} waves`}
           subtext={`2π needs t = ${fmt(r.thickness2Pi * 1e6, 3)} µm; this cell reaches 2π up to ${fmt(r.maxWavelength * 1e9, 0)} nm`} />
         <ResultCard label="Focal plane" value={`${fmt(r.spotShift * 1e3, 3)} mm`}
           subtext={`spot shift f tan θ (ideal lens); paraxial replay field λf/d ${fmt(r.replayField * 1e3, 2)} mm; spot λf/(M d) ${fmt(r.spotSize * 1e6, 2)} µm`} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 min-w-0">
-          <h3 className="text-sm text-gray-400 mb-3">Far-field orders along the steering direction</h3>
+        <div className="bg-module border border-seam rounded-lg p-4 min-w-0">
+          <h3 className="text-sm text-legend-2 mb-3">Far-field orders along the steering direction</h3>
           <OrderMap N={N} F={F} gap={gap} blazed={r.reaches2Pi} nuMax={pitch / lambda} />
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-legend-3 mt-2">
             Green: the steered order; blue: its aliases, a whole number of pixel-grid orders away{gap === "mirror" ? "; red: orders of the unmodulated gaps, the zero order (1 − F)² among them" : ""}.
             The dashed line is the pixel envelope F² sinc²(π√F ν) the ramp orders sit on. Only orders that propagate
             (|ν| ≤ d/λ) are drawn; 1 cycle per pixel is {lambda < pitch ? `sin θ = λ/d, ${deg(Math.asin(lambda / pitch), 2)} here` : "evanescent here (λ ≥ d)"}.
           </p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 min-w-0">
-          <h3 className="text-sm text-gray-400 mb-3">Steered power against the grating period</h3>
+        <div className="bg-module border border-seam rounded-lg p-4 min-w-0">
+          <h3 className="text-sm text-legend-2 mb-3">Steered power against the grating period</h3>
           <EfficiencyCurve N={N} F={F} eta={r.efficiency} absorbing={gap === "absorbing"} blazed={r.reaches2Pi} />
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-legend-3 mt-2">
             Green: fraction of the incident power at this fill factor. Dashed grey: F = 100 %, sinc²(π/N).
-            {gap === "absorbing" ? " Dotted violet: over the unpatterned zero order, as datasheets quote it." : ""} Amber: this period.
+            {gap === "absorbing" ? " Dotted white: over the unpatterned zero order, as datasheets quote it." : ""} Amber: this period.
             {r.reaches2Pi ? "" : " Greyed out: the stroke is below 2π, so these curves don't apply."}
           </p>
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <p>
           <strong>Worked example (Hamamatsu X15213, Cat. No. LLAP3012E05).</strong> The note shows a 2-level grating at
           40 lp/mm and a 4-level grating at 20 lp/mm on its 12.5 µm pixels, so N = 2 and N = 4: the calculator gives 40.00

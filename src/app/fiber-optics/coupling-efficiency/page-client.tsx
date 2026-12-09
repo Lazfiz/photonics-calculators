@@ -57,7 +57,7 @@ export default function CouplingEfficiencyCalculator() {
     <>
       <div className="mb-5 flex flex-wrap gap-2">
         {wavelengthPresets.map((preset) => (
-          <button key={preset} onClick={() => setWavelength(preset)} className={`rounded-full border px-3 py-1 text-sm transition ${wavelength === preset ? "border-blue-400 bg-blue-500/15 text-blue-200" : "border-gray-700 bg-gray-900 text-gray-300 hover:border-gray-500"}`}>{preset} nm</button>
+          <button key={preset} onClick={() => setWavelength(preset)} className={`rounded-full border px-3 py-1 text-sm transition ${wavelength === preset ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>{preset} nm</button>
         ))}
       </div>
 
@@ -71,16 +71,16 @@ export default function CouplingEfficiencyCalculator() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-8">
-        <ResultCard label="Total coupling" value={pct(calc.total, 2)} tone={calc.total > 0.6 ? "green" : calc.total > 0.2 ? "yellow" : "red"} />
-        <ResultCard label="Insertion loss" value={Number.isFinite(calc.lossDb) ? `${calc.lossDb.toFixed(2)} dB` : calc.lossDb === Infinity ? "∞ dB" : "—"} tone="blue" />
-        <ResultCard label="Mode mismatch" value={pct(calc.mismatch, 1)} tone="purple" />
-        <ResultCard label="Beam waist w₀ / fibre mode w" value={Number.isFinite(calc.w1_um) ? `${calc.w1_um.toFixed(2)} / ${calc.w2_um.toFixed(2)} µm` : "—"} tone={sourceNa > 0.3 ? "orange" : "yellow"} subtext={sourceNa > 0.3 ? "NA > 0.3: beyond the paraxial Gaussian model" : undefined} />
-        <ResultCard label="Fibre mode NA λ/(πw)" value={Number.isFinite(calc.fiberModeNa) ? calc.fiberModeNa.toFixed(3) : "—"} tone="blue" />
-        <ResultCard label="Offset factor" value={pct(calc.lateral, 1)} tone="green" />
-        <ResultCard label="Tilt factor" value={pct(calc.angular, 1)} tone="green" />
+        <ResultCard label="Total coupling" value={pct(calc.total, 2)} status={calc.total > 0.6 ? "green" : calc.total > 0.2 ? "yellow" : "red"} />
+        <ResultCard label="Insertion loss" value={Number.isFinite(calc.lossDb) ? `${calc.lossDb.toFixed(2)} dB` : calc.lossDb === Infinity ? "∞ dB" : "—"} />
+        <ResultCard label="Mode mismatch" value={pct(calc.mismatch, 1)} />
+        <ResultCard label="Beam waist w₀ / fibre mode w" value={Number.isFinite(calc.w1_um) ? `${calc.w1_um.toFixed(2)} / ${calc.w2_um.toFixed(2)} µm` : "—"} status={sourceNa > 0.3 ? "orange" : "yellow"} subtext={sourceNa > 0.3 ? "NA > 0.3: beyond the paraxial Gaussian model" : undefined} />
+        <ResultCard label="Fibre mode NA λ/(πw)" value={Number.isFinite(calc.fiberModeNa) ? calc.fiberModeNa.toFixed(3) : "—"} />
+        <ResultCard label="Offset factor" value={pct(calc.lateral, 1)} />
+        <ResultCard label="Tilt factor" value={pct(calc.angular, 1)} />
       </div>
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>Beam waist w₀ = λ/(π·NA), fibre mode radius w = MFD/2, both on the fibre face.</p>
         <p>η<sub>mismatch</sub> = (2w₀w/(w₀² + w²))²; η<sub>offset</sub> = exp(−2d²/(w₀² + w²));
           η<sub>tilt</sub> = exp(−2(π n θ/λ)² w₀²w²/(w₀² + w²)).</p>

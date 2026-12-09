@@ -64,15 +64,15 @@ export default function SpectrophotometryPage() {
         <ValidatedNumberInput label="Angle of Incidence (°)" value={angleDeg} onChange={setAngleDeg} min={0} max={89} step="1" />
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6 space-y-1">
-        <p className="text-gray-300">Optical Thickness (nd): <span className="text-blue-400 font-mono">{fixed(opticalThickness, 1)} nm</span></p>
-        <p className="text-gray-300">QWOT at 550 nm: <span className="text-blue-400 font-mono">{fixed(qwoThickness, 1)} nm</span></p>
-        <p className="text-gray-300">Optical thickness 2nd/λ at 550 nm: <span className="text-blue-400 font-mono">{fixed(halfWaves, 2)}</span></p>
-        <p className="text-gray-300">α at 550 nm (n, k constant in λ): <span className="text-blue-400 font-mono">{fixed(alpha_cm, 0)} cm⁻¹</span></p>
+      <div className="bg-module rounded p-4 mb-6 space-y-1">
+        <p className="text-legend">Optical Thickness (nd): <span className="text-legend font-mono">{fixed(opticalThickness, 1)} nm</span></p>
+        <p className="text-legend">QWOT at 550 nm: <span className="text-legend font-mono">{fixed(qwoThickness, 1)} nm</span></p>
+        <p className="text-legend">Optical thickness 2nd/λ at 550 nm: <span className="text-legend font-mono">{fixed(halfWaves, 2)}</span></p>
+        <p className="text-legend">α at 550 nm (n, k constant in λ): <span className="text-legend font-mono">{fixed(alpha_cm, 0)} cm⁻¹</span></p>
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6 text-sm text-gray-400">
-        <p className="font-semibold text-gray-200 mb-2">Key Formulas</p>
+      <div className="bg-module rounded p-4 mb-6 text-sm text-legend-2">
+        <p className="font-semibold text-legend mb-2">Key Formulas</p>
         <p>N = n + ik (complex refractive index)</p>
         <p>r<sub>01</sub> = (n₁cosθ₁ − N₂cosθ₂)/(n₁cosθ₁ + N₂cosθ₂) (s-pol Fresnel)</p>
         <p>r<sub>total</sub> = (r₀₁ + r₁₂·e<sup>2iδ</sup>)/(1 + r₀₁·r₁₂·e<sup>2iδ</sup>) (thin film)</p>

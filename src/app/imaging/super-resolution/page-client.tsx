@@ -43,7 +43,7 @@ export default function SuperResolutionPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <div>
             <ValidatedNumberInput label="NA" value={na} onChange={setNa} min={0.1} max={1.7} step="0.01" />
           </div>
@@ -64,15 +64,15 @@ export default function SuperResolutionPage() {
           </div>
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Diffraction limit, lateral FWHM λ/2NA</span><span className="font-mono">{fmtNm(results.abbe)}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Rayleigh distance 0.61λ/NA</span><span className="font-mono text-gray-400">{fmtNm(results.rayleigh)}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Diffraction limit, axial FWHM</span><span className="font-mono">{Number.isFinite(results.axial) ? fmtNm(results.axial) : "— (NA ≥ n)"}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">STED lateral FWHM (2D)</span><span className="font-mono text-red-400">{fmtNm(results.sted)}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">PALM/STORM precision σ</span><span className="font-mono text-blue-400">{fmtNm(results.palm)}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">PALM/STORM FWHM (2.35σ)</span><span className="font-mono text-purple-400">{fmtNm(results.palmFwhm)}</span></div>
-          <div className="text-xs text-gray-500 mt-2 space-y-1">
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Diffraction limit, lateral FWHM λ/2NA</span><span className="font-mono">{fmtNm(results.abbe)}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Rayleigh distance 0.61λ/NA</span><span className="font-mono text-legend-2">{fmtNm(results.rayleigh)}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Diffraction limit, axial FWHM</span><span className="font-mono">{Number.isFinite(results.axial) ? fmtNm(results.axial) : "— (NA ≥ n)"}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">STED lateral FWHM (2D)</span><span className="font-mono text-legend">{fmtNm(results.sted)}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">PALM/STORM precision σ</span><span className="font-mono text-legend">{fmtNm(results.palm)}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">PALM/STORM FWHM (2.35σ)</span><span className="font-mono text-legend">{fmtNm(results.palmFwhm)}</span></div>
+          <div className="text-xs text-legend-3 mt-2 space-y-1">
             <p>STED: d = λ/(2NA√(1 + (I/I_sat)(λ/λ_STED)²)), Harke et al.&apos;s law d = d_c/√(1 + d_c²a²I/I_sat) (Opt. Express 16, 4154,
               2008, Eq. 7) with the confocal d_c = λ/(2NA) at the excitation and a doughnut steepness a = 2NA/λ_STED, chosen so
               that λ_STED = λ recovers Westphal &amp; Hell&apos;s λ/(2NA√(1 + I/I_sat)) (Phys. Rev. Lett. 94, 143903, 2005) and high
@@ -85,11 +85,11 @@ export default function SuperResolutionPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h2 className="text-lg font-semibold mb-4">STED resolution vs depletion</h2>
           <ChartPanel bare data={stedPlot} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" }, xaxis: { title: "I_STED / I_sat", gridcolor: "#333" }, yaxis: { title: "Lateral FWHM (nm)", gridcolor: "#333" }, legend: { font: { size: 11 } }, margin: { l: 60, r: 20, t: 20, b: 60 } }} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h2 className="text-lg font-semibold mb-4">Localization precision vs photons</h2>
           <ChartPanel bare data={palmPlot} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" }, xaxis: { title: "Photons detected", gridcolor: "#333", type: "log" }, yaxis: { title: "nm", gridcolor: "#333", type: "log" }, legend: { font: { size: 11 } }, margin: { l: 60, r: 20, t: 20, b: 60 } }} />
         </div>

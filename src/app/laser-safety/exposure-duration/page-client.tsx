@@ -30,21 +30,21 @@ export default function ExposureDurationPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-4">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Max Safe Exposure Time</p>
-          <p className="text-2xl font-bold text-green-400">{fmtTime(result.tMax)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Max Safe Exposure Time</p>
+          <p className="text-2xl font-bold text-legend">{fmtTime(result.tMax)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Limited by</p>
-          <p className="text-2xl font-bold text-yellow-400">
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Limited by</p>
+          <p className="text-2xl font-bold text-legend">
             {result.limiting ? LIMIT_LABELS[result.limiting] : "No limit reached in 30 000 s"}
           </p>
         </div>
       </div>
 
       <div className="overflow-x-auto mb-4">
-        <table className="w-full text-sm text-left text-gray-300">
-          <thead className="text-gray-400 border-b border-gray-800">
+        <table className="w-full text-sm text-left text-legend">
+          <thead className="text-legend-2 border-b border-seam">
             <tr>
               <th className="py-2 pr-4 font-normal">Limit</th>
               <th className="py-2 pr-4 font-normal">Max time</th>
@@ -55,7 +55,7 @@ export default function ExposureDurationPage() {
           </thead>
           <tbody>
             {result.limits.map((l) => (
-              <tr key={l.kind} className="border-b border-gray-900">
+              <tr key={l.kind} className="border-b border-seam">
                 <td className="py-2 pr-4">{LIMIT_LABELS[l.kind]}</td>
                 <td className="py-2 pr-4">{fmtTime(l.tMax)}</td>
                 <td className="py-2 pr-4">{(l.aperture * 1e3).toFixed(2)}</td>
@@ -65,12 +65,12 @@ export default function ExposureDurationPage() {
             ))}
           </tbody>
         </table>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Aperture, irradiance and limit are at the limit&apos;s max time (at 30 000 s if it isn&apos;t reached).
         </p>
       </div>
 
-      <p className="text-sm text-gray-400 mb-8">
+      <p className="text-sm text-legend-2 mb-8">
         Exposure limits for the eye from ICNIRP 2013 (Health Phys. 105:271, Tables 3, 5, 7 and 8) for a point source
         (intrabeam viewing of a collimated beam, C_E = 1) and a CW exposure of 1 ns to 30 000 s. From 10 s on, the UV
         limits equal the EU limit values (Directive 2006/25/EC, Annex II, Table 2.3). The beam is a round Gaussian, centred, and its
@@ -81,9 +81,9 @@ export default function ExposureDurationPage() {
         and extended sources. A beam under 1 mm (1/e diameter, d/√2 for the 1/e² d) is held to its peak on the cornea below 0.35 s (ICNIRP 2013 Table 5 note c).
       </p>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <ExposureTimeChart lambda={lambda} P={P} d={d} />
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Each limit as an irradiance, H(t)/t, and the beam irradiance over that limit&apos;s aperture. The beam is safe
           up to the first crossing.
         </p>

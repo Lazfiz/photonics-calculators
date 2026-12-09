@@ -59,9 +59,9 @@ export default function EdgeFilterPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Type</span>
-          <select value={type === "short-pass" ? "short" : "long"} onChange={(e) => setTypeKey(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Type</span>
+          <select value={type === "short-pass" ? "short" : "long"} onChange={(e) => setTypeKey(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="long">Long-pass: (H/2 L H/2)ᴺ, transmits λ &gt; edge</option>
             <option value="short">Short-pass: (L/2 H L/2)ᴺ, transmits λ &lt; edge</option>
           </select>
@@ -74,28 +74,28 @@ export default function EdgeFilterPage() {
         <ValidatedNumberInput label="Periods (N)" value={periods} onChange={setPairs} min={1} max={40} step="1" />
       </div>
 
-      {!valid && <p className="text-yellow-400 text-sm mb-6">Set n<sub>H</sub> above n<sub>L</sub>: the edge needs an index contrast.</p>}
+      {!valid && <p className="text-legend text-sm mb-6">Set n<sub>H</sub> above n<sub>L</sub>: the edge needs an index contrast.</p>}
 
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">50 % point of this stack</p>
-          <p className="text-3xl font-bold text-blue-400">{nm(half)}</p>
-          <p className="text-sm text-gray-500 mt-1">
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">50 % point of this stack</p>
+          <p className="text-3xl font-bold text-legend">{nm(half)}</p>
+          <p className="text-sm text-legend-3 mt-1">
             {Number.isFinite(half) ? `${type === "long-pass" ? "Transmits above" : "Transmits below"} this wavelength` : "No 50 % crossing: add periods or contrast"}
           </p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Design wavelength λ₀</p>
-          <p className="text-3xl font-bold text-green-400">{nm(lambda0)}</p>
-          <p className="text-sm text-gray-500 mt-1">Quarter-wave layers at λ₀; R(λ₀) = {Number.isFinite(R0) ? `${(R0 * 100).toFixed(3)} %` : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Design wavelength λ₀</p>
+          <p className="text-3xl font-bold text-legend">{nm(lambda0)}</p>
+          <p className="text-sm text-legend-3 mt-1">Quarter-wave layers at λ₀; R(λ₀) = {Number.isFinite(R0) ? `${(R0 * 100).toFixed(3)} %` : "—"}</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6 space-y-1">
-        <p className="text-gray-300">Reflection zone of the infinite stack: <span className="text-blue-400 font-mono">{nm(zone.short)} – {nm(zone.long)}</span> (Δg = {Number.isFinite(dg) ? dg.toFixed(4) : "—"})</p>
-        <p className="text-gray-300">d<sub>H</sub> = <span className="text-blue-400 font-mono">{nm(lambda0 / (4 * nH))}</span>, d<sub>L</sub> = <span className="text-blue-400 font-mono">{nm(lambda0 / (4 * nL))}</span>; the two outer layers are halves</p>
-        <p className="text-gray-300">Layers: <span className="text-blue-400 font-mono">{2 * periods + 1}</span></p>
-        <p className="text-gray-300 text-xs mt-2">
+      <div className="bg-module rounded p-4 mb-6 space-y-1">
+        <p className="text-legend">Reflection zone of the infinite stack: <span className="text-legend font-mono">{nm(zone.short)} – {nm(zone.long)}</span> (Δg = {Number.isFinite(dg) ? dg.toFixed(4) : "—"})</p>
+        <p className="text-legend">d<sub>H</sub> = <span className="text-legend font-mono">{nm(lambda0 / (4 * nH))}</span>, d<sub>L</sub> = <span className="text-legend font-mono">{nm(lambda0 / (4 * nL))}</span>; the two outer layers are halves</p>
+        <p className="text-legend">Layers: <span className="text-legend font-mono">{2 * periods + 1}</span></p>
+        <p className="text-legend text-xs mt-2">
           Long-pass λ₀ = λ<sub>edge</sub>(1 − Δg), short-pass λ₀ = λ<sub>edge</sub>(1 + Δg), Δg = (2/π) asin((n<sub>H</sub> − n<sub>L</sub>)/(n<sub>H</sub> + n<sub>L</sub>)).
           A finite stack&apos;s 50 % point lies a little past the zone edge, toward the pass band. The outer half layers keep the
           ripple low on the pass side; the other side of the zone ripples more.

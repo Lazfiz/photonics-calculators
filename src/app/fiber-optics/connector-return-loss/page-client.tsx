@@ -46,7 +46,7 @@ export default function ConnectorReturnLossPage() {
     <>
       <div className="mb-5 flex flex-wrap gap-2">
         {ANGLE_PRESETS.map((p) => (
-          <button key={p.label} onClick={() => setAngle(p.angle)} className={`rounded-full border px-3 py-1 text-sm transition ${angle === p.angle ? "border-blue-400 bg-blue-500/15 text-blue-200" : "border-gray-700 bg-gray-900 text-gray-300 hover:border-gray-500"}`}>{p.label}</button>
+          <button key={p.label} onClick={() => setAngle(p.angle)} className={`rounded-full border px-3 py-1 text-sm transition ${angle === p.angle ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>{p.label}</button>
         ))}
       </div>
 
@@ -59,25 +59,25 @@ export default function ConnectorReturnLossPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Return Loss (this face)</p>
-          <p className="text-2xl font-bold text-blue-400">{fmtRl(calc.rl)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Return Loss (this face)</p>
+          <p className="text-2xl font-bold text-legend">{fmtRl(calc.rl)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Flat-face Fresnel RL</p>
-          <p className="text-2xl font-bold text-green-400">{fmtRl(calc.rlFlat)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Flat-face Fresnel RL</p>
+          <p className="text-2xl font-bold text-legend">{fmtRl(calc.rlFlat)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Reflectance into the Mode</p>
-          <p className="text-2xl font-bold text-yellow-400">{Number.isFinite(calc.R) ? calc.R.toExponential(2) : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Reflectance into the Mode</p>
+          <p className="text-2xl font-bold text-legend">{Number.isFinite(calc.R) ? calc.R.toExponential(2) : "—"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Reflected Power</p>
-          <p className="text-2xl font-bold text-red-400">{Number.isFinite(calc.R) ? `${(calc.R * 100).toPrecision(3)}%` : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Reflected Power</p>
+          <p className="text-2xl font-bold text-legend">{Number.isFinite(calc.R) ? `${(calc.R * 100).toPrecision(3)}%` : "—"}</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" }, xaxis: { title: "End-face Angle (°)", gridcolor: "#374151" },
@@ -86,7 +86,7 @@ export default function ConnectorReturnLossPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <p>Flat face: R = ((n₁ − n₂)/(n₁ + n₂))². Angled face at α: unpolarized Fresnel R(α) times the coupling of the
           reflected beam, tilted by 2α, back into the mode: exp(−(2π n₁ w α/λ)²), w = MFD/2. For angled faces this is an
           optimistic bound: the true LP01 mode has wider far-field tails than a Gaussian, and surface scatter adds to it, so

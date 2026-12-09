@@ -83,22 +83,22 @@ export default function GeigerModeAPDPage() {
         <ValidatedNumberInput label="Trap Lifetime (ns)" value={trapTauRaw} onChange={setTrapTau} min={0.1} max={1e5} step="1" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
-        <ResultCard label="V_br Shift" value={`${bvShift >= 0 ? "+" : ""}${bvShift.toFixed(2)} V`} tone="red" />
-        <ResultCard label="Excess Bias" value={`${dv.toFixed(2)} V`} tone="blue" />
-        <ResultCard label="Trigger Probability" value={`${(pt * 100).toFixed(1)}%`} tone="cyan" />
-        <ResultCard label="PDE" value={`${(pde * 100).toFixed(1)}%`} tone="green" />
-        <ResultCard label="Dark Count Rate" value={Number.isFinite(dcr) ? `${dcr.toExponential(2)} cps` : "—"} tone="purple" subtext={Number.isFinite(doubling) ? `doubles every ${doubling.toFixed(1)} °C at fixed excess bias` : undefined} />
-        <ResultCard label="Afterpulse Probability" value={Number.isFinite(pap) ? `${(pap * 100).toFixed(3)}%` : "—"} tone="orange" />
-        <ResultCard label="Afterpulse Rate (dark)" value={Number.isFinite(pap * dcr) ? `${(pap * dcr).toExponential(2)} cps` : "—"} tone="yellow" />
-        <ResultCard label="Max Count Rate 1/τ" value={`${(maxRate / 1e6).toFixed(1)} Mcps`} tone="gray" />
+        <ResultCard label="V_br Shift" value={`${bvShift >= 0 ? "+" : ""}${bvShift.toFixed(2)} V`} />
+        <ResultCard label="Excess Bias" value={`${dv.toFixed(2)} V`} />
+        <ResultCard label="Trigger Probability" value={`${(pt * 100).toFixed(1)}%`} />
+        <ResultCard label="PDE" value={`${(pde * 100).toFixed(1)}%`} />
+        <ResultCard label="Dark Count Rate" value={Number.isFinite(dcr) ? `${dcr.toExponential(2)} cps` : "—"} subtext={Number.isFinite(doubling) ? `doubles every ${doubling.toFixed(1)} °C at fixed excess bias` : undefined} />
+        <ResultCard label="Afterpulse Probability" value={Number.isFinite(pap) ? `${(pap * 100).toFixed(3)}%` : "—"} />
+        <ResultCard label="Afterpulse Rate (dark)" value={Number.isFinite(pap * dcr) ? `${(pap * dcr).toExponential(2)} cps` : "—"} />
+        <ResultCard label="Max Count Rate 1/τ" value={`${(maxRate / 1e6).toFixed(1)} Mcps`} />
       </div>
       {belowBreakdown && (
-        <p className="mb-6 text-sm text-yellow-400">
+        <p className="mb-6 text-sm text-legend">
           At {temperature} °C the breakdown voltage has risen {bvShift.toFixed(2)} V, past the {overbiasRef} V excess bias: the diode is
           below breakdown and cannot count.
         </p>
       )}
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 mt-6 text-sm text-gray-300 font-mono space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 mt-6 text-sm text-legend font-mono space-y-1">
         <p>ΔV(T) = ΔV(25 °C) − β·(T − 25 °C);  P_t = 1 − exp(−ΔV/V_c);  PDE = PDE_max·P_t</p>
         <p>DCR = DCR₀ · exp[−(E_a/k_B)(1/T − 1/T₀)] · exp[b(ΔV − ΔV₀)] · P_t(ΔV)/P_t(ΔV₀)</p>
         <p>P_ap = η·(ΔV·P_t)/(ΔV₀·P_t₀) · exp(−t_d/τ_trap)</p>

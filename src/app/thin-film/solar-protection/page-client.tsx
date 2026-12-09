@@ -95,7 +95,7 @@ export default function SolarProtectionPage() {
         <ValidatedNumberInput label="IR periods per stack" value={irPairs} onChange={setIrPairs} min={1} max={40} step="1" />
       </div>
 
-      <div className="space-y-1 mb-6 text-sm text-yellow-400">
+      <div className="space-y-1 mb-6 text-sm text-legend">
         {!valid && <p>Set n<sub>H</sub> above n<sub>L</sub> and each band&apos;s &quot;from&quot; below its &quot;to&quot;.</p>}
         {tooBig && <p>Too many stacks to compute here; narrow the bands or use fewer periods.</p>}
         {thirdOrder.map((z) => (
@@ -104,37 +104,37 @@ export default function SolarProtectionPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Solar transmittance (AM1.5 G, 280–4000 nm)</p>
-          <p className="text-3xl font-bold text-orange-400">{pct(solar?.total ?? NaN)}</p>
-          <p className="text-sm text-gray-500 mt-1">Uncoated glass: {pct(bareGlass)}</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Solar transmittance (AM1.5 G, 280–4000 nm)</p>
+          <p className="text-3xl font-bold text-legend">{pct(solar?.total ?? NaN)}</p>
+          <p className="text-sm text-legend-3 mt-1">Uncoated glass: {pct(bareGlass)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Solar energy reflected</p>
-          <p className="text-3xl font-bold text-green-400">{pct(solar ? 1 - solar.total : NaN)}</p>
-          <p className="text-sm text-gray-500 mt-1">Lossless layers and glass: nothing is absorbed</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Solar energy reflected</p>
+          <p className="text-3xl font-bold text-legend">{pct(solar ? 1 - solar.total : NaN)}</p>
+          <p className="text-sm text-legend-3 mt-1">Lossless layers and glass: nothing is absorbed</p>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">UV, 280–400 nm</p>
-          <p className="text-xl font-bold text-purple-400">T = {pct(solar?.uv ?? NaN)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">UV, 280–400 nm</p>
+          <p className="text-xl font-bold text-legend">T = {pct(solar?.uv ?? NaN)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Visible, 400–700 nm</p>
-          <p className="text-xl font-bold text-blue-400">T = {pct(solar?.vis ?? NaN)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Visible, 400–700 nm</p>
+          <p className="text-xl font-bold text-legend">T = {pct(solar?.vis ?? NaN)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Near IR, 700–4000 nm</p>
-          <p className="text-xl font-bold text-red-400">T = {pct(solar?.nir ?? NaN)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Near IR, 700–4000 nm</p>
+          <p className="text-xl font-bold text-legend">T = {pct(solar?.nir ?? NaN)}</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6 space-y-1">
-        <p className="text-gray-300">Outer face: {uvCentres.length} × (H/2 L H/2)<sup>{uvPairs}</sup> at λ₀ = <span className="text-blue-400 font-mono">{uvCentres.map((c) => (c / NM).toFixed(1)).join(", ") || "—"} nm</span></p>
-        <p className="text-gray-300">Inner face: {irCentres.length} × (L/2 H L/2)<sup>{irPairs}</sup> at λ₀ = <span className="text-blue-400 font-mono">{irCentres.map((c) => (c / NM).toFixed(1)).join(", ") || "—"} nm</span></p>
-        <p className="text-gray-300 text-xs mt-2">
+      <div className="bg-module rounded p-4 mb-6 space-y-1">
+        <p className="text-legend">Outer face: {uvCentres.length} × (H/2 L H/2)<sup>{uvPairs}</sup> at λ₀ = <span className="text-legend font-mono">{uvCentres.map((c) => (c / NM).toFixed(1)).join(", ") || "—"} nm</span></p>
+        <p className="text-legend">Inner face: {irCentres.length} × (L/2 H L/2)<sup>{irPairs}</sup> at λ₀ = <span className="text-legend font-mono">{irCentres.map((c) => (c / NM).toFixed(1)).join(", ") || "—"} nm</span></p>
+        <p className="text-legend text-xs mt-2">
           Each band is covered by edge-filter stacks in series. The two faces add in intensity, T = T₁T₂/(1 − R₁R₂), and every
           transmittance is weighted by the ASTM G173 global-tilt spectrum: T = ∫T(λ)E(λ)dλ / ∫E(λ)dλ over the band.
           The chart&apos;s sunlight curve is that spectrum scaled to its peak.

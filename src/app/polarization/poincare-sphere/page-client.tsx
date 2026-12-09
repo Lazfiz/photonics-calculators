@@ -76,7 +76,7 @@ export default function PoincareSpherePage() {
     <>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Polarization Parameters</h2>
           {[
             { label: "Orientation angle θ (°)", val: thetaDeg, set: setThetaDeg, min: 0, max: 180, step: "1" },
@@ -91,7 +91,7 @@ export default function PoincareSpherePage() {
           ))}
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Stokes Vector</h2>
           <div className="space-y-3">
             <ResultRow label="I" value={fix(stokes.I, 4)} />
@@ -103,10 +103,10 @@ export default function PoincareSpherePage() {
             <ResultRow label="Jones Ex" value={cfmt(jones[0])} />
             <ResultRow label="Jones Ey" value={cfmt(jones[1])} />
           </div>
-          <p className="mt-4 text-xs text-gray-500">{CONVENTION_NOTE}</p>
+          <p className="mt-4 text-xs text-legend-3">{CONVENTION_NOTE}</p>
         </div>
 
-        <div className="lg:col-span-2 bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="lg:col-span-2 bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Poincaré Sphere</h2>
           <ChartPanel bare data={[
               ...wireframe,
@@ -129,7 +129,7 @@ export default function PoincareSpherePage() {
           />
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Polarization Ellipse</h2>
           <ChartPanel bare data={[{ type: "scatter" as const, mode: "lines" as const, x: ellipseTrace.x, y: ellipseTrace.y, line: { color: "#3b82f6", width: 2 } }]}
             layout={{
@@ -148,8 +148,8 @@ export default function PoincareSpherePage() {
 
 function ResultRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between items-center py-1 border-b border-gray-800">
-      <span className="text-gray-400 text-sm">{label}</span>
+    <div className="flex justify-between items-center py-1 border-b border-seam">
+      <span className="text-legend-2 text-sm">{label}</span>
       <span className="font-mono text-sm">{value}</span>
     </div>
   );

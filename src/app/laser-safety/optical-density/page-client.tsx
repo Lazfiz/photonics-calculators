@@ -15,7 +15,7 @@ import { unintendedTimeWarning } from "../../../physics/laser-safety/aversion-re
 import { limitingAperture, eyeLimits, T_MAX, T_MIN } from "../../../physics/laser-safety/eye-exposure-limits";
 import { requiredOpticalDensity } from "../../../physics/laser-safety/hazard-distance";
 
-const linkClass = "underline hover:text-white";
+const linkClass = "underline hover:text-legend";
 
 export default function OpticalDensityPage() {
   const [wavelength, setWavelength] = useURLState("wavelength", 532, { min: 180, max: 1000000 }); // nm
@@ -69,7 +69,7 @@ export default function OpticalDensityPage() {
         <LaserSafetyBeamDefinition value={beamDefinition} onChange={setBeamDefinition} withDivergence={false} />
       </div>
 
-      {shortTime && <p className="text-amber-300 mb-4"><WarningIcon className="mr-1.5" />{shortTime}</p>}
+      {shortTime && <p className="text-signal mb-4"><WarningIcon className="mr-1.5" />{shortTime}</p>}
 
       {covered ? (
         <>
@@ -77,27 +77,27 @@ export default function OpticalDensityPage() {
             <ResultCard main="safety"
               label="Required OD"
               value={`OD ${result.od.toFixed(2)}`}
-              tone={result.od > 0 ? "red" : "green"}
+              status={result.od > 0 ? "red" : "green"}
               subtext={result.od > 0 ? `Round up: eyewear of OD ${Math.ceil(result.od - 1e-9)} or more` : "No filter needed"}
             />
-            <ResultCard label="Governing limit" value={result.limiting ? LIMIT_LABELS[result.limiting] : "none"} tone="yellow" />
+            <ResultCard label="Governing limit" value={result.limiting ? LIMIT_LABELS[result.limiting] : "none"} />
             <ResultCard
               label="Largest power within the limits"
               value={fmtPower(pAllowed)}
-              tone="blue"
+
               subtext={safetyFactor > 1 ? `Including the safety factor ${fmtNum(safetyFactor)}` : "For this beam"}
             />
             <ResultCard
               label="OD without the safety factor"
               value={`OD ${Math.max(0, result.od - Math.log10(safetyFactor)).toFixed(2)}`}
-              tone="green"
+
               subtext={`The safety factor adds up to ${Math.log10(safetyFactor).toFixed(2)}`}
             />
           </div>
 
           <div className="overflow-x-auto mb-6">
-            <table className="w-full text-sm text-left text-gray-300">
-              <thead className="text-gray-400 border-b border-gray-800">
+            <table className="w-full text-sm text-left text-legend">
+              <thead className="text-legend-2 border-b border-seam">
                 <tr>
                   <th className="py-2 pr-4 font-normal">Limit</th>
                   <th className="py-2 pr-4 font-normal">Aperture at t (mm)</th>
@@ -107,7 +107,7 @@ export default function OpticalDensityPage() {
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.kind} className="border-b border-gray-900">
+                  <tr key={r.kind} className="border-b border-seam">
                     <td className="py-2 pr-4">{LIMIT_LABELS[r.kind]}</td>
                     <td className="py-2 pr-4">{(r.D * 1e3).toFixed(2)}</td>
                     <td className="py-2 pr-4">{fmtPower(r.pMax / safetyFactor)}</td>
@@ -116,7 +116,7 @@ export default function OpticalDensityPage() {
                 ))}
               </tbody>
             </table>
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs text-legend-3 mt-2">
               Each limit holds for every exposure up to t. The photochemical limit starts at 10 s; before that only the
               thermal limit applies.
             </p>
@@ -133,10 +133,10 @@ export default function OpticalDensityPage() {
           ) : null}
         </>
       ) : (
-        <p className="text-amber-300 mb-4">The eye limits cover 180 nm to 1 mm.</p>
+        <p className="text-signal mb-4">The eye limits cover 180 nm to 1 mm.</p>
       )}
 
-      <p className="text-sm text-gray-400 mb-8">
+      <p className="text-sm text-legend-2 mb-8">
         Optical density a filter needs so that a CW beam stays within every ICNIRP 2013 eye limit (Health Phys.
         105:271) for exposures up to t: OD = log₁₀(P / P_max), where P_max is the largest power of this beam whose
         irradiance, averaged over each limit&apos;s aperture (7 mm for the retina, 3.5 mm for the anterior eye, 1 → 3.5 mm

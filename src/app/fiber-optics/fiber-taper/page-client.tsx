@@ -92,7 +92,7 @@ export default function FiberTaperPage() {
       </div>
 
       {(coreGeometryBad || indexBad || hotZoneBad || !calc.valid) && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           No result:{" "}
           {coreGeometryBad
             ? "the core must be thinner than the cladding."
@@ -108,19 +108,19 @@ export default function FiberTaperPage() {
         <ResultCard
           label="Waist Diameter"
           value={fmtDia(2 * calc.shape.waistRadius * 1e6)}
-          tone="red"
+
           subtext={`taper ratio r₀/r_w = ${fmt(1 / calc.ratio, 3)}; core Ø there ${fmt(calc.coreWaist_um, 2, " µm")}`}
         />
         <ResultCard
           label="Taper Lengths"
           value={fmt(calc.shape.totalLength * 1e3, 2, " mm")}
-          tone="blue"
+
           subtext={`waist ${fmt(calc.shape.waistLength * 1e3, 2, " mm")} + 2 transitions of ${fmt(calc.shape.transitionLength * 1e3, 2, " mm")}`}
         />
         <ResultCard
           label="Core–Cladding Transition"
           value={calc.tcc < 1 ? fmt(calc.transitionDia_um, 1, " µm") : calc.valid ? "untapered" : "—"}
-          tone="purple"
+
           subtext={
             calc.tcc < 1
               ? `cladding Ø where LP01 n_eff = n₂ (V = ${fmt(calc.Vcc, 3)}; small-V estimate √(2/(ln S + ¼)) ${fmt(calc.VccEstimate, 3)})`
@@ -130,19 +130,19 @@ export default function FiberTaperPage() {
         <ResultCard
           label="Waist Mode (LP01)"
           value={calc.nEffWaist !== undefined ? `n_eff ${calc.nEffWaist.toFixed(5)}` : "—"}
-          tone="cyan"
+
           subtext={`${pastTransition ? "guided by the cladding–surround boundary" : "still core-guided"}; V_core ${fmt(calc.VcoreWaist, 3)}, V_clad ${fmt(calc.VcladWaist, 1)}`}
         />
         <ResultCard
           label="Evanescent Decay Length"
           value={fmt(calc.decay_um, 3, " µm")}
-          tone="green"
+
           subtext={pastTransition ? "1/e field depth into the surround, λ/(2π√(n_eff² − n₃²))" : "into the surround; tiny while the core guides"}
         />
         <ResultCard
           label="Adiabaticity (worst Ω/Ω_d)"
           value={fmt(calc.worstRatio, 2)}
-          tone={adiabatic ? "green" : "yellow"}
+          status={adiabatic ? "green" : "yellow"}
           subtext={
             calc.worst
               ? `${adiabatic ? "below" : "above"} Love's delineation; worst at Ø ${fmt(2 * calc.worst.r * 1e6, 1, " µm")}`
@@ -152,32 +152,32 @@ export default function FiberTaperPage() {
       </div>
 
       {calc.valid && !adiabatic && Number.isFinite(calc.worstRatio) && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           The taper angle exceeds Love&apos;s delineation curve: LP01 couples to LP02 there and the taper is lossy. A longer hot zone
           (Ω ∝ 1/L₀) or a profile with a gentler start (α &lt; 0) brings it below the curve.
         </p>
       )}
       {calc.valid && calc.undefinedPoints > 0 && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           No guided LP01 was found at {calc.undefinedPoints} of {calc.scan.length} points near the waist (cladding far below the
           wavelength), so the delineation and the worst ratio there are undefined and left out. Shorten the pull or lengthen the hot zone.
         </p>
       )}
       {calc.valid && calc.VcladWaist < SCALAR_LIMIT_V_CLAD && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           V_clad = {calc.VcladWaist.toFixed(2)} at the waist: the waist is close to the wavelength, where the scalar mode model of the
           cladding–surround boundary is inaccurate (it needs vector HE/EH modes). Waist results are rough.
           {calc.VcladWaist < SINGLE_MODE_V ? " The waist is single-mode (only HE11 is guided)." : ""}
         </p>
       )}
       {calc.valid && calc.VcladWaist >= SINGLE_MODE_V && (
-        <p className="mb-6 text-sm text-gray-400" role="status">
+        <p className="mb-6 text-sm text-legend-2" role="status">
           The waist guide is multimode (V_clad = {calc.VcladWaist.toFixed(1)}); an adiabatic taper still keeps the light in its
           fundamental mode. It becomes single-mode below Ø {calc.singleModeDia_um.toFixed(2)}{" "}µm (V_clad &lt; 2.405).
         </p>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Taper Profile (Birks–Li)</h3>
         <ChartPanel bare data={profileData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -189,7 +189,7 @@ export default function FiberTaperPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Adiabaticity: Taper Angle vs Love&apos;s Delineation Curve</h3>
         <ChartPanel bare data={adiabaticData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -199,15 +199,15 @@ export default function FiberTaperPage() {
           legend: { x: 0.01, y: 0.98 },
           margin: { t: 20, r: 30, b: 50, l: 70 }, height: 340,
         }} />
-        <p className="mt-2 text-sm text-gray-400">
+        <p className="mt-2 text-sm text-legend-2">
           The taper is locally adiabatic where the taper angle (amber) lies below the delineation curve (green). The curve dips
           where LP01 leaves the core, near Ø {fmt(calc.transitionDia_um, 0, " µm")}.
         </p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">r_w = r₀ (1 + αx/L₀)^(−1/2α) → r₀ e^(−x/2L₀) (α = 0);  L_w = L₀ + αx;  z₀ = (1 − α)x/2</p>
           <p className="font-mono">Ω(r) = r (r/r₀)^(2α) / ((1 − α)L₀);  Ω_d = ρ(β₁ − β₂)/2π</p>
           <p className="font-mono">transition: J₀(V)/(V J₁(V)) = ln S + K₀(W)/(W K₁(W))</p>
@@ -222,7 +222,7 @@ export default function FiberTaperPage() {
             taper length r/Ω with the LP01–LP02 beat length; the taper is adiabatic where Ω &lt; Ω_d (LP02 replaced by the radiation
             edge kn₃ when it is not guided). The criterion is approximate, to a factor of order one.
           </p>
-          <p className="text-gray-400">
+          <p className="text-legend-2">
             Not included: vector (HE/EH) corrections at the cladding–surround boundary (important for waists near the wavelength),
             dopant diffusion and the real hot-zone temperature profile, non-circular tapers (which couple to LP1m), and the loss value
             itself (the criterion only says where coupling becomes significant).

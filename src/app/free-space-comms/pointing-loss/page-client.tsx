@@ -61,7 +61,7 @@ export default function PointingLossPage() {
           return (
             <button key={p.label}
               onClick={() => { setWavelength(p.wavelength); setTxBeamWaist(p.txBeamWaist); setJitterRMS(p.jitterRMS); setMisalign(p.misalign); setRxAperture(p.rxAperture); setRange(p.range); }}
-              className={`rounded-full border px-3 py-1 text-sm transition ${active ? "border-blue-400 bg-blue-500/15 text-blue-200" : "border-gray-700 bg-gray-900 text-gray-300 hover:border-gray-500"}`}>
+              className={`rounded-full border px-3 py-1 text-sm transition ${active ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>
               {p.label}
             </button>
           );
@@ -78,20 +78,20 @@ export default function PointingLossPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label={`Beam radius @ ${range} km`} value={`${fmt(calc.beamRadius * 100)} cm`} tone="green"
+        <ResultCard label={`Beam radius @ ${range} km`} value={`${fmt(calc.beamRadius * 100)} cm`}
           subtext={`far-field divergence λ/(πw₀) = ${fmt(calc.divergenceUrad)} µrad`} />
-        <ResultCard label="Pointing offset / jitter at RX" value={`${fmt(calc.offset * 100)} / ${fmt(calc.jitter * 100)} cm`} tone="yellow"
+        <ResultCard label="Pointing offset / jitter at RX" value={`${fmt(calc.offset * 100)} / ${fmt(calc.jitter * 100)} cm`}
           subtext="static offset b, jitter s per axis" />
-        <ResultCard label="Aligned capture η₀" value={`${fmt(calc.alignedFraction * 100, 4)} %`} tone="blue"
+        <ResultCard label="Aligned capture η₀" value={`${fmt(calc.alignedFraction * 100, 4)} %`}
           subtext={`geometric loss ${fmt(calc.geometricLossDb)} dB`} />
-        <ResultCard label="Mean capture ⟨η⟩" value={`${fmt(calc.meanFraction * 100, 4)} %`} tone="purple" subtext="with offset and jitter" />
-        <ResultCard label="Pointing loss" value={`${fmt(calc.pointingLossDb)} dB`} tone="orange" subtext="−10 log₁₀(⟨η⟩/η₀)" />
-        <ResultCard label="Geometric + pointing loss" value={`${fmt(calc.totalLossDb)} dB`} tone="red" subtext="−10 log₁₀⟨η⟩" />
+        <ResultCard label="Mean capture ⟨η⟩" value={`${fmt(calc.meanFraction * 100, 4)} %`} subtext="with offset and jitter" />
+        <ResultCard label="Pointing loss" value={`${fmt(calc.pointingLossDb)} dB`} subtext="−10 log₁₀(⟨η⟩/η₀)" />
+        <ResultCard label="Geometric + pointing loss" value={`${fmt(calc.totalLossDb)} dB`} subtext="−10 log₁₀⟨η⟩" />
       </div>
 
       <SimpleLineChart title={`Loss vs jitter at ${range} km`} xLabel="Jitter σ per axis (µrad)" yLabel="Loss (dB)" series={series} />
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mt-6 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 mt-6 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">w(z) = w₀√(1 + (z/z_R)²),   z_R = πw₀²/λ,   η₀ = 1 − exp(−2a²/w²)</p>
         <p className="font-mono">⟨η⟩ = 1 − Q₁(b/σ_t, a/σ_t),   σ_t² = w²/4 + s²,   b = θ_b z,   s = σ_θ z</p>
@@ -103,7 +103,7 @@ export default function PointingLossPage() {
           exp(−2b²/(w² + 4s²)) (Farid &amp; Hranilovic, J. Lightwave Technol. 25, 1702 (2007)). Jitter is a fading
           process: this is the mean, not the outage probability.
         </p>
-        <p className="text-gray-500">
+        <p className="text-legend-3">
           Not modelled: atmospheric attenuation, turbulence (beam wander, spreading, scintillation) and truncation of
           the transmitted beam by the TX aperture.
         </p>

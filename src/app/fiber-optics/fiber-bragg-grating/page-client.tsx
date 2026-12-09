@@ -46,7 +46,7 @@ export default function FiberBraggGratingCalculator() {
           <div>
             <label htmlFor="grating-type" className="block text-sm font-medium mb-2">Grating Type</label>
             <select id="grating-type" value={type} onChange={(e) => setGratingType(e.target.value)}
-              className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:border-blue-500 focus:outline-none">
+              className="w-full bg-raised border border-legend-3/35 rounded-lg px-4 py-2 focus:border-phosphor focus:outline-none">
               <option value="uniform">Uniform</option>
               <option value="apodized">Apodized (Gaussian, FWHM = L/2)</option>
               <option value="chirped">Linearly chirped</option>
@@ -57,7 +57,7 @@ export default function FiberBraggGratingCalculator() {
           <ValidatedNumberInput label="Grating Length (mm)" value={gratingLength} onChange={setGratingLength} min={0.1} max={1000} step="0.5" />
           <div>
             <ValidatedNumberInput label="AC effective-index modulation δn_eff" value={indexModulation} onChange={setIndexModulation} min={1e-8} max={1e-2} step="1e-5" />
-            <p className="text-xs text-gray-400 mt-1">≈ 0.8 × the core index change for SMF</p>
+            <p className="text-xs text-legend-2 mt-1">≈ 0.8 × the core index change for SMF</p>
           </div>
           {type === "chirped" && (
             <ValidatedNumberInput label="Chirp dλ_B/dz (nm/mm)" value={chirpRate} onChange={setChirpRate} min={-50} max={50} step="0.01" />
@@ -65,34 +65,34 @@ export default function FiberBraggGratingCalculator() {
         </div>
 
         <div className="space-y-4">
-          <div className="bg-gray-900 rounded-lg p-6 border border-gray-800">
+          <div className="bg-module rounded-lg p-6 border border-seam">
             <h2 className="text-lg font-semibold mb-4">Results</h2>
             <div className="space-y-3">
-              <div className="flex justify-between"><span className="text-gray-400">Grating period Λ:</span><span className="font-mono">{(r.period * 1e9).toFixed(2)} nm</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Number of periods:</span><span className="font-mono">{r.numPeriods.toFixed(0)}</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Coupling strength κL:</span><span className="font-mono">{r.kappaL.toFixed(3)}</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Peak reflectance:</span><span className="font-mono text-lg text-blue-400">{(r.peak * 100).toFixed(2)} %</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">FWHM bandwidth:</span><span className="font-mono">{nm(r.fwhm)}</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Uniform first-zero width:</span><span className="font-mono">{nm(r.zeroWidth)}</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Grating period Λ:</span><span className="font-mono">{(r.period * 1e9).toFixed(2)} nm</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Number of periods:</span><span className="font-mono">{r.numPeriods.toFixed(0)}</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Coupling strength κL:</span><span className="font-mono">{r.kappaL.toFixed(3)}</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Peak reflectance:</span><span className="font-mono text-lg text-legend">{(r.peak * 100).toFixed(2)} %</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">FWHM bandwidth:</span><span className="font-mono">{nm(r.fwhm)}</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Uniform first-zero width:</span><span className="font-mono">{nm(r.zeroWidth)}</span></div>
               {type === "chirped" && (
                 <>
                   {r.chirpClamped && (
-                    <p className="text-sm text-yellow-300">Chirp limited to ±{(r.chirpLimit * 1e6).toFixed(3)} nm/mm so that |dλ_B/dz|·L ≤ 0.1·λ_B.</p>
+                    <p className="text-sm text-signal">Chirp limited to ±{(r.chirpLimit * 1e6).toFixed(3)} nm/mm so that |dλ_B/dz|·L ≤ 0.1·λ_B.</p>
                   )}
-                  <div className="flex justify-between"><span className="text-gray-400">Chirp bandwidth |dλ_B/dz|·L:</span><span className="font-mono text-yellow-400">{nm(r.chirpWidth, 3)}</span></div>
-                  <div className="flex justify-between"><span className="text-gray-400">Dispersion |D|:</span><span className="font-mono">{Number.isFinite(r.dispersion) ? `${r.dispersion.toFixed(1)} ps/nm` : "—"}</span></div>
+                  <div className="flex justify-between"><span className="text-legend-2">Chirp bandwidth |dλ_B/dz|·L:</span><span className="font-mono text-legend">{nm(r.chirpWidth, 3)}</span></div>
+                  <div className="flex justify-between"><span className="text-legend-2">Dispersion |D|:</span><span className="font-mono">{Number.isFinite(r.dispersion) ? `${r.dispersion.toFixed(1)} ps/nm` : "—"}</span></div>
                 </>
               )}
             </div>
           </div>
-          <div className="bg-gray-900 rounded-lg p-4 border border-gray-800 text-sm space-y-1">
-            <h3 className="text-sm font-medium text-gray-400 mb-2">Formulas (Erdogan 1997)</h3>
+          <div className="bg-module rounded-lg p-4 border border-seam text-sm space-y-1">
+            <h3 className="text-sm font-medium text-legend-2 mb-2">Formulas (Erdogan 1997)</h3>
             <p className="font-mono">λ_B = 2·n_eff·Λ, κ = π·Δn/λ</p>
             <p className="font-mono">σ̂ = 2π·n_eff·(1/λ − 1/λ_B), γ² = κ² − σ̂²</p>
             <p className="font-mono">R = sinh²(γL) / (cosh²(γL) − σ̂²/κ²), R_max = tanh²(κL)</p>
             <p className="font-mono">Δλ₀ = (λ·Δn/n_eff)·√(1 + (λ/(Δn·L))²)</p>
             {type === "chirped" && <p className="font-mono">|D| = 2·n_eff / (c·|dλ_B/dz|) (Ouellette 1987)</p>}
-            <p className="text-gray-400">
+            <p className="text-legend-2">
               {type === "uniform"
                 ? "Uniform: closed form. FWHM found numerically."
                 : "Apodized and chirped spectra: transfer matrices over uniform sections. Apodization varies the ac modulation only. The dispersion sign depends on which end is lit."}
@@ -101,7 +101,7 @@ export default function FiberBraggGratingCalculator() {
         </div>
       </div>
 
-      <div className="mt-8 bg-gray-900 rounded-lg p-6 border border-gray-800">
+      <div className="mt-8 bg-module rounded-lg p-6 border border-seam">
         <ChartPanel bare
           data={[{ ...r.spectrum, type: "scatter" as const, mode: "lines" as const, name: "Reflectance", line: { color: "#3b82f6", width: 2 } }]}
           layout={layout}

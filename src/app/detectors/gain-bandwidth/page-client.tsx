@@ -34,11 +34,11 @@ export default function GainBandwidthPage() {
         <ValidatedNumberInput label="Feedback Fraction β" value={feedbackFractionRaw} onChange={setFeedbackFraction} min={0} max={1} step="0.001" />
       </div>
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="Open-loop f₋₃dB" value={fmtHz(openLoopBandwidth)} tone="blue" subtext="GBW / A₀" />
-        <ResultCard label="Closed-loop Gain" value={`${closedLoopGain.toFixed(2)} V/V`} tone="green" subtext="A₀ / (1 + β·A₀)" />
-        <ResultCard main label="Closed-loop BW" value={fmtHz(closedLoopBW)} tone="yellow" subtext="GBW / A_cl" />
+        <ResultCard label="Open-loop f₋₃dB" value={fmtHz(openLoopBandwidth)} subtext="GBW / A₀" />
+        <ResultCard label="Closed-loop Gain" value={`${closedLoopGain.toFixed(2)} V/V`} subtext="A₀ / (1 + β·A₀)" />
+        <ResultCard main label="Closed-loop BW" value={fmtHz(closedLoopBW)} subtext="GBW / A_cl" />
       </div>
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 font-mono space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend font-mono space-y-1">
         <p>A(f) = A₀ / (1 + j·f/f₀),  GBW = A₀·f₀</p>
         <p>A_cl(f) = A₀ / (1 + β·A₀ + j·f/f₀): gain A₀/(1 + β·A₀), bandwidth f₀·(1 + β·A₀)</p>
         <p>The closed-loop gain shown is A₀/(1 + β·A₀), the non-inverting (noise) gain; an inverting stage has the same bandwidth but signal gain −(1 − β)/β.</p>

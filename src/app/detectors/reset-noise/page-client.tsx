@@ -36,11 +36,11 @@ export default function ResetNoisePage() {
         <ValidatedNumberInput label="Temperature (K)" value={temperatureRaw} onChange={setTemperature} step="1" min={0} max={1e4} />
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6">
-        <p className="text-gray-300">kTC noise voltage √(k<sub>B</sub>T/C) = <span className="text-blue-400 font-mono">{(noiseV * 1e3).toFixed(3)} mV</span></p>
-        <p className="text-gray-300">kTC noise charge √(k<sub>B</sub>TC)/q = <span className="text-blue-400 font-mono">{noiseElectrons.toFixed(2)} e⁻</span></p>
-        <p className="text-gray-300">Conversion gain q/C = <span className="text-blue-400 font-mono">{(conversionGain * 1e6).toFixed(1)} μV/e⁻</span></p>
-        <p className="text-sm text-gray-500 mt-2">Independent of the reset switch resistance. Correlated double sampling removes it when the reset level is sampled before the signal.</p>
+      <div className="bg-module rounded p-4 mb-6">
+        <p className="text-legend">kTC noise voltage √(k<sub>B</sub>T/C) = <span className="text-legend font-mono">{(noiseV * 1e3).toFixed(3)} mV</span></p>
+        <p className="text-legend">kTC noise charge √(k<sub>B</sub>TC)/q = <span className="text-legend font-mono">{noiseElectrons.toFixed(2)} e⁻</span></p>
+        <p className="text-legend">Conversion gain q/C = <span className="text-legend font-mono">{(conversionGain * 1e6).toFixed(1)} μV/e⁻</span></p>
+        <p className="text-sm text-legend-3 mt-2">Independent of the reset switch resistance. Correlated double sampling removes it when the reset level is sampled before the signal.</p>
       </div>
 
       <ChartPanel data={chartData} layout={{

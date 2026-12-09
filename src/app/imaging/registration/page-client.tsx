@@ -12,15 +12,15 @@ const deg = Math.PI / 180;
 const fmt = (x: number, digits: number, unit = "") => (Number.isFinite(x) ? `${x.toFixed(digits)}${unit}` : "—");
 
 const card = (label: string, value: string, sub: string, color: string) => (
-  <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-    <p className="text-sm text-gray-400">{label}</p>
+  <div className="bg-module border border-seam rounded-lg p-4">
+    <p className="text-sm text-legend-2">{label}</p>
     <p className={`text-2xl font-bold ${color}`}>{value}</p>
-    <p className="text-xs text-gray-500 mt-1">{sub}</p>
+    <p className="text-xs text-legend-3 mt-1">{sub}</p>
   </div>
 );
 
 const buttonClass = (active: boolean) =>
-  `px-3 py-2 rounded text-sm font-medium ${active ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300 hover:bg-gray-700"}`;
+  `px-3 py-2 rounded text-sm font-medium ${active ? "bg-screen text-phosphor" : "bg-raised text-legend hover:bg-legend-3/20"}`;
 
 const MODELS: TransformModel[] = ["rigid", "similarity", "affine"];
 const MODEL_LABELS: Record<TransformModel, string> = {
@@ -89,13 +89,13 @@ export default function RegistrationPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-        {card("RMS displacement over the image", fmt(rms * pixelNm, 1, " nm"), `${fmt(rms, 2, " px")}; largest at a corner ${fmt(max * pixelNm, 1, " nm")}`, "text-blue-400")}
-        {card("Control-point TRE (RMS over the image)", fmt(treRms * pixelNm, 1, " nm"), `${fmt(treRms, 3, " px")}; centre ${fmt(treCentre * pixelNm, 1)}, corner ${fmt(treCorner * pixelNm, 1, " nm")}`, "text-green-400")}
-        {card("Expected fiducial residual FRE", fmt(fre * pixelNm, 1, " nm"), "The fit residual, not the target error: a small FRE does not mean a small TRE", "text-yellow-400")}
-        {card("Intensity registration bound (per axis)", fmt(crlb * pixelNm, 3, " nm"), `${fmt(crlb, 5, " px")}: Cramér–Rao bound for the translation`, "text-purple-400")}
+        {card("RMS displacement over the image", fmt(rms * pixelNm, 1, " nm"), `${fmt(rms, 2, " px")}; largest at a corner ${fmt(max * pixelNm, 1, " nm")}`, "text-legend")}
+        {card("Control-point TRE (RMS over the image)", fmt(treRms * pixelNm, 1, " nm"), `${fmt(treRms, 3, " px")}; centre ${fmt(treCentre * pixelNm, 1)}, corner ${fmt(treCorner * pixelNm, 1, " nm")}`, "text-legend")}
+        {card("Expected fiducial residual FRE", fmt(fre * pixelNm, 1, " nm"), "The fit residual, not the target error: a small FRE does not mean a small TRE", "text-signal")}
+        {card("Intensity registration bound (per axis)", fmt(crlb * pixelNm, 3, " nm"), `${fmt(crlb, 5, " px")}: Cramér–Rao bound for the translation`, "text-legend")}
       </div>
       {tooFew && (
-        <p className="mb-4 text-sm text-red-400">
+        <p className="mb-4 text-sm text-legend">
           A {model} transform needs at least {minControlPoints(model)} control-point pairs: the point-based results are blank.
         </p>
       )}
@@ -118,23 +118,23 @@ export default function RegistrationPage() {
         <ValidatedNumberInput label="Texture correlation length ℓ (px)" value={featureRaw} onChange={setFeature} min={1} max={1000} step="any" />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-sm font-semibold mb-3">Transform x&apos; = A·x + t (pixels, origin at the image centre)</h3>
         <div className="font-mono text-sm">
           {matrix.map((row, i) => (
             <div key={i} className="flex gap-4">
               {row.map((v, j) => (
-                <span key={j} className={`w-24 text-right ${j === 2 ? "text-blue-300" : "text-gray-300"}`}>{fmt(v, j === 2 ? 2 : 5)}</span>
+                <span key={j} className={`w-24 text-right ${j === 2 ? "text-phosphor" : "text-legend"}`}>{fmt(v, j === 2 ? 2 : 5)}</span>
               ))}
             </div>
           ))}
-          <div className="flex gap-4 text-gray-500">
+          <div className="flex gap-4 text-legend-3">
             {["0", "0", "1"].map((v, j) => <span key={j} className="w-24 text-right">{v}</span>)}
           </div>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <h3 className="text-sm font-semibold mb-2">Control-point TRE vs number of pairs (RMS over the image)</h3>
         <ChartPanel data={chart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
           xaxis: { title: "Control-point pairs N", type: "log", gridcolor: "#374151" },
@@ -143,15 +143,15 @@ export default function RegistrationPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-3">Key Formulas</h3>
-        <div className="space-y-2 text-sm text-gray-300 font-mono">
-          <p><span className="text-blue-400">Displacement:</span> ⟨|d|²⟩ = |t|² + (L²/12)·‖A − I‖²_F over a centred L × L image</p>
-          <p><span className="text-blue-400">TRE:</span> TRE² = (FLE²/N)·(1 + m·d²/(2f²)), m = 1, 2, 4 for rigid, similarity, affine</p>
-          <p><span className="text-blue-400">FRE:</span> FRE² = FLE²·(1 − p/(2N)), p = 3, 4, 6 parameters</p>
-          <p><span className="text-blue-400">Cramér–Rao:</span> σ_t ≥ ℓ/(SNR·√N_px) per axis, from J = Σ∇f∇fᵀ/σ²</p>
+        <div className="space-y-2 text-sm text-legend font-mono">
+          <p><span className="text-legend">Displacement:</span> ⟨|d|²⟩ = |t|² + (L²/12)·‖A − I‖²_F over a centred L × L image</p>
+          <p><span className="text-legend">TRE:</span> TRE² = (FLE²/N)·(1 + m·d²/(2f²)), m = 1, 2, 4 for rigid, similarity, affine</p>
+          <p><span className="text-legend">FRE:</span> FRE² = FLE²·(1 − p/(2N)), p = 3, 4, 6 parameters</p>
+          <p><span className="text-legend">Cramér–Rao:</span> σ_t ≥ ℓ/(SNR·√N_px) per axis, from J = Σ∇f∇fᵀ/σ²</p>
         </div>
-        <p className="mt-3 text-xs text-gray-500">
+        <p className="mt-3 text-xs text-legend-3">
           The fiducials are spread uniformly over the image, so f² = L²/6 and the RMS target sits at d = f. The 2-D TRE and
           FRE follow Fitzpatrick&apos;s first-order least-squares analysis with isotropic, independent localisation errors, for fiducials on a regular, centred, isotropic layout; random placement raises the affine TRE by ≈ 20 % at N = 10 (rigid ≈ 6 %). The
           bound assumes a noise-free reference, white Gaussian noise on the moving image, and a random texture whose gradient

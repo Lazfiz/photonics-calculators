@@ -125,32 +125,32 @@ export default function DyeLaserResonatorPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-4">
-        <ResultCard label="g₁g₂" value={fmt(g1 * g2)} subtext={`g₁ = ${fmt(g1)}, g₂ = ${fmt(g2)}; ${stability}`} tone={statusTone} />
-        <ResultCard label="TEM₀₀ waist w₀ (in the jet)" value={`${fmt(mode.w0 * 1e6)} µm`} subtext={`${fmt(mode.z1 * 1e3)} mm from mirror 1`} tone="green" />
-        <ResultCard label="Gain left after triplet absorption" value={`${fmt(factor * 100)} %`} subtext={`Effective triplet lifetime τ_eff = ${fmt(tauEff * 1e6)} µs (τ_T = ${fmt(tauT * 1e6)} µs)`} tone={factor > 0 ? "cyan" : "red"} />
-        <ResultCard label="Round-trip loss δ" value={`${fmt(delta * 100)} %`} subtext="−ln R_OC + 2 × loss per pass" tone="orange" />
+        <ResultCard label="g₁g₂" value={fmt(g1 * g2)} subtext={`g₁ = ${fmt(g1)}, g₂ = ${fmt(g2)}; ${stability}`} status={statusTone} />
+        <ResultCard label="TEM₀₀ waist w₀ (in the jet)" value={`${fmt(mode.w0 * 1e6)} µm`} subtext={`${fmt(mode.z1 * 1e3)} mm from mirror 1`} />
+        <ResultCard label="Gain left after triplet absorption" value={`${fmt(factor * 100)} %`} subtext={`Effective triplet lifetime τ_eff = ${fmt(tauEff * 1e6)} µs (τ_T = ${fmt(tauT * 1e6)} µs)`} status={factor > 0 ? "cyan" : "red"} />
+        <ResultCard label="Round-trip loss δ" value={`${fmt(delta * 100)} %`} subtext="−ln R_OC + 2 × loss per pass" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Threshold pump power" value={`${fmt(pTh)} W`} subtext={`Overlap area π(w₀² + wₚ²)/2 = ${fmt(pumpArea * 1e12)} µm²`} tone="red" />
-        <ResultCard label="Small-signal gain g₀l" value={fmt(g0l)} subtext={`Single pass at ${fmt(pump)} W; threshold δ/2 = ${fmt(delta / 2)}`} tone="blue" />
-        <ResultCard label="Output power" value={`${fmt(pOut)} W`} subtext={`I_sat = hc/(λσₑτ) = ${fmt(iSat / 1e7)} kW/cm², near-threshold Rigrod`} tone="yellow" />
-        <ResultCard label="Slope efficiency" value={`${fmt(slope * 100)} %`} subtext={`Mode–pump overlap ${fmt((modeArea / pumpArea) * 100, 3)} %; quantum defect limit λₚ/λ = ${fmt((lambdaP / lambda) * 100)} %`} tone="purple" />
+        <ResultCard label="Threshold pump power" value={`${fmt(pTh)} W`} subtext={`Overlap area π(w₀² + wₚ²)/2 = ${fmt(pumpArea * 1e12)} µm²`} />
+        <ResultCard label="Small-signal gain g₀l" value={fmt(g0l)} subtext={`Single pass at ${fmt(pump)} W; threshold δ/2 = ${fmt(delta / 2)}`} />
+        <ResultCard label="Output power" value={`${fmt(pOut)} W`} subtext={`I_sat = hc/(λσₑτ) = ${fmt(iSat / 1e7)} kW/cm², near-threshold Rigrod`} />
+        <ResultCard label="Slope efficiency" value={`${fmt(slope * 100)} %`} subtext={`Mode–pump overlap ${fmt((modeArea / pumpArea) * 100, 3)} %; quantum defect limit λₚ/λ = ${fmt((lambdaP / lambda) * 100)} %`} />
       </div>
 
       {!(factor > 0) && (
-        <p className="mb-6 rounded-lg border border-red-700 bg-red-950/40 p-3 text-sm text-red-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           Triplet absorption exceeds the singlet gain (σ_T k_ST τ_eff ≥ σₑ): the dye cannot lase CW. Flow faster, focus the pump
           tighter or quench the triplets (shorter τ_T).
         </p>
       )}
       {stability !== "stable" && (
-        <p className="mb-6 rounded-lg border border-yellow-700 bg-yellow-950/40 p-3 text-sm text-yellow-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           The cavity is {stability === "unstable" ? "unstable" : "on the stability boundary"}: there is no TEM₀₀ mode, so no waist,
           threshold or output.
         </p>
       )}
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>Gain cross-section net of triplets: σₑ − σ_T k_ST τ_eff. Triplets made upstream decay while the jet carries them through the
           mode, so τ_eff = (c√π/(2v)) erfcx(c/(2vτ_T)), c² = (w₀² + wₚ²)/2: τ_T for slow flow, the transit time √(π/8)√(w₀² + wₚ²)/v
           for fast flow. The pumped jet (pump fully absorbed) gives g₀l = ηₚ(σₑ − σ_T k_ST τ_eff)τPₚλₚ/(hcA), A = π(w₀² + wₚ²)/2,

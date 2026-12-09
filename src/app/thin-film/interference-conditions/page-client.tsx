@@ -37,30 +37,30 @@ export default function InterferenceConditionsPage() {
         <ValidatedNumberInput label="Thickness (nm)" value={thickness} onChange={setThickness} min={1} step="1" />
         <ValidatedNumberInput label="n (incident)" value={nIncident} onChange={setNIncident} min={0.1} step="0.01" />
         <ValidatedNumberInput label="n (substrate)" value={nSubstrate} onChange={setNSubstrate} min={0.1} step="0.01" />
-        <div className="rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <p className="text-sm text-gray-300">Net reflection phase shift (from the index order)</p>
-          <p className="mt-3 font-mono text-white">{Number.isNaN(phase) ? "— (a face doesn’t reflect)" : phase === 0 ? "0 (both or neither reflection off a higher index)" : "π (one reflection off a higher index)"}</p>
+        <div className="rounded-lg border border-seam bg-module p-4">
+          <p className="text-sm text-legend">Net reflection phase shift (from the index order)</p>
+          <p className="mt-3 font-mono text-legend">{Number.isNaN(phase) ? "— (a face doesn’t reflect)" : phase === 0 ? "0 (both or neither reflection off a higher index)" : "π (one reflection off a higher index)"}</p>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Optical Path Difference</p>
-          <p className="text-xl font-bold text-green-400">{opd.toFixed(1)} nm</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Optical Path Difference</p>
+          <p className="text-xl font-bold text-legend">{opd.toFixed(1)} nm</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Longest constructive λ (m = 1)</p>
-          <p className="text-xl font-bold text-blue-400">{formatNm(extrema.constructive)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Longest constructive λ (m = 1)</p>
+          <p className="text-xl font-bold text-legend">{formatNm(extrema.constructive)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Longest destructive λ</p>
-          <p className="text-xl font-bold text-red-400">{formatNm(extrema.destructive)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Longest destructive λ</p>
+          <p className="text-xl font-bold text-legend">{formatNm(extrema.destructive)}</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
-        <h2 className="text-lg font-semibold mb-3 text-gray-200">Interference Conditions</h2>
-        <div className="space-y-2 text-sm text-gray-300 font-mono">
+      <div className="bg-module rounded-lg p-4 mb-6">
+        <h2 className="text-lg font-semibold mb-3 text-legend">Interference Conditions</h2>
+        <div className="space-y-2 text-sm text-legend font-mono">
           <p>OPD = 2·n·d (normal incidence)</p>
           <p>Net phase 0: constructive 2nd = mλ, destructive 2nd = (m+½)λ</p>
           <p>Net phase π: constructive 2nd = (m+½)λ, destructive 2nd = mλ</p>
@@ -68,7 +68,7 @@ export default function InterferenceConditionsPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },

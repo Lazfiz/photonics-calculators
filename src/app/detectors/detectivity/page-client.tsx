@@ -87,27 +87,27 @@ export default function DetectivityPage() {
         <ValidatedNumberInput label="Load R (Ω), system D* only" value={loadResistanceRaw} onChange={setLoadResistance} min={1} max={1e12} step="10" />
         <ValidatedNumberInput label="Avalanche Gain M" value={gainRaw} onChange={setGain} min={1} max={1e4} step="1" />
         <ValidatedNumberInput label="Excess Noise Factor F (1 for a PIN)" value={excessNoiseFactorRaw} onChange={setExcessNoiseFactor} min={1} max={1e4} step="0.1" />
-        <label className="block text-sm text-gray-300">
+        <label className="block text-sm text-legend">
           <span className="mb-1 block">Dark-current law vs T</span>
-          <select value={darkLaw} onChange={e => setDarkLaw(e.target.value)} className="w-full rounded bg-gray-800 border border-gray-700 px-3 py-2 text-white">
+          <select value={darkLaw} onChange={e => setDarkLaw(e.target.value)} className="w-full rounded bg-raised border border-legend-3/35 px-3 py-2 text-legend">
             <option value="generation">Generation (∝ n_i)</option>
             <option value="diffusion">Diffusion (∝ n_i²)</option>
           </select>
         </label>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="Responsivity (M = 1)" value={`${responsivity.toFixed(3)} A/W`} tone="blue" subtext={wavelength_nm > cutoff_nm ? "Beyond the cutoff: no response" : `E_g = ${bandGap_eV.toFixed(3)} eV from λ_c`} />
-        <ResultCard label="Detector D*" value={`${fmt(detectorDStar)} cm·Hz^½/W`} tone="green" subtext={`J_d = ${fmt(jd)} A/cm²; ${shotVariance >= johnsonVariance ? "dark-current shot" : "R₀A Johnson"} noise dominates; area-independent`} />
-        <ResultCard label="NEP (system)" value={`${fmt(nepSpectral)} W/√Hz`} tone="red" />
-        <ResultCard label="Shot Noise (multiplied dark)" value={fmt(shotNoise) + " A"} tone="yellow" />
-        <ResultCard label="Thermal Noise" value={fmt(thermalNoise) + " A"} tone="orange" />
-        <ResultCard label="System D* (incl. load R_L)" value={`${fmt(detectivity)} cm·Hz^½/W`} tone="purple" subtext={thermalNoise > shotNoise ? "Load Johnson noise dominates: grows as √A at fixed I_d" : "Dark-current shot noise dominates"} />
+        <ResultCard label="Responsivity (M = 1)" value={`${responsivity.toFixed(3)} A/W`} subtext={wavelength_nm > cutoff_nm ? "Beyond the cutoff: no response" : `E_g = ${bandGap_eV.toFixed(3)} eV from λ_c`} />
+        <ResultCard label="Detector D*" value={`${fmt(detectorDStar)} cm·Hz^½/W`} subtext={`J_d = ${fmt(jd)} A/cm²; ${shotVariance >= johnsonVariance ? "dark-current shot" : "R₀A Johnson"} noise dominates; area-independent`} />
+        <ResultCard label="NEP (system)" value={`${fmt(nepSpectral)} W/√Hz`} />
+        <ResultCard label="Shot Noise (multiplied dark)" value={fmt(shotNoise) + " A"} />
+        <ResultCard label="Thermal Noise" value={fmt(thermalNoise) + " A"} />
+        <ResultCard label="System D* (incl. load R_L)" value={`${fmt(detectivity)} cm·Hz^½/W`} subtext={thermalNoise > shotNoise ? "Load Johnson noise dominates: grows as √A at fixed I_d" : "Dark-current shot noise dominates"} />
       </div>
       <div className="grid gap-6 md:grid-cols-2">
         <ChartPanel data={spectralChart} layout={{ xaxis: { title: "Wavelength (nm)", gridcolor: "#374151" }, yaxis: { title: "D* (cm·Hz^½/W)", gridcolor: "#374151" } }} title="D* vs Wavelength (constant η up to λ_c)" />
         <ChartPanel data={tempChart} layout={{ xaxis: { title: "Detector temperature (K)", gridcolor: "#374151" }, yaxis: { title: "D* (cm·Hz^½/W)", type: "log", gridcolor: "#374151" } }} title="D* vs Detector Temperature (I_d by the chosen law, R₀A inversely; load at T)" />
       </div>
-      <div className="bg-gray-900 rounded-lg p-4 mt-6 text-sm text-gray-300 font-mono space-y-1">
+      <div className="bg-module rounded-lg p-4 mt-6 text-sm text-legend font-mono space-y-1">
         <p>Detector: D* = ℛ·M / √(2·q·J_d·M²·F + 4·k·T / R₀A),  J_d = I_d / A</p>
         <p>System: D* = √(A·Δf) / NEP,  NEP = i_n / (ℛ·M)</p>
         <p>ℛ = η·q·λ / (h·c) for λ ≤ λ_c = h·c/E_g, else 0</p>

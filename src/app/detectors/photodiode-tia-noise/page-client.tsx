@@ -67,13 +67,13 @@ export default function PhotodiodeTiaNoisePage() {
         <ValidatedNumberInput label="R_f Temperature (K)" value={temperatureRaw} onChange={setTemperature} min={0} max={1000} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="Responsivity" value={`${(responsivity * 1e3).toFixed(2)} mA/W`} tone="blue" />
-        <ResultCard label="TIA Bandwidth" value={fmtHz(fTia)} tone="cyan" subtext={`√(GBW/2πR_f·C_S); Butterworth C_f = ${Number.isFinite(cf) ? `${(cf * 1e12).toPrecision(3)} pF` : "—"}`} />
-        <ResultCard label="Noise Bandwidth (ENBW)" value={fmtHz(F)} tone={band > fTia ? "orange" : "purple"} subtext={band > fTia ? "Set by the TIA roll-off (B > f_TIA); the e_n·C noise peaks near f_TIA" : "Set by the post-filter B"} />
-        <ResultCard main label="Input Noise Current" value={`${iRms.toExponential(3)} A rms`} tone="yellow" subtext={`Dominant: ${dominant}; ${(Math.sqrt(terms.total) * 1e15).toFixed(1)} fA/√Hz band average`} />
-        <ResultCard label="NEP (in the noise band)" value={`${nep.toExponential(3)} W`} tone="green" subtext={`Output noise ${(iRms * rf * 1e3).toPrecision(3)} mV rms`} />
+        <ResultCard label="Responsivity" value={`${(responsivity * 1e3).toFixed(2)} mA/W`} />
+        <ResultCard label="TIA Bandwidth" value={fmtHz(fTia)} subtext={`√(GBW/2πR_f·C_S); Butterworth C_f = ${Number.isFinite(cf) ? `${(cf * 1e12).toPrecision(3)} pF` : "—"}`} />
+        <ResultCard label="Noise Bandwidth (ENBW)" value={fmtHz(F)} status={band > fTia ? "orange" : "red"} subtext={band > fTia ? "Set by the TIA roll-off (B > f_TIA); the e_n·C noise peaks near f_TIA" : "Set by the post-filter B"} />
+        <ResultCard main label="Input Noise Current" value={`${iRms.toExponential(3)} A rms`} subtext={`Dominant: ${dominant}; ${(Math.sqrt(terms.total) * 1e15).toFixed(1)} fA/√Hz band average`} />
+        <ResultCard label="NEP (in the noise band)" value={`${nep.toExponential(3)} W`} subtext={`Output noise ${(iRms * rf * 1e3).toPrecision(3)} mV rms`} />
       </div>
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 font-mono space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend font-mono space-y-1">
         <p>f_TIA = √(GBW / (2π·R_f·C_S)) for a Butterworth (Q = 0.707) response</p>
         <p>i²(f) = i_n² + 4kT/R_f + (e_n/R_f)² + (e_n·2πf·C_S)²</p>
         <p>i²_rms = ∫₀ᴮ i²(f) / (1 + (f/f_TIA)⁴) df  (Butterworth response, brick-wall post-filter B)</p>

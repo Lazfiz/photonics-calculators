@@ -60,7 +60,7 @@ export default function SumFrequencyGenPage() {
     <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
         <div>
-          <label className="block text-sm text-gray-400 mb-1" htmlFor="sfg-preset">Interface (resonance set)</label>
+          <label className="block text-sm text-legend-2 mb-1" htmlFor="sfg-preset">Interface (resonance set)</label>
           <select
             id="sfg-preset"
             value={presetKey}
@@ -70,7 +70,7 @@ export default function SumFrequencyGenPage() {
               setMin(PRESETS[key].range[0]);
               setMax(PRESETS[key].range[1]);
             }}
-            className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white"
+            className="w-full bg-raised border border-legend-3/35 rounded px-3 py-2 text-legend"
           >
             {Object.entries(PRESETS).map(([key, p]) => <option key={key} value={key}>{p.label}</option>)}
           </select>
@@ -83,18 +83,18 @@ export default function SumFrequencyGenPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="SFG wavelength range" value={`${fmt(sfgNm(hi), 2)} – ${fmt(sfgNm(lo), 2)} nm`} tone="blue" subtext={`IR ${fmt(lo, 0)}–${fmt(hi, 0)} cm⁻¹ on ${fmt(1e7 / visNm, 1)} cm⁻¹`} />
-        <ResultCard label="Strongest SFG peak" value={strongest ? `${fmt(strongest.x, 1)} cm⁻¹` : "—"} tone="green" subtext={strongest ? `|χ_eff|² = ${strongest.y.toPrecision(4)}, λ_SFG ${fmt(sfgNm(strongest.x), 2)} nm` : "No maximum inside the range"} />
-        <ResultCard label="Apparent peaks in range" value={`${peaks.length}`} tone="purple" subtext={`${preset.modes.length} resonances; interference merges, shifts or hides peaks`} />
+        <ResultCard label="SFG wavelength range" value={`${fmt(sfgNm(hi), 2)} – ${fmt(sfgNm(lo), 2)} nm`} subtext={`IR ${fmt(lo, 0)}–${fmt(hi, 0)} cm⁻¹ on ${fmt(1e7 / visNm, 1)} cm⁻¹`} />
+        <ResultCard label="Strongest SFG peak" value={strongest ? `${fmt(strongest.x, 1)} cm⁻¹` : "—"} subtext={strongest ? `|χ_eff|² = ${strongest.y.toPrecision(4)}, λ_SFG ${fmt(sfgNm(strongest.x), 2)} nm` : "No maximum inside the range"} />
+        <ResultCard label="Apparent peaks in range" value={`${peaks.length}`} subtext={`${preset.modes.length} resonances; interference merges, shifts or hides peaks`} />
       </div>
 
       <SimpleLineChart title="SFG intensity vs IR wavenumber" xLabel="IR wavenumber (cm⁻¹)" yLabel="|χ⁽²⁾|² (arb. units)" series={series} />
 
-      <div className="bg-gray-900 rounded-lg p-4 mt-6 mb-6 overflow-x-auto">
+      <div className="bg-module rounded-lg p-4 mt-6 mb-6 overflow-x-auto">
         <h3 className="text-lg font-semibold mb-2">Resonances and where their peaks appear</h3>
-        <table className="w-full text-sm text-gray-300">
+        <table className="w-full text-sm text-legend">
           <thead>
-            <tr className="text-left text-gray-400">
+            <tr className="text-left text-legend-2">
               <th className="py-1 pr-4">Mode</th>
               <th className="py-1 pr-4">ν̃_q (cm⁻¹)</th>
               <th className="py-1 pr-4">Γ_q (cm⁻¹)</th>
@@ -107,19 +107,19 @@ export default function SumFrequencyGenPage() {
             {preset.modes.map((m) => {
               const p = m.center >= lo && m.center <= hi ? nearestPeak(m.center) : null;
               return (
-                <tr key={m.name} className="border-t border-gray-800">
+                <tr key={m.name} className="border-t border-seam">
                   <td className="py-1 pr-4">{m.name}</td>
                   <td className="py-1 pr-4 font-mono">{m.center}</td>
                   <td className="py-1 pr-4 font-mono">{m.halfWidth}</td>
                   <td className="py-1 pr-4 font-mono">{fmt(m.amplitude / m.halfWidth, 2)}</td>
-                  <td className="py-1 pr-4 font-mono text-blue-400">{fmt(sfgNm(m.center), 2)}</td>
-                  <td className="py-1 font-mono text-green-400">{p ? `${fmt(p.x, 1)} (${p.x >= m.center ? "+" : "−"}${fmt(Math.abs(p.x - m.center), 1)})` : "—"}</td>
+                  <td className="py-1 pr-4 font-mono text-legend">{fmt(sfgNm(m.center), 2)}</td>
+                  <td className="py-1 font-mono text-legend">{p ? `${fmt(p.x, 1)} (${p.x >= m.center ? "+" : "−"}${fmt(Math.abs(p.x - m.center), 1)})` : "—"}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-        <p className="mt-2 text-xs text-gray-500">
+        <p className="mt-2 text-xs text-legend-3">
           Assignments from Lambert et al. (2005) and Du et al. (1993). Amplitudes and widths are illustrative: real
           values come from fitting a measured spectrum with this model. The water preset gives the whole H-bonded band one sign, opposite to
           the free OH, as heterodyne-detected spectra show (Nihonyanagi et al. 2015); an early positive 3200 cm⁻¹ band is still debated
@@ -128,10 +128,10 @@ export default function SumFrequencyGenPage() {
         </p>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 text-sm text-gray-300 space-y-1">
-        <p className="font-mono text-blue-400">1/λ_SFG = 1/λ_vis + ν̃_IR (ω_SFG = ω_vis + ω_IR)</p>
-        <p className="font-mono text-green-400">χ⁽²⁾_eff(ν̃) = A_NR e^(iφ) + Σ_q A_q / (ν̃ − ν̃_q + iΓ_q)</p>
-        <p className="font-mono text-purple-400">I_SFG ∝ |χ⁽²⁾_eff|² · I_vis · I_IR</p>
+      <div className="bg-module rounded-lg p-4 text-sm text-legend space-y-1">
+        <p className="font-mono text-legend">1/λ_SFG = 1/λ_vis + ν̃_IR (ω_SFG = ω_vis + ω_IR)</p>
+        <p className="font-mono text-legend">χ⁽²⁾_eff(ν̃) = A_NR e^(iφ) + Σ_q A_q / (ν̃ − ν̃_q + iΓ_q)</p>
+        <p className="font-mono text-legend">I_SFG ∝ |χ⁽²⁾_eff|² · I_vis · I_IR</p>
         <p>
           χ⁽²⁾ vanishes in centrosymmetric bulk media in the dipole approximation, so the signal comes from the interface,
           where the symmetry breaks. The terms add as complex amplitudes before squaring: with a real background (φ = 0)

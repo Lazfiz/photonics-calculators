@@ -91,16 +91,16 @@ export default function FiberBandwidthPage() {
     }];
   }, [calc, length]);
 
-  const card = "bg-gray-900 border border-gray-800 rounded-lg p-4";
+  const card = "bg-module border border-seam rounded-lg p-4";
   const axis = { color: "#9ca3af", gridcolor: "#374151" };
 
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Fiber Type</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Fiber Type</span>
           <select value={key} onChange={e => selectFiber(e.target.value as SellmeierFiberKey)}
-            className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+            className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             {KEYS.map(k => <option key={k} value={k}>{SELLMEIER_FIBERS[k].label}</option>)}
           </select>
         </label>
@@ -115,55 +115,55 @@ export default function FiberBandwidthPage() {
         )}
       </div>
       {belowCutoff && (
-        <p className="-mt-6 mb-6 text-xs text-red-400">Below the 1260 nm cable cutoff (ITU-T G.652) SMF carries LP11 too; intermodal delay (~ps/m) dominates and is not modelled.</p>
+        <p className="-mt-6 mb-6 text-xs text-legend">Below the 1260 nm cable cutoff (ITU-T G.652) SMF carries LP11 too; intermodal delay (~ps/m) dominates and is not modelled.</p>
       )}
       {isMmf && Math.abs(wavelength - 850) > 30 && (
-        <p className="-mt-6 mb-6 text-xs text-yellow-400">The OM grades rate modal bandwidth at 850 nm; enter the value at {wavelength} nm from the fibre datasheet.</p>
+        <p className="-mt-6 mb-6 text-xs text-legend">The OM grades rate modal bandwidth at 850 nm; enter the value at {wavelength} nm from the fibre datasheet.</p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-3 mb-4">
         <div className={card}>
-          <p className="text-sm text-gray-400">Bit-Rate Limit</p>
-          <p className="text-xl font-bold text-green-400">{calc ? fmtRate(calc.bMax, "b/s") : "—"}</p>
-          <p className="text-xs text-gray-500">over {length} km, all mechanisms</p>
+          <p className="text-sm text-legend-2">Bit-Rate Limit</p>
+          <p className="text-xl font-bold text-legend">{calc ? fmtRate(calc.bMax, "b/s") : "—"}</p>
+          <p className="text-xs text-legend-3">over {length} km, all mechanisms</p>
         </div>
         <div className={card}>
-          <p className="text-sm text-gray-400">Max Reach at {bitRate} Gb/s</p>
-          <p className="text-xl font-bold text-cyan-400">{calc ? fmtLength(calc.reachAtB) : "—"}</p>
+          <p className="text-sm text-legend-2">Max Reach at {bitRate} Gb/s</p>
+          <p className="text-xl font-bold text-legend">{calc ? fmtLength(calc.reachAtB) : "—"}</p>
         </div>
         <div className={card}>
-          <p className="text-sm text-gray-400">D(λ)</p>
-          <p className="text-xl font-bold text-blue-400">{calc ? fmt(calc.D / PS_NM_KM, 2, "ps/(nm·km)") : "—"}</p>
+          <p className="text-sm text-legend-2">D(λ)</p>
+          <p className="text-xl font-bold text-legend">{calc ? fmt(calc.D / PS_NM_KM, 2, "ps/(nm·km)") : "—"}</p>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
         <div className={card}>
-          <p className="text-sm text-gray-400">Chromatic</p>
-          <p className="text-lg font-bold text-red-400">σ = {calc ? fmt(calc.sCd / ps, 2, "ps") : "—"}</p>
-          <p className="text-xs text-gray-500">optimum input pulse · B ≤ {calc ? fmtRate(1 / (4 * calc.sCd), "b/s") : "—"}</p>
+          <p className="text-sm text-legend-2">Chromatic</p>
+          <p className="text-lg font-bold text-legend">σ = {calc ? fmt(calc.sCd / ps, 2, "ps") : "—"}</p>
+          <p className="text-xs text-legend-3">optimum input pulse · B ≤ {calc ? fmtRate(1 / (4 * calc.sCd), "b/s") : "—"}</p>
         </div>
         {isMmf ? (
           <div className={card}>
-            <p className="text-sm text-gray-400">Modal</p>
-            <p className="text-lg font-bold text-yellow-400">σ = {calc ? fmt(calc.sMod / ps, 1, "ps") : "—"}</p>
-            <p className="text-xs text-gray-500">f₃dB {calc ? fmtRate(calc.fMod, "Hz") : "—"} · B ≤ {calc ? fmtRate(1 / (4 * calc.sMod), "b/s") : "—"}</p>
+            <p className="text-sm text-legend-2">Modal</p>
+            <p className="text-lg font-bold text-legend">σ = {calc ? fmt(calc.sMod / ps, 1, "ps") : "—"}</p>
+            <p className="text-xs text-legend-3">f₃dB {calc ? fmtRate(calc.fMod, "Hz") : "—"} · B ≤ {calc ? fmtRate(1 / (4 * calc.sMod), "b/s") : "—"}</p>
           </div>
         ) : (
           <div className={card}>
-            <p className="text-sm text-gray-400">PMD</p>
-            <p className="text-lg font-bold text-purple-400">⟨Δτ⟩ = {calc ? fmt(calc.dgd / ps, 3, "ps") : "—"}</p>
-            <p className="text-xs text-gray-500">B ≤ 0.1/⟨Δτ⟩ = {calc ? fmtRate(calc.bPmd, "b/s") : "—"}</p>
+            <p className="text-sm text-legend-2">PMD</p>
+            <p className="text-lg font-bold text-legend">⟨Δτ⟩ = {calc ? fmt(calc.dgd / ps, 3, "ps") : "—"}</p>
+            <p className="text-xs text-legend-3">B ≤ 0.1/⟨Δτ⟩ = {calc ? fmtRate(calc.bPmd, "b/s") : "—"}</p>
           </div>
         )}
         <div className={card}>
-          <p className="text-sm text-gray-400">Combined rms Width</p>
-          <p className="text-lg font-bold text-gray-200">σ = {calc ? fmt(calc.sTot / ps, 2, "ps") : "—"}</p>
-          <p className="text-xs text-gray-500">chromatic ⊕ modal · B ≤ {calc ? fmtRate(1 / (4 * calc.sTot), "b/s") : "—"}</p>
+          <p className="text-sm text-legend-2">Combined rms Width</p>
+          <p className="text-lg font-bold text-legend">σ = {calc ? fmt(calc.sTot / ps, 2, "ps") : "—"}</p>
+          <p className="text-xs text-legend-3">chromatic ⊕ modal · B ≤ {calc ? fmtRate(1 / (4 * calc.sTot), "b/s") : "—"}</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Bit-Rate Limit vs Distance</h3>
         <ChartPanel bare data={limitVsLength} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -174,7 +174,7 @@ export default function FiberBandwidthPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Maximum Reach by Data Rate</h3>
         <ChartPanel bare data={reachData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -183,12 +183,12 @@ export default function FiberBandwidthPage() {
           font: { color: "#e5e7eb" }, margin: { t: 20, r: 20, b: 40, l: 60 }, height: 350,
           showlegend: false,
         }} />
-        <p className="mt-2 text-xs text-gray-500">Green: reaches the {length} km link length.</p>
+        <p className="mt-2 text-xs text-legend-3">Green: reaches the {length} km link length.</p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Key Formulas</h3>
-        <div className="text-sm text-gray-300 space-y-2 font-mono">
+        <div className="text-sm text-legend space-y-2 font-mono">
           <p>D(λ) = (S₀/4)(λ − λ₀⁴/λ³)</p>
           <p>σ_CD² ≈ (|D|Lσ_λ)² + |β₂|L  [input pulse width chosen to minimise σ; β₃ also included]</p>
           <p>σ_modal = 0.187 · L / (BW·L)  [Gaussian with the rated 3-dB bandwidth]</p>

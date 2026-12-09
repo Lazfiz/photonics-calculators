@@ -78,13 +78,13 @@ export default function BeamsplitterPage() {
         <ValidatedNumberInput label={<>n<sub>incident</sub></>} value={nInc} onChange={setNInc} min={1} max={5} step="0.01" />
       </div>
 
-      {!valid && <p className="text-yellow-400 text-sm mb-6">Set n<sub>H</sub> above n<sub>L</sub>, positive indices and λ₀ in 100–20 000 nm.</p>}
+      {!valid && <p className="text-legend text-sm mb-6">Set n<sub>H</sub> above n<sub>L</sub>, positive indices and λ₀ in 100–20 000 nm.</p>}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Thinned-layer design, {targetR} % at λ₀ (your n<sub>H</sub>, n<sub>L</sub>)</p>
-          <p className="text-lg font-bold text-yellow-400 font-mono">{design ? layerText : "—"}</p>
-          <p className="text-sm text-gray-500 mt-1">
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Thinned-layer design, {targetR} % at λ₀ (your n<sub>H</sub>, n<sub>L</sub>)</p>
+          <p className="text-lg font-bold text-legend font-mono">{design ? layerText : "—"}</p>
+          <p className="text-sm text-legend-3 mt-1">
             {design
               ? `${STACK_NAMES[design.m] ?? `H(LH)^${design.m}`} with the ${design.m === 0 ? "H layer" : "second (L) layer"} at ${design.x.toFixed(3)} of a quarter wave`
               : valid && target <= bare
@@ -92,26 +92,26 @@ export default function BeamsplitterPage() {
                 : valid ? "Not reachable with up to 20 periods" : ""}
           </p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Single quarter-wave layer for {targetR} %</p>
-          <p className="text-2xl font-bold text-blue-400">{Number.isFinite(singleIndex) ? `n = ${singleIndex.toFixed(3)}` : "—"}</p>
-          <p className="text-sm text-gray-500 mt-1">n² = n₀n<sub>s</sub>(1 + √R)/(1 − √R). Visible coating materials reach about 2.4 (ZnS, TiO₂ films); higher indices are IR materials such as Si and Ge.</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Single quarter-wave layer for {targetR} %</p>
+          <p className="text-2xl font-bold text-legend">{Number.isFinite(singleIndex) ? `n = ${singleIndex.toFixed(3)}` : "—"}</p>
+          <p className="text-sm text-legend-3 mt-1">n² = n₀n<sub>s</sub>(1 + √R)/(1 − √R). Visible coating materials reach about 2.4 (ZnS, TiO₂ films); higher indices are IR materials such as Si and Ge.</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">All quarter waves: H M H for {targetR} %</p>
-          <p className="text-2xl font-bold text-purple-400">{Number.isFinite(middleIndex) ? <>n<sub>M</sub> = {middleIndex.toFixed(3)}</> : "—"}</p>
-          <p className="text-sm text-gray-500 mt-1">n<sub>M</sub> = n<sub>H</sub>²/n with n from the single-layer card. R is flat at λ₀ (a maximum when n<sub>M</sub> &lt; n<sub>H</sub>).</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">All quarter waves: H M H for {targetR} %</p>
+          <p className="text-2xl font-bold text-legend">{Number.isFinite(middleIndex) ? <>n<sub>M</sub> = {middleIndex.toFixed(3)}</> : "—"}</p>
+          <p className="text-sm text-legend-3 mt-1">n<sub>M</sub> = n<sub>H</sub>²/n with n from the single-layer card. R is flat at λ₀ (a maximum when n<sub>M</sub> &lt; n<sub>H</sub>).</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6">
-        <p className="text-gray-300 mb-2">Quarter-wave stacks at λ₀ (bare substrate: {pct(bare)}):</p>
+      <div className="bg-module rounded p-4 mb-6">
+        <p className="text-legend mb-2">Quarter-wave stacks at λ₀ (bare substrate: {pct(bare)}):</p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-sm">
           {ladder.map((s) => (
-            <p key={s.name} className="text-gray-300">{s.name}: <span className="text-blue-400">{pct(s.R)}</span></p>
+            <p key={s.name} className="text-legend">{s.name}: <span className="text-legend">{pct(s.R)}</span></p>
           ))}
         </div>
-        <p className="text-gray-300 text-xs mt-3">
+        <p className="text-legend text-xs mt-3">
           A quarter-wave layer maps the admittance Y → n²/Y, so R steps up in jumps as layers are added. The thinned design takes
           the smallest quarter-wave stack H(LH)<sup>m</sup> that reaches the target and thins one layer until R(λ₀) equals it
           (R rises monotonically with that thickness). It meets the target at λ₀ only: its R peak moves to shorter wavelengths,

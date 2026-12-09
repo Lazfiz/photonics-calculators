@@ -12,10 +12,10 @@ const clamp = (x: number, lo: number, hi: number) => Math.min(Math.max(x, lo), h
 
 function Card({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone: string }) {
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-      <p className="text-sm text-gray-400">{label}</p>
+    <div className="bg-module border border-seam rounded-lg p-4">
+      <p className="text-sm text-legend-2">{label}</p>
       <p className={`text-xl font-bold ${tone}`}>{value}</p>
-      {sub && <p className="text-xs text-gray-400">{sub}</p>}
+      {sub && <p className="text-xs text-legend-2">{sub}</p>}
     </div>
   );
 }
@@ -69,21 +69,21 @@ export default function FiberLoopMirrorPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <Card label="Reflectance (isotropic loop)" value={`${(calc.R * 100).toFixed(2)} %`} sub="4k(1 − k)·τ" tone="text-red-400" />
-        <Card label="Transmission (isotropic loop)" value={`${(calc.T * 100).toFixed(2)} %`} sub="(1 − 2k)²·τ" tone="text-blue-400" />
-        {pm && <Card label="Comb Period" value={`${(calc.period * 1e9).toPrecision(4)} nm`} sub="λ²/(B·L)" tone="text-green-400" />}
-        {pm && <Card label="Comb Extinction" value={Number.isFinite(calc.extinction) ? `${calc.extinction.toFixed(1)} dB` : "∞"} sub={`T from ${(calc.tMin * 100).toFixed(1)} % to ${(calc.tMax * 100).toFixed(1)} %`} tone="text-yellow-400" />}
+        <Card label="Reflectance (isotropic loop)" value={`${(calc.R * 100).toFixed(2)} %`} sub="4k(1 − k)·τ" tone="text-legend" />
+        <Card label="Transmission (isotropic loop)" value={`${(calc.T * 100).toFixed(2)} %`} sub="(1 − 2k)²·τ" tone="text-legend" />
+        {pm && <Card label="Comb Period" value={`${(calc.period * 1e9).toPrecision(4)} nm`} sub="λ²/(B·L)" tone="text-legend" />}
+        {pm && <Card label="Comb Extinction" value={Number.isFinite(calc.extinction) ? `${calc.extinction.toFixed(1)} dB` : "∞"} sub={`T from ${(calc.tMin * 100).toFixed(1)} % to ${(calc.tMax * 100).toFixed(1)} %`} tone="text-legend" />}
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Formulas</h3>
-        <div className="text-sm text-gray-300 space-y-2 font-mono">
+        <div className="text-sm text-legend space-y-2 font-mono">
           <p>Isotropic loop: R = 4k(1 − k)·τ, T = (1 − 2k)²·τ; k = ½ reflects everything</p>
           <p>PM section, axes exchanged between directions: Δφ = 2πBL/λ</p>
           <p>T = τ·[(1 − 2k)² + 4k(1 − k)·sin²(Δφ/2)], R = τ − T</p>
           <p>Comb period: Δλ = λ²/(B·L)</p>
         </div>
-        <p className="text-xs text-gray-400 mt-3">
+        <p className="text-xs text-legend-2 mt-3">
           The comb assumes the polarization controller is set for full contrast, so the counter-propagating waves
           cross the PM section on opposite axes; any input polarization then sees the same response. Only the period and
           contrast are meaningful: the fringe positions shift with the controller type and with L on a scale of λ/B. τ lumps
@@ -102,7 +102,7 @@ export default function FiberLoopMirrorPage() {
       }} />
 
       {Number.isFinite(calc.period) && !pm && (
-        <p className="text-sm text-yellow-300 mt-4">
+        <p className="text-sm text-signal mt-4">
           Comb period λ²/(B·L) = {(calc.period * 1e9).toPrecision(4)} nm exceeds the 200 nm plotted span, so the comb is
           not drawn: the transmission is nearly flat across the band at the wavelength entered.
         </p>

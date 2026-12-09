@@ -58,15 +58,15 @@ export default function PMTPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="Gain (δⁿ)" value={fmt(gain)} tone="blue" />
-        <ResultCard label="Signal Current" value={`${fmt(signalCurrent)} A`} tone="green" />
-        <ResultCard label="Photoelectrons/s" value={fmt(signalElectrons)} tone="yellow" />
-        <ResultCard label="Excess Noise Factor F" value={Number.isFinite(enf) ? enf.toFixed(4) : "—"} tone="purple" subtext={`δ/(δ−1) = ${excessNoiseLimit.toFixed(4)} for infinitely many stages`} />
-        <ResultCard label="Dark Electrons/s at Cathode" value={fmt(darkElectrons)} tone="orange" subtext="Anode dark current / (e·G)" />
-        <ResultCard label="SNR" value={Number.isFinite(snr) ? snr.toPrecision(3) : "—"} tone="cyan" subtext={Number.isFinite(snr) ? `${bandwidth_MHz} MHz bandwidth` : "No signal or dark electrons"} />
+        <ResultCard label="Gain (δⁿ)" value={fmt(gain)} />
+        <ResultCard label="Signal Current" value={`${fmt(signalCurrent)} A`} />
+        <ResultCard label="Photoelectrons/s" value={fmt(signalElectrons)} />
+        <ResultCard label="Excess Noise Factor F" value={Number.isFinite(enf) ? enf.toFixed(4) : "—"} subtext={`δ/(δ−1) = ${excessNoiseLimit.toFixed(4)} for infinitely many stages`} />
+        <ResultCard label="Dark Electrons/s at Cathode" value={fmt(darkElectrons)} subtext="Anode dark current / (e·G)" />
+        <ResultCard label="SNR" value={Number.isFinite(snr) ? snr.toPrecision(3) : "—"} subtext={Number.isFinite(snr) ? `${bandwidth_MHz} MHz bandwidth` : "No signal or dark electrons"} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend space-y-1">
         <p>Gain G = δ<sup>n</sup></p>
         <p>I<sub>signal</sub> = R<sub>ph</sub> · QE · e · G</p>
         <p>F = 1 + 1/δ + 1/δ<sup>2</sup> + … + 1/δ<sup>n</sup> → δ/(δ−1) (Poisson secondary emission at every dynode)</p>

@@ -25,10 +25,10 @@ const HOURS_PER_YEAR = 8766;
 
 function Card({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone: string }) {
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-      <p className="text-sm text-gray-400">{label}</p>
+    <div className="bg-module border border-seam rounded-lg p-4">
+      <p className="text-sm text-legend-2">{label}</p>
       <p className={`text-xl font-bold ${tone}`}>{value}</p>
-      {sub && <p className="text-xs text-gray-400">{sub}</p>}
+      {sub && <p className="text-xs text-legend-2">{sub}</p>}
     </div>
   );
 }
@@ -38,7 +38,7 @@ function LawSelect({ id, label, value, onChange }: { id: string; label: string; 
     <div>
       <label htmlFor={id} className="block text-sm font-medium mb-2">{label}</label>
       <select id={id} value={value} onChange={(e) => onChange(e.target.value)}
-        className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:border-blue-500 focus:outline-none">
+        className="w-full bg-raised border border-legend-3/35 rounded-lg px-4 py-2 focus:border-phosphor focus:outline-none">
         {LAWS.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
       </select>
     </div>
@@ -171,7 +171,7 @@ export default function EnvironmentalStabilityPage() {
         <ValidatedNumberInput label={<>Poisson&apos;s ratio ν<sub>L</sub></>} value={nuLRaw} onChange={setNuL} min={0} max={0.5} step="0.01" />
         <ValidatedNumberInput label={<>Substrate expansion α<sub>s</sub> (10⁻⁶/K)</>} value={cteSubRaw} onChange={setCteSub} min={-100} max={100} step="0.1" />
       </div>
-      <p className="text-xs text-gray-400 mb-6">
+      <p className="text-xs text-legend-2 mb-6">
         The indices are those of the dry film (empty pores, as in vacuum) at {T0_C}{" "}°C, where each layer is a quarter
         wave at λ₀. Packing densities are most often 0.8–0.9 for evaporated films and near 1 for ion-assisted and
         sputtered ones (Macleod 1988). The L defaults are bulk fused silica (dn/dT 8.86 × 10⁻⁶/K absolute at 0.6 µm, Leviton &amp; Frey 2006; α 0.55 ×
@@ -185,22 +185,22 @@ export default function EnvironmentalStabilityPage() {
         depends on the humidity, the pore sizes and the time since venting.
       </p>
 
-      <p className="text-xs text-gray-400 mb-2">
+      <p className="text-xs text-legend-2 mb-2">
         Solid-column index: n<sub>s,H</sub> = {show(solH, () => solH.toFixed(4))}, n<sub>s,L</sub> = {show(solL, () => solL.toFixed(4))}
         {" "}(the index of the dense material the pores are mixed into; values far from the bulk material&apos;s index mean the packing density does not fit the film index).
       </p>
       {braggBad.map((x) => (
-        <p key={x.name} className="text-sm text-amber-400 mb-2" role="status">
+        <p key={x.name} className="text-sm text-signal mb-2" role="status">
           {x.name} layer: the packing density p = {x.mat.p} is too low for a film index of {x.mat.n}{" "}under Bragg–Pippard (it needs n² &lt; (1 + p)/(1 − p)), so there is no solid-column index and the moisture and shift results are blank. Raise p or use the linear law.
         </p>
       ))}
       <div className="grid gap-4 sm:grid-cols-3 mb-6 mt-4">
         <Card label="Band-centre shift, moisture" value={show(shiftWet, () => `${shiftWet.toFixed(2)} nm`)}
-          sub={show(wetH + wetL, () => `n_H ${wetH.toFixed(4)}, n_L ${wetL.toFixed(4)} with ${fillPct} % filled`)} tone="text-emerald-400" />
+          sub={show(wetH + wetL, () => `n_H ${wetH.toFixed(4)}, n_L ${wetL.toFixed(4)} with ${fillPct} % filled`)} tone="text-legend" />
         <Card label={`Band-centre shift, ${tempC} °C`} value={show(shiftHot, () => `${shiftHot.toFixed(3)} nm`)}
-          sub={`ΔT = ${dT} K from ${T0_C} °C, dry`} tone="text-amber-400" />
+          sub={`ΔT = ${dT} K from ${T0_C} °C, dry`} tone="text-legend" />
         <Card label="Combined shift" value={show(shiftBoth, () => `${shiftBoth.toFixed(2)} nm`)}
-          sub={show(shiftBoth, () => `Δλ/λ₀ = ${(shiftBoth / design * 100).toFixed(3)} %`)} tone="text-red-400" />
+          sub={show(shiftBoth, () => `Δλ/λ₀ = ${(shiftBoth / design * 100).toFixed(3)} %`)} tone="text-legend" />
       </div>
 
       <ChartPanel data={traces} layout={{
@@ -228,17 +228,17 @@ export default function EnvironmentalStabilityPage() {
       </div>
       <div className="grid gap-4 sm:grid-cols-2 mb-4">
         <Card label="Obscured area per surface" value={show(pac, () => `${(pac * 100).toPrecision(3)} %`)}
-          sub="Particles 1 µm to the level, face-on spheres" tone="text-yellow-400" />
+          sub="Particles 1 µm to the level, face-on spheres" tone="text-legend" />
         <Card label={`Geometric transmission, ${surfaces} surface${surfaces === 1 ? "" : "s"}`}
           value={show(transmitted, () => `${(transmitted * 100).toFixed(4)} %`)}
-          sub="(1 − obscuration)^surfaces at normal incidence" tone="text-sky-400" />
+          sub="(1 − obscuration)^surfaces at normal incidence" tone="text-legend" />
       </div>
       <div className="overflow-x-auto mb-4">
         <table className="text-sm w-full max-w-md">
-          <thead><tr className="text-gray-400 text-left"><th className="py-1 pr-4">Size ≥ (µm)</th><th className="py-1">Particles per 0.1 m²</th></tr></thead>
+          <thead><tr className="text-legend-2 text-left"><th className="py-1 pr-4">Size ≥ (µm)</th><th className="py-1">Particles per 0.1 m²</th></tr></thead>
           <tbody>
             {SIZES_UM.filter((x) => x <= level).map((x) => (
-              <tr key={x} className="border-t border-gray-800">
+              <tr key={x} className="border-t border-seam">
                 <td className="py-1 pr-4">{x}</td>
                 <td className="py-1">{show(cc1246Count(x, level), () => Math.round(cc1246Count(x, level)).toLocaleString("en-US"))}</td>
               </tr>
@@ -246,7 +246,7 @@ export default function EnvironmentalStabilityPage() {
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-gray-400 mb-6">
+      <p className="text-xs text-legend-2 mb-6">
         log₁₀ N = 0.926 (log₁₀² L − log₁₀² x): N particles of size ≥ x per 0.1 m², one at the level L. Particles much
         larger than the wavelength also diffract about as much light again into small angles, so the loss to a
         well-collimated, aperture-limited beam can approach twice the obscuration. Ma, Fong &amp; Lee&apos;s elongated
@@ -264,11 +264,11 @@ export default function EnvironmentalStabilityPage() {
         <ValidatedNumberInput label="Humidity exponent n (0 = Arrhenius only)" value={rhExpRaw} onChange={setRhExp} min={0} max={10} step="0.1" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 mb-4">
-        <Card label="Acceleration factor" value={show(af, () => af.toPrecision(4))} sub="AF = (RH_test/RH_use)ⁿ · exp[(Eₐ/k_B)(1/T_use − 1/T_test)]" tone="text-violet-400" />
+        <Card label="Acceleration factor" value={show(af, () => af.toPrecision(4))} sub="AF = (RH_test/RH_use)ⁿ · exp[(Eₐ/k_B)(1/T_use − 1/T_test)]" tone="text-legend" />
         <Card label="Equivalent time in use" value={show(af * hours, () => `${(af * hours).toPrecision(4)} h`)}
-          sub={show(af * hours, () => `${(af * hours / HOURS_PER_YEAR).toPrecision(3)} years`)} tone="text-emerald-400" />
+          sub={show(af * hours, () => `${(af * hours / HOURS_PER_YEAR).toPrecision(3)} years`)} tone="text-legend" />
       </div>
-      <p className="text-xs text-gray-400">
+      <p className="text-xs text-legend-2">
         One activation energy must govern the failure at both temperatures; Eₐ and n come from your own life tests.
         Peck fitted them to humidity failures of epoxy-packaged circuits, not to optical coatings.
       </p>

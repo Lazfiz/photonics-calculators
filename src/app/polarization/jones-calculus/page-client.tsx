@@ -108,43 +108,43 @@ export default function JonesCalculusPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Input */}
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-3">Input State</h2>
           <div className="flex flex-wrap gap-2 mb-3">
             {(Object.keys(INPUT_PRESETS) as InputPreset[]).map((k) => (
               <button key={k} onClick={() => setInputKey(k)}
-                className={`px-3 py-1 text-xs border rounded transition ${inputKey === k ? "border-blue-500 bg-blue-900/30 text-blue-400" : "border-gray-700 bg-gray-800 hover:border-blue-500"}`}>
+                className={`px-3 py-1 text-xs border rounded transition ${inputKey === k ? "border-phosphor-dim bg-screen/40 text-phosphor" : "border-legend-3/35 bg-raised hover:border-phosphor-dim"}`}>
                 {INPUT_PRESETS[k].label}
               </button>
             ))}
           </div>
-          <div className="font-mono text-sm text-gray-300">
+          <div className="font-mono text-sm text-legend">
             <p>E_x = {cfmt(inputState[0])}</p>
             <p>E_y = {cfmt(inputState[1])}</p>
           </div>
         </div>
 
         {/* Element chain */}
-        <div className="lg:col-span-2 bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="lg:col-span-2 bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-3">Element Chain ({elements.length}/6)</h2>
           <div className="flex flex-wrap gap-2 mb-4">
             {ELEMENT_OPTIONS.map((opt) => (
               <button key={opt.type} onClick={() => addElement(opt.type, opt.hasAngle, opt.defaultAngle)}
-                className="px-3 py-1 text-xs bg-gray-800 border border-gray-700 rounded hover:border-blue-500 transition">
+                className="px-3 py-1 text-xs bg-raised border border-legend-3/35 rounded hover:border-phosphor-dim transition">
                 + {opt.label}
               </button>
             ))}
           </div>
           {elements.length === 0 ? (
-            <p className="text-gray-500 text-sm">Add elements to build the optical chain. Light propagates left → right.</p>
+            <p className="text-legend-3 text-sm">Add elements to build the optical chain. Light propagates left → right.</p>
           ) : (
             <div className="space-y-2">
               {elements.map((el, idx) => {
                 const slot = el.slot;
                 const opt = ELEMENT_OPTIONS.find((o) => o.type === el.type);
                 return (
-                  <div key={idx} className="flex items-center gap-3 bg-gray-800 rounded px-3 py-2">
-                    <span className="text-gray-500 text-sm">{idx + 1}.</span>
+                  <div key={idx} className="flex items-center gap-3 bg-raised rounded px-3 py-2">
+                    <span className="text-legend-3 text-sm">{idx + 1}.</span>
                     <span className="text-sm flex-1">{opt?.label}</span>
                     {opt?.hasAngle && (
                       <input type="number" inputMode={numberInputMode()} value={el.angle ?? 0} step="1" aria-label={`Rotation angle of element ${idx + 1} (°)`}
@@ -152,9 +152,9 @@ export default function JonesCalculusPage() {
                           const v = parseFloat(e.target.value);
                           if (Number.isFinite(v)) updateAngle(slot, v);
                         }}
-                        className="w-20 bg-gray-700 border border-gray-600 rounded px-2 py-1 text-sm text-white" />
+                        className="w-20 bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-sm text-legend" />
                     )}
-                    <button onClick={() => removeElement(slot)} className="text-red-400 hover:text-red-300 text-sm">✕</button>
+                    <button onClick={() => removeElement(slot)} className="text-legend hover:text-signal text-sm">✕</button>
                   </div>
                 );
               })}
@@ -163,48 +163,48 @@ export default function JonesCalculusPage() {
         </div>
 
         {/* Results */}
-        <div className="lg:col-span-3 bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="lg:col-span-3 bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Propagation Results</h2>
           <div className="mb-4 flex gap-4">
-            <div className="bg-gray-800 rounded px-4 py-2">
-              <span className="text-gray-400 text-sm">Input Intensity</span>
+            <div className="bg-raised rounded px-4 py-2">
+              <span className="text-legend-2 text-sm">Input Intensity</span>
               <p className="font-mono">{inputIntensity.toFixed(4)}</p>
             </div>
-            <div className="bg-gray-800 rounded px-4 py-2">
-              <span className="text-gray-400 text-sm">Output Intensity</span>
+            <div className="bg-raised rounded px-4 py-2">
+              <span className="text-legend-2 text-sm">Output Intensity</span>
               <p className="font-mono">{outputIntensity.toFixed(4)}</p>
             </div>
-            <div className="bg-gray-800 rounded px-4 py-2">
-              <span className="text-gray-400 text-sm">Transmission</span>
+            <div className="bg-raised rounded px-4 py-2">
+              <span className="text-legend-2 text-sm">Transmission</span>
               <p className="font-mono">{(transmission * 100).toFixed(2)}%</p>
             </div>
           </div>
 
-          <p className="mb-1 text-sm text-gray-300">
-            Output state: <span className="text-white font-semibold">{finalLabel}</span>
+          <p className="mb-1 text-sm text-legend">
+            Output state: <span className="text-legend font-semibold">{finalLabel}</span>
             {!dark && <span className="font-mono">, ψ = {degOrDash(finalAngles.psi)}, χ = {degOrDash(finalAngles.chi)}</span>}
           </p>
-          <p className="mb-4 text-xs text-gray-500">{CONVENTION_NOTE}</p>
+          <p className="mb-4 text-xs text-legend-3">{CONVENTION_NOTE}</p>
 
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-700">
-                  <th className="text-left py-2 text-gray-400">Stage</th>
-                  <th className="text-left py-2 text-gray-400">E_x</th>
-                  <th className="text-left py-2 text-gray-400">E_y</th>
-                  <th className="text-left py-2 text-gray-400">Intensity</th>
-                  <th className="text-left py-2 text-gray-400">Jones Matrix</th>
+                <tr className="border-b border-legend-3/35">
+                  <th className="text-left py-2 text-legend-2">Stage</th>
+                  <th className="text-left py-2 text-legend-2">E_x</th>
+                  <th className="text-left py-2 text-legend-2">E_y</th>
+                  <th className="text-left py-2 text-legend-2">Intensity</th>
+                  <th className="text-left py-2 text-legend-2">Jones Matrix</th>
                 </tr>
               </thead>
               <tbody>
                 {chain.map((s, i) => (
-                  <tr key={i} className="border-b border-gray-800">
-                    <td className="py-2 font-semibold text-blue-400">{s.label}</td>
+                  <tr key={i} className="border-b border-seam">
+                    <td className="py-2 font-semibold text-legend">{s.label}</td>
                     <td className="py-2 font-mono">{cfmt(s.E[0])}</td>
                     <td className="py-2 font-mono">{cfmt(s.E[1])}</td>
                     <td className="py-2 font-mono">{s.intensity.toFixed(4)}</td>
-                    <td className="py-2 font-mono text-xs text-gray-500">
+                    <td className="py-2 font-mono text-xs text-legend-3">
                       [{cfmt(s.matrix[0][0])}, {cfmt(s.matrix[0][1])}]<br/>
                       [{cfmt(s.matrix[1][0])}, {cfmt(s.matrix[1][1])}]
                     </td>
