@@ -6,7 +6,7 @@ Each calculator page can carry one worked example. It sits below the calculator 
 
 Each example has five parts, always in this order:
 
-1. **Title and scenario.** A named, concrete situation in one to three sentences. Give the hardware, the material and the reason for the calculation ("A 60×, 0.9 NA objective images GFP onto a camera with 6.5 µm pixels").
+1. **Title and scenario.** A named, concrete situation in one to three sentences. Give the hardware, the material and the reason for the calculation ("A 60×, 0.9 NA objective images 40 nm gold beads in 488 nm light onto a camera with 6.5 µm pixels").
 2. **Inputs.** Only the inputs the example sets. Each shows the page's own label and unit, as typed. Every other input keeps its page default.
 3. **Steps.** Two to five sentences. Each names the formula in words and symbols and gives the value it produces. A step explains what the number means, not how to use the page.
 4. **Result.** The outputs the scenario is about, with the page's labels and units.

@@ -2,10 +2,11 @@ import { defineExample } from "../types";
 
 export default defineExample({
   href: "/imaging/airy-disk",
-  title: "Confocal spot of a 0.9 NA objective at 488 nm",
+  title: "Diffraction-limited spot of a 0.9 NA objective at 488 nm",
   scenario:
-    "A 60×, 0.9 NA air objective images GFP excited at 488 nm onto a camera with 6.5 µm pixels. Before buying the " +
-    "camera, the user checks that its pixels are fine enough for the diffraction-limited spot.",
+    "A 60×, 0.9 NA air objective images 40 nm gold beads in 488 nm scattered light onto a camera with 6.5 µm pixels. " +
+    "The beads are far smaller than the spot, so each shows the objective's diffraction-limited spot. Before buying " +
+    "the camera, the user checks that its pixels are fine enough to sample it.",
   inputs: { wavelength: 488, na: 0.9 },
   results: ["airyRadius", "fwhm", "abbeLimit"],
   steps(c) {
