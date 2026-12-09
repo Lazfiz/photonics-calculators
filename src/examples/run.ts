@@ -45,7 +45,7 @@ export interface ExampleRun {
   context: ExampleContext;
   /** The inputs the example sets: label, and value with unit (choices by their option label). */
   inputs: { key: string; label: string; value: string }[];
-  results: { key: string; label: string; value: string }[];
+  results: { key: string; label: string; value: string; digits: number }[];
   steps: string[];
   check: { text: string; pass: boolean };
   /** The page with the example's inputs in its query, as a shared link carries them. */
@@ -96,7 +96,10 @@ export function runExample(example: WorkedExample): ExampleRun {
     }
     return { key, label: inputSpec(key)!.label, value: context.input(key) };
   });
-  const results = example.results.map((key) => ({ key, label: outputSpec(key).label, value: context.output(key) }));
+  const results = example.results.map((entry) => {
+    const [key, digits] = typeof entry === "string" ? [entry, 3] : entry;
+    return { key, label: outputSpec(key).label, value: context.output(key, digits), digits };
+  });
   const query = new URLSearchParams(Object.entries(example.inputs).map(([k, v]) => [k, String(v)])).toString();
   return {
     example, schema, run, context, inputs, results,
