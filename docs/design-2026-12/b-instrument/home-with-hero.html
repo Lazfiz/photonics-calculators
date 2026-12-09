@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photonics Calculators</title>
+<meta name="description" content="415 free optics and photonics calculators in 11 categories.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="rack.css">
+<style>
+  /* nameplate: the 1U panel at the top of the rack */
+  .nameplate {
+    display: flex;
+    align-items: center;
+    gap: 18px 28px;
+    flex-wrap: wrap;
+    min-height: calc(var(--u) * 2);
+  }
+  .brand { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; }
+  .brand small { display: block; font-size: 12.5px; font-weight: 400; color: var(--legend-2); letter-spacing: 0.02em; margin-top: 4px; }
+  .power { display: flex; align-items: center; gap: 8px; }
+  .meters { margin-left: auto; display: flex; gap: 22px; align-items: flex-end; }
+  .meter { display: grid; gap: 5px; justify-items: end; }
+  .meter .seg { font-size: 28px; }
+
+  /* entry module: search as a keypad entry */
+  .entry { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px 16px; align-items: center; }
+  .entry label { font-size: 13px; color: var(--legend-2); }
+  .entry label b { display: block; color: var(--legend); font-size: 15px; font-weight: 700; }
+  .vfd {
+    width: 100%;
+    min-height: 44px;
+    font: 500 17px/1 var(--mono);
+    color: var(--phosphor);
+    caret-color: var(--phosphor);
+    background: var(--screen);
+    border: 1px solid #000;
+    border-radius: 2px;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85);
+    padding: 10px 12px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .vfd::placeholder { color: #4f8a5e; }
+  .vfd::-webkit-search-cancel-button { filter: hue-rotate(90deg); }
+  .printout { grid-column: 1 / -1; display: none; }
+  .printout.open { display: block; }
+  .printout ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 18px; }
+  .printout li { border-top: 1px solid #0d0c0b; }
+  .printout .jack .name { display: block; }
+  .printout .jack .cat { display: block; font-size: 12px; color: var(--legend-3); }
+
+  /* the rack: a 12-column, 1U-row grid; module widths vary like real gear */
+  .rackgrid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: var(--u);
+    gap: 6px;
+  }
+  .cat {
+    grid-column: span var(--span, 3);
+    grid-row: span var(--rows, 5);
+    display: flex;
+    flex-direction: column;
+    padding-top: 18px;
+  }
+  .cat-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: start; }
+  .cat h2 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.2; letter-spacing: -0.005em; }
+  .cat h2 a { text-decoration: none; }
+  .cat h2 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .cat .count { display: grid; justify-items: end; gap: 3px; grid-row: span 2; }
+  .cat .count .seg { font-size: 22px; }
+  .cat .ex { margin: 2px 0 0; }
+  .cat ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 0 16px; }
+  .cat[data-wide] ul { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .cat li + li { border-top: 1px solid rgba(0, 0, 0, 0.35); }
+  .cat[data-wide] li + li { border-top: 0; }
+  .cat .foot { margin-top: auto; padding-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .cat.hot { background: #2a2824; }
+  .cat[data-narrow] .foot .leg { display: none; }
+  .cat[data-narrow] .foot { justify-content: flex-end; }
+
+  @media (max-width: 1100px) {
+    .rackgrid { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: auto; }
+    .cat { grid-column: span var(--span-m, 3); grid-row: auto; min-height: calc(var(--u) * 5); }
+  }
+  @media (max-width: 640px) {
+    .nameplate { gap: 14px; }
+    .brand { font-size: 19px; }
+    .meters { margin-left: 0; width: 100%; justify-content: space-between; }
+    .meter { justify-items: start; }
+    .entry { grid-template-columns: minmax(0, 1fr) auto; }
+    .entry label { grid-column: 1 / -1; }
+    .rackgrid { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    /* on a phone the rack is a vertical stack: each module full width, laid out sideways */
+    .cat { grid-column: 1; min-height: calc(var(--u) * var(--rows-s, 4)); }
+    .cat[data-wide] ul { grid-template-columns: 1fr; }
+    .cat[data-wide] li + li { border-top: 1px solid rgba(0, 0, 0, 0.35); }
+    .cat li:nth-child(3) { display: none; }
+    .cat .foot { justify-content: flex-end; }
+    .cat .foot .leg { display: none; }
+    .meter .seg { font-size: 24px; }
+    .vfd { font-size: 15px; }
+  }
+
+  /* ---------- the hero: the site's Mach–Zehnder chip as the rack's main scope ---------- */
+  .herorow { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 3fr); gap: 6px; align-items: stretch; }
+  .sect { display: flex; justify-content: space-between; gap: 6px 12px; align-items: baseline; flex-wrap: wrap; margin: 0 0 10px; }
+  .sect h2 { margin: 0; font-size: 13px; font-weight: 700; color: var(--legend); letter-spacing: 0.04em; }
+  .scopemod { display: flex; flex-direction: column; }
+  .bezel { background: #141311; border: 1px solid #000; border-radius: 6px; padding: 10px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 0 0 4px #1a1917; }
+  .hero-stage {
+    position: relative;
+    overflow: hidden;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px #000;
+    background: #0d0c0b;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* faint scanlines and a phosphor spotlight that follows the pointer, over the art */
+  .hero-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px),
+      radial-gradient(circle at var(--hero-sx, 50%) var(--hero-sy, 50%), rgba(125, 255, 155, 0.05) 0%, transparent 55%);
+  }
+  .hero-crop { position: relative; aspect-ratio: 16 / 9; }
+  .hero-crop-art { position: absolute; inset: 0; }
+  .hero-crop-art svg { width: 100%; height: 100%; }
+  /* the art's own classes (Tailwind on the site) */
+  .hero-art .cursor-pointer { cursor: pointer; }
+  .hero-art .font-mono { font-family: var(--mono); }
+  .hero-art .hidden { display: none; }
+  .hero-art .transition-opacity { transition: opacity 0.3s; }
+  .hero-art .transition-transform { transition: transform 0.5s; }
+  .hero-art {
+    transform: translate3d(calc(var(--hero-px, 0) * 1px), calc(var(--hero-py, 0) * 1px), 0) scale(1.012);
+    transition: transform 0.3s ease-out;
+  }
+  @keyframes hero-photon-flow { from { stroke-dashoffset: 240; } to { stroke-dashoffset: 0; } }
+  @keyframes hero-photon-flow-fast { from { stroke-dashoffset: 160; } to { stroke-dashoffset: 0; } }
+  @keyframes hero-burst-run { from { stroke-dashoffset: 60; } to { stroke-dashoffset: -660; } }
+  .hero-photon { animation: hero-photon-flow calc(2.4s / var(--hero-speed, 1)) linear infinite; }
+  .hero-photon-fast { animation: hero-photon-flow-fast calc(1.1s / var(--hero-speed, 1)) linear infinite; }
+  .hero-burst { animation: hero-burst-run calc(0.9s / var(--hero-speed, 1)) ease-out 1 forwards; }
+
+  /* the bay labels, as engraved legends under the screen */
+  .ports { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .portleg {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 10px;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 12px;
+    text-decoration: none;
+    border: 1px solid #0b0a09;
+    border-radius: 3px;
+    background: #211f1c;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+  }
+  .portleg .idx { font-size: 13px; }
+  .portleg .t { font-size: 13.5px; font-weight: 700; }
+  .portleg .t small { display: block; font-size: 12px; font-weight: 400; color: var(--legend-3); }
+  .portleg .pct { font-size: 12.5px; color: var(--legend-2); font-variant-numeric: tabular-nums; }
+  .portleg.on { background: #18261b; border-color: #2c5a37; }
+  .portleg.on .idx, .portleg.on .pct { color: var(--phosphor); }
+  .status { min-height: 1.5em; margin: 8px 0 0; font-size: 12.5px; color: var(--legend-2); }
+  .status b { color: var(--phosphor); font-weight: 500; }
+  @media (min-width: 641px) { .status { display: none; } }
+
+  /* source and splitter: a control module */
+  .side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .ctl .param { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 10px 0 4px; border-top: 1px solid #0d0c0b; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04); }
+  .ctl .param label { font-size: 14px; font-weight: 700; }
+  .ctl .param label i { font-weight: 400; font-style: italic; color: var(--legend-2); }
+  .ctl .param .seg { font-size: 20px; justify-self: end; }
+  .ctl .param .fader { grid-column: 1 / -1; }
+  .ctl .band { font-size: 12px; color: var(--legend-3); }
+  .splits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 0; padding: 12px 0 0; border-top: 1px solid #0d0c0b; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04); }
+  .splits div { display: grid; gap: 4px; min-width: 0; }
+  .splits dt { font-size: 12px; color: var(--legend-2); }
+  .splits dd { margin: 0; }
+  .splits .seg { font-size: 17px; width: 100%; }
+  .splits .on dt { color: var(--phosphor); }
+  .eq { margin: 10px 0 0; font-size: 12.5px; color: var(--legend-2); line-height: 1.5; }
+  .eq b { color: var(--legend); font-weight: 500; }
+  .keys { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  .keys .key { font-size: 12.5px; padding: 6px 10px; min-height: 36px; }
+  .keys { flex-wrap: nowrap; }
+  .keys .grp { display: flex; gap: 4px; align-items: center; margin-left: auto; }
+  .keys .grp .key { padding: 6px 8px; }
+  .keys .grp .leg { margin-right: 4px; }
+
+  input[type="range"].fader {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 40px;
+    margin: 0;
+    background: repeating-linear-gradient(90deg, rgba(228, 223, 212, 0.28) 0 1px, transparent 1px calc(10% - 0.1px)) 9px 100% / calc(100% - 18px) 5px no-repeat;
+    cursor: pointer;
+  }
+  .fader::-webkit-slider-runnable-track { height: 6px; background: #0b0a09; border-radius: 3px; box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255, 255, 255, 0.06); }
+  .fader::-moz-range-track { height: 6px; background: #0b0a09; border-radius: 3px; box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255, 255, 255, 0.06); }
+  .fader::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 34px; margin-top: -14px; border-radius: 2px;
+    background: linear-gradient(transparent 45%, #e4dfd4 45% 55%, transparent 55%), linear-gradient(#4d4a43, #35322d);
+    border: 1px solid #0b0a09;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2px 0 #0b0a09;
+  }
+  .fader::-moz-range-thumb {
+    width: 18px; height: 34px; border-radius: 2px;
+    background: linear-gradient(transparent 45%, #e4dfd4 45% 55%, transparent 55%), linear-gradient(#4d4a43, #35322d);
+    border: 1px solid #0b0a09;
+  }
+  .fader:focus-visible { outline-offset: 0; }
+
+  /* the highlighted branch, in place of the site's hover card */
+  .port { flex: 1; display: flex; flex-direction: column; }
+  .port .ph { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .port h3 { margin: 4px 0 2px; font-size: 16px; line-height: 1.25; }
+  .port h3 a { text-decoration: none; }
+  .port h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .port .formula { display: flex; justify-content: space-between; gap: 2px 10px; flex-wrap: wrap; margin: 8px 0 2px; padding: 8px 10px; background: var(--screen); border: 1px solid #000; border-radius: 2px; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8); font-size: 12px; color: var(--legend-2); }
+  .port .formula code { font-family: var(--mono); color: var(--phosphor); font-size: 12.5px; }
+  .port ul { list-style: none; margin: 4px 0 0; padding: 0; }
+  .port li + li { border-top: 1px solid rgba(0, 0, 0, 0.35); }
+  .port .jack { min-height: 34px; padding: 2px 0; }
+  .port .idle { margin: 0; font-size: 13px; color: var(--legend-2); line-height: 1.55; }
+
+  @media (max-width: 1100px) {
+    .herorow { grid-template-columns: minmax(0, 1fr); }
+    .side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  }
+  /* phones: the compact hero. The art is cropped to the chip and its three bays (as on the site), the controls
+     sit in one module, and the branch card is one status line; the category rack starts inside the first screen. */
+  @media (max-width: 640px) {
+    .scopemod { padding: 12px 12px 10px; }
+    .scopemod .sect { margin-bottom: 8px; }
+    .scopemod .sect .leg { display: none; }
+    .bezel { padding: 6px; border-radius: 4px; }
+    .hero-crop { aspect-ratio: 1070 / 700; overflow: hidden; }
+    .hero-crop-art { inset: auto; left: calc(-520 / 1070 * 100%); top: calc(-90 / 700 * 100%); width: calc(1600 / 1070 * 100%); height: calc(900 / 700 * 100%); }
+    .ports { gap: 4px; margin-top: 8px; }
+    .portleg { grid-template-columns: auto minmax(0, 1fr); padding: 5px 8px; min-height: 44px; gap: 0 6px; }
+    .portleg .t { font-size: 12.5px; }
+    .portleg .t small, .portleg .pct { display: none; }
+    .status { margin-top: 6px; font-size: 12px; }
+    .side { display: block; }
+    .port { display: none; }
+    .ctl { padding: 12px 12px 12px; }
+    .ctl .sect { margin-bottom: 4px; }
+    .ctl .params { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; }
+    .ctl .param { padding: 8px 0 0; }
+    .ctl .param label { font-size: 13px; }
+    .ctl .param .seg { font-size: 16px; }
+    .ctl .param .fader { height: 36px; }
+    .splits { margin-top: 4px; padding-top: 8px; gap: 6px; }
+    .splits .seg { font-size: 15px; }
+    .eq, .keys { display: none; }
+    .ctl .param label i { display: none; }
+    .portleg { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 0; }
+    .portleg .idx { font-size: 11.5px; line-height: 1.2; }
+    .portleg .t { font-size: 12px; line-height: 1.25; overflow-wrap: anywhere; }
+    /* a 1U nameplate: the hero carries the page */
+    .nameplate { display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: 0; gap: 8px; padding: 12px 16px; align-items: center; }
+    .nameplate .brand { font-size: 17px; }
+    .nameplate .brand small { display: none; }
+    .scopemod { padding-bottom: 16px; }
+    .nameplate .power { display: none; }
+    .nameplate .meters { width: auto; gap: 10px; }
+    .nameplate .meter .seg { font-size: 17px; }
+    .nameplate .meter .leg { font-size: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-art { transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="rack">
+  <div class="rail" aria-hidden="true"></div>
+  <div class="bay">
+
+    <header class="mod nameplate">
+      <h1 class="brand eng">photonics calculators<small>photonicscalculators.com · free, in the browser</small></h1>
+      <span class="power leg"><span class="led on" aria-hidden="true"></span>on</span>
+      <div class="meters">
+        <div class="meter"><span class="seg" aria-hidden="true"><span class="ghost">888</span><span id="m-total">415</span></span><span class="leg">calculators</span></div>
+        <div class="meter"><span class="seg" aria-hidden="true"><span class="ghost">88</span><span id="m-cats">11</span></span><span class="leg">categories</span></div>
+        <p class="sr" id="m-sr">415 calculators in 11 categories</p>
+      </div>
+    </header>
+
+    <section class="herorow" aria-label="Photonic chip: Mach–Zehnder splitter">
+      <div class="mod scopemod">
+        <div class="sect">
+          <h2 class="eng">ch 1 · mach–zehnder splitter on a chip</h2>
+          <span class="leg leg-3">point at a bay to read it, click to open · click the chip to step Δφ</span>
+        </div>
+        <div class="bezel">
+          <div class="hero-stage" id="stage">
+            <div class="hero-crop"><div class="hero-crop-art" id="art"></div></div>
+          </div>
+        </div>
+        <ul class="ports" id="ports" aria-label="Branches of the chip"></ul>
+        <p class="status" id="status" aria-live="polite"></p>
+      </div>
+
+      <div class="side">
+        <section class="mod ctl" aria-labelledby="ctl-h">
+          <div class="sect"><h2 class="eng" id="ctl-h">source and splitter</h2><span class="band" id="band">1550 nm · C-band</span></div>
+          <div class="params">
+            <div class="param">
+              <label for="lam">λ <i>wavelength</i></label>
+              <span class="seg" aria-hidden="true"><span class="ghost">8888</span><span id="lam-r">1550</span></span>
+              <input class="fader" id="lam" type="range" min="405" max="1550" step="5" value="1550" aria-valuetext="1550 nm">
+            </div>
+            <div class="param">
+              <label for="phi">Δφ <i>arm phase</i></label>
+              <span class="seg" aria-hidden="true"><span class="ghost">-88°</span><span id="phi-r">0°</span></span>
+              <input class="fader" id="phi" type="range" min="-90" max="90" step="5" value="0" aria-valuetext="0 degrees">
+            </div>
+          </div>
+          <dl class="splits" aria-label="Power split, percent of input">
+            <div id="s-spectral"><dt>01 upper</dt><dd><span class="seg" aria-hidden="true"><span class="ghost">88.8</span><span>25.0</span></span><span class="sr">25.0 %</span></dd></div>
+            <div id="s-imaging"><dt>02 middle</dt><dd><span class="seg" aria-hidden="true"><span class="ghost">88.8</span><span>50.0</span></span><span class="sr">50.0 %</span></dd></div>
+            <div id="s-interference"><dt>03 lower</dt><dd><span class="seg" aria-hidden="true"><span class="ghost">88.8</span><span>25.0</span></span><span class="sr">25.0 %</span></dd></div>
+          </dl>
+          <p class="eq"><b>P± = ½(1 ± sin Δφ)</b> · quadrature-biased MZI, 50/50 taps · % of input</p>
+          <div class="keys">
+            <button class="key" type="button" id="step" aria-label="Step Δφ through 0°, +35° and −35°">step Δφ</button>
+            <span class="grp" role="group" aria-label="Pulse speed"><span class="leg">pulse</span>
+              <button class="key" type="button" data-speed="0.5" aria-pressed="false">½×</button>
+              <button class="key" type="button" data-speed="1" aria-pressed="true">1×</button>
+              <button class="key" type="button" data-speed="2" aria-pressed="false">2×</button>
+            </span>
+          </div>
+        </section>
+
+        <section class="mod port" id="port" aria-live="polite" aria-label="Highlighted branch"></section>
+      </div>
+    </section>
+
+    <section class="mod entry" aria-label="Find a calculator">
+      <label for="q"><b>find</b>name or quantity</label>
+      <input class="vfd" id="q" type="search" placeholder="e.g. nohd, airy, sellmeier" autocomplete="off" spellcheck="false">
+      <button class="key" type="button" id="go">enter</button>
+      <div class="printout" id="printout" aria-live="polite"></div>
+    </section>
+
+    <main class="rackgrid" id="rack" aria-label="Calculator categories"></main>
+
+    <footer class="mod blank">
+      <span class="vents" aria-hidden="true"></span>
+      <span class="small">photonicscalculators.com · mockup, direction b with the site's hero · <a href="index.html">without hero</a> · <a href="hub.html">laser safety</a> · <a href="calculator.html">nohd</a></span>
+      <span class="vents" aria-hidden="true"></span>
+    </footer>
+  </div>
+  <div class="rail" aria-hidden="true"></div>
+</div>
+
+<script src="../shared/data.js"></script>
+<script>
+(function () {
+  const S = window.SITE;
+  document.getElementById("m-total").textContent = S.totalCalculators;
+  document.getElementById("m-cats").textContent = S.categories.length;
+  document.getElementById("m-sr").textContent = S.totalCalculators + " calculators in " + S.categories.length + " categories";
+
+  // rack layout: columns (of 12) and rows (1U each) per module, then the tablet span; widths vary like real gear
+  const L = {
+    "laser-safety":             { span: 4, rows: 6, m: 6, jacks: 3 },
+    "fiber-optics":             { span: 3, rows: 6, m: 3, jacks: 3 },
+    "thin-film":                { span: 3, rows: 6, m: 3, jacks: 3 },
+    "spatial-light-modulators": { span: 2, rows: 6, m: 6, jacks: 2 },
+    "imaging":                  { span: 3, rows: 6, m: 3, jacks: 3 },
+    "spectroscopy":             { span: 3, rows: 6, m: 3, jacks: 3 },
+    "detectors":                { span: 4, rows: 6, m: 3, jacks: 3 },
+    "materials":                { span: 2, rows: 6, m: 3, jacks: 2 },
+    "wave-optics":              { span: 5, rows: 5, m: 6, jacks: 3 },
+    "polarization":             { span: 3, rows: 5, m: 3, jacks: 2 },
+    "free-space-comms":         { span: 4, rows: 5, m: 3, jacks: 3 },
+  };
+  const order = ["laser-safety", "fiber-optics", "thin-film", "spatial-light-modulators", "imaging", "spectroscopy",
+    "detectors", "materials", "wave-optics", "polarization", "free-space-comms"];
+  const byId = Object.fromEntries(S.categories.map((c) => [c.id, c]));
+  const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  const hrefFor = (h) => (h === "/laser-safety/nohd" ? "calculator.html" : "#");
+  const catHref = (id) => (id === "laser-safety" ? "hub.html" : "#");
+
+  const rack = document.getElementById("rack");
+  rack.innerHTML = order.map((id, i) => {
+    const c = byId[id], l = L[id];
+    const wide = l.span >= 4 ? " data-wide" : l.span <= 2 ? " data-narrow" : "";
+    const ghost = "8".repeat(String(c.count).length);
+    const jacks = c.featured.slice(0, l.jacks).map((f) =>
+      `<li><a class="jack${f.href === "/laser-safety/nohd" ? " live" : ""}" href="${hrefFor(f.href)}"><span class="sock" aria-hidden="true"></span><span class="name">${esc(f.name)}</span></a></li>`
+    ).join("");
+    return `<section class="mod cat${id === "laser-safety" ? " hot" : ""}"${wide} style="--span:${l.span};--rows:${l.rows};--span-m:${l.m}" aria-labelledby="c-${id}">
+      <div class="cat-head">
+        <h2 class="eng" id="c-${id}"><span class="idx">${String(i + 1).padStart(2, "0")}&#8194;</span><a href="${catHref(id)}">${esc(c.label.toLowerCase())}</a></h2>
+        <span class="count"><span class="seg" aria-hidden="true"><span class="ghost">${ghost}</span><span>${c.count}</span></span><span class="sr">${c.count} calculators</span></span>
+        <p class="leg ex">${c.examples.map(esc).join(" · ").toLowerCase()}</p>
+      </div>
+      <ul aria-label="Featured in ${esc(c.label)}">${jacks}</ul>
+      <div class="foot"><span class="leg leg-3">${esc(c.heading.toLowerCase())}</span><a class="key" href="${catHref(id)}"><span class="led${id === "laser-safety" ? " on" : ""}" aria-hidden="true"></span>all ${c.count}</a></div>
+    </section>`;
+  }).join("");
+
+  // search: the featured calculators and the 40 laser-safety pages (what this mockup has data for)
+  const pool = [];
+  const seen = new Set();
+  S.laserSafetyHub.groups.forEach((g) => g.items.forEach((it) => { seen.add(it.href); pool.push({ name: it.name, href: it.href, cat: "laser safety · " + it.desc }); }));
+  S.categories.forEach((c) => c.featured.forEach((f) => { if (!seen.has(f.href)) { seen.add(f.href); pool.push({ name: f.name, href: f.href, cat: c.label.toLowerCase() }); } }));
+  const q = document.getElementById("q"), out = document.getElementById("printout");
+  function run() {
+    const v = q.value.trim().toLowerCase();
+    if (!v) { out.classList.remove("open"); out.innerHTML = ""; return; }
+    const hits = pool.filter((p) => (p.name + " " + p.cat).toLowerCase().includes(v)).slice(0, 9);
+    out.classList.add("open");
+    out.innerHTML = `<p class="leg" style="margin:6px 0 0">${hits.length ? hits.length + (hits.length === 9 ? "+" : "") + " found" : "no match in this mockup's index"}</p>` +
+      (hits.length ? `<ol>${hits.map((h) => `<li><a class="jack${h.href === "/laser-safety/nohd" ? " live" : ""}" href="${hrefFor(h.href)}"><span class="sock" aria-hidden="true"></span><span><span class="name">${esc(h.name)}</span><span class="cat">${esc(h.cat)}</span></span></a></li>`).join("")}</ol>` : "");
+  }
+  q.addEventListener("input", run);
+  document.getElementById("go").addEventListener("click", run);
+})();
+</script>
+<script src="hero/branches.js"></script>
+<script src="hero/hero.js"></script>
+<script>
+/* The hero's behaviour, as in src/components/home/photonic-chip-hero.tsx: mouse hover reads a bay, touch arms it on
+   the first tap and opens it on the second, clicking the chip steps Δφ, and touch screens cycle the highlight until
+   the first tap. Only the chrome is new; the art and the power split are the site's own code (hero/hero.js). */
+(function () {
+  const H = window.HeroArt, B = window.HERO_BRANCHES;
+  const byId = Object.fromEntries(B.map((b) => [b.id, b]));
+  const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  const catOf = (b) => b.href.slice(1);
+  const branchHref = (b) => "#c-" + catOf(b);
+  const pct = (f) => (Math.round(f * 1000) / 10).toFixed(1);
+  const deg = (d) => (d > 0 ? "+" + d : d < 0 ? "-" + -d : "0") + "°";
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const st = { hovered: null, armed: null, wavelength: 1550, phaseDeg: 0, pulseBurst: 0 };
+  let pointer = "mouse", clicked = false, leave = null;
+  addEventListener("pointerdown", (e) => { pointer = e.pointerType; }, { capture: true, passive: true });
+  addEventListener("pointermove", (e) => { pointer = e.pointerType; }, { capture: true, passive: true });
+
+  const ports = document.getElementById("ports");
+  ports.innerHTML = B.map((b) => {
+    const v = H.visuals[b.id];
+    return `<li><a class="portleg" data-b="${b.id}" href="${branchHref(b)}"><span class="idx">${v.index}</span><span class="t">${esc(b.title.toLowerCase())}<small>${esc(v.subtitle.split(" · ")[0].toLowerCase())}</small></span><span class="pct" data-pct></span></a></li>`;
+  }).join("");
+
+  function setHover(next) {
+    clearTimeout(leave);
+    if (next === null) leave = setTimeout(() => { st.hovered = null; render(); }, 160);
+    else { st.hovered = next; render(); }
+  }
+  const mouseHover = (next) => { if (pointer === "mouse") setHover(next); };
+  function open(id) { location.hash = branchHref(byId[id]); }
+  function goTo(id) {
+    if (pointer === "mouse" || st.armed === id) return open(id);
+    st.armed = id;
+    setHover(id);
+  }
+  function stepPhase() {
+    st.pulseBurst++;
+    st.phaseDeg = st.phaseDeg === 0 ? 35 : st.phaseDeg === 35 ? -35 : 0;
+    render();
+  }
+
+  const art = document.getElementById("art");
+  H.mount(art, { onHover: mouseHover, onBranchClick: goTo, onChipClick: stepPhase });
+
+  const $ = (id) => document.getElementById(id);
+  function render() {
+    const split = H.update(st);
+    const beam = H.beamTheme(st.wavelength);
+    $("lam-r").textContent = st.wavelength;
+    $("phi-r").textContent = deg(st.phaseDeg);
+    $("band").textContent = beam.name;
+    $("lam").value = st.wavelength;
+    $("lam").setAttribute("aria-valuetext", beam.name);
+    $("phi").value = st.phaseDeg;
+    $("phi").setAttribute("aria-valuetext", st.phaseDeg + " degrees");
+    for (const id of ["spectral", "imaging", "interference"]) {
+      const box = $("s-" + id);
+      box.querySelector(".seg span:last-child").textContent = pct(split[id]);
+      box.querySelector(".sr").textContent = pct(split[id]) + " %";
+      box.classList.toggle("on", st.hovered === id);
+    }
+    ports.querySelectorAll(".portleg").forEach((a) => {
+      const id = a.dataset.b;
+      a.classList.toggle("on", st.hovered === id);
+      a.querySelector("[data-pct]").textContent = pct(split[id]) + "%";
+    });
+    const b = st.hovered && st.hovered !== "chip" ? byId[st.hovered] : null;
+    const v = b && H.visuals[b.id];
+    $("status").innerHTML = b
+      ? `<b>${v.index} ${esc(b.title.toLowerCase())}</b> · ${st.armed === b.id ? "tap again to open" : b.count + " calculators · " + esc(v.formula)}`
+      : st.hovered === "chip"
+        ? "<b>mach–zehnder splitter</b> · click to step Δφ through 0°, +35°, −35°"
+        : "tap a bay twice to open it · tap the chip: Δφ";
+    $("port").innerHTML = b
+      ? `<div class="ph"><span class="leg">branch ${v.index}</span><span class="leg leg-3">${b.count} calculators</span></div>
+         <h3 class="eng"><a href="${branchHref(b)}">${esc(b.title.toLowerCase())}</a></h3>
+         <div class="formula"><span>${esc(v.formulaLabel.toLowerCase())}</span><code>${esc(v.formula)}</code></div>
+         <ul>${b.calculators.map((c) => `<li><a class="jack" href="#"><span class="sock" aria-hidden="true"></span><span class="name">${esc(c.title)}</span></a></li>`).join("")}</ul>`
+      : `<div class="ph"><span class="leg">branch —</span></div>
+         <p class="idle">The chip splits one beam three ways. Point at a bay, or at its legend under the screen, to read it here: 01 grating spectrometer, 02 lens train and detector, 03 Fabry–Pérot etalon.</p>`;
+  }
+
+  ports.addEventListener("mouseover", (e) => { const a = e.target.closest(".portleg"); if (a) mouseHover(a.dataset.b); });
+  ports.addEventListener("mouseout", (e) => { if (e.target.closest(".portleg")) mouseHover(null); });
+  ports.addEventListener("focusin", (e) => { const a = e.target.closest(".portleg"); if (a) setHover(a.dataset.b); });
+  ports.addEventListener("focusout", () => setHover(null));
+
+  $("lam").addEventListener("input", (e) => { st.wavelength = +e.target.value; render(); });
+  $("phi").addEventListener("input", (e) => { st.phaseDeg = +e.target.value; render(); });
+  $("step").addEventListener("click", stepPhase);
+  const stage = $("stage");
+  document.querySelectorAll("[data-speed]").forEach((k) => k.addEventListener("click", () => {
+    document.querySelectorAll("[data-speed]").forEach((o) => o.setAttribute("aria-pressed", String(o === k)));
+    stage.style.setProperty("--hero-speed", k.dataset.speed);
+  }));
+  stage.addEventListener("click", () => { clicked = true; }, true);
+  // parallax and spotlight: CSS variables only, so the ~1000 SVG nodes are not re-rendered
+  stage.addEventListener("mousemove", (e) => {
+    const r = stage.getBoundingClientRect();
+    const nx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), ny = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+    stage.style.setProperty("--hero-px", ((nx - 0.5) * -10).toFixed(2));
+    stage.style.setProperty("--hero-py", ((ny - 0.5) * -7).toFixed(2));
+    stage.style.setProperty("--hero-sx", (nx * 100).toFixed(1) + "%");
+    stage.style.setProperty("--hero-sy", (ny * 100).toFixed(1) + "%");
+  });
+
+  // touch screens: cycle the highlight while the art is on screen, until the first tap in the hero
+  if (matchMedia("(hover: none)").matches && !reduced && !/[?&]still\b/.test(location.search)) {
+    let on = false, step = -1;
+    new IntersectionObserver(([e]) => { on = e.isIntersecting; }, { threshold: 0.5 }).observe(art);
+    setInterval(() => {
+      if (!on || clicked || document.hidden) return;
+      step = (step + 1) % B.length;
+      st.hovered = B[step].id;
+      render();
+    }, 2600);
+  }
+
+  // ?hover=imaging&phi=35&lam=532 presets, for screenshots
+  const q = new URLSearchParams(location.search);
+  if (q.get("lam")) st.wavelength = +q.get("lam");
+  if (q.get("phi")) st.phaseDeg = +q.get("phi");
+  if (q.get("hover")) st.hovered = q.get("hover");
+  render();
+})();
+</script>
+</body>
+</html>
