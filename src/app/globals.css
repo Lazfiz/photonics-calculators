@@ -1,4 +1,33 @@
 @import "tailwindcss";
+@import "./rack.css";
+
+/*
+ * Design tokens (direction B, "bench instrument"; docs/design-2026-12). Each is a Tailwind colour, so bg-module,
+ * text-legend-2, border-seam and so on. Phosphor means a live value; signal (orange) means a hazard, an exceeded limit
+ * or a safety page's one answer. Contrast: legend 11.7:1, legend-2 7.3:1, legend-3 5.1:1 on module; paper-ink 6.9:1
+ * on paper.
+ */
+@theme {
+  --color-rack: #121110;     /* behind the modules, page background */
+  --color-chassis: #1c1b19;  /* panel */
+  --color-module: #262421;   /* module face */
+  --color-raised: #2e2c28;   /* keys, caps, hover */
+  --color-seam: #0c0b0a;     /* gaps and borders between modules */
+  --color-screen: #070d09;   /* display windows and plots */
+  --color-legend: #e4dfd4;   /* text */
+  --color-legend-2: #b8b2a6; /* secondary text */
+  --color-legend-3: #9a9488; /* small print */
+  --color-phosphor: #7dff9b; /* live values and traces */
+  --color-phosphor-dim: #3fbf62;
+  --color-signal: #ff6b1a;   /* the one warning colour */
+  --color-ink: #12110f;      /* text on signal and on paper */
+  --color-paper: #e8e2d2;    /* paper labels: notes and references */
+  --color-paper-ink: #4e493f;
+
+  --font-sans: var(--font-chivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-chivo-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-seg: var(--font-dseg), var(--font-chivo-mono), ui-monospace, monospace;
+}
 
 /* A shared link hides the calculator until hydration applies its URL values (src/lib/url-state-pending.ts).
    visibility keeps the layout; the animation shows the content anyway if the JS never runs. */
@@ -13,37 +42,39 @@ html[data-url-state="pending"] [data-url-state-target] {
   }
 }
 
-/* Mobile-friendly slider thumbs (min 28px tap target) */
-input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: #3b82f6;
-  border: 2px solid #1e3a5f;
-  cursor: pointer;
-  margin-top: -10px;
-}
+/* Mobile-friendly slider thumbs (min 28px tap target) — in the base layer, so rack.css's .fader styles (components layer) win. */
+@layer base {
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #3b82f6;
+    border: 2px solid #1e3a5f;
+    cursor: pointer;
+    margin-top: -10px;
+  }
 
-input[type="range"]::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 3px;
-  background: #374151;
-}
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: #374151;
+  }
 
-input[type="range"]::-moz-range-thumb {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: #3b82f6;
-  border: 2px solid #1e3a5f;
-  cursor: pointer;
-}
+  input[type="range"]::-moz-range-thumb {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #3b82f6;
+    border: 2px solid #1e3a5f;
+    cursor: pointer;
+  }
 
-input[type="range"]::-moz-range-track {
-  height: 6px;
-  border-radius: 3px;
-  background: #374151;
+  input[type="range"]::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: #374151;
+  }
 }
 
 /* Preflight sets sub/sup to 75 %, which is 9–10.5 px in the text-xs/text-sm formulas: keep them legible on phones. */
@@ -79,10 +110,17 @@ sup {
   transition: transform 0.3s ease-out;
 }
 .hero-stage {
-  background-color: #0e1117;
-  background-image:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.012) 0, rgba(255, 255, 255, 0.012) 1px, transparent 1px, transparent 3px),
-    radial-gradient(circle at var(--hero-sx, 50%) var(--hero-sy, 50%), rgba(0, 242, 255, 0.065) 0%, rgba(15, 23, 42, 0.02) 45%, transparent 75%);
+  background-color: #0d0c0b;
+}
+/* faint scanlines and a phosphor spotlight that follows the pointer, over the art */
+.hero-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px),
+    radial-gradient(circle at var(--hero-sx, 50%) var(--hero-sy, 50%), rgba(125, 255, 155, 0.05) 0%, transparent 55%);
 }
 /* Phones: crop the art to the chip and the three bays (viewBox x 520–1590, y 90–790) so they render 1.5× larger. */
 @media (width < 48rem) {

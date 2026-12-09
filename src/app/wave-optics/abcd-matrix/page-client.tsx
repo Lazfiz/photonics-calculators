@@ -1,5 +1,6 @@
 "use client";
 
+import WarningIcon from "@/components/warning-icon";
 import { useMemo } from "react";
 
 import ValidatedNumberInput from "../../../components/validated-number-input";
@@ -103,7 +104,7 @@ export default function ABCDMatrixPage() {
             </div>
           </div>
           <p className="text-xs text-gray-500 mt-2">
-            det M = {fmt(det, 6)} {valid && (Math.abs(det - detExpected) < 1e-6 ? "✓" : "⚠")} (expected n<sub>in</sub>/n<sub>out</sub> = {fmt(detExpected, 6)})
+            det M = {fmt(det, 6)} {valid && (Math.abs(det - detExpected) < 1e-6 ? "✓" : <WarningIcon />)} (expected n<sub>in</sub>/n<sub>out</sub> = {fmt(detExpected, 6)})
           </p>
           {!valid && <p className="text-sm text-red-400 mt-2">An element has f = 0 or R = 0, which has no ray matrix.</p>}
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import WarningIcon from "@/components/warning-icon";
 import Link from "next/link";
 import { useCallback, useId, useMemo } from "react";
 import { fmtDistance, fmtNum, LIMIT_LABELS } from "../../../components/eye-limit-labels";
@@ -136,7 +137,7 @@ export default function NOHDPage() {
         </div>
       </div>
 
-      {shortTime && <p className="text-amber-300 mb-4">⚠️ {shortTime}</p>}
+      {shortTime && <p className="text-amber-300 mb-4"><WarningIcon className="mr-1.5" />{shortTime}</p>}
 
       {covered ? (
         <>

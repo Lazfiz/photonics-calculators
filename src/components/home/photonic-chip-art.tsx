@@ -37,14 +37,12 @@ const OPTICAL_PATHS = {
     "M 870 505 L 948 505 C 990 505, 1000 525, 1028 566 L 1084 648 C 1106 680, 1122 680, 1152 680 L 1346 680",
 };
 
-/** Visual metadata of the three bays: label index, accent colour, bay rectangle and governing equation. */
+/** Visual metadata of the three bays: label index, bay rectangle and governing equation. */
 export const HERO_BRANCH_VISUALS: Record<
   HeroBranchKey,
   {
     index: string;
     shortName: string;
-    accentColor: string;
-    rainbowColors?: string[];
     bayBounds: { x: number; y: number; w: number; h: number };
     anchorY: number;
     subtitle: string;
@@ -55,8 +53,6 @@ export const HERO_BRANCH_VISUALS: Record<
   spectral: {
     index: "01",
     shortName: "Spectral & dispersion",
-    accentColor: "#38bdf8",
-    rainbowColors: ["#ff3b30", "#ff9500", "#ffcc00", "#34c759", "#00f2ff", "#5856d6", "#af52de"],
     bayBounds: { x: 1150, y: 100, w: 420, h: 230 },
     anchorY: 217,
     subtitle: "Grating dispersion · Sellmeier index · Wavenumber and photon energy",
@@ -66,7 +62,6 @@ export const HERO_BRANCH_VISUALS: Record<
   imaging: {
     index: "02",
     shortName: "Imaging & Gaussian beam",
-    accentColor: "#00f2ff",
     bayBounds: { x: 1150, y: 350, w: 420, h: 205 },
     anchorY: 450,
     subtitle: "Gaussian beams · Airy disk · Afocal relays",
@@ -76,7 +71,6 @@ export const HERO_BRANCH_VISUALS: Record<
   interference: {
     index: "03",
     shortName: "Interference & waveguides",
-    accentColor: "#a78bfa",
     bayBounds: { x: 1150, y: 572, w: 420, h: 205 },
     anchorY: 680,
     subtitle: "Etalon FSR · Fabry-Pérot filters · Waveguide modes",
@@ -85,15 +79,11 @@ export const HERO_BRANCH_VISUALS: Record<
   },
 };
 
-const BRANCH_KEYS: HeroBranchKey[] = ["spectral", "imaging", "interference"];
-const BADGE_Y: Record<HeroBranchKey, number> = { spectral: 110, imaging: 356, interference: 578 };
 /**
- * SVG label size. At xl (≥ 1280 px) the art renders at 0.80–0.96 of the viewBox, so 14 units stay ≥ 11 px on screen.
- * Badges are as wide as their text (monospace, about 0.61 em per character with tracking-wider), so the spectral one
- * clears the detector arc at x ≈ 1425.
+ * Size of the two captions in the imaging bay. In the home rack the art renders at about 0.64 of the viewBox at xl
+ * (≥ 1280 px), so 18 units stay ≥ 11 px on screen; below xl they are hidden.
  */
-const LABEL_SIZE = 14;
-const badgeWidth = (text: string) => Math.ceil(18 + text.length * 0.61 * LABEL_SIZE);
+const LABEL_SIZE = 18;
 
 interface Pad {
   id: string;
@@ -120,7 +110,7 @@ const spectrometerPads: Pad[] = (() => {
         x: centerX + r * Math.cos(angleRad),
         y: centerY + r * Math.sin(angleRad),
         angleDeg,
-        color: rainbow[row] ?? "#00f2ff",
+        color: rainbow[row] ?? "#7dff9b",
       });
     }
   });
@@ -231,57 +221,57 @@ export default function PhotonicChipArt({
       <defs>
         {/* Anodized Metallic Chassis Gradients */}
         <linearGradient id="panelBaseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#0b0d12" />
-          <stop offset="45%" stopColor="#10141c" />
-          <stop offset="100%" stopColor="#0d1017" />
+          <stop offset="0%" stopColor="#100f0d" />
+          <stop offset="45%" stopColor="#181714" />
+          <stop offset="100%" stopColor="#141210" />
         </linearGradient>
 
         <linearGradient id="baySurfaceGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#12161f" />
-          <stop offset="50%" stopColor="#161b26" />
-          <stop offset="100%" stopColor="#11151e" />
+          <stop offset="0%" stopColor="#1b1916" />
+          <stop offset="50%" stopColor="#211f1b" />
+          <stop offset="100%" stopColor="#1a1815" />
         </linearGradient>
 
         <linearGradient id="chipHousingGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#1c212d" />
-          <stop offset="15%" stopColor="#12161f" />
-          <stop offset="85%" stopColor="#0e1118" />
-          <stop offset="100%" stopColor="#191e29" />
+          <stop offset="0%" stopColor="#282521" />
+          <stop offset="15%" stopColor="#1b1916" />
+          <stop offset="85%" stopColor="#151311" />
+          <stop offset="100%" stopColor="#24221e" />
         </linearGradient>
 
         <linearGradient id="chipInnerIsland" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#181c26" />
-          <stop offset="100%" stopColor="#10131b" />
+          <stop offset="0%" stopColor="#22201c" />
+          <stop offset="100%" stopColor="#171614" />
         </linearGradient>
 
-        {/* MZI Electro-Optic Phase Transition Gradient (Cyan -> Violet/Magenta -> Cyan) */}
+        {/* MZI arms: the beam colour, deepening through the phase shifter */}
         <linearGradient id="mziPhaseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stopColor={beamTheme.glow} />
-          <stop offset="30%" stopColor="#a78bfa" />
-          <stop offset="65%" stopColor="#9333ea" />
-          <stop offset="92%" stopColor="#38bdf8" />
+          <stop offset="30%" stopColor={beamTheme.glow} />
+          <stop offset="65%" stopColor={beamTheme.deep} />
+          <stop offset="92%" stopColor={beamTheme.glow} />
           <stop offset="100%" stopColor={beamTheme.glow} />
         </linearGradient>
 
         <linearGradient id="mziCoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="40%" stopColor="#ddd6fe" />
-          <stop offset="75%" stopColor="#c4b5fd" />
-          <stop offset="100%" stopColor="#ffffff" />
+          <stop offset="0%" stopColor="#f4fff6" />
+          <stop offset="40%" stopColor={beamTheme.core} />
+          <stop offset="75%" stopColor={beamTheme.core} />
+          <stop offset="100%" stopColor="#f4fff6" />
         </linearGradient>
 
         {/* 3D Glass Lens Gradients for Middle Bay */}
         <linearGradient id="glassLensGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#94a3b8" stopOpacity="0.45" />
-          <stop offset="35%" stopColor="#38bdf8" stopOpacity="0.18" />
-          <stop offset="70%" stopColor="#0f172a" stopOpacity="0.65" />
-          <stop offset="100%" stopColor="#e2e8f0" stopOpacity="0.4" />
+          <stop offset="0%" stopColor="#b8b2a6" stopOpacity="0.45" />
+          <stop offset="35%" stopColor="#5fe383" stopOpacity="0.18" />
+          <stop offset="70%" stopColor="#1f1d1a" stopOpacity="0.65" />
+          <stop offset="100%" stopColor="#e4dfd4" stopOpacity="0.4" />
         </linearGradient>
 
         <linearGradient id="glassLensRim" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#64748b" stopOpacity="0.7" />
-          <stop offset="50%" stopColor="#334155" stopOpacity="0.5" />
-          <stop offset="100%" stopColor="#1e293b" stopOpacity="0.8" />
+          <stop offset="0%" stopColor="#7d776c" stopOpacity="0.7" />
+          <stop offset="50%" stopColor="#3d3a34" stopOpacity="0.5" />
+          <stop offset="100%" stopColor="#312e28" stopOpacity="0.8" />
         </linearGradient>
 
         {/* Gaussian Beam Caustic Envelope Gradient */}
@@ -289,36 +279,38 @@ export default function PhotonicChipArt({
           <stop offset="0%" stopColor={beamTheme.glow} stopOpacity="0.32" />
           <stop offset="30%" stopColor={beamTheme.glow} stopOpacity="0.18" />
           <stop offset="65%" stopColor={beamTheme.glow} stopOpacity="0.38" />
-          <stop offset="100%" stopColor="#a855f7" stopOpacity="0.28" />
+          <stop offset="100%" stopColor={beamTheme.deep} stopOpacity="0.28" />
         </linearGradient>
 
         {/* 2D Sensor Iridescent Heatmap Gradient */}
         <radialGradient id="sensorIridescentGrad" cx="42%" cy="48%" r="65%">
-          <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.85" />
-          <stop offset="35%" stopColor="#0284c7" stopOpacity="0.55" />
-          <stop offset="70%" stopColor="#7e22ce" stopOpacity="0.42" />
-          <stop offset="100%" stopColor="#0f172a" stopOpacity="0.9" />
+          <stop offset="0%" stopColor="#9dffb3" stopOpacity="0.85" />
+          <stop offset="35%" stopColor="#1f8a45" stopOpacity="0.55" />
+          <stop offset="70%" stopColor="#145a2a" stopOpacity="0.42" />
+          <stop offset="100%" stopColor="#1f1d1a" stopOpacity="0.9" />
         </radialGradient>
 
         {/* Diffraction Grating Metallic Bar Gradient */}
         <linearGradient id="gratingMetalGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#262c3a" />
-          <stop offset="55%" stopColor="#475569" />
-          <stop offset="85%" stopColor="#94a3b8" />
-          <stop offset="100%" stopColor="#cbd5e1" />
+          <stop offset="0%" stopColor="#34312c" />
+          <stop offset="55%" stopColor="#5a554c" />
+          <stop offset="85%" stopColor="#b8b2a6" />
+          <stop offset="100%" stopColor="#d6d0c4" />
         </linearGradient>
 
         {/* Etalon Plate Glass Gradient */}
         <linearGradient id="etalonPlateGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#cbd5e1" stopOpacity="0.55" />
-          <stop offset="50%" stopColor="#38bdf8" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#1e293b" stopOpacity="0.75" />
+          <stop offset="0%" stopColor="#d6d0c4" stopOpacity="0.55" />
+          <stop offset="50%" stopColor="#5fe383" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#312e28" stopOpacity="0.75" />
         </linearGradient>
 
-        {/* Glow Filters for Laser Paths, Grating Point, and Amber SMD LEDs */}
-        <filter id="cyanOuterGlow" x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation="9" result="blur1" />
-          <feGaussianBlur stdDeviation="3.5" result="blur2" />
+        {/* A slight phosphor bloom on the beams, the grating point and the status LEDs. The beam glows are sized to the
+            viewBox (userSpaceOnUse): a bounding-box region has zero height for the straight input beam, which then
+            did not render at all. */}
+        <filter id="beamGlow" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
+          <feGaussianBlur stdDeviation="2.4" result="blur1" />
+          <feGaussianBlur stdDeviation="1" result="blur2" />
           <feMerge>
             <feMergeNode in="blur1" />
             <feMergeNode in="blur2" />
@@ -326,9 +318,9 @@ export default function PhotonicChipArt({
           </feMerge>
         </filter>
 
-        <filter id="cyanIntenseGlow" x="-60%" y="-60%" width="220%" height="220%">
-          <feGaussianBlur stdDeviation="14" result="blur1" />
-          <feGaussianBlur stdDeviation="5" result="blur2" />
+        <filter id="beamGlowStrong" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
+          <feGaussianBlur stdDeviation="3.6" result="blur1" />
+          <feGaussianBlur stdDeviation="1.4" result="blur2" />
           <feMerge>
             <feMergeNode in="blur1" />
             <feMergeNode in="blur2" />
@@ -336,8 +328,8 @@ export default function PhotonicChipArt({
           </feMerge>
         </filter>
 
-        <filter id="amberLedGlow" x="-150%" y="-150%" width="400%" height="400%">
-          <feGaussianBlur stdDeviation="5" result="glow" />
+        <filter id="ledGlow" x="-150%" y="-150%" width="400%" height="400%">
+          <feGaussianBlur stdDeviation="1.6" result="glow" />
           <feMerge>
             <feMergeNode in="glow" />
             <feMergeNode in="SourceGraphic" />
@@ -383,33 +375,33 @@ export default function PhotonicChipArt({
       {/* Main Vertical & Horizontal Panel Seams (Dark trench + 1px specular highlight) */}
       <g strokeWidth="1.5">
         {/* Vertical seams */}
-        <line x1="200" y1="0" x2="200" y2="900" stroke="#05070a" />
-        <line x1="201.5" y1="0" x2="201.5" y2="900" stroke="#1e2534" strokeOpacity="0.55" />
+        <line x1="200" y1="0" x2="200" y2="900" stroke="#080807" />
+        <line x1="201.5" y1="0" x2="201.5" y2="900" stroke="#2d2a25" strokeOpacity="0.55" />
 
-        <line x1="550" y1="0" x2="550" y2="900" stroke="#05070a" />
-        <line x1="551.5" y1="0" x2="551.5" y2="900" stroke="#1e2534" strokeOpacity="0.55" />
+        <line x1="550" y1="0" x2="550" y2="900" stroke="#080807" />
+        <line x1="551.5" y1="0" x2="551.5" y2="900" stroke="#2d2a25" strokeOpacity="0.55" />
 
-        <line x1="914" y1="0" x2="914" y2="900" stroke="#05070a" />
-        <line x1="915.5" y1="0" x2="915.5" y2="900" stroke="#1e2534" strokeOpacity="0.6" />
+        <line x1="914" y1="0" x2="914" y2="900" stroke="#080807" />
+        <line x1="915.5" y1="0" x2="915.5" y2="900" stroke="#2d2a25" strokeOpacity="0.6" />
 
-        <line x1="1150" y1="0" x2="1150" y2="900" stroke="#040508" strokeWidth="2.5" />
-        <line x1="1152" y1="0" x2="1152" y2="900" stroke="#252e40" strokeOpacity="0.7" />
+        <line x1="1150" y1="0" x2="1150" y2="900" stroke="#070605" strokeWidth="2.5" />
+        <line x1="1152" y1="0" x2="1152" y2="900" stroke="#37342e" strokeOpacity="0.7" />
 
-        <line x1="1570" y1="0" x2="1570" y2="900" stroke="#040508" strokeWidth="2" />
-        <line x1="1571.5" y1="0" x2="1571.5" y2="900" stroke="#222a3a" strokeOpacity="0.6" />
+        <line x1="1570" y1="0" x2="1570" y2="900" stroke="#070605" strokeWidth="2" />
+        <line x1="1571.5" y1="0" x2="1571.5" y2="900" stroke="#322f2a" strokeOpacity="0.6" />
 
         {/* Left horizontal seams */}
-        <line x1="0" y1="305" x2="550" y2="305" stroke="#06080c" />
-        <line x1="0" y1="306.5" x2="550" y2="306.5" stroke="#1b2230" strokeOpacity="0.45" />
+        <line x1="0" y1="305" x2="550" y2="305" stroke="#0a0908" />
+        <line x1="0" y1="306.5" x2="550" y2="306.5" stroke="#292622" strokeOpacity="0.45" />
 
-        <line x1="0" y1="595" x2="550" y2="595" stroke="#06080c" />
-        <line x1="0" y1="596.5" x2="550" y2="596.5" stroke="#1b2230" strokeOpacity="0.45" />
+        <line x1="0" y1="595" x2="550" y2="595" stroke="#0a0908" />
+        <line x1="0" y1="596.5" x2="550" y2="596.5" stroke="#292622" strokeOpacity="0.45" />
 
         {/* Right bay horizontal divider trenches */}
         {[101, 331, 350, 555, 572, 777].map((yPos) => (
           <g key={yPos}>
-            <line x1="914" y1={yPos} x2="1600" y2={yPos} stroke="#040609" strokeWidth="2" />
-            <line x1="914" y1={yPos + 1.5} x2="1600" y2={yPos + 1.5} stroke="#232c3d" strokeOpacity="0.65" />
+            <line x1="914" y1={yPos} x2="1600" y2={yPos} stroke="#070706" strokeWidth="2" />
+            <line x1="914" y1={yPos + 1.5} x2="1600" y2={yPos + 1.5} stroke="#34312c" strokeOpacity="0.65" />
           </g>
         ))}
       </g>
@@ -417,7 +409,7 @@ export default function PhotonicChipArt({
       {/* =================================================================
           2. SUBTLE CAD TECHNICAL SCHEMATIC MARKINGS (From Reference Image)
          ================================================================= */}
-      <g stroke="#475569" strokeOpacity="0.28" strokeWidth="1" fill="none">
+      <g stroke="#5a554c" strokeOpacity="0.28" strokeWidth="1" fill="none">
         {/* Top-center schematic above the PIC splitter (x: 730..900, y: 280..346) */}
         <line x1="735" y1="285" x2="914" y2="285" />
         <line x1="735" y1="312" x2="890" y2="312" />
@@ -467,7 +459,7 @@ export default function PhotonicChipArt({
           height="208"
           rx="4"
           fill="url(#chipHousingGrad)"
-          stroke={hoveredBranch === "chip" ? "#38bdf8" : "#262f42"}
+          stroke={hoveredBranch === "chip" ? "#5fe383" : "#39352f"}
           strokeWidth={hoveredBranch === "chip" ? "2" : "1.5"}
           filter="url(#softDropShadow)"
         />
@@ -479,8 +471,8 @@ export default function PhotonicChipArt({
           width="322"
           height="168"
           rx="6"
-          fill="#0b0e14"
-          stroke="#1e2536"
+          fill="#11100e"
+          stroke="#2e2b26"
           strokeWidth="1"
         />
 
@@ -489,35 +481,35 @@ export default function PhotonicChipArt({
         <path
           d="M 730 450 C 745 450, 755 418, 780 418 L 892 418 L 892 482 L 780 482 C 755 482, 745 450, 730 450 Z"
           fill="url(#chipInnerIsland)"
-          stroke="#22293a"
+          stroke="#322f2a"
           strokeWidth="1.2"
         />
 
-        {/* Subtle violet/magenta phase-shifter electrode glow inside the central chip */}
+        {/* Phase-shifter electrodes inside the central chip: metal traces */}
         <path
           d={OPTICAL_PATHS.chipUpperTrench}
           fill="none"
-          stroke="#7c3aed"
+          stroke="#8a8478"
           strokeWidth="3"
           strokeOpacity={hoveredBranch === "chip" ? "0.75" : "0.42"}
         />
         <path
           d={OPTICAL_PATHS.chipLowerTrench}
           fill="none"
-          stroke="#7c3aed"
+          stroke="#8a8478"
           strokeWidth="3"
           strokeOpacity={hoveredBranch === "chip" ? "0.75" : "0.42"}
         />
 
-        {/* Two Amber SMD Status LEDs on the right corners of the PIC splitter package */}
+        {/* Two status LEDs on the right corners of the PIC splitter package */}
         <rect
           x="895"
           y="358"
           width="9"
           height="5"
           rx="1.5"
-          fill="#ffbe2e"
-          filter="url(#amberLedGlow)"
+          fill="#7dff9b"
+          filter="url(#ledGlow)"
         />
         <rect
           x="895"
@@ -525,8 +517,8 @@ export default function PhotonicChipArt({
           width="9"
           height="5"
           rx="1.5"
-          fill="#ffbe2e"
-          filter="url(#amberLedGlow)"
+          fill="#7dff9b"
+          filter="url(#ledGlow)"
         />
 
         {/* MMI Coupler Pill Outlines */}
@@ -542,8 +534,8 @@ export default function PhotonicChipArt({
             width={pill.w}
             height={pill.h}
             rx={pill.rx}
-            fill="#101520"
-            stroke="#64748b"
+            fill="#1a1916"
+            stroke="#7d776c"
             strokeWidth="1.4"
             strokeOpacity="0.65"
           />
@@ -556,19 +548,19 @@ export default function PhotonicChipArt({
       {/* Translucent glass waveguide cladding tracks for the 3 branches */}
       <g fill="none" strokeLinecap="round">
         {/* Input waveguide trench */}
-        <path d="M 0 450 L 622 450" stroke="#070a0f" strokeWidth="14" />
-        <path d="M 0 450 L 622 450" stroke="#1e293b" strokeWidth="10" strokeOpacity="0.45" />
+        <path d="M 0 450 L 622 450" stroke="#0c0b0a" strokeWidth="14" />
+        <path d="M 0 450 L 622 450" stroke="#312e28" strokeWidth="10" strokeOpacity="0.45" />
 
         {/* Top Branch Cladding Track */}
         <path
           d={OPTICAL_PATHS.branchSpectralCladding}
-          stroke="#1e293b"
+          stroke="#312e28"
           strokeWidth="22"
           strokeOpacity="0.55"
         />
         <path
           d={OPTICAL_PATHS.branchSpectralCladding}
-          stroke="#38bdf8"
+          stroke="#5fe383"
           strokeWidth="18"
           strokeOpacity={hoveredBranch === "spectral" ? "0.22" : "0.09"}
         />
@@ -576,19 +568,19 @@ export default function PhotonicChipArt({
         {/* Middle Branch Cladding Track */}
         <path
           d={OPTICAL_PATHS.branchImagingUpperMerge}
-          stroke="#1e293b"
+          stroke="#312e28"
           strokeWidth="14"
           strokeOpacity="0.5"
         />
         <path
           d={OPTICAL_PATHS.branchImagingLowerMerge}
-          stroke="#1e293b"
+          stroke="#312e28"
           strokeWidth="14"
           strokeOpacity="0.5"
         />
         <path
           d="M 965 450 L 1188 450"
-          stroke="#1e293b"
+          stroke="#312e28"
           strokeWidth="16"
           strokeOpacity="0.5"
         />
@@ -596,20 +588,20 @@ export default function PhotonicChipArt({
         {/* Bottom Branch Cladding Track */}
         <path
           d={OPTICAL_PATHS.branchInterferenceCladding}
-          stroke="#1e293b"
+          stroke="#312e28"
           strokeWidth="22"
           strokeOpacity="0.55"
         />
         <path
           d={OPTICAL_PATHS.branchInterferenceCladding}
-          stroke="#38bdf8"
+          stroke="#5fe383"
           strokeWidth="18"
           strokeOpacity={hoveredBranch === "interference" ? "0.22" : "0.09"}
         />
       </g>
 
       {/* --- LEFT INPUT OPTICAL BEAM --- */}
-      <g filter="url(#cyanOuterGlow)">
+      <g filter="url(#beamGlow)">
         <path
           d={OPTICAL_PATHS.inputBeam}
           stroke={beamTheme.glow}
@@ -626,7 +618,7 @@ export default function PhotonicChipArt({
         {/* Animated Photon Wave Packets on Input Beam */}
         <path
           d={OPTICAL_PATHS.inputBeam}
-          stroke="#ffffff"
+          stroke="#f4fff6"
           strokeWidth="3.2"
           strokeDasharray="18 102"
           className="hero-photon"
@@ -637,7 +629,7 @@ export default function PhotonicChipArt({
           <path
             key={pulseBurst}
             d={OPTICAL_PATHS.inputBeam}
-            stroke="#ffffff"
+            stroke="#f4fff6"
             strokeWidth="6"
             strokeDasharray="60 700"
             className="hero-burst"
@@ -647,7 +639,7 @@ export default function PhotonicChipArt({
       </g>
 
       {/* --- CENTRAL CHIP MZI INTERFEROMETER ARMS --- */}
-      <g filter="url(#cyanOuterGlow)" fill="none" strokeLinecap="round">
+      <g filter="url(#beamGlow)" fill="none" strokeLinecap="round">
         {/* Outer Bloom */}
         <path d={OPTICAL_PATHS.chipUpperArm} stroke="url(#mziPhaseGrad)" strokeWidth="6.5" strokeOpacity="0.8" />
         <path d={OPTICAL_PATHS.chipLowerArm} stroke="url(#mziPhaseGrad)" strokeWidth="6.5" strokeOpacity="0.8" />
@@ -657,14 +649,14 @@ export default function PhotonicChipArt({
         {/* Flowing Phase Pulses inside the chip */}
         <path
           d={OPTICAL_PATHS.chipUpperArm}
-          stroke="#ffffff"
+          stroke="#f4fff6"
           strokeWidth="2.8"
           strokeDasharray="12 68"
           className="hero-photon"
         />
         <path
           d={OPTICAL_PATHS.chipLowerArm}
-          stroke="#ffffff"
+          stroke="#f4fff6"
           strokeWidth="2.8"
           strokeDasharray="12 68"
           className="hero-photon"
@@ -677,7 +669,7 @@ export default function PhotonicChipArt({
         onMouseEnter={() => onHover("spectral")}
         onMouseLeave={() => onHover(null)}
         onClick={() => onBranchClick("spectral")}
-        filter={hoveredBranch === "spectral" ? "url(#cyanIntenseGlow)" : "url(#cyanOuterGlow)"}
+        filter={hoveredBranch === "spectral" ? "url(#beamGlowStrong)" : "url(#beamGlow)"}
         fill="none"
         strokeLinecap="round"
         opacity={
@@ -694,12 +686,12 @@ export default function PhotonicChipArt({
         />
         <path
           d={OPTICAL_PATHS.branchSpectralCore}
-          stroke="#ffffff"
+          stroke="#f4fff6"
           strokeWidth={hoveredBranch === "spectral" ? "3.2" : "2.2"}
         />
         <path
           d={OPTICAL_PATHS.branchSpectralCore}
-          stroke="#ffffff"
+          stroke="#f4fff6"
           strokeWidth="3.6"
           strokeDasharray="16 104"
           className={hoveredBranch === "spectral" ? "hero-photon-fast" : "hero-photon"}
@@ -712,7 +704,7 @@ export default function PhotonicChipArt({
         onMouseEnter={() => onHover("imaging")}
         onMouseLeave={() => onHover(null)}
         onClick={() => onBranchClick("imaging")}
-        filter={hoveredBranch === "imaging" ? "url(#cyanIntenseGlow)" : "url(#cyanOuterGlow)"}
+        filter={hoveredBranch === "imaging" ? "url(#beamGlowStrong)" : "url(#beamGlow)"}
         fill="none"
         strokeLinecap="round"
         opacity={
@@ -739,16 +731,16 @@ export default function PhotonicChipArt({
           strokeWidth={hoveredBranch === "imaging" ? "8" : "5.5"}
           strokeOpacity="0.75"
         />
-        <path d={OPTICAL_PATHS.branchImagingUpperMerge} stroke="#ffffff" strokeWidth="2.1" />
-        <path d={OPTICAL_PATHS.branchImagingLowerMerge} stroke="#ffffff" strokeWidth="2.1" />
+        <path d={OPTICAL_PATHS.branchImagingUpperMerge} stroke="#f4fff6" strokeWidth="2.1" />
+        <path d={OPTICAL_PATHS.branchImagingLowerMerge} stroke="#f4fff6" strokeWidth="2.1" />
         <path
           d={OPTICAL_PATHS.branchImagingMain}
-          stroke="#ffffff"
+          stroke="#f4fff6"
           strokeWidth={hoveredBranch === "imaging" ? "3" : "2.1"}
         />
         <path
           d={OPTICAL_PATHS.branchImagingMain}
-          stroke="#ffffff"
+          stroke="#f4fff6"
           strokeWidth="3.5"
           strokeDasharray="16 104"
           className={hoveredBranch === "imaging" ? "hero-photon-fast" : "hero-photon"}
@@ -761,7 +753,7 @@ export default function PhotonicChipArt({
         onMouseEnter={() => onHover("interference")}
         onMouseLeave={() => onHover(null)}
         onClick={() => onBranchClick("interference")}
-        filter={hoveredBranch === "interference" ? "url(#cyanIntenseGlow)" : "url(#cyanOuterGlow)"}
+        filter={hoveredBranch === "interference" ? "url(#beamGlowStrong)" : "url(#beamGlow)"}
         fill="none"
         strokeLinecap="round"
         opacity={
@@ -778,12 +770,12 @@ export default function PhotonicChipArt({
         />
         <path
           d={OPTICAL_PATHS.branchInterferenceCore}
-          stroke="#ffffff"
+          stroke="#f4fff6"
           strokeWidth={hoveredBranch === "interference" ? "3.2" : "2.2"}
         />
         <path
           d={OPTICAL_PATHS.branchInterferenceCore}
-          stroke="#ffffff"
+          stroke="#f4fff6"
           strokeWidth="3.6"
           strokeDasharray="16 104"
           className={hoveredBranch === "interference" ? "hero-photon-fast" : "hero-photon"}
@@ -802,15 +794,15 @@ export default function PhotonicChipArt({
         {/* Invisible interactive hit area for the entire top bay */}
         <rect x="1150" y="101" width="420" height="230" fill="transparent" />
 
-        {/* Bay 1 Top-Left Amber SMD Status LED */}
+        {/* Bay 1 top-left status LED */}
         <rect
           x="1158"
           y="112"
           width="9"
           height="5"
           rx="1.5"
-          fill="#ffbe2e"
-          filter="url(#amberLedGlow)"
+          fill="#7dff9b"
+          filter="url(#ledGlow)"
         />
 
         {/* Grating Mounting Base Plate */}
@@ -820,8 +812,8 @@ export default function PhotonicChipArt({
           width="34"
           height="122"
           rx="2"
-          fill="#11151e"
-          stroke="#283142"
+          fill="#1a1815"
+          stroke="#3a3630"
           strokeWidth="1"
         />
 
@@ -829,7 +821,7 @@ export default function PhotonicChipArt({
         <path
           d="M 1206 164 L 1223 164 L 1228 168 L 1222 172 L 1228 176 L 1222 180 L 1228 184 L 1222 188 L 1228 192 L 1222 196 L 1228 200 L 1222 204 L 1228 208 L 1222 212 L 1228 216 L 1222 220 L 1228 224 L 1222 228 L 1228 232 L 1222 236 L 1228 240 L 1222 244 L 1228 248 L 1222 252 L 1228 256 L 1222 260 L 1228 264 L 1222 268 L 1206 268 Z"
           fill="url(#gratingMetalGrad)"
-          stroke="#94a3b8"
+          stroke="#b8b2a6"
           strokeWidth="0.9"
           filter="url(#softDropShadow)"
         />
@@ -868,7 +860,7 @@ export default function PhotonicChipArt({
                   y1={ray.y1}
                   x2={ray.x2}
                   y2={ray.y2}
-                  stroke="#ffffff"
+                  stroke="#f4fff6"
                   strokeWidth="1.6"
                   strokeDasharray="10 70"
                   className="hero-photon-fast"
@@ -878,21 +870,21 @@ export default function PhotonicChipArt({
           ))}
         </g>
 
-        {/* Intense White-Cyan Focal Point Flare on the Grating Tooth */}
+        {/* Focal point flare on the grating tooth */}
         <circle
           cx="1227"
           cy="217"
           r={hoveredBranch === "spectral" ? "7" : "5"}
-          fill="#ffffff"
-          filter="url(#cyanIntenseGlow)"
+          fill="#f4fff6"
+          filter="url(#beamGlowStrong)"
         />
 
         {/* Curved Spectrometer Photodiode Array Substrate */}
         <path
           d="M 1424 134 A 212 212 0 0 1 1424 300 L 1468 308 A 258 258 0 0 0 1468 126 Z"
-          fill="#1e2433"
+          fill="#2c2925"
           fillOpacity="0.7"
-          stroke="#475569"
+          stroke="#5a554c"
           strokeWidth="1.2"
           filter="url(#softDropShadow)"
         />
@@ -907,9 +899,9 @@ export default function PhotonicChipArt({
             height="4.4"
             rx="0.8"
             transform={`rotate(${pad.angleDeg}, ${pad.x}, ${pad.y})`}
-            fill={hoveredBranch === "spectral" ? pad.color : "#1e293b"}
+            fill={hoveredBranch === "spectral" ? pad.color : "#312e28"}
             fillOpacity={hoveredBranch === "spectral" ? 0.75 : 0.9}
-            stroke={hoveredBranch === "spectral" ? "#ffffff" : "#94a3b8"}
+            stroke={hoveredBranch === "spectral" ? "#f4fff6" : "#b8b2a6"}
             strokeWidth="0.7"
             strokeOpacity={hoveredBranch === "spectral" ? 0.9 : 0.65}
           />
@@ -928,15 +920,15 @@ export default function PhotonicChipArt({
         {/* Invisible interactive hit area for the middle bay */}
         <rect x="1150" y="350" width="420" height="205" fill="transparent" />
 
-        {/* Bay 2 Amber SMD Status LEDs */}
+        {/* Bay 2 status LEDs */}
         <rect
           x="1158"
           y="340"
           width="9"
           height="4.5"
           rx="1.5"
-          fill="#ffbe2e"
-          filter="url(#amberLedGlow)"
+          fill="#7dff9b"
+          filter="url(#ledGlow)"
         />
         <rect
           x="1158"
@@ -944,12 +936,12 @@ export default function PhotonicChipArt({
           width="9"
           height="4.5"
           rx="1.5"
-          fill="#ffbe2e"
-          filter="url(#amberLedGlow)"
+          fill="#7dff9b"
+          filter="url(#ledGlow)"
         />
 
         {/* Technical CAD Dimension Lines & Labels matching reference image */}
-        <g stroke="#64748b" strokeOpacity="0.45" strokeWidth="0.9" fill="none">
+        <g stroke="#7d776c" strokeOpacity="0.45" strokeWidth="0.9" fill="none">
           {/* Top dimension ticks for lenses and detector */}
           <path d="M 1246 418 L 1246 376 L 1292 376 L 1292 405" />
           <path d="M 1312 392 L 1312 376 L 1435 376 L 1435 390" />
@@ -962,12 +954,12 @@ export default function PhotonicChipArt({
           <path d="M 1378 504 L 1378 514 L 1388 514" />
           <path d="M 1492 514 L 1502 514 L 1502 504" />
         </g>
-        <g fill="#64748b" fillOpacity="0.75" fontSize={LABEL_SIZE} className="hidden font-mono tracking-wider xl:block">
+        <g fill="#7d776c" fillOpacity="0.75" fontSize={LABEL_SIZE} className="hidden font-mono tracking-wider xl:block">
           <text x="1440" y="541" textAnchor="middle">detector array</text>
           <text x="1290" y="541" textAnchor="end">focal point</text>
         </g>
 
-        {/* Translucent Cyan Gaussian Beam Caustic Envelopes Between Lenses */}
+        {/* Translucent Gaussian beam caustic envelopes between the lenses, in the beam colour */}
         <g
           opacity={hoveredBranch === "imaging" ? 1 : 0.78}
           className="transition-opacity duration-300"
@@ -976,7 +968,7 @@ export default function PhotonicChipArt({
           <path
             d="M 1192 414 L 1224 443 L 1246 426 L 1246 474 L 1224 457 L 1192 486 Z"
             fill="url(#causticBeamGrad)"
-            stroke="#38bdf8"
+            stroke="#5fe383"
             strokeOpacity="0.4"
             strokeWidth="0.8"
           />
@@ -984,7 +976,7 @@ export default function PhotonicChipArt({
           <path
             d="M 1248 426 L 1272 444 L 1295 418 L 1295 482 L 1272 456 L 1248 474 Z"
             fill="url(#causticBeamGrad)"
-            stroke="#38bdf8"
+            stroke="#5fe383"
             strokeOpacity="0.45"
             strokeWidth="0.8"
           />
@@ -997,7 +989,7 @@ export default function PhotonicChipArt({
           <path
             d="M 1332 400 L 1390 412 L 1390 488 L 1332 500 Z"
             fill="url(#causticBeamGrad)"
-            stroke="#38bdf8"
+            stroke="#5fe383"
             strokeOpacity="0.5"
             strokeWidth="1"
           />
@@ -1012,11 +1004,11 @@ export default function PhotonicChipArt({
           <path
             d="M 1188 410 L 1194 410 A 48 48 0 0 1 1194 490 L 1188 490 Z"
             fill="url(#glassLensGrad)"
-            stroke="#7dd3fc"
+            stroke="#a8f5bb"
             strokeWidth="1.1"
             strokeOpacity="0.7"
           />
-          <ellipse cx="1188" cy="450" rx="3" ry="40" fill="url(#glassLensRim)" stroke="#94a3b8" strokeWidth="0.7" />
+          <ellipse cx="1188" cy="450" rx="3" ry="40" fill="url(#glassLensRim)" stroke="#b8b2a6" strokeWidth="0.7" />
         </g>
 
         {/* Lens 2: Biconcave Relay Element (x ≈ 1246) */}
@@ -1024,8 +1016,8 @@ export default function PhotonicChipArt({
           transform={`translate(${hoveredBranch === "imaging" ? 3 : 0}, 0)`}
           className="transition-transform duration-500"
         >
-          <ellipse cx="1242" cy="450" rx="6" ry="26" fill="url(#glassLensRim)" stroke="#64748b" strokeWidth="0.9" />
-          <ellipse cx="1250" cy="450" rx="6" ry="26" fill="url(#glassLensGrad)" stroke="#7dd3fc" strokeWidth="1" />
+          <ellipse cx="1242" cy="450" rx="6" ry="26" fill="url(#glassLensRim)" stroke="#7d776c" strokeWidth="0.9" />
+          <ellipse cx="1250" cy="450" rx="6" ry="26" fill="url(#glassLensGrad)" stroke="#a8f5bb" strokeWidth="1" />
         </g>
 
         {/* Lens 3: Medium Biconvex Element (x ≈ 1295) */}
@@ -1033,8 +1025,8 @@ export default function PhotonicChipArt({
           transform={`translate(${hoveredBranch === "imaging" ? -2.5 : 0}, 0)`}
           className="transition-transform duration-500"
         >
-          <ellipse cx="1291" cy="450" rx="7" ry="34" fill="url(#glassLensRim)" stroke="#64748b" strokeWidth="0.9" />
-          <ellipse cx="1298" cy="450" rx="7" ry="34" fill="url(#glassLensGrad)" stroke="#7dd3fc" strokeWidth="1.1" />
+          <ellipse cx="1291" cy="450" rx="7" ry="34" fill="url(#glassLensRim)" stroke="#7d776c" strokeWidth="0.9" />
+          <ellipse cx="1298" cy="450" rx="7" ry="34" fill="url(#glassLensGrad)" stroke="#a8f5bb" strokeWidth="1.1" />
         </g>
 
         {/* Lens 4: Large Focusing Objective Element (x ≈ 1330) */}
@@ -1042,8 +1034,8 @@ export default function PhotonicChipArt({
           transform={`translate(${hoveredBranch === "imaging" ? 2 : 0}, 0)`}
           className="transition-transform duration-500"
         >
-          <ellipse cx="1327" cy="450" rx="8" ry="52" fill="url(#glassLensRim)" stroke="#64748b" strokeWidth="1" />
-          <ellipse cx="1333" cy="450" rx="8" ry="52" fill="url(#glassLensGrad)" stroke="#bae6fd" strokeWidth="1.2" />
+          <ellipse cx="1327" cy="450" rx="8" ry="52" fill="url(#glassLensRim)" stroke="#7d776c" strokeWidth="1" />
+          <ellipse cx="1333" cy="450" rx="8" ry="52" fill="url(#glassLensGrad)" stroke="#cdf7d6" strokeWidth="1.2" />
         </g>
 
         {/* Square 2D Focal Plane Detector Array (CMOS / InGaAs Sensor) */}
@@ -1055,8 +1047,8 @@ export default function PhotonicChipArt({
             width="96"
             height="112"
             rx="2"
-            fill="#141822"
-            stroke="#475569"
+            fill="#1d1c19"
+            stroke="#5a554c"
             strokeWidth="1.4"
           />
           {/* Active pixel array die */}
@@ -1066,12 +1058,12 @@ export default function PhotonicChipArt({
             width="82"
             height="98"
             fill="url(#sensorIridescentGrad)"
-            stroke="#38bdf8"
+            stroke="#5fe383"
             strokeWidth="0.9"
             strokeOpacity="0.8"
           />
           {/* Fine 2D Pixel Grid Lines inside Sensor */}
-          <g stroke="#0f172a" strokeOpacity="0.55" strokeWidth="0.6">
+          <g stroke="#1f1d1a" strokeOpacity="0.55" strokeWidth="0.6">
             {Array.from({ length: 15 }).map((_, i) => (
               <line
                 key={`v-${i}`}
@@ -1096,16 +1088,16 @@ export default function PhotonicChipArt({
             cx="1424"
             cy="446"
             r={hoveredBranch === "imaging" ? "26" : "18"}
-            fill="#00f2ff"
+            fill={beamTheme.glow}
             fillOpacity={hoveredBranch === "imaging" ? "0.45" : "0.25"}
-            filter="url(#cyanOuterGlow)"
+            filter="url(#beamGlow)"
           />
           <circle
             cx="1424"
             cy="446"
             r={hoveredBranch === "imaging" ? "6" : "3.5"}
-            fill="#ffffff"
-            filter="url(#cyanOuterGlow)"
+            fill="#f4fff6"
+            filter="url(#beamGlow)"
           />
         </g>
       </g>
@@ -1122,15 +1114,15 @@ export default function PhotonicChipArt({
         {/* Invisible interactive hit area for the bottom bay */}
         <rect x="1150" y="572" width="420" height="205" fill="transparent" />
 
-        {/* Bay 3 Stacked Amber SMD Status LEDs (matching reference image) */}
+        {/* Bay 3 stacked status LEDs */}
         <rect
           x="1158"
           y="561"
           width="9"
           height="4.5"
           rx="1.5"
-          fill="#ffbe2e"
-          filter="url(#amberLedGlow)"
+          fill="#7dff9b"
+          filter="url(#ledGlow)"
         />
         <rect
           x="1158"
@@ -1138,8 +1130,8 @@ export default function PhotonicChipArt({
           width="9"
           height="4.5"
           rx="1.5"
-          fill="#ffbe2e"
-          filter="url(#amberLedGlow)"
+          fill="#7dff9b"
+          filter="url(#ledGlow)"
         />
 
         {/* Concentric Wavefront Interference Ripples (Left Reflected & Right Transmitted) */}
@@ -1171,21 +1163,21 @@ export default function PhotonicChipArt({
           <polygon
             points="1354,606 1378,619 1378,735 1354,722"
             fill="url(#etalonPlateGrad)"
-            stroke="#94a3b8"
+            stroke="#b8b2a6"
             strokeWidth="1.2"
           />
           {/* Middle Cavity Resonance Glow Plate */}
           <polygon
             points="1344,609 1368,622 1368,738 1344,725"
             fill="url(#etalonPlateGrad)"
-            stroke="#7dd3fc"
+            stroke="#a8f5bb"
             strokeWidth="1.1"
           />
           {/* Front Parallel Input Mirror Plate */}
           <polygon
             points="1332,612 1356,625 1356,741 1332,728"
             fill="url(#etalonPlateGrad)"
-            stroke="#bae6fd"
+            stroke="#cdf7d6"
             strokeWidth="1.4"
           />
           {/* Glowing Standing-Wave Cavity Hotspot between the plates */}
@@ -1194,58 +1186,21 @@ export default function PhotonicChipArt({
             cy="680"
             rx="8"
             ry={hoveredBranch === "interference" ? "34" : "24"}
-            fill="#00f2ff"
+            fill={beamTheme.glow}
             fillOpacity={hoveredBranch === "interference" ? "0.75" : "0.5"}
-            filter="url(#cyanIntenseGlow)"
+            filter="url(#beamGlowStrong)"
           />
           <circle
             cx="1344"
             cy="680"
             r="4.5"
-            fill="#ffffff"
-            filter="url(#cyanOuterGlow)"
+            fill="#f4fff6"
+            filter="url(#beamGlow)"
           />
         </g>
       </g>
 
 
-      {/* Bay labels (index and short name); hidden on small screens where they would render below 11 px. */}
-      {BRANCH_KEYS.map((key) => {
-        const visual = HERO_BRANCH_VISUALS[key];
-        const active = hoveredBranch === key;
-        const badgeY = BADGE_Y[key];
-        const text = `${visual.index} · ${visual.shortName}`;
-        return (
-          <g
-            key={`label-${key}`}
-            className="hidden cursor-pointer xl:block"
-            onMouseEnter={() => onHover(key)}
-            onMouseLeave={() => onHover(null)}
-            onClick={() => onBranchClick(key)}
-          >
-            <rect
-              x="1175"
-              y={badgeY - 5}
-              width={badgeWidth(text)}
-              height="24"
-              rx="4"
-              fill={active ? "#082f49" : "#0b0f17"}
-              fillOpacity={active ? "0.9" : "0.65"}
-              stroke={active ? "#38bdf8" : "#1e293b"}
-              strokeWidth="1"
-            />
-            <text
-              x="1184"
-              y={badgeY + 12}
-              fill={active ? "#7dd3fc" : "#94a3b8"}
-              fontSize={LABEL_SIZE}
-              className="font-mono font-semibold uppercase tracking-wider"
-            >
-              {text}
-            </text>
-          </g>
-        );
-      })}
     </svg>
   );
 }

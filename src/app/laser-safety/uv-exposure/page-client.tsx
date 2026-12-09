@@ -1,5 +1,6 @@
 "use client";
 
+import WarningIcon from "@/components/warning-icon";
 import { useMemo } from "react";
 import ChartPanel from "../../../components/chart-panel";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
@@ -80,14 +81,14 @@ export default function UVExposurePage() {
           </div>
           {Number.isFinite(results.laserH) && (
             <p className="mt-4 text-sm text-amber-300">
-              ⚠️ {laserUvNote(results.laserH, results.mpeUnweightedJ * 1e4)}
+              <WarningIcon className="mr-1.5" />{laserUvNote(results.laserH, results.mpeUnweightedJ * 1e4)}
             </p>
           )}
           <div className="mt-4 bg-[#0d0d14] rounded-lg p-3">
             <p className="text-sm text-gray-400">
               {results.tlvFraction <= 1
                 ? `The limits apply per 8-hour period; this exposure is ${(results.tlvFraction * 100).toFixed(1)}% of it.`
-                : `⚠️ Longer than the 8-hour period the limits are defined for (${(results.tlvFraction * 100).toFixed(1)}% of it).`}
+                : <><WarningIcon className="mr-1.5" />{`Longer than the 8-hour period the limits are defined for (${(results.tlvFraction * 100).toFixed(1)}% of it).`}</>}
             </p>
           </div>
         </div>

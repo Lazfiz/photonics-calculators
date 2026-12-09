@@ -12,7 +12,7 @@ export default function LaserSafetySuiteLinks({ currentHref }: { currentHref: st
 
   return (
     <div className="mt-8 rounded-xl border border-gray-800 bg-gray-900/80 p-4">
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-gray-400">Related direct-beam tools</p>
+      <p className="text-base font-semibold text-white">Related direct-beam tools</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {links.map((item) => (
           <Link key={item.href} href={item.href} className="rounded-lg border border-gray-700 bg-gray-950/70 p-3 transition hover:border-blue-500 hover:bg-gray-950">

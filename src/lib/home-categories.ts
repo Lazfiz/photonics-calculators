@@ -1,18 +1,16 @@
 // Server-side: reads the registry. Client components receive HomeCategory values as props.
-import { calculators, calculatorsIn, categories, getCalculator } from "../registry";
+import { calculators, calculatorsIn, categories, displayName, getCalculator } from "../registry";
 
 export type HomeCategory = {
   id: string;
   href: string;
   title: string;
-  eyebrow: string;
   description: string;
-  hoverDescription: string;
   /** Calculator pages in the category, hidden ones included. */
   count: number;
-  accentFrom: string;
-  accentTo: string;
   examples: string[];
+  /** The category's first three calculators in its index order (featured first), for the home rack. */
+  featured: { href: string; title: string }[];
 };
 
 export const homeCategories: HomeCategory[] = categories.map((category) => ({
@@ -21,6 +19,12 @@ export const homeCategories: HomeCategory[] = categories.map((category) => ({
   title: category.label,
   count: calculatorsIn(category.id).length,
   ...category.home,
+  featured: calculatorsIn(category.id)
+    .filter((calculator) => !calculator.hidden)
+    .map((calculator) => ({ href: calculator.href, title: displayName(calculator), priority: calculator.priority ?? 50 }))
+    .sort((a, b) => b.priority - a.priority || a.title.localeCompare(b.title, "en"))
+    .slice(0, 3)
+    .map(({ href, title }) => ({ href, title })),
 }));
 
 export type HeroBranchId = "spectral" | "imaging" | "interference";

@@ -1,7 +1,9 @@
+import WarningIcon from "./warning-icon";
+
 export default function LaserSafetyDisclaimer() {
   return (
     <div className="mb-6 rounded-xl border-2 border-red-500/60 bg-red-950/80 p-5 shadow-lg shadow-red-950/30">
-      <p className="text-xs font-bold uppercase tracking-[0.22em] text-red-300">Educational only — not compliance-grade</p>
+      <p className="flex items-center gap-2 text-base font-bold text-red-200"><WarningIcon />Educational only, not compliance-grade</p>
       <p className="mt-2 text-base font-semibold text-red-100">
         These pages implement the published exposure limits for the cases each one states, but they are educational tools: no laser safety officer has signed them off.
       </p>
