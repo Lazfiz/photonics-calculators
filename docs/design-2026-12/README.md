@@ -159,3 +159,77 @@ Measured on main: 415 page-clients; 432 files with a `bg-gray-8xx/9xx` surface; 
 In any direction, do these first, since they are cheap and fix the worst tells whatever is chosen: delete the
 `hoverDescription`s and most eyebrows, replace the ⚠️ emoji with a drawn icon, stop colour-coding result tiles by
 position, choose real typefaces, and on phone put the first input above the disclaimer (a one-line summary that expands).
+
+## 5. Follow-up: B with the site's hero
+
+The owner chose B, on one condition: the home page keeps the interactive Mach–Zehnder hero with all its detail. That
+means the grating fan, the lens train and detector, the etalon wave panel, the source and splitter controls, and the
+real P± = ½(1 ± sin Δφ) split. The hero is restyled, not redrawn.
+
+`b-instrument/home-with-hero.html` is B's home page with the hero as the rack's main scope. Screenshots are in
+`screenshots/b-instrument/home-with-hero-*.jpg`.
+
+- **The art is the site's own component.** `b-instrument/hero/build.ts` bundles
+  `src/components/home/photonic-chip-art.tsx` and `src/lib/hero-optics.ts` with esbuild into `hero/hero.js`. Only the
+  colours and the glow radii are changed, as text, while bundling. The geometry, the hover logic and the physics are
+  the same code the site runs. `hero/colour-map.json` lists every colour of the art and what it becomes: it is the spec
+  for doing the same in `src/`. Rebuild with `npx tsx docs/design-2026-12/b-instrument/hero/build.ts`.
+- **Colour.**
+  - The navy and slate surfaces become B's warm graphite at the same lightness.
+  - Cyan and violet light becomes phosphor green.
+  - The amber status LEDs become B's phosphor LEDs.
+  - The phase-shifter electrodes become grey metal traces, since they carry no light.
+  - The grating fan, the detector pads and the bay-01 rainbow are a real spectrum, so they keep their colours.
+- **The beam takes the wavelength's real colour when λ is visible** (405–700 nm). Beyond 700 nm the beam is drawn as a
+  phosphor trace, as an IR viewer would show it. On the site the MZI arms, the Airy spot on the detector and the etalon
+  hotspot stay violet and cyan whatever λ is. Here they follow the beam, so the light on the chip is one colour.
+- **Glow.** The four Gaussian-blur glows go from σ = 9 / 14 / 5 to σ = 2.4 / 3.6 / 1.6: a slight phosphor bloom.
+- **Bug found on the live site.** The input beam (x 0–622 in the art) does not render on the site at all
+  (`screenshots/before/home-desktop.jpg`). Its glow filter is sized to the group's bounding box, which has zero height
+  for a straight horizontal line. The mockup sizes the two beam glows to the viewBox instead (`FIXES` in `build.ts`).
+  The same change is a two-line fix in `photonic-chip-art.tsx`, not made here.
+- **Controls.** The source and splitter panel is a rack module:
+  - faders for λ (405–1550 nm) and Δφ (−90° to +90°);
+  - segment readouts for λ, Δφ and the three power splits, in % of input;
+  - a "step Δφ" key and pulse-speed keys;
+  - the highlighted branch shown in the module below it, in place of the site's floating hover card.
+- **Bay labels.** These become engraved legends under the screen, with each branch's live share of the power. They are
+  real links, so keyboard and screen-reader users reach them; on the site they are SVG text. The small "focal point"
+  and "detector array" captions stay hidden, as on the site below 1280 px, because at the scope's width they would be
+  about 9 px.
+- **Phone (audit item 12).**
+  - The art is cropped to the chip and its three bays, as on the site.
+  - The nameplate shrinks to one unit.
+  - The controls fit one module: two faders side by side and three readouts.
+  - The hover card becomes one status line.
+  - Stepping Δφ is done by tapping the chip.
+  - Result: the category rack starts at 765 px, inside the first 844 px screen. On the site it starts about two
+    screens down.
+- **Behaviour kept from the site.** Mouse hover reads a bay; on touch, the first tap arms a bay and the second opens
+  it; clicking the chip steps Δφ through 0°, +35° and −35°; touch screens cycle the highlight until the first tap; the
+  parallax and the pointer spotlight still work. Reduced motion stops the photon animation and the parallax.
+
+### What I'd change in B so 415 pages don't tire
+
+1. **Segment digits for the one main answer per page** (NOHD, OD, MPE…) and for the hero's live readouts only. Every
+   other number in plain tabular mono. Seven-segment digits read slowly and lose the minus sign, superscripts and
+   units.
+2. **A proportional face for prose.** Ledes, model notes, warnings and references in a sans such as Chivo or IBM Plex
+   Sans. Mono only for legends, numbers and units. All-mono paragraphs are the main fatigue risk.
+3. **Lowercase only on engraved legends.** Titles, proper names and formulas in normal case: "Fabry–Pérot",
+   "Sellmeier", "Wave Optics". The lowercase in the mockups reads as a style and gets tiring.
+4. **Less chrome as you go deeper.** Rails, screws and vents on the home page and hubs. A calculator page gets one
+   bezel round the instrument and plain panels for the notes and references.
+5. **Phosphor means live.** Green only for values that change with the inputs. Static figures in legend colour. Orange
+   only for a hazard, an exceeded limit or the one answer on a safety page.
+6. **Effects off by default on calculators.** No scanlines or bloom on charts, and photon animation on the home page
+   only.
+7. **A print stylesheet.** The paper-label style, black on white, for anyone printing a result with its references.
+
+### Rough work for B with the hero
+
+| Part | Work |
+|---|---|
+| Hero restyle in `src/` | about ½ day: apply `colour-map.json`, the glow radii, the input-beam fix and the beam-following colours to `photonic-chip-art.tsx`. Then rebuild the wrapper (`photonic-chip-hero.tsx`) as the scope, control and branch modules. |
+| B tokens and shared components | about 1 week, as in §4: dark stays dark, so most `gray-9xx` classes keep working. |
+| The seven points above | mostly part of that week, since they are rules for the shared components. |
