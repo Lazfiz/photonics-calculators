@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laser Safety Calculators</title>
+<meta name="description" content="40 educational laser safety calculators on the ICNIRP 2013 limits and IEC 60825-1 classes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="rack.css">
+<style>
+  .nameplate { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 24px; align-items: end; }
+  .nameplate h1 { margin: 4px 0 0; font-size: 30px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; }
+  .nameplate .meter { display: grid; justify-items: end; gap: 5px; }
+  .nameplate .meter .seg { font-size: 34px; }
+
+  .front { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 22px; align-items: start; }
+  .paper h2 { margin: 0 0 6px; font-size: 12.5px; font-weight: 500; color: var(--paper-ink-2); letter-spacing: 0.02em; }
+  .paper p { margin: 0; font-size: 15px; line-height: 1.55; }
+  .paper .tape { display: flex; flex-wrap: wrap; gap: 2px 16px; justify-content: space-between; margin-top: 12px; font-size: 12px; color: var(--paper-ink-2); }
+
+  .banks { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; }
+  .bank { grid-column: span var(--span, 12); }
+  .bank header { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 14px; align-items: baseline; }
+  .bank .no { font-size: 12px; color: var(--legend-3); white-space: nowrap; }
+  .bank h2 { margin: 0; font-size: 17px; line-height: 1.25; font-weight: 700; }
+  .bank header p { grid-column: 2; margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--legend-2); max-width: 78ch; }
+  .keys { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 8px; }
+
+  /* one calculator = one labelled key: cap with LED and number, legend beside it */
+  .k {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 2px 12px;
+    align-items: start;
+    align-content: start;
+    min-height: 56px;
+    height: 100%;
+    padding: 8px 12px 9px 8px;
+    text-decoration: none;
+    color: var(--legend);
+    border: 1px solid #0c0b0a;
+    border-radius: 3px;
+    background: #221f1c;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+  .k .cap {
+    grid-row: span 2;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 5px;
+    height: 40px;
+    border-radius: 3px;
+    background: linear-gradient(#3a3732, #2d2b27);
+    border: 1px solid #0b0a09;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 0 #0b0a09;
+    font-size: 11px;
+    color: var(--legend-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .k .cap .led { width: 7px; height: 7px; }
+  .k .n { font-size: 14px; font-weight: 700; line-height: 1.3; }
+  .k .d { font-size: 12.5px; line-height: 1.45; color: var(--legend-2); }
+  .k:hover { background: #2a2724; }
+  .k:hover .n { text-decoration: underline; text-underline-offset: 3px; }
+  .k:active .cap { transform: translateY(1px); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6); }
+  .k.live { border-color: #2f5a3a; }
+  .k.live .n::after { content: "  ▸ open"; font-weight: 400; color: var(--phosphor); font-size: 12px; }
+
+  @media (max-width: 1100px) {
+    .bank { grid-column: span 12; }
+    .keys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .front { grid-template-columns: 1fr; gap: 16px; }
+  }
+  @media (max-width: 640px) {
+    .nameplate { grid-template-columns: 1fr; }
+    .nameplate h1 { font-size: 24px; }
+    .nameplate .meter { justify-items: start; grid-template-columns: auto auto; align-items: center; justify-content: start; gap: 10px; }
+    .nameplate .meter .seg { font-size: 24px; }
+    .bank header { grid-template-columns: 1fr; }
+    .bank header p { grid-column: 1; }
+    .keys { grid-template-columns: 1fr; gap: 6px; }
+    .placard svg { width: 44px; }
+    .paper p { font-size: 14px; }
+    .front { padding: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="rack">
+  <div class="rail" aria-hidden="true"></div>
+  <div class="bay">
+
+    <header class="mod nameplate">
+      <div>
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">rack</a><span aria-hidden="true">›</span><span aria-current="page">laser safety</span></nav>
+        <h1 class="eng" id="title">laser safety</h1>
+      </div>
+      <div class="meter"><span class="seg" aria-hidden="true"><span class="ghost">88</span><span id="count">40</span></span><span class="leg">calculators · 6 banks</span></div>
+    </header>
+
+    <section class="mod front" aria-label="About these calculators">
+      <div class="paper">
+        <h2>about this instrument</h2>
+        <p id="intro"></p>
+        <div class="tape"><span>icnirp 2013 · iec 60825-1:2014</span><span>180 nm – 1 mm</span></div>
+      </div>
+      <div class="placard" role="note" aria-labelledby="warn-h">
+        <svg viewBox="0 0 60 54" aria-hidden="true"><path d="M30 4 56 50H4Z" fill="none" stroke="#12110f" stroke-width="5" stroke-linejoin="round"/><circle cx="31" cy="36" r="4" fill="#12110f"/><path d="M36.5 36.0L40.5 36.0M36.1 38.1L38.4 39.1M34.9 39.9L37.7 42.7M33.1 41.1L34.1 43.4M31.0 41.5L31.0 45.5M28.9 41.1L27.9 43.4M27.1 39.9L24.3 42.7M25.9 38.1L23.6 39.1M25.9 33.9L23.6 32.9M27.1 32.1L24.3 29.3M28.9 30.9L27.9 28.6M31.0 30.5L31.0 26.5M33.1 30.9L34.1 28.6M34.9 32.1L37.7 29.3M36.1 33.9L38.4 32.9M26 36H14" stroke="#12110f" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <h2 id="warn-h">EDUCATIONAL ONLY</h2>
+        <p id="disclaimer"></p>
+      </div>
+    </section>
+
+    <main class="banks" id="banks" aria-labelledby="title"></main>
+
+    <footer class="mod blank">
+      <span class="vents" aria-hidden="true"></span>
+      <span class="small"><a href="index.html">rack</a> · laser safety · <a href="calculator.html">nohd</a> · mockup, direction b</span>
+      <span class="vents" aria-hidden="true"></span>
+    </footer>
+  </div>
+  <div class="rail" aria-hidden="true"></div>
+</div>
+
+<script src="../shared/data.js"></script>
+<script>
+(function () {
+  const H = window.SITE.laserSafetyHub;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  document.getElementById("intro").textContent = H.intro;
+  // the placard heading carries "Educational only"; the body keeps the rest of the real sentence
+  document.getElementById("disclaimer").textContent = H.disclaimer.replace(/^Educational only\s*—\s*/, "").replace(/^n/, "N");
+  const total = H.groups.reduce((n, g) => n + g.items.length, 0);
+  document.getElementById("count").textContent = total;
+
+  // span (of 12) and key columns per bank, so banks sit side by side like real switch panels
+  const L = [{ span: 12, cols: 4 }, { span: 7, cols: 2 }, { span: 5, cols: 1 }, { span: 7, cols: 2 }, { span: 5, cols: 1 }, { span: 12, cols: 3 }];
+  document.getElementById("banks").innerHTML = H.groups.map((g, i) => {
+    const keys = g.items.map((it, j) => {
+      const live = it.href === "/laser-safety/nohd";
+      return `<li><a class="k${live ? " live" : ""}" href="${live ? "calculator.html" : "#"}"><span class="cap" aria-hidden="true"><span class="led${live ? " on" : ""}"></span>${i + 1}.${String(j + 1).padStart(2, "0")}</span><span class="n">${esc(it.name)}</span><span class="d">${esc(it.desc)}</span></a></li>`;
+    }).join("");
+    return `<section class="mod bank" style="--span:${L[i].span};--cols:${L[i].cols}" aria-labelledby="g${i}">
+      <header><span class="no leg">bank ${i + 1}</span><h2 class="eng" id="g${i}">${esc(g.title)}</h2><p>${esc(g.subtitle)}</p></header>
+      <ul class="keys">${keys}</ul>
+    </section>`;
+  }).join("");
+})();
+</script>
+</body>
+</html>

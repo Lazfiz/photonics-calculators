@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOHD Calculator</title>
+<meta name="description" content="Nominal Ocular Hazard Distance (NOHD) of a direct laser beam from its power, diameter and divergence.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="rack.css">
+<style>
+  /* ---------- nameplate ---------- */
+  .nameplate { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 24px; }
+  .nameplate h1 { margin: 4px 0 0; font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; }
+  .nameplate .lede { grid-column: 1 / -1; margin: 6px 0 0; max-width: 72ch; font-size: 15px; color: var(--legend); }
+  .tier { display: flex; align-items: center; gap: 8px; align-self: end; font-size: 13px; color: var(--legend); white-space: nowrap; }
+  .tier b { font-weight: 700; }
+
+  /* ---------- the instrument ---------- */
+  .instrument {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas: "in read" "in scope";
+    grid-template-rows: auto 1fr;
+    gap: 6px;
+  }
+  .inputs { grid-area: in; }
+  .readout { grid-area: read; }
+  .scope { grid-area: scope; }
+  .strip { display: none; }
+  .sect { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; margin: 0 0 4px; }
+  .sect h2 { margin: 0; font-size: 13px; font-weight: 700; color: var(--legend); letter-spacing: 0.04em; }
+
+  /* parameters */
+  .param { display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: 2px 14px; align-items: center; padding: 12px 0 10px; border-top: 1px solid #0d0c0b; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04); }
+  .p-head { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 10px; }
+  .p-head label { font-size: 15px; font-weight: 700; }
+  .p-head label i { font-style: italic; font-weight: 400; color: var(--legend-2); }
+  .p-head .hint { margin-left: auto; font-size: 12px; color: var(--legend-3); text-align: right; }
+  .lamp { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid #000; vertical-align: -1px; margin-left: 4px; }
+  .ends { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--legend-3); margin-top: -4px; }
+  .presets { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .presets .key { font-size: 12.5px; padding: 6px 10px; }
+  .fixed { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; padding: 12px 0 0; border-top: 1px solid #0d0c0b; font-size: 12.5px; color: var(--legend-2); }
+  .fixed dt { color: var(--legend); }
+  .fixed dd { margin: 0; }
+  .fine { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid #0d0c0b; line-height: 1.55; }
+
+  input[type="range"].fader {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 40px;
+    margin: 0;
+    background: repeating-linear-gradient(90deg, rgba(228, 223, 212, 0.28) 0 1px, transparent 1px calc(10% - 0.1px)) 9px 100% / calc(100% - 18px) 5px no-repeat;
+    cursor: pointer;
+  }
+  .fader::-webkit-slider-runnable-track { height: 6px; background: #0b0a09; border-radius: 3px; box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255, 255, 255, 0.06); }
+  .fader::-moz-range-track { height: 6px; background: #0b0a09; border-radius: 3px; box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255, 255, 255, 0.06); }
+  .fader::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 34px; margin-top: -14px; border-radius: 2px;
+    background: linear-gradient(transparent 45%, #e4dfd4 45% 55%, transparent 55%), linear-gradient(#4d4a43, #35322d);
+    border: 1px solid #0b0a09;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2px 0 #0b0a09;
+  }
+  .fader::-moz-range-thumb {
+    width: 18px; height: 34px; border-radius: 2px;
+    background: linear-gradient(transparent 45%, #e4dfd4 45% 55%, transparent 55%), linear-gradient(#4d4a43, #35322d);
+    border: 1px solid #0b0a09;
+  }
+  .fader:focus-visible { outline-offset: 0; }
+
+  .win { display: flex; align-items: center; min-height: 42px; background: var(--screen); border: 1px solid #000; border-radius: 2px; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8); }
+  .win:focus-within { outline: 2px solid var(--phosphor); outline-offset: 2px; }
+  .num { width: 100%; min-width: 0; min-height: 40px; padding: 8px 4px 8px 10px; border: 0; background: transparent; color: var(--phosphor); font: 500 16px/1 var(--mono); text-align: right; -moz-appearance: textfield; appearance: textfield; }
+  .num:focus { outline: none; }
+  .num::-webkit-inner-spin-button, .num::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .win .u { padding: 0 10px 0 2px; font-size: 13px; color: var(--legend-2); white-space: nowrap; }
+  .clampnote { grid-column: 1 / -1; font-size: 12px; color: var(--orange); min-height: 0; margin: 4px 0 0; }
+  .clampnote:empty { display: none; }
+
+  /* readout */
+  .big { display: flex; align-items: flex-end; gap: 10px 16px; flex-wrap: wrap; }
+  .seg.xl { font-size: clamp(56px, 7.2vw, 108px); padding: 0.16em 0.22em 0.14em; }
+  .big .unit { font-size: 30px; font-weight: 700; line-height: 1; padding-bottom: 6px; }
+  .leds { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 13px; }
+  .leds li { display: flex; align-items: center; gap: 8px; color: var(--legend-2); }
+  .leds li b { color: var(--legend); font-weight: 700; }
+  .minis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 14px; margin: 16px 0 0; }
+  .mini { display: grid; gap: 5px; align-content: start; }
+  .mini dt { font-size: 12px; color: var(--legend-2); }
+  .mini dd { margin: 0; display: flex; align-items: flex-end; gap: 6px; flex-wrap: wrap; }
+  .mini .seg { font-size: 19px; }
+  .mini .u { font-size: 12.5px; color: var(--legend-2); }
+
+  /* scope */
+  .scope { display: flex; flex-direction: column; }
+  .bezel { background: #141311; border: 1px solid #000; border-radius: 6px; padding: 10px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 0 0 4px #1a1917; }
+  .screen { position: relative; aspect-ratio: 10 / 8; background: var(--screen); border-radius: 4px; overflow: hidden; box-shadow: inset 0 0 0 1px #000; touch-action: pan-y; }
+  .screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .scale { display: flex; justify-content: space-between; gap: 6px 18px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: var(--legend-2); }
+  .scale .ch { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { display: inline-block; width: 16px; height: 2px; background: var(--phosphor); }
+  .swatch.lim { background: var(--orange); }
+
+  /* sticky strip: only on phones, keeps the NOHD in view while the inputs scroll */
+  .strip { align-items: center; gap: 12px; padding: 8px 18px; }
+  .strip .seg { font-size: 26px; }
+  .strip .leg { margin-right: auto; }
+
+  /* ---------- lower panel ---------- */
+  .lower { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr); gap: 6px; }
+  .lower .mod { display: flex; flex-direction: column; gap: 14px; }
+  .paper h2, .related h2 { margin: 0 0 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; }
+  .paper h2 { color: var(--paper-ink-2); }
+  .paper ol { margin: 0; padding-left: 1.4em; font-size: 13px; line-height: 1.55; }
+  .paper li + li { margin-top: 8px; }
+  .related ul { list-style: none; margin: 0; padding: 0; }
+  .related li + li { border-top: 1px solid rgba(0, 0, 0, 0.35); }
+  .placard svg { width: 46px; }
+
+  @media (max-width: 1100px) {
+    .minis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lower { grid-template-columns: 1fr 1fr; }
+    .lower .refs { grid-column: 1 / -1; grid-row: 2; }
+  }
+  @media (max-width: 900px) {
+    /* phone and small tablet: readout, then scope under it, then the inputs with a sticky NOHD strip */
+    .instrument { display: flex; flex-direction: column; }
+    .readout { order: 1; } .scope { order: 2; } .strip { order: 3; } .inputs { order: 4; }
+    .strip { display: flex; position: sticky; top: 0; z-index: 5; }
+  }
+  @media (max-width: 640px) {
+    .nameplate { grid-template-columns: 1fr; }
+    .nameplate h1 { font-size: 22px; }
+    .tier { grid-row: 2; }
+    .param { grid-template-columns: minmax(0, 1fr) 118px; }
+    .p-head .hint { display: none; }
+    .lower { grid-template-columns: 1fr; }
+    .lower .refs { grid-row: auto; }
+    .bezel { padding: 6px; }
+    .big .unit { font-size: 24px; }
+    .sect { flex-direction: column; gap: 2px; }
+  }
+</style>
+</head>
+<body>
+<div class="rack">
+  <div class="rail" aria-hidden="true"></div>
+  <div class="bay">
+
+    <header class="mod nameplate">
+      <div>
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">rack</a><span aria-hidden="true">›</span><a href="hub.html">laser safety</a><span aria-hidden="true">›</span><span aria-current="page">nohd</span></nav>
+        <h1 class="eng" id="title">Nominal Ocular Hazard Distance (NOHD)</h1>
+      </div>
+      <p class="tier"><span class="led on" aria-hidden="true"></span>model: <b id="tier">exact</b></p>
+      <p class="lede" id="lede"></p>
+    </header>
+
+    <div class="instrument">
+      <!-- 1. inputs -->
+      <section class="mod inputs" aria-labelledby="in-h">
+        <div class="sect"><h2 id="in-h" class="eng">input</h2><span class="leg leg-3">direct beam · cw</span></div>
+
+        <div class="param">
+          <div class="p-head"><span class="idx">01</span><label for="P">power <i>P</i></label><span class="hint">at the aperture</span></div>
+          <div><input class="fader" type="range" id="P-r" min="-1" max="5" step="0.001" aria-label="power, logarithmic fader"><div class="ends" aria-hidden="true"><span>0.1 mW</span><span>100 W</span></div></div>
+          <div class="win"><input class="num" id="P" type="number" inputmode="decimal" step="any" min="0.1" max="100000"><span class="u">mW</span></div>
+          <p class="clampnote" id="P-note"></p>
+        </div>
+
+        <div class="param">
+          <div class="p-head"><span class="idx">02</span><label for="lam">wavelength <i>λ</i><span class="lamp" id="lamp" aria-hidden="true"></span></label><span class="hint">visible, C<sub>A</sub> = 1</span></div>
+          <div><input class="fader" type="range" id="lam-r" min="400" max="700" step="1" aria-label="wavelength fader"><div class="ends" aria-hidden="true"><span>400 nm</span><span>700 nm</span></div></div>
+          <div class="win"><input class="num" id="lam" type="number" inputmode="decimal" step="1" min="400" max="700"><span class="u">nm</span></div>
+          <p class="clampnote" id="lam-note"></p>
+        </div>
+
+        <div class="param">
+          <div class="p-head"><span class="idx">03</span><label for="t">exposure <i>t</i></label><span class="hint">0.25 s = aversion response</span></div>
+          <div><input class="fader" type="range" id="t-r" min="-4.745" max="0.9956" step="0.001" aria-label="exposure time, logarithmic fader"><div class="ends" aria-hidden="true"><span>18 µs</span><span>9.9 s</span></div></div>
+          <div class="win"><input class="num" id="t" type="number" inputmode="decimal" step="any" min="0.000018" max="9.9"><span class="u">s</span></div>
+          <div class="presets" role="group" aria-label="exposure presets">
+            <button class="key" type="button" data-t="0.25">0.25 s</button>
+            <button class="key" type="button" data-t="1">1 s</button>
+            <button class="key" type="button" data-t="5">5 s</button>
+            <button class="key" type="button" data-t="9.9">9.9 s</button>
+          </div>
+          <p class="clampnote" id="t-note"></p>
+        </div>
+
+        <div class="param">
+          <div class="p-head"><span class="idx">04</span><label for="a">beam diameter <i>a</i></label><span class="hint">1/e², at the aperture</span></div>
+          <div><input class="fader" type="range" id="a-r" min="-1" max="1.699" step="0.001" aria-label="beam diameter, logarithmic fader"><div class="ends" aria-hidden="true"><span>0.1 mm</span><span>50 mm</span></div></div>
+          <div class="win"><input class="num" id="a" type="number" inputmode="decimal" step="any" min="0.1" max="50"><span class="u">mm</span></div>
+          <p class="clampnote" id="a-note"></p>
+        </div>
+
+        <div class="param">
+          <div class="p-head"><span class="idx">05</span><label for="phi">divergence <i>φ</i></label><span class="hint">full angle, 1/e²</span></div>
+          <div><input class="fader" type="range" id="phi-r" min="-2" max="2" step="0.001" aria-label="divergence, logarithmic fader"><div class="ends" aria-hidden="true"><span>0.01 mrad</span><span>100 mrad</span></div></div>
+          <div class="win"><input class="num" id="phi" type="number" inputmode="decimal" step="any" min="0.01" max="100"><span class="u">mrad</span></div>
+          <p class="clampnote" id="phi-note"></p>
+        </div>
+
+        <div class="param">
+          <div class="p-head"><span class="idx">06</span><label for="SF">safety factor <i>SF</i></label><span class="hint">multiplies P</span></div>
+          <div><input class="fader" type="range" id="SF-r" min="1" max="10" step="0.1" aria-label="safety factor fader"><div class="ends" aria-hidden="true"><span>×1</span><span>×10</span></div></div>
+          <div class="win"><input class="num" id="SF" type="number" inputmode="decimal" step="0.1" min="1" max="10"><span class="u">×</span></div>
+          <p class="clampnote" id="SF-note"></p>
+        </div>
+
+        <dl class="fixed">
+          <dt>07 beam</dt><dd id="beamdef"></dd>
+          <dt>08 growth</dt><dd id="growth"></dd>
+        </dl>
+        <p class="small fine">mockup: visible CW beams; the real page covers 180 nm – 1 mm. Here λ is held to 400–700 nm and t to 18 µs – 9.9 s, where the retinal thermal limit (ICNIRP 2013, small source, H = 18 t<sup>0.75</sup> J/m² over a 7 mm aperture) governs.</p>
+      </section>
+
+      <!-- 2. readout -->
+      <section class="mod readout" aria-labelledby="out-h">
+        <div class="sect"><h2 id="out-h" class="eng">nohd</h2><span class="leg leg-3">beyond this range the beam is within every eye limit</span></div>
+        <div class="big">
+          <span class="seg xl" aria-hidden="true"><span class="ghost" id="nohd-ghost">88.88</span><span id="nohd-val">99.75</span></span>
+          <span class="unit eng" id="nohd-unit" aria-hidden="true">m</span>
+        </div>
+        <p class="sr" id="live" aria-live="polite"></p>
+        <ul class="leds">
+          <li><span class="led on" id="led-gov" aria-hidden="true"></span>governing limit <b id="gov">Retina, thermal</b></li>
+          <li><span class="led warn on" id="led-haz" aria-hidden="true"></span><span id="haz-t">hazard at the exit</span></li>
+          <li><span class="led" id="led-ok" aria-hidden="true"></span>within limit at the exit</li>
+        </ul>
+        <dl class="minis">
+          <div class="mini"><dt>1/e² Ø at nohd</dt><dd><span class="seg" aria-hidden="true"><span class="ghost" id="d-g">8.88</span><span id="d-v">9.98</span></span><span class="u">cm</span><span class="sr" id="d-sr"></span></dd></div>
+          <div class="mini"><dt>a/φ</dt><dd><span class="seg" aria-hidden="true"><span class="ghost" id="ra-g">8.88</span><span id="ra-v">2.00</span></span><span class="u">m</span><span class="sr" id="ra-sr"></span></dd></div>
+          <div class="mini"><dt>limit H</dt><dd><span class="seg" aria-hidden="true"><span class="ghost" id="h-g">8.88</span><span id="h-v">6.36</span></span><span class="u">J/m²</span><span class="sr" id="h-sr"></span></dd></div>
+          <div class="mini"><dt>aperture</dt><dd><span class="seg" aria-hidden="true"><span class="ghost" id="ap-g">8.88</span><span id="ap-v">7.00</span></span><span class="u">mm</span><span class="sr" id="ap-sr"></span></dd></div>
+        </dl>
+      </section>
+
+      <div class="mod strip" aria-hidden="true">
+        <span class="leg">nohd</span>
+        <span class="seg"><span class="ghost" id="s-g">88.88</span><span id="s-v">99.75</span></span>
+        <span class="eng" id="s-u">m</span>
+        <span class="led warn on" id="s-led"></span>
+      </div>
+
+      <!-- 3. scope -->
+      <section class="mod scope" aria-labelledby="sc-h">
+        <div class="sect"><h2 id="sc-h" class="eng">exposure ÷ limit vs distance</h2><span class="leg leg-3">log–log · auto range</span></div>
+        <div class="bezel">
+          <div class="screen" id="screen">
+            <canvas id="cv" role="img" aria-label="Exposure-to-limit ratio against distance"></canvas>
+          </div>
+        </div>
+        <div class="scale">
+          <span class="ch"><span class="swatch" aria-hidden="true"></span>ch1 · power in the 7 mm aperture ÷ the limit's · 10×/div</span>
+          <span class="ch"><span class="swatch lim" aria-hidden="true"></span>limit 1.0</span>
+          <span>x · distance r · √10×/div</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="lower" aria-label="Notes, references and related calculators">
+      <div class="mod">
+        <div class="placard" role="note" aria-labelledby="warn-h">
+          <svg viewBox="0 0 60 54" aria-hidden="true"><path d="M30 4 56 50H4Z" fill="none" stroke="#12110f" stroke-width="5" stroke-linejoin="round"/><circle cx="31" cy="36" r="4" fill="#12110f"/><path d="M36.5 36.0L40.5 36.0M36.1 38.1L38.4 39.1M34.9 39.9L37.7 42.7M33.1 41.1L34.1 43.4M31.0 41.5L31.0 45.5M28.9 41.1L27.9 43.4M27.1 39.9L24.3 42.7M25.9 38.1L23.6 39.1M25.9 33.9L23.6 32.9M27.1 32.1L24.3 29.3M28.9 30.9L27.9 28.6M31.0 30.5L31.0 26.5M33.1 30.9L34.1 28.6M34.9 32.1L37.7 29.3M36.1 33.9L38.4 32.9M26 36H14" stroke="#12110f" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <h2 id="warn-h">EDUCATIONAL ONLY</h2>
+          <p id="disclaimer"></p>
+        </div>
+      </div>
+      <div class="mod refs">
+        <div class="paper">
+          <h2>references</h2>
+          <ol id="refs"></ol>
+        </div>
+      </div>
+      <nav class="mod related" aria-labelledby="rel-h">
+        <h2 id="rel-h" class="eng">related · patch to</h2>
+        <ul id="related"></ul>
+      </nav>
+    </section>
+
+    <footer class="mod blank">
+      <span class="vents" aria-hidden="true"></span>
+      <span class="small"><a href="index.html">rack</a> · <a href="hub.html">laser safety</a> · nohd · mockup, direction b</span>
+      <span class="vents" aria-hidden="true"></span>
+    </footer>
+  </div>
+  <div class="rail" aria-hidden="true"></div>
+</div>
+
+<script src="../shared/data.js"></script>
+<script src="../shared/physics.js"></script>
+<script>
+(function () {
+  const O = window.Optics, SITE = window.SITE, N = SITE.nohd;
+  const $ = (id) => document.getElementById(id);
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- static text from the real page ----------
+  $("lede").textContent = N.lede;
+  $("tier").textContent = N.tier;
+  $("beamdef").textContent = N.inputs.beamDefinition;
+  $("growth").textContent = N.inputs.growth;
+  $("gov").textContent = N.outputs.governing;
+  $("disclaimer").textContent = SITE.laserSafetyHub.disclaimer.replace(/^Educational only\s*—\s*/, "").replace(/^n/, "N");
+  $("refs").innerHTML = N.references.map((r) => `<li>${r.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]))}</li>`).join("");
+  const allItems = SITE.laserSafetyHub.groups.flatMap((g) => g.items);
+  $("related").innerHTML = N.related.map((name) => {
+    const it = allItems.find((x) => x.name === name);
+    return `<li><a class="jack" href="#"><span class="sock" aria-hidden="true"></span><span><span class="name">${name}</span>${it ? `<span class="leg" style="display:block;font-size:12px">${it.desc}</span>` : ""}</span></a></li>`;
+  }).join("");
+
+  // ---------- parameters: a fader and an entry window per input, kept in step ----------
+  const I = N.inputs;
+  const params = {
+    P:   { min: 0.1, max: 1e5, log: true, def: I.power_mW },
+    lam: { min: 400, max: 700, log: false, def: I.wavelength_nm },
+    t:   { min: 1.8e-5, max: 9.9, log: true, def: I.exposure_s },
+    a:   { min: 0.1, max: 50, log: true, def: I.beamDiameter_mm },
+    phi: { min: 0.01, max: 100, log: true, def: I.divergence_mrad },
+    SF:  { min: 1, max: 10, log: false, def: I.safetyFactor },
+  };
+  const state = {};
+  const fmtIn = (v) => String(parseFloat(v.toPrecision(4)));
+  const units = { P: "mW", lam: "nm", t: "s", a: "mm", phi: "mrad", SF: "" };
+
+  function set(k, v, from) {
+    const d = params[k];
+    const c = Math.min(d.max, Math.max(d.min, v));
+    state[k] = c;
+    if (from !== "num") $(k).value = fmtIn(c);
+    if (from !== "range") $(k + "-r").value = d.log ? Math.log10(c) : c;
+    $(k + "-r").setAttribute("aria-valuetext", fmtIn(c) + " " + units[k]);
+    $(k + "-note").textContent = c !== v ? `held to ${fmtIn(c)} ${units[k]} in this mockup` : "";
+    if (k === "t") document.querySelectorAll("[data-t]").forEach((b) => b.setAttribute("aria-pressed", String(Math.abs(+b.dataset.t - c) < 1e-9)));
+  }
+  Object.keys(params).forEach((k) => {
+    const d = params[k];
+    set(k, d.def);
+    $(k + "-r").addEventListener("input", (e) => { const r = +e.target.value; set(k, d.log ? Math.pow(10, r) : r, "range"); update(); });
+    $(k).addEventListener("input", (e) => { const v = parseFloat(e.target.value); if (isFinite(v) && v > 0) { set(k, v, "num"); update(); } });
+    $(k).addEventListener("change", (e) => { const v = parseFloat(e.target.value); set(k, isFinite(v) && v > 0 ? v : state[k]); update(); });
+  });
+  document.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => { set("t", +b.dataset.t); update(); }));
+
+  // ---------- segment formatting: digits plus an unlit "8" ghost of the same shape ----------
+  const ghostOf = (s) => s.replace(/[0-9-]/g, "8");
+  function seg(id, s) { $(id + "-v").textContent = s; $(id + "-g").textContent = ghostOf(s); }
+  function fix4(v) { return v.toFixed(v < 10 ? 3 : v < 100 ? 2 : v < 1000 ? 1 : 0); }  // 4 significant digits
+  function fix3(v) { return v.toFixed(v < 10 ? 2 : v < 100 ? 1 : 0); }
+  function niceR(r) {
+    if (r === 0) return { s: "0.00", u: "m" };
+    if (r >= 1000) return { s: fix4(r / 1000), u: "km" };
+    return { s: fix4(r), u: "m" };
+  }
+
+  let cur = null; // last computed { p, res }
+  function update() {
+    $("lamp").style.background = O.wavelengthToRGB(state.lam);
+    const p = { P: state.P / 1000, a: state.a / 1000, phi: state.phi / 1000, t: state.t, SF: state.SF };
+    const res = O.nohd(p);
+    const prev = cur;
+    cur = { p, res };
+
+    const n = niceR(res.nohd);
+    $("nohd-val").textContent = n.s; $("nohd-ghost").textContent = ghostOf(n.s); $("nohd-unit").textContent = n.u;
+    $("s-v").textContent = n.s; $("s-g").textContent = ghostOf(n.s); $("s-u").textContent = n.u;
+    const haz = res.nohd > 0;
+    $("led-haz").classList.toggle("on", haz); $("s-led").classList.toggle("on", haz);
+    $("led-ok").classList.toggle("on", !haz);
+
+    const dcm = res.diameterAtNohd * 100;
+    seg("d", isFinite(dcm) ? fix3(dcm) : "-.--");
+    seg("ra", fix3(res.rayleigh));
+    seg("h", fix3(res.H));
+    seg("ap", fix3(O.D * 1000));
+    $("d-sr").textContent = isFinite(dcm) ? `${fix3(dcm)} centimetres` : "none";
+    $("ra-sr").textContent = `${fix3(res.rayleigh)} metres`;
+    $("h-sr").textContent = `${fix3(res.H)} joules per square metre`;
+    $("ap-sr").textContent = `${fix3(O.D * 1000)} millimetres`;
+
+    clearTimeout(update.t);
+    update.t = setTimeout(() => {
+      $("live").textContent = haz
+        ? `NOHD ${n.s} ${n.u === "km" ? "kilometres" : "metres"}; governing limit ${N.outputs.governing}.`
+        : "The beam is within every eye limit at the exit: NOHD 0.";
+    }, 400);
+
+    scope.push(prev);
+    scope.draw();
+  }
+
+  // ---------- the scope: exposure ÷ limit against distance, log–log, phosphor trace ----------
+  const scope = (function () {
+    const cv = $("cv"), ctx = cv.getContext("2d"), box = $("screen");
+    const PH = "125,255,155", OR = "#ff6b1a";
+    const XDEC = 5, YTOP = 4, YDEC = 8, NPTS = 320;
+    let W = 0, H = 0, ghosts = [], raf = 0, pointer = null, win = null;
+
+    function windowFor(res) {
+      const base = res.nohd > 0 ? res.nohd : 1;
+      const lx0 = Math.floor(Math.log10(base)) - 2;
+      return { lx0, lx1: lx0 + XDEC };
+    }
+    function trace(p, w) {
+      const pts = [];
+      for (let i = 0; i < NPTS; i++) {
+        const lr = w.lx0 + (XDEC * i) / (NPTS - 1);
+        pts.push([lr, Math.log10(Math.max(1e-30, O.hazardRatio(p, Math.pow(10, lr))))]);
+      }
+      return pts;
+    }
+    const m = () => (W < 420 ? 6 : 10);
+    const gx = (lr) => m() + ((lr - win.lx0) / XDEC) * (W - 2 * m());
+    const gy = (lq) => m() + ((YTOP - lq) / YDEC) * (H - 2 * m());
+
+    function rLabel(lr) {
+      const r = Math.pow(10, lr);
+      if (r >= 1000) return +(r / 1000).toPrecision(3) + " km";
+      if (r < 0.1) return +(r * 1000).toPrecision(3) + " mm";
+      return +r.toPrecision(3) + " m";
+    }
+    const sup = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+    const pow10 = (e) => (e === 0 ? "1" : "10" + String(e).split("").map((c) => sup[c]).join(""));
+
+    function path(pts) {
+      ctx.beginPath();
+      pts.forEach(([lr, lq], i) => { const x = gx(lr), y = gy(lq); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    }
+
+    function draw() {
+      if (!cur || !W) return;
+      win = windowFor(cur.res);
+      const M = m(), fs = W < 420 ? 10 : 12;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#070d09"; ctx.fillRect(0, 0, W, H);
+
+      // graticule: 10 × 8 divisions, minor ticks on the centre lines
+      const dw = (W - 2 * M) / 10, dh = (H - 2 * M) / 8;
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = `rgba(${PH},0.13)`;
+      ctx.beginPath();
+      for (let i = 0; i <= 10; i++) { const x = Math.round(M + i * dw) + 0.5; ctx.moveTo(x, M); ctx.lineTo(x, H - M); }
+      for (let j = 0; j <= 8; j++) { const y = Math.round(M + j * dh) + 0.5; ctx.moveTo(M, y); ctx.lineTo(W - M, y); }
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(${PH},0.32)`;
+      ctx.beginPath();
+      const cx = Math.round(M + 5 * dw) + 0.5, cy = Math.round(M + 4 * dh) + 0.5;
+      for (let i = 0; i <= 50; i++) { const x = Math.round(M + (i * dw) / 5) + 0.5; ctx.moveTo(x, cy - 3); ctx.lineTo(x, cy + 3); }
+      for (let j = 0; j <= 40; j++) { const y = Math.round(M + (j * dh) / 5) + 0.5; ctx.moveTo(cx - 3, y); ctx.lineTo(cx + 3, y); }
+      ctx.stroke();
+
+      // the limit: exposure ÷ limit = 1, on the centre line
+      ctx.strokeStyle = OR; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(M, gy(0)); ctx.lineTo(W - M, gy(0)); ctx.stroke();
+
+      // scale numbers
+      ctx.font = `500 ${fs}px "Chivo Mono", monospace`;
+      ctx.fillStyle = `rgba(${PH},0.78)`;
+      ctx.textBaseline = "alphabetic";
+      for (let d = 0; d <= XDEC; d++) {
+        const lr = win.lx0 + d, x = gx(lr);
+        ctx.textAlign = d === 0 ? "left" : d === XDEC ? "right" : "center";
+        ctx.fillText(rLabel(lr), x + (d === 0 ? 4 : d === XDEC ? -4 : 0), H - M - 5);
+      }
+      ctx.textAlign = "left";
+      for (let e = YTOP; e >= -YTOP; e -= 2) {
+        if (e === 0 || e === -YTOP) continue;
+        const y = gy(e);
+        ctx.fillText(pow10(e), M + 5, e === YTOP ? y + fs + 3 : e === -YTOP ? y - 18 - fs : y - 4);
+      }
+      ctx.textAlign = "right";
+      ctx.fillStyle = OR;
+      ctx.fillText("hazard ▲", W - M - 6, gy(0) - 6);
+      ctx.fillStyle = `rgba(${PH},0.78)`;
+      ctx.fillText("▼ within limit", W - M - 6, gy(0) + fs + 4);
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(M, M, W - 2 * M, H - 2 * M); ctx.clip();
+      ctx.lineJoin = "round";
+
+      // persistence: earlier traces fade out
+      ghosts.forEach((g) => {
+        if (g.lx0 !== win.lx0) return;
+        ctx.strokeStyle = `rgba(${PH},${g.a.toFixed(3)})`; ctx.lineWidth = 1.2;
+        path(g.pts); ctx.stroke();
+      });
+
+      // the live trace, with a faint phosphor bloom
+      const pts = trace(cur.p, win);
+      cur.pts = pts; cur.lx0 = win.lx0;
+      ctx.shadowColor = `rgba(${PH},0.6)`; ctx.shadowBlur = 7;
+      ctx.strokeStyle = `rgba(${PH},0.95)`; ctx.lineWidth = 2;
+      path(pts); ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "rgba(220,255,228,0.9)"; ctx.lineWidth = 0.8;
+      path(pts); ctx.stroke();
+
+      // cursor at the NOHD
+      const nohd = cur.res.nohd;
+      if (nohd > 0) {
+        const x = gx(Math.log10(nohd)), y = gy(0);
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = `rgba(${PH},0.7)`; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, M); ctx.lineTo(Math.round(x) + 0.5, H - M); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = `rgb(${PH})`; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.stroke();
+        const n = niceR(nohd), label = `nohd ${n.s} ${n.u}`;
+        ctx.font = `700 ${fs + 1}px "Chivo Mono", monospace`;
+        const tw = ctx.measureText(label).width;
+        const right = x + 10 + tw + 12 < W - M;
+        const lx = right ? x + 8 : x - 8 - tw - 12, ly = M + 8;
+        ctx.fillStyle = "#070d09"; ctx.fillRect(lx, ly, tw + 12, fs + 12);
+        ctx.strokeStyle = `rgba(${PH},0.7)`; ctx.strokeRect(Math.round(lx) + 0.5, ly + 0.5, Math.round(tw + 12), fs + 11);
+        ctx.fillStyle = `rgb(${PH})`; ctx.textAlign = "left";
+        ctx.fillText(label, lx + 6, ly + fs + 5);
+      } else {
+        ctx.font = `700 ${fs + 1}px "Chivo Mono", monospace`;
+        ctx.fillStyle = `rgb(${PH})`; ctx.textAlign = "left";
+        ctx.fillText("within limit at the exit · nohd 0", M + 40, M + fs + 12);
+      }
+
+      // pointer probe
+      if (pointer) {
+        const lr = win.lx0 + ((pointer.x - M) / (W - 2 * M)) * XDEC;
+        const q = O.hazardRatio(cur.p, Math.pow(10, lr));
+        const x = pointer.x, y = gy(Math.log10(q));
+        ctx.strokeStyle = `rgba(${PH},0.35)`; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x, M); ctx.lineTo(x, H - M); ctx.stroke();
+        ctx.fillStyle = `rgb(${PH})`;
+        ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
+        const txt = `r ${rLabel(lr)} · ${q >= 0.01 && q < 1e4 ? q.toPrecision(3) : q.toExponential(1)}× limit`;
+        ctx.font = `500 ${fs}px "Chivo Mono", monospace`;
+        const tw = ctx.measureText(txt).width;
+        const bx = Math.min(Math.max(M + 2, x - tw / 2 - 6), W - M - tw - 14), by = H - M - fs - 30;
+        ctx.fillStyle = "#070d09"; ctx.fillRect(bx, by, tw + 12, fs + 10);
+        ctx.fillStyle = `rgb(${PH})`; ctx.textAlign = "left";
+        ctx.fillText(txt, bx + 6, by + fs + 3);
+      }
+      ctx.restore();
+
+      const n = niceR(nohd);
+      cv.setAttribute("aria-label", nohd > 0
+        ? `Exposure-to-limit ratio against distance, log–log. The trace falls through the 1.0 limit at ${n.s} ${n.u}.`
+        : "Exposure-to-limit ratio against distance, log–log. The trace stays below the 1.0 limit at every distance.");
+    }
+
+    function push(prev) {
+      if (reduced || !prev || !prev.pts) return;
+      ghosts.unshift({ pts: prev.pts, lx0: prev.lx0, a: 0.45 });
+      ghosts = ghosts.slice(0, 10);
+      if (!raf) { let last = performance.now(); raf = requestAnimationFrame(function tick(now) {
+        const dt = now - last; last = now;
+        ghosts.forEach((g) => (g.a -= (dt / 900) * 0.45));
+        ghosts = ghosts.filter((g) => g.a > 0.01);
+        draw();
+        raf = ghosts.length ? requestAnimationFrame(tick) : 0;
+      }); }
+    }
+
+    function resize() {
+      const r = box.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = r.width; H = r.height;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+    new ResizeObserver(resize).observe(box);
+    box.addEventListener("pointermove", (e) => { const r = box.getBoundingClientRect(); pointer = { x: Math.min(Math.max(e.clientX - r.left, m()), W - m()) }; draw(); });
+    box.addEventListener("pointerleave", () => { pointer = null; draw(); });
+    if (document.fonts) document.fonts.ready.then(draw);
+    return { draw, push, resize };
+  })();
+
+  update();
+})();
+</script>
+</body>
+</html>
