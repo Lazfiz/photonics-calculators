@@ -41,7 +41,7 @@ export default function OpticalSectioningPage() {
     return [
       { ...finiteUm(nas, nas.map((a) => widefieldAxialFirstZero(lam, n, a))), type: "scatter", mode: "lines", name: "Widefield (first axial zero)", line: { color: "#60a5fa" } },
       { ...finiteUm(nas, nas.map((a) => confocalSectionFwhm(lam, n, a, pinholeAU))), type: "scatter", mode: "lines", name: `Confocal, Wilhelm (${pinholeAU} AU)`, line: { color: "#34d399" } },
-      { ...finiteUm(nas, nas.map((a) => confocalOpticalSectionFwhm(lam, n, a, pinholeAU))), type: "scatter", mode: "lines", name: `Confocal, wave-optical (${pinholeAU} AU)`, line: { color: "#a78bfa", dash: "dot" } },
+      { ...finiteUm(nas, nas.map((a) => confocalOpticalSectionFwhm(lam, n, a, pinholeAU))), type: "scatter", mode: "lines", name: `Confocal, wave-optical (${pinholeAU} AU)`, line: { color: "#c77a4a", dash: "dot" } },
       { ...finiteUm(nas, nas.map((a) => twoPhotonAxialFwhm(TWO_PHOTON_WAVELENGTH_FACTOR * lam, n, a))), type: "scatter", mode: "lines", name: "Two-photon axial FWHM (2λ)", line: { color: "#fbbf24", dash: "dash" } },
       { ...finiteUm([na], [confocalSectionFwhm(lam, n, na, pinholeAU)]), type: "scatter", mode: "markers", name: "Current", marker: { color: "#f87171", size: 12 } },
     ];

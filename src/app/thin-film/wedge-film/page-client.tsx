@@ -29,7 +29,7 @@ export default function WedgeFilmPage() {
 
     // Spectra at x = 0, Δx/4, Δx/2, Δx and 2Δx: 1, 1.5, 2, 3 and 5 quarter waves thick.
     const posFractions = [0, 0.25, 0.5, 1, 2];
-    const posColors = ["#60a5fa", "#34d399", "#fbbf24", "#f87171", "#a78bfa"];
+    const posColors = ["#60a5fa", "#34d399", "#fbbf24", "#f87171", "#c77a4a"];
     const mainTraces = Number.isFinite(fringeSpacing)
       ? posFractions.map((frac, i) => {
           const x = frac * fringeSpacing;

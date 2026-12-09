@@ -57,7 +57,7 @@ export default function GasLaserResonatorPage() {
       })
     : [];
   const couplerSeries = [
-    { name: "Output power", color: "#a78bfa", points: curve },
+    { name: "Output power", color: "#c77a4a", points: curve },
     { name: "Optimum coupler", color: "#34d399", showPoints: true, points: pBest > 0 ? [{ x: round6(best.R2), y: round6(pBest * 1e3) }] : [] },
     { name: "This coupler", color: "#facc15", showPoints: true, points: Number.isFinite(pOut) ? [{ x: round6(R_oc), y: round6(pOut * 1e3) }] : [] },
   ];

@@ -48,9 +48,9 @@ export default function GeometricLossPage() {
     const rows = ranges.map((r) => geometry(divergence, r, txAperture, rxAperture, wavelength));
     return [
       { x: ranges, y: rows.map((g) => g.topHat), type: "scatter", mode: "lines", name: "Top-hat (dB)", yaxis: "y", line: { color: "#f43f5e" } },
-      { x: ranges, y: rows.map((g) => g.gauss), type: "scatter", mode: "lines", name: "Gaussian (dB)", yaxis: "y", line: { color: "#a78bfa" } },
+      { x: ranges, y: rows.map((g) => g.gauss), type: "scatter", mode: "lines", name: "Gaussian (dB)", yaxis: "y", line: { color: "#c77a4a" } },
       { x: [range], y: [here.topHat], type: "scatter", mode: "markers", name: "Current (top-hat)", yaxis: "y", marker: { color: "#f43f5e", size: 9 } },
-      { x: [range], y: [here.gauss], type: "scatter", mode: "markers", name: "Current (Gaussian)", yaxis: "y", marker: { color: "#a78bfa", size: 9 } },
+      { x: [range], y: [here.gauss], type: "scatter", mode: "markers", name: "Current (Gaussian)", yaxis: "y", marker: { color: "#c77a4a", size: 9 } },
       { x: ranges, y: rows.map((g) => g.beamDiameter), type: "scatter", mode: "lines", name: "Beam dia. (m)", yaxis: "y2", line: { color: "#06b6d4", dash: "dot" } },
     ];
   }, [divergence, range, txAperture, rxAperture, wavelength]);

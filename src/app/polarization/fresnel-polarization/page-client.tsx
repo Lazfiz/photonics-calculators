@@ -25,7 +25,7 @@ function angleCharts(n1: number, n2: number, k2: number) {
   const phaseChart = [
     { x: angles, y: curves.map((c) => phaseOf(c.rs) / DEG), type: "scatter" as const, mode: "lines" as const, name: "arg rₛ", line: { color: "#60a5fa", width: 2 } },
     { x: angles, y: curves.map((c) => phaseOf(c.rp) / DEG), type: "scatter" as const, mode: "lines" as const, name: "arg rₚ", line: { color: "#f87171", width: 2 } },
-    { x: angles, y: curves.map((c) => phaseDifference(c.rp, c.rs) / DEG), type: "scatter" as const, mode: "lines" as const, name: "Δ = arg(rₚ/rₛ)", line: { color: "#a78bfa", width: 2, dash: "dash" } },
+    { x: angles, y: curves.map((c) => phaseDifference(c.rp, c.rs) / DEG), type: "scatter" as const, mode: "lines" as const, name: "Δ = arg(rₚ/rₛ)", line: { color: "#c77a4a", width: 2, dash: "dash" } },
   ];
   return { powerChart, phaseChart };
 }

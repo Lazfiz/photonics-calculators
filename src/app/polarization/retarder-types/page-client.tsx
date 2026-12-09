@@ -10,7 +10,7 @@ import { retarderRow, retarderTypes, type RetarderType } from "../../../physics/
 const DEG = Math.PI / 180;
 const clamp = (v: number, lo: number, hi: number) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
 const fold = (w: number) => w - Math.floor(w);
-const COLORS = ["#3b82f6", "#ef4444", "#f59e0b", "#22c55e", "#a855f7"];
+const COLORS = ["#3b82f6", "#ef4444", "#f59e0b", "#22c55e", "#c77a4a"];
 
 const NOTES: Record<RetarderType["id"], string> = {
   zero: "Thin plate, often cemented to a window.",

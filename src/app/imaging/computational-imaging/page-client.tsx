@@ -71,7 +71,7 @@ export default function ComputationalImagingPage() {
   const ills = Array.from({ length: 101 }, (_, i) => (i * illMax) / 100);
   const resolutionChart = [
     { x: ills, y: ills.map((a) => coherentCutoffPeriod(lambda_nm * nm, syntheticNa(na, a)) / nm), type: "scatter" as const, mode: "lines" as const, name: "Synthetic", line: { color: "#34d399", width: 2 } },
-    { x: [0, illMax], y: [pIncoherent, pIncoherent], type: "scatter" as const, mode: "lines" as const, name: "Incoherent", line: { color: "#a78bfa", width: 1.5, dash: "dash" } },
+    { x: [0, illMax], y: [pIncoherent, pIncoherent], type: "scatter" as const, mode: "lines" as const, name: "Incoherent", line: { color: "#c77a4a", width: 1.5, dash: "dash" } },
     { x: [naIll], y: [pSynthetic], type: "scatter" as const, mode: "markers" as const, name: "Current", line: { color: "#facc15" }, marker: { color: "#facc15", size: 10 } },
   ];
 

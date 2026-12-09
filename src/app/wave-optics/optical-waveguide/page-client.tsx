@@ -9,7 +9,7 @@ import { slabModeB, slabModeCount, slabSummary, slabTEField } from "../../../phy
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 const fmt = (x: number, digits = 4) => (Number.isFinite(x) ? x.toPrecision(digits).replace("e+", "e") : "—");
 const round6 = (x: number) => Number(x.toPrecision(6));
-const COLORS = ["#60a5fa", "#f472b6", "#34d399", "#fbbf24", "#a78bfa", "#f87171"];
+const COLORS = ["#60a5fa", "#f472b6", "#34d399", "#fbbf24", "#c77a4a", "#f87171"];
 const MAX_PLOTTED = 6;
 
 export default function OpticalWaveguidePage() {

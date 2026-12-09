@@ -35,7 +35,7 @@ export default function SuperResolutionPage() {
     const photons = Array.from({ length: 61 }, (_, i) => 10 ** (i / 10)); // 1 – 10⁶
     return [
       { x: photons, y: photons.map((p) => localizationPrecision(lam, na, p) * 1e9), name: "σ (precision)", line: { color: "#60a5fa" }, type: "scatter", mode: "lines" },
-      { x: photons, y: photons.map((p) => localizationPrecision(lam, na, p) * GAUSSIAN_FWHM_PER_SIGMA * 1e9), name: "FWHM = 2.35σ", line: { color: "#a78bfa", dash: "dash" }, type: "scatter", mode: "lines" },
+      { x: photons, y: photons.map((p) => localizationPrecision(lam, na, p) * GAUSSIAN_FWHM_PER_SIGMA * 1e9), name: "FWHM = 2.35σ", line: { color: "#c77a4a", dash: "dash" }, type: "scatter", mode: "lines" },
       { x: [palmPhotons], y: [localizationPrecision(lam, na, palmPhotons) * 1e9], name: "Current (σ)", marker: { color: "#fbbf24", size: 11 }, type: "scatter", mode: "markers" },
     ];
   }, [na, wavelength, palmPhotons]);

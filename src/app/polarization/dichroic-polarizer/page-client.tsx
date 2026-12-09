@@ -21,7 +21,7 @@ function thicknessCharts(nPass: number, kPass: number, nBlock: number, kBlock: n
       { x: t, y: l2, type: "scatter" as const, mode: "lines" as const, name: "log₁₀ k₂ (block)", line: { color: "#f87171", width: 2 } },
     ],
     er: [
-      { x: t, y: t.map((_, i) => 10 * (l1[i] - l2[i])), type: "scatter" as const, mode: "lines" as const, name: "Extinction ratio (dB)", line: { color: "#a78bfa", width: 2 } },
+      { x: t, y: t.map((_, i) => 10 * (l1[i] - l2[i])), type: "scatter" as const, mode: "lines" as const, name: "Extinction ratio (dB)", line: { color: "#c77a4a", width: 2 } },
       { x: t, y: t.map((_, i) => 10 ** l1[i] * 100), type: "scatter" as const, mode: "lines" as const, name: "k₁ (%)", line: { color: "#60a5fa", dash: "dash" }, yaxis: "y2" },
     ],
   };

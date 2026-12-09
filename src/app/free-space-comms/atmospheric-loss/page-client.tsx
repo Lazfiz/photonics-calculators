@@ -44,7 +44,7 @@ export default function AtmosphericLossPage() {
     const wavelengths = Array.from({ length: 211 }, (_, i) => 400 + i * 10); // 400–2500 nm
     return [
       { x: wavelengths, y: wavelengths.map((wl) => alphaDbPerKm(wl, visibility).total), type: "scatter", mode: "lines", name: "Total α", line: { color: "#06b6d4", width: 2 } },
-      { x: wavelengths, y: wavelengths.map((wl) => alphaDbPerKm(wl, visibility).rayleigh), type: "scatter", mode: "lines", name: "Rayleigh", line: { color: "#a78bfa", dash: "dot" } },
+      { x: wavelengths, y: wavelengths.map((wl) => alphaDbPerKm(wl, visibility).rayleigh), type: "scatter", mode: "lines", name: "Rayleigh", line: { color: "#c77a4a", dash: "dot" } },
       { x: COMMON_WAVELENGTHS, y: COMMON_WAVELENGTHS.map((wl) => alphaDbPerKm(wl, visibility).total), type: "scatter", mode: "markers", name: "Common λ", marker: { color: "#f97316", size: 8 } },
     ];
   }, [visibility]);

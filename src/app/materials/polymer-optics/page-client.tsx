@@ -18,7 +18,7 @@ import {
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 const show = (x: number, text: () => string) => (Number.isFinite(x) ? text() : "—");
 const IDS = Object.keys(POLYMERS) as PolymerId[];
-const COLORS = ["#3b82f6", "#ef4444", "#22c55e", "#f59e0b", "#8b5cf6", "#06b6d4"];
+const COLORS = ["#3b82f6", "#ef4444", "#22c55e", "#f59e0b", "#c77a4a", "#06b6d4"];
 const NM = 1e-9;
 
 // Module level so the React Compiler keeps the page component: each fit over its own range, 5 nm steps.

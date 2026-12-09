@@ -69,7 +69,7 @@ export default function ThinDiskLaserPage() {
   const pMax = Math.max(2 * pump, reachable ? 1.5 * pTh : 0, 1);
   const pumpGrid = Array.from({ length: 121 }, (_, i) => (pMax * i) / 120);
   const powerSeries = [
-    { name: "Output power", color: "#a78bfa", points: reachable ? pumpGrid.map((p) => ({ x: round6(p), y: round6(Math.max(0, slope * (p - pTh))) })) : [] },
+    { name: "Output power", color: "#c77a4a", points: reachable ? pumpGrid.map((p) => ({ x: round6(p), y: round6(Math.max(0, slope * (p - pTh))) })) : [] },
     { name: "This pump", color: "#facc15", showPoints: true, points: Number.isFinite(pOut) ? [{ x: round6(pump), y: round6(pOut) }] : [] },
   ];
   const tempSeries = [

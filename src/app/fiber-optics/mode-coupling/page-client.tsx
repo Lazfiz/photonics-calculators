@@ -42,7 +42,7 @@ export default function ModeCouplingCalculator() {
   // Fringes in Δβ are ≈ 2π/L apart (L in mm, Δβ in mm⁻¹); ~20 samples per fringe over the 2·dbSpan range.
   const ndb = Math.min(20000, Math.max(201, Math.ceil((20 * 2 * dbSpan * L_mm) / (2 * Math.PI))));
   const mismatchSeries = L_mm > 0 ? [
-    { name: "Coupled fraction", color: "#a78bfa", points: Array.from({ length: ndb }, (_, i) => ((2 * i - (ndb - 1)) / (ndb - 1)) * dbSpan)
+    { name: "Coupled fraction", color: "#c77a4a", points: Array.from({ length: ndb }, (_, i) => ((2 * i - (ndb - 1)) / (ndb - 1)) * dbSpan)
       .map((db) => ({ x: round6(db), y: round6(codirectionalTransfer(kappa, db, L_mm)) })) },
     { name: "This Δβ", color: "#22c55e", showPoints: true, points: [{ x: round6(deltaBeta), y: round6(fraction) }] },
   ] : [];

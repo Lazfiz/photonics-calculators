@@ -16,7 +16,7 @@ const THICKNESS_MAX_MM = 100;
 const CHART_MIN_NM = 200;
 const CHART_MAX_NM = 2500;
 const CHART_POINTS = 160;
-const CHART_COLORS = ["#60a5fa", "#f87171", "#34d399", "#fbbf24", "#a78bfa", "#fb923c", "#f472b6", "#22d3ee", "#a3e635"];
+const CHART_COLORS = ["#60a5fa", "#f87171", "#34d399", "#fbbf24", "#c77a4a", "#fb923c", "#f472b6", "#22d3ee", "#a3e635"];
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 const round6 = (x: number) => Math.round(x * 1e6) / 1e6;

@@ -42,7 +42,7 @@ export default function PulseTrainChart({
       ...segmentedLine(fs, rules.map((r) => r.qMax), "Max per pulse", { color: "#60a5fa", width: 4 }),
       ...segmentedLine(fs, rules.map((r) => r.single), "1. Single pulse", { color: "#fbbf24", dash: "dot" }),
       ...segmentedLine(fs, rules.map((r) => r.group), "2. Pulse groups", { color: "#34d399", dash: "dot" }),
-      ...segmentedLine(fs, rules.map((r) => r.reduced), "3. C_P × single", { color: "#c084fc", dash: "dot" }),
+      ...segmentedLine(fs, rules.map((r) => r.reduced), "3. C_P × single", { color: "#c77a4a", dash: "dot" }),
     ];
     if (energy > 0) traces.push({ x: [fMin, fMax], y: [energy, energy], type: "scatter", mode: "lines", name: "Your pulse", line: { color: "#ff6b1a", dash: "dash" } });
     if (prf >= fMin && prf <= fMax) {

@@ -49,7 +49,7 @@ export default function HyperspectralMicroscopyPage() {
     { x: [bands], y: [snrSum], type: "scatter" as const, mode: "markers" as const, name: "Current", marker: { color: "#facc15", size: 10 } },
   ];
   const sizeChart = [
-    { x: bandGrid, y: bandGrid.map((n) => hyperspectralBytes(pixels, n, bitDepth, frames) / BYTES_PER_MIB), type: "scatter" as const, mode: "lines" as const, name: "Raw cube", line: { color: "#a78bfa", width: 2 } },
+    { x: bandGrid, y: bandGrid.map((n) => hyperspectralBytes(pixels, n, bitDepth, frames) / BYTES_PER_MIB), type: "scatter" as const, mode: "lines" as const, name: "Raw cube", line: { color: "#c77a4a", width: 2 } },
     { x: [bands], y: [sizeMiB], type: "scatter" as const, mode: "markers" as const, name: "Current", marker: { color: "#facc15", size: 10 } },
   ];
 

@@ -95,7 +95,7 @@ export default function AngleTuningPage() {
 
       <div className="h-6" />
 
-      <ChartPanel data={[{ x: chartData.angleSweep, y: chartData.lambdaShift, type: "scatter" as const, mode: "lines" as const, name: "λ_center(θ)", line: { color: "#a78bfa", width: 2 } }]} layout={{
+      <ChartPanel data={[{ x: chartData.angleSweep, y: chartData.lambdaShift, type: "scatter" as const, mode: "lines" as const, name: "λ_center(θ)", line: { color: "#c77a4a", width: 2 } }]} layout={{
         paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#9ca3af" },
         title: { text: "Center Wavelength Shift vs Angle", font: { size: 13 } },
         xaxis: { title: "Angle of incidence (°)", gridcolor: "#374151" },

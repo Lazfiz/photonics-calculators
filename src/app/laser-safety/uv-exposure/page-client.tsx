@@ -99,7 +99,7 @@ export default function UVExposurePage() {
             data={[
               {
                 x: chartData.wls, y: chartData.weights, type: "scatter", mode: "lines",
-                name: "S(λ)", line: { color: "#a855f7", width: 2 },
+                name: "S(λ)", line: { color: "#c77a4a", width: 2 },
               },
               ...(results.S > 0 ? [{
                 x: [wavelength], y: [results.S], type: "scatter", mode: "markers",

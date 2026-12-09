@@ -9,7 +9,7 @@ import { evaluateSensor, SENSORS, type Sensor } from "../../../physics/detectors
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 
 const sensorColors = ["text-legend", "text-legend", "text-legend", "text-legend"];
-const plotColors = ["#60a5fa", "#34d399", "#fbbf24", "#c084fc"];
+const plotColors = ["#60a5fa", "#34d399", "#fbbf24", "#c77a4a"];
 
 export default function CcdVsCmosPage() {
   const [photonsRaw, setPhotons] = useURLState("photons", 1000);

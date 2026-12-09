@@ -54,7 +54,7 @@ export default function DualCombSpectroscopyPage() {
     return [
       {
         x, y: teeth.map((n) => Math.abs(beatNote(comb1, comb2, n)) / 1e6), type: "scatter", mode: "markers",
-        name: "RF beat of each tooth pair", marker: { color: map.aliasFree ? "#a78bfa" : "#f87171", size: 3 },
+        name: "RF beat of each tooth pair", marker: { color: map.aliasFree ? "#38b05c" : "#d95f55", size: 3 },
       },
       {
         x: [x[0], x[x.length - 1]], y: [comb2.frep / 2e6, comb2.frep / 2e6], type: "scatter", mode: "lines",

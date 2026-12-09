@@ -71,7 +71,7 @@ export default function FiberOpticSensorPage() {
         const wls = Array.from({ length: 2001 }, (_, i) => lambda - span / 2 + (span * i) / 2000);
         return {
           x: "Wavelength (nm)", y: "Cavity reflectance (%)",
-          data: line(wls.map((w) => w * 1e9), wls.map((w) => 100 * cavityReflectance(w, 1, calc.d, calc.R)), "Reflectance", "#a78bfa"),
+          data: line(wls.map((w) => w * 1e9), wls.map((w) => 100 * cavityReflectance(w, 1, calc.d, calc.R)), "Reflectance", "#c77a4a"),
         };
       }
       case "evanescent": {

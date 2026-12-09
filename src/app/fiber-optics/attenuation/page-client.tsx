@@ -52,7 +52,7 @@ export default function AttenuationPage() {
       { x: wls, y: parts.total, type: "scatter" as const, mode: "lines" as const, name: "Total", line: { color: "#f87171", width: 3 } },
       { x: wls, y: parts.rayleigh, type: "scatter" as const, mode: "lines" as const, name: "Rayleigh A/λ⁴", line: { color: "#60a5fa", dash: "dash" } },
       { x: wls, y: parts.infrared, type: "scatter" as const, mode: "lines" as const, name: "Infrared absorption", line: { color: "#fbbf24", dash: "dash" } },
-      { x: wls, y: parts.ultraviolet, type: "scatter" as const, mode: "lines" as const, name: "UV absorption tail", line: { color: "#a78bfa", dash: "dash" } },
+      { x: wls, y: parts.ultraviolet, type: "scatter" as const, mode: "lines" as const, name: "UV absorption tail", line: { color: "#c77a4a", dash: "dash" } },
       { x: wls, y: parts.oh, type: "scatter" as const, mode: "lines" as const, name: "OH band (illustrative)", line: { color: "#34d399", dash: "dot" } },
       { x: [wavelength], y: [calc.at.total], type: "scatter" as const, mode: "markers" as const, name: `${wavelength} nm`, marker: { color: "#f9fafb", size: 10 } },
     ];

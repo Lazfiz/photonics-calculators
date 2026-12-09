@@ -35,7 +35,7 @@ export default function PartialReflectorPage() {
 
     // Sweep thickness ratios
     const ratios = [0.25, 0.5, 1.0, 1.5, 2.0];
-    const ratioColors = ["#f87171", "#fbbf24", "#34d399", "#a78bfa", "#fb923c"];
+    const ratioColors = ["#f87171", "#fbbf24", "#34d399", "#c77a4a", "#fb923c"];
     for (let ri = 0; ri < ratios.length; ri++) {
       if (Math.abs(ratios[ri] - thicknessRatio) < 0.01) continue;
       const Rr = filmSpectrum(ratios[ri]);

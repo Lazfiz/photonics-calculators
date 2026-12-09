@@ -74,7 +74,7 @@ export default function FiberBandwidthPage() {
     return [
       { x: lengths, y: lengths.map(l => finite(1 / (4 * optimumOutputRmsWidth(ch.beta2, ch.beta3, l * km, ch.sigmaOmega)))), type: "scatter" as const, mode: "lines" as const, name: "Chromatic", line: { color: "#f87171" } },
       ...(isMmf ? [{ x: lengths, y: lengths.map(l => finite(1 / (4 * (ch.extraRmsPerM ?? 0) * l * km))), type: "scatter" as const, mode: "lines" as const, name: "Modal", line: { color: "#34d399" } }] : []),
-      ...(pmd > 0 ? [{ x: lengths, y: lengths.map(l => finite(MEAN_DGD_BIT_FRACTION / meanDgd(pmd, l * km))), type: "scatter" as const, mode: "lines" as const, name: "PMD", line: { color: "#a78bfa" } }] : []),
+      ...(pmd > 0 ? [{ x: lengths, y: lengths.map(l => finite(MEAN_DGD_BIT_FRACTION / meanDgd(pmd, l * km))), type: "scatter" as const, mode: "lines" as const, name: "PMD", line: { color: "#c77a4a" } }] : []),
       { x: lengths, y: lengths.map(l => finite(linkBitRateLimit(ch, pmd, l * km))), type: "scatter" as const, mode: "lines" as const, name: "Combined", line: { color: "#f3f4f6", width: 3 } },
       { x: [length], y: [finite(calc.bMax)], type: "scatter" as const, mode: "markers" as const, name: "This link", marker: { color: "#fbbf24", size: 10 } },
     ];

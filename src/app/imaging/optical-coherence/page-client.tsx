@@ -46,7 +46,7 @@ export default function OpticalCoherencePage() {
 
   const lambdas = Array.from({ length: 201 }, (_, i) => lambdaNm - 2 * bwNm + (i * 4 * bwNm) / 200);
   const spectrumChart = [
-    { x: lambdas, y: lambdas.map((l) => Math.exp(-4 * Math.LN2 * ((l - lambdaNm) / bwNm) ** 2)), type: "scatter" as const, mode: "lines" as const, name: "S(λ)", line: { color: "#a78bfa" } },
+    { x: lambdas, y: lambdas.map((l) => Math.exp(-4 * Math.LN2 * ((l - lambdaNm) / bwNm) ** 2)), type: "scatter" as const, mode: "lines" as const, name: "S(λ)", line: { color: "#c77a4a" } },
   ];
 
   const zMax = 3 * dzSample * 1e6; // µm

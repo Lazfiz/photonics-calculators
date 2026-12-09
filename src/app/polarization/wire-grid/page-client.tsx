@@ -31,10 +31,10 @@ function spectralCurves(grid: WireGrid, lambda: number) {
   return [
     { x: um, y: r.map((q) => q.perpendicular.T), type: "scatter" as const, mode: "lines" as const, name: "T (E ⟂ strips)", line: { color: "#34d399", width: 2 } },
     { x: um, y: r.map((q) => q.parallel.T), type: "scatter" as const, mode: "lines" as const, name: "T (E ∥ strips)", line: { color: "#f87171", width: 2 } },
-    { x: um, y: r.map((q) => dB(q.extinction)), type: "scatter" as const, mode: "lines" as const, name: "Extinction (dB)", line: { color: "#a78bfa", dash: "dash" }, yaxis: "y2" },
+    { x: um, y: r.map((q) => dB(q.extinction)), type: "scatter" as const, mode: "lines" as const, name: "Extinction (dB)", line: { color: "#c77a4a", dash: "dash" }, yaxis: "y2" },
     mark(now.perpendicular.T, "Current λ, T ⟂", "#34d399"),
     mark(now.parallel.T, "Current λ, T ∥", "#f87171"),
-    mark(dB(now.extinction), "Current λ, extinction", "#a78bfa", "y2"),
+    mark(dB(now.extinction), "Current λ, extinction", "#c77a4a", "y2"),
   ];
 }
 
@@ -43,7 +43,7 @@ function fillCurves(grid: WireGrid, lambda: number) {
   const f = Array.from({ length: 91 }, (_, i) => 0.05 + i * 0.01);
   const r = f.map((x) => wireGridResponse({ ...grid, width: x * grid.period }, lambda));
   return [
-    { x: f, y: r.map((q) => dB(q.extinction)), type: "scatter" as const, mode: "lines" as const, name: "Extinction (dB)", line: { color: "#a78bfa", width: 2 } },
+    { x: f, y: r.map((q) => dB(q.extinction)), type: "scatter" as const, mode: "lines" as const, name: "Extinction (dB)", line: { color: "#c77a4a", width: 2 } },
     { x: f, y: r.map((q) => q.perpendicular.T * 100), type: "scatter" as const, mode: "lines" as const, name: "T ⟂ (%)", line: { color: "#34d399", dash: "dash" }, yaxis: "y2" },
   ];
 }
