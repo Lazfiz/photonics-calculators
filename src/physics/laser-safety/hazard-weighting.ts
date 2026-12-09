@@ -134,14 +134,19 @@ export function laserUvExposureLimit(lambda: number, t: number): number {
 }
 
 /**
- * The warning the UV pages give: their limits are ICNIRP 2004's for incoherent UV, and a laser has its own, lower MPE,
- * `laserH` J/m² against `lampH` J/m² for the same exposure.
+ * The warning the UV pages give: their limits are ICNIRP 2004's for incoherent UV, and a laser has its own MPE,
+ * `laserH` J/m² against `lampH` J/m² for the same exposure. Mostly lower (up to 46×), but at 303–314 nm a step of
+ * Table 5 lies above 30 J/m²/S(λ): at 313 nm 6.3 kJ/m² against 5.0 kJ/m².
  */
 export function laserUvNote(laserH: number, lampH: number): string {
   const lower = lampH / laserH;
   return "These are ICNIRP 2004 limits for incoherent UV (lamps, LEDs). A laser beam has its own MPE (ICNIRP 2013 " +
     `Table 5, the MPE page): ${laserH.toPrecision(3)} J/m² for this exposure` +
-    (lower > 1.005 ? `, ${lower.toPrecision(3)}× lower than the limit here.` : ", the same as here.");
+    (lower > 1.005
+      ? `, ${lower.toPrecision(3)}× lower than the limit here.`
+      : lower < 0.995
+        ? `, ${(1 / lower).toPrecision(3)}× higher than the limit here.`
+        : ", the same as here.");
 }
 
 /** Small-source blue-light limits: H_B for 0.25 s ≤ t < 100 s, J/m²; E_B for t ≥ 100 s, W/m². */

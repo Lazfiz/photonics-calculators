@@ -1,4 +1,4 @@
-import { AVERSION_TIME, unintendedExposureTime } from "../../physics/laser-safety/aversion-response";
+import { AVERSION_TIME, unintendedExposureTime, unintendedTimeWarning } from "../../physics/laser-safety/aversion-response";
 import { exposureDuration, T_MAX } from "../../physics/laser-safety/eye-exposure-limits";
 import { axisDiameterAt } from "../../physics/laser-safety/hazard-distance";
 import { angularScan, scannedBeamLimits, stationaryMaxPower } from "../../physics/laser-safety/scanned-beam";
@@ -32,7 +32,7 @@ export default defineSchema({
       key: "exposureBasis",
       label: "Exposure time",
       options: [
-        { value: "standard", label: "Unintended viewing (ICNIRP 2013 p. 286): 0.25 s at 400–700 nm, 10 s above 700 nm, 30 000 s below 400 nm" },
+        { value: "standard", label: "Unintended viewing: 0.25 s at 400–700 nm and 10 s at 700–1400 nm (ICNIRP 2013 p. 286); this site's stand-ins for the longest anticipated exposure: 10 s above 1400 nm, a conservative 30 000 s below 400 nm" },
         { value: "custom", label: "The exposure time entered" },
       ],
       default: "standard",
@@ -97,11 +97,8 @@ export default defineSchema({
     } else {
       warnings.push(...SCAN_CAVEATS);
     }
-    if (exposureBasis === "custom" && exposureTime < standardTime) {
-      warnings.push(`ICNIRP 2013 (p. 286) assesses unintended viewing at this wavelength over ${standardTime} s` +
-        (wavelength < 400e-9 || wavelength > 700e-9 ? " (an invisible beam triggers no aversion response)" : "") +
-        `; the ${exposureTime} s entered is shorter, so these limits are less conservative.`);
-    }
+    const shortTime = exposureBasis === "custom" ? unintendedTimeWarning(wavelength, exposureTime) : undefined;
+    if (shortTime) warnings.push(shortTime);
     if (!covered) reasons.stopTime = eyeLimitRange;
     else if (Number.isNaN(stopped.tMax)) {
       const exceeded = "The stopped beam exceeds a limit already at 1 ns, the shortest time the limits cover: stopTime is null.";
@@ -144,8 +141,8 @@ export default defineSchema({
     },
     {
       // Unintended viewing of an invisible beam: ICNIRP 2013 p. 286 gives 10 s at 700–1400 nm (no aversion response), and
-      // above 1400 nm, where every limit is 1 kW/m² from 10 s, 10 s gives the same limit as any longer T_max; 30 000 s
-      // (the longest time of Table 5) below 400 nm.
+      // above 1400 nm, where every limit is 1 kW/m² from 10 s, 10 s gives the same limit as any longer T_max; below 400 nm
+      // this site's conservative stand-in, 30 000 s (the longest time of Table 5).
       source: SCANNED,
       basis: "computed",
       inputs: { wavelength: 905 },

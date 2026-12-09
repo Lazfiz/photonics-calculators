@@ -293,6 +293,13 @@ test("NOHD and OD warn when t is shorter than ICNIRP's unintended-viewing time (
   assert.ok(!at10.warnings.some((w) => short.test(w)), "10 s: no warning");
   assert.ok(!run("/laser-safety/nohd", { ...q, wavelength: 532, exposure: 0.25 }).warnings.some((w) => /unintended/.test(w)), "visible 0.25 s");
   assert.ok(run("/laser-safety/optical-density", { wavelength: 1064, power: 1000, beamDiam: 3, exposure: 0.25 }).warnings.some((w) => short.test(w)), "OD");
-  assert.ok(run("/laser-safety/optical-density", { wavelength: 1550, power: 1000, beamDiam: 3, exposure: 1 }).warnings.some((w) => short.test(w)), "OD 1550 nm");
+  // Outside 400–1400 nm ICNIRP gives no number (it asks for the longest anticipated exposure): the time is credited to
+  // this site, 10 s above 1400 nm and a conservative 30 000 s below 400 nm.
+  const ir = run("/laser-safety/optical-density", { wavelength: 1550, power: 1000, beamDiam: 3, exposure: 1 }).warnings;
+  assert.ok(ir.some((w) => /above 1400 nm this site uses 10 s.*the 1 s entered is shorter/.test(w)), "OD 1550 nm");
+  assert.ok(!ir.some((w) => /assesses/.test(w)), "1550 nm: not attributed to ICNIRP");
+  const uv = run("/laser-safety/nohd", { ...q, wavelength: 355, exposure: 10 }).warnings;
+  assert.ok(uv.some((w) => /below 400 nm this site assumes 30000 s.*conservative.*the 10 s entered is shorter/.test(w)), "355 nm");
+  assert.ok(!uv.some((w) => /assesses/.test(w)), "355 nm: not attributed to ICNIRP");
   assert.ok(!run("/laser-safety/optical-density", { wavelength: 1064, power: 1000, beamDiam: 3, exposure: 10 }).warnings.some((w) => /unintended/.test(w)), "OD 10 s");
 });
