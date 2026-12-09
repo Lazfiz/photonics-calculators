@@ -15,9 +15,11 @@ export const SCOPE = {
 } as const;
 
 /**
- * Series colours by hue family, so "the blue curve" stays blue. Green, blue, yellow and pink pass every check of the
- * dataviz palette validator against the screen colour as adjacent pairs (lightness band, chroma, CVD ΔE ≥ 11.5,
- * normal-vision ΔE ≥ 19.3, contrast ≥ 3:1); teal and copper are the fifth and sixth, with a CVD warning. Orange is the
+ * Series colours by hue family, so "the blue curve" and "the red curve" stay blue and red. In the order green, blue,
+ * yellow, red, teal, copper they pass the dataviz palette validator against the screen colour as adjacent pairs
+ * (lightness band, chroma, normal-vision ΔE ≥ 15.4, contrast ≥ 3:1), with a CVD warning (red and yellow ΔE 6.2 for
+ * deutan, so the charts keep their legends). Red and copper, and teal and blue, are too close to share a chart:
+ * seriesColors keeps them apart. Orange is the
  * warning colour, for a limit or a hazard only: a chart sets it on purpose (the laser-safety charts' limit lines), and
  * the old oranges, which were plain series, become copper. Indigo goes to blue; violet, purple and fuchsia to copper.
  */
@@ -25,7 +27,7 @@ export const SERIES = {
   green: "#38b05c",
   blue: "#4a9fe8",
   yellow: "#b8921c",
-  pink: "#d9668a",
+  red: "#d95f55",
   teal: "#26a6b0",
   copper: "#c77a4a",
   orange: "#ff6b1a",
@@ -37,7 +39,7 @@ const FAMILIES: Record<Exclude<keyof typeof SERIES, "orange"> | "dark" | "mid" |
   teal: "22d3ee 06b6d4 14b8a6",
   green: "4ade80 22c55e 34d399 10b981 a3e635 84cc16",
   yellow: "facc15 eab308 fbbf24 f59e0b",
-  pink: "fca5a5 f87171 ef4444 b91c1c fb7185 f43f5e f472b6 ec4899",
+  red: "fca5a5 f87171 ef4444 b91c1c fb7185 f43f5e f472b6 ec4899",
   copper: "fdba74 fb923c f97316 a78bfa 8b5cf6 c084fc a855f7 e879f9 d946ef",
   // Tailwind's greys, by lightness
   dark: "030712 111827 1f2937 374151 333333 333 000000 000",
@@ -62,23 +64,32 @@ export function seriesColor(color: string): string {
 }
 
 // The six series colours, then the phosphor and the legend white for a seventh and eighth series.
-const SPARE: string[] = [SERIES.green, SERIES.blue, SERIES.yellow, SERIES.pink, SERIES.teal, SERIES.copper, SCOPE.trace, SCOPE.title];
+const SPARE: string[] = [SERIES.green, SERIES.blue, SERIES.yellow, SERIES.red, SERIES.teal, SERIES.copper, SCOPE.trace, SCOPE.title];
+// Pairs the validator can't tell apart in one chart (normal-vision ΔE 7.1 and 9.7).
+const CLASH = new Map<string, string>([
+  [SERIES.red, SERIES.copper], [SERIES.copper, SERIES.red], [SERIES.teal, SERIES.blue], [SERIES.blue, SERIES.teal],
+]);
+const taken = (color: string, used: Set<string>) => used.has(color) || used.has(CLASH.get(color) ?? "");
 
 /**
- * One chart's series colours, in order. Two old colours of the same family (orange and violet both become copper, red
- * and pink both pink) would draw two series alike, so a later one takes the first series colour still free.
+ * One chart's series colours, in order. Two old colours of one family (orange and violet both become copper, red and
+ * pink both red), or of two families too close to share a chart, would draw two series alike, so one of them takes the
+ * first series colour still free. Green, blue, yellow and red keep theirs, since captions name them ("the red curve");
+ * teal and copper, which stand in for cyan, orange and violet, give way first.
  */
 export function seriesColors(sources: string[]): string[] {
-  const bySource = new Map<string, string>();
+  const keys = sources.map((s) => s.trim().toLowerCase());
+  const unique = [...new Set(keys)];
+  const color = new Map(unique.map((k) => [k, seriesColor(k)] as const));
   const used = new Set<string>();
-  return sources.map((source) => {
-    const key = source.trim().toLowerCase();
-    const known = bySource.get(key);
-    if (known) return known;
-    let color = seriesColor(source);
-    if (used.has(color) && SPARE.includes(color)) color = SPARE.find((c) => !used.has(c)) ?? color;
-    bySource.set(key, color);
-    used.add(color);
-    return color;
-  });
+  const yielding = (c: string) => c === SERIES.teal || c === SERIES.copper;
+  const settle = (k: string) => {
+    let c = color.get(k)!;
+    if (SPARE.includes(c) && taken(c, used)) c = SPARE.find((x) => !taken(x, used)) ?? c;
+    color.set(k, c);
+    used.add(c);
+  };
+  for (const k of unique) if (!yielding(color.get(k)!)) settle(k);
+  for (const k of unique) if (yielding(color.get(k)!)) settle(k);
+  return keys.map((k) => color.get(k)!);
 }
