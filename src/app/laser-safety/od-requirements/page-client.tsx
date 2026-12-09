@@ -47,12 +47,12 @@ export default function ODRequirementsPage() {
     <>
       <LaserSafetyDisclaimer />
 
-      <div className="mb-6 rounded-xl border border-cyan-500/30 bg-cyan-950/20 p-4 text-sm leading-6 text-cyan-100">
-        <p className="font-semibold text-cyan-200">A limit you supply</p>
+      <div className="mb-6 rounded-xl border border-legend-3/35 bg-screen/40 p-4 text-sm leading-6 text-legend">
+        <p className="font-semibold text-legend">A limit you supply</p>
         <p className="mt-2">
           This page doesn&apos;t look up the exposure limit: enter one from a standard or a reviewed calculation, with
           the aperture it is averaged over. To get the limit from the wavelength and exposure time, use the{" "}
-          <Link href="/laser-safety/optical-density" className="underline hover:text-white">optical density</Link> page.
+          <Link href="/laser-safety/optical-density" className="underline hover:text-legend">optical density</Link> page.
         </p>
       </div>
 
@@ -66,13 +66,13 @@ export default function ODRequirementsPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-8">
-        <ResultCard label="Beam irradiance" value={`${fmtNum(irradiance)} W/cm²`} tone="yellow" subtext={`Averaged over ${fmtNum(aperture)} mm`} />
-        <ResultCard label="Target irradiance" value={`${fmtNum(target)} W/cm²`} tone="blue" subtext="Limit / safety factor" />
-        <ResultCard main="safety" label="Required OD" value={`OD ${requiredOD.toFixed(2)}`} tone="red" />
-        <ResultCard label="Behind the filter" value={fmtPower(power * 1e-3 * Math.pow(10, -requiredOD))} tone="green" subtext="Beam power at the required OD" />
+        <ResultCard label="Beam irradiance" value={`${fmtNum(irradiance)} W/cm²`} subtext={`Averaged over ${fmtNum(aperture)} mm`} />
+        <ResultCard label="Target irradiance" value={`${fmtNum(target)} W/cm²`} subtext="Limit / safety factor" />
+        <ResultCard main="safety" label="Required OD" value={`OD ${requiredOD.toFixed(2)}`} />
+        <ResultCard label="Behind the filter" value={fmtPower(power * 1e-3 * Math.pow(10, -requiredOD))} subtext="Beam power at the required OD" />
       </div>
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>OD = log₁₀(E<sub>beam</sub> / E<sub>target</sub>), E<sub>target</sub> = limit / safety factor</p>
         <p>E<sub>beam</sub> = P(1 − exp(−2D²/d²)) / (πD²/4): a Gaussian beam of 1/e² diameter d averaged over the aperture D</p>
         <p>Transmission = 10<sup>−OD</sup></p>
@@ -80,7 +80,7 @@ export default function ODRequirementsPage() {
 
       <SimpleLineChart title="Irradiance behind the filter vs optical density" xLabel="Optical density" yLabel="Irradiance (W/cm²)" yScale="log" series={series} />
 
-      <p className="text-sm text-gray-400 mt-6 mb-8">
+      <p className="text-sm text-legend-2 mt-6 mb-8">
         ICNIRP 2013 averages the eye limits over 7 mm for the retina (400–1400 nm), 3.5 mm for the anterior eye, and
         1 mm growing to 3.5 mm at 10 s on the cornea in the UV and from 1.4 µm. A wide beam&apos;s average approaches its
         peak irradiance, 8P/(πd²) with the 1/e² diameter; a narrow beam puts all its power inside the aperture.

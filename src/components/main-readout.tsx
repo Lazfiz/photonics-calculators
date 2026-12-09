@@ -28,7 +28,7 @@ function StickyReadout({ target, label, value, safety }: { target: RefObject<HTM
     <div
       aria-hidden="true"
       data-sticky-readout=""
-      className="fixed inset-x-0 bottom-0 z-40 flex items-baseline justify-between gap-3 border-t border-black bg-chassis/95 px-4 py-2.5 shadow-[0_-4px_12px_rgba(0,0,0,0.5)] backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 flex items-baseline justify-between gap-3 border-t border-seam bg-chassis/95 px-4 py-2.5 shadow-[0_-4px_12px_rgba(0,0,0,0.5)] backdrop-blur md:hidden"
     >
       <span className="truncate font-mono text-xs text-legend-2">{label}</span>
       <span className={`shrink-0 font-mono text-lg font-bold tabular-nums ${safety ? "text-signal" : "text-phosphor"}`}>{value}</span>

@@ -88,12 +88,12 @@ export default function SignalToNoisePage() {
         <ValidatedNumberInput label="Read Noise (e⁻ rms)" value={readRaw} onChange={setReadNoise} min={0} max={100} step="0.1" />
         <ValidatedNumberInput label="Dark Current (e⁻/s/pixel)" value={darkRaw} onChange={setDarkCurrent} min={0} max={10000} />
         <ValidatedNumberInput label="Exposure Time (ms)" value={exposureRaw} onChange={setExposureTime} min={0.01} max={3600000} />
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Binning</span>
-          <select value={binning} onChange={(e) => setBinning(+e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Binning</span>
+          <select value={binning} onChange={(e) => setBinning(+e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             {[1, 2, 3, 4, 5, 6, 7, 8].map(b => <option key={b} value={b}>{b}×{b}</option>)}
           </select>
-          <select value={binMode} onChange={(e) => setBinMode(e.target.value)} className="mt-2 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+          <select value={binMode} onChange={(e) => setBinMode(e.target.value)} className="mt-2 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="charge">Charge binning (CCD): one read</option>
             <option value="digital">Digital sum (CMOS): B² reads</option>
           </select>
@@ -103,38 +103,38 @@ export default function SignalToNoisePage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Signal" value={`${fmt(r.signal, 1)} e⁻`} subtext={`Background ${fmt(background, 1)} e⁻, dark ${fmt(dark, 3)} e⁻`} tone="green" />
-        <ResultCard label="Read Noise per Super-Pixel" value={`${fmt(readBinned, 2)} e⁻`} subtext={binMode === "charge" ? "Charge binning: read once" : `Digital sum: ${binning}·σ_read`} tone="purple" />
-        <ResultCard label="Total Noise (one frame)" value={`${fmt(r.noise, 2)} e⁻`} subtext={`Shot noise of the signal ${fmt(Math.sqrt(r.signal), 2)} e⁻`} tone="orange" />
-        <ResultCard label="SNR (one frame)" value={fmt(r.snr, 3)} tone="blue" />
-        <ResultCard label={`SNR (${frames} frame${frames > 1 ? "s" : ""} averaged)`} value={fmt(snrAveraged, 3)} subtext="SNR·√N" tone="blue" />
+        <ResultCard label="Signal" value={`${fmt(r.signal, 1)} e⁻`} subtext={`Background ${fmt(background, 1)} e⁻, dark ${fmt(dark, 3)} e⁻`} />
+        <ResultCard label="Read Noise per Super-Pixel" value={`${fmt(readBinned, 2)} e⁻`} subtext={binMode === "charge" ? "Charge binning: read once" : `Digital sum: ${binning}·σ_read`} />
+        <ResultCard label="Total Noise (one frame)" value={`${fmt(r.noise, 2)} e⁻`} subtext={`Shot noise of the signal ${fmt(Math.sqrt(r.signal), 2)} e⁻`} />
+        <ResultCard label="SNR (one frame)" value={fmt(r.snr, 3)} />
+        <ResultCard label={`SNR (${frames} frame${frames > 1 ? "s" : ""} averaged)`} value={fmt(snrAveraged, 3)} subtext="SNR·√N" />
         <ResultCard
           label="Rose Criterion"
           value={r.detectable ? "Detectable" : "Below SNR 5"}
           subtext="SNR ≥ 5 to see a feature reliably"
-          tone={r.detectable ? "green" : "red"}
+          status={r.detectable ? "green" : "red"}
         />
         <ResultCard
           label={`Frames for SNR ${fmt(targetSnr, 0)}`}
           value={Number.isFinite(framesNeeded) ? framesNeeded.toLocaleString("en-US") : "—"}
           subtext={Number.isFinite(framesNeeded) ? "⌈(SNR_target/SNR₁)²⌉, white noise" : "No signal: averaging can't reach any SNR"}
-          tone="yellow"
+
         />
         <ResultCard
           label="Dominant Noise (one frame)"
           value={totalVariance > 0 ? dominant.name : "—"}
           subtext={totalVariance > 0 ? `${fmt((100 * dominant.variance) / totalVariance, 1)} % of the variance` : "No noise"}
-          tone="gray"
+
         />
       </div>
 
       <ChartPanel data={chartData} layout={{ xaxis: { title: "Background (photons/pixel)", gridcolor: "#374151" }, yaxis: { title: "SNR", gridcolor: "#374151" } }} />
 
-      <div className="bg-gray-900 rounded-lg p-4 mt-8">
+      <div className="bg-module rounded-lg p-4 mt-8">
         <h3 className="text-lg font-semibold mb-2">Noise Budget (one frame)</h3>
-        <table className="w-full text-sm text-gray-300">
+        <table className="w-full text-sm text-legend">
           <thead>
-            <tr className="text-left text-gray-400"><th className="py-1">Source</th><th className="py-1">σ (e⁻ rms)</th><th className="py-1">Share of variance</th></tr>
+            <tr className="text-left text-legend-2"><th className="py-1">Source</th><th className="py-1">σ (e⁻ rms)</th><th className="py-1">Share of variance</th></tr>
           </thead>
           <tbody className="font-mono">
             {budget.map(b => (
@@ -146,17 +146,17 @@ export default function SignalToNoisePage() {
             ))}
           </tbody>
         </table>
-        <p className="text-sm text-gray-400 mt-2">Independent sources add in quadrature, so the largest share of the variance sets the SNR.</p>
+        <p className="text-sm text-legend-2 mt-2">Independent sources add in quadrature, so the largest share of the variance sets the SNR.</p>
       </div>
 
       <h3 className="text-lg font-semibold mt-8 mb-2">Averaging Frames or Co-adding Scans</h3>
       <ChartPanel data={framesChart} layout={{ xaxis: { title: "Frames averaged N", type: "log", gridcolor: "#374151" }, yaxis: { title: "SNR", type: "log", gridcolor: "#374151" } }} />
-      <p className="text-sm text-gray-400 mt-2">
+      <p className="text-sm text-legend-2 mt-2">
         The same √N law holds for co-added spectra. It assumes noise that is independent from frame to frame; drift,
         fixed-pattern noise and 1/f noise are correlated and set a floor that averaging can&apos;t lower.
       </p>
 
-      <div className="bg-gray-900 rounded-lg p-4 mt-8 text-sm text-gray-300 font-mono space-y-1">
+      <div className="bg-module rounded-lg p-4 mt-8 text-sm text-legend font-mono space-y-1">
         <p>S = QE·N_signal·B², S_bg = QE·N_bg·B², D = R_dark·t·B²</p>
         <p>SNR = S / √(S + S_bg + D + σ_read,B²); σ_read,B = σ_read (charge) or B·σ_read (digital)</p>
         <p>N averaged frames: SNR_N = √N·SNR; frames for a target: N = ⌈(SNR_target/SNR)²⌉; Rose criterion SNR ≥ 5</p>

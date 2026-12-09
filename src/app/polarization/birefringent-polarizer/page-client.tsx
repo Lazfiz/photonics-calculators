@@ -90,7 +90,7 @@ export default function BirefringentPolarizerPage() {
 
   return (
     <>
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 text-gray-300 text-sm font-mono space-y-1">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6 text-legend text-sm font-mono space-y-1">
         <p>Each face conserves the tangential wave vector; in a uniaxial crystal the wave takes the normal component its index surface allows.</p>
         <p>Wollaston: n₁ sin α = n₂ sin β, &nbsp;sin ε = n₂ sin(β − α); &nbsp;split ≈ 2|Δn| tan α</p>
         <p>Glan: the higher-index ray is totally reflected when k<sub>t</sub> ≥ 1 at the gap</p>
@@ -98,7 +98,7 @@ export default function BirefringentPolarizerPage() {
 
       <div role="group" aria-label="Design" className="flex flex-wrap gap-2 mb-4">
         {(Object.keys(DESIGNS) as Design[]).map((t) => (
-          <button key={t} onClick={() => setDesign(t)} className={`text-sm px-4 py-2 rounded ${design === t ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300 border border-gray-600"}`}>
+          <button key={t} onClick={() => setDesign(t)} className={`text-sm px-4 py-2 rounded ${design === t ? "bg-screen text-phosphor" : "bg-raised text-legend border border-legend-3/50"}`}>
             {DESIGNS[t].label}
           </button>
         ))}
@@ -116,51 +116,51 @@ export default function BirefringentPolarizerPage() {
         )}
       </div>
       <CrystalNote material={material} lambda={lambda} />
-      <p className="text-sm text-gray-300 mb-6">{DESIGNS[design].text} Normal incidence on the entrance face; s is polarized along y (across the plane of the drawing), p in it.</p>
+      <p className="text-sm text-legend mb-6">{DESIGNS[design].text} Normal incidence on the entrance face; s is polarized along y (across the plane of the drawing), p in it.</p>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">n<sub>o</sub> / n<sub>e</sub></p>
-          <p className="text-xl font-bold text-blue-400">{fix(no, 5)} / {fix(ne, 5)}</p>
-          <p className="text-xs text-gray-500">Δn = {fix(ne - no, 5)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">n<sub>o</sub> / n<sub>e</sub></p>
+          <p className="text-xl font-bold text-legend">{fix(no, 5)} / {fix(ne, 5)}</p>
+          <p className="text-xs text-legend-3">Δn = {fix(ne - no, 5)}</p>
         </div>
         {split && (
           <>
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-              <p className="text-sm text-gray-400">Exit angles in air</p>
-              <p className="text-sm font-mono text-gray-200">s: {deg(split.s, 3)}</p>
-              <p className="text-sm font-mono text-gray-200">p: {deg(split.p, 3)}</p>
+            <div className="bg-module border border-seam rounded-lg p-4">
+              <p className="text-sm text-legend-2">Exit angles in air</p>
+              <p className="text-sm font-mono text-legend">s: {deg(split.s, 3)}</p>
+              <p className="text-sm font-mono text-legend">p: {deg(split.p, 3)}</p>
             </div>
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-              <p className="text-sm text-gray-400">Angle between the beams</p>
-              <p className="text-2xl font-bold text-yellow-400">{deg(split.separation, 3)}</p>
-              <p className="text-xs text-gray-500">first-order estimate {deg(split.smallAngle, 3)} ({fix((split.smallAngle / split.separation - 1) * 100, 2)} %)</p>
+            <div className="bg-module border border-seam rounded-lg p-4">
+              <p className="text-sm text-legend-2">Angle between the beams</p>
+              <p className="text-2xl font-bold text-legend">{deg(split.separation, 3)}</p>
+              <p className="text-xs text-legend-3">first-order estimate {deg(split.smallAngle, 3)} ({fix((split.smallAngle / split.separation - 1) * 100, 2)} %)</p>
             </div>
           </>
         )}
         {glan && (
           <>
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-              <p className="text-sm text-gray-400">Polarizing window (external angle)</p>
-              <p className="text-xl font-bold text-green-400">{deg(glan.lower)} … {deg(glan.upper)}</p>
-              <p className="text-xs text-gray-500">{glan.axialPolarized ? "includes the axial ray" : "the axial ray is not polarized"}</p>
+            <div className="bg-module border border-seam rounded-lg p-4">
+              <p className="text-sm text-legend-2">Polarizing window (external angle)</p>
+              <p className="text-xl font-bold text-legend">{deg(glan.lower)} … {deg(glan.upper)}</p>
+              <p className="text-xs text-legend-3">{glan.axialPolarized ? "includes the axial ray" : "the axial ray is not polarized"}</p>
             </div>
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-              <p className="text-sm text-gray-400">Symmetric half-field</p>
-              <p className="text-2xl font-bold text-yellow-400">±{deg(glan.halfField)}</p>
-              <p className="text-xs text-gray-500">more on the Glan prism page</p>
+            <div className="bg-module border border-seam rounded-lg p-4">
+              <p className="text-sm text-legend-2">Symmetric half-field</p>
+              <p className="text-2xl font-bold text-legend">±{deg(glan.halfField)}</p>
+              <p className="text-xs text-legend-3">more on the Glan prism page</p>
             </div>
           </>
         )}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">{design === "glan" ? "Window edges against the hypotenuse angle" : "Beam separation against the wedge angle"}</h3>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">{design === "glan" ? "Window edges against the hypotenuse angle" : "Beam separation against the wedge angle"}</h3>
           <ChartPanel bare data={angleChart} layout={layout(design === "glan" ? "Hypotenuse angle (°)" : "Wedge angle α (°)", design === "glan" ? "External angle (°)" : "Separation (°)")} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">|Δn| of the listed crystals at {fix(lambda * 1e9, 0)} nm</h3>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">|Δn| of the listed crystals at {fix(lambda * 1e9, 0)} nm</h3>
           <ChartPanel bare data={materialChart} layout={layout("", "|Δn|")} />
         </div>
       </div>

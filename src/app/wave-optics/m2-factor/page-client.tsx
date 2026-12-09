@@ -53,7 +53,7 @@ export default function M2FactorPage() {
       </div>
 
       {impossible && (
-        <p className="mb-6 rounded-lg border border-red-700 bg-red-950/40 p-3 text-sm text-red-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           M² below 1 is physically impossible: no beam diverges less than a TEM₀₀ Gaussian of the same waist. Check that
           w₀ is a radius (not a diameter), that θ is the full angle, and that both are second-moment (D4σ) or 1/e² widths
           measured as ISO 11146 describes.
@@ -61,10 +61,10 @@ export default function M2FactorPage() {
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-8">
-        <ResultCard label="M² = π w₀ θ / (2λ)" value={fmt(m2)} subtext={impossible ? "Impossible: below 1" : "1 for a TEM₀₀ Gaussian"} tone={tone} />
-        <ResultCard label="Beam parameter product w₀θ/2" value={`${fmt(bpp)} mm·mrad`} subtext={`TEM₀₀: λ/π = ${fmt(wavelength / Math.PI / 1000)} mm·mrad`} tone="green" />
-        <ResultCard label="TEM₀₀ divergence (full angle)" value={`${fmt(thetaDL_mrad)} mrad`} subtext="2λ/(πw₀) for the same waist" tone="yellow" />
-        <ResultCard label="Rayleigh range πw₀²/(M²λ)" value={impossible ? "—" : `${fmt(zR_mm)} mm`} subtext={impossible ? "Not defined for M² < 1" : undefined} tone="blue" />
+        <ResultCard label="M² = π w₀ θ / (2λ)" value={fmt(m2)} subtext={impossible ? "Impossible: below 1" : "1 for a TEM₀₀ Gaussian"} status={tone} />
+        <ResultCard label="Beam parameter product w₀θ/2" value={`${fmt(bpp)} mm·mrad`} subtext={`TEM₀₀: λ/π = ${fmt(wavelength / Math.PI / 1000)} mm·mrad`} />
+        <ResultCard label="TEM₀₀ divergence (full angle)" value={`${fmt(thetaDL_mrad)} mrad`} subtext="2λ/(πw₀) for the same waist" />
+        <ResultCard label="Rayleigh range πw₀²/(M²λ)" value={impossible ? "—" : `${fmt(zR_mm)} mm`} subtext={impossible ? "Not defined for M² < 1" : undefined} />
       </div>
 
       <SimpleLineChart

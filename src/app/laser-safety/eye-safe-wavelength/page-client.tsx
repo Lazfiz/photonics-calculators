@@ -53,11 +53,11 @@ export default function EyeSafeWavelengthPage() {
         <ValidatedNumberInput label="Repetition rate (Hz, 0 = one pulse)" value={prfRaw} onChange={setPrf} min={0} step="any" />
         <ValidatedNumberInput label="Exposure time (s)" value={exposureRaw} onChange={setExposure} min={1e-13} max={30000} step="any" />
       </div>
-      {overlap ? <p className="text-amber-300 mb-4">The pulses overlap (repetition rate × pulse width above 1), so only one pulse is evaluated.</p> : null}
+      {overlap ? <p className="text-signal mb-4">The pulses overlap (repetition rate × pulse width above 1), so only one pulse is evaluated.</p> : null}
 
       <div className="overflow-x-auto mb-4">
-        <table className="w-full text-sm text-left text-gray-300">
-          <thead className="text-gray-400 border-b border-gray-800">
+        <table className="w-full text-sm text-left text-legend">
+          <thead className="text-legend-2 border-b border-seam">
             <tr>
               <th className="py-2 pr-4 font-normal">Laser</th>
               <th className="py-2 pr-4 font-normal">λ (nm)</th>
@@ -68,12 +68,12 @@ export default function EyeSafeWavelengthPage() {
           </thead>
           <tbody>
             {rows.map(({ nm, name, m }) => (
-              <tr key={nm} className="border-b border-gray-900">
+              <tr key={nm} className="border-b border-seam">
                 <td className="py-2 pr-4">{name}</td>
                 <td className="py-2 pr-4">{nm}</td>
                 <td className="py-2 pr-4">{m ? `${LIMIT_LABELS[m.kind]} (${RULE_NAMES[m.rule]})` : "—"}</td>
                 <td className="py-2 pr-4">{m ? fmtEnergy(m.qMax) : "—"}</td>
-                <td className={`py-2 ${m && Q / m.qMax > 1 ? "text-red-400" : "text-green-400"}`}>
+                <td className={`py-2 ${m && Q / m.qMax > 1 ? "text-signal" : "text-phosphor"}`}>
                   {m ? `${fmtNum(Q / m.qMax)}× ${Q / m.qMax > 1 ? "(exceeds)" : "(within)"}` : "—"}
                 </td>
               </tr>
@@ -82,7 +82,7 @@ export default function EyeSafeWavelengthPage() {
         </table>
       </div>
 
-      <p className="text-sm text-gray-400 mb-8">
+      <p className="text-sm text-legend-2 mb-8">
         Why 1.4–2.6 µm is called &quot;eye-safe&quot;: up to 1400 nm the eye focuses the beam on the retina, so the
         single-pulse limit is a few mJ/m² over the 7 mm pupil (2 mJ/m² × C_A below 5 µs; 20 mJ/m² × C_C from 1050 nm
         below 13 µs). From 1400 nm water in the cornea absorbs the beam, nothing reaches the retina, and the limit is
@@ -94,10 +94,10 @@ export default function EyeSafeWavelengthPage() {
         so at higher repetition rates the corneal average limit takes over. Limits from ICNIRP 2013 (Health Phys.
         105:271, Tables 3, 5 and 8, repetitive pulses p. 287, with the sub-ns rows) and a round Gaussian beam centred on
         the aperture. A beam under 1 mm (1/e diameter, d/√2 for the 1/e² d) is held to its peak on the cornea below 0.35 s (ICNIRP 2013 Table 5 note c). The{" "}
-        <Link href="/laser-safety/pulsed-mpe" className="underline hover:text-white">pulsed MPE page</Link> shows the rules in detail.
+        <Link href="/laser-safety/pulsed-mpe" className="underline hover:text-legend">pulsed MPE page</Link> shows the rules in detail.
       </p>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -105,7 +105,7 @@ export default function EyeSafeWavelengthPage() {
           yaxis: { title: "Energy per pulse (J)", type: "log", gridcolor: "#374151" },
           margin: { t: 30, r: 30, b: 50, l: 70 },
         }} />
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Largest energy per pulse of this width, repetition rate and beam within the eye limits, 180 nm to 20 µm, for the train and (dotted) one pulse.
         </p>
       </div>

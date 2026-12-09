@@ -27,12 +27,12 @@ export function crystalNote(material: string, lambda: number): { text: string; w
 
 export function CrystalSelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-      <span className="text-sm text-gray-300">Crystal</span>
+    <label className="block rounded-lg border border-seam bg-module p-4">
+      <span className="text-sm text-legend">Crystal</span>
       <select
         value={isCrystalId(value) ? value : CUSTOM}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white"
+        className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend"
       >
         {CRYSTAL_IDS.map((id) => (
           <option key={id} value={id}>{UNIAXIAL_CRYSTALS[id].name}</option>
@@ -45,5 +45,5 @@ export function CrystalSelect({ value, onChange }: { value: string; onChange: (v
 
 export function CrystalNote({ material, lambda }: { material: string; lambda: number }) {
   const note = crystalNote(material, lambda);
-  return <p className={`text-xs mb-6 ${note.warn ? "text-yellow-400" : "text-gray-500"}`}>{note.text}</p>;
+  return <p className={`text-xs mb-6 ${note.warn ? "text-signal" : "text-legend-3"}`}>{note.text}</p>;
 }

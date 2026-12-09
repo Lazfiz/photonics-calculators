@@ -125,7 +125,7 @@ export default function TwoPhotonAbsorptionPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6" role="group" aria-label="Medium">
         {CHOICES.map((id) => (
           <button key={id} onClick={() => select(id)} aria-pressed={choice === id}
-            className={`px-3 py-2 rounded text-sm ${choice === id ? "bg-blue-600" : "bg-gray-800 hover:bg-gray-700"}`}>
+            className={`px-3 py-2 rounded text-sm ${choice === id ? "bg-screen" : "bg-raised hover:bg-legend-3/20"}`}>
             {id === "custom" ? "Custom" : TPA_MEDIA[id].name}
           </button>
         ))}
@@ -144,49 +144,49 @@ export default function TwoPhotonAbsorptionPage() {
         <ValidatedNumberInput label="Peak intensity I₀ (GW/cm²)" value={intensityRaw} onChange={setIntensity} min={0} max={INTENSITY_MAX_GW_CM2} step="any" />
         <ValidatedNumberInput label="Thickness L (mm)" value={thicknessRaw} onChange={setThickness} min={THICKNESS_MIN_MM} max={THICKNESS_MAX_MM} step="any" />
       </div>
-      <p className="text-xs mb-6 text-gray-500">
+      <p className="text-xs mb-6 text-legend-3">
         {medium
           ? `${medium.name}: β = ${sig(medium.beta / 1e-11, 3)} cm/GW measured at ${Math.round(medium.lambda * 1e9)} nm, ${indirect ? "indirect gap" : medium.gap === "effective" ? "E′_g" : "E_g"} = ${medium.bandGap_eV} eV${medium.n !== null ? `, n = ${medium.n}` : ""}${medium.Ep_eV !== null ? `, E_p = ${medium.Ep_eV} eV` : ""}; ${medium.source}.`
           : `Custom medium: β = ${sig(betaRef / 1e-11, 4)} cm/GW at ${sig(lambdaRef * 1e9, 5)} nm, E_g = ${sig(bandGap_eV, 4)} eV.`}{" "}
         2PA window {indirect ? sig(SI_FIT_MIN_LAMBDA * 1e9, 4) : sig(hc_eV_nm / edge_eV, 4)}–{sig((2 * hc_eV_nm) / bandGap_eV, 4)} nm.{" "}
         {indirect && regime === "two-photon" && lambda < hc_eV_nm * 1e-9 / bandGap_eV && (
-          <span className="text-yellow-400">Above the 1.12 eV indirect gap, phonon-assisted linear absorption (5 × 10² cm⁻¹ at 850 nm) is not included in T. </span>
+          <span className="text-signal">Above the 1.12 eV indirect gap, phonon-assisted linear absorption (5 × 10² cm⁻¹ at 850 nm) is not included in T. </span>
         )}
         {nearEdge && regime === "two-photon" && (
-          <span className="text-yellow-400">Measured only 3 % above the 2PA edge, where band-tail and exciton absorption exceed the two-band model ({sig(medium!.beta / 1e-11, 3)} vs {sig(scalingBeta(medium!.lambda, medium!.n!, bandGap_eV, medium!.Ep_eV!) / 1e-11, 2)} cm/GW from Eq. 1), so β here is Eq. 1, not scaled from the measurement. </span>
+          <span className="text-signal">Measured only 3 % above the 2PA edge, where band-tail and exciton absorption exceed the two-band model ({sig(medium!.beta / 1e-11, 3)} vs {sig(scalingBeta(medium!.lambda, medium!.n!, bandGap_eV, medium!.Ep_eV!) / 1e-11, 2)} cm/GW from Eq. 1), so β here is Eq. 1, not scaled from the measurement. </span>
         )}
         {effective && regime === "two-photon" && Number.isFinite(beta) && Math.abs(lambda - medium.lambda) > 1e-3 * medium.lambda && (
-          <span className="text-yellow-400">Away from the measured wavelength the two-band scaling of wide-gap solids is order-of-magnitude (DeSalvo et al.). </span>
+          <span className="text-signal">Away from the measured wavelength the two-band scaling of wide-gap solids is order-of-magnitude (DeSalvo et al.). </span>
         )}
         {effective && regime === "two-photon" && !Number.isFinite(beta) && (
-          <span className="text-yellow-400">
+          <span className="text-signal">
             {effectiveRefNearEdge
               ? `Measured at 2ħω = ${sig(twoPhotonRatio(medium.lambda, bandGap_eV), 3)} E′_g, within 10 % of the fitted 2PA edge`
               : "This wavelength lies within 10 % of the fitted 2PA edge"}, where β hangs on E′_g (BBO at 355 nm: F₂ scaling gives
             0.076 cm/GW, measured 0.010): no estimate away from the measured wavelength.{" "}
           </span>
         )}
-        {refRegime !== "two-photon" && <span className="text-yellow-400">The measurement wavelength lies outside the 2PA window, so β cannot be scaled.</span>}
-        {refRegime === "two-photon" && regime && regime !== "two-photon" && <span className="text-yellow-400">{REGIME_NOTE[regime]}</span>}
+        {refRegime !== "two-photon" && <span className="text-signal">The measurement wavelength lies outside the 2PA window, so β cannot be scaled.</span>}
+        {refRegime === "two-photon" && regime && regime !== "two-photon" && <span className="text-signal">{REGIME_NOTE[regime]}</span>}
       </p>
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <ResultCard label="β at this wavelength" value={`${sig(beta / 1e-11, 4)} cm/GW`} tone="blue"
+        <ResultCard label="β at this wavelength" value={`${sig(beta / 1e-11, 4)} cm/GW`}
           subtext={eq1 ? `Eq. 1 predicts ${sig(betaEq1 / 1e-11, 3)} cm/GW` : indirect ? "Bristow et al. fit, C = 43 cm/GW" : medium ? (Math.abs(lambda - medium.lambda) <= 1e-3 * medium.lambda ? "measured (DeSalvo et al.)" : "scaled by F₂(2ħω/E′_g)") : "scaled by F₂(2ħω/E_g)"} />
-        <ResultCard label="Induced absorption α₂ = βI₀" value={`${sig((beta * intensity_GWcm2 * 1e13) / 100, 4)} cm⁻¹`} tone="orange" />
-        <ResultCard label="Transmission T = 1/(1 + βI₀L)" value={`${sig(T * 100, 4)} %`} tone="green" subtext="plane wave, no linear loss" />
-        <ResultCard label="2PA loss" value={`${sig(-10 * Math.log10(T), 4)} dB`} tone="red" />
+        <ResultCard label="Induced absorption α₂ = βI₀" value={`${sig((beta * intensity_GWcm2 * 1e13) / 100, 4)} cm⁻¹`} />
+        <ResultCard label="Transmission T = 1/(1 + βI₀L)" value={`${sig(T * 100, 4)} %`} subtext="plane wave, no linear loss" />
+        <ResultCard label="2PA loss" value={`${sig(-10 * Math.log10(T), 4)} dB`} />
       </div>
 
       {curves && (
-        <div className="bg-gray-900 rounded-lg p-4 mb-6">
+        <div className="bg-module rounded-lg p-4 mb-6">
           <h3 className="text-sm font-bold mb-2">β across the 2PA window</h3>
           <ChartPanel data={curves} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" }, xaxis: { title: "Wavelength (nm)", gridcolor: "#374151" }, yaxis: { title: "β (cm/GW)", gridcolor: "#374151" }, margin: { t: 20, b: 50, l: 60, r: 20 } }} />
         </div>
       )}
 
       {tCurve && (
-        <div className="bg-gray-900 rounded-lg p-4 mb-6">
+        <div className="bg-module rounded-lg p-4 mb-6">
           <h3 className="text-sm font-bold mb-2">Transmission vs peak intensity ({sig(thickness_mm, 4)} mm)</h3>
           <ChartPanel
             data={[
@@ -198,9 +198,9 @@ export default function TwoPhotonAbsorptionPage() {
         </div>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">dI/dz = −βI²,  T = 1/(1 + βI₀L),  β ∝ F₂(2ħω/E_g) = (x − 1)^(3/2)/x⁵</p>
           <p>
             Degenerate two-photon absorption between two parabolic bands, allowed for E_g/2 &lt; ħω &lt; E_g. A measured β moves

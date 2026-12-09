@@ -60,31 +60,31 @@ export default function PhaseCorrectionPage() {
         <ValidatedNumberInput label="Phase Offset φ₀ (rad)" value={phi0Raw} onChange={setPhaseOffset} min={-3.14159} max={3.14159} />
         <ValidatedNumberInput label="Dispersion φ₂ (rad)" value={phi2Raw} onChange={setDispersion} min={-5} max={5} />
         <ValidatedNumberInput label="Noise, RMS (% of centreburst)" value={noiseRaw} onChange={setNoise} min={0} max={5} />
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Method</span>
-          <select value={method} onChange={(e) => setMethod(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Method</span>
+          <select value={method} onChange={(e) => setMethod(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             {(Object.keys(METHODS) as Method[]).map((k) => <option key={k} value={k}>{METHODS[k]}</option>)}
           </select>
         </label>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label={`Spectrum Error, ${METHODS[method]}`} value={`${fmt(100 * errors[method])} %`} tone="blue" subtext="RMS vs truth where B ≥ 5 % of peak" />
-        <ResultCard label="Error Without Correction" value={`${fmt(100 * errors.none)} %`} tone="yellow" subtext="real part of the ramp-weighted transform" />
-        <ResultCard label="Phase Estimate Error" value={`${fmt(phaseRms)} rad`} tone="purple" subtext={`RMS; phase resolution ${fmt(1 / (2 * M * DEMO_DX))} cm⁻¹`} />
-        <ResultCard label="Resolution 1/L" value={`${fmt(1 / (N * DEMO_DX))} cm⁻¹`} tone="green" subtext={`ZPD found ${shift >= 0 ? "+" : ""}${shift} samples from 0`} />
+        <ResultCard label={`Spectrum Error, ${METHODS[method]}`} value={`${fmt(100 * errors[method])} %`} subtext="RMS vs truth where B ≥ 5 % of peak" />
+        <ResultCard label="Error Without Correction" value={`${fmt(100 * errors.none)} %`} subtext="real part of the ramp-weighted transform" />
+        <ResultCard label="Phase Estimate Error" value={`${fmt(phaseRms)} rad`} subtext={`RMS; phase resolution ${fmt(1 / (2 * M * DEMO_DX))} cm⁻¹`} />
+        <ResultCard label="Resolution 1/L" value={`${fmt(1 / (N * DEMO_DX))} cm⁻¹`} subtext={`ZPD found ${shift >= 0 ? "+" : ""}${shift} samples from 0`} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 overflow-x-auto">
-        <table className="w-full text-sm text-gray-300">
+      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
+        <table className="w-full text-sm text-legend">
           <thead>
-            <tr className="text-left text-gray-400"><th className="py-1 pr-4">Method</th><th className="py-1 pr-4">RMS error</th><th className="py-1">Data used</th></tr>
+            <tr className="text-left text-legend-2"><th className="py-1 pr-4">Method</th><th className="py-1 pr-4">RMS error</th><th className="py-1">Data used</th></tr>
           </thead>
           <tbody>
-            <tr className="border-t border-gray-800"><td className="py-1 pr-4">No correction</td><td className="py-1 pr-4">{fmt(100 * errors.none)} %</td><td className="py-1">−M … N</td></tr>
-            <tr className="border-t border-gray-800"><td className="py-1 pr-4">Mertz</td><td className="py-1 pr-4">{fmt(100 * errors.mertz)} %</td><td className="py-1">−M … N</td></tr>
-            <tr className="border-t border-gray-800"><td className="py-1 pr-4">Forman</td><td className="py-1 pr-4">{fmt(100 * errors.forman)} %</td><td className="py-1">−M … N (resolution of N − M)</td></tr>
-            <tr className="border-t border-gray-800"><td className="py-1 pr-4">Magnitude</td><td className="py-1 pr-4">{fmt(100 * errors.magnitude)} %</td><td className="py-1">double-sided −N … N</td></tr>
+            <tr className="border-t border-seam"><td className="py-1 pr-4">No correction</td><td className="py-1 pr-4">{fmt(100 * errors.none)} %</td><td className="py-1">−M … N</td></tr>
+            <tr className="border-t border-seam"><td className="py-1 pr-4">Mertz</td><td className="py-1 pr-4">{fmt(100 * errors.mertz)} %</td><td className="py-1">−M … N</td></tr>
+            <tr className="border-t border-seam"><td className="py-1 pr-4">Forman</td><td className="py-1 pr-4">{fmt(100 * errors.forman)} %</td><td className="py-1">−M … N (resolution of N − M)</td></tr>
+            <tr className="border-t border-seam"><td className="py-1 pr-4">Magnitude</td><td className="py-1 pr-4">{fmt(100 * errors.magnitude)} %</td><td className="py-1">double-sided −N … N</td></tr>
           </tbody>
         </table>
       </div>
@@ -94,7 +94,7 @@ export default function PhaseCorrectionPage() {
         <SimpleLineChart title="Phase in the frame of the found ZPD" xLabel="Wavenumber (cm⁻¹)" yLabel="Phase (rad)" series={phaseSeries} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">I(x) = 2∫ B(σ) cos(2πσx + φ(σ)) dσ,   φ(σ) = 2πσεΔx + φ₀ + φ₂((σ − 2000)/2000)²</p>
         <p className="font-mono">Mertz: B = 2Δx·Re[C(σ)e^(−iφ̂)],   Forman: B = cos-FT[I ⊛ IFT(e^(−iφ̂))],   Magnitude: B = Δx|C(σ)|</p>

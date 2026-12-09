@@ -74,23 +74,23 @@ export default function FadeProbabilityPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="Rytov variance σ_R²" value={fmt(model.sigmaR2)} tone="blue" />
-        <ResultCard label="Scintillation index σ_I²(D)" value={fmt(model.sigmaI2)} tone="purple" />
-        <ResultCard label="Gamma-gamma α, β" value={`${fmt(model.alpha)}, ${fmt(model.beta)}`} tone="gray" />
-        <ResultCard label={`P(fade > ${fmt(fadeThreshold)} dB), gamma-gamma`} value={fmt(results.pGg)} tone="green" subtext="primary result, weak to strong" />
-        <ResultCard label="P(fade), log-normal" value={fmt(results.pLn)} tone="orange" subtext="log-normal (weak-turbulence comparison)" />
+        <ResultCard label="Rytov variance σ_R²" value={fmt(model.sigmaR2)} />
+        <ResultCard label="Scintillation index σ_I²(D)" value={fmt(model.sigmaI2)} />
+        <ResultCard label="Gamma-gamma α, β" value={`${fmt(model.alpha)}, ${fmt(model.beta)}`} />
+        <ResultCard label={`P(fade > ${fmt(fadeThreshold)} dB), gamma-gamma`} value={fmt(results.pGg)} subtext="primary result, weak to strong" />
+        <ResultCard label="P(fade), log-normal" value={fmt(results.pLn)} subtext="log-normal (weak-turbulence comparison)" />
         {n > 1 && (
-          <ResultCard label={`P^N, N = ${n}`} value={fmt(results.pN)} tone="cyan"
+          <ResultCard label={`P^N, N = ${n}`} value={fmt(results.pN)}
             subtext="N uncorrelated receivers, selection combining: P^N (separation ≫ max(√(λL), L/(kρ₀)))" />
         )}
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-5 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-5 mb-6">
         <h2 className="text-lg font-semibold mb-4">Fade probability vs threshold</h2>
         <ChartPanel bare data={fadeData} layout={chartLayout("Fade threshold below the mean (dB)", "P(I < threshold)", true)} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">I = XY,   α = 1/(e^σ²lnX − 1),   β = 1/(e^σ²lnY − 1)</p>
         <p>

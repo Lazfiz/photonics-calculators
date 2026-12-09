@@ -79,7 +79,7 @@ export default function DispersiveElementPage() {
       </div>
 
       {(hi * 1e-9 > cutoff || hi * 1e-9 > overlapFree) && (
-        <div className="mb-6 rounded-lg border border-yellow-800 bg-yellow-950/40 p-4 text-sm text-yellow-100 space-y-1">
+        <div className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-4 text-sm text-legend space-y-1">
           {hi * 1e-9 > cutoff && (
             <p>Order {order} grazes the grating at {fmt(cutoff * 1e9)} nm (β = 90°) and does not propagate above it.</p>
           )}
@@ -94,40 +94,40 @@ export default function DispersiveElementPage() {
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Groove Spacing d" value={`${(d * 1e6).toFixed(4)} µm`} tone="blue" />
+        <ResultCard label="Groove Spacing d" value={`${(d * 1e6).toFixed(4)} µm`} />
         <ResultCard label={`β at ${fmt(centre * 1e9)} nm (centre)`} value={Number.isFinite(betaC) ? `${(betaC / DEG).toFixed(2)}°` : "—"}
-          tone="cyan" subtext={Number.isFinite(betaC) ? "d(sin α + sin β) = mλ" : "order does not propagate at the centre"} />
+ subtext={Number.isFinite(betaC) ? "d(sin α + sin β) = mλ" : "order does not propagate at the centre"} />
         <ResultCard label="Angular Dispersion (centre)" value={`${fmt(gratingAngularDispersion(d, order, betaC) * 1e-9 / DEG)} °/nm`}
-          tone="green" subtext={`${fmt(gratingAngularDispersion(d, order, betaC) * 1e-9 * 1e3)} mrad/nm`} />
+ subtext={`${fmt(gratingAngularDispersion(d, order, betaC) * 1e-9 * 1e3)} mrad/nm`} />
         <ResultCard label="Reciprocal Linear Dispersion" value={`${fmt(gratingReciprocalLinearDispersion(d, order, betaC, f) * 1e6)} nm/mm`}
-          tone="green" subtext="d·cos β / (m·f), at the centre" />
-        <ResultCard label="Blaze Angle φ" value={Number.isFinite(phi) ? `${(phi / DEG).toFixed(2)}°` : "—"} tone="purple"
+ subtext="d·cos β / (m·f), at the centre" />
+        <ResultCard label="Blaze Angle φ" value={Number.isFinite(phi) ? `${(phi / DEG).toFixed(2)}°` : "—"}
           subtext={Number.isFinite(phi) ? "sin φ = λ_B / (2d)" : "blaze wavelength exceeds 2d"} />
         <ResultCard label={`Blaze Wavelength at α (order ${order})`} value={Number.isFinite(lambdaB) ? `${fmt(lambdaB * 1e9)} nm` : "—"}
-          tone="purple" subtext="d[sin α + sin(2φ − α)] / m" />
-        <ResultCard label="Scalar Efficiency (centre)" value={Number.isFinite(effC) ? `${(effC * 100).toFixed(1)} %` : "—"} tone="yellow"
+ subtext="d[sin α + sin(2φ − α)] / m" />
+        <ResultCard label="Scalar Efficiency (centre)" value={Number.isFinite(effC) ? `${(effC * 100).toFixed(1)} %` : "—"}
           subtext={centre / d < 0.2 ? "shared over orders; × coating reflectance"
             : `λ/d = ${(centre / d).toFixed(2)} ≥ 0.2: scalar estimate, real efficiency depends on polarization`} />
-        <ResultCard label="Resolving Power per mm Width" value={(order * grooveDensity).toFixed(0)} tone="red"
+        <ResultCard label="Resolving Power per mm Width" value={(order * grooveDensity).toFixed(0)}
           subtext="R = mN, N = grooves illuminated" />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-3">Diffraction Angle</h3>
         <ChartPanel data={charts.angle} layout={chartLayout("β (°)")} />
       </div>
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-3">Reciprocal Linear Dispersion (f = {focalLength} mm)</h3>
         <ChartPanel data={charts.dispersion} layout={chartLayout("nm/mm")} />
       </div>
       {charts.efficiency.length > 0 && (
-        <div className="bg-gray-900 rounded-lg p-4 mb-6">
+        <div className="bg-module rounded-lg p-4 mb-6">
           <h3 className="text-lg font-semibold mb-3">Scalar Blaze Efficiency at α = {incidentAngle}°</h3>
           <ChartPanel data={charts.efficiency} layout={chartLayout("Efficiency (%)", [0, 105])} />
         </div>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">mλ = d(sin α + sin β),   dβ/dλ = m/(d·cos β),   dλ/dx = d·cos β/(m·f),   R = mN</p>
         <p className="font-mono">I_m = sinc²(π·d·ρ·[sin(α − φ) + sin(β_m − φ)] / λ),   ρ = cos α / cos(α − φ) (α ≥ φ), cos φ (α &lt; φ)</p>
@@ -142,7 +142,7 @@ export default function DispersiveElementPage() {
           polarization are not included; it is fair for λ/d below about 0.2.
           The free spectral range λ/m does not depend on the groove density.
         </p>
-        <p className="text-gray-500">
+        <p className="text-legend-3">
           References: C. Palmer, E. Loewen, <em>Diffraction Grating Handbook</em>, 6th ed. (Newport, 2005), ch. 2;
           R. Casini, P. G. Nelson, J. Opt. Soc. Am. A 31, 2179 (2014), eqs. 18–25.
         </p>

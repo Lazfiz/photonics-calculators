@@ -50,35 +50,35 @@ export default function UVHazardPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">S(λ) Weight</p>
-          <p className="text-2xl font-bold text-purple-400">{weight !== 0 && weight < 0.01 ? weight.toExponential(2) : weight.toPrecision(3)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">S(λ) Weight</p>
+          <p className="text-2xl font-bold text-legend">{weight !== 0 && weight < 0.01 ? weight.toExponential(2) : weight.toPrecision(3)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Effective Irradiance</p>
-          <p className="text-2xl font-bold text-blue-400">{effectiveIrr.toExponential(2)} W/cm²</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Effective Irradiance</p>
+          <p className="text-2xl font-bold text-legend">{effectiveIrr.toExponential(2)} W/cm²</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Max Safe Time</p>
-          <p className="text-2xl font-bold text-green-400">{fmtTime(maxExposureTime)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Max Safe Time</p>
+          <p className="text-2xl font-bold text-legend">{fmtTime(maxExposureTime)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Hazard Ratio</p>
-          <p className={`text-2xl font-bold ${hazardRatio > 1 ? "text-red-400" : "text-green-400"}`}>{hazardRatio.toFixed(3)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Hazard Ratio</p>
+          <p className={`text-2xl font-bold ${hazardRatio > 1 ? "text-signal" : "text-phosphor"}`}>{hazardRatio.toFixed(3)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Hazard Ratio, laser (ICNIRP 2013)</p>
-          <p className={`text-2xl font-bold ${laserRatio > 1 ? "text-red-400" : "text-green-400"}`}>{Number.isFinite(laserRatio) ? laserRatio.toFixed(3) : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Hazard Ratio, laser (ICNIRP 2013)</p>
+          <p className={`text-2xl font-bold ${laserRatio > 1 ? "text-signal" : "text-phosphor"}`}>{Number.isFinite(laserRatio) ? laserRatio.toFixed(3) : "—"}</p>
         </div>
       </div>
-      {Number.isFinite(laserH) && <p className="text-sm text-amber-300 mb-4"><WarningIcon className="mr-1.5" />{laserUvNote(laserH, lampH)}</p>}
-      <p className="text-sm text-gray-400 mb-8">
+      {Number.isFinite(laserH) && <p className="text-sm text-signal mb-4"><WarningIcon className="mr-1.5" />{laserUvNote(laserH, lampH)}</p>}
+      <p className="text-sm text-legend-2 mb-8">
         Limits for the eye within 8 h (ICNIRP 2004): S(λ)-weighted exposure ≤ 3 mJ/cm², and unweighted 315–400 nm
         exposure ≤ 1 J/cm². For a single wavelength, effective irradiance = irradiance × S(λ).
         {governing && <> Limited by: {governing}.</>}
       </p>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" }, xaxis: { title: "Wavelength (nm)", gridcolor: "#374151" },

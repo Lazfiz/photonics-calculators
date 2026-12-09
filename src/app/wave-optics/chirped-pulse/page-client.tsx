@@ -69,20 +69,20 @@ export default function ChirpedPulsePage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Transform-limited duration τ₀" value={`${fmt(tau0 * 1e15)} fs`} subtext={`Gaussian, Δν = ${fmt(dnu / 1e12)} THz, τ₀ = 0.4413/Δν`} tone="green" />
-        <ResultCard label="Stretched duration" value={`${fmt(tauStretched * 1e12)} ps`} subtext={`stretcher GDD +${fmt(gddStretch * 1e24)} ps²; peak in the amplifier ${fmt(peakStretched / 1e6)} MW`} tone="orange" />
+        <ResultCard label="Transform-limited duration τ₀" value={`${fmt(tau0 * 1e15)} fs`} subtext={`Gaussian, Δν = ${fmt(dnu / 1e12)} THz, τ₀ = 0.4413/Δν`} />
+        <ResultCard label="Stretched duration" value={`${fmt(tauStretched * 1e12)} ps`} subtext={`stretcher GDD +${fmt(gddStretch * 1e24)} ps²; peak in the amplifier ${fmt(peakStretched / 1e6)} MW`} />
         <ResultCard
           label="Matched grating separation G"
           value={noOrder ? "—" : `${fmt(separation * 1e3)} mm`}
           subtext={noOrder
             ? "no first diffraction order: λ/d − sin α > 1"
             : `double pass, β = ${fmt((perMetre.beta * 180) / Math.PI)}°, ${fmt(perMetre.gdd * 1e27)} fs²/mm; TOD ${fmt(compressor.tod * 1e45)} fs³`}
-          tone="cyan"
+
         />
-        <ResultCard label="Recompressed duration" value={noOrder ? "—" : `${fmt(tauOut * 1e15)} fs`} subtext={`residual GDD ${fmt(residual * 1e30)} fs²; peak ${fmt(peakOut / 1e9)} GW, assuming a lossless compressor (real four-reflection grating compressors pass ≈ 60–70 %)`} tone="blue" />
+        <ResultCard label="Recompressed duration" value={noOrder ? "—" : `${fmt(tauOut * 1e15)} fs`} subtext={`residual GDD ${fmt(residual * 1e30)} fs²; peak ${fmt(peakOut / 1e9)} GW, assuming a lossless compressor (real four-reflection grating compressors pass ≈ 60–70 %)`} />
       </div>
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>A Gaussian spectrum of FWHM Δν supports a pulse no shorter than τ₀ = 0.4413/Δν. A GDD φ₂ stretches it to
           τ₀√(1 + (4 ln2 φ₂/τ₀²)²), so the stretcher needs φ₂ = (τ₀²/4 ln2)√(r² − 1) for a stretch ratio r. The amplifier
           sees the lower stretched peak power. A Treacy grating pair, passed twice, gives φ₂ = −2Gλ³/(2πc²d²cos³β) with sin β = λ/d − sin α,

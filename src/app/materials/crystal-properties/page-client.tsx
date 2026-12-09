@@ -119,7 +119,7 @@ export default function CrystalPropertiesPage() {
       <div className="grid grid-cols-3 gap-2 mb-6" role="group" aria-label="Crystal">
         {IDS.map((id) => (
           <button key={id} onClick={() => setCrystal(id)} aria-pressed={crystal === id}
-            className={`px-3 py-2 rounded text-sm ${crystal === id ? "bg-blue-600" : "bg-gray-800 hover:bg-gray-700"}`}>
+            className={`px-3 py-2 rounded text-sm ${crystal === id ? "bg-screen" : "bg-raised hover:bg-legend-3/20"}`}>
             {LABELS[id]}
           </button>
         ))}
@@ -130,45 +130,45 @@ export default function CrystalPropertiesPage() {
         <ValidatedNumberInput label="Wave normal from optic axis θ (°)" value={angleRaw} onChange={setAngle} min={0} max={90} step="0.5" />
         <ValidatedNumberInput label="Crystal length (mm)" value={thicknessRaw} onChange={setThickness} min={THICKNESS_MIN_MM} max={THICKNESS_MAX_MM} step="0.1" />
       </div>
-      <p className={`text-xs mb-6 ${note.warn ? "text-yellow-400" : "text-gray-500"}`}>{note.text}</p>
+      <p className={`text-xs mb-6 ${note.warn ? "text-signal" : "text-legend-3"}`}>{note.text}</p>
 
       <div className="grid gap-4 sm:grid-cols-4 mb-4">
-        <ResultCard label="nₒ" value={fmt(no, 5)} tone="blue" />
-        <ResultCard label="nₑ" value={fmt(ne, 5)} tone="red" />
-        <ResultCard label="Δn = nₑ − nₒ" value={fmt(ne - no, 5)} tone="green" />
-        <ResultCard label="nₑ(θ)" value={fmt(nTheta, 5)} tone="cyan" subtext="index of the e wave at θ" />
+        <ResultCard label="nₒ" value={fmt(no, 5)} />
+        <ResultCard label="nₑ" value={fmt(ne, 5)} />
+        <ResultCard label="Δn = nₑ − nₒ" value={fmt(ne - no, 5)} />
+        <ResultCard label="nₑ(θ)" value={fmt(nTheta, 5)} subtext="index of the e wave at θ" />
       </div>
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="Walk-off angle ρ" value={Number.isFinite(rho) ? `${(Math.abs(rho) / DEG).toFixed(3)}°` : "—"} tone="yellow"
+        <ResultCard label="Walk-off angle ρ" value={Number.isFinite(rho) ? `${(Math.abs(rho) / DEG).toFixed(3)}°` : "—"}
           subtext={!Number.isFinite(rho) ? "outside the fit range" : Math.abs(rho) < 1e-12 ? "none along or across the axis"
             : rho > 0 ? "e ray tilted away from the optic axis" : "e ray tilted toward the optic axis"} />
-        <ResultCard label={`o–e separation after ${thickness} mm`} value={Number.isFinite(displacement) ? `${displacement.toFixed(4)} mm` : "—"} tone="orange"
+        <ResultCard label={`o–e separation after ${thickness} mm`} value={Number.isFinite(displacement) ? `${displacement.toFixed(4)} mm` : "—"}
           subtext="L·tan ρ, normal incidence" />
-        <ResultCard label="Largest walk-off" value={Number.isFinite(peak.rho) ? `${(Math.abs(peak.rho) / DEG).toFixed(3)}°` : "—"} tone="purple"
+        <ResultCard label="Largest walk-off" value={Number.isFinite(peak.rho) ? `${(Math.abs(peak.rho) / DEG).toFixed(3)}°` : "—"}
           subtext={Number.isFinite(peak.theta) ? `at θ = ${(peak.theta / DEG).toFixed(2)}° = atan(nₑ/nₒ)` : undefined} />
       </div>
 
       {crystal === "quartz" && (
         <div className="grid gap-4 sm:grid-cols-2 mb-8">
-          <ResultCard label="Optical rotation along the axis" value={Number.isFinite(rotation) ? `${rotation.toFixed(2)} °/mm` : "—"} tone="purple"
+          <ResultCard label="Optical rotation along the axis" value={Number.isFinite(rotation) ? `${rotation.toFixed(2)} °/mm` : "—"}
             subtext="Chandrasekhar's fit to Lowry & Coode-Adams' data, 20 °C" />
-          <ResultCard label={`Rotation of ${thickness} mm along the axis`} value={Number.isFinite(rotation) ? `${(rotation * thickness).toFixed(1)}°` : "—"} tone="gray"
+          <ResultCard label={`Rotation of ${thickness} mm along the axis`} value={Number.isFinite(rotation) ? `${(rotation * thickness).toFixed(1)}°` : "—"}
             subtext="right- or left-handed quartz turns the plane in opposite senses" />
         </div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-lg font-semibold mb-3">Dispersion</h3>
           <ChartPanel data={nChart} layout={layout("Wavelength (nm)", "Refractive index")} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-lg font-semibold mb-3">Walk-off at {wavelength} nm</h3>
           {wChart.length ? <ChartPanel data={wChart} layout={layout("θ from the optic axis (°)", "ρ (°), + away from the axis")} />
-            : <p className="text-sm text-gray-400">No indices at this wavelength.</p>}
+            : <p className="text-sm text-legend-2">No indices at this wavelength.</p>}
         </div>
         {crystal === "quartz" && (
-          <div className="bg-gray-900 rounded-lg p-4 lg:col-span-2">
+          <div className="bg-module rounded-lg p-4 lg:col-span-2">
             <h3 className="text-lg font-semibold mb-3">Rotatory dispersion of quartz</h3>
             <ChartPanel data={rChart} layout={layout("Wavelength (nm)", "Rotation (°/mm)")} />
           </div>
@@ -176,26 +176,26 @@ export default function CrystalPropertiesPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <div className="bg-gray-900 rounded-lg p-4 overflow-x-auto">
+        <div className="bg-module rounded-lg p-4 overflow-x-auto">
           <h3 className="text-lg font-semibold mb-3">{LABELS[crystal]}: data sheet</h3>
           <table className="w-full text-sm">
             <tbody>
               {properties.map(([k, v]) => (
-                <tr key={k}><td className="pr-4 py-1 text-gray-400">{k}</td><td className="py-1 text-gray-200">{v}</td></tr>
+                <tr key={k}><td className="pr-4 py-1 text-legend-2">{k}</td><td className="py-1 text-legend">{v}</td></tr>
               ))}
             </tbody>
           </table>
-          <p className="text-xs text-gray-500 mt-2">Crystran data sheets, room temperature; ∥ and ⊥ are relative to the c (optic) axis as Crystran labels them.</p>
+          <p className="text-xs text-legend-3 mt-2">Crystran data sheets, room temperature; ∥ and ⊥ are relative to the c (optic) axis as Crystran labels them.</p>
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-lg font-semibold mb-3">Transmission bands</h3>
           <TransmissionBands rows={bandRows} markerUm={wavelength / 1000} />
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">1/nₑ(θ)² = cos²θ/nₒ² + sin²θ/nₑ²,  tan ρ = (nₒ² − nₑ²) sin 2θ / (2(nₑ² cos²θ + nₒ² sin²θ))</p>
           <p>
             nₒ and nₑ come from the published Sellmeier fits (Ghosh for calcite and quartz, Malitson &amp; Dodge for sapphire),

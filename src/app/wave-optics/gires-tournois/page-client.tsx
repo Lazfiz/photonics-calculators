@@ -77,13 +77,13 @@ export default function GiresTournoisPage() {
   return (
     <>
             
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 text-sm text-gray-300 space-y-1">
-        <p><span className="text-blue-400">δ</span> = 4πnL / λ (round-trip phase)</p>
-        <p><span className="text-blue-400">φ(δ)</span> = 2 arctan[(1−√R)/(1+√R) · tan(δ/2)]</p>
-        <p><span className="text-blue-400">τ</span> = dφ/dω = (2nL/c)·(1−R) / (1+R+2√R·cos δ)</p>
-        <p><span className="text-blue-400">GDD</span> = dτ/dω = 8n²L²√R(1−R)·sin δ / [c²·(1+R+2√R·cos δ)²]</p>
-        <p className="text-yellow-400">Key: a lossless GTI reflects all the power (|r|² = 1) at every δ; R₁ sets how sharply the phase varies</p>
-        <p className="text-gray-400 text-xs">Model: lossless GTI with a front reflector of reflectance R₁ and a 100 % back mirror; the thickness is an effective optical thickness (a different mirror phase shifts the whole pattern). The front and back reflections have the same sign here, as for a dielectric layer on a metal mirror, so the delay peaks at δ = π; with opposite signs (the form in Kuhl &amp; Heppner 1986) it peaks at δ = 2πm instead.</p>
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6 text-sm text-legend space-y-1">
+        <p><span className="text-legend">δ</span> = 4πnL / λ (round-trip phase)</p>
+        <p><span className="text-legend">φ(δ)</span> = 2 arctan[(1−√R)/(1+√R) · tan(δ/2)]</p>
+        <p><span className="text-legend">τ</span> = dφ/dω = (2nL/c)·(1−R) / (1+R+2√R·cos δ)</p>
+        <p><span className="text-legend">GDD</span> = dτ/dω = 8n²L²√R(1−R)·sin δ / [c²·(1+R+2√R·cos δ)²]</p>
+        <p className="text-legend">Key: a lossless GTI reflects all the power (|r|² = 1) at every δ; R₁ sets how sharply the phase varies</p>
+        <p className="text-legend-2 text-xs">Model: lossless GTI with a front reflector of reflectance R₁ and a 100 % back mirror; the thickness is an effective optical thickness (a different mirror phase shifts the whole pattern). The front and back reflections have the same sign here, as for a dielectric layer on a metal mirror, so the delay peaks at δ = π; with opposite signs (the form in Kuhl &amp; Heppner 1986) it peaks at δ = 2πm instead.</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
@@ -95,27 +95,27 @@ export default function GiresTournoisPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Group Delay at Center λ</p>
-          <p className="text-xl font-bold text-yellow-400">{tauCenter.toFixed(2)} fs</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Group Delay at Center λ</p>
+          <p className="text-xl font-bold text-legend">{tauCenter.toFixed(2)} fs</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Round-trip Phase δ₀</p>
-          <p className="text-xl font-bold text-blue-400">{(deltaCenter % (2 * Math.PI)).toFixed(3)} rad</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Round-trip Phase δ₀</p>
+          <p className="text-xl font-bold text-legend">{(deltaCenter % (2 * Math.PI)).toFixed(3)} rad</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">GDD at Center λ</p>
-          <p className="text-xl font-bold text-orange-400">{gddCenter.toFixed(1)} fs²</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">GDD at Center λ</p>
+          <p className="text-xl font-bold text-legend">{gddCenter.toFixed(1)} fs²</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-8">
-        <h3 className="text-sm text-gray-400 mb-2">Phase & GDD vs Wavelength</h3>
+      <div className="bg-module rounded-lg p-4 mb-8">
+        <h3 className="text-sm text-legend-2 mb-2">Phase & GDD vs Wavelength</h3>
         <ChartPanel data={chartData} layout={layout1} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4">
-        <h3 className="text-sm text-gray-400 mb-2">Group Delay</h3>
+      <div className="bg-module rounded-lg p-4">
+        <h3 className="text-sm text-legend-2 mb-2">Group Delay</h3>
         <ChartPanel data={gdData} layout={layout2} />
       </div>
     </>

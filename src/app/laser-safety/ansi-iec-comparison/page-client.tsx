@@ -51,19 +51,19 @@ export default function AnsiIecComparisonPage() {
               label="Exposure limit (MPE), ICNIRP 2013"
               value={`${fmtNum(r.mpe.energy / mpeArea)} J/m²`}
               subtext={`${r.mpe.kind ? LIMIT_LABELS[r.mpe.kind] : ""}; for a beam inside the aperture, averaged over ${fmtNum(r.mpe.aperture * 1e3)} mm, ${fmtNum(r.mpe.energy / mpeArea / t)} W/m²`}
-              tone="blue"
+
             />
             <ResultCard
               label="The same as energy through that aperture"
               value={fmtEnergy(r.mpe.energy)}
               subtext={`${fmtPower(r.mpe.energy / t)} for ${fmtTime(t)}`}
-              tone="cyan"
+
             />
             <ResultCard
               label="Class 1 AEL, IEC 60825-1:2014"
               value={fmtEnergy(r.ael.energy)}
               subtext={`${r.ael.kind ? AEL_LABELS[r.ael.kind] : ""}; through ${fmtNum(r.ael.stop * 1e3)} mm`}
-              tone="purple"
+
             />
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
@@ -71,21 +71,21 @@ export default function AnsiIecComparisonPage() {
               label="AEL / exposure limit (as energy)"
               value={`${fmtNum(ratio)}×`}
               subtext={Math.abs(ratio - 1) < 1e-6 ? "the AEL is the limit times the stop area" : "the product limit differs from the exposure limit here"}
-              tone={Math.abs(ratio - 1) < 1e-6 ? "green" : "yellow"}
+              status={Math.abs(ratio - 1) < 1e-6 ? "green" : "yellow"}
             />
             <ResultCard
               label="Class 1 AEL for a CW laser"
               value={fmtPower(r.cw.power)}
               subtext={`over the time base, ${fmtTime(r.cw.timeBase)}; all of the beam inside the stop`}
-              tone="purple"
+
             />
           </div>
         </>
       ) : (
-        <p className="text-amber-300 mb-8">The limits cover 180 nm to 1 mm.</p>
+        <p className="text-signal mb-8">The limits cover 180 nm to 1 mm.</p>
       )}
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -93,13 +93,13 @@ export default function AnsiIecComparisonPage() {
           yaxis: { title: "Energy through the aperture (J)", type: "log", gridcolor: "#374151" },
           margin: { t: 30, r: 30, b: 50, l: 70 },
         }} />
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           The exposure limit and the Class 1 AEL for this duration, as energy through their apertures, 180 nm to 20 µm
           (log scales). They coincide except in the UV and from about 1300 to 1400 nm.
         </p>
       </div>
 
-      <div className="text-sm text-gray-400 space-y-2">
+      <div className="text-sm text-legend-2 space-y-2">
         <p>
           Two kinds of limit: the maximum permissible exposure (MPE) protects a person and is an irradiance or radiant
           exposure at the eye, averaged over an aperture (ICNIRP 2013, the MPE annex of IEC 60825-1, ANSI Z136.1). The

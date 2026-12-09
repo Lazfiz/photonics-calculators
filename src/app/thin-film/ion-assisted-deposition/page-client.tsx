@@ -61,9 +61,9 @@ export default function IonAssistedDepositionPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Film material</span>
-          <select value={id} onChange={(e) => setMaterial(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Film material</span>
+          <select value={id} onChange={(e) => setMaterial(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             {IDS.map((k) => <option key={k} value={k}>{IAD_MATERIALS[k].name}</option>)}
           </select>
         </label>
@@ -74,28 +74,28 @@ export default function IonAssistedDepositionPage() {
         <ValidatedNumberInput label="Density set in the rate monitor (g/cm³; 0 = bulk)" value={densityParam} onChange={setDensity} min={0} step="0.1" />
       </div>
 
-      <p className="text-gray-500 mb-6 text-xs">
+      <p className="text-legend-3 mb-6 text-xs">
         {bulk.name}: M = {fmt(bulk.M * 1e3, 2)} g/mol, bulk ρ = {fmt(bulk.rho / 1e3, 2)} g/cm³ (crystalline for TiO₂, Al₂O₃), {bulk.atoms} atoms
         per formula unit. Singly charged ions; the current density is the one measured at the substrate (Faraday cup), not the
         source current. A Faraday cup misses the fast neutrals made by charge exchange, and a doubly charged ion counts twice.
       </p>
 
       {errors.length > 0 && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">No result: {errors.join("; ")}.</p>
+        <p className="mb-6 text-sm text-signal" role="status">No result: {errors.join("; ")}.</p>
       )}
 
       {r && (
         <div className="grid gap-4 sm:grid-cols-3 mb-6">
-          <ResultCard label="Ions per arriving molecule" value={fmt(r.ratio, 3)} tone="yellow" subtext="ion-to-molecule arrival ratio" />
-          <ResultCard label="Ion energy per molecule" value={fmt(r.energyPerMolecule, 1, " eV")} tone="green" subtext={`${fmt(r.energyPerAtom, 1, " eV")} per atom`} />
-          <ResultCard label="Ion momentum per molecule" value={fmt(r.momentumPerMolecule, 1, " √(u·eV)")} tone="cyan" subtext="ratio × √(2 m_i E)" />
+          <ResultCard label="Ions per arriving molecule" value={fmt(r.ratio, 3)} subtext="ion-to-molecule arrival ratio" />
+          <ResultCard label="Ion energy per molecule" value={fmt(r.energyPerMolecule, 1, " eV")} subtext={`${fmt(r.energyPerAtom, 1, " eV")} per atom`} />
+          <ResultCard label="Ion momentum per molecule" value={fmt(r.momentumPerMolecule, 1, " √(u·eV)")} subtext="ratio × √(2 m_i E)" />
           <ResultCard label="Ion flux" value={fmtExp(r.ionFlux, 2, " m⁻² s⁻¹")} subtext="J / e" />
           <ResultCard label="Molecule arrival rate" value={fmtExp(r.moleculeFlux, 2, " m⁻² s⁻¹")} subtext={`r ρ N_A / M, ρ = ${fmt(mat.rho / 1e3, 2)} g/cm³${useBulk ? " (bulk)" : ""}`} />
         </div>
       )}
 
-      <div className="bg-gray-900 rounded p-4 mb-6 text-sm text-gray-400">
-        <p className="font-semibold text-gray-200 mb-2">Model</p>
+      <div className="bg-module rounded p-4 mb-6 text-sm text-legend-2">
+        <p className="font-semibold text-legend mb-2">Model</p>
         <p>Φ<sub>i</sub> = J/e; Φ<sub>m</sub> = r ρ N<sub>A</sub>/M; ratio = Φ<sub>i</sub>/Φ<sub>m</sub></p>
         <p>E per molecule = ratio × E<sub>ion</sub>; momentum per molecule = ratio × √(2 m<sub>i</sub> E<sub>ion</sub>)</p>
         <p className="mt-2">
@@ -107,7 +107,7 @@ export default function IonAssistedDepositionPage() {
       </div>
 
       {valid && currentDensity * ionEnergy === 0 && (
-        <p className="mb-4 text-sm text-gray-400">No chart: with no ion current or zero ion energy every value is zero.</p>
+        <p className="mb-4 text-sm text-legend-2">No chart: with no ion current or zero ion energy every value is zero.</p>
       )}
 
       <ChartPanel data={sweepData} layout={{

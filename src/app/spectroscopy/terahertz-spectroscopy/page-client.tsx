@@ -66,10 +66,10 @@ export default function TerahertzSpectroscopyPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Sample</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Sample</span>
           <select value={m} onChange={(e) => setModel(e.target.value)}
-            className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+            className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="water">Liquid water (double Debye)</option>
             <option value="lorentz">Solid with one phonon mode (Lorentz)</option>
             <option value="constant">Constant n and α</option>
@@ -94,33 +94,33 @@ export default function TerahertzSpectroscopyPage() {
           <ValidatedNumberInput label="Absorption Coefficient α (cm⁻¹)" value={aRaw} onChange={setA} min={0} max={1e5} step="1" />
         </>}
       </div>
-      {extrapolated && <p className="mb-4 text-sm text-yellow-400">The water model is fitted below 1 THz; above about 2 THz the intermolecular modes (5.3 THz) take over, so values there are extrapolated.</p>}
+      {extrapolated && <p className="mb-4 text-sm text-signal">The water model is fitted below 1 THz; above about 2 THz the intermolecular modes (5.3 THz) take over, so values there are extrapolated.</p>}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-        <ResultCard label={`n + iκ at ${fmt(fProbe, 3)} THz`} value={`${fmt(p.nk.re, 4)} + ${fmt(p.nk.im, 3)}i`} tone="blue" subtext={`ε = ñ²; time delay (n − 1)d/c = ${fmt(delay * 1e12, 4)} ps`} />
-        <ResultCard label="Absorption Coefficient α" value={`${fmt(p.alpha / 100, 4)} cm⁻¹`} tone={beyond ? "red" : "orange"}
+        <ResultCard label={`n + iκ at ${fmt(fProbe, 3)} THz`} value={`${fmt(p.nk.re, 4)} + ${fmt(p.nk.im, 3)}i`} subtext={`ε = ñ²; time delay (n − 1)d/c = ${fmt(delay * 1e12, 4)} ps`} />
+        <ResultCard label="Absorption Coefficient α" value={`${fmt(p.alpha / 100, 4)} cm⁻¹`} status={beyond ? "red" : undefined}
           subtext={beyond ? `above α_max = ${fmt(p.aMax / 100, 4)} cm⁻¹: lost in the noise, use a thinner sample` : `α_max = ${fmt(p.aMax / 100, 4)} cm⁻¹ at ${drDb} dB`} />
-        <ResultCard label="Power Transmission |T|²" value={`${fmt(100 * p.t.magnitude ** 2, 4)} %`} tone="green"
+        <ResultCard label="Power Transmission |T|²" value={`${fmt(100 * p.t.magnitude ** 2, 4)} %`}
           subtext={`Fresnel loss ${fmt(100 * (1 - (16 * (p.nk.re ** 2 + p.nk.im ** 2)) / ((p.nk.re + 1) ** 2 + p.nk.im ** 2) ** 2), 3)} % at two faces, e^(−αd) = ${fmt(Math.exp(-p.alpha * d), 4)}`} />
-        <ResultCard label="Extracted from T (real Fresnel)" value={`n ${fmt(fit.n, 5)}, α ${fmt(fit.alpha / 100, 4)} cm⁻¹`} tone="purple"
+        <ResultCard label="Extracted from T (real Fresnel)" value={`n ${fmt(fit.n, 5)}, α ${fmt(fit.alpha / 100, 4)} cm⁻¹`}
           subtext={`error ${fmt(fit.n - p.nk.re, 2)} in n, ${fmt((100 * (fit.alpha - p.alpha)) / p.alpha, 2)} % in α`} />
-        <ResultCard label="Photon at Read-out" value={`${fmt((fProbe * THz) / c / 100, 4)} cm⁻¹`} tone="cyan"
+        <ResultCard label="Photon at Read-out" value={`${fmt((fProbe * THz) / c / 100, 4)} cm⁻¹`}
           subtext={`${fmt(photon_meV, 4)} meV, λ = ${fmt((c / (fProbe * THz)) * 1e6, 4)} µm`} />
-        <ResultCard label="Thermal Energy kT" value={`${fmt(kT_THz, 4)} THz`} tone="gray" subtext={`${fmt((k_B * T) / (h * c) / 100, 4)} cm⁻¹ at ${fmt(T, 5)} K`} />
-        <ResultCard label="Unmeasurable Points" value={`${unmeasurable} of ${N}`} tone={unmeasurable ? "red" : "gray"} subtext="where α exceeds the dynamic-range limit" />
+        <ResultCard label="Thermal Energy kT" value={`${fmt(kT_THz, 4)} THz`} subtext={`${fmt((k_B * T) / (h * c) / 100, 4)} cm⁻¹ at ${fmt(T, 5)} K`} />
+        <ResultCard label="Unmeasurable Points" value={`${unmeasurable} of ${N}`} status={unmeasurable ? "red" : "gray"} subtext="where α exceeds the dynamic-range limit" />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 space-y-1">
-        <p className="font-mono text-blue-400">T(ω) = [4ñ/(ñ+1)²] e^(i(ñ−1)ωd/c),  n = 1 + cφ/(ωd),  α = −(2/d) ln[|T|(n+1)²/(4n)],  α_max = (2/d) ln[DR·4n/(n+1)²]</p>
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend space-y-1">
+        <p className="font-mono text-legend">T(ω) = [4ñ/(ñ+1)²] e^(i(ñ−1)ωd/c),  n = 1 + cφ/(ωd),  α = −(2/d) ln[|T|(n+1)²/(4n)],  α_max = (2/d) ln[DR·4n/(n+1)²]</p>
         <p>The sample is a free-standing slab at normal incidence, measured against the empty path with the Fabry–Pérot echoes cut out of the time
           window. The extraction treats the Fresnel factor as real, which is accurate when κ ≪ n; for strong absorbers such as water its error is
           shown above. α_max is the Jepsen–Fischer limit for a field dynamic range DR (taken flat here; a real spectrometer&apos;s falls with frequency).</p>
-        <p className="text-gray-400">Water: Liebe, Hufford &amp; Manabe (1991) double Debye model, τ₁ = 1/(2πγ₁) ≈ 8.2 ps at 25 °C. A liquid sits in a cell,
+        <p className="text-legend-2">Water: Liebe, Hufford &amp; Manabe (1991) double Debye model, τ₁ = 1/(2πγ₁) ≈ 8.2 ps at 25 °C. A liquid sits in a cell,
           whose windows add their own reflections. Lorentz: ε = ε∞ + Δε f₀²/(f₀² − f² − iγf), a user-defined mode.</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <ChartPanel data={optical} layout={{
             paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#d1d5db" },
             title: { text: "Refractive Index and Absorption", font: { color: "white" } },
@@ -130,7 +130,7 @@ export default function TerahertzSpectroscopyPage() {
             margin: { t: 40, r: 70, b: 50, l: 60 },
           }} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <ChartPanel data={transmission} layout={{
             paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#d1d5db" },
             title: { text: `Power Transmission, d = ${fmt(d * 1e3, 3)} mm`, font: { color: "white" } },

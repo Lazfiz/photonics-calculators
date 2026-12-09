@@ -26,14 +26,14 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
     if (this.state.hasError) {
       if (this.props.fallback) return this.props.fallback;
       return (
-        <div className="rounded-xl border border-red-800 bg-red-950/30 p-6 text-center">
-          <p className="text-lg font-semibold text-red-300">Something went wrong</p>
-          <p className="mt-2 text-sm text-red-200/70">
+        <div className="rounded-xl border border-signal/50 bg-signal/10 p-6 text-center">
+          <p className="text-lg font-semibold text-signal">Something went wrong</p>
+          <p className="mt-2 text-sm text-signal">
             {this.state.error?.message || "An unexpected error occurred."}
           </p>
           <button
             onClick={() => this.setState({ hasError: false, error: null })}
-            className="mt-4 rounded-lg border border-red-700 bg-red-900/40 px-4 py-2 text-sm text-red-200 transition hover:bg-red-900/60"
+            className="mt-4 rounded-lg border border-signal/50 bg-signal/10 px-4 py-2 text-sm text-legend transition hover:bg-signal/20"
           >
             Try again
           </button>

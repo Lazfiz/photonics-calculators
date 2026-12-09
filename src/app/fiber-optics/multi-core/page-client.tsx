@@ -80,7 +80,7 @@ export default function MultiCoreFiberCalculator() {
         <div>
           <label className="block text-sm font-medium mb-2" htmlFor="numCores">Number of cores</label>
           <select id="numCores" value={cores} onChange={(e) => setNumCores(Number(e.target.value))}
-            className="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:border-blue-500 focus:outline-none">
+            className="w-full bg-raised border border-legend-3/35 rounded-lg px-4 py-2 focus:border-phosphor focus:outline-none">
             {Object.entries(LAYOUTS).map(([n, l]) => (
               <option key={n} value={n}>{n} ({l.name})</option>
             ))}
@@ -99,41 +99,41 @@ export default function MultiCoreFiberCalculator() {
       </div>
 
       {!valid && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           No result: the model needs n₁ &gt; n₂, V ≥ {MIN_V} (here V = {fmt(calc.V, 3)}) and a pitch of at least two core radii.
         </p>
       )}
       {valid && calc.V > LP11_CUTOFF_V && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           V = {calc.V.toFixed(2)} &gt; {LP11_CUTOFF_V.toFixed(3)}: the cores carry LP11 as well; only LP01 coupling is computed, and LP11 couples far more strongly.
         </p>
       )}
       {Number.isFinite(delta) && delta > WEAK_GUIDANCE_DELTA && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           Δ = {(delta * 100).toFixed(2)}{" "}% &gt; 3 %: outside the weakly guiding LP model, so κ and the LP01 field are only approximate.
         </p>
       )}
       {valid && !weakCoupling && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           The pair crosstalk is above −10 dB: the cores are strongly coupled over this length and the neighbour sum overestimates the worst core.
         </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <ResultCard label="Coupling coefficient κ" value={fmtExp(calc.kappa, " m⁻¹")} tone="blue" subtext={`V = ${fmt(calc.V, 3)}, κ/β = ${fmtExp(calc.kappa / calc.beta)}`} />
-        <ResultCard label="Power coupling h̄" value={fmtExp(calc.h, " m⁻¹")} tone="purple" subtext="bend- and twist-averaged" />
-        <ResultCard label="Crosstalk, one neighbour" value={layout.neighbours === 0 ? "—" : fmtXt(calc.pair)} tone="green" subtext={layout.neighbours === 0 ? "single core: no crosstalk" : `tanh(h̄L) after ${fiberLength} km`} />
+        <ResultCard label="Coupling coefficient κ" value={fmtExp(calc.kappa, " m⁻¹")} subtext={`V = ${fmt(calc.V, 3)}, κ/β = ${fmtExp(calc.kappa / calc.beta)}`} />
+        <ResultCard label="Power coupling h̄" value={fmtExp(calc.h, " m⁻¹")} subtext="bend- and twist-averaged" />
+        <ResultCard label="Crosstalk, one neighbour" value={layout.neighbours === 0 ? "—" : fmtXt(calc.pair)} subtext={layout.neighbours === 0 ? "single core: no crosstalk" : `tanh(h̄L) after ${fiberLength} km`} />
         <ResultCard
           label="Worst core"
           value={layout.neighbours === 0 ? "no neighbours" : fmtXt(calc.worst)}
-          tone="yellow"
+
           subtext={layout.neighbours === 0 ? "single core" : `${layout.neighbours} nearest neighbours, first-order sum`}
         />
-        <ResultCard label="Critical bend radius R_pk" value={Number.isFinite(calc.rpk) ? `${(calc.rpk * 1e3).toPrecision(3)} mm` : "∞ (Δβ = 0)"} tone="orange" subtext="βΛ/Δβ: bends tighter than this phase-match the cores" />
-        <ResultCard label="Cladding diameter" value={fmt(calc.claddingDiameter, 0, " µm")} tone="cyan" subtext={`${cores} cores, ${layout.name}`} />
+        <ResultCard label="Critical bend radius R_pk" value={Number.isFinite(calc.rpk) ? `${(calc.rpk * 1e3).toPrecision(3)} mm` : "∞ (Δβ = 0)"} subtext="βΛ/Δβ: bends tighter than this phase-match the cores" />
+        <ResultCard label="Cladding diameter" value={fmt(calc.claddingDiameter, 0, " µm")} subtext={`${cores} cores, ${layout.name}`} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Crosstalk vs Core Pitch ({fiberLength} km, R_b = {bendRadius} mm)</h3>
         <ChartPanel bare data={plotData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -145,9 +145,9 @@ export default function MultiCoreFiberCalculator() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">κ = (NA/(n₁a)) · (U²/V³) · K₀(WΛ/a) / K₁²(W)</p>
           <p className="font-mono">h̄ = 2κ²d · Re[1/√((1 + i dΔβ)² + (dβΛ/R_b)²)]  →  2κ²R_b/(βΛ) for Δβ = 0, d ≫ R_b/(βΛ)</p>
           <p className="font-mono">XT = tanh(h̄L)</p>
@@ -158,7 +158,7 @@ export default function MultiCoreFiberCalculator() {
             Hayashi&apos;s 2κ²R_b/(βΛ), independent of d. For cores that differ by Δβ, bends gentler than R_pk never phase-match them, and
             the crosstalk drops by orders of magnitude.
           </p>
-          <p className="text-gray-400">
+          <p className="text-legend-2">
             κ is computed for identical cores; Δβ enters only through phase matching, which is fine while the cores differ slightly.
             Not included: LP11 and other higher-order modes, trench-assisted profiles, and coupling to cores beyond the nearest
             neighbours. The worst-core value adds the neighbour pairs, which holds while each pair is well below −10 dB. R_b is the

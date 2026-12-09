@@ -99,7 +99,7 @@ export default function ElectroOpticPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6" role="group" aria-label="Material">
         {CHOICES.map((id) => (
           <button key={id} onClick={() => setMaterial(id)} aria-pressed={choice === id}
-            className={`px-3 py-2 rounded text-sm ${choice === id ? "bg-blue-600" : "bg-gray-800 hover:bg-gray-700"}`}>
+            className={`px-3 py-2 rounded text-sm ${choice === id ? "bg-screen" : "bg-raised hover:bg-legend-3/20"}`}>
             {id === "custom" ? "Custom" : POCKELS[id].name}
           </button>
         ))}
@@ -110,11 +110,11 @@ export default function ElectroOpticPage() {
           <ValidatedNumberInput label="Refractive index n" value={nRaw} onChange={setN} min={1} max={5} step="0.01" />
           <ValidatedNumberInput label="Coefficient r (pm/V)" value={rRaw} onChange={setR} min={0.01} max={5000} step="0.1" />
           <div>
-            <span className="block text-sm text-gray-400 mb-1">Geometry</span>
+            <span className="block text-sm text-legend-2 mb-1">Geometry</span>
             <div role="group" aria-label="Geometry" className="flex gap-2">
               {(["longitudinal", "transverse"] as const).map((g) => (
                 <button key={g} onClick={() => setGeometry(g)} aria-pressed={customGeometry === g}
-                  className={`px-3 py-2 rounded text-sm ${customGeometry === g ? "bg-blue-600" : "bg-gray-800 hover:bg-gray-700"}`}>
+                  className={`px-3 py-2 rounded text-sm ${customGeometry === g ? "bg-screen" : "bg-raised hover:bg-legend-3/20"}`}>
                   {g}
                 </button>
               ))}
@@ -131,22 +131,22 @@ export default function ElectroOpticPage() {
           <ValidatedNumberInput label="Electrode gap d (µm)" value={gapRaw} onChange={setGap} min={GAP_MIN_UM} max={GAP_MAX_UM} step="1" />
         )}
       </div>
-      <p className="text-xs mb-6 text-gray-500">
+      <p className="text-xs mb-6 text-legend-3">
         {crystal ? `${crystal.pointGroup}, ${GEOMETRY_LABEL[crystal.geometry]}; ${crystal.source}; index model ${rangeNm(choice as PockelsId)} nm.` : `Custom ${customGeometry} modulator.`}{" "}
         {longitudinal ? "Field and light along z: E = V/L, and V_π does not depend on the crystal size."
           : cubic ? "Field along [110] across the gap d, light along [1̄10]: E = V/d, induced axes at ±45° between [110] and [001]."
           : "Field along z across the gap d, light across it: E = V/d."}{" "}
-        {!Number.isFinite(m.n) && <span className="text-yellow-400">The wavelength is {outside}.</span>}
+        {!Number.isFinite(m.n) && <span className="text-signal">The wavelength is {outside}.</span>}
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-4">
-        <ResultCard label={longitudinal || cubic ? "Half-wave voltage V_π (retardation)" : `Half-wave voltage V_π (z–${perp.n.slice(2)} retardation)`} value={kV(m.VpiRet)} tone="blue"
+        <ResultCard label={longitudinal || cubic ? "Half-wave voltage V_π (retardation)" : `Half-wave voltage V_π (z–${perp.n.slice(2)} retardation)`} value={kV(m.VpiRet)}
           subtext={Number.isFinite(m.VpiRet)
             ? (longitudinal ? "λ/(2n_o³r₆₃): amplitude modulator between crossed polarizers"
               : cubic ? "λd/(2n³r₄₁L), without the optical activity"
               : `λd/((${perp.nz}³r₃₃ − ${perp.n}³${perp.r})L), on top of the natural birefringence`)
             : (custom ? "needs r₃₃ and r₁₃: use a table crystal" : outside)} />
-        <ResultCard label="Phase half-wave voltage (one polarization)" value={kV(m.VpiPhase)} tone="green"
+        <ResultCard label="Phase half-wave voltage (one polarization)" value={kV(m.VpiPhase)}
           subtext={Number.isFinite(m.VpiPhase)
             ? (longitudinal ? "λ/(n_o³r₆₃): twice the retardation value"
               : cubic ? `λd/(n³r₄₁L) along an induced axis, without the optical activity; V_π·L = ${sig(VpiL_Vcm, 4)} V·cm`
@@ -154,36 +154,36 @@ export default function ElectroOpticPage() {
             : outside} />
       </div>
       <div className={`grid gap-4 mb-8 ${cubic ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
-        <ResultCard label="Field E" value={`${sig(E / 1e6, 4)} MV/m`} tone="gray" subtext={longitudinal ? "V/L" : "V/d"} />
-        <ResultCard label="Index change Δn = −½n³rE" value={Number.isFinite(dn) ? dn.toExponential(3) : "—"} tone="orange"
+        <ResultCard label="Field E" value={`${sig(E / 1e6, 4)} MV/m`} subtext={longitudinal ? "V/L" : "V/d"} />
+        <ResultCard label="Index change Δn = −½n³rE" value={Number.isFinite(dn) ? dn.toExponential(3) : "—"}
           subtext={Number.isFinite(dn)
             ? (longitudinal ? "x′ axis; y′ changes by +½n_o³r₆₃E" : cubic ? "one induced axis; the other changes by +½n³r₄₁E" : "z polarization")
             : outside} />
         <ResultCard label={Number.isFinite(retardation) ? "Retardation Γ / phase φ" : "Phase shift φ"}
           value={Number.isFinite(retardation) ? `${sig(retardation / Math.PI, 4)}π / ${sig(phase / Math.PI, 4)}π` : (Number.isFinite(phase) ? `${sig(phase / Math.PI, 4)}π` : "—")}
-          tone="purple" subtext={Number.isFinite(retardation)
+ subtext={Number.isFinite(retardation)
             ? (cubic
               ? `crossed polarizers pass ${sig(100 * crossedPolarizerTransmission(retardation), 4)} % without the rotation, ${sig(100 * gyrotropicTransmission(retardation, rotationL), 4)} % with it`
               : `crossed polarizers pass ${sig(100 * crossedPolarizerTransmission(retardation), 4)} %`)
             : undefined} />
         {cubic && (
-          <ResultCard label="Optical rotation ρL" value={Number.isFinite(rotationL) ? `${sig((rotationL * 180) / Math.PI, 4)}°` : "—"} tone="cyan"
+          <ResultCard label="Optical rotation ρL" value={Number.isFinite(rotationL) ? `${sig((rotationL * 180) / Math.PI, 4)}°` : "—"}
             subtext={Number.isFinite(rotationL) ? `ρ = ${sig((m.rotation * 1e-3 * 180) / Math.PI, 4)} °/mm; the analyzer is set crossed to the zero-field output` : outside} />
         )}
       </div>
 
       {chart.length > 0 && (
-        <div className="bg-gray-900 rounded-lg p-4 mb-6">
+        <div className="bg-module rounded-lg p-4 mb-6">
           <h3 className="text-lg font-semibold mb-3">Amplitude modulator between crossed polarizers</h3>
           <ChartPanel data={chart} layout={layout(m.VpiRet >= 1000 ? "Voltage (kV)" : "Voltage (V)", "Transmission")} />
         </div>
       )}
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 overflow-x-auto">
+      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
         <h3 className="text-lg font-semibold mb-3">Crystals at {wavelength_nm} nm</h3>
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-gray-400">
+            <tr className="text-left text-legend-2">
               <th className="pr-4 py-1">Crystal</th><th className="pr-4 py-1">Geometry</th><th className="pr-4 py-1">r (pm/V)</th>
               <th className="pr-4 py-1">n</th><th className="pr-4 py-1">V_π retardation</th><th className="py-1">Source</th>
             </tr>
@@ -197,24 +197,24 @@ export default function ElectroOpticPage() {
                 : c.geometry === "cubic" ? `r₄₁ ${sig(cubicCoefficients(c, lambda).r41 * 1e12, 3)}`
                 : `r₃₃ ${sig(rt.r33 * 1e12, 3)}, ${(c.perp ?? ORDINARY).r} ${sig(rt.r13 * 1e12, 3)}`;
               return (
-                <tr key={id} onClick={() => setMaterial(id)} className={`cursor-pointer hover:bg-gray-800 ${id === choice ? "bg-gray-800" : ""}`}>
+                <tr key={id} onClick={() => setMaterial(id)} className={`cursor-pointer hover:bg-raised ${id === choice ? "bg-raised" : ""}`}>
                   <td className="pr-4 py-1">{c.name}</td>
-                  <td className="pr-4 py-1 text-gray-300">{GEOMETRY_LABEL[c.geometry]}</td>
+                  <td className="pr-4 py-1 text-legend">{GEOMETRY_LABEL[c.geometry]}</td>
                   <td className="pr-4 py-1">{rText}</td>
                   <td className="pr-4 py-1">{sig(row.n, 5)}</td>
                   <td className="pr-4 py-1">{kV(row.VpiRet)}</td>
-                  <td className="py-1 text-gray-400">{c.source}</td>
+                  <td className="py-1 text-legend-2">{c.source}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-        <p className="text-xs text-gray-500 mt-2">Click a row to select the crystal. Transverse rows use the gap and length above.</p>
+        <p className="text-xs text-legend-3 mt-2">Click a row to select the crystal. Transverse rows use the gap and length above.</p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">Δn = −½ n³ r E</p>
           <p>
             Longitudinal KDP-type cell: the field along the optic axis makes the x′ and y′ axes (at 45° to x, y) differ by

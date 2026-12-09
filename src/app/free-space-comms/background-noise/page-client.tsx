@@ -89,9 +89,9 @@ export default function BackgroundNoisePage() {
   return (
     <>
       <div className="mb-6 max-w-sm">
-        <label className="block text-sm text-gray-400 mb-1" htmlFor="scene">Background in the field of view</label>
+        <label className="block text-sm text-legend-2 mb-1" htmlFor="scene">Background in the field of view</label>
         <select id="scene" value={scene} onChange={(e) => setScene(e.target.value)}
-          className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white">
+          className="w-full bg-raised border border-legend-3/35 rounded-lg px-3 py-2 text-legend">
           {BACKGROUND_SCENES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
         </select>
       </div>
@@ -107,28 +107,28 @@ export default function BackgroundNoisePage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="Spectral radiance L_λ" value={`${fmt(calc.radiance)} W m⁻² sr⁻¹ nm⁻¹`} tone="gray"
+        <ResultCard label="Spectral radiance L_λ" value={`${fmt(calc.radiance)} W m⁻² sr⁻¹ nm⁻¹`}
           subtext={scene === "sun" ? "5772 K blackbody, above the atmosphere" : "Giggenbach (2022), Table 1"} />
-        <ResultCard label="Solid angle used Ω" value={`${fmt(calc.solidAngle)} sr`} tone="gray"
+        <ResultCard label="Solid angle used Ω" value={`${fmt(calc.solidAngle)} sr`}
           subtext={calc.capped ? "the Sun's disc, smaller than the FOV" : "π sin²(FOV/2)"} />
-        <ResultCard label="Background power at the detector" value={`${fmt(dBm(calc.P))} dBm`} tone="orange" subtext={`${fmt(calc.P)} W`} />
-        <ResultCard label="Photon rate at the detector" value={`${fmt(calc.photonRate)} s⁻¹`} tone="blue" />
-        <ResultCard label="Photoelectron rate" value={`${fmt(calc.electronRate)} s⁻¹`} tone="cyan" />
-        <ResultCard label="Background photoelectrons per bit" value={fmt(calc.perBit)} tone="purple" subtext="photoelectron rate / bit rate" />
+        <ResultCard label="Background power at the detector" value={`${fmt(dBm(calc.P))} dBm`} subtext={`${fmt(calc.P)} W`} />
+        <ResultCard label="Photon rate at the detector" value={`${fmt(calc.photonRate)} s⁻¹`} />
+        <ResultCard label="Photoelectron rate" value={`${fmt(calc.electronRate)} s⁻¹`} />
+        <ResultCard label="Background photoelectrons per bit" value={fmt(calc.perBit)} subtext="photoelectron rate / bit rate" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Background power vs full FOV</h2>
           <ChartPanel bare data={fovData} layout={chartLayout("Full FOV (mrad)", "Background power (dBm)", true, false)} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Spectral radiance vs wavelength</h2>
           <ChartPanel bare data={spectrumData} layout={chartLayout("Wavelength (nm)", "L_λ (W m⁻² sr⁻¹ nm⁻¹)", false, true)} />
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">P_bg = L_λ · A · Ω · Δλ · T_f · η_opt,   Ω = π sin²(FOV/2)</p>
         <p>

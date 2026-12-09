@@ -70,26 +70,26 @@ export default function ModeMatchingPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-4">
-        <ResultCard label="Matching lens focal length f" value={`${fmt(fOpt_mm)} mm`} subtext="The one positive lens that couples 100 %" tone="blue" />
-        <ResultCard label="Lens distance from input waist s₁" value={`${fmt(sol.s1 * 1e3)} mm`} tone="green" />
-        <ResultCard label="Lens distance to target waist s₂" value={`${fmt(sol.s2 * 1e3)} mm`} tone="green" />
-        <ResultCard label="Shortest usable focal length f₀ = πw₁w₂/λ" value={`${fmt(sol.f0 * 1e3)} mm`} tone="purple" />
+        <ResultCard label="Matching lens focal length f" value={`${fmt(fOpt_mm)} mm`} subtext="The one positive lens that couples 100 %" />
+        <ResultCard label="Lens distance from input waist s₁" value={`${fmt(sol.s1 * 1e3)} mm`} />
+        <ResultCard label="Lens distance to target waist s₂" value={`${fmt(sol.s2 * 1e3)} mm`} />
+        <ResultCard label="Shortest usable focal length f₀ = πw₁w₂/λ" value={`${fmt(sol.f0 * 1e3)} mm`} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Magnification w₂/w₁" value={fmt(w2_um / w1_um)} tone="orange" />
-        <ResultCard label="Rayleigh ranges z_R1 / z_R2" value={`${fmt(zR1_mm)} / ${fmt(zR2_mm)} mm`} tone="cyan" />
-        <ResultCard label="Your lens: best distance from input waist" value={`${fmt(stock.s * 1e3)} mm`} tone="yellow" />
-        <ResultCard label="Your lens: coupling η" value={`${fmt(stock.eta * 100)} %`} subtext="Best over positions between the waists" tone="yellow" />
+        <ResultCard label="Magnification w₂/w₁" value={fmt(w2_um / w1_um)} />
+        <ResultCard label="Rayleigh ranges z_R1 / z_R2" value={`${fmt(zR1_mm)} / ${fmt(zR2_mm)} mm`} />
+        <ResultCard label="Your lens: best distance from input waist" value={`${fmt(stock.s * 1e3)} mm`} />
+        <ResultCard label="Your lens: coupling η" value={`${fmt(stock.eta * 100)} %`} subtext="Best over positions between the waists" />
       </div>
 
       {!sol.lensBetweenWaists && Number.isFinite(sol.f) && (
-        <p className="mb-6 rounded-lg border border-yellow-700 bg-yellow-950/40 p-3 text-sm text-yellow-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           The matching lens would sit {sol.s1 < 0 ? "before the input waist" : "after the target waist"}: d is shorter than
           one lens can bridge, so no single lens between the waists couples 100 %. Increase d or use two lenses.
         </p>
       )}
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>f₀ = πw₁w₂/λ; for f ≥ f₀: s₁ = f ± (w₁/w₂)√(f² − f₀²), s₂ = f ± (w₂/w₁)√(f² − f₀²), s₁ + s₂ = d.</p>
         <p>Coupling of beams q₁, q₂ at one plane (q = z + iz<sub>R</sub>): η = 4 Im q₁ Im q₂ / |q₁ − q₂*|², which includes both
           the size and the wavefront curvature mismatch.</p>

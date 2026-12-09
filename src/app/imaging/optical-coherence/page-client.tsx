@@ -9,8 +9,8 @@ import { OCT_NARROWBAND_LIMIT, exceedsNarrowbandLimit, opticalCoherenceSummary }
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -70,7 +70,7 @@ export default function OpticalCoherencePage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Centre wavelength λ₀ (nm)" value={lambdaRaw} onChange={setLambda} min={600} max={1600} step="10" />
           <ValidatedNumberInput label="Bandwidth Δλ, FWHM (nm)" value={bwRaw} onChange={setBw} min={5} max={300} step="5" />
           <ValidatedNumberInput label="Group index of the sample n" value={nRaw} onChange={setN} min={1} max={1.8} step="0.01" />
@@ -81,49 +81,49 @@ export default function OpticalCoherencePage() {
           <ValidatedNumberInput label="A-scan rate (kHz)" value={rateRaw} onChange={setRate} min={0.1} max={1000} step="1" />
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
-          {row("Axial resolution in air", fmt(dzAir * 1e6, 4, " µm"), "text-green-400")}
-          {row("Axial resolution in the sample", fmt(dzSample * 1e6, 4, " µm"), "text-green-400")}
-          {row("Coherence length l_c (path difference)", fmt(lc * 1e6, 4, " µm"), "text-blue-400")}
-          {row("Coherence time τ_c", fmt(tauC * 1e15, 4, " fs"), "text-blue-400")}
+          {row("Axial resolution in air", fmt(dzAir * 1e6, 4, " µm"), "text-legend")}
+          {row("Axial resolution in the sample", fmt(dzSample * 1e6, 4, " µm"), "text-legend")}
+          {row("Coherence length l_c (path difference)", fmt(lc * 1e6, 4, " µm"), "text-legend")}
+          {row("Coherence time τ_c", fmt(tauC * 1e15, 4, " fs"), "text-legend")}
           {row("Spectral width Δν", fmt(dNu * 1e-12, 4, " THz"))}
           {row("Signal power κ·R_s·P", fmt(pSignal * 1e9, 4, " nW"))}
-          {row("Shot-noise SNR (Fourier domain)", dB(snr), "text-yellow-400")}
-          {row("Sensitivity (1/R_s at SNR = 1)", dB(sensitivity), "text-yellow-400")}
-          <p className="text-xs text-gray-500">
+          {row("Shot-noise SNR (Fourier domain)", dB(snr), "text-legend")}
+          {row("Sensitivity (1/R_s at SNR = 1)", dB(sensitivity), "text-legend")}
+          <p className="text-xs text-legend-3">
             SNR = ρ P_s Δt/(2e) with Δt = 1/(A-scan rate) and the reference arm strong enough for shot-noise-limited
             detection. Spectral width Δλ/λ₀ = {(bwNm / lambdaNm).toFixed(3)}; the Gaussian formulas assume it is small.
             {exceedsNarrowbandLimit(lambda0, dLambda) && (
-              <span className="text-yellow-400"> Above {OCT_NARROWBAND_LIMIT} they lose accuracy.</span>
+              <span className="text-signal"> Above {OCT_NARROWBAND_LIMIT} they lose accuracy.</span>
             )}
           </p>
         </div>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h2 className="text-lg font-semibold mb-4">Coherence gate in the sample</h2>
           <ChartPanel bare data={gateChart} layout={layout("Depth from the matched position (µm)", "|γ|", { range: [0, 1.05] })} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h2 className="text-lg font-semibold mb-4">Source spectrum</h2>
           <ChartPanel bare data={spectrumChart} layout={layout("Wavelength (nm)", "Relative power", { range: [0, 1.05] })} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h2 className="text-lg font-semibold mb-4">Axial resolution against bandwidth</h2>
           <ChartPanel bare data={resChart} layout={layout("Bandwidth Δλ (nm)", "Δz (µm)", { type: "log" })} />
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-1 font-mono">
+        <div className="text-sm text-legend space-y-1 font-mono">
           <p>|γ(τ)| = exp(−(πΔν τ)²/(4 ln 2)), Δν = cΔλ/λ₀², τ_c = (4 ln 2/π)/Δν, l_c = cτ_c</p>
           <p>Δz = l_c/(2n) = (2 ln 2/π) λ₀²/(n Δλ) = 0.4413 λ₀²/(n Δλ)</p>
           <p>P_s = P · κ · R_s, SNR = ρ P_s Δt/(2e) (Choma 2003, eq. 10), sensitivity = ρ P κ Δt/(2e); κ = 1 is a lossless 50/50 interferometer, whose detector receives P_s/2</p>
         </div>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           A Gaussian source spectrum with Δλ ≪ λ₀ and matched dispersion in the two arms. The coherence length is the FWHM
           of |γ| against the optical path difference; the path difference is twice the depth, so the axial resolution is
           half of it, divided by the group index (Fercher et al. 2003). The SNR is the shot-noise limit of a spectrometer

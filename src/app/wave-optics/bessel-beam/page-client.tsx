@@ -9,6 +9,7 @@ import {
   besselBeamIntensity, coreFwhm, coreRadius, maxPropagationDistance, radialWavenumber,
 } from "../../../physics/wave-optics/bessel-beam";
 import { rayleighRange } from "../../../physics/wave-optics/gaussian-beam";
+import { SEQUENTIAL } from "@/components/chart-colors";
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 const fmt = (x: number, digits = 4) => (Number.isFinite(x) ? x.toPrecision(digits).replace("e+", "e") : "—");
@@ -54,7 +55,7 @@ export default function BesselBeamPage() {
   };
   const heat = [{
     z: axis.map((y) => axis.map((x) => round6(lookup(Math.hypot(x, y))))),
-    x: axis, y: axis, type: "heatmap" as const, colorscale: "Inferno", colorbar: { title: { text: "I / I(0)" } },
+    x: axis, y: axis, type: "heatmap" as const, colorscale: SEQUENTIAL, colorbar: { title: { text: "I / I(0)" } },
   }];
 
   return (
@@ -67,17 +68,17 @@ export default function BesselBeamPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-4">
-        <ResultCard label="Core radius to the first dark ring" value={`${fmt(r0_um)} µm`} subtext={`r₀ = 2.405/k_r; core diameter ${fmt(2 * r0_um)} µm`} tone="blue" />
-        <ResultCard label="Core FWHM" value={`${fmt(fwhm_um)} µm`} subtext="Full width at half the peak intensity" tone="green" />
-        <ResultCard label="Bessel range z_max = R/tan θ" value={`${fmt(zMax_mm)} mm`} subtext="Where the cone of rays from the input edge crosses the axis" tone="orange" />
-        <ResultCard label="Gaussian with waist r₀" value={`z_R = ${fmt(zRGauss_mm)} mm`} subtext={`The Bessel core lasts ${fmt(zMax_mm / zRGauss_mm, 3)} × longer (w₀ = r₀; a Gaussian matched to the core FWHM, w₀ = FWHM/√(2 ln 2), has a z_R about 1.6× shorter still)`} tone="purple" />
+        <ResultCard label="Core radius to the first dark ring" value={`${fmt(r0_um)} µm`} subtext={`r₀ = 2.405/k_r; core diameter ${fmt(2 * r0_um)} µm`} />
+        <ResultCard label="Core FWHM" value={`${fmt(fwhm_um)} µm`} subtext="Full width at half the peak intensity" />
+        <ResultCard label="Bessel range z_max = R/tan θ" value={`${fmt(zMax_mm)} mm`} subtext="Where the cone of rays from the input edge crosses the axis" />
+        <ResultCard label="Gaussian with waist r₀" value={`z_R = ${fmt(zRGauss_mm)} mm`} subtext={`The Bessel core lasts ${fmt(zMax_mm / zRGauss_mm, 3)} × longer (w₀ = r₀; a Gaussian matched to the core FWHM, w₀ = FWHM/√(2 ln 2), has a z_R about 1.6× shorter still)`} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
-        <ResultCard label="Radial wavenumber k_r = k sin θ" value={`${fmt(kr * 1e-3)} rad/mm`} subtext={`θ = ${fmt((alpha * 180) / Math.PI, 4)}°`} tone="cyan" />
-        <ResultCard label="Rings across the input ≈ k_r R/π" value={fmt(rings, 3)} subtext="Each ring carries about the core's power, so the core holds a small share" tone="yellow" />
+        <ResultCard label="Radial wavenumber k_r = k sin θ" value={`${fmt(kr * 1e-3)} rad/mm`} subtext={`θ = ${fmt((alpha * 180) / Math.PI, 4)}°`} />
+        <ResultCard label="Rings across the input ≈ k_r R/π" value={fmt(rings, 3)} subtext="Each ring carries about the core's power, so the core holds a small share" />
       </div>
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>E(r, z) = J₀(k<sub>r</sub>r) e<sup>ik<sub>z</sub>z</sup>, k<sub>r</sub> = (2π/λ) sin θ, k<sub>z</sub> = (2π/λ) cos θ: plane waves on a cone of half-angle θ.</p>
         <p>An ideal Bessel beam carries infinite power; a real one, from an axicon or annular slit, keeps its core only up to z<sub>max</sub>. For an axicon of index n and base angle γ, θ ≈ (n − 1)γ.</p>
         <p>λ is the wavelength in the medium; above θ ≈ 0.3 rad the scalar (paraxial-amplitude) picture is only indicative.</p>
@@ -85,7 +86,7 @@ export default function BesselBeamPage() {
 
       <div className="space-y-6">
         <SimpleLineChart title="Radial intensity" xLabel="Radius r (µm)" yLabel="Intensity (relative to the J₀ peak)" series={profile} />
-        <div className="rounded-lg bg-gray-900 p-4">
+        <div className="rounded-lg bg-module p-4">
           <ChartPanel data={heat} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             title: { text: "J₀ beam cross-section" },

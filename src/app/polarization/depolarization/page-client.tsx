@@ -16,7 +16,7 @@ import { type Stokes, degreeOfPolarization } from "../../../physics/polarization
 const DEG = Math.PI / 180;
 const clamp = (v: number, lo: number, hi: number) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
 const isCrystal = (v: string): v is CrystalId => (CRYSTAL_IDS as readonly string[]).includes(v);
-const tab = (on: boolean) => `text-sm px-4 py-2 rounded ${on ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300 border border-gray-600"}`;
+const tab = (on: boolean) => `text-sm px-4 py-2 rounded ${on ? "bg-screen text-phosphor" : "bg-raised text-legend border border-legend-3/50"}`;
 const PRESETS: { label: string; S: Stokes }[] = [
   { label: "Horizontal", S: [1, 1, 0, 0] }, { label: "Vertical", S: [1, -1, 0, 0] }, { label: "+45°", S: [1, 0, 1, 0] },
   { label: "Right circular", S: [1, 0, 0, 1] }, { label: "Elliptical", S: [1, 0.6, 0.48, 0.64] }, { label: "Unpolarized", S: [1, 0, 0, 0] },
@@ -94,7 +94,7 @@ export default function DepolarizationPage() {
   const sv = (n: number) => fix(n, 4);
   return (
     <>
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 text-gray-300 text-sm font-mono space-y-1">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6 text-legend text-sm font-mono space-y-1">
         <p>depolarizer: M = diag(1, d, d, d), physical for −1/3 ≤ d ≤ 1; DOP<sub>out</sub> = |d| · DOP<sub>in</sub></p>
         <p>broadband light through a retarder: ⟨e<sup>iΓ</sup>⟩ = V e<sup>iΓ₀</sup>, &nbsp;flat in wavenumber V = sinc(π R<sub>g</sub> Δσ), &nbsp;Gaussian V = exp(−(π R<sub>g</sub> Δσ)² / (4 ln 2))</p>
         <p>R<sub>g</sub> = d (Δn − λ dΔn/dλ), &nbsp;Δσ = 1/(λ₀ − Δλ/2) − 1/(λ₀ + Δλ/2)</p>
@@ -108,13 +108,13 @@ export default function DepolarizationPage() {
       {!spectral ? (
         <div className="mb-4 max-w-xl">
           <InputSlider label="Depolarizer d (DOP scales by |d|)" value={d} onChange={setD} min={D_MIN} max={1} step={0.001} />
-          <p className="text-xs text-gray-500 mt-1">Physical for d from −1/3 (the slider stops at −0.333) to 1: d = 1 passes the light unchanged, d = 0 is an ideal depolarizer, and d &lt; 0 also turns the polarized part into the orthogonal state.</p>
+          <p className="text-xs text-legend-3 mt-1">Physical for d from −1/3 (the slider stops at −0.333) to 1: d = 1 passes the light unchanged, d = 0 is an ideal depolarizer, and d &lt; 0 also turns the polarized part into the orthogonal state.</p>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-4">
-          <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-            <span className="text-sm text-gray-300">Crystal</span>
-            <select value={id} onChange={(e) => setCrystal(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+          <label className="block rounded-lg border border-seam bg-module p-4">
+            <span className="text-sm text-legend">Crystal</span>
+            <select value={id} onChange={(e) => setCrystal(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
               {CRYSTAL_IDS.map((c) => <option key={c} value={c}>{UNIAXIAL_CRYSTALS[c].name}</option>)}
             </select>
           </label>
@@ -129,7 +129,7 @@ export default function DepolarizationPage() {
         </div>
       )}
 
-      <h3 className="text-sm text-gray-400 mb-2">Input Stokes vector</h3>
+      <h3 className="text-sm text-legend-2 mb-2">Input Stokes vector</h3>
       <div role="group" aria-label="Input presets" className="flex flex-wrap gap-2 mb-3">
         {PRESETS.map((p) => (
           <button key={p.label} className={tab(p.S.every((v, i) => Math.abs(v - Sin[i]) < 1e-9))}
@@ -144,25 +144,25 @@ export default function DepolarizationPage() {
       </div>
 
       {problem ? (
-        <p role="alert" className="text-sm text-yellow-400 mb-6">{problem}</p>
+        <p role="alert" className="text-sm text-signal mb-6">{problem}</p>
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-            <ResultCard label="Output Stokes vector" value={`(${Sout.map(sv).join(", ")})`} tone="blue" />
-            <ResultCard label="Degree of polarization" value={`${fix(dopIn, 4)} → ${fix(dopOut, 4)}`} tone="green" />
+            <ResultCard label="Output Stokes vector" value={`(${Sout.map(sv).join(", ")})`} />
+            <ResultCard label="Degree of polarization" value={`${fix(dopIn, 4)} → ${fix(dopOut, 4)}`} />
             {spectral && (
               <>
-                <ResultCard label="Phase retardance R" value={`${fix(phase * 1e6, 2)} µm`} tone="yellow" subtext={`${fix(phase / lambda0, 2)} waves at λ₀`} />
-                <ResultCard label="Group retardance R_g" value={`${fix(group * 1e6, 2)} µm`} tone="yellow" subtext={`${fix(group / lambda0, 2)} waves at λ₀`} />
-                <ResultCard label="Fringe visibility |V|" value={fix(Math.abs(visibility), 4)} tone="purple" subtext={visibility < 0 ? `V = ${fix(visibility, 4)}: the averaged retardance is shifted by λ/2` : "of the retardance across the band"} />
-                <ResultCard label="Thickness for V = 0.5" value={Number.isFinite(halfThickness_mm) ? `${fix(halfThickness_mm, 3)} mm` : "—"} tone="orange" subtext="same band, same crystal" />
+                <ResultCard label="Phase retardance R" value={`${fix(phase * 1e6, 2)} µm`} subtext={`${fix(phase / lambda0, 2)} waves at λ₀`} />
+                <ResultCard label="Group retardance R_g" value={`${fix(group * 1e6, 2)} µm`} subtext={`${fix(group / lambda0, 2)} waves at λ₀`} />
+                <ResultCard label="Fringe visibility |V|" value={fix(Math.abs(visibility), 4)} subtext={visibility < 0 ? `V = ${fix(visibility, 4)}: the averaged retardance is shifted by λ/2` : "of the retardance across the band"} />
+                <ResultCard label="Thickness for V = 0.5" value={Number.isFinite(halfThickness_mm) ? `${fix(halfThickness_mm, 3)} mm` : "—"} subtext="same band, same crystal" />
               </>
             )}
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-            <h3 className="text-sm text-gray-400 mb-2">{spectral ? "Output DOP against plate thickness" : "Output DOP against d"}</h3>
+          <div className="bg-module border border-seam rounded-lg p-4">
+            <h3 className="text-sm text-legend-2 mb-2">{spectral ? "Output DOP against plate thickness" : "Output DOP against d"}</h3>
             <ChartPanel bare data={chart} layout={layout(spectral ? "Plate thickness (mm)" : "Depolarizer d")} />
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs text-legend-3 mt-2">
               {spectral
                 ? "The curve is the output degree of polarization for the input above; the marker is the plate thickness set above. Light polarized along the fast or slow axis is not depolarized. The model is exact for a non-dispersive plate; for a crystal it takes the slope of Δn(λ) at λ₀ across the band."
                 : "Output DOP of the input above for every physical d; the marker is the current d."}

@@ -67,10 +67,10 @@ export default function MicrowaveSpectroscopyPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Load molecule (¹Σ diatomic)</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Load molecule (¹Σ diatomic)</span>
           <select defaultValue="" onChange={(e) => { loadPreset(e.target.value); e.target.value = ""; }}
-            className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+            className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="" disabled>Choose a preset…</option>
             <option value="co">{DIATOMICS.co.label} (carbon monoxide)</option>
             <option value="hcl">{DIATOMICS.hcl.label} (hydrogen chloride)</option>
@@ -87,36 +87,36 @@ export default function MicrowaveSpectroscopyPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-        <ResultCard label="Rotational Constant B_e" value={`${fmt(Be / 100, 6)} cm⁻¹`} tone="blue"
+        <ResultCard label="Rotational Constant B_e" value={`${fmt(Be / 100, 6)} cm⁻¹`}
           subtext={`${fmt(toGHz(Be), 6)} GHz; I = μr_e² = ${fmt(mu * k.re * k.re, 4)} kg·m²`} />
-        <ResultCard label={`B_v (v = ${v})`} value={valid ? `${fmt(toGHz(Bv), 7)} GHz` : "—"} tone="cyan"
+        <ResultCard label={`B_v (v = ${v})`} value={valid ? `${fmt(toGHz(Bv), 7)} GHz` : "—"}
           subtext={valid ? `B_e − α_e(v + ½) = ${fmt(Bv / 100, 6)} cm⁻¹` : "α_e(v + ½) ≥ B_e: lower α_e or v"} />
-        <ResultCard label="J = 1 ← 0 Line" value={lines.length ? `${fmt(toGHz(lines[0].sigma), 7)} GHz` : "—"} tone="green"
+        <ResultCard label="J = 1 ← 0 Line" value={lines.length ? `${fmt(toGHz(lines[0].sigma), 7)} GHz` : "—"}
           subtext={lines.length ? `2B_v − 4D; λ = ${fmt(1e3 / lines[0].sigma, 4)} mm` : "—"} />
-        <ResultCard label="Partition Function Q_rot" value={fmt(Q, 5)} tone="gray"
+        <ResultCard label="Partition Function Q_rot" value={fmt(Q, 5)}
           subtext={!valid ? "—" : Number.isFinite(Q) ? `kT/hcB + ⅓ = ${fmt((k_B * T) / (h * c * Bv) + 1 / 3, 5)}; most populated J = ${Jpop}`
             : "sum not converged before the J cap (distortion turns the levels over, or J = 1000 is reached, as for a very small B at high T): lower T or D"} />
-        <ResultCard label="Strongest Line" value={strongest ? `J = ${strongest.J + 1} ← ${strongest.J}` : "—"} tone="purple"
+        <ResultCard label="Strongest Line" value={strongest ? `J = ${strongest.J + 1} ← ${strongest.J}` : "—"}
           subtext={strongest ? `${fmt(toGHz(strongest.sigma), 6)} GHz` : "—"} />
-        <ResultCard label="Its Intensity S" value={noDipole ? "0 (μ = 0)" : strongest ? `${fmt(strongest.S * 100, 4)} cm/molecule` : "—"} tone={noDipole ? "red" : "orange"}
+        <ResultCard label="Its Intensity S" value={noDipole ? "0 (μ = 0)" : strongest ? `${fmt(strongest.S * 100, 4)} cm/molecule` : "—"} status={noDipole ? "red" : undefined}
           subtext={noDipole ? "no permanent dipole: no pure rotational spectrum" : strongest ? `HITRAN units, per molecule in v = ${v}, not abundance-weighted; JPL log₁₀ I = ${(Math.log10(strongest.S * 100 * JPL)).toFixed(4)}` : "—"} />
-        <ResultCard label="J = 1 ← 0 Intensity" value={lines.length && !noDipole ? `${fmt(lines[0].S * 100, 4)} cm/molecule` : "—"} tone="yellow"
+        <ResultCard label="J = 1 ← 0 Intensity" value={lines.length && !noDipole ? `${fmt(lines[0].S * 100, 4)} cm/molecule` : "—"}
           subtext={lines.length && !noDipole ? `JPL log₁₀ I = ${Math.log10(lines[0].S * 100 * JPL).toFixed(4)} (nm²·MHz)` : "—"} />
-        <ResultCard label="Lines Listed" value={`${lines.length}`} tone="gray" subtext="down to 10⁻⁶ of the strongest" />
+        <ResultCard label="Lines Listed" value={`${lines.length}`} subtext="down to 10⁻⁶ of the strongest" />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 space-y-1">
-        <p className="font-mono text-blue-400">B = h/(8π²cμr²),  ν(J+1 ← J) = 2B_v(J+1) − 4D(J+1)³,  S = 2π²σμ²(J+1) e^(−E_J/kT)(1 − e^(−hν/kT)) / (3hcε₀Q)</p>
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend space-y-1">
+        <p className="font-mono text-legend">B = h/(8π²cμr²),  ν(J+1 ← J) = 2B_v(J+1) − 4D(J+1)³,  S = 2π²σμ²(J+1) e^(−E_J/kT)(1 − e^(−hν/kT)) / (3hcε₀Q)</p>
         <p>The line intensity is the HITRAN integrated cross-section per molecule in level v (multiply by the vibrational population for v ≥ 1, and by the isotopologue abundance for a gas sample). Its (J+1) factor is the dipole matrix element summed over M; with
           the frequency factor and 1 − e^(−hν/kT) ≈ hν/kT it grows as (J+1)³ e^(−E_J/kT), so the strongest line lies above the most populated level.
           For ¹²C¹⁶O at 300 K the J = 1 ← 0 line is 115.2712 GHz and log₁₀ I = −5.0105 in the JPL catalogue; this page gives 115.2712 GHz and −5.0104.</p>
-        <p className="text-gray-400">Linear ¹Σ molecules only: no hyperfine structure (HCl shows three Cl-quadrupole components ≈ 30 MHz apart), no
+        <p className="text-legend-2">Linear ¹Σ molecules only: no hyperfine structure (HCl shows three Cl-quadrupole components ≈ 30 MHz apart), no
           Λ-doubling, no symmetric-top K structure, no nuclear-spin statistics and no vibrational partition function. Homonuclear molecules
           (μ = 0) have no pure rotational spectrum.</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <ChartPanel data={spectrum} layout={{
             paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#d1d5db" },
             title: { text: "Rotational Spectrum", font: { color: "white" } },
@@ -125,7 +125,7 @@ export default function MicrowaveSpectroscopyPage() {
             margin: { t: 40, r: 20, b: 50, l: 70 }, bargap: 0.1,
           }} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <ChartPanel data={populations} layout={{
             paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#d1d5db" },
             title: { text: "Boltzmann Populations", font: { color: "white" } },

@@ -53,9 +53,9 @@ export default function EnclosureClassPage() {
               label="Accessible emission"
               value={fmtPower(accessible)}
               subtext={`${fmtPower(throughOpening)} through the opening, × 10^−${fmtNum(od)}`}
-              tone="cyan"
+
             />
-            <ResultCard label="Class of the product (IEC 60825-1:2014)" value={`Class ${r.laserClass}`} tone={CLASS_TONES[r.laserClass]} />
+            <ResultCard label="Class of the product (IEC 60825-1:2014)" value={`Class ${r.laserClass}`} status={CLASS_TONES[r.laserClass]} />
             <ResultCard
               label="Class 1 limit for this beam"
               value={fmtPower(classMax(c1))}
@@ -66,7 +66,7 @@ export default function EnclosureClassPage() {
                     ? `${AEL_LABELS[c1.condition3.limiting]}, time base ${fmtNum(c1.condition3.timeBase)} s`
                     : undefined
               }
-              tone="green"
+
             />
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
@@ -74,20 +74,20 @@ export default function EnclosureClassPage() {
               label="OD the opening needs for Class 1"
               value={`OD ${odFor(c1).toFixed(2)}`}
               subtext={odFor(c1) > od ? `${fmtNum(odFor(c1) - od)} more than now` : "met"}
-              tone={odFor(c1) > od ? "red" : "green"}
+              status={odFor(c1) > od ? "red" : "green"}
             />
             <ResultCard
               label="OD for Class 3R"
               value={Number.isFinite(classMax(c3R)) ? `OD ${odFor(c3R).toFixed(2)}` : "no Class 3R here"}
-              tone="orange"
+
             />
           </div>
         </>
       ) : (
-        <p className="text-amber-300 mb-8">IEC 60825-1 covers 180 nm to 1 mm.</p>
+        <p className="text-signal mb-8">IEC 60825-1 covers 180 nm to 1 mm.</p>
       )}
 
-      <div className="text-sm text-gray-400 space-y-2">
+      <div className="text-sm text-legend-2 space-y-2">
         <p>
           A product that encloses a stronger laser is classified by what a person can reach outside it, the accessible
           emission (IEC 60825-1:2014). Here that is the beam escaping through one opening, attenuated by a window or

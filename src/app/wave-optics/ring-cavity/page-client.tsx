@@ -73,25 +73,25 @@ export default function RingCavityPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-4">
-        <ResultCard label="Free spectral range c/L" value={`${fmt(fsr / 1e6)} MHz`} tone="blue" />
-        <ResultCard label="Finesse ℱ = π ρ^¼/(1 − √ρ)" value={fmt(finesse)} subtext={`Round-trip power factor ρ = ${fmt(rho)}`} tone="green" />
-        <ResultCard label="Linewidth (FWHM)" value={`${fmt(fwhm / 1e6)} MHz`} subtext={`Q = ν/Δν = ${fmt(c / lambda / fwhm, 3)}`} tone="cyan" />
-        <ResultCard label="Photon lifetime" value={`${fmt(tau * 1e9)} ns`} subtext={`Threshold round-trip gain 1/ρ = ${fmt(1 / rho)}`} tone="orange" />
+        <ResultCard label="Free spectral range c/L" value={`${fmt(fsr / 1e6)} MHz`} />
+        <ResultCard label="Finesse ℱ = π ρ^¼/(1 − √ρ)" value={fmt(finesse)} subtext={`Round-trip power factor ρ = ${fmt(rho)}`} />
+        <ResultCard label="Linewidth (FWHM)" value={`${fmt(fwhm / 1e6)} MHz`} subtext={`Q = ν/Δν = ${fmt(c / lambda / fwhm, 3)}`} />
+        <ResultCard label="Photon lifetime" value={`${fmt(tau * 1e9)} ns`} subtext={`Threshold round-trip gain 1/ρ = ${fmt(1 / rho)}`} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Angle of incidence on each mirror" value={`${fmt((alpha * 180) / Math.PI)}°`} subtext={`Segment d = L/N = ${fmt(d * 1e3)} mm`} tone="purple" />
-        <ResultCard label="Effective radius R_t / R_s" value={`${fmt(tiltedMirrorRadius(R_mm, alpha, "tangential"))} / ${fmt(tiltedMirrorRadius(R_mm, alpha, "sagittal"))} mm`} subtext="R cos α in the ring plane, R/cos α across it" tone="purple" />
-        <ResultCard label="Spot on mirrors: tangential / sagittal" value={`${planeText(tan, "tangential")} / ${planeText(sag, "sagittal")}`} tone="yellow" />
-        <ResultCard label="Waist mid-segment: tangential / sagittal" value={`${fmt(tan.w0 * 1e6)} / ${fmt(sag.w0 * 1e6)} µm`} subtext={`Ellipticity w_s/w_t on the mirrors ${fmt(sag.w / tan.w, 3)}`} tone="yellow" />
+        <ResultCard label="Angle of incidence on each mirror" value={`${fmt((alpha * 180) / Math.PI)}°`} subtext={`Segment d = L/N = ${fmt(d * 1e3)} mm`} />
+        <ResultCard label="Effective radius R_t / R_s" value={`${fmt(tiltedMirrorRadius(R_mm, alpha, "tangential"))} / ${fmt(tiltedMirrorRadius(R_mm, alpha, "sagittal"))} mm`} subtext="R cos α in the ring plane, R/cos α across it" />
+        <ResultCard label="Spot on mirrors: tangential / sagittal" value={`${planeText(tan, "tangential")} / ${planeText(sag, "sagittal")}`} />
+        <ResultCard label="Waist mid-segment: tangential / sagittal" value={`${fmt(tan.w0 * 1e6)} / ${fmt(sag.w0 * 1e6)} µm`} subtext={`Ellipticity w_s/w_t on the mirrors ${fmt(sag.w / tan.w, 3)}`} />
       </div>
 
       {!stable && (
-        <p className="mb-6 rounded-lg border border-yellow-700 bg-yellow-950/40 p-3 text-sm text-yellow-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           No Gaussian mode: each plane needs 0 &lt; d/R<sub>eff</sub>{" "}&lt; 2. The tangential plane fails first, at d = 2R cos α.
         </p>
       )}
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>ρ = R<sub>oc</sub>(1 − loss); intracavity power ∝ 1/(1 + F sin²(πΔν/FSR)), F = 4√ρ/(1 − √ρ)²; τ = (L/c)/(−ln ρ).</p>
         <p>Period matrix free(d)·mirror(R<sub>eff</sub>): m = 1 − d/R<sub>eff</sub>, stable for |m| &lt; 1, spot on the mirror
           w² = (λd/π)/√(1 − m²). α = 90° − 180°/N.</p>

@@ -15,6 +15,13 @@ export const SCOPE = {
 } as const;
 
 /**
+ * The one sequential scale, for heatmaps of a magnitude: screen black through dim green to the phosphor, one hue with
+ * lightness rising evenly (OKLab L 0.15, 0.47, 0.71, 0.90), so zero reads as a dark screen. It replaces Viridis and
+ * Inferno, whose dark ends are purple. Diverging maps (two-dimensional spectroscopy) keep their two poles.
+ */
+export const SEQUENTIAL: [number, string][] = [[0, SCOPE.screen], [0.35, "#1f6b35"], [0.7, "#3fbf62"], [1, SCOPE.trace]];
+
+/**
  * Series colours by hue family, so "the blue curve" and "the red curve" stay blue and red. In the order green, blue,
  * yellow, red, teal, copper they pass the dataviz palette validator against the screen colour as adjacent pairs
  * (lightness band, chroma, normal-vision ΔE ≥ 15.4, contrast ≥ 3:1), with a CVD warning (red and yellow ΔE 6.2 for

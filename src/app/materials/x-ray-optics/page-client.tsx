@@ -35,10 +35,10 @@ function presetCurves() {
 
 function Card({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone: string }) {
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-      <p className="text-sm text-gray-400">{label}</p>
+    <div className="bg-module border border-seam rounded-lg p-4">
+      <p className="text-sm text-legend-2">{label}</p>
       <p className={`text-xl font-bold ${tone}`}>{value}</p>
-      {sub && <p className="text-xs text-gray-400">{sub}</p>}
+      {sub && <p className="text-xs text-legend-2">{sub}</p>}
     </div>
   );
 }
@@ -89,10 +89,10 @@ export default function XRayOpticsPage() {
       <div className="mb-6">
         <label htmlFor="material" className="block text-sm font-medium mb-2">Material</label>
         <select id="material" value={id} onChange={(e) => choose(e.target.value)}
-          className="w-full sm:w-80 bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:border-blue-500 focus:outline-none">
+          className="w-full sm:w-80 bg-raised border border-legend-3/35 rounded-lg px-4 py-2 focus:border-phosphor focus:outline-none">
           {IDS.map((k) => <option key={k} value={k}>{XRAY_MATERIALS[k].label}</option>)}
         </select>
-        <p className="text-xs text-gray-400 mt-2">
+        <p className="text-xs text-legend-2 mt-2">
           Choosing a material fills its density. Thin films and membranes are often less dense than the bulk: enter
           a measured value.
         </p>
@@ -106,24 +106,24 @@ export default function XRayOpticsPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
         <Card label="Decrement δ" value={show(r.delta, () => r.delta.toExponential(4))}
-          sub={`n = 1 − δ − iβ at λ = ${(lambda * 1e9).toFixed(5)} nm`} tone="text-blue-400" />
+          sub={`n = 1 − δ − iβ at λ = ${(lambda * 1e9).toFixed(5)} nm`} tone="text-legend" />
         <Card label="Absorption index β" value={show(r.beta, () => r.beta.toExponential(4))}
           sub={show(r.beta, () => `β/δ = ${(r.beta / r.delta).toExponential(3)}, Compton ${((r.betaCompton / r.beta) * 100).toFixed(1)} %`)}
-          tone="text-red-400" />
+          tone="text-legend" />
         <Card label="Critical angle θ_c" value={show(r.thetaC, () => `${(r.thetaC * 1e3).toFixed(4)} mrad`)}
-          sub={show(r.thetaC, () => `${((r.thetaC * 180) / Math.PI).toFixed(4)}° grazing, √(2δ)`)} tone="text-green-400" />
+          sub={show(r.thetaC, () => `${((r.thetaC * 180) / Math.PI).toFixed(4)}° grazing, √(2δ)`)} tone="text-legend" />
         <Card label="Attenuation length" value={show(r.attenuationLength, () => lengthText(r.attenuationLength))}
-          sub="intensity 1/e, λ/(4πβ)" tone="text-yellow-400" />
+          sub="intensity 1/e, λ/(4πβ)" tone="text-legend" />
         <Card label="Mass attenuation μ/ρ" value={show(r.massAttenuation, () => `${(r.massAttenuation * 10).toPrecision(4)} cm²/g`)}
-          sub="photoabsorption + Compton" tone="text-purple-400" />
+          sub="photoabsorption + Compton" tone="text-legend" />
         <Card label="Transmission" value={show(T, () => (T < 1e-4 ? T.toExponential(3) : `${(T * 100).toFixed(2)} %`))}
-          sub={`through ${(t * 1e6).toPrecision(4)} µm`} tone="text-orange-400" />
+          sub={`through ${(t * 1e6).toPrecision(4)} µm`} tone="text-legend" />
       </div>
 
       <div role="group" aria-label="Materials on the charts" className="flex flex-wrap gap-2 mb-6">
         {IDS.map((k) => (
           <button key={k} onClick={() => toggle(k)} aria-pressed={selected.includes(k)}
-            className={`px-3 py-1 rounded text-xs ${selected.includes(k) ? "bg-blue-600" : "bg-gray-800 hover:bg-gray-700"}`}>
+            className={`px-3 py-1 rounded text-xs ${selected.includes(k) ? "bg-screen" : "bg-raised hover:bg-legend-3/20"}`}>
             {XRAY_MATERIALS[k].label.split(" (")[0]}
           </button>
         ))}
@@ -135,13 +135,13 @@ export default function XRayOpticsPage() {
         <ChartPanel {...chart("L_um", "Attenuation length (µm)", "1/e attenuation length λ/(4πβ)")} config={plotConfig} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-3">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2 font-mono">
+        <div className="text-sm text-legend space-y-2 font-mono">
           <p>δ = (r_e λ²/2π) Σ n_q f₁,q,   β = (r_e λ²/2π) Σ n_q f₂,q + (λ/4π) Σ n_q σ_inc,q</p>
           <p>θ_c = √(2δ),   μ = 4πβ/λ,   T = exp(−μt)</p>
         </div>
-        <p className="text-xs text-gray-400 mt-3">
+        <p className="text-xs text-legend-2 mt-3">
           f₁ and f₂ are the Henke scattering factors (CXRO tables, 1–30 keV) of independent atoms, so values within
           about 50 eV of an absorption edge depend on the chemical state and are only approximate. β adds Compton
           (incoherent) scattering to photoabsorption, with the NIST XCOM cross-sections σ_inc (Hubbell et al. 1975), as CXRO

@@ -70,20 +70,20 @@ export default function MicrochannelPlatePage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="L/d Ratio α" value={ld.toFixed(1)} tone="blue" subtext={`${strikes.toFixed(1)} wall strikes, δ = ${yieldPerStrike.toFixed(3)} per strike`} />
-        <ResultCard label="Single-Plate Gain" value={fmt(plateGain)} tone={outOfRange ? "orange" : "green"}
+        <ResultCard label="L/d Ratio α" value={ld.toFixed(1)} subtext={`${strikes.toFixed(1)} wall strikes, δ = ${yieldPerStrike.toFixed(3)} per strike`} />
+        <ResultCard label="Single-Plate Gain" value={fmt(plateGain)} status={outOfRange ? "orange" : "green"}
           subtext={outOfRange ? "Outside the model's range (fewer than 2 strikes, δ > 4 or G < 1)" : "(A·V/(2α√V₀))^(4V₀α²/V)"} />
-        <ResultCard label={`Total Gain, ${numPlates} Plate${numPlates > 1 ? "s" : ""}`} value={fmt(stackGain)} tone={saturated ? "orange" : "green"}
+        <ResultCard label={`Total Gain, ${numPlates} Plate${numPlates > 1 ? "s" : ""}`} value={fmt(stackGain)} status={saturated ? "orange" : "green"}
           subtext={saturated ? "Unsaturated product, above the one-channel space-charge limit" : "Below the one-channel space-charge limit"} />
-        <ResultCard label="Space-Charge Limit (one channel)" value={fmt(limit)} tone="yellow" subtext="10⁸ × d / 1 mm" />
-        <ResultCard label="Optimum L/d at This Voltage" value={ldOpt.toFixed(1)} tone="purple" subtext={`Peak single-plate gain ${fmt(gainOpt)}`} />
-        <ResultCard label="Channel Pitch (hexagonal)" value={Number.isFinite(pitch_um) ? `${pitch_um.toFixed(2)} µm` : "—"} tone="cyan" subtext="Sets the resolution of a single plate" />
-        <ResultCard label="Detection Efficiency" value={`${(detection * 100).toFixed(1)} %`} tone="gray" subtext="QE × open area (electrons that miss a channel are lost)" />
-        <ResultCard label="Pulse-Height Distribution" value={numPlates > 1 && saturated ? "Quasi-Gaussian" : "Near-exponential"} tone="red" subtext={phdNote} />
+        <ResultCard label="Space-Charge Limit (one channel)" value={fmt(limit)} subtext="10⁸ × d / 1 mm" />
+        <ResultCard label="Optimum L/d at This Voltage" value={ldOpt.toFixed(1)} subtext={`Peak single-plate gain ${fmt(gainOpt)}`} />
+        <ResultCard label="Channel Pitch (hexagonal)" value={Number.isFinite(pitch_um) ? `${pitch_um.toFixed(2)} µm` : "—"} subtext="Sets the resolution of a single plate" />
+        <ResultCard label="Detection Efficiency" value={`${(detection * 100).toFixed(1)} %`} subtext="QE × open area (electrons that miss a channel are lost)" />
+        <ResultCard label="Pulse-Height Distribution" value={numPlates > 1 && saturated ? "Quasi-Gaussian" : "Near-exponential"} subtext={phdNote} />
       </div>
 
       <h2 className="text-xl font-semibold mb-2">Key Formulas</h2>
-      <div className="bg-gray-900 rounded p-4 mb-6 space-y-1 text-sm font-mono text-gray-400">
+      <div className="bg-module rounded p-4 mb-6 space-y-1 text-sm font-mono text-legend-2">
         <p>α = L/d; wall strikes n = 4V₀α²/V; yield per strike δ = A·√V_c = A·V/(2α√V₀)</p>
         <p>G<sub>plate</sub> = δ<sup>n</sup> = (A·V/(2α√V₀))^(4V₀α²/V)</p>
         <p>α<sub>opt</sub> = A·V/(2√(e·V₀)), G<sub>max</sub> = exp(A²V/(2e))</p>

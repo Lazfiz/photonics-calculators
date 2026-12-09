@@ -11,8 +11,8 @@ const mm = 1e-3;
 const nm = 1e-9;
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -59,7 +59,7 @@ export default function IlluminationPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Objective magnification (×)" value={objMagRaw} onChange={setObjMag} min={1} max={200} step="any" />
           <ValidatedNumberInput label="Objective NA" value={objNaRaw} onChange={setObjNa} min={0.01} max={1.7} step="0.01" />
           <ValidatedNumberInput label="Tube lens focal length (mm)" value={tubeFocalRaw} onChange={setTubeFocal} min={50} max={400} step="any" />
@@ -68,21 +68,21 @@ export default function IlluminationPage() {
           <ValidatedNumberInput label="Eyepiece field number (mm)" value={fieldNumberRaw} onChange={setFieldNumber} min={1} max={30} step="any" />
           <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={200} max={2000} step="any" />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
-          {row("Field of view FN/M (field diaphragm to open to)", fmt(fovUm, 0, " µm"), "text-blue-400")}
+          {row("Field of view FN/M (field diaphragm to open to)", fmt(fovUm, 0, " µm"), "text-legend")}
           {row("Objective focal length f_TL/M", fmt(fObjMm, 2, " mm"))}
           {row("Objective back aperture 2·f_obj·NA", fmt(backApertureMm, 2, " mm"))}
-          {row("Condenser iris image in it", `${fmt(irisImageMm, 2, " mm")} (${fmt(100 * s.irisFill, 0, " %")})`, "text-yellow-400")}
+          {row("Condenser iris image in it", `${fmt(irisImageMm, 2, " mm")} (${fmt(100 * s.irisFill, 0, " %")})`, "text-legend")}
           {row("Condenser iris diameter 2·f_c·NA_c", fmt(irisMm, 1, " mm"))}
-          {row("Usual condenser NA, 0.7–0.8 × NA_obj", `${fmt(s.usualNaLow, 2)}–${fmt(s.usualNaHigh, 2)}`, "text-green-400")}
-          {row("Abbe period limit λ/(NA_obj + NA_c)", fmt(abbeNm, 1, " nm"), "text-purple-400")}
-          {row("Rayleigh rule of thumb 1.22λ/(NA_obj + NA_c)", fmt(rayleighNm, 1, " nm"), "text-purple-400")}
-          <p className="text-sm text-gray-300">{advice}</p>
+          {row("Usual condenser NA, 0.7–0.8 × NA_obj", `${fmt(s.usualNaLow, 2)}–${fmt(s.usualNaHigh, 2)}`, "text-legend")}
+          {row("Abbe period limit λ/(NA_obj + NA_c)", fmt(abbeNm, 1, " nm"), "text-legend")}
+          {row("Rayleigh rule of thumb 1.22λ/(NA_obj + NA_c)", fmt(rayleighNm, 1, " nm"), "text-legend")}
+          <p className="text-sm text-legend">{advice}</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h2 className="text-lg font-semibold mb-4">Resolution vs condenser aperture</h2>
         <ChartPanel bare data={chart} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" },
@@ -91,13 +91,13 @@ export default function IlluminationPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-1 font-mono">
+        <div className="text-sm text-legend space-y-1 font-mono">
           <p>Field of view = FN / M_obj; pupil diameters 2·f·NA (Abbe sine condition)</p>
           <p>d = λ / (NA_obj + NA_c), or 1.22λ / (NA_obj + NA_c) as a two-point rule of thumb, NA_c ≤ NA_obj</p>
         </div>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Köhler illumination images the lamp into the condenser aperture diaphragm, which is in turn imaged into the
           objective&apos;s back focal plane, and images the field diaphragm onto the specimen. Open the field diaphragm
           just past the field of view; the aperture diaphragm sets the condenser NA, usually 0.7–0.8 of the

@@ -15,8 +15,8 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 
 function ResultRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between items-center py-1 border-b border-gray-800">
-      <span className="text-gray-400 text-sm">{label}</span>
+    <div className="flex justify-between items-center py-1 border-b border-seam">
+      <span className="text-legend-2 text-sm">{label}</span>
       <span className="font-mono text-sm">{value}</span>
     </div>
   );
@@ -70,12 +70,12 @@ export default function DegreeOfPolarizationPage() {
 
   const plotLayout: Partial<Plotly.Layout> = {
     paper_bgcolor: "transparent",
-    plot_bgcolor: "#111827",
-    font: { color: "#e5e7eb" },
+    plot_bgcolor: "#070d09",
+    font: { color: "#e4dfd4" },
     margin: { t: 30, b: 40, l: 50, r: 10 },
-    xaxis: { color: "#9ca3af", gridcolor: "#374151" },
-    yaxis: { color: "#9ca3af", gridcolor: "#374151" },
-    legend: { font: { color: "#9ca3af" } },
+    xaxis: { color: "#b8b2a6", gridcolor: "#3f6b4c" },
+    yaxis: { color: "#b8b2a6", gridcolor: "#3f6b4c" },
+    legend: { font: { color: "#b8b2a6" } },
   };
 
   const dopText = results ? `${fix(results.dop * 100, 1)}%` : "—";
@@ -84,7 +84,7 @@ export default function DegreeOfPolarizationPage() {
     <>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Stokes Parameters</h2>
           {[
             { label: "S₀ (total intensity)", val: s0, set: setS0 },
@@ -96,22 +96,22 @@ export default function DegreeOfPolarizationPage() {
               <ValidatedNumberInput label={label} value={val} onChange={set} />
             </div>
           ))}
-          {problem && <p className="mt-3 text-sm text-red-400">{problem}</p>}
+          {problem && <p className="mt-3 text-sm text-signal">{problem}</p>}
           <div className="mt-3 flex flex-wrap gap-2">
             <button onClick={() => { setS0(1); setS1(1); setS2(0); setS3(0); }}
-              className="px-3 py-1 text-xs bg-gray-800 border border-gray-700 rounded hover:border-blue-500">H-Pol</button>
+              className="px-3 py-1 text-xs bg-raised border border-legend-3/35 rounded hover:border-phosphor-dim">H-Pol</button>
             <button onClick={() => { setS0(1); setS1(0); setS2(1); setS3(0); }}
-              className="px-3 py-1 text-xs bg-gray-800 border border-gray-700 rounded hover:border-blue-500">+45°</button>
+              className="px-3 py-1 text-xs bg-raised border border-legend-3/35 rounded hover:border-phosphor-dim">+45°</button>
             <button onClick={() => { setS0(1); setS1(0); setS2(0); setS3(1); }}
-              className="px-3 py-1 text-xs bg-gray-800 border border-gray-700 rounded hover:border-blue-500">RCP</button>
+              className="px-3 py-1 text-xs bg-raised border border-legend-3/35 rounded hover:border-phosphor-dim">RCP</button>
             <button onClick={() => { setS0(1); setS1(0); setS2(0); setS3(0); }}
-              className="px-3 py-1 text-xs bg-gray-800 border border-gray-700 rounded hover:border-blue-500">Unpol</button>
+              className="px-3 py-1 text-xs bg-raised border border-legend-3/35 rounded hover:border-phosphor-dim">Unpol</button>
             <button onClick={() => { setS0(1); setS1(0.1905); setS2(0.1905); setS3(0.1905); }}
-              className="px-3 py-1 text-xs bg-gray-800 border border-gray-700 rounded hover:border-blue-500">33% DoP</button>
+              className="px-3 py-1 text-xs bg-raised border border-legend-3/35 rounded hover:border-phosphor-dim">33% DoP</button>
           </div>
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Results</h2>
           <div className="space-y-1">
             <ResultRow label="Degree of Polarization" value={results ? `${fix(results.dop * 100, 2)}%` : "—"} />
@@ -124,37 +124,37 @@ export default function DegreeOfPolarizationPage() {
             <ResultRow label="S₂/S₀" value={results ? fix(results.s2norm, 4) : "—"} />
             <ResultRow label="S₃/S₀" value={results ? fix(results.s3norm, 4) : "—"} />
           </div>
-          <div className="mt-4 p-3 bg-gray-800 rounded-lg text-center">
-            <div className="text-sm text-gray-400">DoP</div>
-            <div className={`text-3xl font-bold ${!results ? "text-gray-500" : results.dop > 0.9 ? "text-green-400" : results.dop > 0.5 ? "text-yellow-400" : "text-red-400"}`}>
+          <div className="mt-4 p-3 bg-raised rounded-lg text-center">
+            <div className="text-sm text-legend-2">DoP</div>
+            <div className={`text-3xl font-bold ${!results ? "text-legend-3" : results.dop > 0.9 ? "text-phosphor" : results.dop > 0.5 ? "text-signal" : "text-signal"}`}>
               {dopText}
             </div>
           </div>
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Decomposition</h2>
           <div className="relative w-48 h-48 mx-auto">
             <svg viewBox="0 0 200 200" className="w-full h-full">
               {/* Outer circle - total */}
-              <circle cx="100" cy="100" r="80" fill="none" stroke="#4b5563" strokeWidth="2" />
-              <text x="100" y="20" textAnchor="middle" fill="#9ca3af" fontSize="10">S₀ = {Number.isFinite(s0) ? s0.toFixed(2) : "—"}</text>
+              <circle cx="100" cy="100" r="80" fill="none" stroke="#9a9488" strokeWidth="2" />
+              <text x="100" y="20" textAnchor="middle" fill="#b8b2a6" fontSize="10">S₀ = {Number.isFinite(s0) ? s0.toFixed(2) : "—"}</text>
               {/* Polarized portion */}
-              {results && <circle cx="100" cy="100" r={results.dop * 80} fill="rgba(59,130,246,0.3)" stroke="#3b82f6" strokeWidth="2" />}
+              {results && <circle cx="100" cy="100" r={results.dop * 80} fill="rgba(59,130,246,0.3)" stroke="#4a9fe8" strokeWidth="2" />}
               {/* Unpolarized portion */}
               <text x="100" y="105" textAnchor="middle" fill="white" fontSize="12" fontWeight="bold">
                 {results ? `${fix(results.dop * 100, 0)}%` : "—"}
               </text>
-              <text x="100" y="120" textAnchor="middle" fill="#9ca3af" fontSize="9">polarized</text>
+              <text x="100" y="120" textAnchor="middle" fill="#b8b2a6" fontSize="9">polarized</text>
             </svg>
           </div>
         </div>
       </div>
 
       {spectralMode && (
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5 mt-6">
+        <div className="bg-module border border-seam rounded-lg p-5 mt-6">
           <h2 className="text-lg font-semibold mb-2">Spectral DoP Analysis</h2>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-legend-2 mb-4">
             Light flat in wavelength over the band passes a retarder of constant Δn·d with its fast axis at 45°. Each wavelength keeps the input&apos;s degree of polarization; their incoherent sum depolarizes.
           </p>
           <div className="grid gap-4 sm:grid-cols-3 mb-4">
@@ -164,16 +164,16 @@ export default function DegreeOfPolarizationPage() {
           </div>
           {spectral && spectral.bandwidths.length > 1 && bw > 0 && (
             <ChartPanel bare data={[
-              { x: spectral.bandwidths, y: spectral.dopVals, name: "DoP", type: "scatter", mode: "lines", line: { color: "#f59e0b", width: 2 } },
+              { x: spectral.bandwidths, y: spectral.dopVals, name: "DoP", type: "scatter", mode: "lines", line: { color: "#b8921c", width: 2 } },
             ]} layout={{ ...plotLayout, height: 250, xaxis: { ...plotLayout.xaxis, title: "Bandwidth, full width (nm)" }, yaxis: { ...plotLayout.yaxis, title: "Band-averaged DoP", range: [0, 1.05] } }} />
           )}
-          {!results && <p className="mt-2 text-sm text-gray-500">—</p>}
+          {!results && <p className="mt-2 text-sm text-legend-3">—</p>}
           {spectral && Number.isNaN(spectral.avgDop) && (
-            <p className="mt-2 text-sm text-yellow-400">Too many retardance cycles across this band to average; lower the retardance or the bandwidth.</p>
+            <p className="mt-2 text-sm text-signal">Too many retardance cycles across this band to average; lower the retardance or the bandwidth.</p>
           )}
           {spectral && (
-            <div className="mt-2 text-sm text-gray-400">
-              Band-averaged DoP: <span className="text-white font-bold">{Number.isNaN(spectral.avgDop) ? "—" : `${fix(spectral.avgDop * 100, 2)}%`}</span>
+            <div className="mt-2 text-sm text-legend-2">
+              Band-averaged DoP: <span className="text-legend font-bold">{Number.isNaN(spectral.avgDop) ? "—" : `${fix(spectral.avgDop * 100, 2)}%`}</span>
               <span className="block font-mono">
                 Output Stokes: S₀ = {fix(spectral.avgS[0], 4)}, S₁ = {fix(spectral.avgS[1], 4)}, S₂ = {fix(spectral.avgS[2], 4)}, S₃ = {fix(spectral.avgS[3], 4)}
               </span>
@@ -183,19 +183,19 @@ export default function DegreeOfPolarizationPage() {
       )}
 
       {!spectralMode && (
-        <button onClick={() => setSpectralMode(true)} className="mt-4 px-4 py-2 bg-gray-800 border border-gray-700 rounded text-sm hover:border-blue-500">
+        <button onClick={() => setSpectralMode(true)} className="mt-4 px-4 py-2 bg-raised border border-legend-3/35 rounded text-sm hover:border-phosphor-dim">
           Show Spectral Analysis →
         </button>
       )}
       {spectralMode && (
-        <button onClick={() => setSpectralMode(false)} className="mt-4 px-4 py-2 bg-gray-800 border border-gray-700 rounded text-sm hover:border-blue-500">
+        <button onClick={() => setSpectralMode(false)} className="mt-4 px-4 py-2 bg-raised border border-legend-3/35 rounded text-sm hover:border-phosphor-dim">
           ← Hide Spectral Analysis
         </button>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-5 mt-6">
+      <div className="bg-module border border-seam rounded-lg p-5 mt-6">
         <h2 className="text-lg font-semibold mb-3">Key Formulas</h2>
-        <div className="space-y-2 text-sm text-gray-300 font-mono">
+        <div className="space-y-2 text-sm text-legend font-mono">
           <p>DoP = √(S₁² + S₂² + S₃²) / S₀</p>
           <p>I_pol = √(S₁² + S₂² + S₃²) &nbsp; I_unpol = S₀ − I_pol</p>
           <p>Orientation: ψ = ½ · atan2(S₂, S₁)</p>
@@ -203,7 +203,7 @@ export default function DegreeOfPolarizationPage() {
           <p>Ellipticity: e = tan(χ)</p>
           <p>Spectral: ⟨S⟩ = ⟨M(λ)⟩ · S, Γ(λ) = 2π m λ₀/λ</p>
         </div>
-        <p className="mt-3 text-xs text-gray-500">{CONVENTION_NOTE}</p>
+        <p className="mt-3 text-xs text-legend-3">{CONVENTION_NOTE}</p>
       </div>
     </>
   );

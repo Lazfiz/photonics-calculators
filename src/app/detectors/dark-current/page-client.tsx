@@ -51,17 +51,17 @@ export default function DarkCurrentPage() {
         <ValidatedNumberInput label="Warmest Temperature (°C)" value={tempMaxRaw} onChange={setTempMax} min={-150} max={150} step="5" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label={`Dark @ ${tempMin} °C`} value={fmtE(dcAtMin, "e⁻/s")} tone="blue" />
-        <ResultCard label={`Dark @ ${tempMax} °C`} value={fmtE(dcAtMax, "e⁻/s")} tone="red" />
-        <ResultCard label={`Ratio (${tempMax} / ${tempMin} °C)`} value={Number.isFinite(ratio) ? `×${ratio.toExponential(1)}` : "—"} tone="yellow" />
+        <ResultCard label={`Dark @ ${tempMin} °C`} value={fmtE(dcAtMin, "e⁻/s")} />
+        <ResultCard label={`Dark @ ${tempMax} °C`} value={fmtE(dcAtMax, "e⁻/s")} />
+        <ResultCard label={`Ratio (${tempMax} / ${tempMin} °C)`} value={Number.isFinite(ratio) ? `×${ratio.toExponential(1)}` : "—"} />
         <ResultCard
           label="Dark noise = read noise at"
           value={Number.isFinite(crossoverTemp) && crossoverTemp >= tempMin && crossoverTemp <= tempMax ? `${crossoverTemp.toFixed(1)} °C` : "Outside range"}
-          tone="purple"
+
           subtext="Colder than this, read noise dominates"
         />
       </div>
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend space-y-1">
         <p className="font-mono">D(T) = D₂₅ · 2^((T − 25 °C) / T_d) &nbsp; σ_dark = √(D · t)</p>
         <p>
           The doubling law is the local form of the n_i scaling. For silicon at 25 °C (Varshni E_g(T)) it gives T_d ≈{" "}

@@ -97,16 +97,16 @@ export default function FourWaveMixingPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
         <ResultCard label="Signal gain G_s" value={Number.isFinite(gain) ? `${fmt(dB(gain), 4)} dB` : "—"}
-          subtext={lossy ? "net of fiber loss on signal and pump" : Number.isFinite(g) ? `gain coefficient g = ${fmt(g * 1e3, 4)} /km` : "outside the gain band: G oscillates with L"} tone="blue" />
+          subtext={lossy ? "net of fiber loss on signal and pump" : Number.isFinite(g) ? `gain coefficient g = ${fmt(g * 1e3, 4)} /km` : "outside the gain band: G oscillates with L"} />
         <ResultCard label="Idler λ_i and power" value={valid ? `${fmt(lambdaI * 1e9, 6)} nm` : "—"}
-          subtext={valid ? `P_i = ${fmtPower(Pi)} = (λ_s/λ_i)(G_s − 1)P_s` : "needs λ_s > λ_p/2"} tone="green" />
-        <ResultCard label="Nonlinear coefficient γ" value={`${fmt(gamma * 1e3, 4)} /(W·km)`} subtext={`γP_pL = ${fmt(gammaP * L, 4)} rad`} tone="purple" />
-        <ResultCard label="Phase mismatch κ = Δβ + 2γP_p" value={`${fmt(kappa * 1e3, 4)} /km`} subtext={`linear Δβ = β₂Ω² + β₄Ω⁴/12 = ${fmt(deltaBeta * 1e3, 4)} /km`} tone="orange" />
+          subtext={valid ? `P_i = ${fmtPower(Pi)} = (λ_s/λ_i)(G_s − 1)P_s` : "needs λ_s > λ_p/2"} />
+        <ResultCard label="Nonlinear coefficient γ" value={`${fmt(gamma * 1e3, 4)} /(W·km)`} subtext={`γP_pL = ${fmt(gammaP * L, 4)} rad`} />
+        <ResultCard label="Phase mismatch κ = Δβ + 2γP_p" value={`${fmt(kappa * 1e3, 4)} /km`} subtext={`linear Δβ = β₂Ω² + β₄Ω⁴/12 = ${fmt(deltaBeta * 1e3, 4)} /km`} />
         <ResultCard label={lossy ? "Gain where κ = 0 at the input" : "Peak gain (κ = 0)"} value={Number.isFinite(omegaPk) ? `${fmt(dB(peakGain), 4)} dB` : "—"}
-          subtext={Number.isFinite(omegaPk) ? `${lossy ? "net, with loss" : "cosh²(γP_pL)"} at ±${fmt(omegaPk / (2 * Math.PI * 1e12), 4)} THz (λ_s ≈ λ_p + ${fmt(peakShift * 1e9, 4)} nm)` : "no phase-matched detuning"} tone="cyan" />
+          subtext={Number.isFinite(omegaPk) ? `${lossy ? "net, with loss" : "cosh²(γP_pL)"} at ±${fmt(omegaPk / (2 * Math.PI * 1e12), 4)} THz (λ_s ≈ λ_p + ${fmt(peakShift * 1e9, 4)} nm)` : "no phase-matched detuning"} />
       </div>
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>Two pump photons at ω_p become a signal and an idler photon, 2ω_p = ω_s + ω_i. With an undepleted CW pump the
           signal grows as G_s = 1 + [(γP_p/g) sinh(gL)]², with g² = (γP_p)² − (κ/2)² and κ = Δβ + 2γP_p: the linear
           mismatch Δβ = β_s + β_i − 2β_p plus the pump&apos;s self- and cross-phase modulation. Gain is exponential where
@@ -116,7 +116,7 @@ export default function FourWaveMixingPage() {
           loss α the pump decays as P_p e^(−αz), so γP_p and κ change along the fiber: the coupled equations are integrated
           numerically (exact transfer matrices over short segments) and the gains are net of the signal&apos;s own loss; in the weak-pump limit the idler follows
           Inoue&apos;s (γP_pL_eff)² η. Polarization and Raman gain are not modelled.</p>
-        {warnings.map((msg) => <p key={msg} className="text-yellow-400">{msg}</p>)}
+        {warnings.map((msg) => <p key={msg} className="text-signal">{msg}</p>)}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2 mb-8">

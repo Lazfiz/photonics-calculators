@@ -92,30 +92,30 @@ export default function LowWaterPeakPage() {
         <ResultCard
           label="Loss at 1383 nm"
           value={fmt(lwp.at1383, 3, " dB/km")}
-          tone="green"
+
           subtext={`OH content ${fmtPpb(ohLwp)}; older fibre ${fmt(legacy.at1383, 3, " dB/km")} (${fmtPpb(ohLegacy)})`}
         />
         <ResultCard
           label="Water-Peak Check (G.652.D)"
           value={meetsD ? "Meets" : "Fails"}
-          tone={meetsD ? "green" : "red"}
+          status={meetsD ? "green" : "red"}
           subtext={`α(1383) ${meetsD ? "≤" : ">"} ${G652D_MAX.toFixed(2)} dB/km cable limit; ${meetsZwp ? "also ≤" : "but >"} this fibre's α(1310) = ${fmt(lwp.at1310, 3, " dB/km")} (stricter data-sheet criterion)`}
         />
         <ResultCard
           label="Worst CWDM Channel"
           value={fmt(lwp.channels[lwp.worst], 2, " dB")}
-          tone="yellow"
+
           subtext={`${worstNm} nm over ${length} km; older fibre ${fmt(legacy.channels[legacy.worst], 2, " dB")} at ${legacyWorstNm} nm`}
         />
         <ResultCard
           label="E-band Mean (1360–1460 nm)"
           value={fmt(lwp.eBandMean, 3, " dB/km")}
-          tone="blue"
+
           subtext={`older fibre ${fmt(legacy.eBandMean, 3, " dB/km")}`}
         />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Attenuation Spectrum: Older vs Low-Water-Peak Fibre</h3>
         <ChartPanel bare data={spectrumData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -125,12 +125,12 @@ export default function LowWaterPeakPage() {
           legend: { x: 0.6, y: 0.98 },
           margin: { t: 20, r: 20, b: 50, l: 70 }, height: 360,
         }} />
-        <p className="mt-2 text-sm text-gray-400">
+        <p className="mt-2 text-sm text-legend-2">
           O-band 1260–1360 nm, E-band 1360–1460 nm (the water peak), S-band 1460–1530 nm, C-band 1530–1565 nm, L-band 1565–1625 nm.
         </p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">OH Absorption Bands, 0.8–2.9 µm</h3>
         <ChartPanel bare data={ohBandData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -143,7 +143,7 @@ export default function LowWaterPeakPage() {
         <div className="overflow-x-auto mt-4">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-gray-400 border-b border-gray-800">
+              <tr className="text-legend-2 border-b border-seam">
                 <th className="text-left py-2 pr-3">Band (nm)</th>
                 <th className="text-left py-2 pr-3">Assignment</th>
                 <th className="text-right py-2 pr-3">dB/km per ppm OH</th>
@@ -154,7 +154,7 @@ export default function LowWaterPeakPage() {
             </thead>
             <tbody>
               {OH_BANDS.map((b) => (
-                <tr key={b.wavelength} className="border-b border-gray-800/50">
+                <tr key={b.wavelength} className="border-b border-seam/50">
                   <td className="py-2 pr-3">{Math.round(b.wavelength * 1e9)}</td>
                   <td className="py-2 pr-3">{b.assignment}</td>
                   <td className="py-2 pr-3 text-right">{b.dbPerKmPerPpm.toPrecision(3)}</td>
@@ -166,13 +166,13 @@ export default function LowWaterPeakPage() {
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-sm text-gray-400">
+        <p className="mt-2 text-sm text-legend-2">
           Peak OH excess of each band, scaled from the 1383 nm input by the OH content. Band positions and strengths from Humbach et al. (1996), Table 3; bands weaker than 1 dB/km per ppm are left out.
           Beyond about 2 µm the multiphonon absorption of silica itself dominates, so fibres do not transmit at the 2.72 µm fundamental.
         </p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">CWDM Channel Span Loss (ITU-T G.694.2 grid, {length} km)</h3>
         <ChartPanel bare data={cwdmData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -185,9 +185,9 @@ export default function LowWaterPeakPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">α = A/λ⁴ + α_IR + α_UV + Σ C_OH · S_i · f_i(λ),  C_OH = α_OH(1383)/62.7 dB/km per ppm, f_i(λ_i) = 1</p>
           <p>
             Both fibres share the intrinsic silica loss (Rayleigh scattering, infrared and ultraviolet tails; see the attenuation
@@ -200,7 +200,7 @@ export default function LowWaterPeakPage() {
             and this model is bare fibre, so the check is indicative. Older G.652.A/B fibres had no limit there, which made the
             E-band and the CWDM channels around 1371–1411 nm unusable over long spans.
           </p>
-          <p className="text-gray-400">
+          <p className="text-legend-2">
             Illustrative: the 1383 nm band f(λ) is Humbach&apos;s four-Gaussian fit to a wet fibre, 24 nm FWHM with a longer tail toward
             long wavelengths; the other bands are Gaussians exp(−(λ − λ_i)²/2σ_i²) of the same width in wavenumber (an assumption),
             and the 1383 nm peak heights are inputs, not data for a particular fibre. Not included: splices, connectors, bends, and OH bands weaker than 1 dB/km per ppm.

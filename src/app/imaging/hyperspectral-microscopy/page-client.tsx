@@ -57,14 +57,14 @@ export default function HyperspectralMicroscopyPage() {
     <>
       <div className="grid gap-4 sm:grid-cols-5 mb-6">
         {[
-          ["Band width Δλ", fmt(bandwidth, 2, " nm"), "text-blue-400"],
-          ["Raw data, all frames", fmt(sizeMiB, 1, " MiB"), "text-green-400"],
-          ["One cube", fmt(cubeMiB, 1, " MiB"), "text-green-300"],
-          ["Acquisition time", fmt(totalTime, 1, " s"), "text-yellow-400"],
-          ["SNR per band, frames summed", fmt(snrSum, 1), "text-purple-400"],
+          ["Band width Δλ", fmt(bandwidth, 2, " nm"), "text-legend"],
+          ["Raw data, all frames", fmt(sizeMiB, 1, " MiB"), "text-legend"],
+          ["One cube", fmt(cubeMiB, 1, " MiB"), "text-legend"],
+          ["Acquisition time", fmt(totalTime, 1, " s"), "text-legend"],
+          ["SNR per band, frames summed", fmt(snrSum, 1), "text-legend"],
         ].map(([label, value, color]) => (
-          <div key={label} className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-            <p className="text-sm text-gray-400">{label}</p>
+          <div key={label} className="bg-module border border-seam rounded-lg p-4">
+            <p className="text-sm text-legend-2">{label}</p>
             <p className={`text-2xl font-bold ${color}`}>{value}</p>
           </div>
         ))}
@@ -75,9 +75,9 @@ export default function HyperspectralMicroscopyPage() {
         <ValidatedNumberInput label="End wavelength (nm)" value={endRaw} onChange={setEnd} min={400} max={1200} />
         <ValidatedNumberInput label="Spectral bands" value={bandsRaw} onChange={setBands} min={1} max={512} step="1" />
         <ValidatedNumberInput label="Spatial pixels per side" value={pixelsRaw} onChange={setPixels} min={16} max={4096} step="1" />
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Bit depth (packed)</span>
-          <select value={bitDepth} onChange={(e) => setBitDepth(+e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Bit depth (packed)</span>
+          <select value={bitDepth} onChange={(e) => setBitDepth(+e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             {HYPERSPECTRAL_BIT_DEPTHS.map((b) => <option key={b} value={b}>{b}-bit</option>)}
           </select>
         </label>
@@ -91,7 +91,7 @@ export default function HyperspectralMicroscopyPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-2 text-sm">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-2 text-sm">
           <h3 className="text-lg font-semibold mb-1">Per band</h3>
           {[
             ["Signal per band and frame", fmt(signal, 0, " e⁻")],
@@ -100,13 +100,13 @@ export default function HyperspectralMicroscopyPage() {
             ["Compressed size", fmt(compressedMiB, 1, " MiB")],
             ["Raw data rate (exposure-limited)", fmt(dataRate, 2, " MiB/s")],
           ].map(([label, value]) => (
-            <div key={label} className="flex justify-between border-b border-gray-800 pb-2">
-              <span className="text-gray-400">{label}</span>
+            <div key={label} className="flex justify-between border-b border-seam pb-2">
+              <span className="text-legend-2">{label}</span>
               <span className="font-mono">{value}</span>
             </div>
           ))}
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-2">SNR per band vs number of bands</h3>
           <ChartPanel data={snrChart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: "Spectral bands", gridcolor: "#374151" }, yaxis: { title: "SNR, frames summed", gridcolor: "#374151", type: "log" },
@@ -115,7 +115,7 @@ export default function HyperspectralMicroscopyPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <h3 className="text-sm font-semibold mb-2">Data cube size vs bands</h3>
         <ChartPanel data={sizeChart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
           xaxis: { title: "Spectral bands", gridcolor: "#374151" }, yaxis: { title: "Raw size (MiB)", gridcolor: "#374151" },
@@ -123,14 +123,14 @@ export default function HyperspectralMicroscopyPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="space-y-1 text-sm text-gray-300 font-mono">
+        <div className="space-y-1 text-sm text-legend font-mono">
           <p>V = N_x N_y N_λ bits N_frames / 8 bytes (1 MiB = 2²⁰ bytes), T = N_frames N_λ t</p>
           <p>Δλ = (λ_max − λ_min)/N_λ, S = Φ_λ Δλ t QE</p>
           <p>SNR = √N_frames · S / √(S + I_dark t + σ_read²)</p>
         </div>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Band-sequential acquisition (tunable filter or scanned bands) of a flat spectrum: each band collects the photons in
           its own width Δλ. At a fixed exposure per band, more bands means narrower bands and fewer photons each; at a fixed
           total time the exposure per band drops as well, so the shot-noise-limited SNR falls as 1/N_λ. Snapshot and

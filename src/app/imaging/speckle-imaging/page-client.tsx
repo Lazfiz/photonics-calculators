@@ -14,10 +14,10 @@ const mm = 1e-3;
 const fmt = (x: number, digits: number, unit = "") => (Number.isFinite(x) ? `${x.toFixed(digits)}${unit}` : "—");
 
 const card = (label: string, value: string, sub: string, color: string) => (
-  <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-    <p className="text-sm text-gray-400">{label}</p>
+  <div className="bg-module border border-seam rounded-lg p-4">
+    <p className="text-sm text-legend-2">{label}</p>
     <p className={`text-2xl font-bold ${color}`}>{value}</p>
-    <p className="text-xs text-gray-500 mt-1">{sub}</p>
+    <p className="text-xs text-legend-3 mt-1">{sub}</p>
   </div>
 );
 
@@ -64,10 +64,10 @@ export default function SpeckleImagingPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-        {card("Objective speckle λz/D", fmt(objective / um, 2, " µm"), `first zero ${fmt(objectiveFirstZero / um, 2, " µm")}`, "text-blue-400")}
-        {card("Subjective speckle λ(1 + M)N", fmt(subjective / um, 2, " µm"), `first zero ${fmt(subjectiveFirstZero / um, 2, " µm")}`, "text-purple-400")}
-        {card("Contrast, one pattern", fmt(contrast, 3), `σ_φ = 4πσ_h/λ = ${fmt(phaseRms, 2, " rad")}, N_c = ${fmt(cells, 0)}`, "text-green-400")}
-        {card(`Contrast, ${averages} patterns`, fmt(averaged, 3), "C/√N, uncorrelated patterns", "text-yellow-400")}
+        {card("Objective speckle λz/D", fmt(objective / um, 2, " µm"), `first zero ${fmt(objectiveFirstZero / um, 2, " µm")}`, "text-legend")}
+        {card("Subjective speckle λ(1 + M)N", fmt(subjective / um, 2, " µm"), `first zero ${fmt(subjectiveFirstZero / um, 2, " µm")}`, "text-legend")}
+        {card("Contrast, one pattern", fmt(contrast, 3), `σ_φ = 4πσ_h/λ = ${fmt(phaseRms, 2, " rad")}, N_c = ${fmt(cells, 0)}`, "text-legend")}
+        {card(`Contrast, ${averages} patterns`, fmt(averaged, 3), "C/√N, uncorrelated patterns", "text-legend")}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
@@ -82,15 +82,15 @@ export default function SpeckleImagingPage() {
       </div>
 
       {(wideAngle || lowPhase) && (
-        <div className="space-y-1 mb-6 text-sm text-yellow-300" role="status">
+        <div className="space-y-1 mb-6 text-sm text-signal" role="status">
           {wideAngle && <p>D/z = {fmt(spotRatio, 2)} is above 0.3: λz/D is a paraxial estimate and loses accuracy at this angle.</p>}
           {lowPhase && <p>σ_φ is below 1 rad: the diffuse part isn&apos;t circular Gaussian yet, and the Rician form overestimates the contrast.</p>}
         </div>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="space-y-2 text-gray-300 text-sm">
+        <div className="space-y-2 text-legend text-sm">
           <p>
             Objective speckle forms in free space at distance z from a uniformly lit spot of diameter D. Its intensity
             correlation is |2J₁(v)/v|² with v = πDr/(λz): λz/D sets the scale and the first zero is at 1.22λz/D.
@@ -113,7 +113,7 @@ export default function SpeckleImagingPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Speckle contrast vs surface roughness</h3>
         <ChartPanel bare data={chart} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" },

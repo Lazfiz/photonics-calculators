@@ -48,9 +48,9 @@ export default function GainTemperaturePage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <div className="rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <label htmlFor="detector" className="block text-sm text-gray-300">Detector Type</label>
-          <select id="detector" value={detector} onChange={(e) => setDetector(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <div className="rounded-lg border border-seam bg-module p-4">
+          <label htmlFor="detector" className="block text-sm text-legend">Detector Type</label>
+          <select id="detector" value={detector} onChange={(e) => setDetector(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="apd">APD at fixed bias</option>
             <option value="pmt">PMT at fixed high voltage</option>
           </select>
@@ -70,19 +70,19 @@ export default function GainTemperaturePage() {
         <ValidatedNumberInput label="Plot To (°C)" value={tempMaxRaw} onChange={setTempMax} min={-100} max={150} step="5" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label={`Gain @ ${tempMin} °C`} value={fmtGain(gainAtMin)} tone="blue" />
-        <ResultCard label={`Gain @ ${tempMax} °C`} value={fmtGain(gainAtMax)} tone="red" />
-        <ResultCard label={`Gain Ratio ${tempMin}/${tempMax} °C`} value={Number.isFinite(ratio) ? `×${ratio.toFixed(3)}` : "—"} tone="yellow" />
-        <ResultCard label={`Gain Coefficient @ ${tempRef} °C`} value={Number.isFinite(coeffPercent) ? `${coeffPercent.toFixed(2)} %/°C` : "—"} tone="green" />
+        <ResultCard label={`Gain @ ${tempMin} °C`} value={fmtGain(gainAtMin)} />
+        <ResultCard label={`Gain @ ${tempMax} °C`} value={fmtGain(gainAtMax)} />
+        <ResultCard label={`Gain Ratio ${tempMin}/${tempMax} °C`} value={Number.isFinite(ratio) ? `×${ratio.toFixed(3)}` : "—"} />
+        <ResultCard label={`Gain Coefficient @ ${tempRef} °C`} value={Number.isFinite(coeffPercent) ? `${coeffPercent.toFixed(2)} %/°C` : "—"} />
       </div>
       {detector === "apd" && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-          <ResultCard label="Fitted Miller Exponent n" value={Number.isFinite(n) ? n.toFixed(4) : "—"} tone="purple" />
-          <ResultCard label="Fixed Bias V" value={`${(breakdown - margin).toFixed(2)} V`} tone="cyan" />
-          <ResultCard label="Breakdown Reached Below" value={Number.isFinite(breakdownTemp) ? `${breakdownTemp.toFixed(1)} °C` : "—"} tone="orange" />
+          <ResultCard label="Fitted Miller Exponent n" value={Number.isFinite(n) ? n.toFixed(4) : "—"} />
+          <ResultCard label="Fixed Bias V" value={`${(breakdown - margin).toFixed(2)} V`} />
+          <ResultCard label="Breakdown Reached Below" value={Number.isFinite(breakdownTemp) ? `${breakdownTemp.toFixed(1)} °C` : "—"} />
         </div>
       )}
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 font-mono space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend font-mono space-y-1">
         <p>APD: V_br(T) = V_br,ref + γ·(T − T_ref), M(T) = 1 / [1 − (V/V_br(T))^n]</p>
         <p>n fitted through the operating point: n = ln(1 − 1/M_ref) / ln(V/V_br,ref)</p>
         <p>(1/M)·dM/dT = −n·(M − 1)·γ / V_br: the drift grows with the gain</p>

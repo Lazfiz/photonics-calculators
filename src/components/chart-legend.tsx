@@ -13,7 +13,7 @@ export type LegendItem = {
 export default function ChartLegend({ items }: { items: readonly LegendItem[] }) {
   if (items.length === 0) return null;
   return (
-    <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-gray-300" aria-label="Legend">
+    <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-legend" aria-label="Legend">
       {items.map((item, i) => (
         <li key={`${i}-${item.name}`} className="flex items-center gap-2">
           <svg width="20" height="10" aria-hidden="true" className="shrink-0">

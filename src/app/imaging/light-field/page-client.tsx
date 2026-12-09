@@ -14,10 +14,10 @@ const mm = 1e-3;
 const fmt = (x: number, digits: number, unit = "") => (Number.isFinite(x) ? `${x.toFixed(digits)}${unit}` : "—");
 
 const card = (label: string, value: string, sub: string, color: string) => (
-  <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-    <p className="text-sm text-gray-400">{label}</p>
+  <div className="bg-module border border-seam rounded-lg p-4">
+    <p className="text-sm text-legend-2">{label}</p>
     <p className={`text-2xl font-bold ${color}`}>{value}</p>
-    <p className="text-xs text-gray-500 mt-1">{sub}</p>
+    <p className="text-xs text-legend-3 mt-1">{sub}</p>
   </div>
 );
 
@@ -55,19 +55,19 @@ export default function LightFieldPage() {
   return (
     <>
       {naTooHigh && (
-        <p className="mb-4 text-sm text-red-400">The NA must be below the medium index n ({fmt(n, 2)}): results are blank.</p>
+        <p className="mb-4 text-sm text-signal">The NA must be below the medium index n ({fmt(n, 2)}): results are blank.</p>
       )}
-      {noAngle && <p className="mb-4 text-sm text-yellow-400">{noAngle}</p>}
+      {noAngle && <p className="mb-4 text-sm text-signal">{noAngle}</p>}
       {r.pixelLimited && (
-        <p className="mb-4 text-sm text-yellow-400">Pixel limited. A refocused slice still has e = W, so its depth of field uses the diffraction count W/R_obj; a single view uses the pixel-limited N_u.</p>
+        <p className="mb-4 text-sm text-legend">Pixel limited. A refocused slice still has e = W, so its depth of field uses the diffraction count W/R_obj; a single view uses the pixel-limited N_u.</p>
       )}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-6">
-        {card("Lateral sample on the specimen W/M", fmt(r.lateralSample / um, 2, " µm"), `Sparrow limit without lenslets ${SPARROW_FACTOR}λ/NA = ${fmt((r.sparrowImage / magnification) / um, 2, " µm")}`, "text-blue-400")}
-        {card("Resolvable spots per lenslet N_u", fmt(r.nu, 2), `diffraction W/R_obj ${fmt(r.spotsDiffraction, 2)}, pixels W/(2p) ${fmt(r.spotsPixels, 2)}: ${r.pixelLimited ? "pixel limited" : "diffraction limited"}`, "text-green-400")}
-        {card("Refocused slice depth of field", fmt(r.dofRefocused / um, 2, " µm"), `(2 + W/R_obj)λn/(2NA²); conventional λn/NA² ${fmt(r.dofConventional / um, 2, " µm")}`, "text-yellow-400")}
-        {card("Single-view depth of field", fmt(r.dofView / um, 1, " µm"), "(2 + N_u²)λn/(2NA²): about N_u non-overlapping refocused slices", "text-purple-400")}
-        {card("Matched microlens f-number", Number.isFinite(r.lensletFNumber) ? `f/${r.lensletFNumber.toFixed(1)}` : "—", `M/(2NA); focal length ${fmt(r.lensletFocal / mm, 2, " mm")} for this pitch`, "text-pink-400")}
-        {card("Sensor pixels per lenslet", fmt(pitchUm / pixelUm, 1), `R_obj = ${SPARROW_FACTOR}λM/NA = ${fmt(r.sparrowImage / um, 2, " µm")} in the image`, "text-gray-300")}
+        {card("Lateral sample on the specimen W/M", fmt(r.lateralSample / um, 2, " µm"), `Sparrow limit without lenslets ${SPARROW_FACTOR}λ/NA = ${fmt((r.sparrowImage / magnification) / um, 2, " µm")}`, "text-legend")}
+        {card("Resolvable spots per lenslet N_u", fmt(r.nu, 2), `diffraction W/R_obj ${fmt(r.spotsDiffraction, 2)}, pixels W/(2p) ${fmt(r.spotsPixels, 2)}: ${r.pixelLimited ? "pixel limited" : "diffraction limited"}`, "text-legend")}
+        {card("Refocused slice depth of field", fmt(r.dofRefocused / um, 2, " µm"), `(2 + W/R_obj)λn/(2NA²); conventional λn/NA² ${fmt(r.dofConventional / um, 2, " µm")}`, "text-legend")}
+        {card("Single-view depth of field", fmt(r.dofView / um, 1, " µm"), "(2 + N_u²)λn/(2NA²): about N_u non-overlapping refocused slices", "text-legend")}
+        {card("Matched microlens f-number", Number.isFinite(r.lensletFNumber) ? `f/${r.lensletFNumber.toFixed(1)}` : "—", `M/(2NA); focal length ${fmt(r.lensletFocal / mm, 2, " mm")} for this pitch`, "text-legend")}
+        {card("Sensor pixels per lenslet", fmt(pitchUm / pixelUm, 1), `R_obj = ${SPARROW_FACTOR}λM/NA = ${fmt(r.sparrowImage / um, 2, " µm")} in the image`, "text-legend")}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-6">
@@ -79,9 +79,9 @@ export default function LightFieldPage() {
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={200} max={2000} step="any" />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="space-y-2 text-gray-300 text-sm">
+        <div className="space-y-2 text-legend text-sm">
           <p>
             A microlens array sits at the objective&apos;s image plane and the sensor one microlens focal length behind
             it (Levoy et al. 2006). Each lenslet is one spatial sample, W/M on the specimen, and the pixels behind it
@@ -102,7 +102,7 @@ export default function LightFieldPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Spatial–axial trade-off vs microlens pitch</h3>
         <ChartPanel bare data={chart} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" },

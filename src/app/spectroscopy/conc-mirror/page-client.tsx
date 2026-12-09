@@ -62,18 +62,18 @@ export default function ConcMirrorPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="Focal Length f = R/2" value={`${fmt(f)} mm`} tone="blue" subtext={`f/${fmt(f / D, 3)}`} />
-        <ResultCard label="Rim Half-Angle α" value={Number.isFinite(alpha) ? `${fmt(alpha / DEG)}°` : "—"} tone="purple"
+        <ResultCard label="Focal Length f = R/2" value={`${fmt(f)} mm`} subtext={`f/${fmt(f / D, 3)}`} />
+        <ResultCard label="Rim Half-Angle α" value={Number.isFinite(alpha) ? `${fmt(alpha / DEG)}°` : "—"}
           subtext={Number.isFinite(alpha) ? `NA = sin α = ${fmt(Math.sin(alpha))}; includes the mirror sag` : "the rim reaches the focal plane: D must be < √3 R"} />
-        <ResultCard label="Solid Angle Ω = 2π(1 − cos α)" value={`${fmt(omega)} sr`} tone="green"
+        <ResultCard label="Solid Angle Ω = 2π(1 − cos α)" value={`${fmt(omega)} sr`}
           subtext={Number.isFinite(omega) ? `paraxial π(D/2f)² = ${fmt(smallAngle)} sr (${fmt(100 * (smallAngle / omega - 1), 3)} % off)` : undefined} />
-        <ResultCard label="Slit Étendue w·h·π sin²α" value={`${fmt(etendue)} mm²·sr`} tone="cyan" subtext="Lambertian slit, mirror filled" />
-        <ResultCard label="Slit-Limited Resolving Power" value={fmt(R)} tone="orange" subtext="R = 2f tan θ/w (Littrow)" />
-        <ResultCard label="Jacquinot Advantage" value={`${fmt(ratio)}×`} tone="yellow"
+        <ResultCard label="Slit Étendue w·h·π sin²α" value={`${fmt(etendue)} mm²·sr`} subtext="Lambertian slit, mirror filled" />
+        <ResultCard label="Slit-Limited Resolving Power" value={fmt(R)} subtext="R = 2f tan θ/w (Littrow)" />
+        <ResultCard label="Jacquinot Advantage" value={`${fmt(ratio)}×`}
           subtext={`FTS of the same mirror area and R: π f/(h tan θ); 2πf/h = ${fmt((2 * Math.PI * f) / h)}`} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <ChartPanel data={chart} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
           xaxis: { title: "f-number N = f/D", gridcolor: "#374151", type: "log" },

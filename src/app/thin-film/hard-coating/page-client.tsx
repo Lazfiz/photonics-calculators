@@ -69,14 +69,14 @@ export default function HardCoatingPage() {
 
   return (
     <>
-      <h3 className="text-sm font-semibold text-gray-300 mb-2">Optics</h3>
+      <h3 className="text-sm font-semibold text-legend mb-2">Optics</h3>
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
         <ValidatedNumberInput label={<>n<sub>coating</sub></>} value={nCoat} onChange={setNCoat} min={1} max={4} step="0.01" />
         <ValidatedNumberInput label="Thickness (nm)" value={thickness} onChange={setThickness} min={0} max={20000} step="1" />
         <ValidatedNumberInput label="Design wavelength λ₀ (nm)" value={designWl} onChange={setDesignWl} min={200} max={5000} step="1" />
         <ValidatedNumberInput label={<>n<sub>substrate</sub></>} value={nSub} onChange={setNSub} min={1} max={4} step="0.01" />
       </div>
-      <h3 className="text-sm font-semibold text-gray-300 mb-2">Stress and adhesion</h3>
+      <h3 className="text-sm font-semibold text-legend mb-2">Stress and adhesion</h3>
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
         <ValidatedNumberInput label="Film stress σ (MPa, tensile > 0, compressive < 0)" value={stressMPa} onChange={setStressMPa} min={-10000} max={10000} step="10" />
         <ValidatedNumberInput label="Interface toughness Γ (J/m²)" value={toughness} onChange={setToughness} min={0.01} max={1000} step="0.1" />
@@ -88,57 +88,57 @@ export default function HardCoatingPage() {
         <ValidatedNumberInput label="Substrate diameter (mm)" value={diamMm} onChange={setDiamMm} min={1} max={1000} step="1" />
       </div>
 
-      {!opticsValid && <p className="text-yellow-400 text-sm mb-4">Optics: set positive indices, a thickness ≥ 0 and λ₀ in 200–5000 nm.</p>}
-      {!mechValid && <p className="text-yellow-400 text-sm mb-4">Stress: set positive moduli, toughness and sizes, and Poisson ratios in 0–0.49.</p>}
+      {!opticsValid && <p className="text-signal text-sm mb-4">Optics: set positive indices, a thickness ≥ 0 and λ₀ in 200–5000 nm.</p>}
+      {!mechValid && <p className="text-signal text-sm mb-4">Stress: set positive moduli, toughness and sizes, and Poisson ratios in 0–0.49.</p>}
 
       {optics && (
         <div className="grid gap-4 sm:grid-cols-3 mb-6">
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">R at λ₀ (coated face)</p>
-            <p className="text-2xl font-bold text-blue-400">{pct(optics.R0)}</p>
-            <p className="text-sm text-gray-500 mt-1">Uncoated: {pct(optics.bare)}</p>
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">R at λ₀ (coated face)</p>
+            <p className="text-2xl font-bold text-legend">{pct(optics.R0)}</p>
+            <p className="text-sm text-legend-3 mt-1">Uncoated: {pct(optics.bare)}</p>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">Mean R, {optics.bandLo.toFixed(0)}–{optics.bandHi.toFixed(0)} nm</p>
-            <p className="text-2xl font-bold text-green-400">{pct(optics.vis.mean)}</p>
-            <p className="text-sm text-gray-500 mt-1">Range {pct(optics.vis.min)} – {pct(optics.vis.max)}</p>
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">Mean R, {optics.bandLo.toFixed(0)}–{optics.bandHi.toFixed(0)} nm</p>
+            <p className="text-2xl font-bold text-legend">{pct(optics.vis.mean)}</p>
+            <p className="text-sm text-legend-3 mt-1">Range {pct(optics.vis.min)} – {pct(optics.vis.max)}</p>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">Nearest absentee thickness</p>
-            <p className="text-2xl font-bold text-amber-400">{optics.nearestAbsentee.toFixed(1)} nm</p>
-            <p className="text-sm text-gray-500 mt-1">Multiples of λ₀/(2n) = {optics.halfWave.toFixed(1)} nm keep R(λ₀) at the uncoated value</p>
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">Nearest absentee thickness</p>
+            <p className="text-2xl font-bold text-legend">{optics.nearestAbsentee.toFixed(1)} nm</p>
+            <p className="text-sm text-legend-3 mt-1">Multiples of λ₀/(2n) = {optics.halfWave.toFixed(1)} nm keep R(λ₀) at the uncoated value</p>
           </div>
         </div>
       )}
 
       {mech && (
         <div className="grid gap-4 sm:grid-cols-3 mb-6">
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">Substrate bow over the diameter</p>
-            <p className="text-2xl font-bold text-blue-400">{Number.isFinite(mech.bow) ? `${(Math.abs(mech.bow) * 1e6).toPrecision(3)} µm` : "—"}</p>
-            <p className="text-sm text-gray-500 mt-1">
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">Substrate bow over the diameter</p>
+            <p className="text-2xl font-bold text-legend">{Number.isFinite(mech.bow) ? `${(Math.abs(mech.bow) * 1e6).toPrecision(3)} µm` : "—"}</p>
+            <p className="text-sm text-legend-3 mt-1">
               {mech.kappa === 0 ? "Flat" : `Radius ${(1 / Math.abs(mech.kappa)).toFixed(1)} m, film side ${mech.kappa > 0 ? "concave (tensile)" : "convex (compressive)"}`}
             </p>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">Stored elastic energy U</p>
-            <p className="text-2xl font-bold text-green-400">{mech.U.toPrecision(3)} J/m²</p>
-            <p className="text-sm text-gray-500 mt-1">(1 − ν<sub>f</sub>)σ²t/E<sub>f</sub>; Γ = {toughness} J/m²</p>
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">Stored elastic energy U</p>
+            <p className="text-2xl font-bold text-legend">{mech.U.toPrecision(3)} J/m²</p>
+            <p className="text-sm text-legend-3 mt-1">(1 − ν<sub>f</sub>)σ²t/E<sub>f</sub>; Γ = {toughness} J/m²</p>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">Thickness where U = Γ</p>
-            <p className={`text-2xl font-bold ${thickness * NM < mech.tc ? "text-green-400" : "text-red-400"}`}>
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">Thickness where U = Γ</p>
+            <p className={`text-2xl font-bold ${thickness * NM < mech.tc ? "text-phosphor" : "text-signal"}`}>
               {Number.isFinite(mech.tc) ? `${(mech.tc * 1e6).toPrecision(3)} µm` : "∞ (no stress)"}
             </p>
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="text-sm text-legend-3 mt-1">
               {thickness * NM < mech.tc ? "Thinner: it cannot delaminate, whatever its flaws" : "Thicker: it can delaminate from a flaw"}
             </p>
           </div>
         </div>
       )}
 
-      <div className="bg-gray-900 rounded p-4 mb-6">
-        <p className="text-gray-300 text-xs">
+      <div className="bg-module rounded p-4 mb-6">
+        <p className="text-legend text-xs">
           Optics: one lossless layer on the substrate (exact transfer matrix, normal incidence, back face ignored). A quarter wave gives
           R = ((n<sub>s</sub> − n²)/(n<sub>s</sub> + n²))² = {optics ? pct(optics.qw) : "—"} at λ₀, which is{" "}
           {highIndex ? "a reflectance maximum (n > √n_s): a high-index hard coat is not an AR coat" : "an AR minimum (n < √n_s)"}; a half

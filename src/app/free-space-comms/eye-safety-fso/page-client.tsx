@@ -73,18 +73,18 @@ export default function EyeSafetyFsoPage() {
       <LaserSafetyDisclaimer />
 
       <div className="grid lg:grid-cols-2 gap-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-5 space-y-4">
-          <h2 className="text-lg font-semibold text-cyan-400">Transmitter</h2>
+        <div className="bg-module border border-seam rounded-xl p-5 space-y-4">
+          <h2 className="text-lg font-semibold text-legend">Transmitter</h2>
           <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={180} max={1e6} step="any" />
           <ValidatedNumberInput label="TX Power (mW)" value={powerRaw} onChange={setTxPower} min={0} max={1e7} step="any" />
           <ValidatedNumberInput label="Beam Diameter at Aperture (mm, 1/e²)" value={apertureRaw} onChange={setAperture} min={0} max={1000} step="any" />
           <ValidatedNumberInput label="Beam Divergence (mrad, 1/e² full angle)" value={divergenceRaw} onChange={setBeamDivergence} min={0} max={1000} step="any" />
           <ValidatedNumberInput label="Exposure Time (s)" value={exposureRaw} onChange={setExposureTime} min={T_MIN} max={T_MAX} step="any" />
           <ValidatedNumberInput label="Check Distance (m)" value={distanceRaw} onChange={setDistance} min={0} max={1e6} step="any" />
-          <div className="flex gap-2 flex-wrap pt-2 border-t border-gray-800">
+          <div className="flex gap-2 flex-wrap pt-2 border-t border-seam">
             {PRESETS.map(([name, w, p]) => (
               <button key={name} type="button" onClick={() => { setWavelength(w); setTxPower(p); }}
-                className="bg-gray-800 hover:bg-gray-700 text-xs px-2 py-1 rounded text-gray-300">{name}</button>
+                className="bg-raised hover:bg-legend-3/20 text-xs px-2 py-1 rounded text-legend">{name}</button>
             ))}
           </div>
         </div>
@@ -92,26 +92,26 @@ export default function EyeSafetyFsoPage() {
         <div className="space-y-4">
           {valid ? (
             <div className="grid gap-4 sm:grid-cols-2">
-              <ResultCard label="NOHD" value={fmtDistance(nohd.distance)} tone="cyan"
+              <ResultCard label="NOHD" value={fmtDistance(nohd.distance)}
                 subtext={nohd.limiting ? `set by the ${LIMIT_LABELS[nohd.limiting]} limit` : "within every limit at the aperture"} />
               <ResultCard label="Laser class (IEC 60825-1)" value={laserClass ? `Class ${laserClass}` : "—"}
-                tone={laserClass ? CLASS_TONES[laserClass] : "gray"} subtext="CW, Conditions 1 and 3" />
+                status={laserClass ? CLASS_TONES[laserClass] : "gray"} subtext="CW, Conditions 1 and 3" />
               <ResultCard label={`Margin at ${fmtNum(distance)} m`} value={Number.isFinite(atRange.margin) ? `${fmtNum(atRange.margin)}×` : "∞"}
-                tone={safe ? "green" : "red"}
+                status={safe ? "green" : "red"}
                 subtext={atRange.worst ? `${safe ? "within" : "exceeds"} the ${LIMIT_LABELS[atRange.worst.kind]} limit; P_max ${fmtPower(atRange.worst.pMax)}` : undefined} />
-              <ResultCard label={`Beam Ø at ${fmtNum(distance)} m`} value={`${fmtNum(atRange.dr * 1e3)} mm`} tone="gray" subtext="1/e², √(a² + (rφ)²)" />
+              <ResultCard label={`Beam Ø at ${fmtNum(distance)} m`} value={`${fmtNum(atRange.dr * 1e3)} mm`} subtext="1/e², √(a² + (rφ)²)" />
             </div>
           ) : (
-            <p className="text-sm text-red-400">The eye limits are defined from 180 nm to 1 mm.</p>
+            <p className="text-sm text-signal">The eye limits are defined from 180 nm to 1 mm.</p>
           )}
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-5 text-xs text-gray-400 space-y-1">
+          <div className="bg-module border border-seam rounded-xl p-5 text-xs text-legend-2 space-y-1">
             <p>Limits: ICNIRP 2013 eye exposure limits, the irradiance averaged over each limit&apos;s aperture (7 mm retinal, 3.5 mm or larger corneal).</p>
             <p>Margin = largest power within every limit at that distance ÷ TX power; below 1 the exposure exceeds a limit.</p>
             <p>NOHD: the distance where the Gaussian beam, growing as √(a² + (rφ)²) from its waist at the aperture (the beam of ANSI Z136.1&apos;s NOHD formula), falls within every limit for exposures up to t.</p>
             <p>Not modelled: atmospheric attenuation (which only shortens the NOHD), binoculars or telescopes, scintillation hot spots, pulsed modulation.</p>
           </div>
           {valid && (
-            <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+            <div className="bg-module border border-seam rounded-xl p-4">
               <HazardRatioChart ratios={ratios} rMin={rMin} rMax={rMax} markers={markers} />
             </div>
           )}

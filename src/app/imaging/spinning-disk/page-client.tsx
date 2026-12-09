@@ -70,13 +70,13 @@ export default function SpinningDiskPage() {
   ];
 
   const row = (label: string, value: string, color = "") => (
-    <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">{label}</span><span className={`font-mono ${color}`}>{value}</span></div>
+    <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">{label}</span><span className={`font-mono ${color}`}>{value}</span></div>
   );
 
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="NA" value={naRaw} onChange={setNa} min={0.1} max={1.7} step="0.01" />
           <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={300} max={2000} />
           <ValidatedNumberInput label="Refractive index (n)" value={nRaw} onChange={setN} min={1} max={1.8} step="0.01" />
@@ -88,46 +88,46 @@ export default function SpinningDiskPage() {
           <ValidatedNumberInput label="Camera exposure (ms)" value={exposureRaw} onChange={setExposure} min={0.01} max={10000} />
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
           {!valid ? (
-            <p className="text-red-400">NA {na} is not possible in a medium of n = {n}: NA = n sin α must stay below n.</p>
+            <p className="text-signal">NA {na} is not possible in a medium of n = {n}: NA = n sin α must stay below n.</p>
           ) : (
             <>
               {row("Airy unit (sample)", fmt(airyNm, 1, "nm"))}
-              {row("Pinhole size", fmt(pinholeAU, 2, "AU"), "text-blue-400")}
+              {row("Pinhole size", fmt(pinholeAU, 2, "AU"), "text-legend")}
               {row("Pinhole pitch", fmt(pitchAU, 1, "AU"))}
               {row("Pinhole throughput (in focus)", fmt(100 * throughput, 1, "%"))}
-              {row("Lateral FWHM", inTable ? fmt(lateralNm, 1, "nm") : "> 5 AU", "text-green-400")}
-              {row("Optical section FWHM", inTable ? fmt(sectionNm, 0, "nm") : "> 5 AU", "text-purple-400")}
+              {row("Lateral FWHM", inTable ? fmt(lateralNm, 1, "nm") : "> 5 AU", "text-legend")}
+              {row("Optical section FWHM", inTable ? fmt(sectionNm, 0, "nm") : "> 5 AU", "text-legend")}
               {row("Wilhelm geometric (≥ 1 AU)", fmt(wilhelmNm, 0, "nm"))}
-              {row("Optical section FWHM, disk with crosstalk", widePitch ? "≈ single pinhole" : fmt(crosstalk.fwhm * 1e9, 0, "nm"), "text-purple-400")}
-              {row("Crosstalk floor (plane far out of focus)", fmt(100 * crosstalk.floor, 2, "%"), crosstalk.floor > SPINNING_DISK_FLOOR_WARN ? "text-yellow-400" : "")}
+              {row("Optical section FWHM, disk with crosstalk", widePitch ? "≈ single pinhole" : fmt(crosstalk.fwhm * 1e9, 0, "nm"), "text-legend")}
+              {row("Crosstalk floor (plane far out of focus)", fmt(100 * crosstalk.floor, 2, "%"), crosstalk.floor > SPINNING_DISK_FLOOR_WARN ? "text-signal" : "")}
               {Number.isFinite(crosstalk.floor) && Number.isFinite(crosstalk.fwhm) && (
-                <p className="text-sm text-gray-400">
+                <p className="text-sm text-legend-2">
                   In a thick, uniformly labelled sample the floor is collected from every depth: about{" "}
                   {fmt((crosstalk.fwhm * 1e6) / crosstalk.floor, 0, "µm")} of labelled sample out of focus, in total on both sides
                   (disk section FWHM / floor), gives as much light as the in-focus section.
                 </p>
               )}
-              {row("Frame rate (full-field scans)", fmt(frameRate, 0, "fps"), "text-red-400")}
+              {row("Frame rate (full-field scans)", fmt(frameRate, 0, "fps"), "text-legend")}
               {row("Open area of the disk", pinholeTooBig ? "—" : fmt(100 * fill, 2, "%"))}
               {row("Illuminated time per point", pinholeTooBig ? "—" : fmt(fill * exposureMs, 3, "ms"))}
-              {row("Scans per exposure", fmt(scansPerExposure, 2, ""), banding ? "text-yellow-400" : "")}
+              {row("Scans per exposure", fmt(scansPerExposure, 2, ""), banding ? "text-signal" : "")}
               {banding && (
-                <p className="text-sm text-yellow-300" role="status">
+                <p className="text-sm text-signal" role="status">
                   The exposure is not a whole number of scans: expect stripes (banding) of depth ≈ {fmt(100 * Math.min(1, bandingDepth), 1, "%")}.
                   {frameRate > 0 ? <> Use a multiple of {fmt(1000 / frameRate, 2, "ms")}.</> : null}
                 </p>
               )}
               {pinholeTooBig && (
-                <p className="text-sm text-yellow-300" role="status">
+                <p className="text-sm text-signal" role="status">
                   The pinhole diameter ({pinholeDiam} µm) exceeds the pitch ({pitch} µm): the holes would overlap, so the open area is not defined.
                 </p>
               )}
             </>
           )}
-          <div className="text-xs text-gray-500 mt-2 space-y-1">
+          <div className="text-xs text-legend-3 mt-2 space-y-1">
             <p>Pinhole (AU) = (d / M) / (1.22 λ/NA)</p>
             <p>Frame rate = RPM/60 × scans per revolution (12 on Yokogawa CSU disks)</p>
             <p>Open area = π d²/(4 s²) for a square lattice of pitch s; each point is lit for this fraction of the exposure</p>
@@ -136,15 +136,15 @@ export default function SpinningDiskPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h2 className="text-lg font-semibold mb-4">Optical Section &amp; Throughput vs Pinhole Size</h2>
         <ChartPanel bare data={plotData} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" }, xaxis: { title: "Pinhole size (Airy units)", gridcolor: "#333" }, yaxis: { title: "Section FWHM (nm)", gridcolor: "#333" }, yaxis2: { title: "Throughput (%)", overlaying: "y", side: "right", gridcolor: "#333", range: [0, 105] }, legend: { font: { size: 11 } }, margin: { l: 70, r: 70, t: 20, b: 60 } }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mt-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mt-6">
         <h2 className="text-lg font-semibold mb-4">Response to a Thin Fluorescent Plane vs Defocus</h2>
         <ChartPanel bare data={crosstalk.chart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" }, xaxis: { title: "Defocus z (µm)", gridcolor: "#333" }, yaxis: { title: "Signal (in focus = 1)", gridcolor: "#333", range: [0, 1.05] }, legend: { font: { size: 11 } }, margin: { l: 70, r: 20, t: 20, b: 60 } }} />
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Light from a defocused plane spreads over many pinholes and returns through the neighbours of the one that lit it
           (pinhole crosstalk). Summed over the lattice (Poisson summation of the single-pinhole section), the response levels
           off at the floor instead of falling to zero{widePitch ? <>; above a pitch of {SPINNING_DISK_MAX_PITCH_AU} AU only the floor is computed</> : null}.

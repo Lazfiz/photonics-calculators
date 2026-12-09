@@ -105,17 +105,17 @@ export default function ShackHartmannPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-4 mb-6">
-        <ResultCard label="Lenslets in pupil" value={Number.isFinite(layout.full) ? `${layout.full}` : "—"} tone="blue" subtext={`${(D / d).toFixed(1)} across; ${Number.isFinite(layout.partial) ? layout.partial : "—"} more partly lit`} />
-        <ResultCard label="Spot diameter (zero to zero)" value={fmt(spotDiameter * 1e6, 1, "µm")} tone="green" subtext={`FWHM ${fmt(fwhm * 1e6, 1, "µm")} = ${(fwhm / p).toFixed(1)} px`} />
-        <ResultCard label="Dynamic range θ_max" value={fits ? fmt(thetaMax * 1e3, 2, "mrad") : "spot too large"} tone="red" subtext={fits ? `${(range.tiltPV / lambda).toFixed(1)} waves PV tilt over the pupil` : `Needs N_F = d²/λf > ${minFresnel}`} />
-        <ResultCard label="Strehl ratio (Maréchal)" value={Number.isFinite(strehl) ? strehl.toFixed(3) : "—"} tone="purple" subtext={`${(rmsWavefrontNm / wavelengthNm).toFixed(3)} waves RMS`} />
+        <ResultCard label="Lenslets in pupil" value={Number.isFinite(layout.full) ? `${layout.full}` : "—"} subtext={`${(D / d).toFixed(1)} across; ${Number.isFinite(layout.partial) ? layout.partial : "—"} more partly lit`} />
+        <ResultCard label="Spot diameter (zero to zero)" value={fmt(spotDiameter * 1e6, 1, "µm")} subtext={`FWHM ${fmt(fwhm * 1e6, 1, "µm")} = ${(fwhm / p).toFixed(1)} px`} />
+        <ResultCard label="Dynamic range θ_max" value={fits ? fmt(thetaMax * 1e3, 2, "mrad") : "spot too large"} subtext={fits ? `${(range.tiltPV / lambda).toFixed(1)} waves PV tilt over the pupil` : `Needs N_F = d²/λf > ${minFresnel}`} />
+        <ResultCard label="Strehl ratio (Maréchal)" value={Number.isFinite(strehl) ? strehl.toFixed(3) : "—"} subtext={`${(rmsWavefrontNm / wavelengthNm).toFixed(3)} waves RMS`} />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4 mb-6">
-        <ResultCard label="Max defocus" value={fits ? fmt(range.defocusDiopters, 2, "D") : "—"} tone="yellow" subtext={fits ? `${(range.defocusPV / lambda).toFixed(1)} waves PV` : undefined} />
-        <ResultCard label="Wavefront per pixel shift" value={fmt(perPixel * 1e9, 1, "nm/px")} tone="cyan" subtext={`Tilt ${fmt((p / f) * 1e6, 0, "µrad/px")}`} />
-        <ResultCard label={`Centroid noise (${photons} photons)`} value={fmt(sigmaC * 1e6, 3, "µm")} tone="blue" subtext={`${fmt(sigmaW * 1e9, 2, "nm")} wavefront per lenslet`} />
-        <ResultCard label="Fresnel number d²/λf (full pitch d; 4 × a²/λf)" value={Number.isFinite(nF) ? nF.toFixed(2) : "—"} tone="gray" subtext={`Spot fits a lenslet above ${minFresnel}`} />
+        <ResultCard label="Max defocus" value={fits ? fmt(range.defocusDiopters, 2, "D") : "—"} subtext={fits ? `${(range.defocusPV / lambda).toFixed(1)} waves PV` : undefined} />
+        <ResultCard label="Wavefront per pixel shift" value={fmt(perPixel * 1e9, 1, "nm/px")} subtext={`Tilt ${fmt((p / f) * 1e6, 0, "µrad/px")}`} />
+        <ResultCard label={`Centroid noise (${photons} photons)`} value={fmt(sigmaC * 1e6, 3, "µm")} subtext={`${fmt(sigmaW * 1e9, 2, "nm")} wavefront per lenslet`} />
+        <ResultCard label="Fresnel number d²/λf (full pitch d; 4 × a²/λf)" value={Number.isFinite(nF) ? nF.toFixed(2) : "—"} subtext={`Spot fits a lenslet above ${minFresnel}`} />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4 mb-6">
@@ -127,8 +127,8 @@ export default function ShackHartmannPage() {
         <ValidatedNumberInput label="RMS wavefront (nm)" value={rmsWavefrontNm} onChange={setRmsWavefrontNm} min={0} max={2000} step="5" />
         <ValidatedNumberInput label="Photons per lenslet" value={photons} onChange={setPhotons} min={1} max={1000000} step="10" />
         <div>
-          <label className="block text-sm text-gray-400 mb-1" htmlFor="sh-shape">Lenslet aperture</label>
-          <select id="sh-shape" value={shape} onChange={(e) => setShape(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white">
+          <label className="block text-sm text-legend-2 mb-1" htmlFor="sh-shape">Lenslet aperture</label>
+          <select id="sh-shape" value={shape} onChange={(e) => setShape(e.target.value)} className="w-full bg-raised border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="square">Square (sinc² spot)</option>
             <option value="circular">Circular (Airy spot)</option>
           </select>
@@ -136,16 +136,16 @@ export default function ShackHartmannPage() {
       </div>
 
       {Number.isFinite(strehl) && strehl < MARECHAL_VALID_STREHL && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">Maréchal&apos;s exp(−(2πσ/λ)²) is good to ≈ 10 % only down to S ≈ 0.3.</p>
+        <p className="mb-6 text-sm text-signal" role="status">Maréchal&apos;s exp(−(2πσ/λ)²) is good to ≈ 10 % only down to S ≈ 0.3.</p>
       )}
 
       {fits && fwhm < PIXEL_LOCKING_FWHM_PIXELS * p && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">The spot FWHM is under 2 pixels: centroiding is biased toward pixel centres (pixel locking).</p>
+        <p className="mb-6 text-sm text-signal" role="status">The spot FWHM is under 2 pixels: centroiding is biased toward pixel centres (pixel locking).</p>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-2">Formulas (textbook approximation)</h3>
-        <div className="space-y-2 text-gray-300 text-sm">
+        <div className="space-y-2 text-legend text-sm">
           <p className="font-mono">Δx = f·∂W/∂x — local wavefront tilt moves the spot</p>
           <p className="font-mono">Spot: first zero ρ₀ = λf/d (square) or 1.22λf/d (circular); FWHM 0.886 or 1.029 λf/d</p>
           <p className="font-mono">θ_max = (d − 2ρ₀)/(2f); PV tilt θ_max·D, PV defocus θ_max·D/4, defocus 2θ_max/D dioptres</p>
@@ -156,23 +156,23 @@ export default function ShackHartmannPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h3 className="text-lg font-semibold mb-2">Lenslets over the pupil (mm)</h3>
           {layoutChart.length > 0 ? (
             <ChartPanel bare data={layoutChart} layout={{ ...dark, xaxis: { title: "x (mm)", scaleanchor: "y" }, yaxis: { title: "y (mm)" } }} />
           ) : (
-            <p className="text-sm text-gray-400">Too many lenslets to draw ({(D / d).toFixed(0)} across).</p>
+            <p className="text-sm text-legend-2">Too many lenslets to draw ({(D / d).toFixed(0)} across).</p>
           )}
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h3 className="text-lg font-semibold mb-2">Spot size vs lenslet pitch</h3>
           <ChartPanel bare data={spotSizeChart} layout={{ ...dark, xaxis: { title: "Lenslet pitch (µm)" }, yaxis: { title: "µm", type: "log" } }} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h3 className="text-lg font-semibold mb-2">Centroid noise vs photons</h3>
           <ChartPanel bare data={centroidChart} layout={{ ...dark, xaxis: { title: "Photons per lenslet", type: "log" }, yaxis: { title: "µm / nm", type: "log" } }} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h3 className="text-lg font-semibold mb-2">Dynamic range vs sensitivity</h3>
           <ChartPanel bare data={tradeoffChart} layout={{ ...dark, xaxis: { title: "Lenslet focal length (mm)" }, yaxis: { title: "mrad", type: "log" } }} />
         </div>

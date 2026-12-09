@@ -58,22 +58,22 @@ export default function SPCMPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
-        <ResultCard label="Incident Photons" value={`${fmt(photons)} /s`} tone="blue" />
-        <ResultCard label="Avalanche Rate R (photons + dark)" value={`${fmt(R)} /s`} tone="cyan" />
-        <ResultCard label="Recorded Rate m" value={`${fmt(m)} /s`} tone="green" subtext={`${(loss * 100).toFixed(2)} % lost to dead time`} />
-        <ResultCard label="Dead-Time Correction R/m = 1 + Rτ" value={Number.isFinite(correction) ? correction.toFixed(4) : "—"} tone="purple" />
-        <ResultCard label="Afterpulse Rate m·P_ap" value={`${fmt(afterpulseRate)} /s`} tone="orange" />
-        <ResultCard label="Total Output m(1 + P_ap)" value={`${fmt(totalOutput)} /s`} tone="gray" />
-        <ResultCard label={`SNR in ${gate} s (corrected)`} value={Number.isFinite(snr) ? snr.toFixed(1) : "—"} tone="yellow" />
-        <ResultCard label="SNR without dead time or afterpulses" value={Number.isFinite(snrIdeal) ? snrIdeal.toFixed(1) : "—"} tone="gray" />
+        <ResultCard label="Incident Photons" value={`${fmt(photons)} /s`} />
+        <ResultCard label="Avalanche Rate R (photons + dark)" value={`${fmt(R)} /s`} />
+        <ResultCard label="Recorded Rate m" value={`${fmt(m)} /s`} subtext={`${(loss * 100).toFixed(2)} % lost to dead time`} />
+        <ResultCard label="Dead-Time Correction R/m = 1 + Rτ" value={Number.isFinite(correction) ? correction.toFixed(4) : "—"} />
+        <ResultCard label="Afterpulse Rate m·P_ap" value={`${fmt(afterpulseRate)} /s`} />
+        <ResultCard label="Total Output m(1 + P_ap)" value={`${fmt(totalOutput)} /s`} />
+        <ResultCard label={`SNR in ${gate} s (corrected)`} value={Number.isFinite(snr) ? snr.toFixed(1) : "—"} />
+        <ResultCard label="SNR without dead time or afterpulses" value={Number.isFinite(snrIdeal) ? snrIdeal.toFixed(1) : "—"} />
       </div>
       {m * gate < MIN_GATE_COUNTS && (
-        <p className="mb-6 text-sm text-yellow-400">
+        <p className="mb-6 text-sm text-signal">
           Fewer than 10 counts are recorded in the gate: the SNR formula assumes many counts and is only indicative here.
         </p>
       )}
       {loss > MAX_MODEL_LOSS && (
-        <p className="mb-6 text-sm text-yellow-400">
+        <p className="mb-6 text-sm text-signal">
           {(loss * 100).toFixed(0)}{" "}% of the avalanches fall in the dead time. Real modules drift from the non-paralyzable model
           here: the SPCM-AQRH datasheet lists a correction of 1.16 at 5 Mc/s recorded, where a fixed 22 ns gives 1.12. Use the
           module&apos;s own correction table at these rates.
@@ -81,7 +81,7 @@ export default function SPCMPage() {
       )}
 
       <h2 className="text-xl font-semibold mb-2 mt-6">Key Formulas</h2>
-      <div className="bg-gray-900 rounded p-4 mb-6 space-y-1 text-sm font-mono text-gray-400">
+      <div className="bg-module rounded p-4 mb-6 space-y-1 text-sm font-mono text-legend-2">
         <p>R = P·λ/(hc)·PDE + DCR,  m = R / (1 + R·τ)  [non-paralyzable]</p>
         <p>Afterpulses: m·P_ap, first order (no afterpulses of afterpulses)</p>
         <p>SNR = (R_s/R)·√(m·T) / √(1 + (1 + Rτ)²·P_ap(1 − P_ap)/(1 + P_ap)²)</p>

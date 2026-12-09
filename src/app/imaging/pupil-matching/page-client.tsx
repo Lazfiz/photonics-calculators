@@ -10,8 +10,8 @@ const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.i
 const mm = 1e-3;
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -51,25 +51,25 @@ export default function PupilMatchingPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Objective NA" value={naRaw} onChange={setNa} min={0.01} max={1.7} step="0.01" />
           <ValidatedNumberInput label="Objective magnification (×)" value={objMagRaw} onChange={setObjMag} min={1} max={200} step="any" />
           <ValidatedNumberInput label="Eyepiece magnification (×)" value={eyepieceRaw} onChange={setEyepiece} min={1} max={30} step="any" />
           <ValidatedNumberInput label="Eye pupil diameter (mm)" value={eyePupilRaw} onChange={setEyePupil} min={1} max={8} step="0.5" />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
           {row("Visual magnification M_obj · M_eye", fmt(M, 0, "×"))}
-          {row("Exit pupil 500 mm · NA / M", fmt(pupilMm, 3, " mm"), "text-blue-400")}
-          {row("Useful magnification 500–1000 × NA", `${fmt(useful.min, 0)}–${fmt(useful.max, 0)}×`, "text-green-400")}
-          {row("Eyepieces for the useful range", `${fmt(eyepieceRange.min, 1)}–${fmt(eyepieceRange.max, 1)}×`, "text-yellow-400")}
+          {row("Exit pupil 500 mm · NA / M", fmt(pupilMm, 3, " mm"), "text-legend")}
+          {row("Useful magnification 500–1000 × NA", `${fmt(useful.min, 0)}–${fmt(useful.max, 0)}×`, "text-legend")}
+          {row("Eyepieces for the useful range", `${fmt(eyepieceRange.min, 1)}–${fmt(eyepieceRange.max, 1)}×`, "text-legend")}
           {row("Share of the eye pupil diameter used", fmt(100 * filled, 0, " %"))}
-          <p className="text-sm text-purple-400">Exit pupil {verdict}.</p>
-          {eyeStop && <p className="text-sm text-purple-400">The eye pupil becomes the aperture stop: the effective NA drops to ≈ NA·d_eye/D = {fmt(summary.effectiveNa, 3)}.</p>}
+          <p className="text-sm text-legend">Exit pupil {verdict}.</p>
+          {eyeStop && <p className="text-sm text-legend">The eye pupil becomes the aperture stop: the effective NA drops to ≈ NA·d_eye/D = {fmt(summary.effectiveNa, 3)}.</p>}
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h2 className="text-lg font-semibold mb-4">Exit pupil vs objective NA</h2>
         <ChartPanel bare data={chart} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" },
@@ -78,13 +78,13 @@ export default function PupilMatchingPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-1 font-mono">
+        <div className="text-sm text-legend space-y-1 font-mono">
           <p>Back aperture 2·f_obj·NA, imaged by f_eye/f_TL: D = 2·f_obj·NA·f_eye/f_TL</p>
           <p>With M_obj = f_TL/f_obj and M_eye = 250 mm/f_eye: D = 500 mm · NA / (M_obj · M_eye)</p>
         </div>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           The tube lens focal length cancels, so the marked magnifications and the NA fix the exit pupil. It is usually
           far smaller than the eye pupil (0.5–1 mm in the useful range against 2–8 mm); at low magnification (2×/0.1
           with a 10× eyepiece: 2.5 mm) it can exceed a daylight eye pupil, which then clips it. While the exit pupil is

@@ -8,7 +8,7 @@ import { evaluateSensor, SENSORS, type Sensor } from "../../../physics/detectors
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 
-const sensorColors = ["text-blue-400", "text-green-400", "text-yellow-400", "text-purple-400"];
+const sensorColors = ["text-legend", "text-legend", "text-legend", "text-legend"];
 const plotColors = ["#60a5fa", "#34d399", "#fbbf24", "#c084fc"];
 
 export default function CcdVsCmosPage() {
@@ -37,12 +37,12 @@ export default function CcdVsCmosPage() {
       </div>
       <div className="overflow-x-auto mb-8">
         <table className="w-full text-sm">
-          <thead><tr className="text-gray-400 border-b border-gray-800"><th className="py-2 text-left">Sensor</th><th className="py-2">Read Noise</th><th className="py-2">Dark</th><th className="py-2">FWC</th><th className="py-2">Pixel</th><th className="py-2">QE</th><th className="py-2">Signal</th><th className="py-2">SNR</th><th className="py-2">DR</th><th className="py-2">FPS</th></tr></thead>
+          <thead><tr className="text-legend-2 border-b border-seam"><th className="py-2 text-left">Sensor</th><th className="py-2">Read Noise</th><th className="py-2">Dark</th><th className="py-2">FWC</th><th className="py-2">Pixel</th><th className="py-2">QE</th><th className="py-2">Signal</th><th className="py-2">SNR</th><th className="py-2">DR</th><th className="py-2">FPS</th></tr></thead>
           <tbody>
             {SENSORS.map((sensor, i) => {
               const r = evaluate(sensor, photons);
               return (
-                <tr key={sensor.name} className="border-b border-gray-800/50">
+                <tr key={sensor.name} className="border-b border-seam/50">
                   <td className={`py-2 font-semibold ${sensorColors[i]}`}>{sensor.name}</td>
                   <td className="py-2 text-center">{sensor.registerWell ? `${sensor.readNoise} → ${r.floor.toFixed(3)}` : sensor.readNoise} e⁻</td>
                   <td className="py-2 text-center">{sensor.darkCurrent} e⁻/s</td>
@@ -59,7 +59,7 @@ export default function CcdVsCmosPage() {
           </tbody>
         </table>
       </div>
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 font-mono space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend font-mono space-y-1">
         <p>S = QE·N_photons; SNR = S / √(F²·(S + D·t) + (σ_read/G)²)</p>
         <p>CCD, CMOS: G = 1, F² = 1. EMCCD: F² = 2(G − 1)·G^(−(N+1)/N) + 1/G, N = {EM_REGISTER_STAGES_CCD97} (CCD97)</p>
         <p>DR = 20·log₁₀(S_max / (σ_read/G)); EMCCD S_max = min(pixel well, register well / G)</p>

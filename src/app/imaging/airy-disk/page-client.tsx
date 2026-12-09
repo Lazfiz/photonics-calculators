@@ -46,13 +46,13 @@ export default function AiryDiskPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Airy radius (first dark ring)" value={`${(r0 * 1e6).toFixed(3)} µm`} subtext="0.610 λ/NA" tone="blue" />
-        <ResultCard main label="Airy disk diameter (1 AU)" value={`${(2 * r0 * 1e6).toFixed(3)} µm`} subtext="1.22 λ/NA" tone="green" />
-        <ResultCard label="Intensity FWHM" value={`${(fwhm * 1e9).toFixed(1)} nm`} subtext="0.514 λ/NA" tone="yellow" />
-        <ResultCard label="Abbe limit λ/2NA" value={`${(abbe * 1e9).toFixed(1)} nm`} subtext={`${(1e-3 / abbe).toFixed(0)} line pairs/mm`} tone="purple" />
+        <ResultCard label="Airy radius (first dark ring)" value={`${(r0 * 1e6).toFixed(3)} µm`} subtext="0.610 λ/NA" />
+        <ResultCard main label="Airy disk diameter (1 AU)" value={`${(2 * r0 * 1e6).toFixed(3)} µm`} subtext="1.22 λ/NA" />
+        <ResultCard label="Intensity FWHM" value={`${(fwhm * 1e9).toFixed(1)} nm`} subtext="0.514 λ/NA" />
+        <ResultCard label="Abbe limit λ/2NA" value={`${(abbe * 1e9).toFixed(1)} nm`} subtext={`${(1e-3 / abbe).toFixed(0)} line pairs/mm`} />
       </div>
 
-      <p className="text-sm text-gray-400 mb-6">
+      <p className="text-sm text-legend-2 mb-6">
         Uniformly filled circular pupil, no aberrations, scalar theory. {(encircledEnergyAiry(BESSEL_J1_FIRST_ZERO) * 100).toFixed(1)} % of
         the light falls inside the first dark ring. Above NA ≈ 0.9 the vector focus differs: with linear polarization it is ≈ 30 % wider
         along the polarization and slightly narrower across it at NA 1.4; unpolarized or circular light widens it ≈ 10–20 %. An NA above 1 needs an immersion medium.

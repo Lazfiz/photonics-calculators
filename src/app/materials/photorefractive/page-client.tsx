@@ -87,7 +87,7 @@ export default function PhotorefractivePage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6" role="group" aria-label="Material">
         {CHOICES.map((id) => (
           <button key={id} onClick={() => setMaterial(id)} aria-pressed={choice === id}
-            className={`px-3 py-2 rounded text-sm ${choice === id ? "bg-blue-600" : "bg-gray-800 hover:bg-gray-700"}`}>
+            className={`px-3 py-2 rounded text-sm ${choice === id ? "bg-screen" : "bg-raised hover:bg-legend-3/20"}`}>
             {LABELS[id]}
           </button>
         ))}
@@ -112,7 +112,7 @@ export default function PhotorefractivePage() {
         <ValidatedNumberInput label="Crystal length L (mm)" value={lengthRaw} onChange={setLength} min={0.01} max={100} step="0.5" />
         <ValidatedNumberInput label="Pump / signal ratio β_I" value={ratioRaw} onChange={setRatio} min={0.001} max={1e9} step="10" />
       </div>
-      <p className="text-xs mb-6 text-gray-500">
+      <p className="text-xs mb-6 text-legend-3">
         {custom && "Custom crystal: r_eff and ε belong to the chosen polarization and grating direction; the gain uses full fringe contrast."}
         {choice === "linbo3" && `LiNbO₃ with e-polarized beams and the grating along c: r₃₃ = 30.8, r₁₃ = 8.6 pm/V, ε₃₃ = 28 (Weis & Gaylord 1985), n_o, n_e (Zelmon et al. 1997).`}
         {batio3 && crystal && `${crystal.name} with e-polarized beams, beams symmetric about the face normal and K at β from c (entrance face normal at 90° − β from c, c in the plane of incidence): r₁₃ ${sig(crystal.r.r13! * 1e12, 3)}, r₃₃ ${sig(crystal.r.r33! * 1e12, 3)}, r₄₂ ${sig(crystal.r.r42! * 1e12, 4)} pm/V, ε₁₁ ${crystal.epsilon11}, ε₃₃ ${crystal.epsilon} (Zgonik et al. 1994, 633 nm); n_o, n_e (Wemple et al. 1968, 400–700 nm).`}{" "}
@@ -120,49 +120,49 @@ export default function PhotorefractivePage() {
       </p>
 
       {outOfRange && (
-        <p className="text-sm mb-4 text-yellow-400">
+        <p className="text-sm mb-4 text-signal">
           {crystal?.name}&apos;s index fit covers {Math.round(crystal!.range[0] * 1e9)}–{Math.round(crystal!.range[1] * 1e9)} nm.
         </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-3 mb-4">
-        <ResultCard label="Grating period Λ = λ/(2 sin θ)" value={`${sig(g.period * 1e6, 4)} µm`} tone="gray"
+        <ResultCard label="Grating period Λ = λ/(2 sin θ)" value={`${sig(g.period * 1e6, 4)} µm`}
           subtext={`E_D = E_q at Λ = ${sig(balanced * 1e6, 3)} µm`} />
-        <ResultCard label="Diffusion field E_D" value={`${sig(g.ED / 1e3, 4)} kV/m`} tone="cyan" subtext="k_B T K / q" />
-        <ResultCard label="Trap-limited field E_q" value={Number.isFinite(g.Eq) ? `${sig(g.Eq / 1e3, 4)} kV/m` : "—"} tone="purple"
+        <ResultCard label="Diffusion field E_D" value={`${sig(g.ED / 1e3, 4)} kV/m`} subtext="k_B T K / q" />
+        <ResultCard label="Trap-limited field E_q" value={Number.isFinite(g.Eq) ? `${sig(g.Eq / 1e3, 4)} kV/m` : "—"}
           subtext={`q N_eff / (ε₀ ε_K K), ε_K = ${sig(m.epsilon, 4)}`} />
       </div>
       <div className="grid gap-4 sm:grid-cols-3 mb-4">
-        <ResultCard label="Effective coefficient r_eff" value={Number.isFinite(g.rEff) ? `${sig(g.rEff * 1e12, 4)} pm/V` : "—"} tone="gray"
+        <ResultCard label="Effective coefficient r_eff" value={Number.isFinite(g.rEff) ? `${sig(g.rEff * 1e12, 4)} pm/V` : "—"}
           subtext={custom ? "as entered" : `n = ${sig(m.n, 5)}, θ_in = ${sig(g.thetaIn / DEG, 3)}°, fringe contrast cos 2θ_in included`} />
-        <ResultCard label="Space-charge field E_sc (per unit m)" value={Number.isFinite(g.Esc) ? `${sig(g.Esc / 1e3, 4)} kV/m` : "—"} tone="orange"
+        <ResultCard label="Space-charge field E_sc (per unit m)" value={Number.isFinite(g.Esc) ? `${sig(g.Esc / 1e3, 4)} kV/m` : "—"}
           subtext="E_D / (1 + E_D/E_q), a quarter period from the fringes" />
-        <ResultCard label="Index grating ½n³r_eff E_sc (per unit m)" value={Number.isFinite(dn) ? dn.toExponential(3) : "—"} tone="yellow"
+        <ResultCard label="Index grating ½n³r_eff E_sc (per unit m)" value={Number.isFinite(dn) ? dn.toExponential(3) : "—"}
           subtext={custom ? "multiply by the fringe modulation m" : "multiply by m = 2√(I₁I₂)/(I₁ + I₂); the polarization overlap is in r_eff"} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <ResultCard label="Two-beam coupling gain Γ" value={Number.isFinite(g.gamma) ? `${sig(g.gamma / 100, 4)} cm⁻¹` : "—"} tone="blue"
+        <ResultCard label="Two-beam coupling gain Γ" value={Number.isFinite(g.gamma) ? `${sig(g.gamma / 100, 4)} cm⁻¹` : "—"}
           subtext="2π n³ r_eff E_sc / (λ cos θ_in); the c-axis sense sets which beam gains" />
-        <ResultCard label="Signal gain after L" value={Number.isFinite(signalGain) ? `${sig(signalGain, 4)}×` : "—"} tone="green"
+        <ResultCard label="Signal gain after L" value={Number.isFinite(signalGain) ? `${sig(signalGain, 4)}×` : "—"}
           subtext={`(1 + β_I)/(1 + β_I e^(−ΓL)), no absorption; e^(ΓL) = ${sig(Math.exp(g.gamma * length_mm * 1e-3), 4)}`} />
       </div>
 
       {angleChart.length > 0 && (
-        <div className="bg-gray-900 rounded-lg p-4 mb-6">
+        <div className="bg-module rounded-lg p-4 mb-6">
           <h3 className="text-lg font-semibold mb-3">Gain against crossing angle</h3>
           <ChartPanel data={angleChart} layout={{ ...layout("Full crossing angle 2θ outside (°)", "Γ (cm⁻¹)"), xaxis: { title: "Full crossing angle 2θ outside (°)", gridcolor: "#374151", type: "log" } }} />
         </div>
       )}
       {betaChart.length > 0 && (
-        <div className="bg-gray-900 rounded-lg p-4 mb-6">
+        <div className="bg-module rounded-lg p-4 mb-6">
           <h3 className="text-lg font-semibold mb-3">Gain against grating direction</h3>
           <ChartPanel data={betaChart} layout={layout("Angle β between K and c (°)", "Γ (cm⁻¹)")} />
         </div>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">E_sc = E_D / (1 + E_D/E_q),  Γ = 2π n³ r_eff E_sc / (λ cos θ)</p>
           <p>
             Kukhtarev&apos;s band-transport model in steady state, with one carrier type, diffusion only (no applied field), small

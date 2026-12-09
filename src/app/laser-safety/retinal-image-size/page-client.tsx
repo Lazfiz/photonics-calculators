@@ -57,7 +57,7 @@ export default function RetinalImageSizePage() {
         <ValidatedNumberInput label="Distance from the waist to the eye (cm)" value={viewingDistance} onChange={setViewingDistance} min={0} step="any" />
       </div>
       {belowDiffraction ? (
-        <p className="text-amber-300 text-sm mb-4">
+        <p className="text-signal text-sm mb-4">
           That divergence is below the diffraction limit 4λ/(πd₀) = {fmtNum(thetaDiffraction * 1e3)} mrad
           of a TEM₀₀ beam with this waist; it is taken as M² = 1.
         </p>
@@ -68,7 +68,7 @@ export default function RetinalImageSizePage() {
           <ResultCard
             label="Apparent source subtense α"
             value={`${fmtNum(s.alpha * 1e3)} mrad`}
-            tone={point ? "green" : "orange"}
+            status={point ? "green" : "orange"}
             subtext={
               point
                 ? "Point source (α ≤ α_min = 1.5 mrad): the limits apply without C_E"
@@ -78,30 +78,30 @@ export default function RetinalImageSizePage() {
           <ResultCard
             label="Retinal image diameter, 1/e²"
             value={`${fmtNum(s.retinalDiameter * 1e6)} µm`}
-            tone="blue"
+
             subtext={`63 % (1/e) diameter ${fmtNum((s.retinalDiameter / Math.SQRT2) * 1e6)} µm`}
           />
           <ResultCard
             label="Beam at the eye, 1/e²"
             value={`${fmtNum(s.dCornea * 1e3)} mm`}
-            tone="purple"
+
             subtext={s.dCornea > 7e-3 ? "Overfills a 7 mm pupil" : "Inside a 7 mm pupil"}
           />
           <ResultCard
             label="Wavefront curvature radius at the eye"
             value={s.curvature > 0 ? fmtDistance(1 / s.curvature) : "flat (∞)"}
-            tone="cyan"
+
           />
           <ResultCard
             label="Accommodation used"
             value={`${fmtNum(s.accommodation)} D of ${MAX_ACCOMMODATION}`}
-            tone={s.defocus > 0 ? "yellow" : "gray"}
+            status={s.defocus > 0 ? "yellow" : "gray"}
             subtext={s.defocus > 0 ? `${fmtNum(s.defocus)} D left out of focus (the waist is nearer than 100 mm)` : "The eye brings the image to focus"}
           />
-          <ResultCard label="Beam quality M²" value={fmtNum(s.M2)} tone="gray" />
+          <ResultCard label="Beam quality M²" value={fmtNum(s.M2)} />
         </div>
       ) : (
-        <p className="text-amber-300 mb-6">Enter a positive wavelength and waist diameter.</p>
+        <p className="text-signal mb-6">Enter a positive wavelength and waist diameter.</p>
       )}
 
       {valid ? (
@@ -114,12 +114,12 @@ export default function RetinalImageSizePage() {
           title="Apparent source against viewing distance"
         />
       ) : null}
-      <p className="text-xs text-gray-500 mt-2 mb-6">
+      <p className="text-xs text-legend-3 mt-2 mb-6">
         The chart shows α against the distance from the waist (log scales), with α_min = 1.5 mrad and α_max = 100 mrad
         (for t ≥ 0.25 s) dashed. Nearer than 100 mm the eye can&apos;t focus and the blurred image grows.
       </p>
 
-      <div className="text-sm text-gray-400 space-y-2">
+      <div className="text-sm text-legend-2 space-y-2">
         <p>
           The apparent source is the object the eye images to the smallest retinal spot within its accommodation range,
           100 mm to infinity (IEC 60825-1:2014). For a beam that is its waist: seen from r, the beam has the 1/e² radius (d₀/2)√(1 +

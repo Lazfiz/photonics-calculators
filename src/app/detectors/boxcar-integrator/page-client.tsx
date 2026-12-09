@@ -86,23 +86,23 @@ export default function BoxcarIntegratorPage() {
         <ValidatedNumberInput label="Averages N" value={averagesRaw} onChange={setAverages} min={1} max={1e9} step="1" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Gate-averaged signal" value={`${fmt(gateSignal * 1e3)} mV`} tone="blue" subtext={`Gate noise ${fmt(gateNoise * 1e6)} µV rms`} />
-        <ResultCard label="Single-shot SNR" value={fmt(snrSingle)} tone="red" subtext={`Input noise ${fmt(inputNoise * 1e3)} mV rms`} />
-        <ResultCard label={`SNR after ${averages} averages`} value={fmt(snrAveraged)} tone="yellow" subtext={`Measurement time ${fmtTime(measureTime)}`} />
+        <ResultCard label="Gate-averaged signal" value={`${fmt(gateSignal * 1e3)} mV`} subtext={`Gate noise ${fmt(gateNoise * 1e6)} µV rms`} />
+        <ResultCard label="Single-shot SNR" value={fmt(snrSingle)} subtext={`Input noise ${fmt(inputNoise * 1e3)} mV rms`} />
+        <ResultCard label={`SNR after ${averages} averages`} value={fmt(snrAveraged)} subtext={`Measurement time ${fmtTime(measureTime)}`} />
         <ResultCard
           label="Optimum gate (centred)"
           value={`${fmt(optimalGate * 1e9)} ns`}
-          tone="green"
+
           subtext={`${fmt(optimalGate / fwhm, 4)} × FWHM at this B (white-noise limit ${fmt(OPTIMAL_GATE_RATIO, 4)}); gate NEB now ${fmtHz(neb)}`}
         />
       </div>
       {bandLimited && (
-        <p className="mb-6 text-sm text-yellow-400">
+        <p className="mb-6 text-sm text-signal">
           B·FWHM = {fmt(inputBandwidth * fwhm)}{" "}&lt; 2: a real input this slow would also smear the pulse, which this model does not
           do (only the noise is band-limited), so the SNR and the short optimum gate are optimistic.
         </p>
       )}
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend space-y-1">
         <p>⟨s⟩ = S·σ·√(π/2)/T · [erf((t_g + T/2)/σ√2) − erf((t_g − T/2)/σ√2)], &nbsp;σ = FWHM / 2.355</p>
         <p>σ_gate = e_n · √NEB with NEB = 1/(2T) when B ≫ 1/T; the full single-pole form tends to σ_in = e_n·√B for B ≪ 1/T</p>
         <p>SNR_N = SNR₁ · √N, &nbsp;measurement time = N / f_rep</p>

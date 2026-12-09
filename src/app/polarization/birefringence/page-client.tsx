@@ -44,7 +44,7 @@ export default function BirefringencePage() {
 
   return (
     <>
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 text-gray-300 text-sm font-mono space-y-1">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6 text-legend text-sm font-mono space-y-1">
         <p>Δn = n<sub>e</sub> − n<sub>o</sub>, &nbsp;Γ = 2πΔn·d/λ</p>
         <p>Full-wave wavelengths: |Δn(λ)|·d/λ = m (m = 1, 2, …): dark between crossed polarizers</p>
       </div>
@@ -63,7 +63,7 @@ export default function BirefringencePage() {
       <CrystalNote material={material} lambda={lambda} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Results</h2>
           <div className="space-y-3">
             <ResultRow label="nₒ / nₑ" value={`${fix(no, 5)} / ${fix(ne, 5)}`} />
@@ -77,25 +77,25 @@ export default function BirefringencePage() {
           </div>
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-2">Full-wave wavelengths in the chart range</h2>
           {crossings.length === 0 ? (
-            <p className="text-sm text-gray-400">None: the plate is less than one wave over the whole range.</p>
+            <p className="text-sm text-legend-2">None: the plate is less than one wave over the whole range.</p>
           ) : (
             <>
-              <p className="text-xs text-gray-500 mb-2">
+              <p className="text-xs text-legend-3 mb-2">
                 {crossings.length} wavelengths{crossings.length > MAX_MARKERS ? `; the longest ${MAX_MARKERS} shown` : ""} (nm):
               </p>
               <div className="flex flex-wrap gap-2">
                 {shown.map((l) => (
-                  <span key={l} className="px-2 py-0.5 text-xs bg-gray-800 rounded">{(l * 1e9).toFixed(1)}</span>
+                  <span key={l} className="px-2 py-0.5 text-xs bg-raised rounded">{(l * 1e9).toFixed(1)}</span>
                 ))}
               </div>
             </>
           )}
         </div>
 
-        <div className="lg:col-span-2 bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="lg:col-span-2 bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Retardation against wavelength</h2>
           <ChartPanel bare
             data={[
@@ -118,8 +118,8 @@ export default function BirefringencePage() {
 
 function ResultRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between items-center py-1 border-b border-gray-800">
-      <span className="text-gray-400 text-sm">{label}</span>
+    <div className="flex justify-between items-center py-1 border-b border-seam">
+      <span className="text-legend-2 text-sm">{label}</span>
       <span className="font-mono text-sm">{value}</span>
     </div>
   );

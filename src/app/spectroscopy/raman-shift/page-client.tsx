@@ -75,8 +75,8 @@ export default function RamanShiftPage() {
         <ValidatedNumberInput label="Chart from (cm⁻¹)" value={minRaw} onChange={setMin} min={0} max={SHIFT_MAX} />
         <ValidatedNumberInput label="Chart to (cm⁻¹)" value={maxRaw} onChange={setMax} min={0} max={SHIFT_MAX} />
         <div>
-          <label className="block text-sm text-gray-400 mb-1" htmlFor="raman-detection">Detector</label>
-          <select id="raman-detection" value={power ? "power" : "photon"} onChange={(e) => setDetection(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white">
+          <label className="block text-sm text-legend-2 mb-1" htmlFor="raman-detection">Detector</label>
+          <select id="raman-detection" value={power ? "power" : "photon"} onChange={(e) => setDetection(e.target.value)} className="w-full bg-raised border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="photon">Photon counting (CCD, PMT): m = 3</option>
             <option value="power">Power (thermal detector): m = 4</option>
           </select>
@@ -84,25 +84,25 @@ export default function RamanShiftPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-4">
-        <ResultCard label="Stokes line λ_S" value={noStokes ? "—" : `${fmt(stokesNm, 3)} nm`} tone="green" subtext={noStokes ? "Shift ≥ laser wavenumber: no Stokes line" : `${fmt(laserCm - shiftCm, 2)} cm⁻¹`} />
-        <ResultCard label="Anti-Stokes line λ_aS" value={`${fmt(antiStokesNm, 3)} nm`} tone="red" subtext={`${fmt(laserCm + shiftCm, 2)} cm⁻¹`} />
-        <ResultCard label="Laser wavenumber ν̃_L" value={`${fmt(laserCm, 2)} cm⁻¹`} tone="blue" />
-        <ResultCard label="Vibrational energy hcΔν̃" value={`${fmt(energyMeV, 3)} meV`} tone="yellow" subtext={`Frequency cΔν̃ = ${fmt(freqTHz, 3)} THz`} />
-        <ResultCard label={`Anti-Stokes/Stokes ratio at ${fmt(temperature, 0)} K`} value={Number.isFinite(ratio) ? ratio.toPrecision(4) : "—"} tone="purple" subtext={power ? "Scattered power, m = 4" : "Photon counts, m = 3"} />
-        <ResultCard label={`Shift of a line at ${fmt(lineNm, 2)} nm`} value={`${fmt(lineShiftCm, 1)} cm⁻¹`} tone="cyan" subtext={lineShiftCm > 0 ? "Stokes side" : lineShiftCm < 0 ? "Anti-Stokes side" : "Rayleigh line"} />
+        <ResultCard label="Stokes line λ_S" value={noStokes ? "—" : `${fmt(stokesNm, 3)} nm`} subtext={noStokes ? "Shift ≥ laser wavenumber: no Stokes line" : `${fmt(laserCm - shiftCm, 2)} cm⁻¹`} />
+        <ResultCard label="Anti-Stokes line λ_aS" value={`${fmt(antiStokesNm, 3)} nm`} subtext={`${fmt(laserCm + shiftCm, 2)} cm⁻¹`} />
+        <ResultCard label="Laser wavenumber ν̃_L" value={`${fmt(laserCm, 2)} cm⁻¹`} />
+        <ResultCard label="Vibrational energy hcΔν̃" value={`${fmt(energyMeV, 3)} meV`} subtext={`Frequency cΔν̃ = ${fmt(freqTHz, 3)} THz`} />
+        <ResultCard label={`Anti-Stokes/Stokes ratio at ${fmt(temperature, 0)} K`} value={Number.isFinite(ratio) ? ratio.toPrecision(4) : "—"} subtext={power ? "Scattered power, m = 4" : "Photon counts, m = 3"} />
+        <ResultCard label={`Shift of a line at ${fmt(lineNm, 2)} nm`} value={`${fmt(lineShiftCm, 1)} cm⁻¹`} subtext={lineShiftCm > 0 ? "Stokes side" : lineShiftCm < 0 ? "Anti-Stokes side" : "Rayleigh line"} />
       </div>
-      <p className="mb-8 text-sm text-gray-400">
+      <p className="mb-8 text-sm text-legend-2">
         All wavelengths are vacuum values. Spectrometers calibrated in air read about 0.15 nm shorter at 532 nm
         (n_air ≈ 1.00028), which moves a shift by under 1 cm⁻¹ when the laser and the line are read the same way.
       </p>
 
       <SimpleLineChart title="Scattered wavelength vs Raman shift" xLabel="Raman shift (cm⁻¹)" yLabel="Wavelength (nm)" series={series} />
 
-      <div className="bg-gray-900 rounded-lg p-4 mt-6 mb-6 overflow-x-auto">
+      <div className="bg-module rounded-lg p-4 mt-6 mb-6 overflow-x-auto">
         <h3 className="text-lg font-semibold mb-2">Common Raman bands at {fmt(laserNm, 1)} nm</h3>
-        <table className="w-full text-sm text-gray-300">
+        <table className="w-full text-sm text-legend">
           <thead>
-            <tr className="text-left text-gray-400">
+            <tr className="text-left text-legend-2">
               <th className="py-1 pr-4">Band</th>
               <th className="py-1 pr-4">Shift (cm⁻¹)</th>
               <th className="py-1 pr-4">Stokes λ (nm)</th>
@@ -111,26 +111,26 @@ export default function RamanShiftPage() {
           </thead>
           <tbody>
             {BANDS.map((b) => (
-              <tr key={b.name} className="border-t border-gray-800">
+              <tr key={b.name} className="border-t border-seam">
                 <td className="py-1 pr-4">{b.name}</td>
                 <td className="py-1 pr-4 font-mono">{b.approx ? "≈ " : ""}{b.shift}</td>
-                <td className="py-1 pr-4 font-mono text-green-400">{fmt(stokesWavelength(lambdaL, b.shift * perCm) * 1e9, 2)}</td>
-                <td className="py-1 font-mono text-red-400">{fmt(antiStokesWavelength(lambdaL, b.shift * perCm) * 1e9, 2)}</td>
+                <td className="py-1 pr-4 font-mono text-legend">{fmt(stokesWavelength(lambdaL, b.shift * perCm) * 1e9, 2)}</td>
+                <td className="py-1 font-mono text-legend">{fmt(antiStokesWavelength(lambdaL, b.shift * perCm) * 1e9, 2)}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        <p className="mt-2 text-xs text-gray-500">
+        <p className="mt-2 text-xs text-legend-3">
           Silicon, cyclohexane and diamond are shift-calibration standards; ≈ marks typical group frequencies, which move
           with the molecule and its surroundings. The graphite D band near 1350 cm⁻¹ moves with the laser wavelength.
         </p>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 text-sm text-gray-300 space-y-1">
-        <p className="font-mono text-blue-400">ν̃_L = 10⁷/λ_L (cm⁻¹, λ in nm)</p>
-        <p className="font-mono text-green-400">Stokes: ν̃_S = ν̃_L − Δν̃, λ_S = 10⁷/ν̃_S</p>
-        <p className="font-mono text-red-400">Anti-Stokes: ν̃_aS = ν̃_L + Δν̃, λ_aS = 10⁷/ν̃_aS</p>
-        <p className="font-mono text-purple-400">I_aS/I_S = (ν̃_aS/ν̃_S)^m · exp(−hcΔν̃/k_BT), m = 3 (photons) or 4 (power)</p>
+      <div className="bg-module rounded-lg p-4 text-sm text-legend space-y-1">
+        <p className="font-mono text-legend">ν̃_L = 10⁷/λ_L (cm⁻¹, λ in nm)</p>
+        <p className="font-mono text-legend">Stokes: ν̃_S = ν̃_L − Δν̃, λ_S = 10⁷/ν̃_S</p>
+        <p className="font-mono text-legend">Anti-Stokes: ν̃_aS = ν̃_L + Δν̃, λ_aS = 10⁷/ν̃_aS</p>
+        <p className="font-mono text-legend">I_aS/I_S = (ν̃_aS/ν̃_S)^m · exp(−hcΔν̃/k_BT), m = 3 (photons) or 4 (power)</p>
         <p>
           The shift is the vibrational wavenumber of the molecule, so it does not depend on the laser; the scattered
           wavelengths do. The anti-Stokes line starts from the thermally populated excited level, which makes it weaker

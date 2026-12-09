@@ -87,40 +87,40 @@ export default function IndustrialLaserSafetyPage() {
             <ResultCard main="safety"
               label="NOHD of the direct beam"
               value={directText}
-              tone="red"
+
               subtext={direct.limiting ? `Set by: ${LIMIT_LABELS[direct.limiting]}` : "No limit exceeded"}
             />
             <ResultCard
               label="Optical density for the direct beam"
               value={`OD ${odDirect.od.toFixed(2)}`}
-              tone="purple"
+
               subtext={odDirect.limiting ? `At the exit, set by: ${LIMIT_LABELS[odDirect.limiting]}` : "No eyewear needed"}
             />
-            <ResultCard label="Reflected power ρP" value={fmtPower(reflectedP)} tone="orange" />
+            <ResultCard label="Reflected power ρP" value={fmtPower(reflectedP)} />
             <ResultCard
               label="Diffuse hazard distance"
               value={diffuseDistance.distance === 0 ? "none" : fmtDistance(diffuseDistance.distance)}
-              tone="yellow"
+
               subtext={diffuseDistance.limiting ? `Set by: ${LIMIT_LABELS[diffuseDistance.limiting]}` : undefined}
             />
             <ResultCard
               label={`Diffuse exposure / limit at ${fmtDistance(rWork)}`}
               value={`${fmtNum(diffuseRatio)}× ${diffuseRatio > 1 ? "(exceeds)" : "(within)"}`}
-              tone={diffuseRatio > 1 ? "red" : "green"}
+              status={diffuseRatio > 1 ? "red" : "green"}
               subtext={`Spot subtends ${fmtNum(diffuse.alpha * 1e3)} mrad`}
             />
             <ResultCard
               label="Optical density for the diffuse reflection"
               value={`OD ${odDiffuse.toFixed(2)}`}
-              tone="blue"
+
               subtext={`At ${fmtDistance(rWork)}`}
             />
           </div>
 
           <div className="overflow-x-auto mb-4">
-            <p className="text-sm text-gray-400 mb-2">Direct beam, by eye limit</p>
-            <table className="w-full text-sm text-left text-gray-300">
-              <thead className="text-gray-400 border-b border-gray-800">
+            <p className="text-sm text-legend-2 mb-2">Direct beam, by eye limit</p>
+            <table className="w-full text-sm text-left text-legend">
+              <thead className="text-legend-2 border-b border-seam">
                 <tr>
                   <th className="py-2 pr-4 font-normal">Limit</th>
                   <th className="py-2 pr-4 font-normal">Aperture (mm)</th>
@@ -130,7 +130,7 @@ export default function IndustrialLaserSafetyPage() {
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.limit.kind} className="border-b border-gray-900">
+                  <tr key={r.limit.kind} className="border-b border-seam">
                     <td className="py-2 pr-4">{LIMIT_LABELS[r.limit.kind]}</td>
                     <td className="py-2 pr-4">{(r.D * 1e3).toFixed(2)}</td>
                     <td className="py-2 pr-4">{fmtNum(r.H)}</td>
@@ -139,17 +139,17 @@ export default function IndustrialLaserSafetyPage() {
                 ))}
               </tbody>
             </table>
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs text-legend-3 mt-2">
               A specular (mirror-like) reflection is a direct beam carrying ρP: use the direct-beam values with the
               reflected power.
             </p>
           </div>
         </>
       ) : (
-        <p className="text-amber-300 mb-4">The eye limits cover 180 nm to 1 mm.</p>
+        <p className="text-signal mb-4">The eye limits cover 180 nm to 1 mm.</p>
       )}
 
-      <p className="text-sm text-gray-400 mb-8">
+      <p className="text-sm text-legend-2 mb-8">
         The direct-beam NOHD grows the beam as √(a² + (rφ)²), a Gaussian beam with its waist at the exit (the beam of ANSI Z136.1&apos;s NOHD formula; a + rφ would give a shorter NOHD). It is the NOHD of the unfocused (collimated, head-off) exit beam, which is
         conservative; behind a focusing head the beam spreads at about (beam diameter)/f, see the medical laser safety
         page (lens-on-laser) for that case. A diffuse reflection is Lambertian,
@@ -163,9 +163,9 @@ export default function IndustrialLaserSafetyPage() {
       </p>
 
       {valid && P > 0 ? (
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <HazardRatioChart ratios={ratios} rMin={rMin} rMax={rMax} markers={markers} />
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-legend-3 mt-2">
             Direct-beam exposure over limit for each eye limit against distance from the exit. The beam is within the
             limits where every line is below the dashed line; the marker is the NOHD.
           </p>

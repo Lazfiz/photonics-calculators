@@ -65,58 +65,58 @@ export default function SidePolishedPage() {
       </div>
 
       {!valid && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           No result: the model needs n₁ &gt; n₂ and V ≥ {MIN_V} (here V = {fmt(calc.V, 3)}).
         </p>
       )}
       {valid && calc.V > LP11_CUTOFF_V && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           V = {calc.V.toFixed(2)} &gt; {LP11_CUTOFF_V.toFixed(3)}: the fibre is not single-mode; only LP01 is computed.
         </p>
       )}
       {leaky && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           The overlay index is at or above n_eff = {calc.nEff.toFixed(5)}: the mode is no longer guided at the polished face and power
           leaks into the overlay (the principle of polished-fibre polarizers and attenuators). The guided-mode results below do not apply there.
         </p>
       )}
       {strong && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           The overlay shifts n_eff by more than {100 * PERTURBATION_FRACTION} % of the guidance margin n_eff − n₂ ={" "}
           {margin.toExponential(2)}: first-order perturbation theory is only a rough estimate here
           {n_overlay < n_clad ? " (it overestimates the shift)" : ""}.
         </p>
       )}
       {nearLeak && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           The overlay index is close to n_eff: the real field spreads further into the overlay than the unperturbed mode, so the
           first-order shift underestimates the true one.
         </p>
       )}
       {calc.touching && (
-        <p className="mb-6 text-sm text-gray-400" role="status">
+        <p className="mb-6 text-sm text-legend-2" role="status">
           Under 0.5 µm of cladding is left: the twin cores almost touch, where coupled-mode theory is at its limit.
         </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <ResultCard label="Power beyond the face" value={fmtPct(calc.eta)} tone="blue" subtext={`V = ${fmt(calc.V, 3)}, n_eff = ${fmt(calc.nEff, 5)}`} />
-        <ResultCard label="Intensity at the face" value={fmtPct(calc.surface)} tone="cyan" subtext={`of the core-boundary value; field 1/e length a/W (intensity a/2W) = ${fmt(calc.decayLength * 1e6, 2, " µm")}`} />
-        <ResultCard label="Overlay shift Δn_eff" value={leaky || !valid ? "—" : calc.dNeff.toExponential(2)} tone="purple" subtext="first-order, η(n_ov² − n₂²)/(2n_eff)" />
+        <ResultCard label="Power beyond the face" value={fmtPct(calc.eta)} subtext={`V = ${fmt(calc.V, 3)}, n_eff = ${fmt(calc.nEff, 5)}`} />
+        <ResultCard label="Intensity at the face" value={fmtPct(calc.surface)} subtext={`of the core-boundary value; field 1/e length a/W (intensity a/2W) = ${fmt(calc.decayLength * 1e6, 2, " µm")}`} />
+        <ResultCard label="Overlay shift Δn_eff" value={leaky || !valid ? "—" : calc.dNeff.toExponential(2)} subtext="first-order, η(n_ov² − n₂²)/(2n_eff)" />
         <ResultCard
           label="Polished coupler"
           value={fmtPct(calc.coupled)}
-          tone="yellow"
+
           subtext={`coupled to a twin fibre; κ₀ = ${Number.isFinite(calc.kappa0) ? calc.kappa0.toPrecision(3) : "—"} m⁻¹, L_eff = ${fmt(calc.Leff * 1e3, 2, " mm")}`}
         />
       </div>
       {mismatchedGap && (
-        <p className="mb-6 text-sm text-gray-400" role="status">
+        <p className="mb-6 text-sm text-legend-2" role="status">
           The coupler result assumes the gap between the two polished faces is index-matched to the cladding (n₂); with this overlay it is indicative only.
         </p>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Evanescent Power and Coupler Transfer vs Remaining Cladding</h3>
         <ChartPanel bare data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -129,9 +129,9 @@ export default function SidePolishedPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">ψ(r) = J₀(U) K₀(Wr/a)/K₀(W) in the cladding;  η = ∫_(x &gt; a+d) ψ² dA / ∫ψ² dA</p>
           <p className="font-mono">κ(D) = (NA/(n₁a)) (U²/V³) K₀(WD/a)/K₁²(W),  D(z) = 2(a + d) + z²/R,  P₂ = sin²(∫κ dz)</p>
           <p>
@@ -144,7 +144,7 @@ export default function SidePolishedPage() {
             grows as z²/R away from the centre, so the coupling κ (Snyder&apos;s coefficient) acts over an effective length close to
             Digonnet and Shaw&apos;s √(πaR/W). The fibres are identical, so the transfer is complete when ∫κ dz = π/2.
           </p>
-          <p className="text-gray-400">
+          <p className="text-legend-2">
             Not included: the change of the mode itself near the face (first order overestimates the shift for n_ov &lt; n₂ and
             underestimates it as n_ov approaches n_eff), polarization (scalar LP model; polished-fibre polarizers rely on it), polishing scatter and roughness, and a gap index different from n₂ in the coupler.
           </p>

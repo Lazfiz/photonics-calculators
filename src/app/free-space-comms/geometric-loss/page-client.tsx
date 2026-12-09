@@ -58,8 +58,8 @@ export default function GeometricLossPage() {
   return (
     <>
       <div className="grid lg:grid-cols-2 gap-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-5 space-y-4">
-          <h2 className="text-lg font-semibold text-cyan-400">Inputs</h2>
+        <div className="bg-module border border-seam rounded-xl p-5 space-y-4">
+          <h2 className="text-lg font-semibold text-legend">Inputs</h2>
           <ValidatedNumberInput label="TX beam divergence, full angle, 1/e² (mrad)" value={divergence} onChange={setDivergence} min={0.001} max={100} />
           <ValidatedNumberInput label="Range (km)" value={range} onChange={setRange} min={0.001} max={100} />
           <ValidatedNumberInput label="TX exit aperture (mm)" value={txAperture} onChange={setTxAperture} min={0.1} max={1000} />
@@ -69,21 +69,21 @@ export default function GeometricLossPage() {
 
         <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <ResultCard label="Top-hat loss" value={`${calc.topHat.toFixed(2)} dB`} tone="red"
+            <ResultCard label="Top-hat loss" value={`${calc.topHat.toFixed(2)} dB`}
               subtext={`beam ${fmt(calc.beamDiameter)} m wide, ${fmt(calc.topHatFraction * 100)} % caught`} />
-            <ResultCard label="Gaussian loss" value={`${calc.gauss.toFixed(2)} dB`} tone="purple"
+            <ResultCard label="Gaussian loss" value={`${calc.gauss.toFixed(2)} dB`}
               subtext={`w = ${fmt(calc.gaussRadius)} m, ${fmt(calc.gaussFraction * 100)} % caught`} />
-            <ResultCard label="Gaussian waist w₀ = max(d_t/2, λ/(πθ/2))" value={`${fmt(calc.waist * 1e3)} mm`} tone="cyan" />
-            <ResultCard label="Top-hat − Gaussian" value={`${(calc.topHat - calc.gauss).toFixed(2)} dB`} tone="gray"
+            <ResultCard label="Gaussian waist w₀ = max(d_t/2, λ/(πθ/2))" value={`${fmt(calc.waist * 1e3)} mm`} />
+            <ResultCard label="Top-hat − Gaussian" value={`${(calc.topHat - calc.gauss).toFixed(2)} dB`}
               subtext="→ 3.01 dB only for θR ≫ d_t, small receiver" />
           </div>
           {belowDiffraction && (
-            <p className="rounded-lg border border-yellow-700 bg-yellow-900/20 p-3 text-sm text-yellow-200">
+            <p className="rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
               This divergence is below the diffraction limit of the {txAperture} mm exit aperture: a Gaussian beam that
               diverges this little would need a waist of {fmt(((wavelength * 1e-9) / (Math.PI * ((divergence * 1e-3) / 2))) * 1e3)} mm, wider than the aperture; the model uses w₀ = d_t/2.
             </p>
           )}
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+          <div className="bg-module border border-seam rounded-xl p-4">
             <ChartPanel bare data={plotData} layout={{
               xaxis: { title: "Range (km)", color: "#9ca3af", gridcolor: "#374151", type: "log" },
               yaxis: { title: "Loss (dB)", color: "#f43f5e", gridcolor: "#374151" },
@@ -95,7 +95,7 @@ export default function GeometricLossPage() {
         </div>
       </div>
 
-      <div className="mt-6 bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="mt-6 bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">Top-hat: L = 20 log₁₀((d_t + θR)/d_r) ≥ 0     Gaussian: η = 1 − exp(−2a²/w(R)²), w(R)² = w₀² + (θR/2)²</p>
         <p>
@@ -106,7 +106,7 @@ export default function GeometricLossPage() {
           The receiver of radius a catches 1 − exp(−2a²/w²). The Gaussian peak is twice the level of a top-hat that spreads all the
           power over the 1/e² disc, so the top-hat − Gaussian difference is 3.01 dB only when θR ≫ d_t and the receiver is small.
         </p>
-        <p className="text-gray-500">Perfect pointing, no turbulence. Pointing errors are in the pointing-loss calculator.</p>
+        <p className="text-legend-3">Perfect pointing, no turbulence. Pointing errors are in the pointing-loss calculator.</p>
       </div>
     </>
   );

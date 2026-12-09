@@ -74,18 +74,18 @@ export default function UVExposurePage() {
               { label: "Laser MPE (ICNIRP 2013)", value: Number.isFinite(results.laserH) ? fmtSci(results.laserH / 1e4) : "—", unit: "J/cm²" },
             ].map(item => (
               <div key={item.label} className="bg-[#0d0d14] rounded-lg p-4">
-                <p className="text-xs text-gray-500 mb-1">{item.label}</p>
-                <p className="text-xl font-bold">{item.value} <span className="text-sm text-gray-400">{item.unit}</span></p>
+                <p className="text-xs text-legend-3 mb-1">{item.label}</p>
+                <p className="text-xl font-bold">{item.value} <span className="text-sm text-legend-2">{item.unit}</span></p>
               </div>
             ))}
           </div>
           {Number.isFinite(results.laserH) && (
-            <p className="mt-4 text-sm text-amber-300">
+            <p className="mt-4 text-sm text-signal">
               <WarningIcon className="mr-1.5" />{laserUvNote(results.laserH, results.mpeUnweightedJ * 1e4)}
             </p>
           )}
           <div className="mt-4 bg-[#0d0d14] rounded-lg p-3">
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-legend-2">
               {results.tlvFraction <= 1
                 ? `The limits apply per 8-hour period; this exposure is ${(results.tlvFraction * 100).toFixed(1)}% of it.`
                 : <><WarningIcon className="mr-1.5" />{`Longer than the 8-hour period the limits are defined for (${(results.tlvFraction * 100).toFixed(1)}% of it).`}</>}

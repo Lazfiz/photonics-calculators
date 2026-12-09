@@ -38,7 +38,7 @@ const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.i
 const fmt = (x: number, digits = 4) =>
   !Number.isFinite(x) ? "—" : x === 0 ? "0" : Math.abs(x) >= 1e-3 && Math.abs(x) < 1e5 ? x.toPrecision(digits) : x.toExponential(3);
 const chip = (active: boolean) =>
-  `rounded-full border px-3 py-1 text-sm transition ${active ? "border-blue-400 bg-blue-500/15 text-blue-200" : "border-gray-700 bg-gray-900 text-gray-300 hover:border-gray-500"}`;
+  `rounded-full border px-3 py-1 text-sm transition ${active ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`;
 
 export default function LibsAnalysisPage() {
   const [solveRaw, setSolve] = useURLState("solve", "width");
@@ -90,7 +90,7 @@ export default function LibsAnalysisPage() {
     <>
       <div role="group" aria-label="Solve for" className="flex gap-2 mb-5 flex-wrap">
         {SOLVE.map((s) => (
-          <button key={s} onClick={() => setSolve(s)} className={`px-3 py-1 rounded text-sm ${solve === s ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300"}`}>
+          <button key={s} onClick={() => setSolve(s)} className={`px-3 py-1 rounded text-sm ${solve === s ? "bg-screen text-phosphor" : "bg-raised text-legend"}`}>
             {solveLabel[s]}
           </button>
         ))}
@@ -105,7 +105,7 @@ export default function LibsAnalysisPage() {
       </div>
 
       {mass === 1.008 && (
-        <div className="mb-5 rounded-lg border border-yellow-800 bg-yellow-950/40 p-4 text-sm text-yellow-100">
+        <div className="mb-5 rounded-lg border border-signal/50 bg-signal/10 p-4 text-sm text-legend">
           The linear Stark width w·nₑ used here does not apply to hydrogen Balmer lines: they are broadened by the linear Stark
           effect, with Δλ ∝ nₑ^(2/3) (nₑ ∝ Δλ^(3/2)). Use the Gigosos–Cardeñoso tables for nₑ from Hα or Hβ.
         </div>
@@ -128,22 +128,22 @@ export default function LibsAnalysisPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-4">
-        <ResultCard label="Doppler FWHM" value={`${fmt(doppler)} nm`} tone="blue" subtext={`v_p = ${fmt(mostProbableSpeed(temperature, mass * m_u))} m/s; with instrument ${fmt(gaussian)} nm`} />
+        <ResultCard label="Doppler FWHM" value={`${fmt(doppler)} nm`} subtext={`v_p = ${fmt(mostProbableSpeed(temperature, mass * m_u))} m/s; with instrument ${fmt(gaussian)} nm`} />
         {solve === "width" ? (
-          <ResultCard label="Stark FWHM" value={`${fmt(stark)} nm`} tone="red" subtext="Δλ_S = 2w · nₑ / 10¹⁶ cm⁻³" />
+          <ResultCard label="Stark FWHM" value={`${fmt(stark)} nm`} subtext="Δλ_S = 2w · nₑ / 10¹⁶ cm⁻³" />
         ) : (
-          <ResultCard label="Electron density nₑ" value={solved ? `${fmt(ne)} cm⁻³` : "—"} tone="red" subtext={solved ? "nₑ = 10¹⁶ cm⁻³ · Δλ_S / (2w)" : "set w above zero (and a width above zero)"} />
+          <ResultCard label="Electron density nₑ" value={solved ? `${fmt(ne)} cm⁻³` : "—"} subtext={solved ? "nₑ = 10¹⁶ cm⁻³ · Δλ_S / (2w)" : "set w above zero (and a width above zero)"} />
         )}
-        <ResultCard label="Observed FWHM (Voigt, exact)" value={`${fmt(fV)} nm`} tone="green" subtext={`Gaussian ${fmt(gaussian)} nm ⊗ Lorentzian ${fmt(stark)} nm`} />
-        <ResultCard label="Saha ratio n⁺/n⁰" value={solved ? fmt(ionRatio) : "—"} tone="purple" subtext={solved ? `ionised fraction ${fmt(ionFraction * 100, 3)} % (single ionisation)` : "needs nₑ"} />
+        <ResultCard label="Observed FWHM (Voigt, exact)" value={`${fmt(fV)} nm`} subtext={`Gaussian ${fmt(gaussian)} nm ⊗ Lorentzian ${fmt(stark)} nm`} />
+        <ResultCard label="Saha ratio n⁺/n⁰" value={solved ? fmt(ionRatio) : "—"} subtext={solved ? `ionised fraction ${fmt(ionFraction * 100, 3)} % (single ionisation)` : "needs nₑ"} />
         <ResultCard
           label="McWhirter LTE limit"
           value={`${fmt(neLte)} cm⁻³`}
-          tone={solved && ne >= neLte ? "cyan" : "orange"}
+          status={solved && ne >= neLte ? "cyan" : "orange"}
           subtext={solved ? (ne >= neLte ? `nₑ is ${fmt(ne / neLte, 3)}× the limit: necessary condition met` : `nₑ is below the limit: LTE (and Saha) is doubtful`) : "nₑ ≥ 1.6e12 √T ΔE³"}
         />
       </div>
-      <div className="mb-8 space-y-1 text-sm text-amber-300">
+      <div className="mb-8 space-y-1 text-sm text-signal">
         {gaussian > stark && stark > 0 && <p>The Gaussian part is wider than the Stark part, so nₑ from this line depends strongly on the instrument function: deconvolve with a Voigt fit.</p>}
         {stark === 0 && <p>w = 0 gives no Stark broadening; take w for your line from a Stark-width table.</p>}
       </div>
@@ -152,11 +152,11 @@ export default function LibsAnalysisPage() {
         <SimpleLineChart title="Line profile" xLabel="Offset from line centre (nm)" yLabel="Normalised intensity (each peak 1)" series={series} />
       )}
 
-      <div className="bg-gray-900 rounded-lg p-4 mt-6 text-sm text-gray-300 space-y-1">
-        <p className="font-mono text-blue-400">Δλ_D = λ₀ √(8 k_B T ln 2 / (m c²)), Δ_G = √(Δλ_D² + Δλ_inst²)</p>
-        <p className="font-mono text-red-400">Δλ_S = 2w · nₑ / 10¹⁶ cm⁻³</p>
-        <p className="font-mono text-purple-400">n⁺nₑ/n⁰ = 2 (U⁺/U⁰) (2π mₑ k_B T / h²)^(3/2) exp(−χ / k_B T)</p>
-        <p className="font-mono text-cyan-400">nₑ ≥ 1.6×10¹² √T ΔE³ cm⁻³ (T in K, ΔE in eV)</p>
+      <div className="bg-module rounded-lg p-4 mt-6 text-sm text-legend space-y-1">
+        <p className="font-mono text-legend">Δλ_D = λ₀ √(8 k_B T ln 2 / (m c²)), Δ_G = √(Δλ_D² + Δλ_inst²)</p>
+        <p className="font-mono text-legend">Δλ_S = 2w · nₑ / 10¹⁶ cm⁻³</p>
+        <p className="font-mono text-legend">n⁺nₑ/n⁰ = 2 (U⁺/U⁰) (2π mₑ k_B T / h²)^(3/2) exp(−χ / k_B T)</p>
+        <p className="font-mono text-legend">nₑ ≥ 1.6×10¹² √T ΔE³ cm⁻³ (T in K, ΔE in eV)</p>
         <p>
           Electron-impact Stark broadening of an isolated line is Lorentzian with a width linear in nₑ; w is the tabulated
           electron-impact half-width at 10¹⁶ cm⁻³ for the chosen line and temperature (typically 0.001–0.1 nm; Griem&apos;s 1974 tables give w directly. Tables of measured full widths w_m at a density

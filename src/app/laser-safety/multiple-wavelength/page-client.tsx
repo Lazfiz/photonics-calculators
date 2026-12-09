@@ -53,34 +53,34 @@ export default function MultipleWavelengthPage() {
     <>
       <LaserSafetyDisclaimer />
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Wavelengths (nm, comma-separated)</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Wavelengths (nm, comma-separated)</span>
           <input
             type="text"
             value={wavelengths}
             onChange={(e) => setWavelengths(e.target.value)}
-            className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white"
+            className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend"
           />
         </label>
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Powers (mW, same order)</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Powers (mW, same order)</span>
           <input
             type="text"
             value={powers}
             onChange={(e) => setPowers(e.target.value)}
-            className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white"
+            className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend"
           />
         </label>
         <ValidatedNumberInput label="Beam diameter at the eye, 1/e² (mm)" value={beamDia} onChange={setBeamDia} min={0.01} step="any" />
         <div>
           <ValidatedNumberInput label="Exposure time (s)" value={exposure} onChange={setExposure} min={1e-9} max={30000} step="any" />
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-legend-3 mt-2">
             0.25 s (the blink reflex) only protects against visible beams; use 10 s or more when a line is invisible.
           </p>
         </div>
       </div>
 
-      {listError ? <p className="text-amber-300 mb-8">{listError}</p> : null}
+      {listError ? <p className="text-signal mb-8">{listError}</p> : null}
 
       {valid ? (
         <>
@@ -90,14 +90,14 @@ export default function MultipleWavelengthPage() {
                 key={site}
                 label={`${SITE_LABELS[site]}: sum of shares`}
                 value={fmtNum(result.sites[site])}
-                tone={result.sites[site] > 1 ? "red" : "green"}
+                status={result.sites[site] > 1 ? "red" : "green"}
                 subtext={result.sites[site] > 1 ? "Exceeds the limits" : "Within the limits"}
               />
             ))}
             <ResultCard
               label="Whole beam"
               value={exceeds ? "Exceeds the limits" : "Within the limits"}
-              tone={exceeds ? "red" : "green"}
+              status={exceeds ? "red" : "green"}
               subtext={
                 exceeds
                   ? `Attenuate every line by ${fmtNum(result.ratio)}× (OD ${Math.log10(result.ratio).toFixed(2)}) at least`
@@ -106,12 +106,12 @@ export default function MultipleWavelengthPage() {
             />
           </div>
 
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 space-y-4">
+          <div className="bg-module border border-seam rounded-lg p-4 mb-6 space-y-4">
             {EYE_SITES.map((site) => (
               <div key={site}>
-                <p className="text-sm text-gray-300 mb-1">{SITE_LABELS[site]}</p>
+                <p className="text-sm text-legend mb-1">{SITE_LABELS[site]}</p>
                 <div
-                  className="relative h-6 rounded bg-gray-950 overflow-hidden flex"
+                  className="relative h-6 rounded bg-chassis overflow-hidden flex"
                   role="img"
                   aria-label={`${SITE_LABELS[site]}: the lines' shares add to ${fmtNum(result.sites[site])} of the limit`}
                 >
@@ -124,24 +124,24 @@ export default function MultipleWavelengthPage() {
                       />
                     ) : null,
                   )}
-                  <div className="absolute top-0 bottom-0 border-l-2 border-dashed border-white" style={{ left: `${(1 / scale) * 100}%` }} />
+                  <div className="absolute top-0 bottom-0 border-l-2 border-dashed border-legend" style={{ left: `${(1 / scale) * 100}%` }} />
                 </div>
               </div>
             ))}
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-400">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-legend-2">
               {wls.map((nm, i) => (
                 <span key={i} className="flex items-center gap-1">
                   <span className="inline-block w-3 h-3 rounded-sm" style={{ background: LINE_COLORS[i % LINE_COLORS.length] }} />
                   {nm} nm
                 </span>
               ))}
-              <span className="text-gray-300">white dashed line: the limit (sum = 1)</span>
+              <span className="text-legend">white dashed line: the limit (sum = 1)</span>
             </div>
           </div>
 
           <div className="overflow-x-auto mb-6">
-            <table className="w-full text-sm text-left text-gray-300">
-              <thead className="text-gray-400 border-b border-gray-800">
+            <table className="w-full text-sm text-left text-legend">
+              <thead className="text-legend-2 border-b border-seam">
                 <tr>
                   <th className="py-2 pr-4 font-normal">λ (nm)</th>
                   <th className="py-2 pr-4 font-normal">Power</th>
@@ -153,16 +153,16 @@ export default function MultipleWavelengthPage() {
               <tbody>
                 {result.lines.map((line, i) =>
                   line.limits.map((l, j) => (
-                    <tr key={`${i}-${l.kind}`} className={j === line.limits.length - 1 ? "border-b border-gray-800" : ""}>
+                    <tr key={`${i}-${l.kind}`} className={j === line.limits.length - 1 ? "border-b border-seam" : ""}>
                       <td className="py-1 pr-4">{j === 0 ? wls[i] : ""}</td>
                       <td className="py-1 pr-4">{j === 0 ? fmtPower(line.P) : ""}</td>
                       <td className="py-1 pr-4">{LIMIT_LABELS[l.kind]}</td>
                       <td className="py-1 pr-4">{l.pMax === Infinity ? "applies from 10 s" : fmtPower(l.pMax)}</td>
-                      <td className={`py-1 ${l.share > 1 ? "text-red-400" : ""}`}>{fmtNum(l.share)}</td>
+                      <td className={`py-1 ${l.share > 1 ? "text-signal" : ""}`}>{fmtNum(l.share)}</td>
                     </tr>
                   )),
                 )}
-                <tr className="text-gray-400">
+                <tr className="text-legend-2">
                   <td className="py-2 pr-4" colSpan={2}>Same limit, all lines</td>
                   <td className="py-2" colSpan={3}>
                     {Object.entries(result.limits)
@@ -176,7 +176,7 @@ export default function MultipleWavelengthPage() {
         </>
       ) : null}
 
-      <div className="text-sm text-gray-400 space-y-2">
+      <div className="text-sm text-legend-2 space-y-2">
         <p>
           ICNIRP 2013 (Health Phys. 105:271, p. 279): wavelengths absorbed in the same tissue add; wavelengths absorbed in
           different tissues, such as the retina and the cornea, are assessed independently. Each line&apos;s share of a

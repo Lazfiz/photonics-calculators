@@ -11,8 +11,8 @@ const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.i
 const DEG = Math.PI / 180;
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -77,7 +77,7 @@ export default function TIRFPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Objective NA" value={naRaw} onChange={setNa} min={0.1} max={1.8} step="0.01" />
           <ValidatedNumberInput label="n₁ (coverslip / immersion)" value={n1Raw} onChange={setN1} min={1} max={2} step="0.001" />
           <ValidatedNumberInput label="n₂ (sample medium)" value={n2Raw} onChange={setN2} min={1} max={2} step="0.01" />
@@ -85,46 +85,46 @@ export default function TIRFPage() {
           <ValidatedNumberInput label="Incidence angle in the glass θ (°)" value={thetaRaw} onChange={setTheta} min={0} max={89.9} step="0.5" />
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
-          {row("Critical angle θ_c", fmt(thetaC / DEG, 2, "°"), "text-yellow-400")}
+          {row("Critical angle θ_c", fmt(thetaC / DEG, 2, "°"), "text-legend")}
           {row("Objective's largest angle", fmt(thetaMax / DEG, 2, "°"))}
           {problem ? (
-            <p className="text-red-400">{problem}</p>
+            <p className="text-signal">{problem}</p>
           ) : (
             <>
-              {row("Intensity penetration depth d", fmt(dI * 1e9, 1, " nm"), "text-green-400")}
+              {row("Intensity penetration depth d", fmt(dI * 1e9, 1, " nm"), "text-legend")}
               {row("Field decay length 2d", fmt(2 * dI * 1e9, 1, " nm"))}
-              {row("Intensity at 100 nm", fmt(100 * Math.exp(-100e-9 / dI), 1, " %"), "text-purple-400")}
-              {row("Interface intensity, s-pol.", fmt(Is, 2, " × incident"), "text-blue-400")}
-              {row("Interface intensity, p-pol.", fmt(Ip, 2, " × incident"), "text-blue-400")}
+              {row("Intensity at 100 nm", fmt(100 * Math.exp(-100e-9 / dI), 1, " %"), "text-legend")}
+              {row("Interface intensity, s-pol.", fmt(Is, 2, " × incident"), "text-legend")}
+              {row("Interface intensity, p-pol.", fmt(Ip, 2, " × incident"), "text-legend")}
             </>
           )}
-          {warning && <p className="text-yellow-400 text-sm">{warning}</p>}
+          {warning && <p className="text-signal text-sm">{warning}</p>}
         </div>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h2 className="text-lg font-semibold mb-4">Penetration depth vs angle</h2>
           <ChartPanel bare data={depthChart} layout={{ ...layout, xaxis: { title: "Incidence angle (°)", gridcolor: "#333" }, yaxis: { title: "d (nm)", type: "log", gridcolor: "#333" }, showlegend: true }} />
         </div>
         {!problem && (
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+          <div className="bg-module border border-seam rounded-lg p-4">
             <h2 className="text-lg font-semibold mb-4">Evanescent intensity decay</h2>
             <ChartPanel bare data={decayChart} layout={{ ...layout, xaxis: { title: "Distance from the interface z (nm)", gridcolor: "#333" }, yaxis: { title: "I(z)/I(0)", gridcolor: "#333", range: [0, 1] }, showlegend: true }} />
           </div>
         )}
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-1 font-mono">
+        <div className="text-sm text-legend space-y-1 font-mono">
           <p>θ_c = arcsin(n₂/n₁); objective limit arcsin(NA/n₁)</p>
           <p>I(z) = I(0) exp(−z/d), d = λ/(4π √(n₁² sin²θ − n₂²))</p>
           <p>I_s(0) = 4cos²θ/(1 − n²), I_p(0) = 4cos²θ(2sin²θ − n²)/(n⁴cos²θ + sin²θ − n²), n = n₂/n₁</p>
         </div>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Plane-wave Fresnel optics at one planar interface (Axelrod 2001). d is the 1/e depth of the intensity, which
           excites the fluorophores; the field decays over 2d. The interface intensity is relative to the incident
           intensity in the glass and peaks near θ_c (4 for s, 4/n² for p). Real objective-type TIRF also carries some

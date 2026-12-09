@@ -60,9 +60,9 @@ export default function LinearModeAPDPage() {
     <>
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
         <ValidatedNumberInput label="Gain M" value={gainRaw} onChange={setGain} min={1} max={M_MAX} step="10" />
-        <div className="rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <label htmlFor="material" className="block text-sm text-gray-300 mb-2">Multiplication Material (k)</label>
-          <select id="material" value={material} onChange={(e) => setMaterial(e.target.value)} className="w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <div className="rounded-lg border border-seam bg-module p-4">
+          <label htmlFor="material" className="block text-sm text-legend mb-2">Multiplication Material (k)</label>
+          <select id="material" value={material} onChange={(e) => setMaterial(e.target.value)} className="w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             {APD_K_TABLE.map((m) => (
               <option key={m.id} value={m.id}>{m.label} (k = {m.k})</option>
             ))}
@@ -82,22 +82,22 @@ export default function LinearModeAPDPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label={`Excess Noise F(M = ${gain})`} value={F.toFixed(3)} tone="purple" />
-        <ResultCard label="SNR (electrical)" value={r.snr.toPrecision(4)} tone="green" subtext={dB(r.snr)} />
-        <ResultCard label="Optimum Gain M_opt" value={mOpt > M_MAX ? `> ${M_MAX}` : Number.isFinite(mOpt) ? mOpt.toFixed(1) : "—"} tone="yellow" />
-        <ResultCard label="SNR at M_opt" value={Number.isFinite(snrOpt) ? snrOpt.toPrecision(4) : "—"} tone="blue" subtext={dB(snrOpt)} />
+        <ResultCard label={`Excess Noise F(M = ${gain})`} value={F.toFixed(3)} />
+        <ResultCard label="SNR (electrical)" value={r.snr.toPrecision(4)} subtext={dB(r.snr)} />
+        <ResultCard label="Optimum Gain M_opt" value={mOpt > M_MAX ? `> ${M_MAX}` : Number.isFinite(mOpt) ? mOpt.toFixed(1) : "—"} />
+        <ResultCard label="SNR at M_opt" value={Number.isFinite(snrOpt) ? snrOpt.toPrecision(4) : "—"} subtext={dB(snrOpt)} />
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6 space-y-1">
-        <p className="text-gray-300">Responsivity ℛ₀ = <span className="text-blue-400 font-mono">{(resp * 1e3).toFixed(2)} mA/W</span> (M = 1)</p>
-        <p className="text-gray-300">Primary photocurrent = <span className="text-blue-400 font-mono">{fmt(receiver.photocurrent)} A</span>, multiplied = <span className="text-blue-400 font-mono">{fmt(r.signal)} A</span></p>
-        <p className="text-gray-300">Multiplied dark current = <span className="text-blue-400 font-mono">{fmt(darkCurrent * gain)} A</span></p>
-        <p className="text-gray-300">Shot noise = <span className="text-blue-400 font-mono">{fmt(Math.sqrt(r.shot))} A</span>, thermal noise = <span className="text-blue-400 font-mono">{fmt(Math.sqrt(r.thermal))} A</span>, total = <span className="text-blue-400 font-mono">{fmt(totalNoise)} A</span> rms</p>
-        <p className="text-gray-300">NEP (no light) = <span className="text-yellow-400 font-mono">{fmt(nep)} W</span> = <span className="text-yellow-400 font-mono">{fmt(nep / Math.sqrt(bandwidth))} W/√Hz</span></p>
+      <div className="bg-module rounded p-4 mb-6 space-y-1">
+        <p className="text-legend">Responsivity ℛ₀ = <span className="text-legend font-mono">{(resp * 1e3).toFixed(2)} mA/W</span> (M = 1)</p>
+        <p className="text-legend">Primary photocurrent = <span className="text-legend font-mono">{fmt(receiver.photocurrent)} A</span>, multiplied = <span className="text-legend font-mono">{fmt(r.signal)} A</span></p>
+        <p className="text-legend">Multiplied dark current = <span className="text-legend font-mono">{fmt(darkCurrent * gain)} A</span></p>
+        <p className="text-legend">Shot noise = <span className="text-legend font-mono">{fmt(Math.sqrt(r.shot))} A</span>, thermal noise = <span className="text-legend font-mono">{fmt(Math.sqrt(r.thermal))} A</span>, total = <span className="text-legend font-mono">{fmt(totalNoise)} A</span> rms</p>
+        <p className="text-legend">NEP (no light) = <span className="text-legend font-mono">{fmt(nep)} W</span> = <span className="text-legend font-mono">{fmt(nep / Math.sqrt(bandwidth))} W/√Hz</span></p>
       </div>
 
       <h2 className="text-xl font-semibold mb-2">Key Formulas</h2>
-      <div className="bg-gray-900 rounded p-4 mb-6 space-y-1 text-sm font-mono text-gray-400">
+      <div className="bg-module rounded p-4 mb-6 space-y-1 text-sm font-mono text-legend-2">
         <p>ℛ₀ = η·q·λ / (h·c),  I_p = ℛ₀·P</p>
         <p>F(M) = k·M + (1 − k)·(2 − 1/M)  [McIntyre 1966]</p>
         <p>σ² = 2q·(I_p + I_d)·M²·F(M)·B + 4k_B·T·B / R</p>

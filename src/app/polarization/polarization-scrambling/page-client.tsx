@@ -15,8 +15,8 @@ import { degreeOfPolarization, stokesFromEllipse } from "../../../physics/polari
 
 const DEG = Math.PI / 180;
 const clamp = (v: number, lo: number, hi: number) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
-const tab = (on: boolean) => `text-sm px-4 py-2 rounded ${on ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300 border border-gray-600"}`;
-const card = "bg-gray-900 border border-gray-800 rounded-lg p-4";
+const tab = (on: boolean) => `text-sm px-4 py-2 rounded ${on ? "bg-screen text-phosphor" : "bg-raised text-legend border border-legend-3/50"}`;
+const card = "bg-module border border-seam rounded-lg p-4";
 const layoutOf = (x: string, extra: Record<string, unknown> = {}) => ({
   paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
   xaxis: { title: x, gridcolor: "#374151", ...extra }, yaxis: { title: "Residual DOP", gridcolor: "#374151", range: [0, 1] },
@@ -46,7 +46,7 @@ type Stage = ReturnType<typeof stageOf>;
 function StageInputs({ k, s }: { k: number; s: Stage }) {
   return (
     <div className={card}>
-      <h3 className="text-sm text-gray-300 mb-3">Stage {k}</h3>
+      <h3 className="text-sm text-legend mb-3">Stage {k}</h3>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <ValidatedNumberInput label="Fast-axis azimuth (°)" value={s.axis} onChange={s.setAxis} min={-180} max={180} step="1" />
         <ValidatedNumberInput label="Drive amplitude Γm (rad)" value={s.amp} onChange={s.setAmp} min={0} max={20} step="0.001" />
@@ -133,7 +133,7 @@ export default function PolarizationScramblingPage() {
 
   return (
     <>
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 text-gray-300 text-sm font-mono space-y-1">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6 text-legend text-sm font-mono space-y-1">
         <p>stage k: retarder with fast axis θ<sub>k</sub>, Γ<sub>k</sub>(t) = Γ0 + Γm w(f<sub>k</sub> t); a slow detector sees the time-average Stokes vector</p>
         <p>sine: ⟨cos Γ⟩ = J₀(Γm) cos Γ0, ⟨sin Γ⟩ = J₀(Γm) sin Γ0 &nbsp;(J₀ = 0 at Γm = 2.4048 rad)</p>
         <p>ramp: ⟨cos Γ⟩ = [sin(Γ0 + Γm) − sin Γ0]/Γm, &nbsp;⟨sin Γ⟩ = [cos Γ0 − cos(Γ0 + Γm)]/Γm</p>
@@ -143,12 +143,12 @@ export default function PolarizationScramblingPage() {
 
       <div className="flex flex-wrap items-end gap-4 mb-4">
         <div role="group" aria-label="Number of stages" className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-gray-300">Stages</span>
+          <span className="text-sm text-legend">Stages</span>
           {[1, 2, 3].map((k) => <button key={k} onClick={() => setN(k)} aria-pressed={n === k} className={tab(n === k)}>{k}</button>)}
         </div>
-        <label className="block text-sm text-gray-300">
+        <label className="block text-sm text-legend">
           Drive waveform (all stages)
-          <select value={waveform} onChange={(e) => setWaveform(e.target.value)} className="ml-3 bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+          <select value={waveform} onChange={(e) => setWaveform(e.target.value)} className="ml-3 bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="sine">Sine</option>
             <option value="ramp">Ramp</option>
           </select>
@@ -157,7 +157,7 @@ export default function PolarizationScramblingPage() {
           {waveform === "sine" ? "J₀ zero (2.4048 rad)" : "One full wave (2π rad)"}
         </button>
       </div>
-      <p className="text-xs text-gray-500 mb-4">
+      <p className="text-xs text-legend-3 mb-4">
         {waveform === "ramp" ? "Ramp: the amplitude is the total sweep of the retardance; 2π sweeps a full wave. " : ""}
         With incommensurate frequencies (the defaults are 1, √2 and √5 kHz) the stage phases are independent and the drive
         phases φ don&apos;t matter; with locked frequencies (whole-number ratios up to 12, or a relation such as
@@ -175,55 +175,55 @@ export default function PolarizationScramblingPage() {
       </div>
 
       {locked && (
-        <p className="text-sm text-yellow-400 mb-4" role="status">
+        <p className="text-sm text-signal mb-4" role="status">
           Stages {locked.members.map((k) => k + 1).join(" and ")} are locked ({locked.harmonics.join(" : ")} drive periods
           in a common period of {fix(locked.period * 1e3, 3)} ms): their phases are not independent, so the long-time values
           below are the average over that common period, and they depend on the drive phases φ.
         </p>
       )}
       {combination && (
-        <p className="text-sm text-yellow-400 mb-4" role="status">
+        <p className="text-sm text-signal mb-4" role="status">
           The stage frequencies satisfy {relationText(combination)}: no two stages are locked, but the three phases are not
           independent, so the long-time values below keep the terms of that relation and depend on the drive phases φ.
         </p>
       )}
       {nearCombination && Number.isFinite(nearCombination.beatPeriod) && (
-        <p className="text-sm text-yellow-400 mb-4" role="status">
+        <p className="text-sm text-signal mb-4" role="status">
           The stage frequencies are near {relationText(nearCombination.orders)}: the long-time values below hold only for
           averaging times well beyond the {fix(nearCombination.beatPeriod * 1e3, 1)} ms beat period; the chart shows the
           average over shorter windows.
         </p>
       )}
       {resonance && Number.isFinite(resonance.beatPeriod) && (
-        <p className="text-sm text-yellow-400 mb-4" role="status">
+        <p className="text-sm text-signal mb-4" role="status">
           Stages {resonance.i + 1} and {resonance.j + 1} are near {resonance.q}·f<sub>{resonance.i + 1}</sub> = {resonance.p}·f<sub>{resonance.j + 1}</sub>:
           the long-time values below (a product of stage means) hold only for averaging times well beyond the{" "}
           {fix(resonance.beatPeriod * 1e3, 1)} ms beat period; the chart shows the average over shorter windows.
         </p>
       )}
       <div className="grid gap-4 sm:grid-cols-2 mb-4">
-        <ResultCard label="Residual DOP, this input (long-time average)" value={fix(longTime, 4)} tone="green" subtext={`${fix(longTime * 100, 2)} % of the light stays polarized`} />
-        <ResultCard label="Residual DOP, worst case over all inputs" value={fix(worst, 4)} tone="yellow" subtext="largest over fully polarized inputs" />
+        <ResultCard label="Residual DOP, this input (long-time average)" value={fix(longTime, 4)} subtext={`${fix(longTime * 100, 2)} % of the light stays polarized`} />
+        <ResultCard label="Residual DOP, worst case over all inputs" value={fix(worst, 4)} subtext="largest over fully polarized inputs" />
       </div>
-      {n === 1 && <p className="text-sm text-yellow-400 mb-4">One stage cannot scramble light on its own axis: the Stokes component along its eigen-axis is never touched.</p>}
+      {n === 1 && <p className="text-sm text-signal mb-4">One stage cannot scramble light on its own axis: the Stokes component along its eigen-axis is never touched.</p>}
 
       <div className="grid gap-4">
         <div className={card}>
-          <h3 className="text-sm text-gray-400 mb-2">Residual DOP against averaging time</h3>
+          <h3 className="text-sm text-legend-2 mb-2">Residual DOP against averaging time</h3>
           {timeChart ? (
             <>
               <ChartPanel data={timeChart.data} layout={layoutOf("Averaging time (ms)", { type: "log" })} />
-              <p className="text-xs text-gray-500 mt-2">
+              <p className="text-xs text-legend-3 mt-2">
                 Residual DOP of the average over [0, T] for this input; the dashed line is the long-time value.
                 {timeChart.capped ? ` The longest window is capped at ${fix(timeChart.tMax * 1e3, 1)} ms to keep 64 samples per period of the fastest stage.` : ""}
               </p>
             </>
-          ) : <p className="text-sm text-yellow-400">The frequencies are too far apart to average over enough periods of the slowest stage with the sampling limit.</p>}
+          ) : <p className="text-sm text-signal">The frequencies are too far apart to average over enough periods of the slowest stage with the sampling limit.</p>}
         </div>
         <div className={card}>
-          <h3 className="text-sm text-gray-400 mb-2">Long-time residual DOP against drive amplitude</h3>
+          <h3 className="text-sm text-legend-2 mb-2">Long-time residual DOP against drive amplitude</h3>
           <ChartPanel data={amplitudeChart} layout={layoutOf("Drive amplitude Γm (rad)")} />
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-legend-3 mt-2">
             The same Γm on every stage, for this input; the marker appears when all stages share one amplitude.
             {waveform === "sine" ? " A stage's average vanishes at the zeros of J₀." : " A stage's average vanishes at whole numbers of waves."}
           </p>

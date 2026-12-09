@@ -97,33 +97,33 @@ export default function RetarderTypesPage() {
       <div className="flex flex-wrap gap-2 mb-6">
         {[0.25, 0.5].map((r) => (
           <button key={r} onClick={() => setTarget(r)}
-            className="px-3 py-1 text-xs bg-gray-800 border border-gray-700 rounded hover:border-blue-500">
+            className="px-3 py-1 text-xs bg-raised border border-legend-3/35 rounded hover:border-phosphor-dim">
             λ/{(1 / r).toFixed(0)}
           </button>
         ))}
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-5 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-5 mb-6">
         <h2 className="text-lg font-semibold mb-4">Retardance against wavelength (multi-order folded to one wave)</h2>
         <ChartPanel bare data={spectral} layout={plotLayout("Wavelength (nm)", "Retardance (waves)")} />
-        <p className="text-xs text-gray-500 mt-2">The compound zero-order curve (dotted) lies on the zero-order one: only d₁ − d₂ counts at normal incidence.</p>
+        <p className="text-xs text-legend-3 mt-2">The compound zero-order curve (dotted) lies on the zero-order one: only d₁ − d₂ counts at normal incidence.</p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-5 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-5 mb-6">
         <h2 className="text-lg font-semibold mb-4">Retardance change against tilt at λ₀</h2>
         <ChartPanel bare data={tiltChart} layout={plotLayout("Angle of incidence (°)", "Change (waves)")} />
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Tilt in the plane holding the first plate&apos;s optic axis (the rhomb: in its plane of reflection). Tilting about the
           other axis changes the sign for the plates.
         </p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+      <div className="bg-module border border-seam rounded-lg p-5">
         <h2 className="text-lg font-semibold mb-4">Comparison at λ₀ = {fix(lambda0 * 1e9, 0)} nm, target {fix(R, 3)} waves</h2>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-gray-400 border-b border-gray-700">
+              <tr className="text-legend-2 border-b border-legend-3/35">
                 <th className="text-left py-2 px-2">Type</th>
                 <th className="text-left py-2 px-2">Plates</th>
                 <th className="text-right py-2 px-2">Retardance (waves)</th>
@@ -134,7 +134,7 @@ export default function RetarderTypesPage() {
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.t.id} className="border-b border-gray-800">
+                <tr key={r.t.id} className="border-b border-seam">
                   <td className="py-2 px-2 font-medium">{r.t.name}</td>
                   <td className="py-2 px-2">{platesText(r.t)}</td>
                   <td className="text-right py-2 px-2 font-mono">{fix(r.at, 4)}</td>
@@ -142,21 +142,21 @@ export default function RetarderTypesPage() {
                     {Number.isFinite(r.band[0]) ? bandText(r.band) : "—"}
                   </td>
                   <td className="text-right py-2 px-2 font-mono">{fix(r.tilt, 4)}</td>
-                  <td className="py-2 px-2 text-gray-400">{NOTES[r.t.id]}</td>
+                  <td className="py-2 px-2 text-legend-2">{NOTES[r.t.id]}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-gray-500 mt-3">
+        <p className="text-xs text-legend-3 mt-3">
           Indices: quartz (Ghosh 1999), MgF₂ (Dodge 1984), N-BK7 (SCHOTT). Bands are searched from 300 to 2000 nm. The
           achromat&apos;s curve depends on Δn at the 10⁻⁵ level; real plates are trimmed after polishing.
         </p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-5 mt-6">
+      <div className="bg-module border border-seam rounded-lg p-5 mt-6">
         <h2 className="text-lg font-semibold mb-3">Key Formulas</h2>
-        <div className="space-y-2 text-sm text-gray-300 font-mono">
+        <div className="space-y-2 text-sm text-legend font-mono">
           <p>Γ = 2π·Δn(λ)·d/λ; order-m plate: d = (m + f)·λ₀/|Δn(λ₀)|</p>
           <p>Crossed plates: Γ = 2π(Δn₁d₁ − Δn₂d₂)/λ; achromat: Γ(λ₁) = Γ(λ₂) = target</p>
           <p>Tilted plate: Γ = (2πd/λ)(k<sub>z,e</sub> − k<sub>z,o</sub>)</p>

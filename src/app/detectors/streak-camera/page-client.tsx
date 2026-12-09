@@ -85,16 +85,16 @@ export default function StreakCameraPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="Slit-Image Term" value={fmtTime(slit)} tone="blue" subtext="w·M / v" />
-        <ResultCard label="Pixel Term" value={fmtTime(pixel)} tone="green" subtext="p / v (time per pixel)" />
-        <ResultCard label="Temporal Resolution (FWHM)" value={fmtTime(total)} tone="purple" subtext={`Rectangles ⊗ Gaussian; the ${dominant} term dominates. Quadrature would give ${fmtTime(quad)}${undersampled ? `. Under 2 pixels (${fmtTime(2 * pixel)}) per FWHM the shape is not resolved; sampling sets the reading` : ""}`} />
-        <ResultCard label="Screen Blur Term" value={fmtTime(blurTime)} tone="orange" subtext={`${(blur * 1e6).toFixed(1)} µm FWHM on the screen: ${lpmm} lp/mm read as ${STREAK_BLUR_MTF * 100} % MTF, times M`} />
-        <ResultCard label="Tube Spread the Data Sheet Allows" value={fmtTime(allowance)} tone="cyan" subtext={Number.isFinite(allowance) ? `Largest Gaussian tube term that keeps the total at ${fmtTime(spec)} with these slit, pixel, blur and jitter terms; valid at the sweep the spec was measured at (C16910: fastest), and it also holds the test pulse width${overSpec ? "; the entered tube spread exceeds it" : ""}` : `The slit, pixel, blur and jitter terms alone exceed ${fmtTime(spec)}`} />
-        <ResultCard label="Time Window" value={fmtTime(window)} tone="yellow" subtext={screenLimited ? `screen length ${screen_mm} mm / v; the readout (${pixels} × p) overfills the screen` : `${pixels} pixels × p / v (inside the ${screen_mm} mm screen)`} />
+        <ResultCard label="Slit-Image Term" value={fmtTime(slit)} subtext="w·M / v" />
+        <ResultCard label="Pixel Term" value={fmtTime(pixel)} subtext="p / v (time per pixel)" />
+        <ResultCard label="Temporal Resolution (FWHM)" value={fmtTime(total)} subtext={`Rectangles ⊗ Gaussian; the ${dominant} term dominates. Quadrature would give ${fmtTime(quad)}${undersampled ? `. Under 2 pixels (${fmtTime(2 * pixel)}) per FWHM the shape is not resolved; sampling sets the reading` : ""}`} />
+        <ResultCard label="Screen Blur Term" value={fmtTime(blurTime)} subtext={`${(blur * 1e6).toFixed(1)} µm FWHM on the screen: ${lpmm} lp/mm read as ${STREAK_BLUR_MTF * 100} % MTF, times M`} />
+        <ResultCard label="Tube Spread the Data Sheet Allows" value={fmtTime(allowance)} subtext={Number.isFinite(allowance) ? `Largest Gaussian tube term that keeps the total at ${fmtTime(spec)} with these slit, pixel, blur and jitter terms; valid at the sweep the spec was measured at (C16910: fastest), and it also holds the test pulse width${overSpec ? "; the entered tube spread exceeds it" : ""}` : `The slit, pixel, blur and jitter terms alone exceed ${fmtTime(spec)}`} />
+        <ResultCard label="Time Window" value={fmtTime(window)} subtext={screenLimited ? `screen length ${screen_mm} mm / v; the readout (${pixels} × p) overfills the screen` : `${pixels} pixels × p / v (inside the ${screen_mm} mm screen)`} />
       </div>
 
       <h2 className="text-xl font-semibold mb-2">Key Formulas</h2>
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 space-y-1 text-sm font-mono text-gray-400">
+      <div className="bg-module rounded-lg p-4 mb-6 space-y-1 text-sm font-mono text-legend-2">
         <p>Δt<sub>slit</sub> = w<sub>slit</sub>·M / v<sub>sweep</sub>; Δt<sub>pixel</sub> = p / v<sub>sweep</sub></p>
         <p>Gaussian terms: Δt<sub>G</sub> = √(Δt<sub>tube</sub>² + Δt<sub>jitter</sub>² + (b/v)²) (Gaussians add in quadrature)</p>
         <p>Δt = FWHM of rect(Δt<sub>slit</sub>) ⊗ rect(Δt<sub>pixel</sub>) ⊗ Gauss(Δt<sub>G</sub>); no Gaussian: max(Δt<sub>slit</sub>, Δt<sub>pixel</sub>)</p>

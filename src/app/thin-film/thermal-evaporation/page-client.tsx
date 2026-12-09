@@ -88,9 +88,9 @@ export default function ThermalEvaporationPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Evaporant</span>
-          <select value={id} onChange={(e) => setMaterial(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Evaporant</span>
+          <select value={id} onChange={(e) => setMaterial(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             {IDS.map((k) => <option key={k} value={k}>{EVAPORANTS[k].name} ({k})</option>)}
           </select>
         </label>
@@ -103,13 +103,13 @@ export default function ThermalEvaporationPage() {
         <ValidatedNumberInput label="Substrate temperature (°C)" value={substrateTemp} onChange={setSubstrateTemp} step="10" />
       </div>
 
-      <p className="text-gray-500 mb-6 text-xs">
+      <p className="text-legend-3 mb-6 text-xs">
         {ev.name}: M = {fmt(ev.M * 1e3, 3)} g/mol, ρ = {fmt(ev.rho / 1e3, 2)} g/cm³, T<sub>m</sub> = {ev.Tm}{" "}K. Metals only:
         oxides and fluorides evaporate by dissociation or sublimation, which these fits don&apos;t cover.
       </p>
 
       {errors.length > 0 && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">No result: {errors.join("; ")}.</p>
+        <p className="mb-6 text-sm text-signal" role="status">No result: {errors.join("; ")}.</p>
       )}
 
       {r && (
@@ -118,19 +118,19 @@ export default function ThermalEvaporationPage() {
             <ResultCard
               label="Vapour pressure"
               value={fmtSci(r.p, " Pa")}
-              tone="yellow"
+
               subtext={`${fmtSci(r.p / TORR, " Torr")}${r.fitOk ? "" : "; outside the fit range (10⁻¹⁵–10⁻³ atm)"}`}
             />
             <ResultCard
               label="Growth rate at the centre"
               value={fmtRate(r.rate)}
-              tone="green"
+
               subtext={`${fmtRate(r.rate * 10).replace("nm/s", "Å/s")}; film at bulk density, sticking 1`}
             />
             <ResultCard
               label="Thickness at the substrate edge"
               value={fmt(r.edge * 100, 1, " %")}
-              tone="cyan"
+
               subtext={`of the centre, at ${fmt(substrateRadius, 1)} cm (flat substrate)`}
             />
             <ResultCard label="Evaporation flux (α p √(M/2πRT))" value={fmtExp(r.flux, 2, " kg m⁻² s⁻¹")} />
@@ -143,12 +143,12 @@ export default function ThermalEvaporationPage() {
             <ResultCard
               label="Homologous temperature T_s/T_m"
               value={fmt(r.homologous, 2)}
-              tone="red"
+
               subtext={Number.isFinite(r.zone) ? `Movchan–Demchishin ${ZONE_TEXT[r.zone]}` : r.homologous >= 1 ? "Substrate at or above the melting point: no solid film" : undefined}
             />
           </div>
           {(r.bigSource || r.p > 1) && (
-            <p className="mb-6 text-sm text-yellow-300" role="status">
+            <p className="mb-6 text-sm text-signal" role="status">
               {r.bigSource && "The source is not small next to h (r_s/h > 0.1); the point-like cosine formula loses accuracy. "}
               {r.p > 1 && "Above ≈ 1 Pa the vapour's own mean free path falls to centimetres, comparable to the source, and a vapour cloud forms over the melt, so the free-evaporation rate is an upper bound."}
             </p>
@@ -156,8 +156,8 @@ export default function ThermalEvaporationPage() {
         </>
       )}
 
-      <div className="bg-gray-900 rounded p-4 mb-6 text-sm text-gray-400">
-        <p className="font-semibold text-gray-200 mb-2">Model</p>
+      <div className="bg-module rounded p-4 mb-6 text-sm text-legend-2">
+        <p className="font-semibold text-legend mb-2">Model</p>
         <p>log₁₀(p/atm) = A + B/T + C log₁₀T (Alcock, Itkin &amp; Horrigan 1984; solid below T<sub>m</sub>, liquid above)</p>
         <p>Γ = α p √(M/(2πRT)) (Hertz–Knudsen–Langmuir mass flux)</p>
         <p>R = Γ π r<sub>s</sub>² / (π ρ h²) at the centre; d/d₀ = 1/(1 + (l/h)²)² across a flat substrate (cosine source)</p>

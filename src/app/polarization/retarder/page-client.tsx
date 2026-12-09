@@ -51,22 +51,22 @@ export default function RetarderPage() {
         <ValidatedNumberInput label="Input Pol. (°)" value={inputPolDeg} onChange={setInputPolDeg} step="1" />
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6 grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div><p className="text-xs text-gray-500">Intensity</p><p className="font-mono text-blue-400">{fix(S[0], 3)}</p></div>
-        <div><p className="text-xs text-gray-500">State</p><p className="font-mono text-blue-400">{stateLabel(S)}</p></div>
-        <div><p className="text-xs text-gray-500">Ellipticity angle χ</p><p className="font-mono text-blue-400">{degOrDash(chi)}</p></div>
-        <div><p className="text-xs text-gray-500">Orientation ψ</p><p className="font-mono text-blue-400">{degOrDash(psi)}</p></div>
+      <div className="bg-module rounded p-4 mb-6 grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div><p className="text-xs text-legend-3">Intensity</p><p className="font-mono text-legend">{fix(S[0], 3)}</p></div>
+        <div><p className="text-xs text-legend-3">State</p><p className="font-mono text-legend">{stateLabel(S)}</p></div>
+        <div><p className="text-xs text-legend-3">Ellipticity angle χ</p><p className="font-mono text-legend">{degOrDash(chi)}</p></div>
+        <div><p className="text-xs text-legend-3">Orientation ψ</p><p className="font-mono text-legend">{degOrDash(psi)}</p></div>
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6">
+      <div className="bg-module rounded p-4 mb-6">
         <h3 className="text-sm font-semibold mb-2">Stokes Parameters</h3>
         <div className="grid grid-cols-4 gap-2 text-center text-sm">
-          <div><span className="text-gray-400">S₀</span><br/><span className="text-blue-400 font-mono">{fix(S[0], 3)}</span></div>
-          <div><span className="text-gray-400">S₁</span><br/><span className="text-blue-400 font-mono">{fix(S[1], 3)}</span></div>
-          <div><span className="text-gray-400">S₂</span><br/><span className="text-blue-400 font-mono">{fix(S[2], 3)}</span></div>
-          <div><span className="text-gray-400">S₃</span><br/><span className="text-blue-400 font-mono">{fix(S[3], 3)}</span></div>
+          <div><span className="text-legend-2">S₀</span><br/><span className="text-legend font-mono">{fix(S[0], 3)}</span></div>
+          <div><span className="text-legend-2">S₁</span><br/><span className="text-legend font-mono">{fix(S[1], 3)}</span></div>
+          <div><span className="text-legend-2">S₂</span><br/><span className="text-legend font-mono">{fix(S[2], 3)}</span></div>
+          <div><span className="text-legend-2">S₃</span><br/><span className="text-legend font-mono">{fix(S[3], 3)}</span></div>
         </div>
-        <p className="mt-3 text-xs text-gray-500">{CONVENTION_NOTE}</p>
+        <p className="mt-3 text-xs text-legend-3">{CONVENTION_NOTE}</p>
       </div>
 
       <ChartPanel data={chartData} layout={{
@@ -76,8 +76,8 @@ export default function RetarderPage() {
         margin: { t: 30, b: 50, l: 60, r: 30 }, autosize: true, legend: { x: 0.01, y: 0.99 }
       }} />
 
-      <div className="bg-gray-900 rounded p-4 mt-6 text-sm text-gray-400">
-        <p className="font-semibold text-gray-200 mb-2">Key Formulas</p>
+      <div className="bg-module rounded p-4 mt-6 text-sm text-legend-2">
+        <p className="font-semibold text-legend mb-2">Key Formulas</p>
         <p>Jones matrix: R(−θ) · diag(1, e<sup>−iΓ</sup>) · R(θ), R(θ) = [[cos θ, sin θ], [−sin θ, cos θ]]</p>
         <p>Γ = retardance, θ = fast axis angle</p>
         <p>Stokes: S₀ = |Eₓ|² + |E_y|², S₁ = |Eₓ|² − |E_y|²</p>

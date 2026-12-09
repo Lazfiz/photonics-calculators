@@ -80,15 +80,15 @@ export default function PhotoacousticPage() {
     { x: [f0, f0], y: [results.axialUm, results.lateralUm], name: "Current", marker: { color: "#fbbf24", size: 10 }, type: "scatter", mode: "markers" },
   ];
 
-  const flag = (ratio: number) => (ratio > 1 ? "text-red-400" : "text-green-400");
+  const flag = (ratio: number) => (ratio > 1 ? "text-signal" : "text-phosphor");
 
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <h2 className="text-lg font-semibold">Laser</h2>
           <ValidatedNumberInput label="Wavelength (nm)" value={lambdaRaw} onChange={setLambda} min={400} max={1400} />
-          <p className="text-xs text-gray-500">Wavelength sets only the skin-exposure factor C_A; enter μ_a and μ_s′ for your wavelength.</p>
+          <p className="text-xs text-legend-3">Wavelength sets only the skin-exposure factor C_A; enter μ_a and μ_s′ for your wavelength.</p>
           <ValidatedNumberInput label="Pulse width (ns)" value={pulseRaw} onChange={setPulse} min={1} max={1000} />
           <ValidatedNumberInput label="Fluence on the skin (mJ/cm²)" value={fluenceRaw} onChange={setFluence} min={0} max={200} />
           <ValidatedNumberInput label="Repetition rate (Hz)" value={frepRaw} onChange={setFrep} min={0.1} max={10000} />
@@ -106,22 +106,22 @@ export default function PhotoacousticPage() {
           <ValidatedNumberInput label="Acoustic attenuation (dB cm⁻¹ MHz⁻¹)" value={alphaRaw} onChange={setAlpha} min={0} max={5} step="0.05" />
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Initial pressure at the surface p₀</span><span className="font-mono text-red-400">{fmt(results.p0Surface, 1, "kPa")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Background μ_eff</span><span className="font-mono text-blue-400">{fmt(results.muEff, 3, "cm⁻¹")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Optical penetration depth 1/μ_eff</span><span className="font-mono">{fmt(results.penetrationMm, 2, "mm")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Transport mean free path</span><span className="font-mono">{fmt(results.transportMfpMm, 3, "mm")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Fluence at the target</span><span className="font-mono">{fmt(results.fluenceAtTarget, 2, "mJ/cm²")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Initial pressure at the target</span><span className="font-mono text-red-400">{fmt(results.p0Target, 2, "kPa")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Acoustic loss to the surface at f₀</span><span className="font-mono">{fmt(results.lossDb, 2, "dB")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Axial resolution</span><span className="font-mono text-green-400">{fmt(results.axialUm, 1, "µm")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Lateral resolution</span><span className="font-mono text-purple-400">{fmt(results.lateralUm, 1, "µm")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Stress confinement time (axial resolution)</span><span className={`font-mono ${pulseNs < results.tauSns ? "text-green-400" : "text-red-400"}`}>{fmt(results.tauSns, 0, "ns")} vs {pulseNs} ns pulse</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Skin limit, one pulse (ICNIRP)</span><span className={`font-mono ${flag(results.pulseRatio)}`}>{fmt(results.pulseLimit, 2, "mJ/cm²")} ({fmt(100 * results.pulseRatio, 0, "%")})</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Average irradiance vs ≥ 10 s limit</span><span className={`font-mono ${flag(results.averageRatio)}`}>{fmt(results.averageIrradiance, 0, "")}/ {fmt(results.irradianceLimit, 0, "mW/cm²")}</span></div>
-          {musp < DIFFUSION_MIN_RATIO * muaBg && <p className="text-sm text-yellow-300">Diffusion theory needs μ_s′ ≫ μ_a; here the attenuation is closer to Beer–Lambert e^(−μ_a z).</p>}
-          <div className="text-xs text-gray-500 mt-2 space-y-1">
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Initial pressure at the surface p₀</span><span className="font-mono text-legend">{fmt(results.p0Surface, 1, "kPa")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Background μ_eff</span><span className="font-mono text-legend">{fmt(results.muEff, 3, "cm⁻¹")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Optical penetration depth 1/μ_eff</span><span className="font-mono">{fmt(results.penetrationMm, 2, "mm")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Transport mean free path</span><span className="font-mono">{fmt(results.transportMfpMm, 3, "mm")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Fluence at the target</span><span className="font-mono">{fmt(results.fluenceAtTarget, 2, "mJ/cm²")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Initial pressure at the target</span><span className="font-mono text-legend">{fmt(results.p0Target, 2, "kPa")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Acoustic loss to the surface at f₀</span><span className="font-mono">{fmt(results.lossDb, 2, "dB")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Axial resolution</span><span className="font-mono text-legend">{fmt(results.axialUm, 1, "µm")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Lateral resolution</span><span className="font-mono text-legend">{fmt(results.lateralUm, 1, "µm")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Stress confinement time (axial resolution)</span><span className={`font-mono ${pulseNs < results.tauSns ? "text-phosphor" : "text-signal"}`}>{fmt(results.tauSns, 0, "ns")} vs {pulseNs} ns pulse</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Skin limit, one pulse (ICNIRP)</span><span className={`font-mono ${flag(results.pulseRatio)}`}>{fmt(results.pulseLimit, 2, "mJ/cm²")} ({fmt(100 * results.pulseRatio, 0, "%")})</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Average irradiance vs ≥ 10 s limit</span><span className={`font-mono ${flag(results.averageRatio)}`}>{fmt(results.averageIrradiance, 0, "")}/ {fmt(results.irradianceLimit, 0, "mW/cm²")}</span></div>
+          {musp < DIFFUSION_MIN_RATIO * muaBg && <p className="text-sm text-signal">Diffusion theory needs μ_s′ ≫ μ_a; here the attenuation is closer to Beer–Lambert e^(−μ_a z).</p>}
+          <div className="text-xs text-legend-3 mt-2 space-y-1">
             <p>p₀ = Γ μ_a F, valid when the pulse is shorter than the stress relaxation time d_c/v_s (Xu &amp; Wang, Rev. Sci. Instrum. 77, 041101, 2006). Wang &amp; Hu (2012) give about 800 Pa per mK of heating; over ρC ≈ 4.2 MJ m⁻³ K⁻¹ that is Γ ≈ 0.19.</p>
             <p>F(z) = F₀ exp(−μ_eff z), μ_eff = √(3μ_a(μ_a + μ_s′)) in the background. Below a broad beam the fluence is k·F₀·e^(−μ_eff z) with a build-up factor k = 3 + 5.1R_d − 2e^(−9.7R_d) ≈ 2.8–6 for a diffuse reflectance R_d = 0.1–0.6 at a tissue/air surface (Jacques 1998, eq. 12, for depths beyond about 1/μ_eff); this page sets k = 1, so the fluence and p₀ at depth are underestimated by that factor.</p>
             <p>R_A = 0.88 v/Δf and R_L = 0.71 v/(NA f₀) for acoustic-resolution PAM and partial-view tomography; detection is one-way, so there is no pulse-echo factor 2 (Wang &amp; Hu, Science 335, 1458, 2012).</p>
@@ -131,11 +131,11 @@ export default function PhotoacousticPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h2 className="text-lg font-semibold mb-4">Initial Pressure vs Target Depth</h2>
           <ChartPanel bare data={depthPlot} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" }, xaxis: { title: "Depth (mm)", gridcolor: "#333" }, yaxis: { title: "p₀ (kPa)", gridcolor: "#333" }, legend: { font: { size: 10 } }, margin: { l: 60, r: 20, t: 20, b: 60 } }} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h2 className="text-lg font-semibold mb-4">Resolution vs Centre Frequency</h2>
           <ChartPanel bare data={resPlot} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" }, xaxis: { title: "Centre frequency (MHz)", type: "log", gridcolor: "#333" }, yaxis: { title: "Resolution (µm)", type: "log", gridcolor: "#333" }, legend: { font: { size: 10 } }, margin: { l: 60, r: 20, t: 20, b: 60 } }} />
         </div>

@@ -9,6 +9,7 @@ import { beamRadius, rayleighRange } from "../../../physics/wave-optics/gaussian
 import {
   hgAmplitude1D, hgSecondMomentRadius, lgIntensity, lgRingRadius, lgSecondMomentRadius, modeGouyPhase, peakIntensityPerWatt,
 } from "../../../physics/wave-optics/higher-order-modes";
+import { SEQUENTIAL } from "@/components/chart-colors";
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 const index = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, Math.round(x))) : fallback);
@@ -74,7 +75,7 @@ export default function HigherOrderModesPage() {
   for (const row of map) for (const v of row) peakMap = Math.max(peakMap, v);
   const heat = [{
     z: map.map((row) => row.map((v) => round6(v / peakMap))),
-    x: axis, y: axis, type: "heatmap" as const, colorscale: "Inferno", colorbar: { title: { text: "I / I_peak" } },
+    x: axis, y: axis, type: "heatmap" as const, colorscale: SEQUENTIAL, colorbar: { title: { text: "I / I_peak" } },
   }];
 
   const rs = axis.slice((G - 1) / 2);
@@ -92,9 +93,9 @@ export default function HigherOrderModesPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-4">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Mode family</span>
-          <select value={family} onChange={(e) => { setFamily(e.target.value); if (e.target.value === "hg") { setP(0); setL(1); } }} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Mode family</span>
+          <select value={family} onChange={(e) => { setFamily(e.target.value); if (e.target.value === "hg") { setP(0); setL(1); } }} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="hg">Hermite-Gaussian TEMmn (rectangular)</option>
             <option value="lg">Laguerre-Gaussian LGpl (circular, OAM)</option>
           </select>
@@ -117,32 +118,32 @@ export default function HigherOrderModesPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-4">
-        <ResultCard label="Mode" value={modeLabel} subtext={`Order N = ${lg ? "2p + |l|" : "m + n"} = ${order}`} tone="blue" />
-        <ResultCard label="Rayleigh range z_R" value={`${fmt(zR * 1e3)} mm`} subtext="Same for every mode of this family" tone="green" />
+        <ResultCard label="Mode" value={modeLabel} subtext={`Order N = ${lg ? "2p + |l|" : "m + n"} = ${order}`} />
+        <ResultCard label="Rayleigh range z_R" value={`${fmt(zR * 1e3)} mm`} subtext="Same for every mode of this family" />
         <ResultCard
           label="Second-moment radius W"
           value={lg || m === n ? `${fmt(Wx_um)} µm` : `${fmt(Wx_um)} × ${fmt(Wy_um)} µm`}
           subtext={`w(z) = ${fmt(w_um)} µm for TEM₀₀; W = w√(${lg ? "2p+|l|+1" : "2m+1"})`}
-          tone="yellow"
+
         />
-        <ResultCard label="Beam quality M²" value={M2x === M2y ? String(M2x) : `${M2x} (x), ${M2y} (y)`} subtext={lg ? "2p + |l| + 1" : "2m + 1, 2n + 1"} tone="orange" />
+        <ResultCard label="Beam quality M²" value={M2x === M2y ? String(M2x) : `${M2x} (x), ${M2y} (y)`} subtext={lg ? "2p + |l| + 1" : "2m + 1, 2n + 1"} />
       </div>
       <div className="grid gap-4 sm:grid-cols-3 mb-6">
-        <ResultCard label="Gouy phase (N + 1) arctan(z/z_R)" value={`${fmt(gouy, 4)} rad`} subtext={`${fmt(order * Math.atan(z / zR), 4)} rad more than TEM₀₀`} tone="purple" />
-        <ResultCard label="Peak intensity" value={`${fmt(peak_Wcm2)} W/cm²`} subtext={`At z, for ${fmt(power_mW, 3)} mW in the mode`} tone="red" />
+        <ResultCard label="Gouy phase (N + 1) arctan(z/z_R)" value={`${fmt(gouy, 4)} rad`} subtext={`${fmt(order * Math.atan(z / zR), 4)} rad more than TEM₀₀`} />
+        <ResultCard label="Peak intensity" value={`${fmt(peak_Wcm2)} W/cm²`} subtext={`At z, for ${fmt(power_mW, 3)} mW in the mode`} />
         {lg ? (
           <ResultCard
             label="Orbital angular momentum"
             value={`${l} ħ per photon`}
             subtext={p === 0 && l !== 0 ? `Bright ring at r = w√(|l|/2) = ${fmt(lgRingRadius(l, w) * 1e6)} µm` : "Phase winds 2πl around the axis"}
-            tone="cyan"
+
           />
         ) : (
-          <ResultCard label="Dark lines" value={`${m} vertical, ${n} horizontal`} subtext="Zeros of H_m(√2x/w) and H_n(√2y/w)" tone="cyan" />
+          <ResultCard label="Dark lines" value={`${m} vertical, ${n} horizontal`} subtext="Zeros of H_m(√2x/w) and H_n(√2y/w)" />
         )}
       </div>
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         {lg ? (
           <p>u<sub>pl</sub>(r, φ) = √(2p!/(π(p+|l|)!))/w · (√2r/w)<sup>|l|</sup> L<sub>p</sub><sup>|l|</sup>(2r²/w²) e<sup>−r²/w²</sup> e<sup>ilφ</sup></p>
         ) : (
@@ -152,7 +153,7 @@ export default function HigherOrderModesPage() {
       </div>
 
       <div className="space-y-6">
-        <div className="rounded-lg bg-gray-900 p-4">
+        <div className="rounded-lg bg-module p-4">
           <ChartPanel data={heat} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             title: { text: `${modeLabel} intensity at z = ${fmt(z_mm, 3)} mm` },

@@ -64,8 +64,8 @@ export default function SpecialtyFiberPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-3 mb-6">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Fiber</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Fiber</span>
           <select
             value={id}
             onChange={(e) => {
@@ -75,7 +75,7 @@ export default function SpecialtyFiberPage() {
               const ref = Number.isFinite(next.mfd.lambda) ? next.mfd.lambda : (next.attenuation ?? next.absorption)?.lambda ?? 1550e-9;
               setWavelength(Math.round(ref * 1e9));
             }}
-            className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white"
+            className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend"
           >
             {IDS.map((k) => <option key={k} value={k}>{SPECIALTY_FIBERS[k].label}</option>)}
           </select>
@@ -84,14 +84,14 @@ export default function SpecialtyFiberPage() {
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={300} max={7000} step="1" />
       </div>
 
-      <p className="text-gray-300 mb-2 text-sm">{spec.description}</p>
-      <p className="text-gray-500 mb-6 text-xs">
-        Data sheet: <a href={spec.source} className="underline hover:text-gray-300" target="_blank" rel="noopener noreferrer">{spec.product}</a>
+      <p className="text-legend mb-2 text-sm">{spec.description}</p>
+      <p className="text-legend-3 mb-6 text-xs">
+        Data sheet: <a href={spec.source} className="underline hover:text-legend" target="_blank" rel="noopener noreferrer">{spec.product}</a>
         {" "}({spec.glass}). Typical catalogue values for one product, not limits for the fibre class.
       </p>
 
       {(lambdaBad || lengthBad) && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           No result: {lambdaBad ? "the wavelength must lie between 300 and 7000 nm." : "the length must be positive."}
         </p>
       )}
@@ -105,48 +105,48 @@ export default function SpecialtyFiberPage() {
         <ResultCard
           label="V-number at λ"
           value={fmt(calc.V, 2)}
-          tone="yellow"
+
           subtext={!Number.isFinite(calc.V) ? undefined : calc.singleMode ? "single-mode (λ above the sheet cutoff)" : calc.V < MULTIMODE_V ? "two LP mode groups (LP01, LP11)" : "multimode"}
         />
         <ResultCard
           label="Second-mode cutoff"
           value={fmt(spec.cutoff * 1e9, 0, " nm")}
-          tone="cyan"
+
           subtext={`data sheet; step-index 2πa·NA/2.405 gives ${fmt(calc.cutoffModel * 1e9, 0, " nm")}`}
         />
         <ResultCard
           label="Mode-field diameter"
           value={Number.isFinite(spec.mfd.value) ? `${fmt(spec.mfd.value * 1e6, 1, " µm")} at ${fmt(spec.mfd.lambda * 1e9, 0, " nm")}` : "not stated"}
-          tone="green"
+
           subtext={`Marcuse estimate ${Number.isFinite(calc.mfdModel) ? fmt(calc.mfdModel * 1e6, 1, " µm") : `— (V < ${MARCUSE_MIN_V})`} at λ${Number.isFinite(spec.mfd.value) ? `, ${fmt(calc.mfdAtSheetLambda * 1e6, 1, " µm")} at the sheet λ` : ""}`}
         />
         <ResultCard
           label={spec.attenuation ? "Background attenuation" : "Core absorption"}
           value={loss ? `${loss.dbPerM >= 0.01 ? loss.dbPerM : loss.dbPerM * 1e3} ${loss.dbPerM >= 0.01 ? "dB/m" : "dB/km"}` : "—"}
-          tone="red"
+
           subtext={loss ? `at ${fmt(loss.lambda * 1e9, 0, " nm")}, ${loss.note}` : undefined}
         />
         <ResultCard
           label={spec.attenuation ? "Attenuation over length" : "Small-signal absorption over length"}
           value={fmtDb(calc.lossDb)}
-          tone="orange"
+
           subtext={loss ? `${length} m × figure at ${fmt(loss.lambda * 1e9, 0, " nm")} only${spec.absorption ? "; real gain fibres are cm to m long" : ""}` : undefined}
         />
       </div>
       {!lambdaBad && !calc.transmits && (
-        <p className="-mt-4 mb-4 text-sm text-yellow-300" role="status">
+        <p className="-mt-4 mb-4 text-sm text-signal" role="status">
           {fmt(wavelength, 0, " nm")} is outside the transmission window of {spec.glass} ({fmt(spec.transmission[0] * 1e9, 0)}–
           {fmt(spec.transmission[1] * 1e9, 0)} nm): the fibre is opaque there.
         </p>
       )}
       {calc.inBand === false && (
-        <p className="-mt-4 mb-8 text-sm text-yellow-300" role="status">
+        <p className="-mt-4 mb-8 text-sm text-signal" role="status">
           {fmt(wavelength, 0, " nm")} is outside the data-sheet operating range ({fmt((spec.band?.[0] ?? NaN) * 1e9, 0)}–
           {fmt((spec.band?.[1] ?? NaN) * 1e9, 0)} nm).
         </p>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">V-Number vs Wavelength</h3>
         <ChartPanel bare data={vData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -155,13 +155,13 @@ export default function SpecialtyFiberPage() {
           yaxis: { title: "V", gridcolor: "#374151", rangemode: "tozero" },
           margin: { t: 20, r: 30, b: 50, l: 60 }, height: 300,
         }} />
-        <p className="mt-2 text-sm text-gray-400">
+        <p className="mt-2 text-sm text-legend-2">
           V = 2πa·NA/λ (amber) from the data-sheet core and NA; the fibre is single-mode where it lies below 2.405 (red, dashed),
           i.e. above the cutoff wavelength.
         </p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Numerical Aperture Comparison</h3>
         <ChartPanel bare data={naData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -170,15 +170,15 @@ export default function SpecialtyFiberPage() {
           yaxis: { title: "NA", gridcolor: "#374151", rangemode: "tozero" },
           margin: { t: 20, r: 20, b: 90, l: 50 }, height: 320,
         }} />
-        <p className="mt-2 text-sm text-gray-400">Data-sheet core NA of each fibre (selected: {spec.product}, NA {spec.NA}).</p>
+        <p className="mt-2 text-sm text-legend-2">Data-sheet core NA of each fibre (selected: {spec.product}, NA {spec.NA}).</p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">V = 2πa·NA/λ;  single-mode for V &lt; 2.405, λ_c = 2πa·NA/2.405</p>
           <p className="font-mono">w = a(0.65 + 1.619V^−1.5 + 2.879V^−6);  loss (dB) = α (dB/m) × L</p>
-          <p className="text-gray-400">
+          <p className="text-legend-2">
             The step-index formulas ignore stress rods and graded dopant profiles. Losses are single data-sheet figures at one
             wavelength, not spectra: doped-fibre absorption changes by orders of magnitude across a band and bleaches under pumping.
           </p>

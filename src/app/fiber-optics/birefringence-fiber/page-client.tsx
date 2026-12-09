@@ -13,10 +13,10 @@ const lengthText = (L: number) => (L === Infinity ? "∞ (no birefringence)" : L
 
 function Card({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone: string }) {
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-      <p className="text-sm text-gray-400">{label}</p>
+    <div className="bg-module border border-seam rounded-lg p-4">
+      <p className="text-sm text-legend-2">{label}</p>
       <p className={`text-xl font-bold ${tone}`}>{value}</p>
-      {sub && <p className="text-xs text-gray-400">{sub}</p>}
+      {sub && <p className="text-xs text-legend-2">{sub}</p>}
     </div>
   );
 }
@@ -71,49 +71,49 @@ export default function BirefringenceCalculator() {
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
         <Card label="NA and V" value={show(geo.V, () => `${calc.NA.toFixed(4)}, V = ${geo.V.toFixed(3)}`)}
-          sub={show(geo.delta, () => `Δ = ${(geo.delta * 100).toFixed(3)} %, ellipticity ε = 1 − b/a = ${(1 - ratio).toFixed(3)}`)} tone="text-gray-200" />
+          sub={show(geo.delta, () => `Δ = ${(geo.delta * 100).toFixed(3)} %, ellipticity ε = 1 − b/a = ${(1 - ratio).toFixed(3)}`)} tone="text-legend" />
         <Card label="Geometric B" value={show(geo.B, () => geo.B.toExponential(3))}
-          sub="ε n₁ Δ² G(V); slow axis along the major axis" tone="text-blue-400" />
+          sub="ε n₁ Δ² G(V); slow axis along the major axis" tone="text-legend" />
         <Card label="Total B" value={show(calc.B, () => calc.B.toExponential(3))}
-          sub={`geometric + stress (${Bs.toExponential(2)})`} tone="text-green-400" />
-        <Card label="Beat Length" value={show(calc.L_B, () => lengthText(calc.L_B))} sub="L_B = λ/|B|" tone="text-yellow-400" />
+          sub={`geometric + stress (${Bs.toExponential(2)})`} tone="text-legend" />
+        <Card label="Beat Length" value={show(calc.L_B, () => lengthText(calc.L_B))} sub="L_B = λ/|B|" tone="text-legend" />
         <Card label="Group Birefringence" value={show(calc.groupB, () => calc.groupB.toExponential(3))}
-          sub={show(geo.groupB, () => `geometric part ε n₁ Δ² d(VG)/dV = ${geo.groupB.toExponential(2)}`)} tone="text-gray-200" />
+          sub={show(geo.groupB, () => `geometric part ε n₁ Δ² d(VG)/dV = ${geo.groupB.toExponential(2)}`)} tone="text-legend" />
         <Card label="DGD per Length" value={show(calc.dgd, () => `${(calc.dgd * 1e15).toPrecision(4)} fs/m`)}
-          sub={show(calc.dgd, () => `${(calc.dgd * 1e15).toPrecision(4)} ps/km, uncoupled (short) fibre`)} tone="text-gray-200" />
+          sub={show(calc.dgd, () => `${(calc.dgd * 1e15).toPrecision(4)} ps/km, uncoupled (short) fibre`)} tone="text-legend" />
       </div>
 
       {!valid && (
-        <p role="alert" className="mb-8 rounded-lg border border-yellow-700 bg-yellow-950 p-3 text-sm text-yellow-200">
+        <p role="alert" className="mb-8 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           Needs n₁ &gt; n₂ and V ≥ 0.5: below that the mode is barely guided and the perturbation result does not apply.
         </p>
       )}
       {geo.multimode && (
-        <p role="alert" className="mb-8 rounded-lg border border-yellow-700 bg-yellow-950 p-3 text-sm text-yellow-200">
+        <p role="alert" className="mb-8 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           V &gt; 2.405: the fibre also guides LP11. The values are for the fundamental mode only.
         </p>
       )}
       {ratio < 0.9 && (
-        <p role="alert" className="mb-8 rounded-lg border border-yellow-700 bg-yellow-950 p-3 text-sm text-yellow-200">
+        <p role="alert" className="mb-8 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           ε = {(1 - ratio).toFixed(2)}: the model is first order in the ellipticity ε, so it loses accuracy above
           ε ≈ 0.1.
         </p>
       )}
       {valid && geo.delta > 0.03 && (
-        <p role="alert" className="mb-8 rounded-lg border border-yellow-700 bg-yellow-950 p-3 text-sm text-yellow-200">
+        <p role="alert" className="mb-8 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           Δ = {(geo.delta * 100).toFixed(1)}{" "}% &gt; 3 %: the weak-guidance formulas lose accuracy.
         </p>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2 font-mono">
+        <div className="text-sm text-legend space-y-2 font-mono">
           <p>B_geo = ε n₁ Δ² G(V), ε = 1 − b/a, Δ = (n₁ − n₂)/n₁</p>
           <p>G(V) = (W²/V⁴)[U² + (U² − W²)(J₀/J₁)² + UW²(J₀/J₁)³] at U, W of LP01</p>
           <p>B_group = ε n₁ Δ² d(VG)/dV (+ stress B); DGD = B_group/c</p>
           <p>L_B = λ/|B|</p>
         </div>
-        <p className="text-xs text-gray-400 mt-3">
+        <p className="text-xs text-legend-2 mt-3">
           Sakai and Kimura&apos;s first-order result for a slightly elliptical step-index core in a weakly guiding
           fibre. G peaks at ≈ 0.49 near V = 1.8, so B is a few 10⁻⁷ for a telecom core and tens of 10⁻⁵ only with a
           large Δ and ε. The geometric group birefringence changes sign near V = 2.5. The stress input adds an
@@ -135,7 +135,7 @@ export default function BirefringenceCalculator() {
         legend: { x: 0.01, y: 0.99 },
         margin: { t: 30 },
       }} />
-      <p className="text-xs text-gray-400 mt-2">
+      <p className="text-xs text-legend-2 mt-2">
         Chart: geometric phase and group birefringence against wavelength at the current core shape; the phase
         value peaks where V ≈ 1.8.
       </p>

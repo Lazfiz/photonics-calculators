@@ -58,10 +58,10 @@ export default function OpticalPathLengthPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Medium</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Medium</span>
           <select value={material} onChange={(e) => setMaterial(e.target.value)}
-            className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+            className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="custom">Custom n and n_g</option>
             {Object.entries(GLASSES).map(([id, g]) => <option key={id} value={id}>{g.name}</option>)}
           </select>
@@ -77,22 +77,22 @@ export default function OpticalPathLengthPage() {
       </div>
 
       {glass && !glassOk && (
-        <p className="mb-6 text-sm text-yellow-400">
+        <p className="mb-6 text-sm text-signal">
           {fmt(lambda * 1e9)} nm is outside the {glass.name} formula range ({fmt(glass.model.range[0] * 1e9)}–{fmt(glass.model.range[1] * 1e9)} nm).
         </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Optical Path Length nL" value={`${fmt(p.opl * 100)} cm`} tone="blue" subtext={`${fmt(waves, 6)} waves at λ; geometric path L = ${fmt(p.geometric * 100)} cm`} />
-        <ResultCard label="Phase Delay OPL/c" value={fmtTime(p.phaseDelay)} tone="green" subtext={`n = ${fmt(n, 6)}; internal angle θ_t = ${fmt(p.thetaT / DEG)}°`} />
-        <ResultCard label="Group Delay n_g L/c" value={fmtTime(p.groupDelay)} tone="purple" subtext={`n_g = ${fmt(ng, 6)}: the transit time of a pulse`} />
-        <ResultCard label="Extra Delay from Inserting the Slab" value={fmtTime(p.insertionGroupDelay)} tone="yellow" subtext={`OPD on insertion N·d(n cos θ_t − cos θ) = ${fmt(p.opdInsertion * 100)} cm; same path in vacuum: (n_g − 1)L/c = ${fmt(p.extraGroupDelay * 1e9)} ns`} />
+        <ResultCard label="Optical Path Length nL" value={`${fmt(p.opl * 100)} cm`} subtext={`${fmt(waves, 6)} waves at λ; geometric path L = ${fmt(p.geometric * 100)} cm`} />
+        <ResultCard label="Phase Delay OPL/c" value={fmtTime(p.phaseDelay)} subtext={`n = ${fmt(n, 6)}; internal angle θ_t = ${fmt(p.thetaT / DEG)}°`} />
+        <ResultCard label="Group Delay n_g L/c" value={fmtTime(p.groupDelay)} subtext={`n_g = ${fmt(ng, 6)}: the transit time of a pulse`} />
+        <ResultCard label="Extra Delay from Inserting the Slab" value={fmtTime(p.insertionGroupDelay)} subtext={`OPD on insertion N·d(n cos θ_t − cos θ) = ${fmt(p.opdInsertion * 100)} cm; same path in vacuum: (n_g − 1)L/c = ${fmt(p.extraGroupDelay * 1e9)} ns`} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend space-y-1">
         <p>sin θ = n sin θ_t,  L = N d / cos θ_t,  OPL = nL,  τ_φ = OPL/c,  τ_g = n_g L/c,  n_g = n − λ dn/dλ</p>
         <p>Insertion: OPD = N d (n cos θ_t − cos θ),  Δτ = N d/(c cos θ_t) · (n_g − cos(θ − θ_t))</p>
-        <p className="text-gray-400">The ray path inside a plane-parallel slab entered from air; reflections between the faces are ignored. The phase index sets fringe counts and interference; the group index sets when a pulse arrives.</p>
+        <p className="text-legend-2">The ray path inside a plane-parallel slab entered from air; reflections between the faces are ignored. The phase index sets fringe counts and interference; the group index sets when a pulse arrives.</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">

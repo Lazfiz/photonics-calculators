@@ -10,8 +10,8 @@ import {
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -81,7 +81,7 @@ export default function LowCoherencePage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Centre wavelength λ₀ (nm)" value={lambdaRaw} onChange={setLambda} min={600} max={1600} step="10" />
           <ValidatedNumberInput label="Bandwidth Δλ, FWHM (nm)" value={bwRaw} onChange={setBw} min={5} max={300} step="5" />
           <ValidatedNumberInput label="Group index of the sample n" value={nRaw} onChange={setN} min={1} max={1.8} step="0.01" />
@@ -94,25 +94,25 @@ export default function LowCoherencePage() {
           <ValidatedNumberInput label="Detector responsivity ρ (A/W)" value={rhoRaw} onChange={setRho} min={0.05} max={1.2} step="0.05" />
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
-          {row("Axial resolution in air", fmt(dzAir * 1e6, 4, " µm"), "text-green-400")}
-          {row("Axial resolution in the sample", fmt(dzSample * 1e6, 4, " µm"), "text-green-400")}
-          {row("Coherence length l_c (path difference)", fmt(lc * 1e6, 4, " µm"), "text-blue-400")}
-          {row("Fringe visibility V", fmt(V, 4), "text-yellow-400")}
-          {row("Carrier (Doppler) frequency 2v/λ₀", fmt(carrier * 1e-3, 4, " kHz"), "text-purple-400")}
+          {row("Axial resolution in air", fmt(dzAir * 1e6, 4, " µm"), "text-legend")}
+          {row("Axial resolution in the sample", fmt(dzSample * 1e6, 4, " µm"), "text-legend")}
+          {row("Coherence length l_c (path difference)", fmt(lc * 1e6, 4, " µm"), "text-legend")}
+          {row("Fringe visibility V", fmt(V, 4), "text-legend")}
+          {row("Carrier (Doppler) frequency 2v/λ₀", fmt(carrier * 1e-3, 4, " kHz"), "text-legend")}
           {row("Signal bandwidth, FWHM 2vΔλ/λ₀²", fmt(signalBw * 1e-3, 4, " kHz"))}
           {row("Depth range in the sample", fmt(scanMm / n, 4, " mm"))}
           {row("A-scan time (one way)", fmt(aScanTime * 1e3, 4, " ms"))}
           {row("B-scan time", fmt(bScanTime, 4, " s"))}
-          {row("Shot-noise SNR", Number.isFinite(snr) && snr > 0 ? `${(10 * Math.log10(snr)).toFixed(1)} dB` : "—", "text-yellow-400")}
+          {row("Shot-noise SNR", Number.isFinite(snr) && snr > 0 ? `${(10 * Math.log10(snr)).toFixed(1)} dB` : "—", "text-legend")}
           {Rs > 0.1 * Rr && (
-            <p className="text-sm text-yellow-400">The SNR assumes shot noise from a much stronger reference (R_r ≫ R_s); here the sample arm adds noise and the SNR is optimistic.</p>
+            <p className="text-sm text-signal">The SNR assumes shot noise from a much stronger reference (R_r ≫ R_s); here the sample arm adds noise and the SNR is optimistic.</p>
           )}
           {bwNm / lambdaNm > 0.1 && (
-            <p className="text-sm text-yellow-400">Δλ/λ₀ = {(bwNm / lambdaNm).toFixed(3)} exceeds 0.1: the Gaussian, Δλ ≪ λ₀ formulas lose accuracy.</p>
+            <p className="text-sm text-signal">Δλ/λ₀ = {(bwNm / lambdaNm).toFixed(3)} exceeds 0.1: the Gaussian, Δλ ≪ λ₀ formulas lose accuracy.</p>
           )}
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-legend-3">
             SNR = ρ P_s/(2e B) (Choma 2003, eq. 9) with P_s = R_s·P₀/2, R_s times the power on the sample behind a 50/50 coupler (the detector receives half of it), and B = 2 × the signal FWHM ={" "}
             {fmt(detectionBw * 1e-3, 3, " kHz")}; it assumes R_r ≫ R_s and a shot-noise-limited reference. Spectral width Δλ/λ₀ = {(bwNm / lambdaNm).toFixed(3)}.
           </p>
@@ -120,27 +120,27 @@ export default function LowCoherencePage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h2 className="text-lg font-semibold mb-4">Interferogram of a single reflector</h2>
           <ChartPanel bare data={interferogram} layout={layout("Optical path difference (µm)", "I/(I_r + I_s)")} />
           {halfRange < 2.5 * lc * 1e6 && (
-            <p className="text-xs text-gray-500 mt-2">Only the central ±{halfRange.toFixed(0)} µm is drawn, so the fringes stay resolved.</p>
+            <p className="text-xs text-legend-3 mt-2">Only the central ±{halfRange.toFixed(0)} µm is drawn, so the fringes stay resolved.</p>
           )}
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h2 className="text-lg font-semibold mb-4">Fringe visibility against sample reflectivity</h2>
           <ChartPanel bare data={visChart} layout={layout("Sample reflectivity R_s", "V", { type: "log" })} />
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-1 font-mono">
+        <div className="text-sm text-legend space-y-1 font-mono">
           <p>I(d) = I_r + I_s + 2√(I_r I_s) |γ(d)| cos(2πd/λ₀), |γ(d)| = exp(−(πΔλ d/λ₀²)²/(4 ln 2)), d = path difference</p>
           <p>V = 2√(R_r R_s)/(R_r + R_s), Δz = (2 ln 2/π) λ₀²/(n Δλ)</p>
           <p>f = 2v/λ₀, Δf = 2vΔλ/λ₀², SNR = ρ P_s/(2e B)</p>
         </div>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Time-domain OCT: a reference mirror moving at constant speed v scans the coherence gate through the sample, so a
           reflector gives a burst of fringes at the Doppler frequency 2v/λ₀ under the coherence envelope. Gaussian source,
           Δλ ≪ λ₀, matched dispersion, no flyback time. The SNR is the shot-noise limit of Choma et al. (2003, eq. 9), with

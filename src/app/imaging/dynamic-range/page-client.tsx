@@ -62,24 +62,24 @@ export default function DynamicRangePage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Dynamic Range" value={Number.isFinite(dr) ? `${fmt(dr, 2)} dB` : "—"} subtext={Number.isFinite(dr) ? (s.warnings[0] ?? `${fmt(s.stops, 2)} stops, (FW − D)/temporal dark noise`) : "dark charge fills the well"} tone={s.warnings.length > 0 ? "orange" : "green"} />
-        <ResultCard label="Temporal Noise Floor" value={`${fmt(floor, 3)} e⁻`} subtext={`√(σ_read² + D + σ_q²); dark charge ${fmt(dark, 4)} e⁻`} tone="red" />
-        <ResultCard label="ADC Step" value={`${fmt(electronsPerDn, 3)} e⁻/DN`} subtext={`Quantization noise ${fmt(s.quantization, 3)} e⁻`} tone="yellow" />
+        <ResultCard label="Dynamic Range" value={Number.isFinite(dr) ? `${fmt(dr, 2)} dB` : "—"} subtext={Number.isFinite(dr) ? (s.warnings[0] ?? `${fmt(s.stops, 2)} stops, (FW − D)/temporal dark noise`) : "dark charge fills the well"} status={s.warnings.length > 0 ? "orange" : "green"} />
+        <ResultCard label="Temporal Noise Floor" value={`${fmt(floor, 3)} e⁻`} subtext={`√(σ_read² + D + σ_q²); dark charge ${fmt(dark, 4)} e⁻`} />
+        <ResultCard label="ADC Step" value={`${fmt(electronsPerDn, 3)} e⁻/DN`} subtext={`Quantization noise ${fmt(s.quantization, 3)} e⁻`} />
         <ResultCard
           label="Noise Floor in DN"
           value={fmt(floorDn, 2)}
           subtext={floorDn < NOISE_FLOOR_ADC_LIMIT_DN ? "Below 0.5 DN: the ADC step sets the floor, add bits" : "The ADC samples the noise floor"}
-          tone={floorDn < NOISE_FLOOR_ADC_LIMIT_DN ? "orange" : "purple"}
+          status={floorDn < NOISE_FLOOR_ADC_LIMIT_DN ? "orange" : undefined}
         />
-        <ResultCard label="SNR at Half Full Well" value={fmt(s.snrHalf, 2)} subtext={`${fmt(s.snrHalfFlat, 2)} after flat-field correction`} tone="blue" />
-        <ResultCard label="Shot = Read Noise at" value={`${fmt(s.shotReadCrossover, 2)} e⁻`} subtext="Read-noise-limited below" tone="cyan" />
-        <ResultCard label="Shot = PRNU Noise at" value={Number.isFinite(s.shotPrnuCrossover) ? `${fmt(s.shotPrnuCrossover, 0)} e⁻` : "never (PRNU 0)"} subtext="PRNU-limited above; SNR → 1/PRNU" tone="cyan" />
-        <ResultCard label="Spatial Dark Noise (DSNU)" value={`${fmt(dsnu, 2)} e⁻`} subtext="Removed by dark-frame subtraction" tone="gray" />
+        <ResultCard label="SNR at Half Full Well" value={fmt(s.snrHalf, 2)} subtext={`${fmt(s.snrHalfFlat, 2)} after flat-field correction`} />
+        <ResultCard label="Shot = Read Noise at" value={`${fmt(s.shotReadCrossover, 2)} e⁻`} subtext="Read-noise-limited below" />
+        <ResultCard label="Shot = PRNU Noise at" value={Number.isFinite(s.shotPrnuCrossover) ? `${fmt(s.shotPrnuCrossover, 0)} e⁻` : "never (PRNU 0)"} subtext="PRNU-limited above; SNR → 1/PRNU" />
+        <ResultCard label="Spatial Dark Noise (DSNU)" value={`${fmt(dsnu, 2)} e⁻`} subtext="Removed by dark-frame subtraction" />
       </div>
 
       <ChartPanel data={chartData} layout={{ xaxis: { title: "Signal (e⁻)", gridcolor: "#374151", type: "log" }, yaxis: { title: "SNR", gridcolor: "#374151", type: "log" } }} />
 
-      <div className="bg-gray-900 rounded-lg p-4 mt-8 text-sm text-gray-300 font-mono space-y-1">
+      <div className="bg-module rounded-lg p-4 mt-8 text-sm text-legend font-mono space-y-1">
         <p>σ_total² = σ_read² + D + σ_q² + S + DSNU² + (PRNU·S)², σ_q = K/√12, K = FW/(2^bits − 1)</p>
         <p>DR = 20·log₁₀(FW/σ_floor), σ_floor = √(σ_read² + D + σ_q²)</p>
         <p>Shot = read noise at S = σ_read²; shot = PRNU noise at S = 1/PRNU²</p>

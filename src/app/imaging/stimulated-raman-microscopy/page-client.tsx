@@ -91,7 +91,7 @@ export default function StimulatedRamanMicroscopyPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Pump wavelength (nm)" value={pumpRaw} onChange={setPump} min={600} max={1100} />
           <ValidatedNumberInput label="Raman shift (cm⁻¹)" value={shiftRaw} onChange={setShift} min={200} max={4000} />
           <ValidatedNumberInput label="Numerical aperture" value={naRaw} onChange={setNa} min={0.1} max={1.5} step="0.01" />
@@ -99,15 +99,15 @@ export default function StimulatedRamanMicroscopyPage() {
           <ValidatedNumberInput label="Pump power at the sample (mW)" value={pumpPowerRaw} onChange={setPumpPower} min={1} max={500} />
           <ValidatedNumberInput label="Stokes power at the sample (mW)" value={stokesPowerRaw} onChange={setStokesPower} min={1} max={500} />
           <div>
-            <label className="block text-sm text-gray-400 mb-1" htmlFor="srs-detected">Detected beam</label>
-            <select id="srs-detected" value={srl ? "pump" : "stokes"} onChange={(e) => setDetectedBeam(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white">
+            <label className="block text-sm text-legend-2 mb-1" htmlFor="srs-detected">Detected beam</label>
+            <select id="srs-detected" value={srl ? "pump" : "stokes"} onChange={(e) => setDetectedBeam(e.target.value)} className="w-full bg-raised border border-legend-3/35 rounded px-3 py-2 text-legend">
               <option value="stokes">Stokes: stimulated Raman gain (SRG), pump modulated</option>
               <option value="pump">Pump: stimulated Raman loss (SRL), Stokes modulated</option>
             </select>
           </div>
           <div>
-            <label className="block text-sm text-gray-400 mb-1" htmlFor="srs-delta-source">Modulation depth δ = ΔP/P</label>
-            <select id="srs-delta-source" value={fromGain ? "gain" : "measured"} onChange={(e) => setDeltaSource(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white">
+            <label className="block text-sm text-legend-2 mb-1" htmlFor="srs-delta-source">Modulation depth δ = ΔP/P</label>
+            <select id="srs-delta-source" value={fromGain ? "gain" : "measured"} onChange={(e) => setDeltaSource(e.target.value)} className="w-full bg-raised border border-legend-3/35 rounded px-3 py-2 text-legend">
               <option value="measured">Enter a measured or published δ</option>
               <option value="gain">Estimate from the Raman gain g_R of the sample</option>
             </select>
@@ -125,32 +125,32 @@ export default function StimulatedRamanMicroscopyPage() {
           <ValidatedNumberInput label="Pixel dwell = integration time (µs)" value={dwellRaw} onChange={setDwell} min={0.1} max={100} />
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
           {!focusOk && (
-            <p className="text-sm text-yellow-300" role="status">The NA must be below the index n for the focus size (lateral and axial FWHM, F).</p>
+            <p className="text-sm text-signal" role="status">The NA must be below the index n for the focus size (lateral and axial FWHM, F).</p>
           )}
           {deltaDepleted && (
-            <p className="text-sm text-yellow-300" role="status">δ ≥ 1: the beams deplete and the small-signal estimate fails.</p>
+            <p className="text-sm text-signal" role="status">δ ≥ 1: the beams deplete and the small-signal estimate fails.</p>
           )}
           {deltaLarge && (
-            <p className="text-sm text-yellow-300" role="status">δ above 10 %: depletion is no longer negligible.</p>
+            <p className="text-sm text-signal" role="status">δ above 10 %: depletion is no longer negligible.</p>
           )}
           {bandwidthWide && (
-            <p className="text-sm text-yellow-300" role="status">The pulse bandwidth {bandwidthCm.toFixed(1)} cm⁻¹ is wider than a typical condensed-phase Raman line (≈ 10 cm⁻¹, Cheng et al. 2001): steady-state g_R overestimates δ.</p>
+            <p className="text-sm text-signal" role="status">The pulse bandwidth {bandwidthCm.toFixed(1)} cm⁻¹ is wider than a typical condensed-phase Raman line (≈ 10 cm⁻¹, Cheng et al. 2001): steady-state g_R overestimates δ.</p>
           )}
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Stokes wavelength</span><span className="font-mono text-blue-400">{fmt(results.stokesNm, 1, "nm")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Beat frequency</span><span className="font-mono">{fmt(results.beatTHz, 2, "THz")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Photoelectrons per pixel ({srl ? "pump" : "Stokes"})</span><span className="font-mono">{Number.isFinite(results.photoelectrons) ? results.photoelectrons.toExponential(3) : "—"}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Stokes wavelength</span><span className="font-mono text-legend">{fmt(results.stokesNm, 1, "nm")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Beat frequency</span><span className="font-mono">{fmt(results.beatTHz, 2, "THz")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Photoelectrons per pixel ({srl ? "pump" : "Stokes"})</span><span className="font-mono">{Number.isFinite(results.photoelectrons) ? results.photoelectrons.toExponential(3) : "—"}</span></div>
           {fromGain && (
-            <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Estimated δ ({srl ? "SRL" : "SRG"}), F = {fmt(results.focusFactor * 1e-6, 2, "µm⁻¹")}</span><span className="font-mono text-purple-400">{fmt(deltaPpm, 2, "ppm")}</span></div>
+            <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Estimated δ ({srl ? "SRL" : "SRG"}), F = {fmt(results.focusFactor * 1e-6, 2, "µm⁻¹")}</span><span className="font-mono text-legend">{fmt(deltaPpm, 2, "ppm")}</span></div>
           )}
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Shot-noise-limited SNR</span><span className="font-mono text-orange-400">{fmt(results.snr, 3, "")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Smallest detectable ΔP/P (SNR = 1)</span><span className="font-mono text-green-400">{fmt(results.minDeltaPpm, 3, "ppm")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Lateral FWHM of I_p·I_S</span><span className="font-mono text-cyan-400">{fmt(results.lateralNm, 0, "nm")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Axial FWHM of I_p·I_S</span><span className="font-mono text-cyan-400">{fmt(results.axialUm, 2, "µm")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Frame time ({SRS_FRAME_PIXELS}×{SRS_FRAME_PIXELS})</span><span className="font-mono text-yellow-400">{fmt(results.frameS, 3, "s")}</span></div>
-          <div className="text-xs text-gray-500 mt-2 space-y-1">
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Shot-noise-limited SNR</span><span className="font-mono text-legend">{fmt(results.snr, 3, "")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Smallest detectable ΔP/P (SNR = 1)</span><span className="font-mono text-legend">{fmt(results.minDeltaPpm, 3, "ppm")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Lateral FWHM of I_p·I_S</span><span className="font-mono text-legend">{fmt(results.lateralNm, 0, "nm")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Axial FWHM of I_p·I_S</span><span className="font-mono text-legend">{fmt(results.axialUm, 2, "µm")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Frame time ({SRS_FRAME_PIXELS}×{SRS_FRAME_PIXELS})</span><span className="font-mono text-legend">{fmt(results.frameS, 3, "s")}</span></div>
+          <div className="text-xs text-legend-3 mt-2 space-y-1">
             <p>ν̃_S = ν̃_p − Ω̃; SRS ∝ Im χ⁽³⁾ · I_p · I_S, with no non-resonant background.</p>
             <p>SRG: the Stokes beam gains (pump modulated, Stokes detected). SRL: the pump loses (Stokes modulated, pump detected).</p>
             <p>SNR = δ·√N (amplitude ratio; Ozeki et al., Opt. Express 17, 3651, 2009, Eq. 12 quotes its square, the energy ratio δ²N), N = ηPτλ/(hc), shot noise of the detected beam only. Laser excess noise, detector noise and lock-in demodulation losses make real systems worse.</p>
@@ -162,11 +162,11 @@ export default function StimulatedRamanMicroscopyPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h2 className="text-lg font-semibold mb-4">Shot-noise SNR vs Pixel Dwell</h2>
           <ChartPanel bare data={snrPlot} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" }, xaxis: { title: "Pixel dwell (µs)", type: "log", gridcolor: "#333" }, yaxis: { title: "SNR", type: "log", gridcolor: "#333" }, legend: { font: { size: 10 } }, margin: { l: 60, r: 20, t: 20, b: 60 } }} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h2 className="text-lg font-semibold mb-4">Detection Limit vs Detected Power</h2>
           <ChartPanel bare data={limitPlot} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" }, xaxis: { title: "Detected beam power (mW)", type: "log", gridcolor: "#333" }, yaxis: { title: "Smallest ΔP/P (ppm)", type: "log", gridcolor: "#333" }, legend: { font: { size: 10 } }, margin: { l: 60, r: 20, t: 20, b: 60 } }} />
         </div>

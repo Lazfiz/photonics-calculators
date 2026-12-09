@@ -12,10 +12,10 @@ const clamp = (x: number, lo: number, hi: number) => Math.min(Math.max(x, lo), h
 
 function Card({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone: string }) {
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-      <p className="text-sm text-gray-400">{label}</p>
+    <div className="bg-module border border-seam rounded-lg p-4">
+      <p className="text-sm text-legend-2">{label}</p>
       <p className={`text-xl font-bold ${tone}`}>{value}</p>
-      {sub && <p className="text-xs text-gray-400">{sub}</p>}
+      {sub && <p className="text-xs text-legend-2">{sub}</p>}
     </div>
   );
 }
@@ -97,10 +97,10 @@ export default function FiberOpticSensorPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Sensor Type</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Sensor Type</span>
           <select value={sensorType} onChange={(e) => setSensorType(e.target.value)}
-            className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+            className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="fbg">Fiber Bragg Grating (FBG)</option>
             <option value="mach_zehnder">Mach-Zehnder Interferometer (sensing arm)</option>
             <option value="fabry_perot">Extrinsic Fabry-Pérot (air gap)</option>
@@ -134,41 +134,41 @@ export default function FiberOpticSensorPage() {
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
         {calc.kind === "fbg" && (
           <>
-            <Card label="Total Shift" value={pm(calc.total)} tone="text-red-400" />
-            <Card label="Strain Sensitivity" value={`${calc.strainPm.toFixed(3)} pm/µε`} sub={`1 − p_e = ${gauge.toFixed(4)}`} tone="text-blue-400" />
-            <Card label="Temperature Sensitivity" value={`${calc.tempPm.toFixed(2)} pm/K`} sub="K_T = 6.165×10⁻⁶/K (SMF-28)" tone="text-green-400" />
-            <Card label="Shifted λ_B" value={`${((lambda + calc.total) * 1e9).toFixed(3)} nm`} tone="text-yellow-400" />
+            <Card label="Total Shift" value={pm(calc.total)} tone="text-legend" />
+            <Card label="Strain Sensitivity" value={`${calc.strainPm.toFixed(3)} pm/µε`} sub={`1 − p_e = ${gauge.toFixed(4)}`} tone="text-legend" />
+            <Card label="Temperature Sensitivity" value={`${calc.tempPm.toFixed(2)} pm/K`} sub="K_T = 6.165×10⁻⁶/K (SMF-28)" tone="text-legend" />
+            <Card label="Shifted λ_B" value={`${((lambda + calc.total) * 1e9).toFixed(3)} nm`} tone="text-legend" />
           </>
         )}
         {calc.kind === "mzi" && (
           <>
-            <Card label="Phase Shift" value={`${calc.phase.toFixed(3)} rad`} sub={`${(calc.phase / (2 * Math.PI)).toFixed(2)} fringes`} tone="text-green-400" />
-            <Card label="Strain Sensitivity" value={`${calc.perMicrostrain.toFixed(5)} rad/µε`} tone="text-blue-400" />
-            <Card label="Temperature Sensitivity" value={`${calc.perK.toFixed(4)} rad/K`} tone="text-red-400" />
-            <Card label="Strain for One Fringe" value={`${((2 * Math.PI) / calc.perMicrostrain).toFixed(1)} µε`} tone="text-yellow-400" />
+            <Card label="Phase Shift" value={`${calc.phase.toFixed(3)} rad`} sub={`${(calc.phase / (2 * Math.PI)).toFixed(2)} fringes`} tone="text-legend" />
+            <Card label="Strain Sensitivity" value={`${calc.perMicrostrain.toFixed(5)} rad/µε`} tone="text-legend" />
+            <Card label="Temperature Sensitivity" value={`${calc.perK.toFixed(4)} rad/K`} tone="text-legend" />
+            <Card label="Strain for One Fringe" value={`${((2 * Math.PI) / calc.perMicrostrain).toFixed(1)} µε`} tone="text-legend" />
           </>
         )}
         {calc.kind === "efpi" && (
           <>
-            <Card label="Free Spectral Range" value={`${(calc.fsr * 1e9).toFixed(2)} nm`} tone="text-purple-400" />
-            <Card label="Coefficient of Finesse F" value={calc.F.toFixed(4)} tone="text-blue-400" />
-            <Card label="Peak Reflectance F/(1 + F)" value={`${(calc.peak * 100).toFixed(2)} %`} tone="text-green-400" />
-            <Card label="Fringe Shift (gap strain)" value={pm(calc.fringeShift)} sub="Δλ = λ·ε" tone="text-yellow-400" />
+            <Card label="Free Spectral Range" value={`${(calc.fsr * 1e9).toFixed(2)} nm`} tone="text-legend" />
+            <Card label="Coefficient of Finesse F" value={calc.F.toFixed(4)} tone="text-legend" />
+            <Card label="Peak Reflectance F/(1 + F)" value={`${(calc.peak * 100).toFixed(2)} %`} tone="text-legend" />
+            <Card label="Fringe Shift (gap strain)" value={pm(calc.fringeShift)} sub="Δλ = λ·ε" tone="text-legend" />
           </>
         )}
         {calc.kind === "evanescent" && (
           <>
-            <Card label="External Index n_ext" value={calc.nExt.toFixed(5)} sub={`dn/dT = ${WATER_DN_DT.toExponential(1)} /K (water)`} tone="text-blue-400" />
-            <Card label="Penetration Depth d_p" value={nmOrDash(calc.dp)} sub="field 1/e; intensity 1/e at d_p/2" tone="text-yellow-400" />
-            <Card label="Change from ΔT" value={nmOrDash(calc.dp - calc.dp0, 3)} tone="text-green-400" />
-            <Card label="d(d_p)/dn_ext" value={Number.isFinite(calc.sens) ? `${(calc.sens * 1e9).toFixed(0)} nm/RIU` : "—"} tone="text-red-400" />
+            <Card label="External Index n_ext" value={calc.nExt.toFixed(5)} sub={`dn/dT = ${WATER_DN_DT.toExponential(1)} /K (water)`} tone="text-legend" />
+            <Card label="Penetration Depth d_p" value={nmOrDash(calc.dp)} sub="field 1/e; intensity 1/e at d_p/2" tone="text-legend" />
+            <Card label="Change from ΔT" value={nmOrDash(calc.dp - calc.dp0, 3)} tone="text-legend" />
+            <Card label="d(d_p)/dn_ext" value={Number.isFinite(calc.sens) ? `${(calc.sens * 1e9).toFixed(0)} nm/RIU` : "—"} tone="text-legend" />
           </>
         )}
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Formulas</h3>
-        <div className="text-sm text-gray-300 space-y-2 font-mono">
+        <div className="text-sm text-legend space-y-2 font-mono">
           {calc.kind === "fbg" && (
             <>
               <p>Δλ_B/λ_B = (1 − p_e)·ε + K_T·ΔT (Kersey 1997)</p>
@@ -202,7 +202,7 @@ export default function FiberOpticSensorPage() {
         </div>
       </div>
 
-      {chart.empty && <p className="text-sm text-yellow-400 mb-2">{chart.empty}</p>}
+      {chart.empty && <p className="text-sm text-signal mb-2">{chart.empty}</p>}
       <ChartPanel data={chart.data} layout={{
         paper_bgcolor: "transparent", plot_bgcolor: "transparent",
         font: { color: "#9ca3af" },

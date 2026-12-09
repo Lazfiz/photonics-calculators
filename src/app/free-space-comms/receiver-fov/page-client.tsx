@@ -134,14 +134,14 @@ export default function ReceiverFovPage() {
   return (
     <>
       <div className="mb-6 max-w-sm">
-        <label className="block text-sm text-gray-400 mb-1" htmlFor="scene">Background in the field of view</label>
+        <label className="block text-sm text-legend-2 mb-1" htmlFor="scene">Background in the field of view</label>
         <select id="scene" value={scene} onChange={(e) => setScene(e.target.value)}
-          className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white">
+          className="w-full bg-raised border border-legend-3/35 rounded-lg px-3 py-2 text-legend">
           {BACKGROUND_SCENES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
         </select>
-        <label className="block text-sm text-gray-400 mt-3 mb-1" htmlFor="wave">Turbulence r₀ for the signal</label>
+        <label className="block text-sm text-legend-2 mt-3 mb-1" htmlFor="wave">Turbulence r₀ for the signal</label>
         <select id="wave" value={plane ? "plane" : "spherical"} onChange={(e) => setWave(e.target.value)}
-          className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white">
+          className="w-full bg-raised border border-legend-3/35 rounded-lg px-3 py-2 text-legend">
           <option value="spherical">Spherical wave (horizontal link, point source)</option>
           <option value="plane">Plane wave (downlink, conservative)</option>
         </select>
@@ -164,39 +164,39 @@ export default function ReceiverFovPage() {
       </div>
 
       {clipped && (
-        <div role="alert" className="mb-6 rounded-lg border border-yellow-600 bg-yellow-900/30 p-4 text-sm text-yellow-200">
+        <div role="alert" className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-4 text-sm text-legend">
           The field stop passes only {fmt(results.stop * 100)} % of the signal spot (diffraction and turbulence); a half-angle
           of {fmt(results.fov90 * 1e3)} mrad passes 90 %. The SNR includes this loss.
         </div>
       )}
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="Electrical SNR" value={`${fmt(dB(results.noise.snr))} dB`} tone="green" subtext="(M I_s)² / σ²" />
-        <ResultCard label="Background power at the detector" value={`${fmt(10 * Math.log10(results.Pb * 1e3))} dBm`} tone="orange" subtext={`${fmt(results.Pb)} W`} />
-        <ResultCard label="Signal power at the detector" value={`${fmt(10 * Math.log10(results.Ps * rx.eta * results.stop * 1e3))} dBm`} tone="blue" subtext="η_opt × field-stop fraction × signal at the aperture" />
-        <ResultCard label="Signal through the field stop" value={`${fmt(results.stop * 100, 4)} %`} tone="green" subtext="long-exposure encircled energy at the FOV half-angle" />
-        <ResultCard label="FOV passing 90 % of the signal" value={`${fmt(results.fov90 * 1e3)} mrad`} tone="cyan" subtext="half-angle" />
-        <ResultCard label="Fried parameter r₀" value={Number.isFinite(r0) ? `${fmt(r0 * 100)} cm` : "∞"} tone="purple"
+        <ResultCard label="Electrical SNR" value={`${fmt(dB(results.noise.snr))} dB`} subtext="(M I_s)² / σ²" />
+        <ResultCard label="Background power at the detector" value={`${fmt(10 * Math.log10(results.Pb * 1e3))} dBm`} subtext={`${fmt(results.Pb)} W`} />
+        <ResultCard label="Signal power at the detector" value={`${fmt(10 * Math.log10(results.Ps * rx.eta * results.stop * 1e3))} dBm`} subtext="η_opt × field-stop fraction × signal at the aperture" />
+        <ResultCard label="Signal through the field stop" value={`${fmt(results.stop * 100, 4)} %`} subtext="long-exposure encircled energy at the FOV half-angle" />
+        <ResultCard label="FOV passing 90 % of the signal" value={`${fmt(results.fov90 * 1e3)} mrad`} subtext="half-angle" />
+        <ResultCard label="Fried parameter r₀" value={Number.isFinite(r0) ? `${fmt(r0 * 100)} cm` : "∞"}
           subtext={Number.isFinite(r0) ? `seeing λ/r₀ = ${fmt((rx.lambda / r0) * 1e3)} mrad (${plane ? "plane" : "spherical"} wave)` : "no turbulence"} />
-        <ResultCard label="Noise variance from background" value={`${fmt(results.bgShare * 100)} %`} tone="purple"
+        <ResultCard label="Noise variance from background" value={`${fmt(results.bgShare * 100)} %`}
           subtext={`amplifier ${fmt(results.ampShare * 100)} %, excess noise F = ${fmt(results.F)}`} />
-        <ResultCard label="FOV where background = amplifier noise" value={`${fmt(results.fovEqual * 1e3)} mrad`} tone="cyan"
+        <ResultCard label="FOV where background = amplifier noise" value={`${fmt(results.fovEqual * 1e3)} mrad`}
           subtext={Number.isFinite(results.fovEqual) ? "half-angle; wider, background noise exceeds amplifier noise" : "never: this background is too faint"} />
-        <ResultCard label="Diffraction half-angle 1.22λ/D" value={`${fmt(results.diffraction * 1e3)} mrad`} tone="gray" subtext="first dark ring: 83.8 % of a turbulence-free spot" />
+        <ResultCard label="Diffraction half-angle 1.22λ/D" value={`${fmt(results.diffraction * 1e3)} mrad`} subtext="first dark ring: 83.8 % of a turbulence-free spot" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">SNR vs FOV half-angle</h2>
           <ChartPanel bare data={fovData} layout={chartLayout("FOV half-angle (mrad)", "SNR (dB)", true)} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">SNR vs signal power</h2>
           <ChartPanel bare data={signalData} layout={chartLayout("Signal at aperture (dBm)", "SNR (dB)", false)} />
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">P_bg = L_λ · (πD²/4) · π sin²θ · Δλ · η_opt,   SNR = (M R η_opt P_s)² / [2qM²F (I_s + I_bg + I_d) B + i_n² B]</p>
         <p>

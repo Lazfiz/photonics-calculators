@@ -71,8 +71,8 @@ export default function SelfPhaseModulationPage() {
   return (
     <>
       <div role="group" aria-label="Pulse shape" className="flex gap-2 mb-6">
-        <button type="button" aria-pressed={shape === "gaussian"} onClick={() => setShape("gaussian")} className={`px-4 py-2 rounded ${shape === "gaussian" ? "bg-blue-600" : "bg-gray-800"}`}>Gaussian</button>
-        <button type="button" aria-pressed={shape === "sech"} onClick={() => setShape("sech")} className={`px-4 py-2 rounded ${shape === "sech" ? "bg-blue-600" : "bg-gray-800"}`}>Sech²</button>
+        <button type="button" aria-pressed={shape === "gaussian"} onClick={() => setShape("gaussian")} className={`px-4 py-2 rounded ${shape === "gaussian" ? "bg-screen" : "bg-raised"}`}>Gaussian</button>
+        <button type="button" aria-pressed={shape === "sech"} onClick={() => setShape("sech")} className={`px-4 py-2 rounded ${shape === "sech" ? "bg-screen" : "bg-raised"}`}>Sech²</button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
@@ -86,25 +86,25 @@ export default function SelfPhaseModulationPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Peak power P₀" value={`${fmt(P0 * 1e-6)} MW`} subtext={`${shape === "gaussian" ? "0.9394" : "0.8814"} E/FWHM; on-axis I₀ = 2P₀/(πw²) = ${fmt(I0 * 1e-4)} W/cm²`} tone="blue" />
-        <ResultCard label="Peak nonlinear phase φ_max" value={`${fmt(phiMax)} rad`} subtext={`k₀n₂I₀L = ${fmt(phiMax / Math.PI, 3)}π; the B-integral of this pass`} tone="orange" />
-        <ResultCard label="Rms spectral broadening" value={`${fmt(broadening)}×`} subtext={shape === "gaussian" ? "√(1 + 4φ²/(3√3))" : "√(1 + 32φ²/35)"} tone="green" />
-        <ResultCard label="Largest frequency shift" value={`±${fmt(dNu * 1e-12)} THz`} subtext={`${shape === "gaussian" ? "0.858" : "0.770"} φ_max/T₀, ±${fmt(dLambda * 1e9)} nm at λ`} tone="purple" />
+        <ResultCard label="Peak power P₀" value={`${fmt(P0 * 1e-6)} MW`} subtext={`${shape === "gaussian" ? "0.9394" : "0.8814"} E/FWHM; on-axis I₀ = 2P₀/(πw²) = ${fmt(I0 * 1e-4)} W/cm²`} />
+        <ResultCard label="Peak nonlinear phase φ_max" value={`${fmt(phiMax)} rad`} subtext={`k₀n₂I₀L = ${fmt(phiMax / Math.PI, 3)}π; the B-integral of this pass`} />
+        <ResultCard label="Rms spectral broadening" value={`${fmt(broadening)}×`} subtext={shape === "gaussian" ? "√(1 + 4φ²/(3√3))" : "√(1 + 32φ²/35)"} />
+        <ResultCard label="Largest frequency shift" value={`±${fmt(dNu * 1e-12)} THz`} subtext={`${shape === "gaussian" ? "0.858" : "0.770"} φ_max/T₀, ±${fmt(dLambda * 1e9)} nm at λ`} />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
-        <ResultCard label="Critical power P_cr" value={`${fmt(Pcr * 1e-6)} MW`} subtext={`3.77 λ²/(8π n₀ n₂); P₀/P_cr = ${fmt(P0 / Pcr)}`} tone={P0 >= Pcr ? "red" : "cyan"} />
-        <ResultCard label="Self-focusing distance" value={Number.isFinite(zsf) ? `${fmt(zsf * 1e3)} mm` : "none"} subtext={Number.isFinite(zsf) ? "Marburger, collimated beam at the entrance" : "P₀ < P_cr: no collapse"} tone="yellow" />
+        <ResultCard label="Critical power P_cr" value={`${fmt(Pcr * 1e-6)} MW`} subtext={`3.77 λ²/(8π n₀ n₂); P₀/P_cr = ${fmt(P0 / Pcr)}`} status={P0 >= Pcr ? "red" : "cyan"} />
+        <ResultCard label="Self-focusing distance" value={Number.isFinite(zsf) ? `${fmt(zsf * 1e3)} mm` : "none"} subtext={Number.isFinite(zsf) ? "Marburger, collimated beam at the entrance" : "P₀ < P_cr: no collapse"} />
       </div>
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>The pulse&apos;s own intensity changes the index, so it gains the phase φ(T) = φ_max |U(T)|² with φ_max = k₀n₂I₀L.
           The time-varying phase shifts the instantaneous frequency by −dφ/dT: down on the leading edge, up on the trailing
           edge. The spectrum below is the Fourier transform of U(T)e^(iφ(T)). It breaks into about φ_max/π + ½ peaks while
           the pulse shape stays the same. The values are on axis (the beam&apos;s edge sees less phase) and leave out
           dispersion, self-steepening and the Raman response, so they hold while L is much shorter than the dispersion
           length.</p>
-        {notes.map((msg) => <p key={msg} className="text-yellow-400">{msg}</p>)}
+        {notes.map((msg) => <p key={msg} className="text-signal">{msg}</p>)}
       </div>
 
       {spectrum && (

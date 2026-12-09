@@ -13,10 +13,10 @@ const lineLabel = (l: DopantLine) => `${l.ion} ${Math.round(l.lambda * 1e9)} nm 
 
 function Card({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone: string }) {
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-      <p className="text-sm text-gray-400">{label}</p>
+    <div className="bg-module border border-seam rounded-lg p-4">
+      <p className="text-sm text-legend-2">{label}</p>
       <p className={`text-xl font-bold ${tone}`}>{value}</p>
-      {sub && <p className="text-xs text-gray-400">{sub}</p>}
+      {sub && <p className="text-xs text-legend-2">{sub}</p>}
     </div>
   );
 }
@@ -55,16 +55,16 @@ export default function RareEarthAbsorptionPage() {
       <div className="mb-6">
         <label htmlFor="line" className="block text-sm font-medium mb-2">Dopant and wavelength</label>
         <select id="line" value={line.id} onChange={(e) => { setLineId(e.target.value); setSigma(0); }}
-          className="w-full sm:w-80 bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:border-blue-500 focus:outline-none">
+          className="w-full sm:w-80 bg-raised border border-legend-3/35 rounded-lg px-4 py-2 focus:border-phosphor focus:outline-none">
           {DOPANT_LINES.map((l) => <option key={l.id} value={l.id}>{lineLabel(l)}</option>)}
         </select>
-        <p className="text-xs text-gray-400 mt-2">
+        <p className="text-xs text-legend-2 mt-2">
           {ion.name} in {ion.host} glass, M = {(ion.molarMass * 1e3).toFixed(2)} g/mol, silica density{" "}
           {SILICA_DENSITY} kg/m³. Choosing a line fills its cross-section measured by {ion.source}; it varies with the host
           glass by tens of percent, so enter your sample&apos;s own value where you have it.
         </p>
       </div>
-      <p className="text-xs text-gray-400 mb-6">
+      <p className="text-xs text-legend-2 mb-6">
         Concentration is the ion&apos;s wt-ppm. Vendors often quote wt % of the oxide (Er₂O₃ → Er: × 0.874, i.e. 2·167.26/382.5) or mol-ppm.
       </p>
 
@@ -76,33 +76,33 @@ export default function RareEarthAbsorptionPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <Card label="Ion Density N" value={show(N, () => `${N.toExponential(3)} m⁻³`)} sub={`${ppm} wt-ppm`} tone="text-gray-200" />
+        <Card label="Ion Density N" value={show(N, () => `${N.toExponential(3)} m⁻³`)} sub={`${ppm} wt-ppm`} tone="text-legend" />
         <Card label="Absorption Coefficient α" value={show(r.alpha, () => `${r.alpha.toPrecision(4)} m⁻¹`)}
-          sub={show(r.alpha, () => `${(r.alpha / 100).toPrecision(4)} cm⁻¹`)} tone="text-yellow-400" />
-        <Card label="Absorption" value={show(r.dbPerM, () => `${r.dbPerM.toPrecision(4)} dB/m`)} sub="10·log₁₀(e)·α" tone="text-yellow-400" />
+          sub={show(r.alpha, () => `${(r.alpha / 100).toPrecision(4)} cm⁻¹`)} tone="text-legend" />
+        <Card label="Absorption" value={show(r.dbPerM, () => `${r.dbPerM.toPrecision(4)} dB/m`)} sub="10·log₁₀(e)·α" tone="text-legend" />
         <Card label="Absorption Length 1/α" value={show(r.absorptionLength, () => `${r.absorptionLength.toPrecision(4)} m`)}
-          sub={r.alpha === 0 ? "no absorption at zero concentration or overlap" : "path for a 1/e (4.34 dB) drop"} tone="text-gray-200" />
-        <Card label="Loss over the Path" value={show(r.lossDb, () => `${r.lossDb.toPrecision(4)} dB`)} sub={`${length} m`} tone="text-red-400" />
+          sub={r.alpha === 0 ? "no absorption at zero concentration or overlap" : "path for a 1/e (4.34 dB) drop"} tone="text-legend" />
+        <Card label="Loss over the Path" value={show(r.lossDb, () => `${r.lossDb.toPrecision(4)} dB`)} sub={`${length} m`} tone="text-legend" />
         <Card label="Transmitted" value={show(r.transmission, () => `${(r.transmission * 100).toPrecision(4)} %`)}
-          sub="e^(−αL), unpumped; no surface reflections" tone="text-green-400" />
+          sub="e^(−αL), unpumped; no surface reflections" tone="text-legend" />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <SimpleLineChart bare title={`${ion.name}: transmission against path length`} xLabel="Path Length (m)" yLabel="Transmitted (%)" series={series} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8 overflow-x-auto">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8 overflow-x-auto">
         <h2 className="text-lg font-semibold mb-3">Preset Cross-Sections</h2>
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-gray-400 border-b border-gray-800">
+            <tr className="text-legend-2 border-b border-seam">
               <th className="text-left py-1">Line</th><th className="text-right py-1">σ_a (×10⁻²⁵ m²)</th>
               <th className="text-right py-1">σ_e (×10⁻²⁵ m²)</th><th className="text-left py-1 pl-4">Host</th>
             </tr>
           </thead>
           <tbody>
             {DOPANT_LINES.map((l) => (
-              <tr key={l.id} className="border-b border-gray-800/50">
+              <tr key={l.id} className="border-b border-seam/50">
                 <td className="py-1">{lineLabel(l)}</td>
                 <td className="text-right py-1">{Number((l.sigmaA / SIGMA_UNIT).toPrecision(3))}</td>
                 <td className="text-right py-1">{Number((l.sigmaE / SIGMA_UNIT).toPrecision(3))}</td>
@@ -113,14 +113,14 @@ export default function RareEarthAbsorptionPage() {
         </table>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-3">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2 font-mono">
+        <div className="text-sm text-legend space-y-2 font-mono">
           <p>N = ppm·10⁻⁶·ρ·N_A/M</p>
           <p>α = Γσ_a N; α(dB/m) = 4.343·α</p>
           <p>T = e^(−αL)</p>
         </div>
-        <p className="text-xs text-gray-400 mt-3">
+        <p className="text-xs text-legend-2 mt-3">
           Small-signal absorption of an unpumped sample: every ion in the ground state. A strong pump bleaches the
           absorption, and Er at 1550 nm turns into gain once inverted; the Rare-Earth-Doped Fiber Amplifier page models
           that. Tm is offered in its ³F₄ band only (1600–1900 nm), not at its 790 nm ³H₄ pump band, and Ho in its ⁵I₇ band

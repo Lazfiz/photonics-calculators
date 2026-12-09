@@ -115,54 +115,54 @@ export default function FiberCouplerCalculator() {
       </div>
 
       {!valid && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           No result: the model needs a core spacing D ≥ 2a = {(2 * coreRadius).toFixed(1)}{" "}µm (separate cores), 0 &lt; NA &lt; n₁ and
           V ≥ {MIN_V} (here V = {fmt(calc.V, 3)}).
         </p>
       )}
       {valid && calc.V > LP11_CUTOFF_V && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           V = {calc.V.toFixed(2)} &gt; {LP11_CUTOFF_V.toFixed(3)}: the cores are not single-mode; only LP01 coupling is computed.
         </p>
       )}
 
       {valid && (delta > WEAK_GUIDANCE_MAX_DELTA || coreSpacing < MIN_SPACING_IN_RADII * coreRadius) && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           {delta > WEAK_GUIDANCE_MAX_DELTA ? `Δ = ${(delta * 100).toFixed(1)} % > 2 %` : `D = ${coreSpacing} µm < 2.5a = ${(MIN_SPACING_IN_RADII * coreRadius).toFixed(1)} µm`}: the
           weak-coupling (coupled-mode) model loses accuracy.
         </p>
       )}
       {valid && windowCrossesCutoff && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           The spectral window ({wavelength - 100}–{wavelength + 100} nm) crosses the LP11 cutoff wavelength λc = {cutoff_nm.toFixed(0)} nm:
           below λc the fibre is two-moded, and the curves there are LP01 only.
         </p>
       )}
       {noCoupling && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           κ is zero at this spacing (the evanescent overlap underflows): no coupling.
         </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <ResultCard label="Coupling ratio" value={noCoupling ? "no coupling" : valid ? `${(calc.ratio * 100).toFixed(1)} : ${(100 - calc.ratio * 100).toFixed(1)}` : "—"} tone="purple" subtext="coupled : through, before excess loss" />
-        <ResultCard label="Coupling coefficient κ" value={noCoupling ? "no coupling" : valid ? `${calc.kappa.toPrecision(3)} mm⁻¹` : "—"} tone="blue" subtext={noCoupling ? `V = ${fmt(calc.V, 3)}; κ = 0` : `V = ${fmt(calc.V, 3)}; dκ/dλ ÷ κ = ${fmt(100 * calc.slope, 3, " %")} per nm`} />
-        <ResultCard label="Length for 50:50" value={noCoupling ? "no coupling" : fmt(calc.L5050, 3, " mm")} tone="green" subtext={noCoupling ? "no power transfer" : `full transfer at ${fmt(calc.Lfull, 3, " mm")}`} />
-        <ResultCard label="Port powers" value={noCoupling ? "no coupling" : valid ? fmtDbm(calc.coupled) : "—"} tone="red" subtext={noCoupling ? `all power stays in the through port: ${fmtDbm(calc.through)}` : `coupled; through ${valid ? fmtDbm(calc.through) : "—"}`} />
+        <ResultCard label="Coupling ratio" value={noCoupling ? "no coupling" : valid ? `${(calc.ratio * 100).toFixed(1)} : ${(100 - calc.ratio * 100).toFixed(1)}` : "—"} subtext="coupled : through, before excess loss" />
+        <ResultCard label="Coupling coefficient κ" value={noCoupling ? "no coupling" : valid ? `${calc.kappa.toPrecision(3)} mm⁻¹` : "—"} subtext={noCoupling ? `V = ${fmt(calc.V, 3)}; κ = 0` : `V = ${fmt(calc.V, 3)}; dκ/dλ ÷ κ = ${fmt(100 * calc.slope, 3, " %")} per nm`} />
+        <ResultCard label="Length for 50:50" value={noCoupling ? "no coupling" : fmt(calc.L5050, 3, " mm")} subtext={noCoupling ? "no power transfer" : `full transfer at ${fmt(calc.Lfull, 3, " mm")}`} />
+        <ResultCard label="Port powers" value={noCoupling ? "no coupling" : valid ? fmtDbm(calc.coupled) : "—"} subtext={noCoupling ? `all power stays in the through port: ${fmtDbm(calc.through)}` : `coupled; through ${valid ? fmtDbm(calc.through) : "—"}`} />
       </div>
 
       <div className="grid gap-8 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <ChartPanel bare data={transferCurve} layout={chartLayout("Power transfer vs coupling length", "Coupling length (mm)")} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <ChartPanel bare data={spectralResponse} layout={chartLayout(`Spectral response, L = ${couplingLength} mm`, "Wavelength (nm)")} />
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">P_coupled = P_in sin²(κL) 10^(−α/10),  P_through = P_in cos²(κL) 10^(−α/10)</p>
           <p className="font-mono">κ(λ) = (NA/(n₁a)) (U²/V³) K₀(WD/a) / K₁²(W),  L₅₀:₅₀ = π/(4κ)</p>
           <p>
@@ -171,7 +171,7 @@ export default function FiberCouplerCalculator() {
             wavelength spreads the mode further into the cladding, so κ grows with λ and the coupler is wavelength-dependent; that is
             the wavelength dependence that WDM couplers exploit.
           </p>
-          <p className="text-gray-400">
+          <p className="text-legend-2">
             Not included: fused biconical taper couplers, where the light couples through cladding modes of the narrowed waist and κ
             follows a different law; dispersion of n₁ and NA; unequal cores (incomplete transfer); and polarization dependence.
           </p>

@@ -88,7 +88,7 @@ export default function OTDRAnalysisPage() {
 
   return (
     <>
-      <h3 className="text-sm font-semibold text-gray-400 mb-2">Fibre</h3>
+      <h3 className="text-sm font-semibold text-legend-2 mb-2">Fibre</h3>
       <div className="grid gap-4 sm:grid-cols-4 mb-6">
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthIn} onChange={setWavelength} min={800} max={1700} step="1" />
         <ValidatedNumberInput label="Mode Field Diameter (µm)" value={mfdIn} onChange={setMfd} min={2} max={30} step="0.1" />
@@ -101,10 +101,10 @@ export default function OTDRAnalysisPage() {
         <ValidatedNumberInput label="Loss per Splice (dB)" value={spliceLossIn} onChange={setSpliceLoss} min={0} max={5} step="0.01" />
         <ValidatedNumberInput label="Launch Connector Reflectance (dB)" value={launchRIn} onChange={setLaunchR} min={-90} max={-10} step="1" />
       </div>
-      <p className="-mt-4 mb-6 text-xs text-gray-500">
+      <p className="-mt-4 mb-6 text-xs text-legend-3">
         Enter the MFD at the chosen wavelength (SMF-28: ≈ 9.2 µm at 1310 nm, 10.4 µm at 1550 nm).
       </p>
-      <h3 className="text-sm font-semibold text-gray-400 mb-2">OTDR</h3>
+      <h3 className="text-sm font-semibold text-legend-2 mb-2">OTDR</h3>
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
         <ValidatedNumberInput label="Pulse Width (ns)" value={pulseIn} onChange={setPulse} min={1} max={100000} step="any" />
         <ValidatedNumberInput label="Peak Launch Power (dBm)" value={peakPowerIn} onChange={setPeakPower} min={-20} max={40} step="0.5" />
@@ -113,43 +113,43 @@ export default function OTDRAnalysisPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4 mb-4">
-        <ResultCard label="Two-Point Resolution" value={fmt(calc.resolution, 2, " m")} tone="green" subtext="cτ/(2n_g); the ideal event dead zone" />
-        <ResultCard label="Dynamic Range (one-way)" value={fmt(calc.dr, 1, " dB")} tone="blue" subtext={`Backscatter ${fmt(dB(calc.pbs / 1e-3), 1)} dBm over noise ${fmt(dB(calc.pn / 1e-3), 1)} dBm`} />
+        <ResultCard label="Two-Point Resolution" value={fmt(calc.resolution, 2, " m")} subtext="cτ/(2n_g); the ideal event dead zone" />
+        <ResultCard label="Dynamic Range (one-way)" value={fmt(calc.dr, 1, " dB")} subtext={`Backscatter ${fmt(dB(calc.pbs / 1e-3), 1)} dBm over noise ${fmt(dB(calc.pn / 1e-3), 1)} dBm`} />
         <ResultCard
           label="Far-End Margin"
           value={fmt(calc.farEndMargin, 1, " dB")}
-          tone={farEndLost ? "red" : "green"}
+          status={farEndLost ? "red" : "green"}
           subtext={`DR − span loss ${fmt(calc.spanLoss, 2, " dB")}; clean-fibre reach ${fmt(calc.maxLength, 0, " km")}`}
         />
-        <ResultCard label="Backscatter Coefficient" value={fmt(dB(calc.eta1), 1, " dB")} tone="purple" subtext={`at 1 ns; ${fmt(dB(calc.eta), 1, " dB")} at ${pulse} ns (S ${fmt(dB(calc.S), 1, " dB")})`} />
+        <ResultCard label="Backscatter Coefficient" value={fmt(dB(calc.eta1), 1, " dB")} subtext={`at 1 ns; ${fmt(dB(calc.eta), 1, " dB")} at ${pulse} ns (S ${fmt(dB(calc.S), 1, " dB")})`} />
       </div>
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <ResultCard label="Far-End Fresnel Peak" value={fmt(calc.endPeak, 1, " dB")} tone="yellow" subtext={`above backscatter; cleaved end R = ${fmt(dB(calc.endR), 1, " dB")}`} />
-        <ResultCard label="Launch Connector Peak" value={fmt(calc.launchPeak, 1, " dB")} tone="orange" subtext={`R = ${launchR} dB`} />
-        <ResultCard label="Rayleigh Scattering Loss" value={fmt(calc.alphaS_dBkm, 3, " dB/km")} tone="cyan" subtext={`A/λ⁴ at ${wavelength} nm`} />
-        <ResultCard label="Minimum Acquisition Time" value={fmt(calc.acquisition, 1, " s")} tone="gray" subtext={`${averages} round trips of ${fmt((2 * nGroup * length * 1e9) / c, 0, " µs")}`} />
+        <ResultCard label="Far-End Fresnel Peak" value={fmt(calc.endPeak, 1, " dB")} subtext={`above backscatter; cleaved end R = ${fmt(dB(calc.endR), 1, " dB")}`} />
+        <ResultCard label="Launch Connector Peak" value={fmt(calc.launchPeak, 1, " dB")} subtext={`R = ${launchR} dB`} />
+        <ResultCard label="Rayleigh Scattering Loss" value={fmt(calc.alphaS_dBkm, 3, " dB/km")} subtext={`A/λ⁴ at ${wavelength} nm`} />
+        <ResultCard label="Minimum Acquisition Time" value={fmt(calc.acquisition, 1, " s")} subtext={`${averages} round trips of ${fmt((2 * nGroup * length * 1e9) / c, 0, " µs")}`} />
       </div>
 
       {farEndLost && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           The far end lies {fmt(-calc.farEndMargin, 1, " dB")} below the noise level: use a longer pulse, more averages or a
           higher launch power, at the cost of resolution or time.
         </p>
       )}
 
       {scatterAboveLoss && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           Rayleigh scattering alone (A/λ⁴ = {fmt(calc.alphaS_dBkm, 3, " dB/km")}) exceeds the total loss of {loss} dB/km, which no real
           fibre can do: raise the total loss or lower A for this wavelength.
         </p>
       )}
       {pulseLongerThanFibre && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           The pulse spans {fmt(calc.resolution / 1e3, 2, " km")}, longer than the fibre: no event along it can be resolved.
         </p>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Model OTDR Trace</h3>
         <ChartPanel bare data={traceData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -157,14 +157,14 @@ export default function OTDRAnalysisPage() {
           yaxis: { title: "Level re near-end backscatter (dB, one-way)", color: "#9ca3af", gridcolor: "#374151" },
           font: { color: "#e5e7eb" }, margin: { t: 20, r: 20, b: 40, l: 70 }, height: 380, showlegend: false,
         }} />
-        <p className="mt-2 text-xs text-gray-400">
+        <p className="mt-2 text-xs text-legend-2">
           Green: model trace with the launch-connector and far-end Fresnel peaks and {splices} splice steps of {spliceLoss} dB.
           Dashed yellow: the fibre slope of {loss} dB/km. Dotted red: the noise level, {fmt(calc.dr, 1, " dB")} below the
           near-end backscatter.
         </p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Dynamic Range vs Pulse Width</h3>
         <ChartPanel bare data={pulseData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -172,15 +172,15 @@ export default function OTDRAnalysisPage() {
           yaxis: { title: "One-way dynamic range (dB)", color: "#60a5fa", gridcolor: "#374151" },
           font: { color: "#e5e7eb" }, margin: { t: 20, r: 20, b: 40, l: 70 }, height: 320, showlegend: false,
         }} />
-        <p className="mt-2 text-xs text-gray-400">
+        <p className="mt-2 text-xs text-legend-2">
           One-way dynamic range against pulse width; the dot marks {pulse} ns. Each tenfold longer pulse gains 7.5 dB but
           worsens the two-point resolution tenfold ({fmt(c * 1e-9 / (2 * nGroup), 3, " m")} per ns at n_g {nGroup}).
         </p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">Δz = cτ/(2n_g)    P_bs(z) = P₀ · S α_s (v_g τ/2) · e^(−2αz)    S = (3/2)·(λ/(2πn w))²</p>
           <p className="font-mono">P_n = NEP·√(1/(2τ))/√N    DR = 5 log₁₀(P_bs(0)/P_n)    peak = 5 log₁₀(1 + R/η)</p>
           <p>
@@ -193,7 +193,7 @@ export default function OTDRAnalysisPage() {
             ideal matched receiver the one-way dynamic range grows 7.5 dB per decade of pulse width (less on real instruments) and 1.5 dB per 4× averages. OTDRs display one-way dB
             (5 log₁₀), so a splice of 0.1 dB steps the trace down by 0.1 dB and the fibre slope equals its loss in dB/km.
           </p>
-          <p className="text-gray-400">
+          <p className="text-legend-2">
             Not included: receiver recovery after strong reflections (attenuation dead zones several times Δz), the 98 %-noise
             dynamic range some vendors quote (≈ 1.5–2 dB lower), coherent fading noise and the non-Gaussian mode tail. The near-end
             connector loss is hidden in the launch dead zone.

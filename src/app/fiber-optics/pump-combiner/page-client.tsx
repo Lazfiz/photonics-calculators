@@ -51,7 +51,7 @@ export default function PumpCombinerCalculator() {
     ];
   })();
 
-  const ok = (b: boolean) => (b ? "text-green-400" : "text-red-400");
+  const ok = (b: boolean) => (b ? "text-phosphor" : "text-signal");
 
   return (
     <>
@@ -59,10 +59,10 @@ export default function PumpCombinerCalculator() {
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <ValidatedNumberInput label="Pump Ports N" value={portsRaw} onChange={setNumPumpPorts} min={1} max={100} />
-            <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-              <span className="text-sm text-gray-300">Centre Signal Fibre</span>
+            <label className="block rounded-lg border border-seam bg-module p-4">
+              <span className="text-sm text-legend">Centre Signal Fibre</span>
               <select value={signalPort ? "yes" : "no"} onChange={e => setSignalPort(e.target.value)}
-                className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+                className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
                 <option value="yes">Yes, (N+1)×1</option>
                 <option value="no">No, N×1</option>
               </select>
@@ -79,28 +79,28 @@ export default function PumpCombinerCalculator() {
         </div>
 
         <div className="space-y-4">
-          <div className="bg-gray-900 rounded-lg p-6 border border-gray-800">
+          <div className="bg-module rounded-lg p-6 border border-seam">
             <h2 className="text-lg font-semibold mb-4">Results</h2>
             <div className="space-y-3">
-              <div className="flex justify-between"><span className="text-gray-400">Total pump input:</span><span className="font-mono">{calc.pIn.toFixed(1)} W</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Combined pump output:</span><span className="font-mono text-green-400 text-lg">{calc.pOut.toFixed(1)} W</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Lost in combiner:</span><span className="font-mono text-red-400">{(calc.pIn - calc.pOut).toFixed(1)} W</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Étendue used N·(d·NA)²/(D·NA)²:</span><span className={`font-mono ${ok(calc.etendueOK)}`}>{(calc.U * 100).toFixed(1)} %</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Ideal port limit (étendue):</span><span className="font-mono">{calc.maxPorts}</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Bundle Ø before taper:</span><span className="font-mono">{(calc.bundle * 1e6).toFixed(0)} µm</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Taper ratio:</span><span className="font-mono">{calc.taperRatio.toFixed(3)}</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Pump NA after taper:</span><span className={`font-mono ${ok(calc.taperOK)}`}>{calc.naTaper > 1 ? "> 1 (unguided)" : `${calc.naTaper.toFixed(3)} ${calc.taperOK ? "≤" : ">"} ${outNA}`}</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Pump brightness in / out:</span><span className="font-mono">{(calc.bIn * 1e-6).toExponential(2)} / {(calc.bOut * 1e-6).toExponential(2)} W/(mm²·sr)</span></div>
-              <div className="flex justify-between"><span className="text-gray-400">Signal transmission:</span><span className="font-mono">{(calc.signalT * 100).toFixed(2)} %</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Total pump input:</span><span className="font-mono">{calc.pIn.toFixed(1)} W</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Combined pump output:</span><span className="font-mono text-legend text-lg">{calc.pOut.toFixed(1)} W</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Lost in combiner:</span><span className="font-mono text-legend">{(calc.pIn - calc.pOut).toFixed(1)} W</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Étendue used N·(d·NA)²/(D·NA)²:</span><span className={`font-mono ${ok(calc.etendueOK)}`}>{(calc.U * 100).toFixed(1)} %</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Ideal port limit (étendue):</span><span className="font-mono">{calc.maxPorts}</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Bundle Ø before taper:</span><span className="font-mono">{(calc.bundle * 1e6).toFixed(0)} µm</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Taper ratio:</span><span className="font-mono">{calc.taperRatio.toFixed(3)}</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Pump NA after taper:</span><span className={`font-mono ${ok(calc.taperOK)}`}>{calc.naTaper > 1 ? "> 1 (unguided)" : `${calc.naTaper.toFixed(3)} ${calc.taperOK ? "≤" : ">"} ${outNA}`}</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Pump brightness in / out:</span><span className="font-mono">{(calc.bIn * 1e-6).toExponential(2)} / {(calc.bOut * 1e-6).toExponential(2)} W/(mm²·sr)</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">Signal transmission:</span><span className="font-mono">{(calc.signalT * 100).toFixed(2)} %</span></div>
             </div>
           </div>
-          <div className="bg-gray-900 rounded-lg p-4 border border-gray-800">
-            <h3 className="text-sm font-medium text-gray-400 mb-2">Formulas</h3>
+          <div className="bg-module rounded-lg p-4 border border-seam">
+            <h3 className="text-sm font-medium text-legend-2 mb-2">Formulas</h3>
             <p className="font-mono text-sm">P_out = N·P_port·η</p>
             <p className="font-mono text-sm mt-1">Étendue: N·(d_p·NA_p)² ≤ (D_out·NA_out)²</p>
             <p className="font-mono text-sm mt-1">Hex bundle Ø = (2n + 1)·d_clad; taper ratio TR = max(1, Ø/D_out)</p>
             <p className="font-mono text-sm mt-1">NA after taper = NA_p·TR ≤ NA_out</p>
-            <p className="text-xs text-gray-400 mt-2">
+            <p className="text-xs text-legend-2 mt-2">
               The taper test includes the cladding and packing gaps, so it is stricter than the étendue bound.
               The signal fibre is taken with the pump cladding Ø.
               The bundle diameter (2n + 1)·d assumes full hexagonal rings around a centre fibre, so for 2–4 fibres without
@@ -110,7 +110,7 @@ export default function PumpCombinerCalculator() {
         </div>
       </div>
 
-      <div className="mt-8 bg-gray-900 rounded-lg p-6 border border-gray-800">
+      <div className="mt-8 bg-module rounded-lg p-6 border border-seam">
         <ChartPanel bare data={chartData} layout={{
           title: "Pump NA vs Number of Ports",
           xaxis: { title: "Pump Ports N", gridcolor: "#374151" },

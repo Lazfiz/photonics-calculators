@@ -76,64 +76,64 @@ export default function MuellerMatrixPage() {
   return (
     <>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
-        <p className="text-gray-300 text-sm font-mono">S_out = M_n · M_(n-1) · … · M₁ · S_in</p>
-        <p className="text-gray-500 text-xs mt-1">{CONVENTION_NOTE}</p>
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
+        <p className="text-legend text-sm font-mono">S_out = M_n · M_(n-1) · … · M₁ · S_in</p>
+        <p className="text-legend-3 text-xs mt-1">{CONVENTION_NOTE}</p>
       </div>
 
-      <h2 className="text-lg font-semibold mb-3 text-gray-200">Input Stokes Vector</h2>
+      <h2 className="text-lg font-semibold mb-3 text-legend">Input Stokes Vector</h2>
       <div className={`grid gap-4 grid-cols-4 ${problem ? "mb-3" : "mb-6"}`}>
         {STOKES_LABELS.map((label, i) => (
-          <label key={i} className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-            <span className="text-sm text-gray-300">{label}</span>
+          <label key={i} className="block rounded-lg border border-seam bg-module p-4">
+            <span className="text-sm text-legend">{label}</span>
             <input type="number" inputMode={numberInputMode()} value={inputStokes[i]} onChange={e => {
               const v = +e.target.value;
               if (!Number.isFinite(v)) return;
               const copy: Stokes = [...inputStokes]; copy[i] = v; setInputStokes(copy);
-            }} step="0.01" className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white" />
+            }} step="0.01" className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend" />
           </label>
         ))}
       </div>
-      {problem && <p className="mb-6 text-sm text-red-400">{problem}</p>}
+      {problem && <p className="mb-6 text-sm text-signal">{problem}</p>}
 
       <div className="flex items-center gap-3 mb-4">
-        <h2 className="text-lg font-semibold text-gray-200">Optical Elements (light travels →)</h2>
-        <button onClick={addElement} disabled={slotOf.length >= slots.length} className="bg-blue-600 disabled:opacity-50 hover:bg-blue-500 text-white text-sm px-3 py-1 rounded">+ Add Element</button>
+        <h2 className="text-lg font-semibold text-legend">Optical Elements (light travels →)</h2>
+        <button onClick={addElement} disabled={slotOf.length >= slots.length} className="bg-screen disabled:opacity-50 hover:bg-screen text-phosphor text-sm px-3 py-1 rounded">+ Add Element</button>
       </div>
 
       <div className="space-y-2 mb-6">
         {elements.map((el, i) => (
           <div key={i} className="flex items-center gap-2">
-            <span className="text-gray-500 text-sm w-6">{i + 1}.</span>
+            <span className="text-legend-3 text-sm w-6">{i + 1}.</span>
             <select value={el} onChange={e => updateElement(i, e.target.value)}
-              className="flex-1 bg-gray-900 border border-gray-700 rounded px-3 py-2 text-white text-sm">
+              className="flex-1 bg-module border border-legend-3/35 rounded px-3 py-2 text-legend text-sm">
               {Object.entries(ELEMENTS).map(([id, { label }]) => <option key={id} value={id}>{label}</option>)}
             </select>
-            <button onClick={() => removeElement(i)} className="text-red-400 hover:text-red-300 text-sm px-2">✕</button>
+            <button onClick={() => removeElement(i)} className="text-legend hover:text-signal text-sm px-2">✕</button>
           </div>
         ))}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <div className="bg-gray-900 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Output Stokes Vector</h3>
+        <div className="bg-module rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Output Stokes Vector</h3>
           <div className="grid grid-cols-4 gap-2">
             {STOKES_LABELS.map((label, i) => (
               <div key={i} className="text-center">
-                <p className="text-xs text-gray-500">{label}</p>
-                <p className="text-lg font-bold text-blue-400">{outputStokes ? fix(outputStokes[i], 3) : "—"}</p>
+                <p className="text-xs text-legend-3">{label}</p>
+                <p className="text-lg font-bold text-legend">{outputStokes ? fix(outputStokes[i], 3) : "—"}</p>
               </div>
             ))}
           </div>
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-legend-3 mt-2">
             DOP: {Number.isFinite(dop) ? `${fix(dop * 100, 1)}%` : "—"}
           </p>
         </div>
 
         {elements.length > 0 && (
-          <div className="bg-gray-900 rounded-lg p-4">
-            <h3 className="text-sm text-gray-400 mb-2">Combined Mueller Matrix</h3>
-            <div className="font-mono text-xs text-gray-300 space-y-0.5">
+          <div className="bg-module rounded-lg p-4">
+            <h3 className="text-sm text-legend-2 mb-2">Combined Mueller Matrix</h3>
+            <div className="font-mono text-xs text-legend space-y-0.5">
               {combinedMatrix.map((row, i) => (
                 <div key={i}>[{row.map(v => fix(v, 2).padStart(6)).join(", ")}]</div>
               ))}
@@ -143,7 +143,7 @@ export default function MuellerMatrixPage() {
       </div>
 
       {chartData && (
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <ChartPanel data={chartData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             font: { color: "#9ca3af" },

@@ -57,7 +57,7 @@ export default function BrewsterPolarizerPage() {
 
   return (
     <>
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 text-gray-300 text-sm font-mono space-y-1">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6 text-legend text-sm font-mono space-y-1">
         <p>θ<sub>B</sub> = arctan n, &nbsp;r<sub>p</sub>(θ<sub>B</sub>) = 0, &nbsp;r<sub>s</sub>(θ<sub>B</sub>) = ((n² − 1)/(n² + 1))²</p>
         <p>m plates (2m surfaces, incoherent): T = (1 − r)/(1 + (2m − 1) r) for each polarization</p>
         <p>P = (T<sub>p</sub> − T<sub>s</sub>)/(T<sub>p</sub> + T<sub>s</sub>) = m/(m + (2n/(n² − 1))²) at θ<sub>B</sub></p>
@@ -67,48 +67,48 @@ export default function BrewsterPolarizerPage() {
         <ValidatedNumberInput label="Plate index n" value={nIn} onChange={setN} min={1.01} max={5} step="0.01" />
         <ValidatedNumberInput label="Number of plates m" value={platesIn} onChange={setPlates} min={1} max={50} step="1" />
       </div>
-      <p className="text-xs text-gray-500 mb-4">
+      <p className="text-xs text-legend-3 mb-4">
         Lossless, plane-parallel plates in air, spaced so the reflections add in power (no interference). r is the
         reflectance of one surface; glass to air reflects the same at the refracted angle.
       </p>
 
       <div className="flex flex-wrap gap-2 mb-6">
-        <button onClick={() => setN(1.52)} className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded px-2 py-1 text-gray-300">Crown glass 1.52</button>
-        <button onClick={() => setN(1.76)} className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded px-2 py-1 text-gray-300">Flint 1.76</button>
-        <button onClick={() => setN(2.42)} className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded px-2 py-1 text-gray-300">Diamond 2.42</button>
-        <button onClick={() => setN(4.0)} className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded px-2 py-1 text-gray-300">Germanium 4.0 (IR)</button>
+        <button onClick={() => setN(1.52)} className="text-xs bg-raised hover:bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-legend">Crown glass 1.52</button>
+        <button onClick={() => setN(1.76)} className="text-xs bg-raised hover:bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-legend">Flint 1.76</button>
+        <button onClick={() => setN(2.42)} className="text-xs bg-raised hover:bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-legend">Diamond 2.42</button>
+        <button onClick={() => setN(4.0)} className="text-xs bg-raised hover:bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-legend">Germanium 4.0 (IR)</button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Brewster angle</p>
-          <p className="text-2xl font-bold text-blue-400">{fix(thetaB / DEG, 2)}°</p>
-          <p className="text-xs text-gray-500">one surface reflects r<sub>s</sub> = {pct(atB.rs)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Brewster angle</p>
+          <p className="text-2xl font-bold text-legend">{fix(thetaB / DEG, 2)}°</p>
+          <p className="text-xs text-legend-3">one surface reflects r<sub>s</sub> = {pct(atB.rs)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Pile transmittance at θ<sub>B</sub></p>
-          <p className="text-xl font-bold text-green-400">T<sub>p</sub> {pct(atB.Tp, 1)}</p>
-          <p className="text-xl font-bold text-blue-400">T<sub>s</sub> {pct(atB.Ts, 2)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Pile transmittance at θ<sub>B</sub></p>
+          <p className="text-xl font-bold text-legend">T<sub>p</sub> {pct(atB.Tp, 1)}</p>
+          <p className="text-xl font-bold text-legend">T<sub>s</sub> {pct(atB.Ts, 2)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Degree of polarization (unpolarized in)</p>
-          <p className="text-2xl font-bold text-purple-400">{fix(atB.dop, 4)}</p>
-          <p className="text-xs text-gray-500">ignoring multiple reflections: {fix(singlePassDop, 4)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Degree of polarization (unpolarized in)</p>
+          <p className="text-2xl font-bold text-legend">{fix(atB.dop, 4)}</p>
+          <p className="text-xs text-legend-3">ignoring multiple reflections: {fix(singlePassDop, 4)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Extinction T<sub>p</sub>/T<sub>s</sub></p>
-          <p className="text-2xl font-bold text-yellow-400">{dB(atB.extinction)}</p>
-          <p className="text-xs text-gray-500">ratio {fix(atB.extinction, 2)} : 1</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Extinction T<sub>p</sub>/T<sub>s</sub></p>
+          <p className="text-2xl font-bold text-legend">{dB(atB.extinction)}</p>
+          <p className="text-xs text-legend-3">ratio {fix(atB.extinction, 2)} : 1</p>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="bg-gray-900 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Transmittance and polarization against the angle of incidence ({m} plates)</h3>
+        <div className="bg-module rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Transmittance and polarization against the angle of incidence ({m} plates)</h3>
           <ChartPanel data={angleChart} layout={layout("Angle of incidence (°)", "Fraction")} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Degree of polarization at θ<sub>B</sub> against the number of plates</h3>
+        <div className="bg-module rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Degree of polarization at θ<sub>B</sub> against the number of plates</h3>
           <ChartPanel data={platesChart} layout={layout("Plates m", "Degree of polarization")} />
         </div>
       </div>

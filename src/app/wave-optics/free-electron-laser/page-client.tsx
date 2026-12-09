@@ -86,25 +86,25 @@ export default function FreeElectronLaserPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-4">
-        <ResultCard label="Resonance wavelength λ₁" value={`${fmt(r.wavelength * 1e9)} nm`} subtext={`γ = ${fmt(r.gamma)}; [JJ] = ${fmt(r.jj)}`} tone="green" />
-        <ResultCard label="Pierce parameter ρ" value={fmt(r.rho)} subtext={`beam size σ_x = √(βε_n/γ) = ${fmt(r.sigmaX * 1e6)} µm`} tone="yellow" />
-        <ResultCard label="Power gain length L_G" value={`${fmt(r.gainLength)} m`} subtext={`1D cold beam L_G0 = ${fmt(r.gainLength1D)} m`} tone="red" />
-        <ResultCard label="Saturation length" value={Number.isFinite(r.saturationLength) ? `${fmt(r.saturationLength)} m` : "—"} subtext={Number.isFinite(r.saturationLength) ? `L_G ln(9P_sat/P_n), noise P_n = ${fmt(r.noisePower)} W` : "no exponential gain: 9 P_sat ≤ P_n"} tone="orange" />
+        <ResultCard label="Resonance wavelength λ₁" value={`${fmt(r.wavelength * 1e9)} nm`} subtext={`γ = ${fmt(r.gamma)}; [JJ] = ${fmt(r.jj)}`} />
+        <ResultCard label="Pierce parameter ρ" value={fmt(r.rho)} subtext={`beam size σ_x = √(βε_n/γ) = ${fmt(r.sigmaX * 1e6)} µm`} />
+        <ResultCard label="Power gain length L_G" value={`${fmt(r.gainLength)} m`} subtext={`1D cold beam L_G0 = ${fmt(r.gainLength1D)} m`} />
+        <ResultCard label="Saturation length" value={Number.isFinite(r.saturationLength) ? `${fmt(r.saturationLength)} m` : "—"} subtext={Number.isFinite(r.saturationLength) ? `L_G ln(9P_sat/P_n), noise P_n = ${fmt(r.noisePower)} W` : "no exponential gain: 9 P_sat ≤ P_n"} />
       </div>
       {input.energySpread > r.rho && (
-        <p className="mb-4 rounded-lg border border-yellow-700 bg-yellow-950/40 p-3 text-sm text-yellow-200">
+        <p className="mb-4 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           σ_δ = {fmt(input.energySpread)} exceeds ρ = {fmt(r.rho)}: the energy spread is wider than the FEL gain bandwidth, so the gain is
           strongly suppressed (Huang &amp; Kim require σ_δ &lt; ρ) and Xie&apos;s fit, made for small η, loses accuracy.
         </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Saturation power" value={`${fmt(r.saturationPower / 1e6)} MW`} subtext={`1.6ρ(L_G0/L_G)² of P_beam = ${fmt(r.beamPower / 1e9)} GW`} tone="purple" />
-        <ResultCard label="Power at the undulator end" value={`${fmt(pEnd)} W`} subtext={saturated ? "saturated" : `${fmt(Lu / r.gainLength, 3)} gain lengths, not saturated`} tone={saturated ? "purple" : "gray"} />
-        <ResultCard label="Xie parameters η_d, η_ε, η_γ" value={`${fmt(r.etaD, 2)}, ${fmt(r.etaE, 2)}, ${fmt(r.etaG, 2)}`} subtext="diffraction, emittance, energy spread; keep ≪ 1" tone="cyan" />
+        <ResultCard label="Saturation power" value={`${fmt(r.saturationPower / 1e6)} MW`} subtext={`1.6ρ(L_G0/L_G)² of P_beam = ${fmt(r.beamPower / 1e9)} GW`} />
+        <ResultCard label="Power at the undulator end" value={`${fmt(pEnd)} W`} subtext={saturated ? "saturated" : `${fmt(Lu / r.gainLength, 3)} gain lengths, not saturated`} status={saturated ? "red" : "gray"} />
+        <ResultCard label="Xie parameters η_d, η_ε, η_γ" value={`${fmt(r.etaD, 2)}, ${fmt(r.etaE, 2)}, ${fmt(r.etaG, 2)}`} subtext="diffraction, emittance, energy spread; keep ≪ 1" />
       </div>
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>λ₁ = λ_u(1 + K²/2)/(2γ²); ρ = [(1/16)(I/I_A)K²[JJ]²/(γ³σ_x²k_u²)]^(1/3) with I_A = 4πε₀mc³/e = 17.045 kA and
           [JJ] = J₀(ξ) − J₁(ξ), ξ = K²/(4 + 2K²) (Huang–Kim). L_G0 = λ_u/(4π√3 ρ); L_G = L_G0(1 + Λ) from Ming Xie&apos;s fit in
           η_d = L_G0/(2k₁σ_x²), η_ε = (L_G0/β)(4πε/λ₁), η_γ = 4π(L_G0/λ_u)σ_δ, within about 10 % of numerical solutions.</p>

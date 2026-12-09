@@ -71,53 +71,53 @@ export default function DShapedFiberPage() {
       </div>
 
       {noFlat && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           The flat lies at or beyond the cladding radius ({cladDia / 2} µm): the fibre is round and nothing is computed.
         </p>
       )}
       {!noFlat && cutsCore && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           The flat cuts into the core (distance &lt; a = {a_um} µm): the round-fibre mode no longer applies and nothing is computed.
         </p>
       )}
       {!noFlat && !cutsCore && !Number.isFinite(calc.eta) && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           No result: the model needs n₁ &gt; n₂ and V ≥ {MIN_V} (here V = {fmt(calc.V, 3)}).
         </p>
       )}
       {valid && calc.V > LP11_CUTOFF_V && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           V = {calc.V.toFixed(2)} &gt; {LP11_CUTOFF_V.toFixed(3)}: the fibre is not single-mode; only LP01 is computed.
         </p>
       )}
       {leaky && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           The external index is at or above n_eff = {calc.nEff.toFixed(5)}: the mode leaks out through the flat, and the guided-mode
           shift and sensitivity do not apply.
         </p>
       )}
       {strong && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           The external medium shifts n_eff by more than {100 * PERTURBATION_FRACTION} % of the guidance margin n_eff − n₂ ={" "}
           {margin.toExponential(2)}: first-order perturbation theory is only a rough estimate here
           {n_ext < n_clad ? " (it overestimates the shift)" : ""}.
         </p>
       )}
       {nearLeak && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           The external index is close to n_eff: the real field spreads further past the flat than the unperturbed mode, so the
           first-order shift and sensitivity underestimate the true values. This is where D-fibre refractometers are most sensitive.
         </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <ResultCard label="Power beyond the flat" value={valid ? fmtPct(calc.eta) : "—"} tone="blue" subtext={`V = ${fmt(calc.V, 3)}, n_eff = ${fmt(calc.nEff, 5)}`} />
-        <ResultCard label="Intensity at the flat" value={valid ? fmtPct(calc.surface) : "—"} tone="cyan" subtext={`of the core-boundary value; ${fmt(flatDepth - a_um, 1, " µm")} of cladding left`} />
-        <ResultCard label="Index shift Δn_eff" value={valid && !leaky ? calc.dNeff.toExponential(2) : "—"} tone="purple" subtext={`external index ${n_ext} vs cladding, first order${nearLimit ? "; near the limit of first-order validity" : ""}`} />
-        <ResultCard label="Sensitivity ∂n_eff/∂n_ext" value={valid && !leaky ? calc.sensitivity.toExponential(2) : "—"} tone="yellow" subtext={`MFD ${fmt(calc.mfd_um, 2, " µm")} (Petermann II)`} />
+        <ResultCard label="Power beyond the flat" value={valid ? fmtPct(calc.eta) : "—"} subtext={`V = ${fmt(calc.V, 3)}, n_eff = ${fmt(calc.nEff, 5)}`} />
+        <ResultCard label="Intensity at the flat" value={valid ? fmtPct(calc.surface) : "—"} subtext={`of the core-boundary value; ${fmt(flatDepth - a_um, 1, " µm")} of cladding left`} />
+        <ResultCard label="Index shift Δn_eff" value={valid && !leaky ? calc.dNeff.toExponential(2) : "—"} subtext={`external index ${n_ext} vs cladding, first order${nearLimit ? "; near the limit of first-order validity" : ""}`} />
+        <ResultCard label="Sensitivity ∂n_eff/∂n_ext" value={valid && !leaky ? calc.sensitivity.toExponential(2) : "—"} subtext={`MFD ${fmt(calc.mfd_um, 2, " µm")} (Petermann II)`} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Evanescent Power vs Flat Position</h3>
         <ChartPanel bare data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -129,9 +129,9 @@ export default function DShapedFiberPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">ψ(r) = J₀(U) K₀(Wr/a)/K₀(W) for r &gt; a;  η = ∫_(x &gt; h) ψ² dA / ∫ψ² dA</p>
           <p className="font-mono">Δn_eff ≈ η (n_ext² − n₂²) / (2 n_eff),  ∂n_eff/∂n_ext ≈ η n_ext / n_eff</p>
           <p>
@@ -144,7 +144,7 @@ export default function DShapedFiberPage() {
             First order uses the unperturbed mode. By the variational principle it overestimates the shift for n_ext &lt; n₂ (water, air)
             and underestimates the shift and the sensitivity as n_ext approaches n_eff.
           </p>
-          <p className="text-gray-400">
+          <p className="text-legend-2">
             Not included: the change of the mode itself (see above), polarization (scalar LP model), the form birefringence of the D shape (it needs a vector mode solver; commercial polarization-maintaining
             D-fibres use an elliptical core), and roughness of the flat.
           </p>

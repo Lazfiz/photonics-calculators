@@ -90,27 +90,27 @@ export default function LinkBudgetPage() {
         <ResultCard
           label="Channel Loss"
           value={fmt(b.channelLossDb, 2, " dB")}
-          tone="red"
+
           subtext={`fibre ${fmt(b.fiberLossDb, 2)} + splices ${fmt(b.spliceLossDb, 2)} + connectors ${fmt(b.connectorLossDb, 2)} dB`}
         />
-        <ResultCard label="Received Power" value={fmt(b.receivedPowerDbm, 2, " dBm")} tone="blue" subtext="Tx power − channel loss" />
+        <ResultCard label="Received Power" value={fmt(b.receivedPowerDbm, 2, " dBm")} subtext="Tx power − channel loss" />
         <ResultCard
           label="Margin above Sensitivity"
           value={fmt(b.availableMarginDb, 2, " dB")}
-          tone={closes ? "green" : "red"}
+          status={closes ? "green" : "red"}
           subtext={`${closes ? "✓" : "✗"} ${fmt(Math.abs(b.excessMarginDb), 2, " dB")} ${b.excessMarginDb >= 0 ? "more" : "less"} than the ${marginDb} dB required`}
         />
         <ResultCard
           label="Maximum Length"
           value={fmt(b.maxLengthKm, 1, " km")}
-          tone="purple"
+
           subtext={Number.isNaN(b.maxLengthKm) && Number.isFinite(b.receivedPowerDbm)
             ? "doesn't close at any length: splices, connectors and margin alone exceed the power budget"
             : "keeping the margin, same splices and connectors"}
         />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Power Level along the Link</h3>
         <ChartPanel bare data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -119,22 +119,22 @@ export default function LinkBudgetPage() {
           yaxis: { title: "Power (dBm)", gridcolor: "#374151" },
           margin: { t: 20, r: 30, b: 50, l: 70 }, height: 340, showlegend: false,
         }} />
-        <p className="mt-2 text-xs text-gray-400">
+        <p className="mt-2 text-xs text-legend-2">
           Solid line: signal power from {fmt(txPowerDbm, 1, " dBm")} to {fmt(b.receivedPowerDbm, 2, " dBm")}, with connector and
           splice steps. Dashed yellow: sensitivity plus the {marginDb} dB margin. Dotted blue: receiver sensitivity.
         </p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">P_tx = P_rx + C_L + M_s    C_L = α_f L + n_c α_con + n_s α_splice</p>
           <p>
             The received power is the transmitter power minus the channel loss. The system margin M_s is not a loss: it is the
             part of the power above the receiver sensitivity kept in reserve for ageing, repairs, temperature and penalties the
             budget doesn&apos;t list. The link closes when P_rx − sensitivity ≥ M_s.
           </p>
-          <p className="text-gray-400">
+          <p className="text-legend-2">
             Not included: dispersion, reflection and other power penalties (add them to the margin), and receiver overload at
             short lengths. The diagram puts one connector at each end and spaces the others and the splices evenly.
           </p>

@@ -77,10 +77,10 @@ export default function CoherentRamanPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <div>
-            <label className="block text-sm text-gray-400 mb-1" htmlFor="cr-mode">Mode</label>
-            <select id="cr-mode" value={mode} onChange={(e) => setMode(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white">
+            <label className="block text-sm text-legend-2 mb-1" htmlFor="cr-mode">Mode</label>
+            <select id="cr-mode" value={mode} onChange={(e) => setMode(e.target.value)} className="w-full bg-raised border border-legend-3/35 rounded px-3 py-2 text-legend">
               <option value="CARS">CARS (Coherent Anti-Stokes Raman)</option>
               <option value="SRS">SRS (Stimulated Raman Scattering)</option>
             </select>
@@ -96,40 +96,40 @@ export default function CoherentRamanPage() {
           <ValidatedNumberInput label="Non-resonant χ_NR (relative to peak Im χ_R)" value={chiNRRaw} onChange={setChiNR} min={0} max={10} step="0.05" />
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
           {!Number.isFinite(results.stokesWl) && (
-            <p className="text-sm text-yellow-300" role="status">The Raman shift must be smaller than the pump wavenumber (1/λ_p = {(1e7 / pumpWl).toFixed(0)} cm⁻¹).</p>
+            <p className="text-sm text-signal" role="status">The Raman shift must be smaller than the pump wavenumber (1/λ_p = {(1e7 / pumpWl).toFixed(0)} cm⁻¹).</p>
           )}
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Stokes wavelength</span><span className="font-mono text-blue-400">{fmt(results.stokesWl, 1, "nm")}</span></div>
-          {cars && (<div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Anti-Stokes (CARS signal) wavelength</span><span className="font-mono text-purple-400">{fmt(results.antiStokesWl, 1, "nm")}</span></div>)}
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Frequency difference</span><span className="font-mono">{fmt(results.freqDiff_THz, 2, "THz")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Pulse energy (pump / Stokes)</span><span className="font-mono">{(results.pulseEnergyPump * 1e9).toFixed(3)} / {(results.pulseEnergyStokes * 1e9).toFixed(3)} nJ</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Peak power (pump / Stokes)</span><span className="font-mono text-red-400">{(results.peakPowerPump).toFixed(1)} / {(results.peakPowerStokes).toFixed(1)} W</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Focal peak intensity, pump</span><span className="font-mono text-yellow-400">{fmt(results.intensityPump / 1e13, 1, "GW/cm²")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Focal peak intensity, Stokes</span><span className="font-mono text-yellow-400">{fmt(results.intensityStokes / 1e13, 1, "GW/cm²")}</span></div>
-          {cars && (<div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">CARS maximum (dispersive line)</span><span className="font-mono text-green-400">{fmt(peakShift, 1, "cm⁻¹")} from resonance</span></div>)}
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Excitation bandwidth (transform-limited pulses)</span><span className="font-mono text-cyan-400">{fmt(bandwidthCm, 1, "cm⁻¹")} vs line FWHM {fmt(2 * linewidth, 0, "cm⁻¹")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Stokes wavelength</span><span className="font-mono text-legend">{fmt(results.stokesWl, 1, "nm")}</span></div>
+          {cars && (<div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Anti-Stokes (CARS signal) wavelength</span><span className="font-mono text-legend">{fmt(results.antiStokesWl, 1, "nm")}</span></div>)}
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Frequency difference</span><span className="font-mono">{fmt(results.freqDiff_THz, 2, "THz")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Pulse energy (pump / Stokes)</span><span className="font-mono">{(results.pulseEnergyPump * 1e9).toFixed(3)} / {(results.pulseEnergyStokes * 1e9).toFixed(3)} nJ</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Peak power (pump / Stokes)</span><span className="font-mono text-legend">{(results.peakPowerPump).toFixed(1)} / {(results.peakPowerStokes).toFixed(1)} W</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Focal peak intensity, pump</span><span className="font-mono text-legend">{fmt(results.intensityPump / 1e13, 1, "GW/cm²")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Focal peak intensity, Stokes</span><span className="font-mono text-legend">{fmt(results.intensityStokes / 1e13, 1, "GW/cm²")}</span></div>
+          {cars && (<div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">CARS maximum (dispersive line)</span><span className="font-mono text-legend">{fmt(peakShift, 1, "cm⁻¹")} from resonance</span></div>)}
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Excitation bandwidth (transform-limited pulses)</span><span className="font-mono text-legend">{fmt(bandwidthCm, 1, "cm⁻¹")} vs line FWHM {fmt(2 * linewidth, 0, "cm⁻¹")}</span></div>
           {bandwidthCm > 2 * linewidth && (
-            <p className="text-sm text-yellow-300" role="status">The pulses are broader in frequency than the Raman line: they excite neighbouring bands too and the spectral resolution is set by the pulses. Picosecond pulses (or spectral focusing of chirped femtosecond pulses) resolve single bands.</p>
+            <p className="text-sm text-signal" role="status">The pulses are broader in frequency than the Raman line: they excite neighbouring bands too and the spectral resolution is set by the pulses. Picosecond pulses (or spectral focusing of chirped femtosecond pulses) resolve single bands.</p>
           )}
-          <div className="text-xs text-gray-500 mt-2 space-y-1">
+          <div className="text-xs text-legend-3 mt-2 space-y-1">
             <p>ν̃_S = ν̃_P − Ω̃, ν̃_aS = ν̃_P + Ω̃ (energy conservation)</p>
             <p>CARS ∝ |χ_NR + χ_R|² · I_p² · I_S; SRS ∝ Im χ_R · I_p · I_S, χ_R = −Γ/(Δ + iΓ)</p>
             <p>CARS has a non-resonant background and a dispersive line; SRS is background-free and linear in concentration (Cheng &amp; Xie, J. Phys. Chem. B 108, 827, 2004; Freudiger et al., Science 322, 1857, 2008).</p>
             <p>Focal intensity P_peak/(2π ω_xy²), ω_xy from Zipfel et al. 2003 at each beam&apos;s wavelength; Gaussian pulses. Absolute signal levels need χ⁽³⁾ and the detection chain, so the charts are relative.</p>
             <p>Excitation bandwidth √2·(2 ln 2/π)/(c·τ): the spectrum of the drive E_p·E_S* of two identical transform-limited Gaussian pulses, whose envelope I_p·I_S lasts τ/√2. The shift follows from the two wavelengths as 1/λ_p − 1/λ_S; the Raman shift page converts either way.</p>
-            <p>Active mode: <span className="text-green-400">{mode}</span></p>
+            <p>Active mode: <span className="text-legend">{mode}</span></p>
           </div>
         </div>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h2 className="text-lg font-semibold mb-4">{cars ? "CARS" : "SRS"} spectral shape</h2>
           <ChartPanel bare data={spectrumPlot} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" }, xaxis: { title: "Raman shift (cm⁻¹)", gridcolor: "#333" }, yaxis: { title: "Normalized signal", gridcolor: "#333" }, legend: { font: { size: 10 } }, margin: { l: 60, r: 20, t: 20, b: 60 } }} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h2 className="text-lg font-semibold mb-4">Power scaling illustration (both beams scaled together)</h2>
           <ChartPanel bare data={powerPlot} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" }, xaxis: { title: "Power, % of the set value", gridcolor: "#333" }, yaxis: { title: "Normalized signal", gridcolor: "#333" }, legend: { font: { size: 10 } }, margin: { l: 60, r: 20, t: 20, b: 60 } }} />
         </div>

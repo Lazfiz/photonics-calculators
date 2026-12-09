@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { categoryMetadata } from "../../components/category-index";
-import LaserSafetyDisclaimer from "../../components/laser-safety-disclaimer";
+import { HubBank, HubKey, HubRack } from "../../components/hub";
+import { LaserSafetyPlacard } from "../../components/laser-safety-disclaimer";
 import { getCalculator } from "../../registry";
 
 export const metadata = categoryMetadata("laser-safety");
@@ -65,106 +65,69 @@ const beamHelpers: CalcLink[] = [
   { name: "Thermal Lens Hazard", href: "/laser-safety/thermal-lens-hazard", desc: "Heating of an eyewear filter or lens by the beam it absorbs, and how long it lasts." },
 ];
 
-function Section({
-  title,
-  subtitle,
-  tone,
-  items,
-}: {
-  title: string;
-  subtitle: string;
-  tone: "green" | "cyan" | "blue" | "fuchsia";
-  items: CalcLink[];
-}) {
-  const toneClasses = {
-    green: "border-green-500/30 bg-green-950/15 text-green-100",
-    cyan: "border-cyan-500/30 bg-cyan-950/15 text-cyan-100",
-    blue: "border-blue-500/30 bg-blue-950/15 text-blue-100",
-    fuchsia: "border-fuchsia-500/30 bg-fuchsia-950/15 text-fuchsia-100",
-  };
-
-  return (
-    <section className="mb-10">
-      <div className={`mb-4 rounded-xl border p-4 ${toneClasses[tone]}`}>
-        <h2 className="text-xl font-semibold">{title}</h2>
-        <p className="mt-1 text-sm leading-6 opacity-90">{subtitle}</p>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {items.map((calc) => (
-          <Link
-            key={calc.href}
-            href={calc.href}
-            className="rounded-lg border border-gray-800 bg-gray-900 p-5 transition hover:border-blue-500 hover:bg-gray-900/80"
-          >
-            <h3 className="text-lg font-semibold text-white">{calc.name}</h3>
-            {getCalculator(calc.href).knownIssue && (
-              <p className="mt-2 inline-block rounded-full border border-red-500/70 bg-red-950/50 px-2.5 py-0.5 text-xs font-medium text-red-200">
-                Known error, under repair
-              </p>
-            )}
-            <p className="mt-1 text-sm text-gray-400">{calc.desc}</p>
-          </Link>
-        ))}
-      </div>
-    </section>
-  );
-}
+const BANKS: { title: string; subtitle: string; items: CalcLink[] }[] = [
+  {
+    title: "Eye and skin limits (ICNIRP 2013)",
+    subtitle: "Single exposures of 1 ns to 30 000 s on the tested ICNIRP 2013 tables: which limit applies, for how long, and to which part of the eye.",
+    items: limitTools,
+  },
+  {
+    title: "Hazard distances, eyewear and interlocks",
+    subtitle: "How far a beam stays hazardous, the optical density that brings it within the limits, and whether a guard's interlock acts in time.",
+    items: hazardTools,
+  },
+  {
+    title: "Pulsed and scanned beams (ICNIRP 2013)",
+    subtitle: "The repetitive-pulse rules (single pulse, every pulse group, C_P) on the same limits, with the sub-nanosecond rows; a scanned beam is a train of passes over the pupil.",
+    items: pulseTools,
+  },
+  {
+    title: "Laser classes (IEC 60825-1:2014)",
+    subtitle: "Accessible emission limits rebuilt from the same tested ICNIRP 2013 limits (IEC's own values in the UV), for CW lasers. Classifying a product needs the standard and measurements.",
+    items: classTools,
+  },
+  {
+    title: "UV and blue light (broadband sources)",
+    subtitle: "Spectrally weighted hazards of lamps and LEDs: ICNIRP's actinic S(λ) and blue-light B(λ) functions and the IEC 62471 risk groups.",
+    items: broadbandTools,
+  },
+  {
+    title: "Beam helpers",
+    subtitle: "Unit conversions and beam arithmetic used by the pages above.",
+    items: beamHelpers,
+  },
+];
 
 export default function LaserSafetyPage() {
+  const count = BANKS.reduce((n, bank) => n + bank.items.length, 0);
   return (
-    <div className="min-h-screen max-w-5xl mx-auto bg-gray-950 text-white p-6">
-      <Link href="/" className="text-blue-400 hover:text-blue-300 text-sm mb-6 inline-block">
-        ← Back to Calculators
-      </Link>
-      <h1 className="text-3xl font-bold mb-2">Laser Safety</h1>
-      <p className="text-gray-400 mb-4">
-        Eye and skin exposure limits from one tested implementation of ICNIRP 2013 (180 nm to 1 mm), the repetitive-pulse
-        and scanned-beam rules on it, and the IEC 60825-1:2014 laser classes. Every page states its model tier and
-        references. Educational: not a substitute for a laser safety officer or the standards.
-      </p>
-      <LaserSafetyDisclaimer />
-
-      <Section
-        title="Eye and skin limits (ICNIRP 2013)"
-        subtitle="Single exposures of 1 ns to 30 000 s on the tested ICNIRP 2013 tables: which limit applies, for how long, and to which part of the eye."
-        tone="cyan"
-        items={limitTools}
-      />
-
-      <Section
-        title="Hazard distances, eyewear and interlocks"
-        subtitle="How far a beam stays hazardous, the optical density that brings it within the limits, and whether a guard's interlock acts in time."
-        tone="cyan"
-        items={hazardTools}
-      />
-
-      <Section
-        title="Pulsed and scanned beams (ICNIRP 2013)"
-        subtitle="The repetitive-pulse rules (single pulse, every pulse group, C_P) on the same limits, with the sub-nanosecond rows; a scanned beam is a train of passes over the pupil."
-        tone="cyan"
-        items={pulseTools}
-      />
-
-      <Section
-        title="Laser classes (IEC 60825-1:2014)"
-        subtitle="Accessible emission limits rebuilt from the same tested ICNIRP 2013 limits (IEC's own values in the UV), for CW lasers. Classifying a product needs the standard and measurements."
-        tone="blue"
-        items={classTools}
-      />
-
-      <Section
-        title="UV and blue light (broadband sources)"
-        subtitle="Spectrally weighted hazards of lamps and LEDs: ICNIRP's actinic S(λ) and blue-light B(λ) functions and the IEC 62471 risk groups."
-        tone="green"
-        items={broadbandTools}
-      />
-
-      <Section
-        title="Beam helpers"
-        subtitle="Unit conversions and beam arithmetic used by the pages above."
-        tone="fuchsia"
-        items={beamHelpers}
-      />
-    </div>
+    <HubRack title="Laser Safety" crumb="Laser Safety" count={count}>
+      <section className="mod grid gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start" aria-label="About these calculators">
+        <p className="text-[15px] leading-relaxed text-legend-2">
+          Eye and skin exposure limits from one tested implementation of ICNIRP 2013 (180 nm to 1 mm), the repetitive-pulse
+          and scanned-beam rules on it, and the IEC 60825-1:2014 laser classes. Every page states its model tier and
+          references. Educational: not a substitute for a laser safety officer or the standards.
+        </p>
+        <LaserSafetyPlacard />
+      </section>
+      {BANKS.map((bank, b) => (
+        <HubBank key={bank.title} id={`bank-${b + 1}`} number={b + 1} title={bank.title} subtitle={bank.subtitle}>
+          {bank.items.map((calc, k) => (
+            <HubKey
+              key={calc.href}
+              href={calc.href}
+              number={`${b + 1}.${String(k + 1).padStart(2, "0")}`}
+              name={calc.name}
+              desc={calc.desc}
+              note={
+                getCalculator(calc.href).knownIssue && (
+                  <span className="mb-1 block font-mono text-xs font-bold text-signal">Known error, under repair</span>
+                )
+              }
+            />
+          ))}
+        </HubBank>
+      ))}
+    </HubRack>
   );
 }

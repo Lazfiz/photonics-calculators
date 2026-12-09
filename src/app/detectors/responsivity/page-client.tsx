@@ -33,10 +33,10 @@ export default function ResponsivityPage() {
     <>
       <div className="mb-5 flex flex-wrap gap-2">
         {wavelengthPresets.map((preset) => (
-          <button key={`w-${preset}`} onClick={() => setWavelength(preset)} className={`rounded-full border px-3 py-1 text-sm transition ${wavelength === preset ? "border-blue-400 bg-blue-500/15 text-blue-200" : "border-gray-700 bg-gray-900 text-gray-300 hover:border-gray-500"}`}>{preset} nm</button>
+          <button key={`w-${preset}`} onClick={() => setWavelength(preset)} className={`rounded-full border px-3 py-1 text-sm transition ${wavelength === preset ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>{preset} nm</button>
         ))}
         {qePresets.map((preset) => (
-          <button key={`q-${preset}`} onClick={() => setQuantumEfficiency(preset)} className={`rounded-full border px-3 py-1 text-sm transition ${quantumEfficiency === preset ? "border-green-400 bg-green-500/15 text-green-200" : "border-gray-700 bg-gray-900 text-gray-300 hover:border-gray-500"}`}>QE {preset}</button>
+          <button key={`q-${preset}`} onClick={() => setQuantumEfficiency(preset)} className={`rounded-full border px-3 py-1 text-sm transition ${quantumEfficiency === preset ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>QE {preset}</button>
         ))}
       </div>
 
@@ -46,12 +46,12 @@ export default function ResponsivityPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="Responsivity" value={`${fmt(responsivity, 4)} A/W`} tone="blue" subtext={`η = 1 limit ${fmt(idealResponsivity, 4)} A/W`} />
-        <ResultCard label="Photons per watt" value={Number.isFinite(photonsPerWatt) ? `${photonsPerWatt.toExponential(3)} /s` : "—"} tone="green" />
-        <ResultCard label="Current @ 1 mW" value={`${fmt(photocurrentAt1mW_uA, 1)} µA`} tone="yellow" />
+        <ResultCard label="Responsivity" value={`${fmt(responsivity, 4)} A/W`} subtext={`η = 1 limit ${fmt(idealResponsivity, 4)} A/W`} />
+        <ResultCard label="Photons per watt" value={Number.isFinite(photonsPerWatt) ? `${photonsPerWatt.toExponential(3)} /s` : "—"} />
+        <ResultCard label="Current @ 1 mW" value={`${fmt(photocurrentAt1mW_uA, 1)} µA`} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend space-y-1">
         <p>ℛ = η·q·λ / (h·c) = η · λ[µm] / 1.23984 A/W</p>
         <p>
           At fixed quantum efficiency the responsivity rises linearly with wavelength, because each watt carries more

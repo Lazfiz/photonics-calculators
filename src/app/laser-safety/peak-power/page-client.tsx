@@ -63,33 +63,33 @@ export default function PeakPowerPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Pulse Energy</p>
-          <p className="text-2xl font-bold text-blue-400">{withUnit(train.energy, ENERGY_UNITS)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Pulse Energy</p>
+          <p className="text-2xl font-bold text-legend">{withUnit(train.energy, ENERGY_UNITS)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Pulse Duration (FWHM)</p>
-          <p className="text-2xl font-bold text-green-400">{withUnit(train.duration, TIME_UNITS)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Pulse Duration (FWHM)</p>
+          <p className="text-2xl font-bold text-legend">{withUnit(train.duration, TIME_UNITS)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Peak/Avg Ratio (rectangular)</p>
-          <p className="text-2xl font-bold text-yellow-400">{Number.isFinite(train.peak) ? (100 / dutyCycle).toPrecision(4) + "×" : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Peak/Avg Ratio (rectangular)</p>
+          <p className="text-2xl font-bold text-legend">{Number.isFinite(train.peak) ? (100 / dutyCycle).toPrecision(4) + "×" : "—"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Peak Power, Rectangular</p>
-          <p className="text-2xl font-bold text-red-400">{withUnit(peaks.rectangular, POWER_UNITS)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Peak Power, Rectangular</p>
+          <p className="text-2xl font-bold text-legend">{withUnit(peaks.rectangular, POWER_UNITS)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Peak Power, Gaussian</p>
-          <p className="text-2xl font-bold text-red-400">{withUnit(peaks.gaussian, POWER_UNITS)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Peak Power, Gaussian</p>
+          <p className="text-2xl font-bold text-legend">{withUnit(peaks.gaussian, POWER_UNITS)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Peak Power, sech²</p>
-          <p className="text-2xl font-bold text-red-400">{withUnit(peaks.sech2, POWER_UNITS)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Peak Power, sech²</p>
+          <p className="text-2xl font-bold text-legend">{withUnit(peaks.sech2, POWER_UNITS)}</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8 text-sm text-legend space-y-2">
         <p className="font-mono">
           E = P<sub>avg</sub> / f, τ = D / f, P<sub>peak</sub> = k · E / τ = k · P<sub>avg</sub> / D
         </p>
@@ -101,7 +101,7 @@ export default function PeakPowerPage() {
         </p>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         {hasResult ? (
           <ChartPanel data={chartData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -110,7 +110,7 @@ export default function PeakPowerPage() {
             margin: { t: 30, r: 30, b: 50, l: 70 },
           }} />
         ) : (
-          <p className="text-sm text-gray-400">Enter an average power, a repetition rate and a duty cycle to see the chart.</p>
+          <p className="text-sm text-legend-2">Enter an average power, a repetition rate and a duty cycle to see the chart.</p>
         )}
       </div>
     </>

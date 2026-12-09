@@ -10,8 +10,8 @@ import {
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -58,7 +58,7 @@ export default function FCSPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Lateral 1/e² radius w₀ (µm)" value={w0Raw} onChange={setW0} min={0.1} max={2} step="0.01" />
           <ValidatedNumberInput label="Axial 1/e² radius z₀ (µm)" value={z0Raw} onChange={setZ0} min={0.1} max={10} step="0.1" />
           <ValidatedNumberInput label="Diffusion time τ_D (ms)" value={tauDRaw} onChange={setTauD} min={0.001} max={1000} step="0.01" />
@@ -70,23 +70,23 @@ export default function FCSPage() {
           <ValidatedNumberInput label="Measurement time (s)" value={timeRaw} onChange={setTime} min={0.1} max={10000} />
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
           {row("Structure parameter κ = z₀/w₀", fmt(kappa, 2))}
-          {row("Effective volume V_eff", fmt(V * 1e18, 4, " fL"), "text-blue-400")}
-          {row("Molecules in V_eff, N", fmt(N, 2), "text-green-400")}
-          {row("G(0) = 1/N (diffusion)", sig(G0, 4), "text-yellow-400")}
-          {row("G(0⁺) with triplet", sig(G0plus, 4), "text-yellow-400")}
-          {row("Diffusion coefficient D", sig(D * 1e12, 4, " µm²/s"), "text-purple-400")}
+          {row("Effective volume V_eff", fmt(V * 1e18, 4, " fL"), "text-legend")}
+          {row("Molecules in V_eff, N", fmt(N, 2), "text-legend")}
+          {row("G(0) = 1/N (diffusion)", sig(G0, 4), "text-legend")}
+          {row("G(0⁺) with triplet", sig(G0plus, 4), "text-legend")}
+          {row("Diffusion coefficient D", sig(D * 1e12, 4, " µm²/s"), "text-legend")}
           {row("Mean count rate N·ε", fmt(countRate / 1e3, 0, " kHz"))}
-          {row("SNR of G at the shortest lag", fmt(snr, 1), "text-red-400")}
+          {row("SNR of G at the shortest lag", fmt(snr, 1), "text-legend")}
           {warnings.map((w) => (
-            <p key={w} className="text-yellow-400 text-sm">{w}</p>
+            <p key={w} className="text-signal text-sm">{w}</p>
           ))}
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h2 className="text-lg font-semibold mb-4">Autocorrelation curve</h2>
         <ChartPanel bare
           data={chart}
@@ -97,14 +97,14 @@ export default function FCSPage() {
         />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-1 font-mono">
+        <div className="text-sm text-legend space-y-1 font-mono">
           <p>V_eff = π^(3/2) w₀² z₀, N = c·N_A·V_eff, D = w₀²/(4τ_D)</p>
           <p>G(τ) = (1/N)(1 + τ/τ_D)⁻¹(1 + τ/(κ²τ_D))^(−1/2) [1 + T/(1 − T)·e^(−τ/τ_T)]</p>
           <p>SNR = ε √(Δτ · T_meas) / √(1 + 1/N)</p>
         </div>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           3D Gaussian detection volume (Hess &amp; Webb 2002) with the triplet term of Widengren, Mets &amp; Rigler (1995);
           T is the mean fraction of molecules in the triplet state, so G(0⁺) = 1/(N(1 − T)). The SNR is Koppel&apos;s (1974)
           shot-noise limit for the shortest lag channel (εΔτ ≪ 1, ε²Δτ τ_D ≪ 1): it grows with the brightness per

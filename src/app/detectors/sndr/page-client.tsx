@@ -43,15 +43,15 @@ export default function SNDRPage() {
         <ValidatedNumberInput label="ADC Bits" value={bitsRaw} onChange={setBits} step="1" min={1} max={24} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
-        <p className="text-gray-300">SNR = <span className="text-blue-400 font-mono">{fmtDb(snr)} dB</span></p>
-        <p className="text-gray-300">SINAD, analog only = <span className="text-blue-400 font-mono">{fmtDb(sinad)} dB</span> (no quantisation)</p>
-        <p className="text-gray-300">SINAD incl. quantisation ({bits}-bit) = <span className="text-blue-400 font-mono">{fmtDb(sinadQ)} dB</span></p>
-        <p className="text-gray-300">SDR (signal / distortion) = <span className="text-blue-400 font-mono">{fmtDb(sdr)} dB</span></p>
-        <p className="text-gray-300">THD = <span className="text-blue-400 font-mono">{fmtDb(thd)} dBc</span></p>
-        <p className="text-gray-300">ENOB = (SINAD incl. quantisation − 1.76)/6.02 = <span className="text-blue-400 font-mono">{Number.isFinite(enob) ? enob.toFixed(3) : "—"} bits</span></p>
-        <p className="text-gray-300">Ideal {bits}-bit SQNR = 6.02·N + 1.76 = <span className="text-blue-400 font-mono">{sqnr.toFixed(2)} dB</span></p>
-        <p className="text-sm text-gray-500 mt-2">Powers are referred to the ADC input; SQNR assumes a full-scale sine and uniform quantisation error.</p>
+      <div className="bg-module rounded-lg p-4 mb-6">
+        <p className="text-legend">SNR = <span className="text-legend font-mono">{fmtDb(snr)} dB</span></p>
+        <p className="text-legend">SINAD, analog only = <span className="text-legend font-mono">{fmtDb(sinad)} dB</span> (no quantisation)</p>
+        <p className="text-legend">SINAD incl. quantisation ({bits}-bit) = <span className="text-legend font-mono">{fmtDb(sinadQ)} dB</span></p>
+        <p className="text-legend">SDR (signal / distortion) = <span className="text-legend font-mono">{fmtDb(sdr)} dB</span></p>
+        <p className="text-legend">THD = <span className="text-legend font-mono">{fmtDb(thd)} dBc</span></p>
+        <p className="text-legend">ENOB = (SINAD incl. quantisation − 1.76)/6.02 = <span className="text-legend font-mono">{Number.isFinite(enob) ? enob.toFixed(3) : "—"} bits</span></p>
+        <p className="text-legend">Ideal {bits}-bit SQNR = 6.02·N + 1.76 = <span className="text-legend font-mono">{sqnr.toFixed(2)} dB</span></p>
+        <p className="text-sm text-legend-3 mt-2">Powers are referred to the ADC input; SQNR assumes a full-scale sine and uniform quantisation error.</p>
       </div>
 
       <ChartPanel data={chartData} layout={{ paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#9ca3af" }, xaxis: { title: "ADC Bits", gridcolor: "#374151", dtick: 2 }, yaxis: { title: "dB", gridcolor: "#374151" }, margin: { t: 20, b: 40, l: 50, r: 20 }, autosize: true, showlegend: true }} />

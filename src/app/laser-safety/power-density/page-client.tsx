@@ -63,9 +63,9 @@ export default function PowerDensityPage() {
               <ValidatedNumberInput label="1/e² Diameter (mm)" value={diameter} onChange={setDiameter} min={0.01} step="0.1" />
             </div>
             <div>
-              <label className="block text-sm text-gray-400 mb-1">Beam Profile</label>
+              <label className="block text-sm text-legend-2 mb-1">Beam Profile</label>
               <select value={beamProfile} onChange={e => setBeamProfile(e.target.value === "tophat" ? "tophat" : "gaussian")}
-                className="w-full bg-[#1a1a2e] border border-gray-700 rounded-lg p-2 text-white">
+                className="w-full bg-[#1a1a2e] border border-legend-3/35 rounded-lg p-2 text-legend">
                 <option value="gaussian">Gaussian</option>
                 <option value="tophat">Top-hat</option>
               </select>
@@ -83,8 +83,8 @@ export default function PowerDensityPage() {
               { label: "Power", value: `${power}`, unit: "W" },
             ].map(item => (
               <div key={item.label} className="bg-[#0d0d14] rounded-lg p-4">
-                <p className="text-xs text-gray-500 mb-1">{item.label}</p>
-                <p className="text-xl font-bold">{item.value} <span className="text-sm text-gray-400">{item.unit}</span></p>
+                <p className="text-xs text-legend-3 mb-1">{item.label}</p>
+                <p className="text-xl font-bold">{item.value} <span className="text-sm text-legend-2">{item.unit}</span></p>
               </div>
             ))}
           </div>

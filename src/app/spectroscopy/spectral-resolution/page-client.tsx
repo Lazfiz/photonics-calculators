@@ -88,10 +88,10 @@ export default function SpectralResolutionPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Instrument Type</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Instrument Type</span>
           <select value={mode} onChange={(e) => setMode(e.target.value)}
-            className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+            className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="grating">Diffraction Grating</option>
             <option value="prism">Prism</option>
             <option value="fabry-perot">Fabry-Pérot</option>
@@ -119,31 +119,31 @@ export default function SpectralResolutionPage() {
       </div>
 
       {calc.kind === "unreachable" ? (
-        <div className="mb-8 rounded-lg border border-red-800 bg-red-950/40 p-4 text-sm text-red-200">
+        <div className="mb-8 rounded-lg border border-signal/50 bg-signal/10 p-4 text-sm text-legend">
           Order {order} does not propagate: mλ/d − sin α = {fmt(order * gratingWL * 1e-6 * grooveDensity - Math.sin(centralAngle * DEG))} lies
           outside [−1, 1].{" "}
           {calc.maxOrder >= 1 ? `The highest order at this incidence angle is ${calc.maxOrder}.` : "No diffracted order propagates at this wavelength; use fewer lines/mm."}
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-3 mb-8">
-          <ResultCard label="Spectral Resolution δλ" value={fmtDl(calc.res)} tone="green"
+          <ResultCard label="Spectral Resolution δλ" value={fmtDl(calc.res)}
             subtext={calc.kind === "fp"
               ? `FSR/ℱ (ℱ ≫ 1); Airy FWHM ${Number.isFinite(airyFwhm) ? `= ${fmtDl(airyFwhm)}` : "undefined (ℱ < π/2)"}`
               : limitedBy || undefined} />
-          <ResultCard label="Resolving Power λ/δλ" value={fmt(lambda / calc.res, 4)} tone="yellow" />
-          <ResultCard label="Resolution (wavenumber)" value={`${fmt((calc.res / lambda ** 2) * 1e-2)} cm⁻¹`} tone="blue" />
+          <ResultCard label="Resolving Power λ/δλ" value={fmt(lambda / calc.res, 4)} />
+          <ResultCard label="Resolution (wavenumber)" value={`${fmt((calc.res / lambda ** 2) * 1e-2)} cm⁻¹`} />
           {calc.kind === "dispersive" && <>
-            <ResultCard label="Slit-Limited Bandpass" value={fmtDl(calc.slit)} tone="cyan" subtext={mode === "grating" ? "w·cos α/cos β × reciprocal linear dispersion (anamorphic r)" : "w × reciprocal linear dispersion"} />
-            <ResultCard label="Diffraction Limit" value={fmtDl(calc.diff)} tone="red"
+            <ResultCard label="Slit-Limited Bandpass" value={fmtDl(calc.slit)} subtext={mode === "grating" ? "w·cos α/cos β × reciprocal linear dispersion (anamorphic r)" : "w × reciprocal linear dispersion"} />
+            <ResultCard label="Diffraction Limit" value={fmtDl(calc.diff)}
               subtext={mode === "grating" ? `λ/(mN), N = ${Math.round(gratingWidth * grooveDensity).toLocaleString()} grooves` : "λ/(D · dθ/dλ)"} />
-            <ResultCard label="Reciprocal Linear Dispersion" value={`${fmt(calc.recipLinear * 1e6)} nm/mm`} tone="purple"
+            <ResultCard label="Reciprocal Linear Dispersion" value={`${fmt(calc.recipLinear * 1e6)} nm/mm`}
               subtext={mode === "grating" ? `β = ${fmt(calc.beta / DEG)}°` : undefined} />
           </>}
         </div>
       )}
 
       {chartData.length > 0 && (
-        <div className="bg-gray-900 rounded-lg p-4 mb-6">
+        <div className="bg-module rounded-lg p-4 mb-6">
           <h3 className="text-lg font-semibold mb-3">{calc.kind === "fp" ? "Fabry-Pérot Transmission" : "Bandpass vs Slit Width"}</h3>
           <ChartPanel data={chartData} layout={calc.kind === "fp"
             ? chartLayout("Wavelength (nm)", "Transmission", [0, 1.05])
@@ -151,7 +151,7 @@ export default function SpectralResolutionPage() {
         </div>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">Grating: mλ = d(sin α + sin β),   δλ_slit = w·d·cos α / (m·f),   δλ_diff = λ / (mN)</p>
         <p className="font-mono">Prism: δλ_slit = w / (f · dθ/dλ),   δλ_diff = λ / (D · dθ/dλ) = λ / (b·|dn/dλ|)</p>
@@ -165,7 +165,7 @@ export default function SpectralResolutionPage() {
           pattern, broadened further by aberrations and detector pixels, which are not modelled. Widening the slit
           past the point where the two lines cross costs resolution for throughput.
         </p>
-        <p className="text-gray-500">
+        <p className="text-legend-3">
           References: C. Palmer, E. Loewen, <em>Diffraction Grating Handbook</em>, 6th ed. (Newport, 2005), ch. 2;
           E. Hecht, <em>Optics</em>, 5th ed., §9.6.1 (Fabry-Pérot).
         </p>

@@ -52,15 +52,15 @@ export default function ElectronMultiplyingPage() {
         <ValidatedNumberInput label="Gain-Register Stages N" value={stagesRaw} onChange={setStages} min={1} max={2000} step="1" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="EMCCD SNR" value={fix(emccdSNR, 3)} tone="blue" />
-        <ResultCard label="sCMOS SNR" value={fix(scmosSNR, 3)} tone="green" />
-        <ResultCard label="Winner" value={winner} tone={winner === "EMCCD" ? "blue" : "green"} />
-        <ResultCard label="ENF²" value={fix(enf2, 4)} tone="yellow" />
+        <ResultCard label="EMCCD SNR" value={fix(emccdSNR, 3)} />
+        <ResultCard label="sCMOS SNR" value={fix(scmosSNR, 3)} />
+        <ResultCard label="Winner" value={winner} status={winner === "EMCCD" ? "blue" : "green"} />
+        <ResultCard label="ENF²" value={fix(enf2, 4)} />
       </div>
       {!Number.isFinite(enf2) && (
-        <p className="mb-6 text-sm text-yellow-400">A gain of {emGain} needs more than 100 % multiplication per stage with {stages} stages (G ≤ 2^N).</p>
+        <p className="mb-6 text-sm text-signal">A gain of {emGain} needs more than 100 % multiplication per stage with {stages} stages (G ≤ 2^N).</p>
       )}
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 font-mono space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend font-mono space-y-1">
         <p>EMCCD: σ = √(F²·(S + D) + (σ_read/G)²), F² = 2(G − 1)·G^(−(N+1)/N) + 1/G</p>
         <p>sCMOS: σ = √(S + D + σ_read²)</p>
       </div>

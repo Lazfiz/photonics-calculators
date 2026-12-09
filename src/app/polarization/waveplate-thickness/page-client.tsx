@@ -46,9 +46,9 @@ export default function WaveplateThicknessPage() {
 
   return (
     <>
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
-        <p className="text-gray-300 text-sm font-mono">d = (m + f)·λ / |n<sub>e</sub> − n<sub>o</sub>|</p>
-        <p className="text-gray-500 text-xs mt-1">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
+        <p className="text-legend text-sm font-mono">d = (m + f)·λ / |n<sub>e</sub> − n<sub>o</sub>|</p>
+        <p className="text-legend-3 text-xs mt-1">
           f = fraction of a wave (¼ for a quarter-wave plate), m = order (0 for a zero-order plate), Δn at the design wavelength.
         </p>
       </div>
@@ -65,7 +65,7 @@ export default function WaveplateThicknessPage() {
       <div className="flex flex-wrap gap-2 mb-2">
         {[[0.25, "Quarter-wave"], [0.5, "Half-wave"]].map(([v, name]) => (
           <button key={name} onClick={() => setFraction(v as number)}
-            className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded px-2 py-1 text-gray-300">
+            className="text-xs bg-raised hover:bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-legend">
             {name} (f = {v})
           </button>
         ))}
@@ -73,29 +73,29 @@ export default function WaveplateThicknessPage() {
       <CrystalNote material={material} lambda={lambda0} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">|Δn| at the design λ</p>
-          <p className="text-2xl font-bold text-gray-200">{fix(Math.abs(dn), 5)}</p>
-          <p className="text-xs text-gray-500">{!Number.isFinite(dn) || dn === 0 ? "" : dn > 0 ? "positive crystal: optic axis slow" : "negative crystal: optic axis fast"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">|Δn| at the design λ</p>
+          <p className="text-2xl font-bold text-legend">{fix(Math.abs(dn), 5)}</p>
+          <p className="text-xs text-legend-3">{!Number.isFinite(dn) || dn === 0 ? "" : dn > 0 ? "positive crystal: optic axis slow" : "negative crystal: optic axis fast"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Zero-order thickness</p>
-          <p className="text-2xl font-bold text-blue-400">{fix(d0 * 1e6, 3)} µm</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Zero-order thickness</p>
+          <p className="text-2xl font-bold text-legend">{fix(d0 * 1e6, 3)} µm</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Order-{m} thickness</p>
-          <p className="text-2xl font-bold text-purple-400">{fix(dm * 1e6, 2)} µm</p>
-          <p className="text-xs text-gray-500">{fix(m + f, 2)} waves</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Order-{m} thickness</p>
+          <p className="text-2xl font-bold text-legend">{fix(dm * 1e6, 2)} µm</p>
+          <p className="text-xs text-legend-3">{fix(m + f, 2)} waves</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Compound zero order</p>
-          <p className="text-lg font-bold text-yellow-400">{m === 0 ? "—" : `${fix(dm * 1e6, 2)} − ${fix(dWhole * 1e6, 2)} µm`}</p>
-          <p className="text-xs text-gray-500">two plates, axes crossed; same retardance as the zero-order plate</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Compound zero order</p>
+          <p className="text-lg font-bold text-legend">{m === 0 ? "—" : `${fix(dm * 1e6, 2)} − ${fix(dWhole * 1e6, 2)} µm`}</p>
+          <p className="text-xs text-legend-3">two plates, axes crossed; same retardance as the zero-order plate</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4">
-        <h3 className="text-sm text-gray-400 mb-2">Retardance against wavelength, folded to one wave (both plates designed at λ)</h3>
+      <div className="bg-module rounded-lg p-4">
+        <h3 className="text-sm text-legend-2 mb-2">Retardance against wavelength, folded to one wave (both plates designed at λ)</h3>
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },

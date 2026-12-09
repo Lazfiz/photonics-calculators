@@ -60,7 +60,7 @@ export default function MicroscopePolarizerPage() {
 
   return (
     <>
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 text-gray-300 text-sm font-mono space-y-1">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6 text-legend text-sm font-mono space-y-1">
         <p>two sheets, k<sub>2</sub>/k<sub>1</sub> = 1/ER: &nbsp;H(θ) = H<sub>0</sub> cos²θ + H<sub>90</sub> sin²θ, &nbsp;H<sub>0</sub> = (k<sub>1</sub>² + k<sub>2</sub>²)/2, H<sub>90</sub> = k<sub>1</sub>k<sub>2</sub></p>
         <p>an oblique ray through m surfaces keeps G and leaks L of its power into the crossed analyzer (Fresnel T<sub>p</sub>, T<sub>s</sub>); L ∝ NA⁴ at small NA, steeper above</p>
         <p>smallest visible retardance: sin²(Γ/2) = 1/ER<sub>sys</sub></p>
@@ -75,42 +75,42 @@ export default function MicroscopePolarizerPage() {
         <ValidatedNumberInput label="Uncoated flat air–glass surfaces m in the cone" value={mIn} onChange={setM} min={0} max={8} step="1" />
         <ValidatedNumberInput label="Glass index n" value={nIn} onChange={setN} min={1} max={2.5} step="0.01" />
       </div>
-      <p className="text-xs text-gray-500 mb-6">
+      <p className="text-xs text-legend-3 mb-6">
         m counts the uncoated surfaces the cone crosses; a mounted slide in air has 2 (slide underside, cover-glass top). The illumination
         and the collected cone are limited by the smaller NA, so NA<sub>eff</sub> = {fix(NAeff, 2)}.
         Polarizer extinction ER = {fix(ER, 0)}.
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="System extinction ratio" tone="green" value={ratio(e.ER)} subtext={Number.isFinite(e.ER) ? `${fix(10 * Math.log10(e.ER), 1)} dB` : undefined} />
+        <ResultCard label="System extinction ratio" value={ratio(e.ER)} subtext={Number.isFinite(e.ER) ? `${fix(10 * Math.log10(e.ER), 1)} dB` : undefined} />
         <ResultCard label="Polarizers alone" value={ratio(sheetsOnly.ER)} subtext="(ER + 1/ER)/2" />
-        <ResultCard label="Surfaces alone" tone="yellow" value={ratio(e.ERsurfaces)} subtext={e.ERsurfaces === Infinity ? "no leak: no surfaces or no cone" : "ideal polarizers, G/L"} />
-        <ResultCard label="Smallest visible retardance" tone="purple" value={Number.isFinite(rMin) ? `${fix(rMin * 1e9, 2)} nm` : "—"} subtext={`at ${fix(lambda * 1e9, 0)} nm, specimen at 45°; signal = background`} />
-        <ResultCard label="Crossed transmission" tone="orange" value={sci(e.crossed)} subtext="of the unpolarized source; lossless sheets (k₁ = 1)" />
-        <ResultCard label="Parallel transmission" tone="cyan" value={sci(e.parallel)} subtext="of the unpolarized source; lossless sheets (k₁ = 1)" />
-        <ResultCard label={`Transmission at ${fix(angle, 0)}° from crossed`} tone="blue" value={sci(atAngle)} />
+        <ResultCard label="Surfaces alone" value={ratio(e.ERsurfaces)} subtext={e.ERsurfaces === Infinity ? "no leak: no surfaces or no cone" : "ideal polarizers, G/L"} />
+        <ResultCard label="Smallest visible retardance" value={Number.isFinite(rMin) ? `${fix(rMin * 1e9, 2)} nm` : "—"} subtext={`at ${fix(lambda * 1e9, 0)} nm, specimen at 45°; signal = background`} />
+        <ResultCard label="Crossed transmission" value={sci(e.crossed)} subtext="of the unpolarized source; lossless sheets (k₁ = 1)" />
+        <ResultCard label="Parallel transmission" value={sci(e.parallel)} subtext="of the unpolarized source; lossless sheets (k₁ = 1)" />
+        <ResultCard label={`Transmission at ${fix(angle, 0)}° from crossed`} value={sci(atAngle)} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Transmission against analyzer angle</h3>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Transmission against analyzer angle</h3>
           <ChartPanel bare layout={layout("Analyzer angle from crossed (°)", "Transmission")} data={[
             { x: byAngle.x, y: byAngle.y, type: "scatter", mode: "lines", name: "Transmission", line: { color: "#60a5fa", width: 2 } },
             { x: [angle], y: [atAngle], type: "scatter", mode: "markers", name: "Current", marker: { color: "#fbbf24", size: 9 } },
           ]} />
-          <p className="text-sm text-gray-300 mt-2">Relative to the unpolarized source; 0° is crossed and ±90° is parallel. The floor at 0° is the system leak.</p>
+          <p className="text-sm text-legend mt-2">Relative to the unpolarized source; 0° is crossed and ±90° is parallel. The floor at 0° is the system leak.</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">System extinction ratio against NA</h3>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">System extinction ratio against NA</h3>
           <ChartPanel bare layout={layout("NA of the narrower of condenser and objective", "System extinction ratio")} data={[
             { x: byNA.current.x, y: byNA.current.y, type: "scatter", mode: "lines", name: `m = ${fix(m, 0)} surfaces`, line: { color: "#34d399", width: 2 } },
             { x: byNA.reference.x, y: byNA.reference.y, type: "scatter", mode: "lines", name: "m = 0 (polarizers only)", line: { color: "#9ca3af", dash: "dash" } },
             { x: [NAeff], y: [e.ER], type: "scatter", mode: "markers", name: "Current", marker: { color: "#fbbf24", size: 9 } },
           ]} />
-          <p className="text-sm text-gray-300 mt-2">The leak from oblique rays grows as NA⁴ at small NA and faster above: once it exceeds the polarizers&apos; own leak, the surfaces set the extinction ratio.</p>
+          <p className="text-sm text-legend mt-2">The leak from oblique rays grows as NA⁴ at small NA and faster above: once it exceeds the polarizers&apos; own leak, the surfaces set the extinction ratio.</p>
         </div>
       </div>
-      <p className="text-xs text-gray-500 mt-4">Uncoated flat surfaces turn the polarization of oblique rays (Inoué &amp; Hyde 1957); lens surfaces are not modelled.</p>
+      <p className="text-xs text-legend-3 mt-4">Uncoated flat surfaces turn the polarization of oblique rays (Inoué &amp; Hyde 1957); lens surfaces are not modelled.</p>
     </>
   );
 }

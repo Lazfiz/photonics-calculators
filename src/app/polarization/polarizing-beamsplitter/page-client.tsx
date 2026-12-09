@@ -77,7 +77,7 @@ export default function PBSPage() {
 
   return (
     <>
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 text-gray-300 text-sm font-mono space-y-1">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6 text-legend text-sm font-mono space-y-1">
         <p>MacNeille cube: (HL)<sup>N</sup>H quarter-wave stack on the hypotenuse, glass on both sides</p>
         <p>H/L interfaces at Brewster: tan θ<sub>H</sub> = n<sub>L</sub>/n<sub>H</sub> ⇔ n<sub>g</sub>² sin²θ<sub>g</sub> = n<sub>H</sub>²n<sub>L</sub>²/(n<sub>H</sub>² + n<sub>L</sub>²)</p>
         <p>layer thickness d = λ₀/(4√(n² − n<sub>g</sub>²sin²θ<sub>g</sub>)), response by the characteristic-matrix method</p>
@@ -91,64 +91,64 @@ export default function PBSPage() {
         <ValidatedNumberInput label="Design wavelength λ₀ (nm)" value={lambda0In} onChange={setLambda0} min={200} max={5000} step="1" />
         <ValidatedNumberInput label="Angle in the glass (°)" value={angleIn} onChange={setAngle} min={20} max={70} step="0.5" />
       </div>
-      <p className="text-xs text-gray-500 mb-4">
+      <p className="text-xs text-legend-3 mb-4">
         Indices are held constant with wavelength (no dispersion) and the layers are lossless. The cube&apos;s outer faces
         are not included. A 45° cube is used at normal incidence on its faces.
       </p>
 
       <div className="flex flex-wrap gap-2 mb-6">
-        <button onClick={() => { setNH(2.35); setNL(1.38); setNGlass(1.6829); setAngle(45); }} className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded px-2 py-1 text-gray-300">ZnS / MgF₂</button>
-        <button onClick={() => { setNH(2.3); setNL(1.46); setAngle(45); setNGlass(Math.round(macNeilleGlassIndex(2.3, 1.46) * 1e4) / 1e4); }} className="text-xs bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded px-2 py-1 text-gray-300">TiO₂ / SiO₂</button>
+        <button onClick={() => { setNH(2.35); setNL(1.38); setNGlass(1.6829); setAngle(45); }} className="text-xs bg-raised hover:bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-legend">ZnS / MgF₂</button>
+        <button onClick={() => { setNH(2.3); setNL(1.46); setAngle(45); setNGlass(Math.round(macNeilleGlassIndex(2.3, 1.46) * 1e4) / 1e4); }} className="text-xs bg-raised hover:bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-legend">TiO₂ / SiO₂</button>
         {Number.isFinite(matchedGlass) && (
-          <button onClick={() => setNGlass(Math.round(matchedGlass * 1e4) / 1e4)} className="text-xs bg-blue-900 hover:bg-blue-800 border border-blue-700 rounded px-2 py-1 text-blue-300">Match the glass index ({fix(matchedGlass, 4)})</button>
+          <button onClick={() => setNGlass(Math.round(matchedGlass * 1e4) / 1e4)} className="text-xs bg-screen/40 hover:bg-screen border border-legend-3/35 rounded px-2 py-1 text-legend">Match the glass index ({fix(matchedGlass, 4)})</button>
         )}
         {Number.isFinite(matchedAngle) && (
-          <button onClick={() => setAngle(Math.round((matchedAngle / DEG) * 100) / 100)} className="text-xs bg-blue-900 hover:bg-blue-800 border border-blue-700 rounded px-2 py-1 text-blue-300">Match the angle ({fix(matchedAngle / DEG, 2)}°)</button>
+          <button onClick={() => setAngle(Math.round((matchedAngle / DEG) * 100) / 100)} className="text-xs bg-screen/40 hover:bg-screen border border-legend-3/35 rounded px-2 py-1 text-legend">Match the angle ({fix(matchedAngle / DEG, 2)}°)</button>
         )}
       </div>
 
       {evanescent && (
-        <p className="text-sm text-yellow-400 mb-4">
+        <p className="text-sm text-signal mb-4">
           n<sub>g</sub> sin θ<sub>g</sub> = {fix(beta, 3)} exceeds a layer index, so light cannot propagate in that layer: lower the angle or the glass index.
         </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Transmitted (p) at λ₀</p>
-          <p className="text-xl font-bold text-red-400">T<sub>p</sub> {pct(r.Tp, 2)}</p>
-          <p className="text-xs text-gray-500">s leaking: T<sub>s</sub> = {Number.isFinite(r.Ts) ? r.Ts.toExponential(2) : "—"}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Transmitted (p) at λ₀</p>
+          <p className="text-xl font-bold text-legend">T<sub>p</sub> {pct(r.Tp, 2)}</p>
+          <p className="text-xs text-legend-3">s leaking: T<sub>s</sub> = {Number.isFinite(r.Ts) ? r.Ts.toExponential(2) : "—"}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Reflected (s) at λ₀</p>
-          <p className="text-xl font-bold text-blue-400">R<sub>s</sub> {pct(r.Rs, 3)}</p>
-          <p className="text-xs text-gray-500">p leaking: R<sub>p</sub> = {pct(r.Rp, 2)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Reflected (s) at λ₀</p>
+          <p className="text-xl font-bold text-legend">R<sub>s</sub> {pct(r.Rs, 3)}</p>
+          <p className="text-xs text-legend-3">p leaking: R<sub>p</sub> = {pct(r.Rp, 2)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Extinction ratios</p>
-          <p className="text-lg font-bold text-purple-400">T<sub>p</sub>/T<sub>s</sub> {dB(r.Tp / r.Ts)}</p>
-          <p className="text-lg font-bold text-green-400">R<sub>s</sub>/R<sub>p</sub> {dB(r.Rs / r.Rp)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Extinction ratios</p>
+          <p className="text-lg font-bold text-legend">T<sub>p</sub>/T<sub>s</sub> {dB(r.Tp / r.Ts)}</p>
+          <p className="text-lg font-bold text-legend">R<sub>s</sub>/R<sub>p</sub> {dB(r.Rs / r.Rp)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Brewster match at the H/L interfaces</p>
-          <p className="text-lg font-bold text-yellow-400">R<sub>p</sub> per interface {Number.isFinite(interfaceRp) ? interfaceRp.toExponential(1) : "—"}</p>
-          <p className="text-xs text-gray-500">needs n<sub>g</sub> = {fix(matchedGlass, 4)} at this angle</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Brewster match at the H/L interfaces</p>
+          <p className="text-lg font-bold text-legend">R<sub>p</sub> per interface {Number.isFinite(interfaceRp) ? interfaceRp.toExponential(1) : "—"}</p>
+          <p className="text-xs text-legend-3">needs n<sub>g</sub> = {fix(matchedGlass, 4)} at this angle</p>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
-        <div className="bg-gray-900 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Wanted outputs against wavelength</h3>
+        <div className="bg-module rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Wanted outputs against wavelength</h3>
           <ChartPanel data={spectral.wanted} layout={layout("Wavelength (nm)", "Fraction")} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Leakage against wavelength (log)</h3>
+        <div className="bg-module rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Leakage against wavelength (log)</h3>
           <ChartPanel data={spectral.leak} layout={layout("Wavelength (nm)", "Fraction", true)} />
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4">
-        <h3 className="text-sm text-gray-400 mb-2">Extinction ratios at λ₀ against the angle in air from the cube-face normal (log)</h3>
+      <div className="bg-module rounded-lg p-4">
+        <h3 className="text-sm text-legend-2 mb-2">Extinction ratios at λ₀ against the angle in air from the cube-face normal (log)</h3>
         <ChartPanel data={angular} layout={layout("Angle in air (°)", "Ratio", true)} />
       </div>
     </>

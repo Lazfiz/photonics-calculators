@@ -78,7 +78,7 @@ export default function LinkBudgetPage() {
               setTxPower(preset.txPower); setDivergence(preset.divergence); setRxAperture(preset.rxAperture); setRange(preset.range);
               setWavelength(preset.wavelength); setAtmosphere(preset.atmosphere); setMisc(preset.misc);
             }}
-            className={`rounded-full border px-3 py-1 text-sm transition ${txPower === preset.txPower && divergence === preset.divergence && range === preset.range ? "border-blue-400 bg-blue-500/15 text-blue-200" : "border-gray-700 bg-gray-900 text-gray-300 hover:border-gray-500"}`}
+            className={`rounded-full border px-3 py-1 text-sm transition ${txPower === preset.txPower && divergence === preset.divergence && range === preset.range ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}
           >
             {preset.label}
           </button>
@@ -97,15 +97,15 @@ export default function LinkBudgetPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="TX gain 8/θ²" value={`${calc.txGain.toFixed(2)} dBi`} tone="purple" subtext={`θ = ${(divergence / 2).toPrecision(3)} mrad half-angle`} />
-        <ResultCard label="RX gain (πD/λ)²" value={`${calc.rxGain.toFixed(2)} dBi`} tone="purple" />
-        <ResultCard label="Free-space path loss" value={`${calc.fspl.toFixed(2)} dB`} tone="blue" subtext={`atmosphere ${calc.atmos.toFixed(1)} dB`} />
-        <ResultCard label="Received power" value={`${calc.pr.toFixed(2)} dBm`} tone="green" subtext={`Friis${calc.capped ? " (capped at P_t)" : ""}: ${calc.friisPr.toFixed(2)} dBm`} />
-        <ResultCard label={`Margin vs ${sensitivity} dBm`} value={`${margin.toFixed(2)} dB`} tone={margin >= 0 ? "yellow" : "red"} />
+        <ResultCard label="TX gain 8/θ²" value={`${calc.txGain.toFixed(2)} dBi`} subtext={`θ = ${(divergence / 2).toPrecision(3)} mrad half-angle`} />
+        <ResultCard label="RX gain (πD/λ)²" value={`${calc.rxGain.toFixed(2)} dBi`} />
+        <ResultCard label="Free-space path loss" value={`${calc.fspl.toFixed(2)} dB`} subtext={`atmosphere ${calc.atmos.toFixed(1)} dB`} />
+        <ResultCard label="Received power" value={`${calc.pr.toFixed(2)} dBm`} subtext={`Friis${calc.capped ? " (capped at P_t)" : ""}: ${calc.friisPr.toFixed(2)} dBm`} />
+        <ResultCard label={`Margin vs ${sensitivity} dBm`} value={`${margin.toFixed(2)} dB`} status={margin >= 0 ? "green" : "red"} />
       </div>
 
       {calc.friisPr - calc.pr > 0.1 && (
-        <p className="mb-6 rounded-lg border border-yellow-700 bg-yellow-900/20 p-3 text-sm text-yellow-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           Friis overestimates this link by {(calc.friisPr - calc.pr).toFixed(2)} dB{calc.capped ? " even capped at P_t" : ""}: the
           receiver is inside the beam&apos;s Rayleigh range or catches a large part of it. The received power above is the
           exact Gaussian capture (see the <Link href="/free-space-comms/geometric-loss" className="underline">geometric loss</Link> calculator).
@@ -114,7 +114,7 @@ export default function LinkBudgetPage() {
 
       <SimpleLineChart title="Received power vs range" xLabel="Range (km)" yLabel="Received power (dBm)" series={series} />
 
-      <div className="mt-6 bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="mt-6 bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model (Friis transmission)</h3>
         <p className="font-mono">P_r = P_t + G_t + G_r − 20 log₁₀(4πR/λ) − γ_atm·R − L_misc   [dB]</p>
         <p>
@@ -128,7 +128,7 @@ export default function LinkBudgetPage() {
           (G_t·G_r/FSPL = 2D²/(θ²R²) for a small receiver); it matters only through the atmospheric attenuation, which you
           enter for your wavelength, and the diffraction-limited waist.
         </p>
-        <p className="text-gray-500">
+        <p className="text-legend-3">
           Not modelled: turbulence fading, pointing jitter statistics and background noise. The sensitivity is the
           receiver&apos;s power at the target bit error rate.
         </p>

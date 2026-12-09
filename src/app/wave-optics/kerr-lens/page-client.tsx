@@ -64,19 +64,19 @@ export default function KerrLensPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Kerr focal length f" value={fmtLength(f)} subtext={`πw⁴/(8n₂PL); lens power ${fmt(1 / f)} m⁻¹`} tone="green" />
-        <ResultCard label="On-axis nonlinear phase" value={`${fmt(phi0)} rad`} subtext={`k₀n₂I₀L, peak intensity I₀ = 2P/(πw²) = ${fmt(I0 * 1e-4)} W/cm²`} tone="orange" />
-        <ResultCard label="Critical power P_cr" value={`${fmt(Pcr * 1e-6)} MW`} subtext={`3.77 λ²/(8π n₀ n₂); P/P_cr = ${fmt(ratio)}`} tone={ratio >= 1 ? "red" : "blue"} />
-        <ResultCard label="Rayleigh range in the crystal" value={fmtLength(zR)} subtext={`π n₀ w²/λ; L/z_R = ${fmt(L / zR)}`} tone="cyan" />
+        <ResultCard label="Kerr focal length f" value={fmtLength(f)} subtext={`πw⁴/(8n₂PL); lens power ${fmt(1 / f)} m⁻¹`} />
+        <ResultCard label="On-axis nonlinear phase" value={`${fmt(phi0)} rad`} subtext={`k₀n₂I₀L, peak intensity I₀ = 2P/(πw²) = ${fmt(I0 * 1e-4)} W/cm²`} />
+        <ResultCard label="Critical power P_cr" value={`${fmt(Pcr * 1e-6)} MW`} subtext={`3.77 λ²/(8π n₀ n₂); P/P_cr = ${fmt(ratio)}`} status={ratio >= 1 ? "red" : "blue"} />
+        <ResultCard label="Rayleigh range in the crystal" value={fmtLength(zR)} subtext={`π n₀ w²/λ; L/z_R = ${fmt(L / zR)}`} />
       </div>
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>The intensity raises the index, n = n₀ + n₂I. Near the axis a Gaussian beam&apos;s I(r) = I₀ e^(−2r²/w²) is a
           parabola, I₀(1 − 2r²/w²), so a crystal of length L adds the phase of a thin lens with 1/f = 4n₂I₀L/w² =
           8n₂PL/(πw⁴). In a Kerr-lens mode-locked laser the pulse peak sees this lens and the low-power continuous light
           doesn&apos;t. An aperture or the gain spot then favours the pulse. The lens holds for L below z_R and f, and for P
           well below P_cr. The plot shows how the real Gaussian phase leaves the parabola beyond r ≈ w/2. The lens comes from the on-axis curvature of the Kerr phase, so it overstates how strongly the whole beam focuses: this parabolic lens alone would trap a Gaussian at λ²/(8πn₀n₂) = P_cr/3.77.</p>
-        {warnings.map((msg) => <p key={msg} className="text-yellow-400">{msg}</p>)}
+        {warnings.map((msg) => <p key={msg} className="text-signal">{msg}</p>)}
       </div>
 
       {profile.length > 0 && (

@@ -61,15 +61,15 @@ export default function TemporalNoisePage() {
         <ValidatedNumberInput label="Conversion Gain (μV/e⁻)" value={conversionGainRaw} onChange={setConversionGain} min={0} max={1e6} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
-        <p className="text-gray-300">Read noise (white) = <span className="text-blue-400 font-mono">{fmt(readNoise, 1)} e⁻</span></p>
-        <p className="text-gray-300">Dark shot noise = <span className="text-blue-400 font-mono">{fmt(darkShotNoise)} e⁻</span></p>
-        <p className="text-gray-300">1/f noise from f<sub>L</sub> to B = <span className="text-blue-400 font-mono">{fmt(oneOverFNoise)} e⁻</span></p>
-        <p className="text-gray-300">Total noise (with 1/f) = <span className="text-blue-400 font-mono">{fmt(totalNoiseWithF)} e⁻</span>
+      <div className="bg-module rounded-lg p-4 mb-6">
+        <p className="text-legend">Read noise (white) = <span className="text-legend font-mono">{fmt(readNoise, 1)} e⁻</span></p>
+        <p className="text-legend">Dark shot noise = <span className="text-legend font-mono">{fmt(darkShotNoise)} e⁻</span></p>
+        <p className="text-legend">1/f noise from f<sub>L</sub> to B = <span className="text-legend font-mono">{fmt(oneOverFNoise)} e⁻</span></p>
+        <p className="text-legend">Total noise (with 1/f) = <span className="text-legend font-mono">{fmt(totalNoiseWithF)} e⁻</span>
           {" "}= <span className="font-mono">{fmt(totalNoiseVoltage * 1e6)} μV rms</span> at the sense node</p>
-        {!(bandwidth > fLow) && <p className="text-amber-400 text-sm">The read-out bandwidth must be above f<sub>L</sub>.</p>}
-        <p className="text-gray-300 text-sm mt-1">σ<sub>1/f</sub> = σ<sub>read</sub>·√((f<sub>c</sub>/B)·ln(B/f<sub>L</sub>)) | σ<sub>dark</sub> = √(I<sub>dark</sub>·t) | σ<sub>total</sub> = √(σ²<sub>read</sub> + σ²<sub>dark</sub> + σ²<sub>1/f</sub>)</p>
-        <p className="text-gray-500 text-sm mt-1">f<sub>L</sub> is set by how long the pixel is observed (of order 1/t for a time t; correlated double sampling raises it). The result depends on it only through the logarithm. Sharp band edges stand in for the real sampling filter.</p>
+        {!(bandwidth > fLow) && <p className="text-signal text-sm">The read-out bandwidth must be above f<sub>L</sub>.</p>}
+        <p className="text-legend text-sm mt-1">σ<sub>1/f</sub> = σ<sub>read</sub>·√((f<sub>c</sub>/B)·ln(B/f<sub>L</sub>)) | σ<sub>dark</sub> = √(I<sub>dark</sub>·t) | σ<sub>total</sub> = √(σ²<sub>read</sub> + σ²<sub>dark</sub> + σ²<sub>1/f</sub>)</p>
+        <p className="text-legend-3 text-sm mt-1">f<sub>L</sub> is set by how long the pixel is observed (of order 1/t for a time t; correlated double sampling raises it). The result depends on it only through the logarithm. Sharp band edges stand in for the real sampling filter.</p>
       </div>
 
       <ChartPanel data={chartData} layout={{

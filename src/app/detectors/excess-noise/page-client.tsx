@@ -47,12 +47,12 @@ export default function ExcessNoisePage() {
         <ValidatedNumberInput label="Quantum Efficiency" value={qeRaw} onChange={setQuantumEff} min={0.01} max={1} step="0.05" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Excess Noise F" value={F.toFixed(4)} tone="red" />
-        <ResultCard label="Noise Figure 10·log₁₀F" value={`${noiseFigure.toFixed(2)} dB`} tone="yellow" />
-        <ResultCard label="Shot-Limited SNR vs p-i-n" value={`×${snrRatio.toFixed(3)}`} tone="blue" subtext="amplitude ratio 1/√F" />
-        <ResultCard label="Excess Noise Index x" value={gain > 1 ? x.toFixed(3) : "—"} tone="purple" subtext="datasheet form F = M^x" />
+        <ResultCard label="Excess Noise F" value={F.toFixed(4)} />
+        <ResultCard label="Noise Figure 10·log₁₀F" value={`${noiseFigure.toFixed(2)} dB`} />
+        <ResultCard label="Shot-Limited SNR vs p-i-n" value={`×${snrRatio.toFixed(3)}`} subtext="amplitude ratio 1/√F" />
+        <ResultCard label="Excess Noise Index x" value={gain > 1 ? x.toFixed(3) : "—"} subtext="datasheet form F = M^x" />
       </div>
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 font-mono space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend font-mono space-y-1">
         <p>F(M) = k·M + (1 − k)·(2 − 1/M)  [McIntyre 1966]</p>
         <p>{APD_K_TABLE.map((m) => `${m.label}: k = ${m.k} (range ${m.range[0]}–${m.range[1]})`).join(", ")}</p>
         <p>x = ln F / ln M, so F = M^x holds exactly at the entered gain only</p>

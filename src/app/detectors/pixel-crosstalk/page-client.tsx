@@ -62,22 +62,22 @@ export default function PixelCrosstalkPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="Absorption depth 1/α" value={`${(1e6 / here.alpha).toPrecision(3)} µm`} subtext="Si at 300 K (Green 2008)" tone="blue" />
-        <ResultCard label="Absorbed below the depletion layer" value={pct(belowDepletion)} subtext={`e^(−αW); ${pct(collected, 1)} of the absorbed charge is collected`} tone="purple" />
-        <ResultCard label="Diffusion crosstalk" value={pct(here.diffusionCrosstalk)} subtext={`to the two neighbouring columns; ${pct(beyond)} lands farther out`} tone="green" />
-        <ResultCard label="Total neighbour crosstalk" value={pct(here.total)} subtext="diffusion followed by the kernel X" tone="red" />
-        <ResultCard label="MTF at Nyquist" value={pct(atNyquist.total, 1)} subtext={`pixel 2/π × diffusion ${atNyquist.seib.toFixed(3)} × kernel ${(1 - 2 * kernel).toFixed(3)}`} tone="yellow" />
+        <ResultCard label="Absorption depth 1/α" value={`${(1e6 / here.alpha).toPrecision(3)} µm`} subtext="Si at 300 K (Green 2008)" />
+        <ResultCard label="Absorbed below the depletion layer" value={pct(belowDepletion)} subtext={`e^(−αW); ${pct(collected, 1)} of the absorbed charge is collected`} />
+        <ResultCard label="Diffusion crosstalk" value={pct(here.diffusionCrosstalk)} subtext={`to the two neighbouring columns; ${pct(beyond)} lands farther out`} />
+        <ResultCard label="Total neighbour crosstalk" value={pct(here.total)} subtext="diffusion followed by the kernel X" />
+        <ResultCard label="MTF at Nyquist" value={pct(atNyquist.total, 1)} subtext={`pixel 2/π × diffusion ${atNyquist.seib.toFixed(3)} × kernel ${(1 - 2 * kernel).toFixed(3)}`} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend space-y-1">
         <p>Seib diffusion MTF: η(f) = 1 − e<sup>−αW</sup>/(1 + α L<sub>f</sub>), 1/L<sub>f</sub>² = 1/L₀² + (2π f)², MTF = η(f)/η(0).</p>
         <p>Column shares for one uniformly lit column: C<sub>n</sub> = 2∫ MTF(u/p) sinc²(π u) cos(2π n u) du; diffusion crosstalk = 2C₁.</p>
         <p>Kernel [X/2, 1 − X, X/2]: MTF = 1 − X + X cos(2π f p), so 1 − 2X at f<sub>N</sub> = 1/(2p).</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="bg-gray-900 rounded-lg p-4">
-          <p className="text-gray-400 text-sm mb-2">Neighbour crosstalk vs wavelength</p>
+        <div className="bg-module rounded-lg p-4">
+          <p className="text-legend-2 text-sm mb-2">Neighbour crosstalk vs wavelength</p>
           <ChartPanel data={crosstalkData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af", size: 11 },
             xaxis: { title: "Wavelength (nm)", gridcolor: "#374151" },
@@ -85,8 +85,8 @@ export default function PixelCrosstalkPage() {
             margin: { t: 20, r: 20, b: 40, l: 60 },
           }} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
-          <p className="text-gray-400 text-sm mb-2">MTF at {wavelength} nm</p>
+        <div className="bg-module rounded-lg p-4">
+          <p className="text-legend-2 text-sm mb-2">MTF at {wavelength} nm</p>
           <ChartPanel data={mtfData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af", size: 11 },
             xaxis: { title: "Spatial frequency (lp/mm)", gridcolor: "#374151" },

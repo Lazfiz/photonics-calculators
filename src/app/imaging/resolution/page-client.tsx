@@ -48,7 +48,7 @@ export default function ResolutionPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <div>
             <ValidatedNumberInput label="Numerical Aperture (NA)" value={naRaw} onChange={setNa} min={0.01} max={1.8} />
           </div>
@@ -56,9 +56,9 @@ export default function ResolutionPage() {
             <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={200} max={2000} />
           </div>
           <div>
-            <label className="block text-sm text-gray-400 mb-1">Immersion Medium</label>
+            <label className="block text-sm text-legend-2 mb-1">Immersion Medium</label>
             <select value={mediumIdx} onChange={e => setMediumIdx(+e.target.value)}
-              className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white">
+              className="w-full bg-raised border border-legend-3/35 rounded px-3 py-2 text-legend">
               {media.map((m, i) => <option key={m.label} value={i}>{m.label} (n = {Number.isFinite(m.n) ? m.n : customN})</option>)}
             </select>
           </div>
@@ -67,34 +67,34 @@ export default function ResolutionPage() {
               <ValidatedNumberInput label="Custom refractive index" value={customNRaw} onChange={setCustomN} min={1} max={2} />
             </div>
           )}
-          <p className={`text-xs ${naValid ? "text-gray-500" : "text-red-400"}`}>
+          <p className={`text-xs ${naValid ? "text-legend-3" : "text-signal"}`}>
             {naValid ? "NA = n sin α, so NA must stay below the medium index n." : `NA ${na} is not possible in a medium of n = ${n}: NA = n sin α < n.`}
           </p>
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
-          <div className="flex justify-between items-center border-b border-gray-800 pb-2">
-            <span className="text-gray-400">Refractive index (n)</span>
-            <span className="font-mono text-white">{n.toFixed(3)}</span>
+          <div className="flex justify-between items-center border-b border-seam pb-2">
+            <span className="text-legend-2">Refractive index (n)</span>
+            <span className="font-mono text-legend">{n.toFixed(3)}</span>
           </div>
-          <div className="flex justify-between items-center border-b border-gray-800 pb-2">
-            <span className="text-gray-400">Abbe limit λ/(2NA)</span>
-            <span className="font-mono text-blue-400">{fmtNm(results.abbe)}</span>
+          <div className="flex justify-between items-center border-b border-seam pb-2">
+            <span className="text-legend-2">Abbe limit λ/(2NA)</span>
+            <span className="font-mono text-legend">{fmtNm(results.abbe)}</span>
           </div>
-          <div className="flex justify-between items-center border-b border-gray-800 pb-2">
-            <span className="text-gray-400">Rayleigh criterion 0.61λ/NA</span>
-            <span className="font-mono text-green-400">{fmtNm(results.rayleigh)}</span>
+          <div className="flex justify-between items-center border-b border-seam pb-2">
+            <span className="text-legend-2">Rayleigh criterion 0.61λ/NA</span>
+            <span className="font-mono text-legend">{fmtNm(results.rayleigh)}</span>
           </div>
-          <div className="flex justify-between items-center border-b border-gray-800 pb-2">
-            <span className="text-gray-400">Airy FWHM 0.514λ/NA</span>
-            <span className="font-mono text-yellow-400">{fmtNm(results.fwhm)}</span>
+          <div className="flex justify-between items-center border-b border-seam pb-2">
+            <span className="text-legend-2">Airy FWHM 0.514λ/NA</span>
+            <span className="font-mono text-legend">{fmtNm(results.fwhm)}</span>
           </div>
-          <div className="flex justify-between items-center border-b border-gray-800 pb-2">
-            <span className="text-gray-400">Axial FWHM 0.886λ/(n − √(n² − NA²))</span>
-            <span className="font-mono text-purple-400">{fmtNm(results.axial)}</span>
+          <div className="flex justify-between items-center border-b border-seam pb-2">
+            <span className="text-legend-2">Axial FWHM 0.886λ/(n − √(n² − NA²))</span>
+            <span className="font-mono text-legend">{fmtNm(results.axial)}</span>
           </div>
-          <div className="text-xs text-gray-500 mt-2 space-y-1">
+          <div className="text-xs text-legend-3 mt-2 space-y-1">
             <p>Abbe: the finest grating period an objective passes with oblique illumination filling the aperture.</p>
             <p>Rayleigh: two incoherent points resolved when one sits on the other&apos;s first dark ring (26 % dip).</p>
             <p>Axial: the widefield on-axis PSF; n sets the cone angle, so it widens as NA nears n.</p>
@@ -102,7 +102,7 @@ export default function ResolutionPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h2 className="text-lg font-semibold mb-4">Lateral resolution vs NA (different wavelengths)</h2>
         <ChartPanel bare data={plotData}
           layout={{

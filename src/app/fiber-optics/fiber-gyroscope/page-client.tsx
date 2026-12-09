@@ -12,10 +12,10 @@ const clamp = (x: number, lo: number, hi: number) => Math.min(Math.max(x, lo), h
 
 function Card({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone: string }) {
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-      <p className="text-sm text-gray-400">{label}</p>
+    <div className="bg-module border border-seam rounded-lg p-4">
+      <p className="text-sm text-legend-2">{label}</p>
       <p className={`text-xl font-bold ${tone}`}>{value}</p>
-      {sub && <p className="text-xs text-gray-400">{sub}</p>}
+      {sub && <p className="text-xs text-legend-2">{sub}</p>}
     </div>
   );
 }
@@ -73,26 +73,26 @@ export default function FiberGyroscopePage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <Card label="Scale Factor S" value={`${calc.S.toPrecision(5)} s`} sub="Δφ per rad/s" tone="text-red-400" />
-        <Card label="ARW (shot noise)" value={`${calc.arw.toExponential(3)} °/√h`} sub={`Allan N; one-sided rate ASD ${calc.rateDegH.toExponential(3)} (°/h)/√Hz`} tone="text-blue-400" />
-        <Card label="Earth-Rate Phase" value={`${calc.phaseEarth.toExponential(3)} rad`} sub="Ω_E = 15.04 °/h, axis at the pole" tone="text-green-400" />
-        <Card label="Phase Noise σ_φ" value={`${(calc.sigma * 1e9).toPrecision(4)} nrad/√Hz`} sub={`P_d = ${(calc.Pd * 1e3).toPrecision(4)} mW at ±π/2 bias`} tone="text-yellow-400" />
-        <Card label="Transit Time" value={`${(calc.tau * 1e6).toPrecision(4)} µs`} sub="n_g·L/c" tone="text-purple-400" />
-        <Card label="Proper Frequency" value={`${(calc.fp / 1e3).toPrecision(4)} kHz`} sub="1/(2τ): bias modulation" tone="text-purple-400" />
-        <Card label="Max unambiguous rate" value={`${calc.maxRateDegS.toPrecision(4)} °/s`} sub="Sagnac phase reaches π/2: π/(2S)" tone="text-gray-200" />
-        <Card label="Turns" value={calc.turns.toFixed(0)} sub="L/(πD)" tone="text-gray-200" />
+        <Card label="Scale Factor S" value={`${calc.S.toPrecision(5)} s`} sub="Δφ per rad/s" tone="text-legend" />
+        <Card label="ARW (shot noise)" value={`${calc.arw.toExponential(3)} °/√h`} sub={`Allan N; one-sided rate ASD ${calc.rateDegH.toExponential(3)} (°/h)/√Hz`} tone="text-legend" />
+        <Card label="Earth-Rate Phase" value={`${calc.phaseEarth.toExponential(3)} rad`} sub="Ω_E = 15.04 °/h, axis at the pole" tone="text-legend" />
+        <Card label="Phase Noise σ_φ" value={`${(calc.sigma * 1e9).toPrecision(4)} nrad/√Hz`} sub={`P_d = ${(calc.Pd * 1e3).toPrecision(4)} mW at ±π/2 bias`} tone="text-legend" />
+        <Card label="Transit Time" value={`${(calc.tau * 1e6).toPrecision(4)} µs`} sub="n_g·L/c" tone="text-legend" />
+        <Card label="Proper Frequency" value={`${(calc.fp / 1e3).toPrecision(4)} kHz`} sub="1/(2τ): bias modulation" tone="text-legend" />
+        <Card label="Max unambiguous rate" value={`${calc.maxRateDegS.toPrecision(4)} °/s`} sub="Sagnac phase reaches π/2: π/(2S)" tone="text-legend" />
+        <Card label="Turns" value={calc.turns.toFixed(0)} sub="L/(πD)" tone="text-legend" />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Formulas</h3>
-        <div className="text-sm text-gray-300 space-y-2 font-mono">
+        <div className="text-sm text-legend space-y-2 font-mono">
           <p>Sagnac phase: Δφ = S·Ω, S = 2πLD/(λc) (no dependence on the fibre index)</p>
           <p>Shot noise at ±π/2 bias: σ_φ = √(2hν/(η·P_d)) rad/√Hz, P_d = P_source·10^(−loss/10)</p>
           <p>Rate noise (one-sided ASD): σ_Ω = σ_φ/S</p>
           <p>ARW (Allan, σ²(τ) = N²/τ): N [°/√h] = σ_Ω [(°/h)/√Hz] / (60·√2) (IEEE Std 952)</p>
           <p>Transit time τ = n_g·L/c; proper frequency f_p = 1/(2τ)</p>
         </div>
-        <p className="text-xs text-gray-400 mt-3">
+        <p className="text-xs text-legend-2 mt-3">
           The loss includes the 3 dB of the ±π/2 bias point, the coupler passes, the polarizer and splices.
           Datasheets that divide the one-sided ASD by 60 alone quote an ARW √2 higher. Ideal shot-noise limit. Broadband sources add excess intensity noise, often the larger term, and the
           length trade-off with fibre attenuation is left to the loss input.

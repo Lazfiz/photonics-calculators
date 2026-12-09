@@ -69,28 +69,28 @@ export default function WideBandpassPage() {
         <ValidatedNumberInput label="Cut-off edge (nm), back face short-pass" value={cutOff} onChange={setCutOff} min={100} max={20000} step="10" />
       </div>
 
-      {!valid && <p className="text-yellow-400 text-sm mb-6">Set n<sub>H</sub> above n<sub>L</sub> and the cut-on below the cut-off.</p>}
+      {!valid && <p className="text-signal text-sm mb-6">Set n<sub>H</sub> above n<sub>L</sub> and the cut-on below the cut-off.</p>}
       {valid && results && !Number.isFinite(results.on) && (
-        <p className="text-yellow-400 text-sm mb-6">No pass band above 50 %: the edges are too close or the stacks too weak.</p>
+        <p className="text-signal text-sm mb-6">No pass band above 50 %: the edges are too close or the stacks too weak.</p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Pass band (50 % points)</p>
-          <p className="text-2xl font-bold text-blue-400">{nmText(results?.on ?? NaN)} – {nmText(results?.off ?? NaN)} nm</p>
-          <p className="text-sm text-gray-500 mt-1">Width {nmText(fwhm)} nm</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Pass band (50 % points)</p>
+          <p className="text-2xl font-bold text-legend">{nmText(results?.on ?? NaN)} – {nmText(results?.off ?? NaN)} nm</p>
+          <p className="text-sm text-legend-3 mt-1">Width {nmText(fwhm)} nm</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Peak T in the pass band</p>
-          <p className="text-2xl font-bold text-green-400">{Number.isFinite(peak) ? `${(peak * 100).toFixed(2)} %` : "—"}</p>
-          <p className="text-sm text-gray-500 mt-1">Mean {Number.isFinite(mean) ? `${(mean * 100).toFixed(1)} %` : "—"} between the 50 % points</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Peak T in the pass band</p>
+          <p className="text-2xl font-bold text-legend">{Number.isFinite(peak) ? `${(peak * 100).toFixed(2)} %` : "—"}</p>
+          <p className="text-sm text-legend-3 mt-1">Mean {Number.isFinite(mean) ? `${(mean * 100).toFixed(1)} %` : "—"} between the 50 % points</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6 space-y-1">
-        <p className="text-gray-300">Front face: (H/2 L H/2)<sup>{periods}</sup> at λ₀ = <span className="text-blue-400 font-mono">{nmText(lpLambda0 / NM)} nm</span>, reflects <span className="text-blue-400 font-mono">{nmText(lpZone.short / NM)}–{nmText(lpZone.long / NM)} nm</span></p>
-        <p className="text-gray-300">Back face: (L/2 H L/2)<sup>{periods}</sup> at λ₀ = <span className="text-blue-400 font-mono">{nmText(spLambda0 / NM)} nm</span>, reflects <span className="text-blue-400 font-mono">{nmText(spZone.short / NM)}–{nmText(spZone.long / NM)} nm</span></p>
-        <p className="text-gray-300 text-xs mt-2">
+      <div className="bg-module rounded p-4 mb-6 space-y-1">
+        <p className="text-legend">Front face: (H/2 L H/2)<sup>{periods}</sup> at λ₀ = <span className="text-legend font-mono">{nmText(lpLambda0 / NM)} nm</span>, reflects <span className="text-legend font-mono">{nmText(lpZone.short / NM)}–{nmText(lpZone.long / NM)} nm</span></p>
+        <p className="text-legend">Back face: (L/2 H L/2)<sup>{periods}</sup> at λ₀ = <span className="text-legend font-mono">{nmText(spLambda0 / NM)} nm</span>, reflects <span className="text-legend font-mono">{nmText(spZone.short / NM)}–{nmText(spZone.long / NM)} nm</span></p>
+        <p className="text-legend text-xs mt-2">
           Each face is an edge filter with λ₀ = λ<sub>edge</sub>(1 ∓ Δg). The faces of the thick substrate add in intensity:
           T = T₁T₂/(1 − R₁R₂). Outside the two reflection zones (and near λ₀/3) the filter transmits again; a real filter adds
           blocking stacks there.

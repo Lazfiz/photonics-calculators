@@ -81,9 +81,9 @@ export default function SolitonPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Half-width T₀" value={`${fmt(t0 * 1e15)} fs`} subtext="FWHM / 2 ln(1 + √2) = FWHM / 1.7627" tone="blue" />
-        <ResultCard label="Dispersion length L_D" value={`${fmt(LD)} m`} subtext={`T₀²/|β₂|; soliton period z₀ = (π/2) L_D = ${fmt(z0)} m`} tone="green" />
-        <ResultCard label="Fundamental soliton power P₁" value={`${fmt(P1)} W`} subtext={`|β₂|/(γT₀²); nonlinear length 1/(γP₀) = ${fmt(LNL)} m`} tone="orange" />
+        <ResultCard label="Half-width T₀" value={`${fmt(t0 * 1e15)} fs`} subtext="FWHM / 2 ln(1 + √2) = FWHM / 1.7627" />
+        <ResultCard label="Dispersion length L_D" value={`${fmt(LD)} m`} subtext={`T₀²/|β₂|; soliton period z₀ = (π/2) L_D = ${fmt(z0)} m`} />
+        <ResultCard label="Fundamental soliton power P₁" value={`${fmt(P1)} W`} subtext={`|β₂|/(γT₀²); nonlinear length 1/(γP₀) = ${fmt(LNL)} m`} />
         <ResultCard
           label="Soliton order N"
           value={fmt(N)}
@@ -94,18 +94,18 @@ export default function SolitonPage() {
             : beta2 === 0
               ? "zero dispersion (β₂ = 0): SPM only, the intensity shape is kept"
               : "normal dispersion (β₂ > 0): no bright soliton, the pulse broadens"}
-          tone={anomalous && content.count > 0 ? "cyan" : "red"}
+          status={anomalous && content.count > 0 ? "cyan" : "red"}
         />
       </div>
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>The nonlinear Schrödinger equation ∂A/∂z = −(iβ₂/2)∂²A/∂T² + iγ|A|²A balances dispersion against self-phase
           modulation. The ratio of their lengths gives the order N = √(L_D/L_NL) = √(γP₀T₀²/|β₂|). With anomalous
           dispersion a sech pulse with N = 1 keeps its shape. Integer N &gt; 1 compresses, splits and recovers every
           soliton period z₀. A non-integer N reshapes into ⌈N + ½⌉ − 1 solitons (the eigenvalues N − k + ½ that stay positive) and sheds the rest as dispersive radiation.
           The plots solve the NLS by the split-step Fourier method for the sech input; fibre loss, β₃, self-steepening and
           the Raman response are left out.</p>
-        {simNote && <p className="text-yellow-400">{simNote}</p>}
+        {simNote && <p className="text-signal">{simNote}</p>}
       </div>
 
       {sim && (

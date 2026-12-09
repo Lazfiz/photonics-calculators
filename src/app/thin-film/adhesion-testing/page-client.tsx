@@ -147,9 +147,9 @@ export default function AdhesionTestingPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Test method</span>
-          <select value={method} onChange={(e) => setMethod(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Test method</span>
+          <select value={method} onChange={(e) => setMethod(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             {(Object.keys(METHODS) as Method[]).map((k) => <option key={k} value={k}>{METHODS[k]}</option>)}
           </select>
         </label>
@@ -185,55 +185,55 @@ export default function AdhesionTestingPage() {
       </div>
 
       {errors.length > 0 && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">No result: {errors.join("; ")}.</p>
+        <p className="mb-6 text-sm text-signal" role="status">No result: {errors.join("; ")}.</p>
       )}
 
       {valid && method === "scratch" && (
         <>
           {!Number.isFinite(scratch.shearStress) && (
-            <p className="mb-6 text-sm text-yellow-300" role="status">
+            <p className="mb-6 text-sm text-signal" role="status">
               No result: the contact radius would reach the tip radius (L<sub>c</sub> ≥ πR²H = {fmt(maxLoad, 1, " N")}); the stylus is buried.
             </p>
           )}
           <div className="grid gap-4 sm:grid-cols-2 mb-6">
-            <ResultCard label="Interfacial shear stress τ" value={fmt(scratch.shearStress / 1e6, 0, " MPa")} tone="yellow" subtext="H a / √(R² − a²)" />
-            <ResultCard label="Contact radius a" value={fmt(scratch.contactRadius * 1e6, 1, " µm")} tone="cyan" subtext="√(L_c / (π H))" />
+            <ResultCard label="Interfacial shear stress τ" value={fmt(scratch.shearStress / 1e6, 0, " MPa")} subtext="H a / √(R² − a²)" />
+            <ResultCard label="Contact radius a" value={fmt(scratch.contactRadius * 1e6, 1, " µm")} subtext="√(L_c / (π H))" />
           </div>
         </>
       )}
 
       {valid && method === "peel" && (
         <div className="grid gap-4 sm:grid-cols-2 mb-6">
-          <ResultCard label="Interfacial fracture energy G" value={fmt(peelG, 2, " J/m²")} tone="yellow" subtext="Kendall: F/b (1 − cos θ) + (F/b)² / (2Eh)" />
-          <ResultCard label="Peel-arm stretching share" value={fmt(100 * peelShare, 2, " %")} tone="cyan" subtext="(F/b)² / (2Eh) as a share of G" />
+          <ResultCard label="Interfacial fracture energy G" value={fmt(peelG, 2, " J/m²")} subtext="Kendall: F/b (1 − cos θ) + (F/b)² / (2Eh)" />
+          <ResultCard label="Peel-arm stretching share" value={fmt(100 * peelShare, 2, " %")} subtext="(F/b)² / (2Eh) as a share of G" />
         </div>
       )}
 
       {valid && method === "tape" && (
         <div className="grid gap-4 sm:grid-cols-2 mb-6">
-          <ResultCard label="ASTM D3359 class" value={cls ?? "—"} tone="yellow" subtext={cls ? `area removed ${TAPE_CLASS_RANGE[cls]}` : undefined} />
+          <ResultCard label="ASTM D3359 class" value={cls ?? "—"} subtext={cls ? `area removed ${TAPE_CLASS_RANGE[cls]}` : undefined} />
         </div>
       )}
 
       {valid && method === "bend" && bend.stress < 0 && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           No crack or delamination G: the film is in net compression ({fmt(bend.stress / 1e6, 0, " MPa")}), so it fails by buckling, which isn&apos;t modelled.
         </p>
       )}
       {valid && method === "bend" && (
         <div className="grid gap-4 sm:grid-cols-2 mb-6">
-          <ResultCard label="Film strain (convex side)" value={fmt(bend.strain * 100, 3, " %")} tone="cyan" subtext="h_s / (2R), tensile" />
-          <ResultCard label="Film stress along the bend" value={fmt(bend.stress / 1e6, 0, " MPa")} tone="green" subtext="σ_res + E_f ε / (1 − ν_f²)" />
-          <ResultCard label="G, channel crack" value={fmt(bend.channelG, 3, " J/m²")} tone="red" subtext="1.976 σ² h / Ē_f; cracks when ≥ film toughness" />
-          <ResultCard label="G, interface delamination" value={fmt(bend.delaminationG, 3, " J/m²")} tone="yellow" subtext="σ² h / (2 Ē_f); debonds when ≥ interface toughness" />
+          <ResultCard label="Film strain (convex side)" value={fmt(bend.strain * 100, 3, " %")} subtext="h_s / (2R), tensile" />
+          <ResultCard label="Film stress along the bend" value={fmt(bend.stress / 1e6, 0, " MPa")} subtext="σ_res + E_f ε / (1 − ν_f²)" />
+          <ResultCard label="G, channel crack" value={fmt(bend.channelG, 3, " J/m²")} subtext="1.976 σ² h / Ē_f; cracks when ≥ film toughness" />
+          <ResultCard label="G, interface delamination" value={fmt(bend.delaminationG, 3, " J/m²")} subtext="σ² h / (2 Ē_f); debonds when ≥ interface toughness" />
         </div>
       )}
 
       {method === "tape" && (
-        <table className="mb-6 text-sm text-gray-300">
+        <table className="mb-6 text-sm text-legend">
           <tbody>
             {TAPE_CLASSES.map((k) => (
-              <tr key={k} className={k === cls ? "text-yellow-300" : undefined}>
+              <tr key={k} className={k === cls ? "text-signal" : undefined}>
                 <td className="pr-6 font-mono">{k}</td>
                 <td>{TAPE_CLASS_RANGE[k]} of the cross-cut area removed</td>
               </tr>
@@ -242,8 +242,8 @@ export default function AdhesionTestingPage() {
         </table>
       )}
 
-      <div className="bg-gray-900 rounded p-4 mb-6 text-sm text-gray-400">
-        <p className="font-semibold text-gray-200 mb-2">Model</p>
+      <div className="bg-module rounded p-4 mb-6 text-sm text-legend-2">
+        <p className="font-semibold text-legend mb-2">Model</p>
         {method === "scratch" && (
           <p>
             Benjamin–Weaver: a spherical stylus sinks into a fully plastic substrate until the mean contact pressure equals the

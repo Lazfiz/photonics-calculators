@@ -86,38 +86,38 @@ export default function DiversityReceptionPage() {
         <ValidatedNumberInput label="Target Outage P_out" value={pOut} onChange={setPOut} min={1e-12} max={0.1} step="any" />
       </div>
       <div className="mb-8 max-w-xs">
-        <label className="block text-sm text-gray-400 mb-1" htmlFor="combiner">Combiner</label>
+        <label className="block text-sm text-legend-2 mb-1" htmlFor="combiner">Combiner</label>
         <select id="combiner" value={selected} onChange={(e) => setCombiner(e.target.value)}
-          className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white">
+          className="w-full bg-raised border border-legend-3/35 rounded-lg px-3 py-2 text-legend">
           {combiners.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
         </select>
       </div>
 
       {base.sigmaR2 > 1 && (
-        <div role="alert" className="mb-6 rounded-lg border border-yellow-600 bg-yellow-900/30 p-4 text-sm text-yellow-200">
+        <div role="alert" className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-4 text-sm text-legend">
           σ_R² &gt; 1: the irradiance correlation and the log-normal model hold for weak fluctuations only. Treat the margins as indicative.
         </div>
       )}
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="Rytov variance σ_R²" value={fmt(base.sigmaR2)} tone="blue" />
-        <ResultCard label="Scintillation index σ_I² (point)" value={fmt(base.sigmaI2)} tone="purple" />
-        <ResultCard label={`Irradiance correlation b_I(${fmt(separation)} cm)`} value={fmt(results.bI)} tone="cyan"
+        <ResultCard label="Rytov variance σ_R²" value={fmt(base.sigmaR2)} />
+        <ResultCard label="Scintillation index σ_I² (point)" value={fmt(base.sigmaI2)} />
+        <ResultCard label={`Irradiance correlation b_I(${fmt(separation)} cm)`} value={fmt(results.bI)}
           subtext={`Fresnel zone ${fmt(fresnelZone(base.lambda, base.L) * 100)} cm`} />
-        <ResultCard label="Log-irradiance correlation ρ_ln" value={fmt(results.rho)} tone="gray"
+        <ResultCard label="Log-irradiance correlation ρ_ln" value={fmt(results.rho)}
           subtext={results.rho < 0 ? "negative ρ treated as 0 (conservative)" : undefined} />
-        <ResultCard label="Fade margin, single receiver" value={`${fmt(results.single)} dB`} tone="orange" subtext={`for P_out = ${fmt(pOut)}`} />
-        <ResultCard label={`Fade margin, ${combiners.find((c) => c.id === selected)!.label}, N = ${n}`} value={`${fmt(results.selMargin)} dB`} tone="green" />
-        <ResultCard label="Diversity gain" value={`${fmt(results.gain)} dB`} tone="green" subtext="single margin − combiner margin" />
+        <ResultCard label="Fade margin, single receiver" value={`${fmt(results.single)} dB`} subtext={`for P_out = ${fmt(pOut)}`} />
+        <ResultCard label={`Fade margin, ${combiners.find((c) => c.id === selected)!.label}, N = ${n}`} value={`${fmt(results.selMargin)} dB`} />
+        <ResultCard label="Diversity gain" value={`${fmt(results.gain)} dB`} subtext="single margin − combiner margin" />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-5 mb-6 overflow-x-auto">
+      <div className="bg-module border border-seam rounded-lg p-5 mb-6 overflow-x-auto">
         <h2 className="text-lg font-semibold mb-4">Required margin by combiner (N = {n})</h2>
         <table className="w-full text-sm text-left">
-          <thead className="text-gray-400"><tr><th className="py-1">Combiner</th><th>Margin (dB)</th><th>Gain (dB)</th></tr></thead>
+          <thead className="text-legend-2"><tr><th className="py-1">Combiner</th><th>Margin (dB)</th><th>Gain (dB)</th></tr></thead>
           <tbody>
             {results.margins.map((m) => (
-              <tr key={m.id} className="border-t border-gray-800">
+              <tr key={m.id} className="border-t border-seam">
                 <td className="py-1">{m.label}</td><td>{fmt(m.margin)}</td><td>{fmt(results.single - m.margin)}</td>
               </tr>
             ))}
@@ -126,17 +126,17 @@ export default function DiversityReceptionPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Diversity gain vs separation</h2>
           <ChartPanel bare data={[...sepData.gain, { type: "scatter", mode: "markers", x: [separation], y: [results.gain], name: "Current", marker: { color: "#facc15", size: 10 } }]} layout={chartLayout("Receiver separation (cm)", "Diversity gain (dB)")} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Irradiance correlation vs separation</h2>
           <ChartPanel bare data={[...sepData.corr, { type: "scatter", mode: "markers", x: [separation], y: [results.bI], name: "Current", marker: { color: "#facc15", size: 10 } }]} layout={chartLayout("Receiver separation (cm)", "b_I")} />
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">M = −10·log10(t),   P(combined irradiance &lt; t⟨I⟩) = P_out</p>
         <p>

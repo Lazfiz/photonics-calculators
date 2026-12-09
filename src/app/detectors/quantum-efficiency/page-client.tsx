@@ -61,11 +61,11 @@ export default function QuantumEfficiencyPage() {
     if (m !== material) applyPreset(PRESETS.find((p) => p.id === (m === "ingaas" ? "ingaas-pin" : "pin"))!);
   };
   const active = PRESETS.find((p) => p.material === material && p.W === W && p.L === L && p.d === d && p.fill === fillFactor && p.gain === microlensGain);
-  const chip = (on: boolean) => `rounded-full border px-3 py-1 transition ${on ? "border-blue-400 bg-blue-500/15 text-blue-200" : "border-gray-700 bg-gray-900 text-gray-300 hover:border-gray-500"}`;
+  const chip = (on: boolean) => `rounded-full border px-3 py-1 transition ${on ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`;
 
   return (
     <>
-      <div className="mb-3 flex flex-wrap items-center gap-3 text-sm text-gray-300">
+      <div className="mb-3 flex flex-wrap items-center gap-3 text-sm text-legend">
         <span>Absorber:</span>
         {QE_MATERIALS.map((m) => (
           <button key={m} onClick={() => selectMaterial(m)} className={chip(material === m)}>
@@ -82,7 +82,7 @@ export default function QuantumEfficiencyPage() {
       <div className="grid gap-4 sm:grid-cols-3 mb-4">
         <InputSlider label="Collecting thickness W" value={WRaw} onChange={setW} min={0.5} max={500} step={0.5} unit="µm" />
         {material === "ingaas" ? (
-          <div className="text-sm text-gray-400">Substrate diffusion length L: 0 (the InP substrate is transparent)</div>
+          <div className="text-sm text-legend-2">Substrate diffusion length L: 0 (the InP substrate is transparent)</div>
         ) : (
           <InputSlider label="Substrate diffusion length L (0 = slab)" value={LRaw} onChange={setL} min={0} max={1000} step={5} unit="µm" />
         )}
@@ -92,7 +92,7 @@ export default function QuantumEfficiencyPage() {
         <InputSlider label="Probe wavelength" value={probeRaw} onChange={setProbeWavelength} min={range.lo} max={range.hi} step={1} unit="nm" />
       </div>
 
-      <div className="mb-8 flex flex-wrap items-center gap-3 text-sm text-gray-300">
+      <div className="mb-8 flex flex-wrap items-center gap-3 text-sm text-legend">
         <span>Front surface:</span>
         {surfaceOptions.map((s) => (
           <button key={s} onClick={() => setSurface(s)} className={chip(surface === s)}>
@@ -107,12 +107,12 @@ export default function QuantumEfficiencyPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="QE at probe λ" value={pct(probeQe)} tone="blue" subtext={`ℛ = ${Number.isFinite(probeQe) ? probeResponsivity.toFixed(3) : "—"} A/W; R = ${pct(probeReflectance)}`} />
-        <ResultCard label="Peak QE" value={pct(qe[peakIndex])} tone="green" subtext={`Optical fill ${pct(opticalFill)}`} />
-        <ResultCard label="Peak wavelength" value={peakWavelength} tone="yellow" />
+        <ResultCard label="QE at probe λ" value={pct(probeQe)} subtext={`ℛ = ${Number.isFinite(probeQe) ? probeResponsivity.toFixed(3) : "—"} A/W; R = ${pct(probeReflectance)}`} />
+        <ResultCard label="Peak QE" value={pct(qe[peakIndex])} subtext={`Optical fill ${pct(opticalFill)}`} />
+        <ResultCard label="Peak wavelength" value={peakWavelength} />
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6 text-sm text-gray-300 space-y-1">
+      <div className="bg-module rounded p-4 mb-6 text-sm text-legend space-y-1">
         <p>QE = (1 − R)·e^(−α·d)·[1 − e^(−α·W)/(1 + α·L)] × min(1, fill factor × microlens gain)</p>
         {material === "si" ? (
           <p>

@@ -42,16 +42,16 @@ export default function ExtendedSourcePage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-4">
-        <ResultCard label="C_E at t" value={fmtNum(r.ce)} subtext={`α_max(t) = ${fmtNum(r.aMax * 1e3)} mrad`} tone="blue" />
-        <ResultCard label="T₂" value={`${fmtNum(r.T2)} s`} subtext="from T₂ the thermal limit is a constant irradiance" tone="purple" />
-        <ResultCard label="Extended / point limit" value={`${fmtNum(r.hExt / r.hPoint)}×`} tone="green" />
+        <ResultCard label="C_E at t" value={fmtNum(r.ce)} subtext={`α_max(t) = ${fmtNum(r.aMax * 1e3)} mrad`} />
+        <ResultCard label="T₂" value={`${fmtNum(r.T2)} s`} subtext="from T₂ the thermal limit is a constant irradiance" />
+        <ResultCard label="Extended / point limit" value={`${fmtNum(r.hExt / r.hPoint)}×`} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 mb-4">
-        <ResultCard label="Point-source thermal limit" value={`${fmtNum(r.hPoint)} J/m²`} subtext={`${fmtNum(r.hPoint / t)} W/m², ${fmtPower(r.pPoint)} through 7 mm`} tone="yellow" />
-        <ResultCard label="Extended-source thermal limit" value={`${fmtNum(r.hExt)} J/m²`} subtext={`${fmtNum(r.hExt / t)} W/m², ${fmtPower(r.pExt)} through 7 mm`} tone="yellow" />
+        <ResultCard label="Point-source thermal limit" value={`${fmtNum(r.hPoint)} J/m²`} subtext={`${fmtNum(r.hPoint / t)} W/m², ${fmtPower(r.pPoint)} through 7 mm`} />
+        <ResultCard label="Extended-source thermal limit" value={`${fmtNum(r.hExt)} J/m²`} subtext={`${fmtNum(r.hExt / t)} W/m², ${fmtPower(r.pExt)} through 7 mm`} />
       </div>
 
-      <p className="text-sm text-gray-400 mb-8">
+      <p className="text-sm text-legend-2 mb-8">
         An apparent source subtending α larger than α_min = 1.5 mrad forms a larger retinal image, so the retinal thermal
         limit rises by C_E (C₆ in IEC 60825-1), from ICNIRP 2013 (Health Phys. 105:271, Tables 2, 4 and 5): C_E = α/α_min
         up to α_max, then α_max/α_min, measured with a field of view γ = α_max. α_max grows with exposure time: 5 mrad
@@ -64,7 +64,7 @@ export default function ExtendedSourcePage() {
         arrays.
       </p>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -72,7 +72,7 @@ export default function ExtendedSourcePage() {
           yaxis: { title: "Thermal limit as irradiance H/t (W/m²)", type: "log", gridcolor: "#374151" },
           margin: { t: 30, r: 30, b: 50, l: 70 },
         }} />
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Retinal thermal limit against exposure time for a point source and for the chosen α.
         </p>
       </div>

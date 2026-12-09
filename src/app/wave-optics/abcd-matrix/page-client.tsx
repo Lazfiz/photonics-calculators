@@ -66,10 +66,10 @@ export default function ABCDMatrixPage() {
           const lo = el.kind === "interface" ? 1 : el.kind === "space" ? 0 : -LEN;
           const hi = el.kind === "interface" ? 5 : LEN;
           return (
-            <div key={i} className="flex flex-wrap gap-2 items-end bg-gray-900 border border-gray-800 rounded-lg p-4">
+            <div key={i} className="flex flex-wrap gap-2 items-end bg-module border border-seam rounded-lg p-4">
               <label className="flex-1 min-w-[10rem]">
-                <span className="text-xs text-gray-500">Element {i + 1}</span>
-                <select value={el.kind} onChange={(e) => changeKind(i, e.target.value as Kind)} className="w-full bg-gray-800 border border-gray-700 rounded px-2 py-1 text-white text-sm mt-1">
+                <span className="text-xs text-legend-3">Element {i + 1}</span>
+                <select value={el.kind} onChange={(e) => changeKind(i, e.target.value as Kind)} className="w-full bg-raised border border-legend-3/35 rounded px-2 py-1 text-legend text-sm mt-1">
                   {KINDS.map((o) => <option key={o.kind} value={o.kind}>{o.label}</option>)}
                 </select>
               </label>
@@ -83,41 +83,41 @@ export default function ABCDMatrixPage() {
                   <ValidatedNumberInput label={spec.b} value={el.b} onChange={(v) => updateElement(i, { b: v })} min={lo} max={hi} />
                 </div>
               )}
-              <button onClick={() => removeElement(i)} aria-label={`Remove element ${i + 1}`} className="text-red-400 hover:text-red-300 px-2 py-1 text-sm">✕</button>
+              <button onClick={() => removeElement(i)} aria-label={`Remove element ${i + 1}`} className="text-legend hover:text-signal px-2 py-1 text-sm">✕</button>
             </div>
           );
         })}
         {elements.length < MAX_ELEMENTS && (
-          <button onClick={addElement} className="text-blue-400 hover:text-blue-300 text-sm">+ Add element</button>
+          <button onClick={addElement} className="text-legend hover:text-phosphor text-sm">+ Add element</button>
         )}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400 mb-2">System ABCD matrix (B in mm, C in 1/mm)</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2 mb-2">System ABCD matrix (B in mm, C in 1/mm)</p>
           <div className="font-mono text-lg">
             <div className="grid grid-cols-2 gap-2">
-              <span className="text-blue-400">{fmt(M.A, 4)}</span>
-              <span className="text-green-400">{fmt(M.B * 1e3, 4)}</span>
-              <span className="text-orange-400">{fmt(M.C * 1e-3, 6)}</span>
-              <span className="text-purple-400">{fmt(M.D, 4)}</span>
+              <span className="text-legend">{fmt(M.A, 4)}</span>
+              <span className="text-legend">{fmt(M.B * 1e3, 4)}</span>
+              <span className="text-legend">{fmt(M.C * 1e-3, 6)}</span>
+              <span className="text-legend">{fmt(M.D, 4)}</span>
             </div>
           </div>
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-legend-3 mt-2">
             det M = {fmt(det, 6)} {valid && (Math.abs(det - detExpected) < 1e-6 ? "✓" : <WarningIcon />)} (expected n<sub>in</sub>/n<sub>out</sub> = {fmt(detExpected, 6)})
           </p>
-          {!valid && <p className="text-sm text-red-400 mt-2">An element has f = 0 or R = 0, which has no ray matrix.</p>}
+          {!valid && <p className="text-sm text-signal mt-2">An element has f = 0 or R = 0, which has no ray matrix.</p>}
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400 mb-2">Output ray</p>
-          <p className="text-lg">Height: <span className="text-blue-400 font-bold">{fmt(ray.y * 1e3, 4)} mm</span></p>
-          <p className="text-lg">Angle: <span className="text-green-400 font-bold">{fmt(ray.theta * 1e3, 4)} mrad</span></p>
-          <p className="text-sm text-gray-400 mt-2">Rear focal length f′ = −1/C: {Number.isFinite(efl_mm) ? `${fmt(efl_mm, 3)} mm${nOut !== 1 ? `; EFL = f′/n_out = ${fmt(eflPower_mm, 3)} mm` : ""}` : "— (afocal, C = 0)"}</p>
-          {isImaging && <p className="text-sm text-yellow-400 mt-2">Imaging condition (B = 0): magnification A = {fmt(M.A, 4)}</p>}
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2 mb-2">Output ray</p>
+          <p className="text-lg">Height: <span className="text-legend font-bold">{fmt(ray.y * 1e3, 4)} mm</span></p>
+          <p className="text-lg">Angle: <span className="text-legend font-bold">{fmt(ray.theta * 1e3, 4)} mrad</span></p>
+          <p className="text-sm text-legend-2 mt-2">Rear focal length f′ = −1/C: {Number.isFinite(efl_mm) ? `${fmt(efl_mm, 3)} mm${nOut !== 1 ? `; EFL = f′/n_out = ${fmt(eflPower_mm, 3)} mm` : ""}` : "— (afocal, C = 0)"}</p>
+          {isImaging && <p className="text-sm text-legend mt-2">Imaging condition (B = 0): magnification A = {fmt(M.A, 4)}</p>}
         </div>
       </div>
 
-      <p className="text-sm text-gray-400">
+      <p className="text-sm text-legend-2">
         Real ray angles: a flat interface multiplies the angle by n₁/n₂, so det M = n<sub>in</sub>/n<sub>out</sub>. Mirrors are
         unfolded along the reflected axis; a concave mirror (R &gt; 0) acts as a lens of focal length R/2.
       </p>

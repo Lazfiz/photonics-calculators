@@ -102,7 +102,7 @@ export default function NOHDPage() {
             key={preset}
             type="button"
             onClick={() => setPower(preset)}
-            className={`rounded-full border px-3 py-1 text-sm transition ${power === preset ? "border-red-400 bg-red-500/15 text-red-200" : "border-gray-700 bg-gray-900 text-gray-300 hover:border-gray-500"}`}
+            className={`rounded-full border px-3 py-1 text-sm transition ${power === preset ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}
           >
             {preset} mW
           </button>
@@ -117,27 +117,27 @@ export default function NOHDPage() {
         <ValidatedNumberInput label="Full-angle divergence (mrad)" value={divergence} onChange={setDivergence} min={0} step="any" />
         <ValidatedNumberInput label="Safety factor" value={safetyFactor} onChange={setSafetyFactor} min={1} step="any" />
         <LaserSafetyBeamDefinition value={beamDefinition} onChange={setBeamDefinition} />
-        <div className="rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <label htmlFor={growthId} className="block text-sm text-gray-300">
+        <div className="rounded-lg border border-seam bg-module p-4">
+          <label htmlFor={growthId} className="block text-sm text-legend">
             How the beam widens
           </label>
           <select
             id={growthId}
             value={growth}
             onChange={(e) => setBeamGrowth(parseBeamGrowth(e.target.value))}
-            className="mt-3 w-full rounded border border-gray-700 bg-gray-950 px-3 py-2 text-white"
+            className="mt-3 w-full rounded border border-legend-3/35 bg-chassis px-3 py-2 text-legend"
           >
             <option value="gaussian">Gaussian (ANSI Z136.1 NOHD)</option>
             <option value="linear">Linear (shorter NOHD)</option>
           </select>
-          <p className="mt-2 text-xs leading-5 text-gray-400">
+          <p className="mt-2 text-xs leading-5 text-legend-2">
             Beam radius at range r: Gaussian √(a² + (rφ)²) with the waist at the aperture, or linear a + rφ. The Gaussian form gives ANSI Z136.1&apos;s NOHD, (1/φ)√(4P/(π MPE) − a²). The linear form widens the beam faster, so
             its NOHD is always shorter: much shorter near threshold, where the beam must grow only a little.
           </p>
         </div>
       </div>
 
-      {shortTime && <p className="text-amber-300 mb-4"><WarningIcon className="mr-1.5" />{shortTime}</p>}
+      {shortTime && <p className="text-signal mb-4"><WarningIcon className="mr-1.5" />{shortTime}</p>}
 
       {covered ? (
         <>
@@ -145,24 +145,24 @@ export default function NOHDPage() {
             <ResultCard main="safety"
               label="NOHD"
               value={nohdText}
-              tone={nohd === 0 ? "green" : "red"}
+              status={nohd === 0 ? "green" : "red"}
               subtext={`For ${fmtNum(power)} mW${safetyFactor > 1 ? ` × safety factor ${fmtNum(safetyFactor)}` : ""}, exposures up to ${fmtNum(exposure)} s`}
             />
-            <ResultCard label="Governing limit" value={result.limiting ? LIMIT_LABELS[result.limiting] : "none"} tone="yellow" />
+            <ResultCard label="Governing limit" value={result.limiting ? LIMIT_LABELS[result.limiting] : "none"} />
             <ResultCard
               label="1/e² diameter at the NOHD"
               value={showDiameter ? fmtDiameter(governing.dSafe) : "—"}
-              tone="blue"
+
               subtext="Smallest beam that is within the governing limit"
             />
             {growth === "gaussian" ? (
-              <ResultCard label="Rayleigh range" value={fmtDistance(d / phi)} tone="cyan" subtext="a/φ: the beam is √2 wider than at the aperture there" />
+              <ResultCard label="Rayleigh range" value={fmtDistance(d / phi)} subtext="a/φ: the beam is √2 wider than at the aperture there" />
             ) : null}
           </div>
 
           <div className="overflow-x-auto mb-4">
-            <table className="w-full text-sm text-left text-gray-300">
-              <thead className="text-gray-400 border-b border-gray-800">
+            <table className="w-full text-sm text-left text-legend">
+              <thead className="text-legend-2 border-b border-seam">
                 <tr>
                   <th className="py-2 pr-4 font-normal">Limit</th>
                   <th className="py-2 pr-4 font-normal">Aperture at t (mm)</th>
@@ -173,7 +173,7 @@ export default function NOHDPage() {
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.limit.kind} className="border-b border-gray-900">
+                  <tr key={r.limit.kind} className="border-b border-seam">
                     <td className="py-2 pr-4">{LIMIT_LABELS[r.limit.kind]}</td>
                     <td className="py-2 pr-4">{(r.D * 1e3).toFixed(2)}</td>
                     <td className="py-2 pr-4">{fmtNum(r.H)}</td>
@@ -183,17 +183,17 @@ export default function NOHDPage() {
                 ))}
               </tbody>
             </table>
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs text-legend-3 mt-2">
               The safety factor multiplies the power, which is the same as dividing every limit by it. The photochemical
               limit applies from 10 s; before that only the thermal limit does.
             </p>
           </div>
         </>
       ) : (
-        <p className="text-amber-300 mb-4">The eye limits cover 180 nm to 1 mm.</p>
+        <p className="text-signal mb-4">The eye limits cover 180 nm to 1 mm.</p>
       )}
 
-      <p className="text-sm text-gray-400 mb-8">
+      <p className="text-sm text-legend-2 mb-8">
         Nominal ocular hazard distance of a direct beam on the ICNIRP 2013 eye limits (Health Phys. 105:271), at any
         wavelength from 180 nm to 1 mm, for one exposure of up to t. For each limit the beam is safe once the
         irradiance averaged over that limit&apos;s aperture (7 mm for the retina; 1–3.5 mm on the cornea) stays within it for
@@ -201,13 +201,13 @@ export default function NOHDPage() {
         aperture this is the standards&apos; NOHD = (√(4P/(πE)) − a)/φ with 1/e values; at the defaults it gives 97.8 m
         where the peak-irradiance formula gives 98.0 m. Not modelled: atmospheric attenuation, optical aids (binoculars
         and telescopes lengthen it), pulse trains, and elliptical beams (see the{" "}
-        <Link href="/laser-safety/diode-laser-safety" className="underline hover:text-white">diode page</Link>).
+        <Link href="/laser-safety/diode-laser-safety" className="underline hover:text-legend">diode page</Link>).
       </p>
 
       {covered ? (
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <HazardRatioChart ratios={ratios} rMin={rMin} rMax={rMax} markers={markers} />
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-legend-3 mt-2">
             Exposure over limit against distance for each eye limit, with the beam&apos;s diameter growing as chosen. The
             beam is within the limits where every line is below the dashed limit line; the NOHD is where the highest
             line crosses it.

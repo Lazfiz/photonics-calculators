@@ -44,20 +44,20 @@ export default function AntibloomingPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-6">
-        <ResultCard label="Linear range (barrier)" value={`${fix(threshold)} e⁻`} subtext={`${fix(abThreshold * 100)} % of the well`} tone="blue" />
-        <ResultCard label="In the well" value={`${fix(split.collected)} e⁻`} subtext={`barrier + ${fix(split.collected - threshold)} e⁻ leaked, capped at ${fix(wellCapacity - threshold)} e⁻`} tone="green" />
-        <ResultCard label="To the drain" value={`${sci(split.drained)} e⁻`} tone="yellow" />
-        <ResultCard label="Spilled into neighbours" value={`${sci(split.spilled)} e⁻`} subtext={split.spilled > 0 ? "the well is full: the pixel blooms" : "no blooming"} tone="red" />
+        <ResultCard label="Linear range (barrier)" value={`${fix(threshold)} e⁻`} subtext={`${fix(abThreshold * 100)} % of the well`} />
+        <ResultCard label="In the well" value={`${fix(split.collected)} e⁻`} subtext={`barrier + ${fix(split.collected - threshold)} e⁻ leaked, capped at ${fix(wellCapacity - threshold)} e⁻`} />
+        <ResultCard label="To the drain" value={`${sci(split.drained)} e⁻`} />
+        <ResultCard label="Spilled into neighbours" value={`${sci(split.spilled)} e⁻`} subtext={split.spilled > 0 ? "the well is full: the pixel blooms" : "no blooming"} />
         <ResultCard
           label="Blooming onset"
           value={`${sci(onset)} e⁻`}
           subtext={Number.isFinite(onset) ? `${fix(onset / wellCapacity, 1)}× full well: N_b = T + (W − T)/(1 − η)` : "a perfect drain never blooms"}
-          tone="purple"
+
         />
-        <ResultCard label="Well above the barrier" value={`${fix(wellCapacity - threshold)} e⁻`} subtext="headroom the drain protects" tone="gray" />
+        <ResultCard label="Well above the barrier" value={`${fix(wellCapacity - threshold)} e⁻`} subtext="headroom the drain protects" />
       </div>
 
-      <p className="text-gray-400 text-sm mb-6">
+      <p className="text-legend-2 text-sm mb-6">
         Illustrative hard-threshold drain: below the barrier every electron is kept; above it a fraction (1 − η) still
         reaches the well until the well is full, and the rest spills. Real lateral and vertical overflow drains turn on
         gradually, so the response bends over before the barrier.

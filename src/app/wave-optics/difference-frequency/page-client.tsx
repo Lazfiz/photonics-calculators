@@ -79,13 +79,13 @@ export default function DifferenceFrequencyPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Idler power P_i" value={fmtPower(Pi)} subtext="η·2P_pP_s/(π(w_p² + w_s²)), low gain" tone="green" />
-        <ResultCard label="Idler wavelength λ_i" value={valid ? `${fmt(lambdaI * 1e9, 5)} nm` : "—"} subtext={valid ? `1/λ_i = 1/λ_p − 1/λ_s; ${fmt(1e-2 / lambdaI, 5)} cm⁻¹` : "needs λ_s > λ_p"} tone="blue" />
-        <ResultCard label="Normalized efficiency" value={`${fmt(normalized * 100, 3)} %/W`} subtext={`P_i/(P_pP_s); on-axis ΓL = ${fmt(gammaL, 3)}`} tone="orange" />
-        <ResultCard label="First-order QPM period" value={valid ? `${fmt(qpmPeriod * 1e6, 4)} µm` : "—"} subtext={valid ? `2π/|Δk| from the indices; coherence length ${fmt(qpmPeriod * 5e5, 4)} µm` : "needs λ_s > λ_p"} tone="cyan" />
+        <ResultCard label="Idler power P_i" value={fmtPower(Pi)} subtext="η·2P_pP_s/(π(w_p² + w_s²)), low gain" />
+        <ResultCard label="Idler wavelength λ_i" value={valid ? `${fmt(lambdaI * 1e9, 5)} nm` : "—"} subtext={valid ? `1/λ_i = 1/λ_p − 1/λ_s; ${fmt(1e-2 / lambdaI, 5)} cm⁻¹` : "needs λ_s > λ_p"} />
+        <ResultCard label="Normalized efficiency" value={`${fmt(normalized * 100, 3)} %/W`} subtext={`P_i/(P_pP_s); on-axis ΓL = ${fmt(gammaL, 3)}`} />
+        <ResultCard label="First-order QPM period" value={valid ? `${fmt(qpmPeriod * 1e6, 4)} µm` : "—"} subtext={valid ? `2π/|Δk| from the indices; coherence length ${fmt(qpmPeriod * 5e5, 4)} µm` : "needs λ_s > λ_p"} />
       </div>
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>A strong pump at ω_p and a weaker signal at ω_s generate the idler at ω_i = ω_p − ω_s, usually in the mid-infrared.
           With both inputs undepleted and the signal not yet amplified, I_i = 8π² d_eff² L² sinc²(ΔkL/2) I_pI_s/(ε₀ c n_pn_sn_i λ_i²):
           the sum-frequency law with the idler wavelength. Integrated over two Gaussian beams of equal radius w it gives
@@ -95,7 +95,7 @@ export default function DifferenceFrequencyPage() {
           and d_eff = 2d₃₃/π = 12.4 pm/V from d₃₃ = 19.5 pm/V of congruent LiNbO₃ for SHG of 1.313 µm
           (Shoji et al. 1997; 25.2 pm/V at 1.064 µm).
           Miller&apos;s rule scales d by 0.87 for the 3.39 µm idler, to ≈ 10.8 pm/V.</p>
-        {warnings.map((msg) => <p key={msg} className="text-yellow-400">{msg}</p>)}
+        {warnings.map((msg) => <p key={msg} className="text-signal">{msg}</p>)}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2 mb-8">

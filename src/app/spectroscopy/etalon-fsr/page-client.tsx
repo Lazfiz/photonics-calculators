@@ -61,16 +61,16 @@ export default function EtalonFSRPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="FSR at λ: λ²/(2nd cos θ)" value={fmtLen(fsrL)} tone="blue" subtext={`order m = ${fmt(order)} at λ`} />
-        <ResultCard label="FSR in Frequency c/(2nd cos θ)" value={fmtHz(fsrNu)} tone="cyan" subtext="exact for a non-dispersive gap" />
-        <ResultCard label="Reflecting Finesse ℱ = π√R/(1 − R)" value={fmt(finesse)} tone="green" subtext={`coefficient F = 4R/(1 − R)² = ${fmt(F)}`} />
-        <ResultCard label="Fringe FWHM" value={fmtHz(fwhmNu)} tone="purple"
+        <ResultCard label="FSR at λ: λ²/(2nd cos θ)" value={fmtLen(fsrL)} subtext={`order m = ${fmt(order)} at λ`} />
+        <ResultCard label="FSR in Frequency c/(2nd cos θ)" value={fmtHz(fsrNu)} subtext="exact for a non-dispersive gap" />
+        <ResultCard label="Reflecting Finesse ℱ = π√R/(1 − R)" value={fmt(finesse)} subtext={`coefficient F = 4R/(1 − R)² = ${fmt(F)}`} />
+        <ResultCard label="Fringe FWHM" value={fmtHz(fwhmNu)}
           subtext={F >= 1 ? `exact 4 asin(1/√F); FSR/ℱ = ${fmtHz(fsrNu / finesse)}` : "F < 1: T never falls to ½"} />
-        <ResultCard label="Nearest Transmission Peak" value={`${fmt(peak.wavelength * 1e9, 7)} nm`} tone="yellow" subtext={`order ${peak.order}`} />
-        <ResultCard label="Peak FWHM (wavelength)" value={fmtLen(peak.fwhm)} tone="orange"
+        <ResultCard label="Nearest Transmission Peak" value={`${fmt(peak.wavelength * 1e9, 7)} nm`} subtext={`order ${peak.order}`} />
+        <ResultCard label="Peak FWHM (wavelength)" value={fmtLen(peak.fwhm)}
           subtext={Number.isFinite(peak.fwhm) ? `resolving power λ/δλ = ${fmt(peak.wavelength / peak.fwhm)}` : undefined} />
-        <ResultCard label="Contrast T_max/T_min" value={fmt(1 + F)} tone="red" subtext="1 + F (lossless mirrors)" />
-        <ResultCard label="Gap Angle θ" value={`${fmt(Math.acos(cosT) / DEG, 3)}°`} tone="gray" subtext="sin θ = sin θ₀/n" />
+        <ResultCard label="Contrast T_max/T_min" value={fmt(1 + F)} subtext="1 + F (lossless mirrors)" />
+        <ResultCard label="Gap Angle θ" value={`${fmt(Math.acos(cosT) / DEG, 3)}°`} subtext="sin θ = sin θ₀/n" />
       </div>
 
       <ChartPanel data={chart.data} layout={{
@@ -79,7 +79,7 @@ export default function EtalonFSRPage() {
         yaxis: { title: "Transmission", gridcolor: "#374151", range: [0, 1.05] },
         margin: { t: 20, b: 50, l: 60, r: 20 }, legend: { bgcolor: "transparent" },
       }} />
-      <p className="text-sm text-gray-400 mt-3">
+      <p className="text-sm text-legend-2 mt-3">
         Three orders around the design wavelength, sampled densely at each peak so high-finesse fringes are not
         aliased. Lossless mirrors without reflection phase; absorption, flatness and beam divergence lower the real finesse.
       </p>

@@ -34,7 +34,7 @@ const sense = (a: number) =>
 const val = (v: number, digits: number, unit: string) => (Number.isFinite(v) ? `${fix(v, digits)}${unit}` : "—");
 const SR = " deg·mL·g⁻¹·dm⁻¹";
 
-const tab = (on: boolean) => `text-sm px-4 py-2 rounded ${on ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300 border border-gray-600"}`;
+const tab = (on: boolean) => `text-sm px-4 py-2 rounded ${on ? "bg-screen text-phosphor" : "bg-raised text-legend border border-legend-3/50"}`;
 
 export default function OpticalActivityPage() {
   const [substanceIn, setSubstance] = useURLState("substance", "sucrose");
@@ -103,7 +103,7 @@ export default function OpticalActivityPage() {
 
   return (
     <>
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 text-gray-300 text-sm font-mono space-y-1">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6 text-legend text-sm font-mono space-y-1">
         <p>α = [α] c l &nbsp;(Biot; α &gt; 0 dextrorotatory), &nbsp;[α]<sub>T</sub> = [α]<sub>20 °C</sub> [1 + k (T − 20 °C)]</p>
         <p>output azimuth = θ<sub>in</sub> − α, &nbsp;[M] = [α] M / 100 &nbsp;(deg·cm²·dmol⁻¹, M in g/mol)</p>
         <p>sucrose: NIST SRM 17e / ICUMSA dispersion (used by NIST from 546 to 883 nm); custom: [α] ∝ 1/(λ² − λ₀²)</p>
@@ -141,50 +141,50 @@ export default function OpticalActivityPage() {
           </>
         )}
       </div>
-      <p className="text-xs text-gray-500 mb-6">
+      <p className="text-xs text-legend-3 mb-6">
         {substance === "sucrose"
           ? `Sucrose: [α] = 66.524 deg·mL·g⁻¹·dm⁻¹ at 20 °C and 589.44 nm (vacuum); NIST uses the dispersion equation from ${fix(SUC_LO, 1)} to ${fix(SUC_HI, 1)} nm. The default k is Schönrock's value for the normal sugar solution (26.016 g/100 mL), a linear fit for a few degrees around 20 °C.`
           : "Custom: one-term Drude, [α] ∝ 1/(λ² − λ₀²); λ₀ = 0 is Biot's 1/λ² law. k = 0 means no temperature dependence."}
         {" "}Concentration is mass per solution volume made up at 20 °C; [α] is taken as independent of concentration.
       </p>
       {substance === "sucrose" && Math.abs(temp_C - 20) > 5 && (
-        <p className="text-sm text-yellow-400 mb-4" role="status">
+        <p className="text-sm text-signal mb-4" role="status">
           The default linear temperature term is fitted within a few degrees of 20 °C; at {fix(temp_C, 1)} °C the corrected [α] is an extrapolation.
         </p>
       )}
-      {drudeBad && <p className="text-sm text-yellow-400 mb-4">The Drude form needs λ and λ_ref above λ₀: no rotation can be computed.</p>}
+      {drudeBad && <p className="text-sm text-signal mb-4">The Drude form needs λ and λ_ref above λ₀: no rotation can be computed.</p>}
 
       <div className="grid gap-4 lg:grid-cols-[1fr_auto] mb-8">
         <div className="grid gap-4 sm:grid-cols-2">
-          <ResultCard label="[α] at λ and 20 °C" value={val(conv(alpha20), 3, SR)} tone="blue" />
+          <ResultCard label="[α] at λ and 20 °C" value={val(conv(alpha20), 3, SR)} />
           {measuredMode ? (
-            <ResultCard label="[α] from the measured rotation" value={val(conv(specMeasured), 3, SR)} tone="green"
+            <ResultCard label="[α] from the measured rotation" value={val(conv(specMeasured), 3, SR)}
               subtext={Number.isFinite(specMeasured) ? sense(specMeasured) : "Needs c > 0 and l > 0."} />
           ) : (
             <>
-              <ResultCard label={`[α] at ${fix(temp_C, 1)} °C`} value={val(conv(alphaT), 3, SR)} tone="blue" />
-              <ResultCard label="Observed rotation α" value={val(alpha / DEG, 3, "°")} tone="green" subtext={sense(alpha)} />
-              <ResultCard label="Output azimuth" value={val(wrap90(azimuthOut) / DEG, 3, "°")} tone="yellow" subtext={`θ_in − α = ${val(azimuthOut / DEG, 3, "°")} (a line repeats every 180°)`} />
+              <ResultCard label={`[α] at ${fix(temp_C, 1)} °C`} value={val(conv(alphaT), 3, SR)} />
+              <ResultCard label="Observed rotation α" value={val(alpha / DEG, 3, "°")} subtext={sense(alpha)} />
+              <ResultCard label="Output azimuth" value={val(wrap90(azimuthOut) / DEG, 3, "°")} subtext={`θ_in − α = ${val(azimuthOut / DEG, 3, "°")} (a line repeats every 180°)`} />
             </>
           )}
-          <ResultCard label="Molar rotation [M]" value={val(molar * MOLAR_ROTATION_CONV_PER_SI, 2, " deg·cm²·dmol⁻¹")} tone="purple" />
+          <ResultCard label="Molar rotation [M]" value={val(molar * MOLAR_ROTATION_CONV_PER_SI, 2, " deg·cm²·dmol⁻¹")} />
           {measuredMode && substance === "sucrose" && (
-            <ResultCard label={`Model [α] at λ and ${fix(temp_C, 1)} °C`} value={val(conv(alphaT), 3, SR)} tone="gray" subtext="for comparison with the measured value" />
+            <ResultCard label={`Model [α] at λ and ${fix(temp_C, 1)} °C`} value={val(conv(alphaT), 3, SR)} subtext="for comparison with the measured value" />
           )}
         </div>
         {!measuredMode && (
           <div className="flex flex-col items-center gap-1">
             <RotationDiagram thetaIn={azimuth_deg * DEG} alpha={alpha} />
-            <p className="text-xs text-gray-400">Seen looking toward the source.</p>
-            <p className="text-xs text-gray-500">Solid: input θ_in. Dashed: output. Arrow: α (reduced to ±180°).</p>
+            <p className="text-xs text-legend-2">Seen looking toward the source.</p>
+            <p className="text-xs text-legend-3">Solid: input θ_in. Dashed: output. Arrow: α (reduced to ±180°).</p>
           </div>
         )}
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-        <h3 className="text-sm text-gray-400 mb-2">Specific rotation against wavelength at 20 °C</h3>
+      <div className="bg-module border border-seam rounded-lg p-4">
+        <h3 className="text-sm text-legend-2 mb-2">Specific rotation against wavelength at 20 °C</h3>
         <ChartPanel bare data={chart} layout={layout} />
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           {substance === "sucrose" ? `NIST SRM 17e ICUMSA curve over ${fix(SUC_LO, 1)}–${fix(SUC_HI, 1)} nm` : "Drude curve of the custom substance"}; the marker is the current wavelength.
         </p>
       </div>

@@ -72,9 +72,9 @@ export default function ChannelCapacityPage() {
   return (
     <>
       <div className="mb-6 max-w-xs">
-        <label className="block text-sm text-gray-400 mb-1" htmlFor="modulation">Modulation (Gray-coded, coherent)</label>
+        <label className="block text-sm text-legend-2 mb-1" htmlFor="modulation">Modulation (Gray-coded, coherent)</label>
         <select id="modulation" value={modulation} onChange={(e) => setModulation(e.target.value)}
-          className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white">
+          className="w-full bg-raised border border-legend-3/35 rounded-lg px-3 py-2 text-legend">
           {MODULATIONS.map((m) => <option key={m} value={m}>{m}</option>)}
         </select>
       </div>
@@ -86,23 +86,23 @@ export default function ChannelCapacityPage() {
       </div>
 
       {overhead < calc.minOh && (
-        <div role="alert" className="mb-6 rounded-lg border border-yellow-600 bg-yellow-900/30 p-4 text-sm text-yellow-200">
+        <div role="alert" className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-4 text-sm text-legend">
           No hard-decision code can correct an input BER of {fmt(berLimit)} with {fmt(overhead * 100)} % overhead:
           it needs at least {fmt(calc.minOh * 100)} % (code rate ≤ 1 − H₂(p)). The net rate below is not achievable.
         </div>
       )}
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="Shannon capacity" value={`${fmt(calc.capacity / 1e9, 4)} Gb/s`} tone="cyan" subtext={`${fmt(calc.shannonSE)} b/s/Hz`} />
-        <ResultCard label={`${modulation} net rate`} value={`${fmt(calc.rate / 1e9, 4)} Gb/s`} tone={calc.ok ? "green" : "red"}
+        <ResultCard label="Shannon capacity" value={`${fmt(calc.capacity / 1e9, 4)} Gb/s`} subtext={`${fmt(calc.shannonSE)} b/s/Hz`} />
+        <ResultCard label={`${modulation} net rate`} value={`${fmt(calc.rate / 1e9, 4)} Gb/s`} status={calc.ok ? "green" : "red"}
           subtext={calc.ok ? `${fmt(calc.eta)} b/s/Hz after FEC` : "uncoded BER above the FEC limit"} />
-        <ResultCard label={`${modulation} uncoded BER`} value={fmt(calc.ber)} tone="gray" subtext={`at Es/N0 = ${fmt(snrDB)} dB`} />
-        <ResultCard label="Required SNR" value={`${fmt(calc.req)} dB`} tone="orange" subtext={`Es/N0 for BER = ${fmt(berLimit)}`} />
-        <ResultCard label="Gap to Shannon" value={`${fmt(calc.gapDb)} dB`} tone="purple" subtext="required SNR − 10 log₁₀(2^η − 1) at the same net η" />
-        <ResultCard label="Shannon Eb/N0 limit" value={`${fmt(calc.ebN0LimitDb)} dB`} tone="gray" subtext={`(2^η − 1)/η at η = ${fmt(calc.eta)} b/s/Hz`} />
+        <ResultCard label={`${modulation} uncoded BER`} value={fmt(calc.ber)} subtext={`at Es/N0 = ${fmt(snrDB)} dB`} />
+        <ResultCard label="Required SNR" value={`${fmt(calc.req)} dB`} subtext={`Es/N0 for BER = ${fmt(berLimit)}`} />
+        <ResultCard label="Gap to Shannon" value={`${fmt(calc.gapDb)} dB`} subtext="required SNR − 10 log₁₀(2^η − 1) at the same net η" />
+        <ResultCard label="Shannon Eb/N0 limit" value={`${fmt(calc.ebN0LimitDb)} dB`} subtext={`(2^η − 1)/η at η = ${fmt(calc.eta)} b/s/Hz`} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-5 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-5 mb-6">
         <h2 className="text-lg font-semibold mb-4">Net rate vs SNR</h2>
         <ChartPanel bare data={plotData} layout={{
           xaxis: { title: "Es/N0 (dB)", color: "#9ca3af", gridcolor: "#374151" },
@@ -112,7 +112,7 @@ export default function ChannelCapacityPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">C = B log₂(1 + SNR),   R = B·k/(1 + OH) if BER(Es/N0) ≤ limit, else 0</p>
         <p>

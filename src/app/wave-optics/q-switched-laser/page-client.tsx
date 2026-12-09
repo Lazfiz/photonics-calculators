@@ -86,9 +86,9 @@ export default function QSwitchedLaserPage() {
         <ValidatedNumberInput label="Repetition rate (kHz)" value={repRateRaw} onChange={setRepRate} min={1e-3} max={1e5} step="any" />
         <ValidatedNumberInput label="Pulse energy (mJ)" value={energyRaw} onChange={setEnergy} min={1e-9} max={1e6} step="any" />
         <ValidatedNumberInput label="Pulse width, FWHM (ns)" value={widthRaw} onChange={setWidth} min={1e-3} max={1e6} step="any" />
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Pulse shape</span>
-          <select value={shape} onChange={(e) => setShape(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Pulse shape</span>
+          <select value={shape} onChange={(e) => setShape(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="gaussian">Gaussian (0.939 E/τ)</option>
             <option value="sech2">sech² (0.881 E/τ)</option>
             <option value="rectangular">Rectangular (E/τ)</option>
@@ -96,21 +96,21 @@ export default function QSwitchedLaserPage() {
         </label>
       </div>
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="Peak power" value={`${fmt(pk / 1e3)} kW`} subtext={`${shape === "rectangular" ? "E/τ" : shape === "gaussian" ? "2√(ln2/π) E/τ" : "ln(1+√2) E/τ"}`} tone="purple" />
-        <ResultCard label="Average power" value={`${fmt(avg)} W`} subtext="E × f" tone="orange" />
-        <ResultCard label="Duty cycle" value={`${fmt(duty * 100)} %`} subtext={`τ × f; peak/average ${fmt(pk / avg)}`} tone="cyan" />
+        <ResultCard label="Peak power" value={`${fmt(pk / 1e3)} kW`} subtext={`${shape === "rectangular" ? "E/τ" : shape === "gaussian" ? "2√(ln2/π) E/τ" : "ln(1+√2) E/τ"}`} />
+        <ResultCard label="Average power" value={`${fmt(avg)} W`} subtext="E × f" />
+        <ResultCard label="Duty cycle" value={`${fmt(duty * 100)} %`} subtext={`τ × f; peak/average ${fmt(pk / avg)}`} />
       </div>
 
-      <p className="-mt-6 mb-8 text-sm text-gray-400">
+      <p className="-mt-6 mb-8 text-sm text-legend-2">
         If the pulse period 1/f is shorter than the upper-state lifetime (≈ 230 µs in Nd:YAG), the inversion doesn&apos;t recover between
         pulses, so r and E fall at high rates.
       </p>
 
       <h2 className="text-lg font-semibold mb-3">Pulse from the cavity (rate equations, defaults: Nd:YAG)</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-6">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Pump given as</span>
-          <select value={fixedGain ? "gain" : "ratio"} onChange={(e) => setPumpMode(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Pump given as</span>
+          <select value={fixedGain ? "gain" : "ratio"} onChange={(e) => setPumpMode(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="ratio">Inversion ratio r (held when R changes)</option>
             <option value="gain">Small-signal gain g₀l (fixed pump)</option>
           </select>
@@ -130,32 +130,32 @@ export default function QSwitchedLaserPage() {
         <ValidatedNumberInput label="Rod index n" value={nRaw} onChange={setN} min={1} max={4} step="any" />
       </div>
       {fixedGain && !(r > 1) && (
-        <p className="mb-4 text-sm text-yellow-300" role="status">
+        <p className="mb-4 text-sm text-signal" role="status">
           Below threshold: r = g₀l/γ = {fmt(r)}. Raise g₀l above the single-pass loss γ = {fmt(gamma)} or raise R.
         </p>
       )}
       {r > 50 && (
-        <p className="mb-4 text-sm text-yellow-300" role="status">
+        <p className="mb-4 text-sm text-signal" role="status">
           r = {fmt(r)}{" "}is above 50: the pulse shape and its FWHM aren&apos;t integrated; the width shown is the estimate E/P_p.
         </p>
       )}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Pulse energy" value={`${fmt(pulse.energy * 1e3)} mJ`} subtext={`extraction η = ${fmt(pulse.extraction * 100)} %; ${fmt(fluence * 1e-4)} J/cm²`} tone="green" />
-        <ResultCard label="Pulse width (FWHM)" value={`${fmt(fwhm * 1e9)} ns`} subtext={`${fmt(wave.fwhm)} τ_c; estimate E/P_p = ${fmt(pulse.widthEstimate * 1e9)} ns`} tone="cyan" />
-        <ResultCard label="Peak power" value={`${fmt(pulse.peak / 1e3)} kW`} subtext={`average at this rate ${fmt(pulse.energy * repRate)} W`} tone="purple" />
-        <ResultCard label="Photon lifetime τ_c" value={`${fmt(tauC * 1e9)} ns`} subtext={`L_e/(cγ), γ = ${fmt(gamma)} per pass, L_e = ${fmt(opticalLength * 1e3)} mm`} tone="blue" />
+        <ResultCard label="Pulse energy" value={`${fmt(pulse.energy * 1e3)} mJ`} subtext={`extraction η = ${fmt(pulse.extraction * 100)} %; ${fmt(fluence * 1e-4)} J/cm²`} />
+        <ResultCard label="Pulse width (FWHM)" value={`${fmt(fwhm * 1e9)} ns`} subtext={`${fmt(wave.fwhm)} τ_c; estimate E/P_p = ${fmt(pulse.widthEstimate * 1e9)} ns`} />
+        <ResultCard label="Peak power" value={`${fmt(pulse.peak / 1e3)} kW`} subtext={`average at this rate ${fmt(pulse.energy * repRate)} W`} />
+        <ResultCard label="Photon lifetime τ_c" value={`${fmt(tauC * 1e9)} ns`} subtext={`L_e/(cγ), γ = ${fmt(gamma)} per pass, L_e = ${fmt(opticalLength * 1e3)} mm`} />
       </div>
 
       <h3 className="text-base font-semibold mb-3">Optimum output coupling at this pump (Degnan 1989)</h3>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-4">
-        <ResultCard label="Optimum R_oc" value={fmt(opt.reflectance)} subtext={`z = g₀l/γ_i = ${fmt(opt.z)}; g₀l = ${fmt(g0l)}, ${fixedGain ? `r = ${fmt(r)} here` : "from r·γ"}`} tone="yellow" />
-        <ResultCard label="Largest pulse energy" value={`${fmt(opt.energy * 1e3)} mJ`} subtext={`η = 1 − 1/z = ${fmt(opt.extraction * 100)} %; ${fmt(pulse.energy / opt.energy * 100)} % of it at this R`} tone="green" />
-        <ResultCard label="Width at the optimum (estimate)" value={`${fmt(optPulse.widthEstimate * 1e9)} ns`} subtext={`E/P_p; r = z ln z/(z − 1) = ${fmt(opt.ratio)}`} tone="cyan" />
-        <ResultCard label="Peak power at the optimum" value={`${fmt(optPulse.peak / 1e3)} kW`} subtext={`τ_c = ${fmt(optTauC * 1e9)} ns`} tone="purple" />
+        <ResultCard label="Optimum R_oc" value={fmt(opt.reflectance)} subtext={`z = g₀l/γ_i = ${fmt(opt.z)}; g₀l = ${fmt(g0l)}, ${fixedGain ? `r = ${fmt(r)} here` : "from r·γ"}`} />
+        <ResultCard label="Largest pulse energy" value={`${fmt(opt.energy * 1e3)} mJ`} subtext={`η = 1 − 1/z = ${fmt(opt.extraction * 100)} %; ${fmt(pulse.energy / opt.energy * 100)} % of it at this R`} />
+        <ResultCard label="Width at the optimum (estimate)" value={`${fmt(optPulse.widthEstimate * 1e9)} ns`} subtext={`E/P_p; r = z ln z/(z − 1) = ${fmt(opt.ratio)}`} />
+        <ResultCard label="Peak power at the optimum" value={`${fmt(optPulse.peak / 1e3)} kW`} subtext={`τ_c = ${fmt(optTauC * 1e9)} ns`} />
       </div>
-      {optNote && <p className="mb-4 text-sm text-yellow-300" role="status">{optNote}</p>}
+      {optNote && <p className="mb-4 text-sm text-signal" role="status">{optNote}</p>}
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>Peak power of a measured pulse: shape factor × E/τ, with τ the intensity FWHM.</p>
         <p>Rate equations (Wagner–Lengyel, Degnan), four-level medium with an instant switch: rη = −ln(1 − η), E = (hνA/2σ) ln(1/R) rη,
           P_p = (γ₂/2)(hνA/σ)(r − 1 − ln r)/τ_c with γ₂ = −ln R, γ = γ_i + γ₂/2 and τ_c = L_e/(cγ), L_e = L + (n − 1)l. The plotted

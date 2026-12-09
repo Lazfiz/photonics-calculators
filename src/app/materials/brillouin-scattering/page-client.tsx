@@ -73,7 +73,7 @@ export default function BrillouinScatteringPage() {
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-6 max-w-xl" role="group" aria-label="Medium">
         {CHOICES.map((id) => (
           <button key={id} onClick={() => choose(id)} aria-pressed={choice === id}
-            className={`px-3 py-2 rounded text-sm ${choice === id ? "bg-blue-600" : "bg-gray-800 hover:bg-gray-700"}`}>
+            className={`px-3 py-2 rounded text-sm ${choice === id ? "bg-screen" : "bg-raised hover:bg-legend-3/20"}`}>
             {id === "custom" ? "Custom" : BRILLOUIN_MEDIA[id].name}
           </button>
         ))}
@@ -92,7 +92,7 @@ export default function BrillouinScatteringPage() {
         <ValidatedNumberInput label="Pump wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={WAVELENGTH_MIN_NM} max={WAVELENGTH_MAX_NM} step="1" />
         <ValidatedNumberInput label="Brillouin linewidth Δν_B, FWHM (MHz)" value={linewidthRaw} onChange={setLinewidth} min={LINEWIDTH_MIN_MHZ} max={LINEWIDTH_MAX_MHZ} step="any" />
       </div>
-      <p className="text-xs mb-6 text-gray-500">
+      <p className="text-xs mb-6 text-legend-3">
         n = {sig(medium.n, 4)}, v_A = {sig(medium.vA, 4)} m/s, ρ = {sig(medium.rho, 4)} kg/m³, {choice === "diamond" ? "effective p" : "p₁₂"} = {sig(medium.p12, 3)}
         {choice !== "custom" && `; ${BRILLOUIN_MEDIA[choice].source}`}. Δν_B is the gain bandwidth at the pump wavelength: it scales as
         λ_p⁻², so measure or scale it when you change λ.
@@ -100,16 +100,16 @@ export default function BrillouinScatteringPage() {
       </p>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-4">
-        <ResultCard label="Brillouin shift ν_B = 2nv_A/λ" value={`${sig(nuB / 1e9, 4)} GHz`} tone="blue" subtext={`Stokes wavelength ${sig(lambdaS * 1e9, 7)} nm`} />
-        <ResultCard label="Peak gain g_B" value={`${exp(gB, 3)} m/W`} tone="green" subtext={`= ${sig(gB * 1e11, 4)} cm/GW, Lorentzian of FWHM ${sig(linewidth_MHz, 4)} MHz`} />
-        <ResultCard label="Acoustic wavelength Λ = λ/(2n)" value={`${sig(Lambda * 1e6, 4)} µm`} tone="orange" subtext={`phonon lifetime T_B = 1/(2πΔν_B) = ${sig(TB * 1e9, 4)} ns`} />
+        <ResultCard label="Brillouin shift ν_B = 2nv_A/λ" value={`${sig(nuB / 1e9, 4)} GHz`} subtext={`Stokes wavelength ${sig(lambdaS * 1e9, 7)} nm`} />
+        <ResultCard label="Peak gain g_B" value={`${exp(gB, 3)} m/W`} subtext={`= ${sig(gB * 1e11, 4)} cm/GW, Lorentzian of FWHM ${sig(linewidth_MHz, 4)} MHz`} />
+        <ResultCard label="Acoustic wavelength Λ = λ/(2n)" value={`${sig(Lambda * 1e6, 4)} µm`} subtext={`phonon lifetime T_B = 1/(2πΔν_B) = ${sig(TB * 1e9, 4)} ns`} />
       </div>
-      <p className="text-sm text-gray-400 mb-8">
+      <p className="text-sm text-legend-2 mb-8">
         The SBS threshold of a fibre (effective area, length, loss, polarization and source linewidth) is on the{" "}
-        <Link href="/fiber-optics/sbs-threshold" className="text-blue-400 hover:underline">SBS threshold calculator</Link>.
+        <Link href="/fiber-optics/sbs-threshold" className="text-legend hover:underline">SBS threshold calculator</Link>.
       </p>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <h3 className="text-sm font-bold mb-2">Brillouin shift vs pump wavelength</h3>
         <ChartPanel
           data={[
@@ -120,9 +120,9 @@ export default function BrillouinScatteringPage() {
         />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">ν_B = 2nv_A/λ_p,  g_B = 2πn⁷p₁₂² / (cλ_p²ρv_AΔν_B)</p>
           <p>
             Backward Brillouin scattering from one longitudinal acoustic wave of wavelength Λ = λ_p/(2n). The gain line is

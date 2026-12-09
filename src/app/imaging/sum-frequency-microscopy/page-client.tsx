@@ -87,7 +87,7 @@ export default function SumFrequencyMicroscopyPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Beam 1 wavelength (nm)" value={l1Raw} onChange={setL1} min={400} max={2000} />
           <ValidatedNumberInput label="Beam 2 wavelength (nm)" value={l2Raw} onChange={setL2} min={400} max={2000} />
           <ValidatedNumberInput label="Numerical aperture" value={naRaw} onChange={setNa} min={0.1} max={1.5} step="0.01" />
@@ -101,26 +101,26 @@ export default function SumFrequencyMicroscopyPage() {
           <ValidatedNumberInput label="Index mismatch Δn = n(ω₃) − n" value={dnRaw} onChange={setDn} min={-0.2} max={0.2} step="0.001" />
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
           {results.xi > SFG_XI_MAX && (
-            <p className="text-sm text-yellow-300" role="status">The layer is thicker than the focus (L/b = {results.xi.toFixed(2)}): the thin-slab power doesn&apos;t apply, so it isn&apos;t shown.</p>
+            <p className="text-sm text-signal" role="status">The layer is thicker than the focus (L/b = {results.xi.toFixed(2)}): the thin-slab power doesn&apos;t apply, so it isn&apos;t shown.</p>
           )}
           {focusOk && results.xi > SFG_XI_WARN && results.xi <= SFG_XI_MAX && (
-            <p className="text-sm text-yellow-300" role="status">L/b = {results.xi.toFixed(2)}: the thin-slab power overestimates the signal as L approaches the confocal parameter.</p>
+            <p className="text-sm text-signal" role="status">L/b = {results.xi.toFixed(2)}: the thin-slab power overestimates the signal as L approaches the confocal parameter.</p>
           )}
           {!focusOk && (
-            <p className="text-sm text-yellow-300" role="status">The NA must be below the index n for the focus size and the SFG power, so these aren&apos;t shown.</p>
+            <p className="text-sm text-signal" role="status">The NA must be below the index n for the focus size and the SFG power, so these aren&apos;t shown.</p>
           )}
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">SFG wavelength</span><span className="font-mono text-pink-400">{fmt(results.sfgNm, 2, "nm")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">SFG photon energy</span><span className="font-mono">{fmt(hc_eV_nm / results.sfgNm, 3, "eV")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Focus 1/e² radius, beam 1 / beam 2</span><span className="font-mono">{fmt(results.w1, 3, "")}/ {fmt(results.w2, 3, "µm")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Lateral / axial FWHM of I₁·I₂</span><span className="font-mono text-green-400">{fmt(results.lateralNm, 0, "nm")} / {fmt(results.axialUm, 2, "µm")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Smaller confocal parameter b</span><span className="font-mono">{fmt(results.bMinUm, 2, "µm")} (L/b = {results.xi.toFixed(3)})</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Coherence length, forward / backward</span><span className="font-mono text-blue-400">{fmt(results.forwardUm, 2, "µm")} / {fmt(results.backwardNm, 1, "nm")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Forward SFG power (thin layer)</span><span className="font-mono text-yellow-400">{sci(results.power * 1e12, "pW")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">SFG photons per second</span><span className="font-mono">{sci(results.photonRate, "/s")}</span></div>
-          <div className="text-xs text-gray-500 mt-2 space-y-1">
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">SFG wavelength</span><span className="font-mono text-legend">{fmt(results.sfgNm, 2, "nm")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">SFG photon energy</span><span className="font-mono">{fmt(hc_eV_nm / results.sfgNm, 3, "eV")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Focus 1/e² radius, beam 1 / beam 2</span><span className="font-mono">{fmt(results.w1, 3, "")}/ {fmt(results.w2, 3, "µm")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Lateral / axial FWHM of I₁·I₂</span><span className="font-mono text-legend">{fmt(results.lateralNm, 0, "nm")} / {fmt(results.axialUm, 2, "µm")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Smaller confocal parameter b</span><span className="font-mono">{fmt(results.bMinUm, 2, "µm")} (L/b = {results.xi.toFixed(3)})</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Coherence length, forward / backward</span><span className="font-mono text-legend">{fmt(results.forwardUm, 2, "µm")} / {fmt(results.backwardNm, 1, "nm")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Forward SFG power (thin layer)</span><span className="font-mono text-legend">{sci(results.power * 1e12, "pW")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">SFG photons per second</span><span className="font-mono">{sci(results.photonRate, "/s")}</span></div>
+          <div className="text-xs text-legend-3 mt-2 space-y-1">
             <p>ω₃ = ω₁ + ω₂, so 1/λ₃ = 1/λ₁ + 1/λ₂ (energy conservation).</p>
             <p>I₃ = 8π² d_eff² I₁ I₂ L² sinc²(ΔkL/2)/(ε₀ c n² n₃ λ₃²), Δk = −2πΔn/λ₃ (Boyd, Nonlinear Optics, eq. 2.2.10 integrated), over the overlap ∫I₁I₂ dA = 2P₁P₂/(π(w₁² + w₂²)).</p>
             <p>Thin uniform layer (L ≪ b), synchronised Gaussian pulses of equal width: ⟨P₃⟩ = K·0.664·⟨P₁⟩⟨P₂⟩/(f τ). Thicker samples need the focused-beam (Boyd–Kleinman) treatment, where the Gouy phase suppresses the forward signal of a thick uniform medium; see the SHG calculator.</p>
@@ -130,11 +130,11 @@ export default function SumFrequencyMicroscopyPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h2 className="text-lg font-semibold mb-4">SFG Wavelength vs Beam 2 Wavelength</h2>
           <ChartPanel bare data={wavelengthPlot} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" }, xaxis: { title: "Beam 2 λ (nm)", gridcolor: "#333" }, yaxis: { title: "SFG λ (nm)", gridcolor: "#333" }, legend: { font: { size: 10 } }, margin: { l: 60, r: 20, t: 20, b: 60 } }} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h2 className="text-lg font-semibold mb-4">SFG Power vs Layer Thickness (up to b)</h2>
           <ChartPanel bare data={thicknessPlot} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" }, xaxis: { title: "Layer thickness (µm)", type: "log", gridcolor: "#333" }, yaxis: { title: "SFG power (pW)", type: "log", gridcolor: "#333" }, legend: { font: { size: 10 } }, margin: { l: 60, r: 20, t: 20, b: 60 } }} />
         </div>

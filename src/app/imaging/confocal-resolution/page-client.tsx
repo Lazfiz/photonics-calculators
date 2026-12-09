@@ -52,50 +52,50 @@ export default function ConfocalResolutionPage() {
       </div>
 
       {!valid && (
-        <p className="text-red-400 mb-6">NA {na} is not possible in a medium of n = {n}: NA = n sin α must stay below n.</p>
+        <p className="text-signal mb-6">NA {na} is not possible in a medium of n = {n}: NA = n sin α must stay below n.</p>
       )}
 
       {valid && (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-              <p className="text-sm text-gray-400">Confocal lateral FWHM</p>
-              <p className="text-2xl font-bold text-green-400">{confocalLateral.toFixed(1)} nm</p>
-              <p className="text-xs text-gray-500">widefield {widefieldLateral.toFixed(1)} nm</p>
+            <div className="bg-module border border-seam rounded-lg p-4">
+              <p className="text-sm text-legend-2">Confocal lateral FWHM</p>
+              <p className="text-2xl font-bold text-legend">{confocalLateral.toFixed(1)} nm</p>
+              <p className="text-xs text-legend-3">widefield {widefieldLateral.toFixed(1)} nm</p>
             </div>
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-              <p className="text-sm text-gray-400">Confocal axial FWHM (point)</p>
-              <p className="text-2xl font-bold text-yellow-400">{confocalAxial.toFixed(0)} nm</p>
-              <p className="text-xs text-gray-500">widefield {widefieldAxial.toFixed(0)} nm</p>
+            <div className="bg-module border border-seam rounded-lg p-4">
+              <p className="text-sm text-legend-2">Confocal axial FWHM (point)</p>
+              <p className="text-2xl font-bold text-legend">{confocalAxial.toFixed(0)} nm</p>
+              <p className="text-xs text-legend-3">widefield {widefieldAxial.toFixed(0)} nm</p>
             </div>
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-              <p className="text-sm text-gray-400">Optical section FWHM (plane)</p>
-              <p className="text-2xl font-bold text-blue-400">{section.toFixed(0)} nm</p>
-              <p className="text-xs text-gray-500">widefield: no sectioning</p>
+            <div className="bg-module border border-seam rounded-lg p-4">
+              <p className="text-sm text-legend-2">Optical section FWHM (plane)</p>
+              <p className="text-2xl font-bold text-legend">{section.toFixed(0)} nm</p>
+              <p className="text-xs text-legend-3">widefield: no sectioning</p>
             </div>
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-              <p className="text-sm text-gray-400">Pinhole diameter</p>
-              <p className="text-2xl font-bold text-purple-400">{pinholeUm.toFixed(2)} µm</p>
-              <p className="text-xs text-gray-500">at {magnification}× magnification</p>
+            <div className="bg-module border border-seam rounded-lg p-4">
+              <p className="text-sm text-legend-2">Pinhole diameter</p>
+              <p className="text-2xl font-bold text-legend">{pinholeUm.toFixed(2)} µm</p>
+              <p className="text-xs text-legend-3">at {magnification}× magnification</p>
             </div>
           </div>
 
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+          <div className="bg-module border border-seam rounded-lg p-4 mb-6">
             <h3 className="text-lg font-semibold mb-2">Formulas</h3>
-            <div className="text-sm text-gray-300 space-y-1 font-mono">
+            <div className="text-sm text-legend space-y-1 font-mono">
               <p>Widefield: lateral 0.51 λ/NA, axial 0.886 λ/(n − √(n² − NA²))</p>
               <p>Confocal, pinhole → 0: lateral 0.37 λ/NA, axial 0.64 λ/(n − √(n² − NA²))</p>
               <p>Confocal PSF = illumination PSF × (detection PSF ⊗ pinhole)</p>
               <p>Pinhole diameter = AU × 1.22 λ/NA × M</p>
             </div>
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs text-legend-3 mt-2">
               Scalar paraxial theory, equal excitation and emission wavelengths, uniformly filled pupil. At 1 AU the
               lateral FWHM is within 3 % of widefield: it narrows by about 15 % at 0.7 AU and 22 % at 0.5 AU, at the cost of signal. The axial
               values are for a point; the optical section is the response to a thin fluorescent plane.
             </p>
           </div>
 
-          <div className="bg-gray-900 rounded-lg p-4">
+          <div className="bg-module rounded-lg p-4">
             <ChartPanel data={chartData} layout={{
               paper_bgcolor: "transparent", plot_bgcolor: "transparent",
               font: { color: "#9ca3af" }, xaxis: { title: "Pinhole (Airy units)", gridcolor: "#374151" },

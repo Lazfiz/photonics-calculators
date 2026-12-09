@@ -45,7 +45,7 @@ export default function BlackbodyPage() {
           <button
             key={preset}
             onClick={() => setTemperature(preset)}
-            className={`rounded-full border px-3 py-1 text-sm transition ${T === preset ? "border-orange-400 bg-orange-500/15 text-orange-200" : "border-gray-700 bg-gray-900 text-gray-300 hover:border-gray-500"}`}
+            className={`rounded-full border px-3 py-1 text-sm transition ${T === preset ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}
           >
             {preset} K
           </button>
@@ -59,11 +59,11 @@ export default function BlackbodyPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="Peak wavelength (Wien)" value={`${peakNm.toFixed(1)} nm`} tone="yellow" subtext={`λ_peak T = ${(b_Wien * 1e6).toFixed(1)} µm·K`} />
-        <ResultCard label="Peak spectral radiance" value={`${radianceNm(peakNm).toExponential(3)} W/(m²·sr·nm)`} tone="red" />
-        <ResultCard label="Radiant exitance M = σT⁴" value={`${exitance.toExponential(3)} W/m²`} tone="blue" subtext="Power per unit area into the hemisphere" />
-        <ResultCard label="Radiance L = σT⁴/π" value={`${(exitance / Math.PI).toExponential(3)} W/(m²·sr)`} tone="purple" subtext="Same in every direction (Lambertian)" />
-        <ResultCard label={`Fraction in ${b1}–${b2} nm`} value={Number.isFinite(bandFraction) ? `${(bandFraction * 100).toFixed(2)} %` : "—"} tone="green" subtext={Number.isFinite(bandFraction) ? `${(bandFraction * exitance).toExponential(3)} W/m² in the band` : undefined} />
+        <ResultCard label="Peak wavelength (Wien)" value={`${peakNm.toFixed(1)} nm`} subtext={`λ_peak T = ${(b_Wien * 1e6).toFixed(1)} µm·K`} />
+        <ResultCard label="Peak spectral radiance" value={`${radianceNm(peakNm).toExponential(3)} W/(m²·sr·nm)`} />
+        <ResultCard label="Radiant exitance M = σT⁴" value={`${exitance.toExponential(3)} W/m²`} subtext="Power per unit area into the hemisphere" />
+        <ResultCard label="Radiance L = σT⁴/π" value={`${(exitance / Math.PI).toExponential(3)} W/(m²·sr)`} subtext="Same in every direction (Lambertian)" />
+        <ResultCard label={`Fraction in ${b1}–${b2} nm`} value={Number.isFinite(bandFraction) ? `${(bandFraction * 100).toFixed(2)} %` : "—"} subtext={Number.isFinite(bandFraction) ? `${(bandFraction * exitance).toExponential(3)} W/m² in the band` : undefined} />
       </div>
 
       <SimpleLineChart
@@ -75,10 +75,10 @@ export default function BlackbodyPage() {
         series={series}
       />
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mt-6 text-sm text-gray-300 leading-6 space-y-1">
-        <p className="font-mono text-red-400">L_λ = 2hc² / (λ⁵ (e^(hc/λk_BT) − 1)),  M_λ = π L_λ</p>
-        <p className="font-mono text-yellow-400">λ_peak = b / T, b = 2.897772 × 10⁶ nm·K</p>
-        <p className="font-mono text-blue-400">M = σT⁴, σ = 5.670374 × 10⁻⁸ W m⁻² K⁻⁴</p>
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mt-6 text-sm text-legend leading-6 space-y-1">
+        <p className="font-mono text-legend">L_λ = 2hc² / (λ⁵ (e^(hc/λk_BT) − 1)),  M_λ = π L_λ</p>
+        <p className="font-mono text-legend">λ_peak = b / T, b = 2.897772 × 10⁶ nm·K</p>
+        <p className="font-mono text-legend">M = σT⁴, σ = 5.670374 × 10⁻⁸ W m⁻² K⁻⁴</p>
         <p>
           These are the values for an ideal blackbody in vacuum; a real surface emits ε(λ) times as much. The peak of
           the spectrum per unit frequency or per wavenumber lies at a longer wavelength than λ_peak (about 1.76 λ_peak),

@@ -45,15 +45,15 @@ export default function InterlockDesignPage() {
       </div>
 
       {!covered ? (
-        <p className="text-amber-300 mb-4">The eye limits cover 180 nm to 1 mm.</p>
+        <p className="text-signal mb-4">The eye limits cover 180 nm to 1 mm.</p>
       ) : (
         <>
-          <div className={`bg-gray-900 border rounded-lg p-6 mb-6 ${r.within ? "border-green-700" : "border-red-700"}`}>
-            <p className="text-sm text-gray-400">Interlock timing</p>
-            <p className={`text-2xl font-bold ${r.within ? "text-green-400" : "text-red-400"}`}>
+          <div className={`bg-module border rounded-lg p-6 mb-6 ${r.within ? "border-phosphor-dim" : "border-signal"}`}>
+            <p className="text-sm text-legend-2">Interlock timing</p>
+            <p className={`text-2xl font-bold ${r.within ? "text-phosphor" : "text-signal"}`}>
               {r.within ? (r.exposure > 0 ? "Fast enough, with an exposure within the limit" : "Fast enough: the emission stops before anyone reaches the beam") : "Too slow"}
             </p>
-            <p className="text-sm text-gray-400 mt-2">
+            <p className="text-sm text-legend-2 mt-2">
               {r.tMax === Infinity
                 ? "This beam stays within the eye limits for 30 000 s: the eye needs no interlock (skin and reflections aside)."
                 : r.exposure > 0
@@ -66,27 +66,27 @@ export default function InterlockDesignPage() {
             <ResultCard
               label="Limit reached after (beam held on the eye)"
               value={fmtTime(r.tMax)}
-              tone={r.tMax === Infinity ? "green" : "red"}
+              status={r.tMax === Infinity ? "green" : "red"}
               subtext={limitName}
             />
-            <ResultCard label="Time to reach the beam (S/K)" value={fmtTime(r.accessTime)} tone="blue" subtext={`${fmtDistance(S)} at ${K} m/s`} />
+            <ResultCard label="Time to reach the beam (S/K)" value={fmtTime(r.accessTime)} subtext={`${fmtDistance(S)} at ${K} m/s`} />
             <ResultCard
               label="Longest stopping time"
               value={r.latestStop === Infinity ? "any" : fmtTime(r.latestStop)}
-              tone={r.within ? "green" : "red"}
+              status={r.within ? "green" : "red"}
               subtext={`S/K + t_max; yours is ${fmtTime(T)}`}
             />
             <ResultCard
               label="Shortest distance for your stopping time"
               value={fmtDistance(r.minDistance)}
-              tone="cyan"
+
               subtext="K × (T − t_max), ISO 13855 without an intrusion allowance"
             />
           </div>
         </>
       )}
 
-      <div className="text-sm text-gray-400 mb-8 space-y-2">
+      <div className="text-sm text-legend-2 mb-8 space-y-2">
         <p>
           An interlocked guard has to stop the emission before anyone who opens it can put an eye in the beam for longer
           than the eye limits allow. From the moment the guard starts to open, a person moving at the approach speed K
@@ -106,9 +106,9 @@ export default function InterlockDesignPage() {
       </div>
 
       {covered ? (
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <ExposureTimeChart lambda={lambda} P={P} d={d} marks={marks} />
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-legend-3 mt-2">
             Each eye limit as an irradiance, H(t)/t, and the beam irradiance over that limit&apos;s aperture: the beam is
             within the limits up to the first crossing (t_max). The diamond marks the time an eye spends in the beam before
             the emission stops.

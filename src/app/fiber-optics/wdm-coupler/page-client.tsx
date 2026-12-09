@@ -97,48 +97,48 @@ export default function WDMCouplerCalculator() {
 
           <div className="space-y-4">
             {planInvalid && (
-              <div role="status" className="bg-yellow-900/30 border border-yellow-700 rounded-lg p-3 text-sm text-yellow-300">
+              <div role="status" className="bg-signal/10 border border-signal/50 rounded-lg p-3 text-sm text-legend">
                 No result: the plan runs below zero wavelength; reduce the channel count or spacing.
               </div>
             )}
             {outOfRange && (
-              <div role="status" className="bg-yellow-900/30 border border-yellow-700 rounded-lg p-3 text-sm text-yellow-300">
+              <div role="status" className="bg-signal/10 border border-signal/50 rounded-lg p-3 text-sm text-legend">
                 Some channels fall outside 800–1700 nm, beyond the range of the centre-wavelength input and of typical WDM components.
               </div>
             )}
-            <div className="bg-gray-900 rounded-lg p-6 border border-gray-800">
+            <div className="bg-module rounded-lg p-6 border border-seam">
               <h2 className="text-lg font-semibold mb-4">Channel Plan</h2>
               <div className="space-y-2 max-h-48 overflow-y-auto">
                 {channels.map((ch, i) => (
                   <div key={i} className="flex justify-between text-sm">
-                    <span className="text-gray-400">Ch {i + 1}:</span>
+                    <span className="text-legend-2">Ch {i + 1}:</span>
                     <span className="font-mono">{ch.toFixed(2)} nm</span>
                   </div>
                 ))}
               </div>
             </div>
-            <div className="bg-gray-900 rounded-lg p-6 border border-gray-800">
+            <div className="bg-module rounded-lg p-6 border border-seam">
               <h2 className="text-lg font-semibold mb-4">Results</h2>
               <div className="space-y-3">
-                <div className="flex justify-between"><span className="text-gray-400">Grid type:</span><span className="font-mono text-yellow-400">{grid.name}</span></div>
-                <div className="flex justify-between"><span className="text-gray-400">Frequency spacing:</span><span className="font-mono">{freqSpacing.toFixed(1)} GHz</span></div>
-                <div className="flex justify-between"><span className="text-gray-400">Total bandwidth:</span><span className="font-mono">{planInvalid ? "n/a" : `${totalBandwidth.toFixed(1)} nm`}</span></div>
-                <div className="flex justify-between"><span className="text-gray-400">Insertion loss:</span><span className="font-mono">{insertionLoss.toFixed(1)} dB</span></div>
-                <div className="flex justify-between"><span className="text-gray-400">Adjacent-channel isolation (Gaussian passbands):</span><span className="font-mono">{isolationDb.toFixed(1)} dB</span></div>
+                <div className="flex justify-between"><span className="text-legend-2">Grid type:</span><span className="font-mono text-legend">{grid.name}</span></div>
+                <div className="flex justify-between"><span className="text-legend-2">Frequency spacing:</span><span className="font-mono">{freqSpacing.toFixed(1)} GHz</span></div>
+                <div className="flex justify-between"><span className="text-legend-2">Total bandwidth:</span><span className="font-mono">{planInvalid ? "n/a" : `${totalBandwidth.toFixed(1)} nm`}</span></div>
+                <div className="flex justify-between"><span className="text-legend-2">Insertion loss:</span><span className="font-mono">{insertionLoss.toFixed(1)} dB</span></div>
+                <div className="flex justify-between"><span className="text-legend-2">Adjacent-channel isolation (Gaussian passbands):</span><span className="font-mono">{isolationDb.toFixed(1)} dB</span></div>
               </div>
             </div>
-            <div className="bg-gray-900 rounded-lg p-4 border border-gray-800">
-              <h3 className="text-sm font-medium text-gray-400 mb-2">Formulas</h3>
+            <div className="bg-module rounded-lg p-4 border border-seam">
+              <h3 className="text-sm font-medium text-legend-2 mb-2">Formulas</h3>
               <p className="font-mono text-sm">Δf = c·Δλ / λ²</p>
               <p className="font-mono text-sm mt-1">BW_total = λ_max − λ_min (≈ (N − 1)·Δλ)</p>
               <p className="font-mono text-sm mt-1">ISO = 10·log₁₀(e)·4 ln2·(Δλ/FWHM)² ≈ 12.04·(Δλ/FWHM)² dB</p>
-              <p className="text-xs text-gray-400 mt-2">DWDM plans (G.694.1) are spaced equally in frequency, CWDM (G.694.2) in wavelength. Gaussian passbands are illustrative (thin-film filters are flat-topped with steeper skirts, Mach–Zehnder interleavers sin²). G.694.1 anchors channels at 193.1 THz + kΔν, so enter a grid frequency&apos;s wavelength as the centre for an on-grid plan.</p>
+              <p className="text-xs text-legend-2 mt-2">DWDM plans (G.694.1) are spaced equally in frequency, CWDM (G.694.2) in wavelength. Gaussian passbands are illustrative (thin-film filters are flat-topped with steeper skirts, Mach–Zehnder interleavers sin²). G.694.1 anchors channels at 193.1 THz + kΔν, so enter a grid frequency&apos;s wavelength as the centre for an on-grid plan.</p>
             </div>
           </div>
         </div>
 
         {!planInvalid && (
-          <div className="mt-8 bg-gray-900 rounded-lg p-6 border border-gray-800">
+          <div className="mt-8 bg-module rounded-lg p-6 border border-seam">
             <ChartPanel bare data={spectrum} layout={layout} />
           </div>
         )}

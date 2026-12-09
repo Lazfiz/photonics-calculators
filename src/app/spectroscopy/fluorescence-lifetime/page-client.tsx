@@ -54,10 +54,10 @@ export default function FluorescenceLifetimePage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Decay model</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Decay model</span>
           <select value={model} onChange={(e) => setModel(e.target.value)}
-            className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+            className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="single">Single exponential</option>
             <option value="bi">Bi-exponential</option>
           </select>
@@ -74,13 +74,13 @@ export default function FluorescenceLifetimePage() {
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
         {bi ? <>
-          <ResultCard label="⟨τ⟩ intensity-weighted" value={`${fmt(tauInt)} ns`} tone="green" subtext="Σαᵢτᵢ² / Σαᵢτᵢ, mean photon arrival time" />
-          <ResultCard label="⟨τ⟩ amplitude-weighted" value={`${fmt(tauAmp)} ns`} tone="yellow" subtext="Σαᵢτᵢ / Σαᵢ, ∝ quantum yield" />
-          <ResultCard label="Fractional intensities f₁ / f₂" value={`${fmt(f[0] * 100)} % / ${fmt(f[1] * 100)} %`} tone="blue" subtext="fᵢ = αᵢτᵢ / Σαⱼτⱼ" />
+          <ResultCard label="⟨τ⟩ intensity-weighted" value={`${fmt(tauInt)} ns`} subtext="Σαᵢτᵢ² / Σαᵢτᵢ, mean photon arrival time" />
+          <ResultCard label="⟨τ⟩ amplitude-weighted" value={`${fmt(tauAmp)} ns`} subtext="Σαᵢτᵢ / Σαᵢ, ∝ quantum yield" />
+          <ResultCard label="Fractional intensities f₁ / f₂" value={`${fmt(f[0] * 100)} % / ${fmt(f[1] * 100)} %`} subtext="fᵢ = αᵢτᵢ / Σαⱼτⱼ" />
         </> : (
-          <ResultCard label="Lifetime τ (1/e time)" value={`${fmt(tau)} ns`} tone="green" subtext={`decay rate 1/τ = ${fmt(1 / (tau * NS))} s⁻¹`} />
+          <ResultCard label="Lifetime τ (1/e time)" value={`${fmt(tau)} ns`} subtext={`decay rate 1/τ = ${fmt(1 / (tau * NS))} s⁻¹`} />
         )}
-        <ResultCard label="Quantum yield Φ" value={Number.isFinite(phi) ? fmt(phi) : "—"} tone="purple"
+        <ResultCard label="Quantum yield Φ" value={Number.isFinite(phi) ? fmt(phi) : "—"}
           subtext={Number.isFinite(phi) ? `⟨τ⟩_amp / τ_rad, non-radiative rate ${fmt(1 / (tauAmp * NS) - 1 / (tauRad * NS))} s⁻¹` : "τ_rad must be ≥ ⟨τ⟩_amp"} />
       </div>
 
@@ -92,7 +92,7 @@ export default function FluorescenceLifetimePage() {
         margin: { t: 30, r: 30, b: 50, l: 70 }, legend: { bgcolor: "transparent" },
       }} />
 
-      <div className="bg-gray-900 rounded-lg p-4 mt-6 text-sm text-gray-300 space-y-1">
+      <div className="bg-module rounded-lg p-4 mt-6 text-sm text-legend space-y-1">
         <p><strong>Single:</strong> I(t) = I₀ · exp(−t/τ)</p>
         <p><strong>Bi-exponential:</strong> I(t) = I₀ · [α₁·exp(−t/τ₁) + (1−α₁)·exp(−t/τ₂)]</p>
         <p>Intensity-weighted: ⟨τ⟩_int = Σ fᵢτᵢ = Σαᵢτᵢ² / Σαᵢτᵢ. Amplitude-weighted: ⟨τ⟩_amp = Σαᵢτᵢ / Σαᵢ.</p>
@@ -102,7 +102,7 @@ export default function FluorescenceLifetimePage() {
           ⟨τ⟩_amp for quantum yields and FRET efficiencies; Φ = ⟨τ⟩_amp/τ_rad assumes one radiative rate for all
           components. The log scale shows a single exponential as a straight line.
         </p>
-        <p className="text-gray-500">
+        <p className="text-legend-3">
           References: J. R. Lakowicz, <em>Principles of Fluorescence Spectroscopy</em>, 3rd ed. (2006), ch. 4;
           A. Sillen, Y. Engelborghs, Photochem. Photobiol. 67, 475 (1998).
         </p>

@@ -76,35 +76,35 @@ export default function MicroBendPage() {
       </div>
 
       {!valid && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           No result: the model needs V ≥ {MIN_V} (here V = {fmt(calc.V, 3)}), 0 &lt; NA &lt; n₁ and a positive period.
         </p>
       )}
       {valid && calc.V > 2.405 && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           V = {calc.V.toFixed(2)}{" "}&gt; 2.405: the fibre is not single-mode here; LP01 couples to guided LP11 as well, which this model ignores.
         </p>
       )}
       {valid && calc.firstOrder > FIRST_ORDER_LIMIT && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           The deformation is too strong for first-order theory (peak tilt loss or loss per period above {FIRST_ORDER_LIMIT}):
           the result overestimates the loss. Reduce the amplitude or treat each bend as a macrobend.
         </p>
       )}
       {beyondCritical && (
-        <p className="mb-6 text-sm text-gray-400" role="status">
+        <p className="mb-6 text-sm text-legend-2" role="status">
           Λ ≥ Λc: no radiation mode is phase-matched, so the first-order loss of an infinitely long sinusoid is zero. Slow bends like this act as macrobends instead.
         </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <ResultCard label="Microbend loss" value={`${fmtDb(calc.dBPerMetre)} dB/m`} tone="purple" subtext={`${fmtDb(calc.total)} dB over ${length} m; Gaussian mode ${fmtDb(calc.gaussian)} dB/m`} />
-        <ResultCard label="Critical period Λc" value={fmt(calc.Lc_mm, 3, " mm")} tone="yellow" subtext="2π/(β − k n₂): loss only for Λ < Λc" />
-        <ResultCard label="Tightest bend radius" value={Number.isFinite(calc.minBendRadius_mm) ? `${calc.minBendRadius_mm.toPrecision(3)} mm` : "∞"} tone="blue" subtext="1/(A (2π/Λ)²) at the crests" />
-        <ResultCard label="Mode-field diameter" value={fmt(calc.mfd_um, 2, " µm")} tone="green" subtext={`V = ${fmt(calc.V, 3)} (Marcuse fit)`} />
+        <ResultCard label="Microbend loss" value={`${fmtDb(calc.dBPerMetre)} dB/m`} subtext={`${fmtDb(calc.total)} dB over ${length} m; Gaussian mode ${fmtDb(calc.gaussian)} dB/m`} />
+        <ResultCard label="Critical period Λc" value={fmt(calc.Lc_mm, 3, " mm")} subtext="2π/(β − k n₂): loss only for Λ < Λc" />
+        <ResultCard label="Tightest bend radius" value={Number.isFinite(calc.minBendRadius_mm) ? `${calc.minBendRadius_mm.toPrecision(3)} mm` : "∞"} subtext="1/(A (2π/Λ)²) at the crests" />
+        <ResultCard label="Mode-field diameter" value={fmt(calc.mfd_um, 2, " µm")} subtext={`V = ${fmt(calc.V, 3)} (Marcuse fit)`} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Loss vs Deformation Period (A = {amplitudeNm} nm)</h3>
         <ChartPanel bare data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -113,12 +113,12 @@ export default function MicroBendPage() {
           yaxis: { title: "Loss (dB/m)", gridcolor: "#374151", type: "log" },
           margin: { t: 20, r: 30, b: 50, l: 70 }, height: 340,
         }} />
-        <p className="mt-2 text-xs text-gray-500">Yellow line: critical period Λc, where the loss falls to zero. The dashed curve uses a Gaussian mode instead of the exact field.</p>
+        <p className="mt-2 text-xs text-legend-3">Yellow line: critical period Λc, where the loss falls to zero. The dashed curve uses a Gaussian mode instead of the exact field.</p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">f(z) = A sin(2πz/Λ),  curvature C = A(2π/Λ)²,  δ = β − k n₂,  Λc = 2π/δ</p>
           <p className="font-mono">α = (π²/2) (k n₂)³ C² H′(k*)²,  k* = √(2 k n₂ s),  s = 2π/Λ − δ &gt; 0</p>
           <p className="font-mono">Gaussian mode: α = (π/8) (k n₂)⁴ w⁶ C² s e^(−k n₂ w² s)</p>

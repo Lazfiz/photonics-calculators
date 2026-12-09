@@ -54,7 +54,7 @@ export default function AtmosphericLossPage() {
       <div className="mb-5 flex flex-wrap gap-2">
         {weatherPresets.map((p) => (
           <button key={p.label} onClick={() => setVisibility(p.visibility)}
-            className={`rounded-full border px-3 py-1 text-sm transition ${visibility === p.visibility ? "border-blue-400 bg-blue-500/15 text-blue-200" : "border-gray-700 bg-gray-900 text-gray-300 hover:border-gray-500"}`}>
+            className={`rounded-full border px-3 py-1 text-sm transition ${visibility === p.visibility ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>
             {p.label} (V = {p.visibility} km)
           </button>
         ))}
@@ -67,7 +67,7 @@ export default function AtmosphericLossPage() {
       </div>
 
       {(wavelength > 1600 || (wavelength >= 1350 && wavelength <= 1450) || (wavelength >= 1800 && wavelength <= 1950)) && (
-        <div className="mb-6 space-y-1 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
+        <div className="mb-6 space-y-1 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           {wavelength > 1600 && (
             <p>Kim&apos;s q law is fitted up to 1.55 µm and the Peck–Reeder index to 1.69 µm: extrapolation.</p>
           )}
@@ -78,14 +78,14 @@ export default function AtmosphericLossPage() {
       )}
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="Attenuation α" value={`${fmt(calc.total)} dB/km`} tone="cyan" subtext={`β = ${fmt(calc.total / DB_PER_E_FOLD)} km⁻¹`} />
-        <ResultCard label="Path loss" value={`${fmt(calc.totalLoss)} dB`} tone="orange" subtext={`over ${linkLength} km`} />
-        <ResultCard label="Transmittance" value={`${fmt(calc.transmittance * 100, 4)} %`} tone="green" />
-        <ResultCard label="Aerosol (Kim)" value={`${fmt(calc.aerosol)} dB/km`} tone="yellow" subtext={`q = ${fmt(calc.q)}`} />
-        <ResultCard label="Rayleigh (molecular)" value={`${fmt(calc.rayleigh)} dB/km`} tone="purple" />
+        <ResultCard label="Attenuation α" value={`${fmt(calc.total)} dB/km`} subtext={`β = ${fmt(calc.total / DB_PER_E_FOLD)} km⁻¹`} />
+        <ResultCard label="Path loss" value={`${fmt(calc.totalLoss)} dB`} subtext={`over ${linkLength} km`} />
+        <ResultCard label="Transmittance" value={`${fmt(calc.transmittance * 100, 4)} %`} />
+        <ResultCard label="Aerosol (Kim)" value={`${fmt(calc.aerosol)} dB/km`} subtext={`q = ${fmt(calc.q)}`} />
+        <ResultCard label="Rayleigh (molecular)" value={`${fmt(calc.rayleigh)} dB/km`} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-3">Spectral attenuation at V = {visibility} km</h3>
         <ChartPanel bare data={plotData} layout={{
           xaxis: { title: "Wavelength (nm)", color: "#9ca3af", gridcolor: "#374151" },
@@ -95,7 +95,7 @@ export default function AtmosphericLossPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">β(λ) = β_R(λ) + [3.912/V − β_R(550 nm)] · (λ/550 nm)^(−q),   α [dB/km] = 4.343 · β [km⁻¹]</p>
         <p>
@@ -105,7 +105,7 @@ export default function AtmosphericLossPage() {
           (0.5–1 km) and 0 in fog, where scattering no longer depends on wavelength (Kim, McArthur &amp; Korevaar,
           Proc. SPIE 4214, 26, 2001). β is the power extinction coefficient in km⁻¹; the loss in dB/km is 4.343 times larger.
         </p>
-        <p className="text-gray-500">
+        <p className="text-legend-3">
           Not modelled: molecular absorption (water-vapour bands near 940, 1130, 1380 and 1870 nm; choose a wavelength
           in a transmission window), rain and snow, turbulence and geometric loss. Kim&apos;s law was fitted in the
           visible and near IR.

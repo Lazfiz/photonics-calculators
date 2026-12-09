@@ -58,16 +58,16 @@ export default function ModeLockedLaserPage() {
         <ValidatedNumberInput label="Pulse duration, FWHM (fs)" value={durationRaw} onChange={setDuration} min={0.1} max={1e6} step="any" />
         <ValidatedNumberInput label="Centre wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={100} max={20000} step="any" />
         <ValidatedNumberInput label="Average power (mW)" value={powerRaw} onChange={setPower} min={0} max={1e7} step="any" />
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Pulse shape</span>
-          <select value={shape} onChange={(e) => setShape(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Pulse shape</span>
+          <select value={shape} onChange={(e) => setShape(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="sech2">sech² (soliton, Δν τ = 0.315)</option>
             <option value="gaussian">Gaussian (Δν τ = 0.441)</option>
           </select>
         </label>
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Cavity</span>
-          <select value={ring ? "ring" : "linear"} onChange={(e) => setCavity(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Cavity</span>
+          <select value={ring ? "ring" : "linear"} onChange={(e) => setCavity(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="linear">Linear (standing wave), L = c/2f</option>
             <option value="ring">Ring, perimeter = c/f</option>
           </select>
@@ -75,25 +75,25 @@ export default function ModeLockedLaserPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label={ring ? "Ring perimeter (optical)" : "Cavity length (optical)"} value={`${fmt(L)} m`} subtext={`pulse period ${fmt(1e9 / repRate)} ns`} tone="blue" />
-        <ResultCard label="Transform-limited bandwidth" value={`${fmt(dlambda * 1e9)} nm`} subtext={`Δν = ${fmt(TIME_BANDWIDTH[shape])}/τ = ${fmt(dnu / 1e12)} THz`} tone="cyan" />
-        <ResultCard label="Locked modes in the FWHM" value={fmt(modes)} subtext={`Δν/f_rep; ${fmt(cycles, 3)} optical cycles in the pulse`} tone="green" />
-        <ResultCard label="Peak power" value={`${fmt(peak / 1e3)} kW`} subtext={`E = P/f = ${fmt(energy * 1e9)} nJ; duty ${fmt(tau * repRate * 100)} %`} tone="purple" />
+        <ResultCard label={ring ? "Ring perimeter (optical)" : "Cavity length (optical)"} value={`${fmt(L)} m`} subtext={`pulse period ${fmt(1e9 / repRate)} ns`} />
+        <ResultCard label="Transform-limited bandwidth" value={`${fmt(dlambda * 1e9)} nm`} subtext={`Δν = ${fmt(TIME_BANDWIDTH[shape])}/τ = ${fmt(dnu / 1e12)} THz`} />
+        <ResultCard label="Locked modes in the FWHM" value={fmt(modes)} subtext={`Δν/f_rep; ${fmt(cycles, 3)} optical cycles in the pulse`} />
+        <ResultCard label="Peak power" value={`${fmt(peak / 1e3)} kW`} subtext={`E = P/f = ${fmt(energy * 1e9)} nJ; duty ${fmt(tau * repRate * 100)} %`} />
       </div>
 
       {(tau * repRate > 0.1 || modes < 2) && (
-        <p className="mb-6 rounded-lg border border-yellow-700 bg-yellow-950/40 p-3 text-sm text-yellow-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           Pulses this long for the repetition rate overlap (duty τ·f_rep = {fmt(tau * repRate)}) or span fewer than two modes: not a
           mode-locked train, so the peak power and mode count don&apos;t apply.
         </p>
       )}
       {cycles < 1 && (
-        <p className="mb-6 rounded-lg border border-yellow-700 bg-yellow-950/40 p-3 text-sm text-yellow-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           Shorter than one optical cycle: the envelope model and the time-bandwidth product no longer hold.
         </p>
       )}
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>The pulse train repeats once per cavity round trip, f_rep = c/2L (linear) or c/L (ring), with L the optical length. A
           transform-limited pulse of intensity FWHM τ spans Δν = K/τ, K = 0.4413 (Gaussian) or 0.3148 (sech²), so about Δν/f_rep modes
           oscillate in phase. A chirped pulse is longer than this limit for the same bandwidth. Peak power: 0.939 E/τ (Gaussian),

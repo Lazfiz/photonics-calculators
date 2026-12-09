@@ -101,7 +101,7 @@ export default function ChromaticDispersionPage() {
             key={preset}
             onClick={() => setWavelength(preset)}
             aria-pressed={wavelength === preset}
-            className={`rounded-full border px-3 py-1 text-sm transition ${wavelength === preset ? "border-blue-400 bg-blue-500/15 text-blue-200" : "border-gray-700 bg-gray-900 text-gray-300 hover:border-gray-500"}`}
+            className={`rounded-full border px-3 py-1 text-sm transition ${wavelength === preset ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}
           >
             {preset} nm
           </button>
@@ -110,9 +110,9 @@ export default function ChromaticDispersionPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
         <div>
-          <label htmlFor="material" className="block text-sm text-gray-400 mb-1">Material</label>
+          <label htmlFor="material" className="block text-sm text-legend-2 mb-1">Material</label>
           <select id="material" value={materialId} onChange={(e) => setMaterial(e.target.value)}
-            className="w-full bg-gray-900 border border-gray-700 rounded p-2 text-white">
+            className="w-full bg-module border border-legend-3/35 rounded p-2 text-legend">
             <optgroup label="Crystals and fused silica">
               {Object.entries(MATERIALS).map(([k, v]) => <option key={k} value={k}>{v.name}</option>)}
             </optgroup>
@@ -125,32 +125,32 @@ export default function ChromaticDispersionPage() {
       </div>
 
       {!calc.valid && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           {wavelength} nm is outside the {fmt(lo_nm, 4)}–{fmt(hi_nm, 4)} nm range of this formula, so no value is shown.
         </p>
       )}
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-8">
-        <ResultCard label="Refractive index n" value={fmt(calc.n, 6)} tone="blue" />
-        <ResultCard label="Group index n_g" value={fmt(calc.ng, 6)} tone="orange" subtext="n − λ dn/dλ" />
-        <ResultCard label="dn/dλ" value={`${fmt(calc.dn_per_um)} /µm`} tone="red" />
-        <ResultCard label="GVD β₂" value={`${fmt(calc.beta2_fs2_mm)} fs²/mm`} tone="green" subtext={`${fmt(calc.beta2_fs2_mm)} ps²/km`} />
+        <ResultCard label="Refractive index n" value={fmt(calc.n, 6)} />
+        <ResultCard label="Group index n_g" value={fmt(calc.ng, 6)} subtext="n − λ dn/dλ" />
+        <ResultCard label="dn/dλ" value={`${fmt(calc.dn_per_um)} /µm`} />
+        <ResultCard label="GVD β₂" value={`${fmt(calc.beta2_fs2_mm)} fs²/mm`} subtext={`${fmt(calc.beta2_fs2_mm)} ps²/km`} />
         <ResultCard
           label="Dispersion D"
           value={`${fmt(calc.D_ps_nm_km)} ps/(nm·km)`}
-          tone="purple"
+
           subtext={!calc.valid ? undefined : calc.D_ps_nm_km > 0 ? "anomalous (β₂ < 0)" : "normal (β₂ > 0)"}
         />
         <ResultCard
           label="Zero-dispersion λ"
           value={calc.zeros_nm.length ? calc.zeros_nm.map((z) => `${fmt(z, 5)} nm`).join(", ") : "none in range"}
-          tone="gray"
+
           subtext="d²n/dλ² = 0"
         />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2 mb-8">
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-lg font-semibold mb-3">Phase and Group Index</h3>
           <ChartPanel data={charts.index} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
@@ -160,7 +160,7 @@ export default function ChromaticDispersionPage() {
             legend: { x: 0.6, y: 0.98, bgcolor: "transparent", font: { color: "#9ca3af", size: 11 } },
           }} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-lg font-semibold mb-3">Material Dispersion D</h3>
           <ChartPanel data={charts.dispersion} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
@@ -171,7 +171,7 @@ export default function ChromaticDispersionPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-8">
+      <div className="bg-module rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Compare materials: n(λ)</h3>
         <ChartPanel data={compare} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
@@ -179,18 +179,18 @@ export default function ChromaticDispersionPage() {
           yaxis: { title: "Refractive index n", gridcolor: "#374151" },
           margin: { t: 20, r: 20, b: 50, l: 60 }, height: 380,
         }} />
-        <p className="mt-2 text-xs text-gray-400">Each curve covers its own fit range; the thick one is {material.name}.</p>
+        <p className="mt-2 text-xs text-legend-2">Each curve covers its own fit range; the thick one is {material.name}.</p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-2">Coefficients: {material.name}</h3>
-        <p className="text-sm text-gray-400 mb-3">
+        <p className="text-sm text-legend-2 mb-3">
           n² = A + Σ Bᵢλ²/(λ² − Cᵢ), λ in µm. Sets published with resonance wavelengths λᵢ (Cᵢ = λᵢ²) or in the pole form
           A′ + Σ Bᵢ′/(λ² − Cᵢ) are shown converted to this form.
         </p>
         <div className="overflow-x-auto">
-          <table className="text-sm font-mono text-gray-300">
-            <thead><tr className="text-gray-400"><th className="pr-6 text-left">i</th><th className="pr-6 text-left">Bᵢ</th><th className="pr-6 text-left">Cᵢ (µm²)</th><th className="text-left">√Cᵢ (µm)</th></tr></thead>
+          <table className="text-sm font-mono text-legend">
+            <thead><tr className="text-legend-2"><th className="pr-6 text-left">i</th><th className="pr-6 text-left">Bᵢ</th><th className="pr-6 text-left">Cᵢ (µm²)</th><th className="text-left">√Cᵢ (µm)</th></tr></thead>
             <tbody>
               <tr><td className="pr-6">A</td><td className="pr-6" colSpan={3}>{coefficient(model.A)}</td></tr>
               {model.B.map((b, i) => (
@@ -206,9 +206,9 @@ export default function ChromaticDispersionPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">n² = A + Σ Bᵢλ²/(λ² − Cᵢ),   β₂ = λ³/(2πc²) · d²n/dλ²,   D = −(λ/c) · d²n/dλ²</p>
           <p>
             {material.name}: {material.reference}

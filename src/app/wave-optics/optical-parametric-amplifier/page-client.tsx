@@ -102,10 +102,10 @@ export default function OPACalculator() {
         <ValidatedNumberInput label="GVM δ_si = 1/v_gs − 1/v_gi (fs/mm)" value={gvmRaw} onChange={setGvm} min={-1e4} max={1e4} step="any" />
       </div>
       {pplnDiffers && (
-        <p className="-mt-4 mb-6 text-sm text-gray-300">
+        <p className="-mt-4 mb-6 text-sm text-legend">
           Type-0 PPLN (Zelmon 1997, extraordinary, 21 °C) at these wavelengths: n_p {pplnValues.nPump}, n_s {pplnValues.nSignal},
           n_i {pplnValues.nIdler}, δ_si {pplnValues.gvm} fs/mm.{" "}
-          <button type="button" className="rounded border border-gray-700 px-2 py-0.5 text-xs text-gray-200 hover:bg-gray-800 focus-visible:outline-2 focus-visible:outline-blue-400"
+          <button type="button" className="rounded border border-legend-3/35 px-2 py-0.5 text-xs text-legend hover:bg-raised focus-visible:outline-2 focus-visible:outline-phosphor"
             onClick={() => { setNPump(pplnValues.nPump); setNSignal(pplnValues.nSignal); setNIdler(pplnValues.nIdler); setGvm(pplnValues.gvm); }}>
             Use these values
           </button>
@@ -113,13 +113,13 @@ export default function OPACalculator() {
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Signal gain G" value={valid ? `${fmt(dB(G), 4)} dB` : "—"} subtext={`G = ${fmt(G)}; 1 + (Γ/g)² sinh²(gL), g² = Γ² − (Δk/2)²`} tone="green" />
-        <ResultCard label="Gain coefficient Γ" value={`${fmt(gamma)} m⁻¹`} subtext={`ΓL = ${fmt(gamma * L, 3)}; on-axis pump ${fmt(I0 * 1e-10, 4)} MW/cm²`} tone="orange" />
-        <ResultCard label="Output signal / idler" value={`${fmtPower(signalOut)} / ${fmtPower(idlerOut)}`} subtext={valid ? `idler at ${fmt(lambdaI * 1e9, 5)} nm, (λ_s/λ_i)(G − 1)P_s` : "needs λ_s > λ_p"} tone="blue" />
-        <ResultCard label="Gain bandwidth (FWHM)" value={Number.isFinite(bandwidth) ? `${fmt(bandwidth * 1e-9, 4)} GHz` : "—"} subtext={Number.isFinite(bandwidth) ? `${fmt(bandwidthNm * 1e9, 3)} nm at λ_s; low-gain limit 0.886/(|δ|L) = ${fmt((LOW_GAIN_BANDWIDTH_FACTOR / (Math.abs(gvm) * L)) * 1e-9, 4)} GHz` : "needs δ_si ≠ 0"} tone="cyan" />
+        <ResultCard label="Signal gain G" value={valid ? `${fmt(dB(G), 4)} dB` : "—"} subtext={`G = ${fmt(G)}; 1 + (Γ/g)² sinh²(gL), g² = Γ² − (Δk/2)²`} />
+        <ResultCard label="Gain coefficient Γ" value={`${fmt(gamma)} m⁻¹`} subtext={`ΓL = ${fmt(gamma * L, 3)}; on-axis pump ${fmt(I0 * 1e-10, 4)} MW/cm²`} />
+        <ResultCard label="Output signal / idler" value={`${fmtPower(signalOut)} / ${fmtPower(idlerOut)}`} subtext={valid ? `idler at ${fmt(lambdaI * 1e9, 5)} nm, (λ_s/λ_i)(G − 1)P_s` : "needs λ_s > λ_p"} />
+        <ResultCard label="Gain bandwidth (FWHM)" value={Number.isFinite(bandwidth) ? `${fmt(bandwidth * 1e-9, 4)} GHz` : "—"} subtext={Number.isFinite(bandwidth) ? `${fmt(bandwidthNm * 1e9, 3)} nm at λ_s; low-gain limit 0.886/(|δ|L) = ${fmt((LOW_GAIN_BANDWIDTH_FACTOR / (Math.abs(gvm) * L)) * 1e-9, 4)} GHz` : "needs δ_si ≠ 0"} />
       </div>
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>A strong pump at ω_p amplifies a signal at ω_s and generates the idler at ω_i = ω_p − ω_s. With the pump undepleted,
           Γ² = 2ω_sω_i d_eff² I_p/(n_pn_sn_i ε₀c³) and the signal grows by G = 1 + (Γ/g)² sinh²(gL), which is ≈ e^(2ΓL)/4 at high gain.
           A phase mismatch lowers g; beyond |Δk| = 2Γ the gain only oscillates. The gain is computed at the pump&apos;s on-axis
@@ -130,7 +130,7 @@ export default function OPACalculator() {
           {fmt(qpmPeriod * 1e6, 4)}{" "}µm, and d_eff = 2d₃₃/π = 12.4 pm/V
           from d₃₃ = 19.5 pm/V of congruent LiNbO₃ for SHG of 1.313 µm (Shoji et al. 1997; 25.2 pm/V at 1.064 µm).
           Miller&apos;s rule scales d by 0.87 for the 3.39 µm idler, to ≈ 10.8 pm/V.</p>
-        {warnings.map((msg) => <p key={msg} className="text-yellow-400">{msg}</p>)}
+        {warnings.map((msg) => <p key={msg} className="text-signal">{msg}</p>)}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2 mb-8">

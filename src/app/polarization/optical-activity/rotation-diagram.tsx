@@ -34,15 +34,15 @@ export default function RotationDiagram({ thetaIn, alpha }: { thetaIn: number; a
       aria-label="Plane of polarization before (solid) and after (dashed) the sample, seen looking toward the source; angles counter-clockwise from the +x axis">
       <defs>
         <marker id={`${id}-head`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#facc15" />
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b8921c" />
         </marker>
       </defs>
-      <circle cx={C} cy={C} r={R + 4} fill="none" stroke="#4b5563" strokeWidth={1} />
-      <line x1={C - R - 4} y1={C} x2={C + R + 4} y2={C} stroke="#4b5563" strokeWidth={1} />
-      <text x={C + R + 5} y={C - 4} fontSize={11} fill="#9ca3af" textAnchor="end">+x</text>
-      <Diameter psi={thetaIn} color="#60a5fa" />
-      {Number.isFinite(thetaOut) && <Diameter psi={thetaOut} color="#fb923c" dash="6 4" />}
-      {showArc && <path d={arc} fill="none" stroke="#facc15" strokeWidth={2} markerEnd={`url(#${id}-head)`} />}
+      <circle cx={C} cy={C} r={R + 4} fill="none" stroke="#9a9488" strokeWidth={1} />
+      <line x1={C - R - 4} y1={C} x2={C + R + 4} y2={C} stroke="#9a9488" strokeWidth={1} />
+      <text x={C + R + 5} y={C - 4} fontSize={11} fill="#b8b2a6" textAnchor="end">+x</text>
+      <Diameter psi={thetaIn} color="#4a9fe8" />
+      {Number.isFinite(thetaOut) && <Diameter psi={thetaOut} color="#c77a4a" dash="6 4" />}
+      {showArc && <path d={arc} fill="none" stroke="#b8921c" strokeWidth={2} markerEnd={`url(#${id}-head)`} />}
     </svg>
   );
 }

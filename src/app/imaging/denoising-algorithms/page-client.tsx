@@ -18,15 +18,15 @@ const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.i
 const fmt = (x: number, digits: number, unit = "") => (Number.isFinite(x) ? `${x.toFixed(digits)}${unit}` : "—");
 
 const card = (label: string, value: string, sub: string, color: string) => (
-  <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-    <p className="text-sm text-gray-400">{label}</p>
+  <div className="bg-module border border-seam rounded-lg p-4">
+    <p className="text-sm text-legend-2">{label}</p>
     <p className={`text-2xl font-bold ${color}`}>{value}</p>
-    <p className="text-xs text-gray-500 mt-1">{sub}</p>
+    <p className="text-xs text-legend-3 mt-1">{sub}</p>
   </div>
 );
 
 const buttonClass = (active: boolean) =>
-  `px-3 py-2 rounded text-sm font-medium ${active ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300 hover:bg-gray-700"}`;
+  `px-3 py-2 rounded text-sm font-medium ${active ? "bg-screen text-phosphor" : "bg-raised text-legend hover:bg-legend-3/20"}`;
 
 type Filter = "box" | "gaussian" | "median";
 const FILTERS: Filter[] = ["box", "gaussian", "median"];
@@ -67,12 +67,12 @@ export default function DenoisingAlgorithmsPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-        {card("Output noise σ", fmt(sigmaIn * ratio, 3), `${fmt(ratio, 4)} × the input σ (${windowLabel})`, "text-green-400")}
-        {card("SNR gain", fmt(gainDb, 2, " dB"), filter === "median" ? `Box of the same size: ${fmt(snrGainDb(boxNoiseRatio(k)), 2, " dB")}` : "20 log₁₀(σ_in / σ_out) on white noise", "text-blue-400")}
+        {card("Output noise σ", fmt(sigmaIn * ratio, 3), `${fmt(ratio, 4)} × the input σ (${windowLabel})`, "text-legend")}
+        {card("SNR gain", fmt(gainDb, 2, " dB"), filter === "median" ? `Box of the same size: ${fmt(snrGainDb(boxNoiseRatio(k)), 2, " dB")}` : "20 log₁₀(σ_in / σ_out) on white noise", "text-legend")}
         {filter !== "median"
-          ? card("Half-response frequency f₅₀", Number.isFinite(f50) ? fmt(f50, 4, " cy/px") : "> 0.5 cy/px", `H(0.25 cy/px) = ${fmt(hQuarter, 3)} along one axis`, "text-yellow-400")
-          : card("Detail cost", "Nonlinear", "No transfer function: a median keeps step edges but removes features smaller than about half the window", "text-yellow-400")}
-        {card("VisuShrink threshold", fmt(threshold, 3), `σ√(2 ln N) for N = ${side} × ${side} coefficients`, "text-purple-400")}
+          ? card("Half-response frequency f₅₀", Number.isFinite(f50) ? fmt(f50, 4, " cy/px") : "> 0.5 cy/px", `H(0.25 cy/px) = ${fmt(hQuarter, 3)} along one axis`, "text-legend")
+          : card("Detail cost", "Nonlinear", "No transfer function: a median keeps step edges but removes features smaller than about half the window", "text-legend")}
+        {card("VisuShrink threshold", fmt(threshold, 3), `σ√(2 ln N) for N = ${side} × ${side} coefficients`, "text-legend")}
       </div>
 
       <div role="group" aria-label="Filter" className="flex flex-wrap gap-2 mb-4">
@@ -85,10 +85,10 @@ export default function DenoisingAlgorithmsPage() {
         {filter === "gaussian" ? (
           <ValidatedNumberInput label="Gaussian σ_s (px)" value={sigmaRaw} onChange={setSigmaSpatial} min={0.5} max={10} step="any" />
         ) : (
-          <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-            <span className="text-sm text-gray-300">Window size</span>
+          <label className="block rounded-lg border border-seam bg-module p-4">
+            <span className="text-sm text-legend">Window size</span>
             <select value={k} onChange={(e) => setFilterSize(+e.target.value)}
-              className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+              className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
               {WINDOWS.map((s) => <option key={s} value={s}>{s}×{s}</option>)}
             </select>
           </label>
@@ -97,7 +97,7 @@ export default function DenoisingAlgorithmsPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 mb-6">
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-2">SNR gain on white Gaussian noise</h3>
           <ChartPanel data={gainChart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: "Window side k (k × k pixels)", gridcolor: "#374151" },
@@ -105,7 +105,7 @@ export default function DenoisingAlgorithmsPage() {
             margin: { t: 30, r: 20, b: 50, l: 60 },
           }} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-2">Transfer function along one axis</h3>
           <ChartPanel data={transferChart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: "Spatial frequency (cycles/pixel)", gridcolor: "#374151" },
@@ -115,16 +115,16 @@ export default function DenoisingAlgorithmsPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-3">Key Formulas</h3>
-        <div className="space-y-2 text-sm text-gray-300 font-mono">
-          <p><span className="text-blue-400">Linear filter:</span> σ_out² = σ²·Σw², Σw = 1 (white noise)</p>
-          <p><span className="text-blue-400">Box k × k:</span> σ_out = σ/k, H(f) = sin(πkf) / (k·sin πf)</p>
-          <p><span className="text-blue-400">Gaussian:</span> g_i ∝ exp(−i²/2σ_s²), |i| ≤ ⌈3σ_s⌉; σ_out → σ/(2√π σ_s), H → exp(−2π²σ_s²f²)</p>
-          <p><span className="text-blue-400">Median of n = k²:</span> σ_out² = σ²·∫x² n!/(m!)² Φ^m (1−Φ)^m φ dx, m = (n−1)/2; → πσ²/(2n)</p>
-          <p><span className="text-blue-400">VisuShrink:</span> T = σ√(2 ln N)</p>
+        <div className="space-y-2 text-sm text-legend font-mono">
+          <p><span className="text-legend">Linear filter:</span> σ_out² = σ²·Σw², Σw = 1 (white noise)</p>
+          <p><span className="text-legend">Box k × k:</span> σ_out = σ/k, H(f) = sin(πkf) / (k·sin πf)</p>
+          <p><span className="text-legend">Gaussian:</span> g_i ∝ exp(−i²/2σ_s²), |i| ≤ ⌈3σ_s⌉; σ_out → σ/(2√π σ_s), H → exp(−2π²σ_s²f²)</p>
+          <p><span className="text-legend">Median of n = k²:</span> σ_out² = σ²·∫x² n!/(m!)² Φ^m (1−Φ)^m φ dx, m = (n−1)/2; → πσ²/(2n)</p>
+          <p><span className="text-legend">VisuShrink:</span> T = σ√(2 ln N)</p>
         </div>
-        <p className="mt-3 text-xs text-gray-500">
+        <p className="mt-3 text-xs text-legend-3">
           Additive white Gaussian noise, no edge effects; the box and the Gaussian are separable, so H is the same along x
           and y. A negative H is contrast reversal. The median is about 2/π as efficient as the mean on Gaussian noise but
           keeps edges and rejects impulse noise. Bilateral, non-local means, BM3D and learned denoisers adapt to the image

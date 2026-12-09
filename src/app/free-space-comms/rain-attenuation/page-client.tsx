@@ -55,7 +55,7 @@ export default function RainAttenuationPage() {
       <div className="mb-5 flex flex-wrap gap-2">
         {ratePresets.map((p) => (
           <button key={p.label} onClick={() => setRainRate(p.rate)}
-            className={`rounded-full border px-3 py-1 text-sm transition ${rainRate === p.rate ? "border-blue-400 bg-blue-500/15 text-blue-200" : "border-gray-700 bg-gray-900 text-gray-300 hover:border-gray-500"}`}>
+            className={`rounded-full border px-3 py-1 text-sm transition ${rainRate === p.rate ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>
             {p.label} ({p.rate} mm/h)
           </button>
         ))}
@@ -65,25 +65,25 @@ export default function RainAttenuationPage() {
         <ValidatedNumberInput label="Rain rate (mm/h)" value={rainRate} onChange={setRainRate} min={0} max={300} step="0.5" />
         <ValidatedNumberInput label="Link length (km)" value={range} onChange={setRange} min={0} max={5} step="0.1" />
         <div>
-          <label htmlFor="rain-mu" className="block text-sm text-gray-400 mb-1">Drop-size shape µ (gamma DSD)</label>
+          <label htmlFor="rain-mu" className="block text-sm text-legend-2 mb-1">Drop-size shape µ (gamma DSD)</label>
           <select id="rain-mu" value={mu} onChange={(e) => setMu(Number(e.target.value))}
-            className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white">
+            className="w-full bg-raised border border-legend-3/35 rounded-lg px-3 py-2 text-legend">
             {RAIN_SHAPES.map((m) => <option key={m} value={m}>{muLabel(m)}{m === 0 ? " (exponential DSD)" : ""}</option>)}
           </select>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="Specific attenuation γ" value={`${fmt(calc.specific * 1e3)} dB/km`} tone="cyan"
+        <ResultCard label="Specific attenuation γ" value={`${fmt(calc.specific * 1e3)} dB/km`}
           subtext={`k = ${calc.k}, α = ${calc.alpha}`} />
-        <ResultCard label="Path attenuation A" value={`${fmt(calc.attenuation)} dB`} tone="orange" subtext={`over ${range} km`} />
-        <ResultCard label="Transmittance" value={`${fmt(calc.transmittance * 100, 4)} %`} tone="green" />
-        <ResultCard label="Path reduction F" value={fmt(calc.reduction, 4)} tone="purple" subtext={`A′ = γ L F = ${fmt(calc.reduced)} dB`} />
-        <ResultCard label="Multiple-scattering gain" value={`${fmt(calc.gain)} dB`} tone="yellow"
+        <ResultCard label="Path attenuation A" value={`${fmt(calc.attenuation)} dB`} subtext={`over ${range} km`} />
+        <ResultCard label="Transmittance" value={`${fmt(calc.transmittance * 100, 4)} %`} />
+        <ResultCard label="Path reduction F" value={fmt(calc.reduction, 4)} subtext={`A′ = γ L F = ${fmt(calc.reduced)} dB`} />
+        <ResultCard label="Multiple-scattering gain" value={`${fmt(calc.gain)} dB`}
           subtext={rainRate < 1 ? "below 1 mm/h: fit replaced, scaled with A′" : calc.gain !== calc.gainFit ? "clamped to [0, A′]" : "A = A′ − G_ms"} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-3">Path attenuation over {range} km</h3>
         <ChartPanel bare data={plotData} layout={{
           xaxis: { title: "Rain rate (mm/h)", color: "#9ca3af", gridcolor: "#374151" },
@@ -93,7 +93,7 @@ export default function RainAttenuationPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model (Rec. ITU-R P.1814-1, 2025)</h3>
         <p className="font-mono">γ = k·R^α [dB/km],   F = 1 / (1 + L(R − 6.2)/2623),   A = γ·L·F − a_ms·L^b_ms</p>
         <p>
@@ -103,7 +103,7 @@ export default function RainAttenuationPage() {
           multiple-scattering gain G_ms = a_ms·L^b_ms (a_ms, b_ms quadratic in ln R) for light scattered forward into
           the receiver. R in mm/h, L in km (the Recommendation states the path model for L ≤ 5 km, so the link length is limited to 5 km).
         </p>
-        <p className="text-gray-500">
+        <p className="text-legend-3">
           Below 1 mm/h the G_ms fit misbehaves (it turns negative, or grows as the rain stops), so there the gain is
           taken proportional to A′, matching the fit at 1 mm/h. Not
           modelled: rain-rate statistics along the path (the Recommendation combines them with fog via CCDFs), wet

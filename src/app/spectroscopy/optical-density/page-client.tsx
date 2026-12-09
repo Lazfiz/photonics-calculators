@@ -36,7 +36,7 @@ export default function OpticalDensityPage() {
     <>
       <div className="mb-5 flex flex-wrap gap-2">
         {odPresets.map((preset) => (
-          <button key={preset} onClick={() => { setAbsorbance(preset); setMode("abs"); }} className={`rounded-full border px-3 py-1 text-sm transition ${mode === "abs" && absorbance === preset ? "border-blue-400 bg-blue-500/15 text-blue-200" : "border-gray-700 bg-gray-900 text-gray-300 hover:border-gray-500"}`}>
+          <button key={preset} onClick={() => { setAbsorbance(preset); setMode("abs"); }} className={`rounded-full border px-3 py-1 text-sm transition ${mode === "abs" && absorbance === preset ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>
             OD {preset}
           </button>
         ))}
@@ -48,32 +48,32 @@ export default function OpticalDensityPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Optical density" value={od.toFixed(3)} tone="blue" subtext="OD = −log₁₀ T" />
-        <ResultCard label="Transmission" value={`${fmtPct(trans)} %`} tone="green" subtext={`blocked ${fmtPct(100 - trans)} %`} />
-        <ResultCard label="Attenuation" value={`${attenuationDb(od).toFixed(1)} dB`} tone="orange" subtext="10 · OD" />
-        <ResultCard label="Filter factor 1/T" value={filterFactor < 1e5 ? filterFactor.toPrecision(4) : filterFactor.toExponential(3)} tone="purple" subtext={`${stops.toFixed(2)} photographic stops (log₂ 1/T)`} />
+        <ResultCard label="Optical density" value={od.toFixed(3)} subtext="OD = −log₁₀ T" />
+        <ResultCard label="Transmission" value={`${fmtPct(trans)} %`} subtext={`blocked ${fmtPct(100 - trans)} %`} />
+        <ResultCard label="Attenuation" value={`${attenuationDb(od).toFixed(1)} dB`} subtext="10 · OD" />
+        <ResultCard label="Filter factor 1/T" value={filterFactor < 1e5 ? filterFactor.toPrecision(4) : filterFactor.toExponential(3)} subtext={`${stops.toFixed(2)} photographic stops (log₂ 1/T)`} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-2">Reference Values</h3>
-        <div className="grid grid-cols-2 gap-1 text-sm text-gray-300">
+        <div className="grid grid-cols-2 gap-1 text-sm text-legend">
           {odPresets.map((p) => (
-            <p key={p}>OD <span className="text-blue-400">{p}</span> → <span className="text-green-400">{(transmittance(p) * 100).toPrecision(4)}%</span> T</p>
+            <p key={p}>OD <span className="text-legend">{p}</span> → <span className="text-legend">{(transmittance(p) * 100).toPrecision(4)}%</span> T</p>
           ))}
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 space-y-1">
-        <p><span className="text-blue-400 font-mono">OD = −log₁₀(T)</span></p>
-        <p><span className="text-green-400 font-mono">T = 10^(−OD)</span></p>
-        <p><span className="text-orange-400 font-mono">Attenuation (dB) = 10 log₁₀(1/T) = 10 × OD</span></p>
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend space-y-1">
+        <p><span className="text-legend font-mono">OD = −log₁₀(T)</span></p>
+        <p><span className="text-legend font-mono">T = 10^(−OD)</span></p>
+        <p><span className="text-legend font-mono">Attenuation (dB) = 10 log₁₀(1/T) = 10 × OD</span></p>
         <p>
           A neutral-density filter labelled &quot;ND 2.0&quot; or &quot;OD 2&quot; transmits 1 %. Photographic ND numbers
           are filter factors instead (ND8 = 1/T = 8, three stops, OD 0.9). For a sample, OD counts everything that
           leaves the beam, scattering included; absorbance counts only absorption, and the two agree for a clear
           solution. The transmission entered here can&apos;t exceed 100 %.
         </p>
-        <p className="text-gray-500">Reference: IUPAC Compendium of Chemical Terminology (Gold Book), &quot;absorbance&quot; and &quot;transmittance&quot;.</p>
+        <p className="text-legend-3">Reference: IUPAC Compendium of Chemical Terminology (Gold Book), &quot;absorbance&quot; and &quot;transmittance&quot;.</p>
       </div>
 
       <SimpleLineChart title="Transmission and loss vs optical density" xLabel="Optical Density (OD)" yLabel="Percentage (%)" yScale="log" series={series} />

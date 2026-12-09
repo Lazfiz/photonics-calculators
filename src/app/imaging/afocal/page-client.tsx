@@ -10,8 +10,8 @@ const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.i
 const DEG = Math.PI / 180;
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -57,7 +57,7 @@ export default function AfocalPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Lens 1 (objective) focal length f₁ (mm)" value={f1Raw} onChange={setF1} min={-5000} max={5000} step="0.1" />
           <ValidatedNumberInput label="Lens 2 (eyepiece) focal length f₂ (mm)" value={f2Raw} onChange={setF2} min={-5000} max={5000} step="0.1" />
           <ValidatedNumberInput label="Lens spacing t (mm)" value={separationRaw} onChange={setSeparation} min={0} max={10000} step="0.1" />
@@ -65,52 +65,52 @@ export default function AfocalPage() {
           <ValidatedNumberInput label="Input beam diameter (mm)" value={beamRaw} onChange={setBeam} min={0.1} max={500} step="0.1" />
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
           {problem ? (
-            <p className="text-red-400">{problem}</p>
+            <p className="text-signal">{problem}</p>
           ) : (
             <>
-              {row("Afocal spacing f₁ + f₂", fmt(tAfocal, 2, " mm"), "text-green-400")}
+              {row("Afocal spacing f₁ + f₂", fmt(tAfocal, 2, " mm"), "text-legend")}
               {row("System matrix A, B", `${fmt(s.A, 4)}, ${fmt(s.B * 1e3, 2)} mm`)}
               {row("System matrix C, D", `${fmt(s.C, 4)} dpt, ${fmt(s.D, 4)}`)}
               {afocal ? (
                 <>
-                  {row("Type", kind, "text-purple-400")}
-                  {row("Angular magnification M = −f₁/f₂", fmt(M, 4, "×"), "text-blue-400")}
-                  {row("Output half-angle, tan θ′ = M tan θ", fmt(thetaOut, 3, "°"), "text-yellow-400")}
+                  {row("Type", kind, "text-legend")}
+                  {row("Angular magnification M = −f₁/f₂", fmt(M, 4, "×"), "text-legend")}
+                  {row("Output half-angle, tan θ′ = M tan θ", fmt(thetaOut, 3, "°"), "text-legend")}
                   {row("Output beam diameter |f₂/f₁|·D", fmt(s.outputBeam * 1e3, 3, " mm"))}
                   {f1 > 0 && f2 > 0 && row("Intermediate image (field stop) diameter 2f₁ tan θ", fmt(s.fieldStopDiameter * 1e3, 3, " mm"))}
                 </>
               ) : (
                 <>
-                  {row("System power", fmt(powerD, 4, " D"), "text-blue-400")}
+                  {row("System power", fmt(powerD, 4, " D"), "text-legend")}
                   {row("Effective focal length −1/C", fmt(efl, 2, " mm"))}
-                  {row("Back focal distance −A/C (from lens 2)", fmt(bfd, 2, " mm"), "text-yellow-400")}
+                  {row("Back focal distance −A/C (from lens 2)", fmt(bfd, 2, " mm"), "text-legend")}
                   {row("Front focal distance −D/C (before lens 1)", fmt(ffd, 2, " mm"))}
                 </>
               )}
             </>
           )}
-          {notice && <p className="text-yellow-400 text-sm">{notice}</p>}
+          {notice && <p className="text-signal text-sm">{notice}</p>}
         </div>
       </div>
 
       {chart.length > 0 && (
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+        <div className="bg-module border border-seam rounded-lg p-4 mb-6">
           <h2 className="text-lg font-semibold mb-4">System power vs lens spacing</h2>
           <ChartPanel bare data={chart} layout={{ ...layout, xaxis: { title: "Lens spacing t (mm)", gridcolor: "#333" }, yaxis: { title: "Power (D)", gridcolor: "#333" }, showlegend: true }} />
         </div>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-1 font-mono">
+        <div className="text-sm text-legend space-y-1 font-mono">
           <p>[A B; C D] = L(f₂)·T(t)·L(f₁): A = 1 − t/f₁, B = t, C = −1/f₁ − 1/f₂ + t/(f₁f₂), D = 1 − t/f₂</p>
           <p>Power φ = −C = φ₁ + φ₂ − tφ₁φ₂; afocal when C = 0, t = f₁ + f₂</p>
           <p>Afocal: M = D = −f₁/f₂, beam size × A = −f₂/f₁</p>
         </div>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Paraxial thin lenses in air. Keplerian telescopes (both lenses positive) invert the image and have a real
           intermediate focus where a field stop or spatial filter can sit; Galilean ones (one negative lens) are upright
           and shorter. As a beam expander, either scales a collimated beam&apos;s diameter by |f₂/f₁| and divides its

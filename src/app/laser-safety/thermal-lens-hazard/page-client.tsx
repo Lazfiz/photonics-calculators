@@ -49,7 +49,7 @@ export default function ThermalLensHazardPage() {
     ];
   }, [pAbs, d, L, t, material, deposition, dTAllowed]);
 
-  const selectClass = "mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white";
+  const selectClass = "mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend";
   return (
     <>
       <LaserSafetyDisclaimer />
@@ -58,10 +58,10 @@ export default function ThermalLensHazardPage() {
         <ValidatedNumberInput label="Beam diameter on the filter, 1/e² (mm)" value={beamDiameter} onChange={setBeamDiameter} min={0.001} step="any" />
         <div>
           <ValidatedNumberInput label="Exposure time (s)" value={exposureTime} onChange={setExposureTime} min={1e-9} max={30000} step="any" />
-          <p className="text-xs text-gray-500 mt-2">EN 207 tests eyewear against a CW beam for 5 s (50 pulses for pulsed lasers).</p>
+          <p className="text-xs text-legend-3 mt-2">EN 207 tests eyewear against a CW beam for 5 s (50 pulses for pulsed lasers).</p>
         </div>
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Filter or lens material</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Filter or lens material</span>
           <select value={key} onChange={(e) => setMaterialKey(e.target.value)} className={selectClass}>
             {(Object.keys(FILTER_MATERIALS) as FilterMaterialKey[]).map((k) => (
               <option key={k} value={k}>
@@ -72,13 +72,13 @@ export default function ThermalLensHazardPage() {
         </label>
         <div>
           <ValidatedNumberInput label="Fraction of the power absorbed" value={absorption} onChange={setAbsorption} min={0} max={1} step="any" />
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-legend-3 mt-2">
             An absorbing filter at its design wavelength takes nearly all of it (the rest is reflected); a clear lens a
             fraction of a percent.
           </p>
         </div>
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">The power is absorbed</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">The power is absorbed</span>
           <select value={deposition} onChange={(e) => setDepositionKey(e.target.value)} className={selectClass}>
             <option value="surface">near the front face (absorbing filter)</option>
             <option value="volume">evenly through the thickness (weak absorber)</option>
@@ -92,20 +92,20 @@ export default function ThermalLensHazardPage() {
           <ResultCard
             label={`Temperature rise at the beam centre after ${fmtTime(t)}`}
             value={`${fmtNum(dT)} K`}
-            tone={fails ? "red" : dT > dTAllowed / 2 ? "yellow" : "green"}
+            status={fails ? "red" : dT > dTAllowed / 2 ? "yellow" : "green"}
             subtext={`${fmtNum(AMBIENT_C + dT)} °C against T_g = ${material.tg} °C: ${fails ? "the filter softens" : "below the glass transition"}`}
           />
-          <ResultCard label={`Time to reach T_g (${material.tg} °C)`} value={fmtTime(tSoft)} tone={fails ? "red" : "blue"} />
+          <ResultCard label={`Time to reach T_g (${material.tg} °C)`} value={fmtTime(tSoft)} status={fails ? "red" : "blue"} />
           <ResultCard
             label={`Largest absorbed power for ${fmtTime(t)}`}
             value={fmtPower(pMaxAbs)}
-            tone="purple"
+
             subtext={`Absorbed now: ${fmtPower(pAbs)}`}
           />
-          <ResultCard label="Mean irradiance on the filter, P/(πd²/4)" value={`${fmtNum(meanIrradiance)} W/cm²`} tone="cyan" />
+          <ResultCard label="Mean irradiance on the filter, P/(πd²/4)" value={`${fmtNum(meanIrradiance)} W/cm²`} />
         </div>
       ) : (
-        <p className="text-amber-300 mb-6">Enter a positive beam diameter and thickness.</p>
+        <p className="text-signal mb-6">Enter a positive beam diameter and thickness.</p>
       )}
 
       <ChartPanel
@@ -113,12 +113,12 @@ export default function ThermalLensHazardPage() {
         layout={{ xaxis: { title: "Exposure time (s)", type: "log" }, yaxis: { title: "Temperature rise (K)", type: "log" } }}
         title="Temperature rise at the beam centre"
       />
-      <p className="text-xs text-gray-500 mt-2 mb-6">
+      <p className="text-xs text-legend-3 mt-2 mb-6">
         Rise against exposure time (log scales); dashed: the rise that takes the material from {AMBIENT_C} °C to its glass
         transition.
       </p>
 
-      <div className="text-sm text-gray-400 space-y-2">
+      <div className="text-sm text-legend-2 space-y-2">
         <p>
           Heat conduction from a Gaussian beam into a laterally infinite plate with insulated faces (Carslaw &amp; Jaeger).
           Absorbed near the front face, the rise is √2 P/(π<sup>1.5</sup>{" "}K w) · arctan(√(8κt)/w) while the heat stays

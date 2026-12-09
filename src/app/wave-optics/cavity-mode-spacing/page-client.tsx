@@ -99,27 +99,27 @@ export default function CavityModeSpacingPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-4">
-        <ResultCard label="g₁ / g₂" value={`${fmt(g1)} / ${fmt(g2)}`} subtext="g = 1 − L/R" tone="blue" />
-        <ResultCard label="g₁g₂" value={fmt(g1 * g2)} subtext={statusText} tone={statusTone} />
-        <ResultCard label="Free spectral range c/(2nL)" value={`${fmt(fsrGHz)} GHz`} subtext={`${fmt(lambdaFsr_pm)} pm at λ`} tone="cyan" />
-        <ResultCard label="Transverse mode spacing" value={`${fmt(dNuT / 1e9)} GHz`} subtext={`One-way Gouy phase θ = ${fmt((theta * 180) / Math.PI)}°`} tone="orange" />
+        <ResultCard label="g₁ / g₂" value={`${fmt(g1)} / ${fmt(g2)}`} subtext="g = 1 − L/R" />
+        <ResultCard label="g₁g₂" value={fmt(g1 * g2)} subtext={statusText} status={statusTone} />
+        <ResultCard label="Free spectral range c/(2nL)" value={`${fmt(fsrGHz)} GHz`} subtext={`${fmt(lambdaFsr_pm)} pm at λ`} />
+        <ResultCard label="Transverse mode spacing" value={`${fmt(dNuT / 1e9)} GHz`} subtext={`One-way Gouy phase θ = ${fmt((theta * 180) / Math.PI)}°`} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Waist radius w₀ (1/e²)" value={`${fmt(mode.w0 * 1e6)} µm`} subtext={`Rayleigh range ${fmt(mode.zR * 1e3)} mm in the medium`} tone="green" />
-        <ResultCard label="Waist distance from mirror 1" value={`${fmt(mode.z1 * 1e3)} mm`} subtext="Towards mirror 2; negative is behind mirror 1" tone="purple" />
-        <ResultCard label="Spot radius on mirror 1" value={`${fmt(mode.w1 * 1e6)} µm`} tone="yellow" />
-        <ResultCard label="Spot radius on mirror 2" value={`${fmt(mode.w2 * 1e6)} µm`} tone="yellow" />
+        <ResultCard label="Waist radius w₀ (1/e²)" value={`${fmt(mode.w0 * 1e6)} µm`} subtext={`Rayleigh range ${fmt(mode.zR * 1e3)} mm in the medium`} />
+        <ResultCard label="Waist distance from mirror 1" value={`${fmt(mode.z1 * 1e3)} mm`} subtext="Towards mirror 2; negative is behind mirror 1" />
+        <ResultCard label="Spot radius on mirror 1" value={`${fmt(mode.w1 * 1e6)} µm`} />
+        <ResultCard label="Spot radius on mirror 2" value={`${fmt(mode.w2 * 1e6)} µm`} />
       </div>
 
       {stability !== "stable" && !(g1 === 0 && g2 === 0) && (
-        <p className="mb-6 rounded-lg border border-yellow-700 bg-yellow-950/40 p-3 text-sm text-yellow-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           {stability === "unstable"
             ? "Outside 0 ≤ g₁g₂ ≤ 1 rays walk out of the cavity: there is no Gaussian mode and no transverse mode spacing."
             : "On the stability boundary the Gaussian mode is lost (a spot grows without limit or shrinks to zero) and the transverse modes are degenerate."}
         </p>
       )}
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>g₁ = 1 − L/R₁, g₂ = 1 − L/R₂; stable for 0 ≤ g₁g₂ ≤ 1. ν<sub>qmn</sub>{" "}= FSR [q + (m + n + 1) θ/π], θ = arccos(±√(g₁g₂)),
           + for g &gt; 0 and − for g &lt; 0.</p>
         <p>z<sub>R</sub>² = L² g₁g₂(1 − g₁g₂)/(g₁ + g₂ − 2g₁g₂)², w₀² = λz<sub>R</sub>/(nπ), z₁ = L g₂(1 − g₁)/(g₁ + g₂ − 2g₁g₂),

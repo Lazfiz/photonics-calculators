@@ -67,8 +67,8 @@ export default function BERPage() {
     <>
       
       <div className="grid lg:grid-cols-2 gap-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-5 space-y-4">
-          <h2 className="text-lg font-semibold text-cyan-400">Inputs</h2>
+        <div className="bg-module border border-seam rounded-xl p-5 space-y-4">
+          <h2 className="text-lg font-semibold text-legend">Inputs</h2>
           <div>
             <ValidatedNumberInput label="Detected Signal Photons per Bit (average)" value={photons} onChange={setPhotons} min={0.1} max={MAX_PHOTONS_PER_BIT} />
           </div>
@@ -76,11 +76,11 @@ export default function BERPage() {
             <ValidatedNumberInput label="Dark + Background Counts per Bit Slot (per detector)" value={darkCount} onChange={setDarkCount} min={0} max={MAX_NOISE_PER_SLOT} />
           </div>
           <div>
-            <label className="block text-sm text-gray-400 mb-1">Modulation</label>
+            <label className="block text-sm text-legend-2 mb-1">Modulation</label>
             <div className="flex gap-2">
               {(["OOK", "DPSK"] as const).map((m) => (
                 <button key={m} onClick={() => setModulation(m)}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${modulation === m ? "bg-cyan-600 text-white" : "bg-gray-800 text-gray-400 hover:bg-gray-700"}`}>
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${modulation === m ? "bg-screen text-phosphor" : "bg-raised text-legend-2 hover:bg-legend-3/20"}`}>
                   {m}
                 </button>
               ))}
@@ -89,27 +89,27 @@ export default function BERPage() {
         </div>
 
         <div className="space-y-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
-            <h2 className="text-lg font-semibold text-cyan-400 mb-3">Results</h2>
+          <div className="bg-module border border-seam rounded-xl p-5">
+            <h2 className="text-lg font-semibold text-legend mb-3">Results</h2>
             <div className="space-y-2 text-sm">
-              <div className="flex justify-between"><span className="text-gray-400">BER ({modulation})</span><span>{formatBer(calc.ber)}</span></div>
+              <div className="flex justify-between"><span className="text-legend-2">BER ({modulation})</span><span>{formatBer(calc.ber)}</span></div>
               {modulation === "OOK" ? (
                 <>
-                  <div className="flex justify-between"><span className="text-gray-400">Photons per &quot;1&quot; pulse</span><span>{calc.pulsePhotons.toPrecision(3)}</span></div>
-                  <div className="flex justify-between"><span className="text-gray-400">Decision threshold (ML)</span><span>{Number.isFinite(calc.threshold) ? `≥ ${calc.threshold} counts` : "—"}</span></div>
+                  <div className="flex justify-between"><span className="text-legend-2">Photons per &quot;1&quot; pulse</span><span>{calc.pulsePhotons.toPrecision(3)}</span></div>
+                  <div className="flex justify-between"><span className="text-legend-2">Decision threshold (ML)</span><span>{Number.isFinite(calc.threshold) ? `≥ ${calc.threshold} counts` : "—"}</span></div>
                 </>
               ) : (
-                <div className="flex justify-between"><span className="text-gray-400">Decision</span><span>port with more counts</span></div>
+                <div className="flex justify-between"><span className="text-legend-2">Decision</span><span>port with more counts</span></div>
               )}
               {calc.required.map(({ target, photons }) => (
                 <div key={target} className="flex justify-between">
-                  <span className="text-gray-400">Required for BER {target.toExponential(0)}</span>
+                  <span className="text-legend-2">Required for BER {target.toExponential(0)}</span>
                   <span>{Number.isFinite(photons) ? `${photons.toPrecision(3)} photons/bit` : Number.isNaN(photons) ? "—" : "> 1e7 photons/bit"}</span>
                 </div>
               ))}
             </div>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+          <div className="bg-module border border-seam rounded-xl p-4">
             <ChartPanel bare data={plotData} layout={{
               xaxis: { title: "Detected photons per bit", type: "log", color: "#9ca3af", gridcolor: "#374151" },
               yaxis: { title: "BER", type: "log", color: "#9ca3af", gridcolor: "#374151" },
@@ -117,11 +117,11 @@ export default function BERPage() {
               margin: { t: 20, r: 20, b: 40, l: 50 }, font: { color: "#9ca3af" },
             }} />
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-5 text-xs text-gray-500 space-y-1">
-            <p><strong className="text-gray-400">Model (exact for an ideal photon-counting receiver):</strong> Poisson signal and noise counts, equiprobable bits, no dead time or ISI.</p>
-            <p><strong className="text-gray-400">OOK:</strong> a &quot;1&quot; carries 2n̄ photons. Decide &quot;1&quot; when k ≥ k<sub>T</sub> = ⌊2n̄ / ln(1 + 2n̄/n<sub>b</sub>)⌋ + 1 (maximum likelihood). BER = ½[P(K ≥ k<sub>T</sub> | n<sub>b</sub>) + P(K &lt; k<sub>T</sub> | 2n̄ + n<sub>b</sub>)].</p>
-            <p><strong className="text-gray-400">DPSK:</strong> delay-line interferometer with one counter per port. BER = P(K<sub>d</sub> &gt; K<sub>c</sub>) + ½P(K<sub>d</sub> = K<sub>c</sub>), K<sub>c</sub> ~ Poisson(n̄ + n<sub>b</sub>), K<sub>d</sub> ~ Poisson(n<sub>b</sub>).</p>
-            <p><strong className="text-gray-400">No noise (dotted):</strong> ½e<sup>−2n̄</sup> (OOK, 10 photons/bit at 10⁻⁹) and ½e<sup>−n̄</sup> (DPSK, 20 photons/bit). Ref: D. O. Caplan, in Free-Space Laser Communications (Springer, 2008), doi:10.1007/978-0-387-28677-8_4.</p>
+          <div className="bg-module border border-seam rounded-xl p-5 text-xs text-legend-3 space-y-1">
+            <p><strong className="text-legend-2">Model (exact for an ideal photon-counting receiver):</strong> Poisson signal and noise counts, equiprobable bits, no dead time or ISI.</p>
+            <p><strong className="text-legend-2">OOK:</strong> a &quot;1&quot; carries 2n̄ photons. Decide &quot;1&quot; when k ≥ k<sub>T</sub> = ⌊2n̄ / ln(1 + 2n̄/n<sub>b</sub>)⌋ + 1 (maximum likelihood). BER = ½[P(K ≥ k<sub>T</sub> | n<sub>b</sub>) + P(K &lt; k<sub>T</sub> | 2n̄ + n<sub>b</sub>)].</p>
+            <p><strong className="text-legend-2">DPSK:</strong> delay-line interferometer with one counter per port. BER = P(K<sub>d</sub> &gt; K<sub>c</sub>) + ½P(K<sub>d</sub> = K<sub>c</sub>), K<sub>c</sub> ~ Poisson(n̄ + n<sub>b</sub>), K<sub>d</sub> ~ Poisson(n<sub>b</sub>).</p>
+            <p><strong className="text-legend-2">No noise (dotted):</strong> ½e<sup>−2n̄</sup> (OOK, 10 photons/bit at 10⁻⁹) and ½e<sup>−n̄</sup> (DPSK, 20 photons/bit). Ref: D. O. Caplan, in Free-Space Laser Communications (Springer, 2008), doi:10.1007/978-0-387-28677-8_4.</p>
           </div>
         </div>
       </div>

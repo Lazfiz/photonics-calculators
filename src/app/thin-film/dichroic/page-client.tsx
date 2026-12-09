@@ -58,10 +58,10 @@ export default function DichroicPage() {
         <ValidatedNumberInput label="Angle of incidence (°)" value={aoi} onChange={setAoi} min={0} max={89} step="1" />
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6 space-y-1">
-        <p className="text-gray-300">cos θ<sub>H</sub> = <span className="text-blue-400 font-mono">{fmt(cosH, 3)}</span>, cos θ<sub>L</sub> = <span className="text-blue-400 font-mono">{fmt(cosL, 3)}</span> (angles inside the layers)</p>
-        <p className="text-gray-300">Total layers = <span className="text-blue-400 font-mono">{numPairs * 2}</span></p>
-        <p className="text-gray-300 text-xs mt-2">Stop-band centre at θ ≈ λ₀(cos θ<sub>H</sub> + cos θ<sub>L</sub>)/2 = <span className="text-blue-400 font-mono">{fmt(centreNm, 1)} nm</span> (first order). The p band is narrower than the s band.</p>
+      <div className="bg-module rounded p-4 mb-6 space-y-1">
+        <p className="text-legend">cos θ<sub>H</sub> = <span className="text-legend font-mono">{fmt(cosH, 3)}</span>, cos θ<sub>L</sub> = <span className="text-legend font-mono">{fmt(cosL, 3)}</span> (angles inside the layers)</p>
+        <p className="text-legend">Total layers = <span className="text-legend font-mono">{numPairs * 2}</span></p>
+        <p className="text-legend text-xs mt-2">Stop-band centre at θ ≈ λ₀(cos θ<sub>H</sub> + cos θ<sub>L</sub>)/2 = <span className="text-legend font-mono">{fmt(centreNm, 1)} nm</span> (first order). The p band is narrower than the s band.</p>
       </div>
 
       <ChartPanel data={chartData} layout={{

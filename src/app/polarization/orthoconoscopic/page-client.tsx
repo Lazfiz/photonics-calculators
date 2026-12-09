@@ -27,10 +27,10 @@ const retardanceAt = crystalSectionRetardance; // R(λ), m; indices held at the 
 function Toggle<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2">
-      <span className="text-sm text-gray-400 mr-1">{label}</span>
+      <span className="text-sm text-legend-2 mr-1">{label}</span>
       {options.map(([v, text]) => (
         <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)}
-          className={`text-sm px-4 py-2 rounded ${value === v ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300 border border-gray-600"}`}>
+          className={`text-sm px-4 py-2 rounded ${value === v ? "bg-screen text-phosphor" : "bg-raised text-legend border border-legend-3/50"}`}>
           {text}
         </button>
       ))}
@@ -102,7 +102,7 @@ export default function OrthoscopicPage() {
 
   return (
     <>
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 text-gray-300 text-sm font-mono space-y-1">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6 text-legend text-sm font-mono space-y-1">
         <p>1/n(θ)² = cos²θ/n<sub>o</sub>² + sin²θ/n<sub>e</sub>², &nbsp;R(λ) = |n(θ<sub>c</sub>) − n<sub>o</sub>|(λ)·d</p>
         <p>section at 45°: crossed T(λ) = sin²(πR/λ), parallel 1 − sin²(πR/λ); colour = D65-weighted spectrum → CIE 1931 → sRGB</p>
       </div>
@@ -113,9 +113,9 @@ export default function OrthoscopicPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-2">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Crystal</span>
-          <select value={id} onChange={(e) => setCrystal(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Crystal</span>
+          <select value={id} onChange={(e) => setCrystal(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             {CRYSTAL_IDS.map((c) => <option key={c} value={c}>{UNIAXIAL_CRYSTALS[c].name}</option>)}
           </select>
         </label>
@@ -124,24 +124,24 @@ export default function OrthoscopicPage() {
         <InputSlider label="Stage rotation ρ" value={rotationIn} onChange={setRotation} min={0} max={360} step={1} unit="°" />
       </div>
       <CrystalNote material={id} lambda={550e-9} />
-      {outsideRange && <p className="text-sm text-amber-400 mb-4">The Sellmeier fit for this crystal covers {Math.round(rangeLo * 1e9)}–{Math.round(rangeHi * 1e9)} nm: the colour calculation holds the indices at the edge value outside that range.</p>}
-      <p className="text-sm text-gray-400 mb-6">θc = 90° puts the optic axis in the section plane (maximum retardance); θc = 0° looks along the axis (none). ρ is the azimuth of the section&apos;s e-wave vibration direction from the polarizer (E–W).</p>
+      {outsideRange && <p className="text-sm text-signal mb-4">The Sellmeier fit for this crystal covers {Math.round(rangeLo * 1e9)}–{Math.round(rangeHi * 1e9)} nm: the colour calculation holds the indices at the edge value outside that range.</p>}
+      <p className="text-sm text-legend-2 mb-6">θc = 90° puts the optic axis in the section plane (maximum retardance); θc = 0° looks along the axis (none). ρ is the azimuth of the section&apos;s e-wave vibration direction from the polarizer (E–W).</p>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 sm:col-span-2" role="group" aria-label={`Interference colour, R = ${fix(R550 * 1e9, 0)} nm`}>
-          <p className="text-sm text-gray-400 mb-2">Interference colour{red ? " with the red plate" : ""}, {crossed ? "crossed" : "parallel"} polars</p>
-          <div className="h-24 rounded border border-gray-700" style={{ backgroundColor: cssRgb(colour) }} aria-hidden="true" />
-          <p className="text-sm text-gray-300 mt-2">R = {fix(R550 * 1e9, 0)} nm, order R/550 nm = {fix(R550 / 550e-9, 2)} &nbsp;(at ρ = {rhoDeg}°)</p>
+        <div className="bg-module border border-seam rounded-lg p-4 sm:col-span-2" role="group" aria-label={`Interference colour, R = ${fix(R550 * 1e9, 0)} nm`}>
+          <p className="text-sm text-legend-2 mb-2">Interference colour{red ? " with the red plate" : ""}, {crossed ? "crossed" : "parallel"} polars</p>
+          <div className="h-24 rounded border border-legend-3/35" style={{ backgroundColor: cssRgb(colour) }} aria-hidden="true" />
+          <p className="text-sm text-legend mt-2">R = {fix(R550 * 1e9, 0)} nm, order R/550 nm = {fix(R550 / 550e-9, 2)} &nbsp;(at ρ = {rhoDeg}°)</p>
         </div>
         <ResultCard label="n_o / n_e at 550 nm" value={`${fix(no, 4)} / ${fix(ne, 4)}`} subtext={`${positive ? "positive" : "negative"} crystal, Δn = ${fix(ne - no, 4)}`} />
-        <ResultCard label="Δn_eff at 550 nm" tone="green" value={fix(dnEff, 5)} subtext={`|n(${fix(theta / DEG, 0)}°) − n_o|`} />
-        <ResultCard label="Retardance R at 550 nm" tone="yellow" value={`${fix(R550 * 1e9, 1)} nm`} subtext={`interference order ${fix(R550 / 550e-9, 2)}`} />
-        <ResultCard label={crossed ? "Extinction positions" : "Darkest positions"} tone="purple" value={darkest} subtext={darkNote} />
+        <ResultCard label="Δn_eff at 550 nm" value={fix(dnEff, 5)} subtext={`|n(${fix(theta / DEG, 0)}°) − n_o|`} />
+        <ResultCard label="Retardance R at 550 nm" value={`${fix(R550 * 1e9, 1)} nm`} subtext={`interference order ${fix(R550 / 550e-9, 2)}`} />
+        <ResultCard label={crossed ? "Extinction positions" : "Darkest positions"} value={darkest} subtext={darkNote} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Transmission at 550 nm against stage rotation</h3>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Transmission at 550 nm against stage rotation</h3>
           <ChartPanel bare
             data={[
               { x: curve.stage, y: curve.T, type: "scatter", mode: "lines", name: "T(ρ)", line: { color: "#60a5fa", width: 2 } },
@@ -153,7 +153,7 @@ export default function OrthoscopicPage() {
               margin: { t: 20, r: 20, b: 50, l: 60 }, height: 300,
             }}
           />
-          <p className="text-sm text-gray-300 mt-2">
+          <p className="text-sm text-legend mt-2">
             {crossed
               ? "Four extinctions per turn, where the section's slow axis is parallel to a polarizer."
               : "With parallel polars T = 1 where an axis is parallel to the polarizer; the four minima are at 45° to it."}
@@ -161,20 +161,20 @@ export default function OrthoscopicPage() {
           </p>
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-3">Michel-Lévy colours, crossed polars, section at 45°</h3>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-3">Michel-Lévy colours, crossed polars, section at 45°</h3>
           <div className="relative pt-5">
-            <div className="flex h-12 rounded overflow-hidden border border-gray-700" role="img" aria-label={`Interference colours for retardances from 0 to ${STRIP_MAX_NM} nm; the marker is at ${fix(R550 * 1e9, 0)} nm`}>
+            <div className="flex h-12 rounded overflow-hidden border border-legend-3/35" role="img" aria-label={`Interference colours for retardances from 0 to ${STRIP_MAX_NM} nm; the marker is at ${fix(R550 * 1e9, 0)} nm`}>
               {strip.map((c, i) => <div key={i} className="flex-1" style={{ backgroundColor: c }} />)}
             </div>
-            <span className="absolute top-0 -translate-x-1/2 text-yellow-400 text-sm leading-none" style={{ left: `${markerX}%` }} aria-hidden="true">▼</span>
-            <div className="relative h-10 mt-1 text-xs text-gray-400">
+            <span className="absolute top-0 -translate-x-1/2 text-legend text-sm leading-none" style={{ left: `${markerX}%` }} aria-hidden="true">▼</span>
+            <div className="relative h-10 mt-1 text-xs text-legend-2">
               {[0, 550, 1100, 1650].map((nm) => (
                 <span key={nm} className={`absolute whitespace-nowrap ${nm === 0 ? "" : "-translate-x-1/2"}`} style={{ left: `${(nm / STRIP_MAX_NM) * 100}%` }}>{orderLabel(nm)}</span>
               ))}
             </div>
           </div>
-          <p className="text-sm text-gray-300 mt-2">Marker: this section at R = {fix(R550 * 1e9, 0)} nm{R550 * 1e9 > STRIP_MAX_NM ? " (beyond the strip)" : ""}. Each strip colour comes from the full spectrum, not from a table.</p>
+          <p className="text-sm text-legend mt-2">Marker: this section at R = {fix(R550 * 1e9, 0)} nm{R550 * 1e9 > STRIP_MAX_NM ? " (beyond the strip)" : ""}. Each strip colour comes from the full spectrum, not from a table.</p>
         </div>
       </div>
     </>

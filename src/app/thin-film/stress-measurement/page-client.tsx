@@ -90,13 +90,13 @@ export default function StressMeasurementPage() {
         <ValidatedNumberInput label="Deposition temp (°C)" value={depositionTemp} onChange={setDepositionTemp} min={-273} max={2000} step="10" />
         <ValidatedNumberInput label="Measurement temp (°C)" value={temperature} onChange={setTemperature} min={-273} max={2000} step="1" />
       </div>
-      <p className="text-sm text-gray-400 mb-6">
+      <p className="text-sm text-legend-2 mb-6">
         Deflection is the bow of the center relative to the edge of the measured radius; positive means the film side is
         concave, which a tensile film produces.
       </p>
 
       {Math.max(Math.abs(deflectionBefore), Math.abs(deflection)) * 1e-3 > 0.3 * substrateThickness && (
-        <p className="mb-6 text-sm text-amber-400" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           The bow is {fmt((100 * Math.max(Math.abs(deflectionBefore), Math.abs(deflection)) * 1e-3) / substrateThickness, 3)}{" "}% of
           the substrate thickness; Stoney&apos;s equation assumes deflections much smaller than t<sub>s</sub>, and larger
           bows turn geometrically nonlinear (Freund &amp; Suresh, Thin Film Materials, 2004, ch. 2), so treat the stress as
@@ -105,7 +105,7 @@ export default function StressMeasurementPage() {
       )}
 
       {results.thicknessRatio >= MAX_THICKNESS_RATIO && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           t<sub>f</sub>/t<sub>s</sub> = {fmt(results.thicknessRatio, 3)}: Stoney assumes a film much thinner than the
           substrate, so the stress shown is only approximate.
         </p>
@@ -115,27 +115,27 @@ export default function StressMeasurementPage() {
         <ResultCard
           label="Film stress"
           value={`${fmt(results.stress / 1e6)} MPa`}
-          tone={results.stress > 0 ? "red" : "green"}
+          status={results.stress > 0 ? "red" : "green"}
           subtext={kind(results.stress)}
         />
-        <ResultCard label="Thermal mismatch stress" value={`${fmt(results.thermal / 1e6)} MPa`} tone="blue" subtext={`${kind(results.thermal)}, at ${temperature} °C`} />
-        <ResultCard label="Intrinsic stress" value={`${fmt(results.intrinsic / 1e6)} MPa`} tone="purple" subtext={kind(results.intrinsic)} />
+        <ResultCard label="Thermal mismatch stress" value={`${fmt(results.thermal / 1e6)} MPa`} subtext={`${kind(results.thermal)}, at ${temperature} °C`} />
+        <ResultCard label="Intrinsic stress" value={`${fmt(results.intrinsic / 1e6)} MPa`} subtext={kind(results.intrinsic)} />
         <ResultCard
           label="Curvature change Δκ"
           value={`${fmt(results.deltaKappa)} m⁻¹`}
-          tone="gray"
+
           subtext={Number.isFinite(R) ? `R = ${R >= 1e4 ? `${fmt(R / 1000)} km` : `${fmt(R)} m`}` : "R = ∞ (flat)"}
         />
-        <ResultCard label="Force per width (σ·t)" value={`${fmt(results.forcePerWidth)} N/m`} tone="yellow" />
+        <ResultCard label="Force per width (σ·t)" value={`${fmt(results.forcePerWidth)} N/m`} />
         <ResultCard
           label="Film strain"
           value={`${fmt(results.strain * 1e6)} µε`}
-          tone="cyan"
+
           subtext={`Stored energy ${fmt(results.energy * 1e3)} mJ/m²`}
         />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-8">
+      <div className="bg-module rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Film Stress vs Temperature</h3>
         <ChartPanel data={temperatureData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -144,14 +144,14 @@ export default function StressMeasurementPage() {
           font: { color: "#e5e7eb" }, margin: { t: 20, r: 20, b: 40, l: 60 }, height: 320,
           legend: { x: 0.02, y: 0.98, bgcolor: "transparent", font: { color: "#9ca3af", size: 11 } },
         }} />
-        <p className="text-sm text-gray-400 mt-2">
+        <p className="text-sm text-legend-2 mt-2">
           The intrinsic stress is assumed constant; the thermal part changes linearly with temperature (constant α, E, ν).
         </p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">σ<sub>f</sub> = E<sub>s</sub> t<sub>s</sub>² Δκ / (6 (1 − ν<sub>s</sub>) t<sub>f</sub>),   κ = 2h / (a² + h²)</p>
           <p className="font-mono">σ<sub>th</sub> = E<sub>f</sub>/(1 − ν<sub>f</sub>) · (α<sub>s</sub> − α<sub>f</sub>)(T − T<sub>dep</sub>),   σ<sub>intrinsic</sub> = σ<sub>f</sub> − σ<sub>th</sub></p>
           <p className="font-mono">ε = σ<sub>f</sub>(1 − ν<sub>f</sub>)/E<sub>f</sub>,   U = σ<sub>f</sub>² t<sub>f</sub> (1 − ν<sub>f</sub>)/E<sub>f</sub></p>

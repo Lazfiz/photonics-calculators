@@ -63,10 +63,10 @@ export default function WedgeFilmPage() {
         <ValidatedNumberInput label="Wedge angle α (degrees)" value={wedgeAngleDeg} onChange={setWedgeAngleDeg} min={0.001} max={2} step="0.001" />
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6 space-y-1">
-        <p className="text-gray-300">Fringe spacing Δx = <span className="text-blue-400 font-mono">{Number.isFinite(fringeSpacing) ? `${fringeSpacing.toFixed(3)} mm` : "—"}</span></p>
-        <p className="text-gray-300">Thickness at x = 0 = <span className="text-blue-400 font-mono">{(designWl / (4 * nFilm)).toFixed(1)} nm</span></p>
-        <p className="text-gray-300 text-xs mt-2">Δx = λ / (2·n<sub>f</sub>·tan α) — spacing between adjacent bright fringes</p>
+      <div className="bg-module rounded p-4 mb-6 space-y-1">
+        <p className="text-legend">Fringe spacing Δx = <span className="text-legend font-mono">{Number.isFinite(fringeSpacing) ? `${fringeSpacing.toFixed(3)} mm` : "—"}</span></p>
+        <p className="text-legend">Thickness at x = 0 = <span className="text-legend font-mono">{(designWl / (4 * nFilm)).toFixed(1)} nm</span></p>
+        <p className="text-legend text-xs mt-2">Δx = λ / (2·n<sub>f</sub>·tan α) — spacing between adjacent bright fringes</p>
       </div>
 
       <ChartPanel data={chartData.mainTraces} layout={{

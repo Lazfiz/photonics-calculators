@@ -66,16 +66,16 @@ export default function PenetrationDepthPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Absorption Coefficient α" value={`${fmt(alpha / 100)} cm⁻¹`} tone="red" subtext={`4πk/λ₀ = ${fmt(alpha)} m⁻¹`} />
-        <ResultCard label="Intensity Depth d_p at θ" value={fmtLen(dp)} tone="green" subtext={`1/e of intensity, normal to the surface; ${regime}`} />
-        <ResultCard label="Field 1/e Depth 2d_p" value={fmtLen(2 * dp)} tone="purple" subtext={k > 0 && !tir ? "skin depth λ₀/(2πk) at normal incidence" : "amplitude falls to 1/e"} />
-        <ResultCard label="Depth at Normal Incidence 1/α" value={fmtLen(dNormal)} tone="blue" subtext={`λ in medium λ₀/n = ${fmtLen(lambda / n)}`} />
+        <ResultCard label="Absorption Coefficient α" value={`${fmt(alpha / 100)} cm⁻¹`} subtext={`4πk/λ₀ = ${fmt(alpha)} m⁻¹`} />
+        <ResultCard label="Intensity Depth d_p at θ" value={fmtLen(dp)} subtext={`1/e of intensity, normal to the surface; ${regime}`} />
+        <ResultCard label="Field 1/e Depth 2d_p" value={fmtLen(2 * dp)} subtext={k > 0 && !tir ? "skin depth λ₀/(2πk) at normal incidence" : "amplitude falls to 1/e"} />
+        <ResultCard label="Depth at Normal Incidence 1/α" value={fmtLen(dNormal)} subtext={`λ in medium λ₀/n = ${fmtLen(lambda / n)}`} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend space-y-1">
         <p>Normal incidence: α = 4πk/λ₀, intensity I(z) = I₀ e^(−αz), d_p = 1/α.</p>
         <p>Oblique incidence from index n₀: k_z = (2π/λ₀) √(N² − n₀² sin²θ), N = n + ik, so d_p = λ₀ / (4π · Im √(N² − n₀² sin²θ)).</p>
-        <p className="text-gray-400">This one formula gives 1/α at normal incidence and the evanescent TIR depth for k = 0 above the critical angle. The intensity is the depth-dependent factor of the transmitted field; reflection losses at the surface are not included.</p>
+        <p className="text-legend-2">This one formula gives 1/α at normal incidence and the evanescent TIR depth for k = 0 above the critical angle. The intensity is the depth-dependent factor of the transmitted field; reflection losses at the surface are not included.</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">

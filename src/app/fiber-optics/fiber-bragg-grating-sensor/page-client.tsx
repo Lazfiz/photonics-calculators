@@ -6,6 +6,7 @@ import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import { SMF28_REFERENCE_T_C, uniformGratingReflectance } from "../../../physics/fiber-optics/fiber-bragg-grating";
 import { braggSensorSummary } from "../../../physics/fiber-optics/fiber-bragg-grating-summary";
+import { SEQUENTIAL } from "@/components/chart-colors";
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(Math.max(x, lo), hi);
 
@@ -87,7 +88,7 @@ export default function FiberBraggGratingSensorPage() {
     const temps = grid(ranges.heatTemp, 20);
     const z = strains.map((s) => temps.map((t) => s * calc.strainPm / 1000 + calc.tempShiftAt(t) * 1e9));
     return [{
-      z, x: temps, y: strains, type: "heatmap" as const, colorscale: "Viridis" as const,
+      z, x: temps, y: strains, type: "heatmap" as const, colorscale: SEQUENTIAL,
       colorbar: { title: { text: "Δλ (nm)", side: "right" } },
     }, marker(calc.dT, calc.strainUe, "Operating point")];
   }, [calc, ranges.heatStrain, ranges.heatTemp]);
@@ -109,84 +110,84 @@ export default function FiberBraggGratingSensorPage() {
         <ValidatedNumberInput label="Grating Length (mm)" value={gratingLength} onChange={setGratingLength} min={0.1} max={1000} step="0.5" />
         <div>
           <ValidatedNumberInput label="AC effective-index modulation δn_eff" value={indexModulation} onChange={setIndexModulation} min={1e-8} max={1e-2} />
-          <p className="text-xs text-gray-400 mt-1">≈ 0.8 × the core index change for SMF</p>
+          <p className="text-xs text-legend-2 mt-1">≈ 0.8 × the core index change for SMF</p>
         </div>
         <ValidatedNumberInput label="Strain (µε)" value={strain} onChange={setStrain} min={-1e4} max={1e4} step="10" />
         <ValidatedNumberInput label="Temperature Change ΔT from 20 °C (K)" value={tempChange} onChange={setTempChange} min={-100} max={100} step="1" />
         <ValidatedNumberInput label="Thermal Coefficient K_T (10⁻⁶/K)" value={thermalCoeff} onChange={setThermalCoeff} min={0} max={100} step="0.01" />
         <div>
           <ValidatedNumberInput label="K_T slope dK_T/dT (10⁻⁸/K²)" value={thermalSlope} onChange={setThermalSlope} min={-100} max={100} step="0.001" />
-          <p className="text-xs text-gray-400 mt-1">SMF-28 1.431 (Cosme 2026); 0 for a constant K_T</p>
+          <p className="text-xs text-legend-2 mt-1">SMF-28 1.431 (Cosme 2026); 0 for a constant K_T</p>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Bragg Wavelength</p>
-          <p className="text-xl font-bold text-blue-400">{(calc.lambdaB * 1e9).toFixed(2)} nm</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Bragg Wavelength</p>
+          <p className="text-xl font-bold text-legend">{(calc.lambdaB * 1e9).toFixed(2)} nm</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Peak Reflectance</p>
-          <p className="text-xl font-bold text-green-400">{(calc.reflectivity * 100).toFixed(1)} %</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Peak Reflectance</p>
+          <p className="text-xl font-bold text-legend">{(calc.reflectivity * 100).toFixed(1)} %</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">FWHM / First-Zero Width</p>
-          <p className="text-xl font-bold text-purple-400">{pm(calc.fwhm)} / {pm(calc.zeroWidth)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">FWHM / First-Zero Width</p>
+          <p className="text-xl font-bold text-legend">{pm(calc.fwhm)} / {pm(calc.zeroWidth)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Shifted λ_B</p>
-          <p className="text-xl font-bold text-orange-400">{(calc.shiftedLambdaB * 1e9).toFixed(3)} nm</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Shifted λ_B</p>
+          <p className="text-xl font-bold text-legend">{(calc.shiftedLambdaB * 1e9).toFixed(3)} nm</p>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Strain Shift</p>
-          <p className="text-xl font-bold text-green-400">{pm(calc.strainShift)}</p>
-          <p className="text-xs text-gray-400">{calc.strainPm.toFixed(3)} pm/µε (1 − p_e = {calc.gauge.toFixed(4)})</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Strain Shift</p>
+          <p className="text-xl font-bold text-legend">{pm(calc.strainShift)}</p>
+          <p className="text-xs text-legend-2">{calc.strainPm.toFixed(3)} pm/µε (1 − p_e = {calc.gauge.toFixed(4)})</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Temperature Shift</p>
-          <p className="text-xl font-bold text-orange-400">{pm(calc.tempShift)}</p>
-          <p className="text-xs text-gray-400">{calc.tempPm.toFixed(2)} pm/K at 20 °C</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Temperature Shift</p>
+          <p className="text-xl font-bold text-legend">{pm(calc.tempShift)}</p>
+          <p className="text-xs text-legend-2">{calc.tempPm.toFixed(2)} pm/K at 20 °C</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Total Shift</p>
-          <p className="text-xl font-bold text-red-400">{pm(calc.totalShift)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Total Shift</p>
+          <p className="text-xl font-bold text-legend">{pm(calc.totalShift)}</p>
         </div>
       </div>
 
       {calc.outsideFit && (
-        <div role="alert" className="bg-yellow-900/30 border border-yellow-700 text-yellow-200 rounded-lg p-3 mb-8 text-sm">
+        <div role="alert" className="bg-signal/10 border border-signal/50 text-legend rounded-lg p-3 mb-8 text-sm">
           {SMF28_REFERENCE_T_C + calc.dT} °C is outside −20…100 °C, where Cosme et al. fit K_T linear in T; past it K_T(T) is
           quadratic (−50…200 °C), so the shift is approximate.
         </div>
       )}
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-8">
+      <div className="bg-module rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Reflection Spectrum</h3>
         <ChartPanel data={spectralData} layout={{ ...chartLayout("Wavelength (nm)", "Reflectance", 300), yaxis: { title: "Reflectance", gridcolor: "#374151", color: "#9ca3af", range: [0, 1.05] } }} />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-3">Wavelength Shift vs Strain</h3>
           <ChartPanel data={strainData} layout={chartLayout("Strain (µε)", "Δλ (nm)")} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-3">Wavelength Shift vs Temperature</h3>
           <ChartPanel data={tempData} layout={chartLayout("ΔT (K)", "Δλ (nm)")} />
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-8">
+      <div className="bg-module rounded-lg p-4 mb-8">
         <h3 className="text-sm font-semibold mb-3">Cross-Sensitivity: Δλ for Strain and Temperature Together</h3>
         <ChartPanel data={crossSensData} layout={chartLayout("ΔT (K)", "Strain (µε)", 300)} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Key Formulas</h3>
-        <div className="text-sm text-gray-300 space-y-2 font-mono">
+        <div className="text-sm text-legend space-y-2 font-mono">
           <p>λ_B = 2·n_eff·Λ; R_max = tanh²(πΔn·L/λ_B) (Erdogan 1997)</p>
           <p>Δλ_B/λ_B = (1 − p_e)·ε + K_T·ΔT + ½K_T′·ΔT² (Kersey 1997; K_T′ from Cosme 2026 Table 3)</p>
           <p>p_e = (n²/2)[p₁₂ − ν(p₁₁ + p₁₂)] = {calc.pe.toFixed(4)} with p₁₁ 0.113, p₁₂ 0.252, ν 0.16</p>

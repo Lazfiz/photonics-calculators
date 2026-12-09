@@ -85,27 +85,27 @@ export default function PhotodiodeSpeedPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="Responsivity" value={`${(responsivity * 1e3).toFixed(2)} mA/W`} tone="blue" />
-        <ResultCard label="Depletion Width W" value={`${(W * 1e6).toFixed(2)} µm`} tone="cyan" subtext="ε₀·ε_r / C''" />
-        <ResultCard label="Transit Limit" value={fmtHz(fTransit)} tone="orange" subtext="0.443·v/W, any area" />
-        <ResultCard label="RC BW @ 1 mm²" value={fmtHz(fRC1)} tone="green" subtext={`C = ${(capAt(1) * 1e12).toPrecision(3)} pF, RC = ${(loadResistance * capAt(1) * 1e12).toFixed(2)} ps`} />
-        <ResultCard label="Combined BW @ 1 mm²" value={fmtHz(f1)} tone="purple" subtext={`${fRC1 < fTransit ? "RC-limited" : "Transit-limited"}${diffusionLimited ? ", drift carriers only" : ""}`} />
+        <ResultCard label="Responsivity" value={`${(responsivity * 1e3).toFixed(2)} mA/W`} />
+        <ResultCard label="Depletion Width W" value={`${(W * 1e6).toFixed(2)} µm`} subtext="ε₀·ε_r / C''" />
+        <ResultCard label="Transit Limit" value={fmtHz(fTransit)} subtext="0.443·v/W, any area" />
+        <ResultCard label="RC BW @ 1 mm²" value={fmtHz(fRC1)} subtext={`C = ${(capAt(1) * 1e12).toPrecision(3)} pF, RC = ${(loadResistance * capAt(1) * 1e12).toFixed(2)} ps`} />
+        <ResultCard label="Combined BW @ 1 mm²" value={fmtHz(f1)} subtext={`${fRC1 < fTransit ? "RC-limited" : "Transit-limited"}${diffusionLimited ? ", drift carriers only" : ""}`} />
         <ResultCard label="Drift Share" value={Number.isFinite(driftShare) ? `${(driftShare * 100).toFixed(1)} %` : "—"}
-          tone="cyan" subtext={alpha > 0 ? `of DC photocurrent; 1/α = ${(1e6 / alpha).toPrecision(3)} µm` : "no Si absorption data at this λ (250–1450 nm): enter 1/α"} />
+ subtext={alpha > 0 ? `of DC photocurrent; 1/α = ${(1e6 / alpha).toPrecision(3)} µm` : "no Si absorption data at this λ (250–1450 nm): enter 1/α"} />
         <ResultCard label="Diffusion −3 dB" value={fDiffusion === Infinity ? "none" : Number.isFinite(fDiffusion) ? fmtHz(fDiffusion) : "—"}
-          tone="red" subtext={fDiffusion === Infinity ? "drift share ≥ 70.7 %: plateau above −3 dB" : `intrinsic; τ = L²/D = ${((diffusionLength ** 2 / diffusivity) * 1e9).toPrecision(3)} ns`} />
-        <ResultCard label="Total −3 dB @ 1 mm²" value={fmtHz(fTotal)} tone="purple" subtext="drift + diffusion × transit × RC" />
+ subtext={fDiffusion === Infinity ? "drift share ≥ 70.7 %: plateau above −3 dB" : `intrinsic; τ = L²/D = ${((diffusionLength ** 2 / diffusivity) * 1e9).toPrecision(3)} ns`} />
+        <ResultCard label="Total −3 dB @ 1 mm²" value={fmtHz(fTotal)} subtext="drift + diffusion × transit × RC" />
       </div>
 
       {diffusionLimited && (
-        <p role="alert" className="mb-8 rounded-lg border border-yellow-700 bg-yellow-950 p-3 text-sm text-yellow-200">
+        <p role="alert" className="mb-8 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           Only {(driftShare * 100).toFixed(1)} % of the photocurrent is generated inside W, so the response drops to that plateau
           ({(20 * Math.log10(driftShare)).toFixed(1).replace("-", "−")} dB) above the diffusion corner: the intrinsic −3 dB point is {fmtHz(fDiffusion)},
           and with the RC and transit limits the total at 1 mm² is {fmtHz(fTotal)}, not the {fmtHz(f1)} of the drift carriers alone. A thicker depletion region, a shorter wavelength or a thin epitaxial layer on a short-L substrate removes the tail.
         </p>
       )}
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend space-y-1">
         <p>C<sub>j</sub> = C&apos;&apos; · A, depletion width W = ε₀ε<sub>r</sub> / C&apos;&apos;</p>
         <p>f<sub>RC</sub> = 1 / (2π · R · C<sub>j</sub>), f<sub>tr</sub> = 0.443 · v / W (carrier crossing the full width)</p>
         <p>1/f<sub>3dB</sub>² = 1/f<sub>RC</sub>² + 1/f<sub>tr</sub>²</p>

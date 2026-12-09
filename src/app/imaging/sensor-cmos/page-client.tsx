@@ -92,9 +92,9 @@ export default function SensorDesignPage() {
   return (
     <>
       <div className="flex flex-wrap gap-2 mb-4">
-        <span className="text-sm text-gray-400 self-center">Load preset:</span>
-        <button type="button" onClick={() => applyPreset(SENSOR_PRESETS.cmos)} className="px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-sm">Air-cooled sCMOS</button>
-        <button type="button" onClick={() => applyPreset(SENSOR_PRESETS.ccd)} className="px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-sm">Deep-cooled CCD</button>
+        <span className="text-sm text-legend-2 self-center">Load preset:</span>
+        <button type="button" onClick={() => applyPreset(SENSOR_PRESETS.cmos)} className="px-3 py-1.5 rounded bg-raised hover:bg-legend-3/20 text-sm">Air-cooled sCMOS</button>
+        <button type="button" onClick={() => applyPreset(SENSOR_PRESETS.ccd)} className="px-3 py-1.5 rounded bg-raised hover:bg-legend-3/20 text-sm">Deep-cooled CCD</button>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
         <ValidatedNumberInput label="Signal (photons/pixel)" value={photonsRaw} onChange={setPhotons} min={0} max={10000000} />
@@ -111,17 +111,17 @@ export default function SensorDesignPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Signal" value={`${fmt(signal, 1)} e⁻`} subtext={saturated ? "Saturated: above the full well or ADC full scale" : `QE × ${photons} photons`} tone={saturated ? "red" : "blue"} />
-        <ResultCard label="SNR" value={fmt(snr, 2)} subtext={`Total temporal noise ${fmt(noise, 2)} e⁻`} tone="green" />
-        <ResultCard label="Dark Charge" value={`${fmt(dark, 4)} e⁻`} subtext={`${darkRate.toExponential(3)} e⁻/s at ${temp} °C`} tone="red" />
-        <ResultCard label="Noise Floor" value={`${fmt(floor, 3)} e⁻`} subtext={`${fmt(m.floorDn, 2)} DN${m.adcLimitsFloor ? ": below 0.5 DN, the ADC step limits it" : ""}`} tone="purple" />
-        <ResultCard label="Dynamic Range (FW/σ_read)" value={`${fmt(m.drDatasheetDb, 2)} dB`} subtext={`${fmt(m.drDatasheetStops, 2)} stops, the usual datasheet figure`} tone="green" />
-        <ResultCard label="Dynamic Range at this exposure" value={Number.isFinite(drExposure) ? `${fmt(drExposure, 2)} dB` : "—"} subtext={Number.isFinite(drExposure) ? `${fmt(m.drExposureStops, 2)} stops: (min(FW, ADC full scale) − D)/noise floor` : "The dark charge fills the well"} tone="green" />
-        <ResultCard label="ADC Full Scale" value={`${fmt(adcFullScale, 0)} e⁻`} subtext={adcFullScale < well ? "Below the full well: the ADC clips first" : `Quantization noise ${fmt(m.quantization, 3)} e⁻`} tone={adcFullScale < well ? "orange" : "yellow"} />
-        <ResultCard label="Peak SNR √FW" value={fmt(m.peakSnr, 1)} subtext="Shot-noise limit at the largest signal" tone="cyan" />
-        <ResultCard label="Dark ≤ Read Noise Below" value={crossoverInRange ? `${fmt(crossoverRaw, 1)} °C` : "—"} subtext={crossoverInRange ? "Cooling further gains little at this exposure" : `outside the ${T_MIN.toString().replace("-", "−")}…${T_MAX} °C range`} tone="blue" />
-        <ResultCard label="Dark Current Density at 25 °C" value={`${fmt(density, 3)} pA/cm²`} subtext={`q·R/p² for a ${pitch} µm pixel`} tone="gray" />
-        <ResultCard label="Full-Well Density" value={`${fmt(m.wellDensity / 1e12, 0)} e⁻/µm²`} subtext="Full well per pixel area" tone="gray" />
+        <ResultCard label="Signal" value={`${fmt(signal, 1)} e⁻`} subtext={saturated ? "Saturated: above the full well or ADC full scale" : `QE × ${photons} photons`} status={saturated ? "red" : "blue"} />
+        <ResultCard label="SNR" value={fmt(snr, 2)} subtext={`Total temporal noise ${fmt(noise, 2)} e⁻`} />
+        <ResultCard label="Dark Charge" value={`${fmt(dark, 4)} e⁻`} subtext={`${darkRate.toExponential(3)} e⁻/s at ${temp} °C`} />
+        <ResultCard label="Noise Floor" value={`${fmt(floor, 3)} e⁻`} subtext={`${fmt(m.floorDn, 2)} DN${m.adcLimitsFloor ? ": below 0.5 DN, the ADC step limits it" : ""}`} />
+        <ResultCard label="Dynamic Range (FW/σ_read)" value={`${fmt(m.drDatasheetDb, 2)} dB`} subtext={`${fmt(m.drDatasheetStops, 2)} stops, the usual datasheet figure`} />
+        <ResultCard label="Dynamic Range at this exposure" value={Number.isFinite(drExposure) ? `${fmt(drExposure, 2)} dB` : "—"} subtext={Number.isFinite(drExposure) ? `${fmt(m.drExposureStops, 2)} stops: (min(FW, ADC full scale) − D)/noise floor` : "The dark charge fills the well"} />
+        <ResultCard label="ADC Full Scale" value={`${fmt(adcFullScale, 0)} e⁻`} subtext={adcFullScale < well ? "Below the full well: the ADC clips first" : `Quantization noise ${fmt(m.quantization, 3)} e⁻`} status={adcFullScale < well ? "orange" : undefined} />
+        <ResultCard label="Peak SNR √FW" value={fmt(m.peakSnr, 1)} subtext="Shot-noise limit at the largest signal" />
+        <ResultCard label="Dark ≤ Read Noise Below" value={crossoverInRange ? `${fmt(crossoverRaw, 1)} °C` : "—"} subtext={crossoverInRange ? "Cooling further gains little at this exposure" : `outside the ${T_MIN.toString().replace("-", "−")}…${T_MAX} °C range`} />
+        <ResultCard label="Dark Current Density at 25 °C" value={`${fmt(density, 3)} pA/cm²`} subtext={`q·R/p² for a ${pitch} µm pixel`} />
+        <ResultCard label="Full-Well Density" value={`${fmt(m.wellDensity / 1e12, 0)} e⁻/µm²`} subtext="Full well per pixel area" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2 mb-8">
@@ -129,7 +129,7 @@ export default function SensorDesignPage() {
         <ChartPanel data={darkChart} layout={{ xaxis: { title: "Sensor temperature (°C)", gridcolor: "#374151" }, yaxis: { title: "Noise per exposure (e⁻ rms)", gridcolor: "#374151", type: "log" } }} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 text-sm text-gray-300 font-mono space-y-1">
+      <div className="bg-module rounded-lg p-4 text-sm text-legend font-mono space-y-1">
         <p>S = QE·N; D = R₂₅·2^((T − 25 °C)/T_d)·t; σ_q = Δ/√12, Δ in e⁻/DN</p>
         <p>SNR = S / √(S + D + σ_read² + σ_q²)</p>
         <p>DR = 20·log₁₀((S_max − D)/σ_floor), S_max = min(FW, K·(2^bits − 1)), σ_floor = √(σ_read² + D + σ_q²)</p>

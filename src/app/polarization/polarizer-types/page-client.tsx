@@ -66,17 +66,17 @@ export default function PolarizerTypesPage() {
   return (
     <>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Inputs</h2>
           <div className="space-y-3">
             <ValidatedNumberInput label="Input power (mW)" value={powerIn} onChange={setPower} min={0} max={1e6} step="any" />
             <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthIn} onChange={setWavelength} min={100} max={50000} step="1" />
-            <label className="block text-sm text-gray-300">
+            <label className="block text-sm text-legend">
               Input polarization
               <select
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                className="mt-1 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white"
+                className="mt-1 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend"
               >
                 {(Object.keys(INPUTS) as Input[]).map((k) => (
                   <option key={k} value={k}>
@@ -90,17 +90,17 @@ export default function PolarizerTypesPage() {
           <div className="space-y-1">
             {POLARIZER_IDS.map((id) => (
               <label key={id} className="flex items-center gap-2 text-sm cursor-pointer">
-                <input type="checkbox" checked={selected.includes(id)} onChange={() => toggle(id)} className="accent-blue-500" />
+                <input type="checkbox" checked={selected.includes(id)} onChange={() => toggle(id)} className="accent-phosphor-dim" />
                 {POLARIZERS[id].name}
-                {!coversWavelength(POLARIZERS[id], lambda) && <span className="text-xs text-gray-500">(not at {fix(lambda / NM, 0)} nm)</span>}
+                {!coversWavelength(POLARIZERS[id], lambda) && <span className="text-xs text-legend-3">(not at {fix(lambda / NM, 0)} nm)</span>}
               </label>
             ))}
           </div>
         </div>
 
-        <div className="lg:col-span-2 bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="lg:col-span-2 bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-1">Extinction ratio (dB)</h2>
-          <p className="text-xs text-gray-400 mb-3">
+          <p className="text-xs text-legend-2 mb-3">
             Catalogue minimum, 10·log₁₀(k₁/k₂). Grey bars: the type&apos;s range doesn&apos;t include {fix(lambda / NM, 0)} nm.
           </p>
           {rows.length > 0 ? (
@@ -109,14 +109,14 @@ export default function PolarizerTypesPage() {
               layout={{ height: 260, margin: { t: 20, b: 90, l: 55, r: 10 }, xaxis: { tickangle: -40 }, yaxis: { title: "ER (dB)" } }}
             />
           ) : (
-            <p className="text-sm text-gray-400">Select at least one polarizer.</p>
+            <p className="text-sm text-legend-2">Select at least one polarizer.</p>
           )}
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-5 mt-6">
+      <div className="bg-module border border-seam rounded-lg p-5 mt-6">
         <h2 className="text-lg font-semibold mb-1">Comparison</h2>
-        <p className="text-xs text-gray-400 mb-3">
+        <p className="text-xs text-legend-2 mb-3">
           {input === "aligned"
             ? "Output: P·k₁. Leakage: P·k₂, with the polarizer turned 90° to the input."
             : "Output: P·(k₁ + k₂)/2. Leakage: P·k₂/2, the blocked polarization in the output."}{" "}
@@ -126,7 +126,7 @@ export default function PolarizerTypesPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-gray-400 border-b border-gray-700 text-left">
+              <tr className="text-legend-2 border-b border-legend-3/35 text-left">
                 <th className="py-2 px-2">Type (item)</th>
                 <th className="py-2 px-2">Range</th>
                 <th className="py-2 px-2 text-right">ER</th>
@@ -141,12 +141,12 @@ export default function PolarizerTypesPage() {
             </thead>
             <tbody>
               {rows.map(({ id, spec, f, out, leak, covers }) => (
-                <tr key={id} className={`border-b border-gray-800 align-top ${covers ? "" : "text-gray-500"}`}>
+                <tr key={id} className={`border-b border-seam align-top ${covers ? "" : "text-legend-3"}`}>
                   <td className="py-2 px-2">
-                    <a href={spec.url} target="_blank" rel="noopener noreferrer" className="font-medium text-blue-400 hover:underline">
+                    <a href={spec.url} target="_blank" rel="noopener noreferrer" className="font-medium text-legend hover:underline">
                       {spec.name}
                     </a>
-                    <div className="text-xs text-gray-400">
+                    <div className="text-xs text-legend-2">
                       {spec.item}, {spec.material}
                       {spec.outputs === 2 ? ", two outputs" : ""}
                     </div>
@@ -157,8 +157,8 @@ export default function PolarizerTypesPage() {
                   </td>
                   <td className="py-2 px-2 text-right whitespace-nowrap">
                     {spec.er.toLocaleString("en-US")}:1
-                    <div className="text-xs text-gray-400">{fix(f.erDb, 1)} dB</div>
-                    {spec.erNote && <div className="text-xs text-gray-400">{spec.erNote}</div>}
+                    <div className="text-xs text-legend-2">{fix(f.erDb, 1)} dB</div>
+                    {spec.erNote && <div className="text-xs text-legend-2">{spec.erNote}</div>}
                   </td>
                   <td className="py-2 px-2 text-right">{fix(f.dop, 6)}</td>
                   <td className="py-2 px-2 text-right whitespace-nowrap">
@@ -185,15 +185,15 @@ export default function PolarizerTypesPage() {
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-gray-500 mt-3">
+        <p className="text-xs text-legend-3 mt-3">
           Thorlabs catalogue values for one product family per type, read 2026-10-23. Damage thresholds hold only at their
           test wavelength and pulse length; CW thresholds are linear power densities (power ÷ beam diameter).
         </p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-5 mt-6">
+      <div className="bg-module border border-seam rounded-lg p-5 mt-6">
         <h2 className="text-lg font-semibold mb-3">Key formulas</h2>
-        <div className="space-y-2 text-sm text-gray-300 font-mono">
+        <div className="space-y-2 text-sm text-legend font-mono">
           <p>ER = k₁/k₂, &nbsp;ER (dB) = 10·log₁₀(k₁/k₂)</p>
           <p>Aligned linear input: output P·k₁; turned 90°: P·k₂</p>
           <p>Unpolarized input: output P·(k₁ + k₂)/2, DOP = (k₁ − k₂)/(k₁ + k₂) = (ER − 1)/(ER + 1)</p>

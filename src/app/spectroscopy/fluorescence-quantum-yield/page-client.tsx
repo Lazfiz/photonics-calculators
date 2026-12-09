@@ -61,22 +61,22 @@ export default function FluorescenceQuantumYieldPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Quantum Yield Φ_s" value={overOne ? `${fmt(phi)} (> 1)` : fmt(phi)} tone={overOne ? "red" : "blue"}
+        <ResultCard label="Quantum Yield Φ_s" value={overOne ? `${fmt(phi)} (> 1)` : fmt(phi)} status={overOne ? "red" : "blue"}
           subtext={reason ? `undefined: ${reason}` : overOne ? "above 1: the inputs are inconsistent (check standard, absorbances, detector)" : `${fmt(phi * 100, 3)} %, absorptance form`} />
-        <ResultCard label="Absorbance-Ratio Approximation" value={fmt(phiLinear)} tone="purple"
+        <ResultCard label="Absorbance-Ratio Approximation" value={fmt(phiLinear)}
           subtext={Number.isFinite(linearError) ? `A_ref/A_s in place of f_ref/f_s: ${linearError >= 0 ? "+" : ""}${fmt(linearError * 100, 3)} %` : "—"} />
-        <ResultCard label="Absorbed Fractions f = 1 − 10^(−A)" value={`${fmt(fS, 4)} / ${fmt(fR, 4)}`} tone="green" subtext="sample / reference" />
-        <ResultCard label="Refractive-Index Factor (n_s/n_ref)²" value={fmt((q.sampleIndex / q.referenceIndex) ** 2)} tone={highA ? "orange" : "gray"}
+        <ResultCard label="Absorbed Fractions f = 1 − 10^(−A)" value={`${fmt(fS, 4)} / ${fmt(fR, 4)}`} subtext="sample / reference" />
+        <ResultCard label="Refractive-Index Factor (n_s/n_ref)²" value={fmt((q.sampleIndex / q.referenceIndex) ** 2)} status={highA ? "orange" : "gray"}
           subtext={highA ? "A > 0.1: inner-filter effects likely, dilute the samples" : "A ≤ 0.1: inner-filter effects small"} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 space-y-1">
-        <p className="font-mono text-blue-400">Φ_s = Φ_ref · (F_s / F_ref) · (f_ref / f_s) · (n_s² / n_ref²),  f = 1 − 10^(−A)</p>
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend space-y-1">
+        <p className="font-mono text-legend">Φ_s = Φ_ref · (F_s / F_ref) · (f_ref / f_s) · (n_s² / n_ref²),  f = 1 − 10^(−A)</p>
         <p>F is the integrated, spectrally corrected emission, measured with the same excitation wavelength, slit widths and geometry for sample and reference. f is the fraction of excitation light absorbed; the common A_ref/A_s form is its small-absorbance limit and errs when the two absorbances differ.</p>
-        <p className="text-gray-400">Keep A ≲ 0.1 (1 cm cell) so that the excitation is uniform through the cell and reabsorption of the emission is negligible; the absorptance does not correct for either. Recommended standards and their yields are reviewed by Brouwer (2011).</p>
+        <p className="text-legend-2">Keep A ≲ 0.1 (1 cm cell) so that the excitation is uniform through the cell and reabsorption of the emission is negligible; the absorptance does not correct for either. Recommended standards and their yields are reviewed by Brouwer (2011).</p>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <ChartPanel data={chart} layout={{
           paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#d1d5db" },
           title: { text: "Absorptance vs Its Linear Approximation", font: { color: "white" } },

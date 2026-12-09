@@ -96,7 +96,7 @@ export default function BlockingFilterCalculator({ type, defaults, blockName, pa
         <ValidatedNumberInput label="Periods per stack (N)" value={periods} onChange={setPairs} min={1} max={40} step="1" />
       </div>
 
-      <div className="space-y-1 mb-6 text-sm text-yellow-400">
+      <div className="space-y-1 mb-6 text-sm text-signal">
         {!indicesOk && <p>Set n<sub>H</sub> above n<sub>L</sub>: the stacks need an index contrast.</p>}
         {!bandsOk && <p>Each band needs &quot;from&quot; below &quot;to&quot;.</p>}
         {tooBig && <p>{centres.length} stacks × {periods} periods is too many to compute here; narrow the band or use fewer periods.</p>}
@@ -107,32 +107,32 @@ export default function BlockingFilterCalculator({ type, defaults, blockName, pa
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Mean R, {blockFrom}–{blockTo} nm</p>
-          <p className="text-2xl font-bold text-red-400">{pct(results?.block.mean ?? NaN)}</p>
-          <p className="text-sm text-gray-500 mt-1">Lowest R in the band: {pct(results?.block.min ?? NaN, 1)}</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Mean R, {blockFrom}–{blockTo} nm</p>
+          <p className="text-2xl font-bold text-legend">{pct(results?.block.mean ?? NaN)}</p>
+          <p className="text-sm text-legend-3 mt-1">Lowest R in the band: {pct(results?.block.min ?? NaN, 1)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Mean T, {passFrom}–{passTo} nm</p>
-          <p className="text-2xl font-bold text-blue-400">{pct(results?.pass.mean ?? NaN, 1)}</p>
-          <p className="text-sm text-gray-500 mt-1">Lowest T in the band: {pct(results?.pass.min ?? NaN, 1)}</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Mean T, {passFrom}–{passTo} nm</p>
+          <p className="text-2xl font-bold text-legend">{pct(results?.pass.mean ?? NaN, 1)}</p>
+          <p className="text-sm text-legend-3 mt-1">Lowest T in the band: {pct(results?.pass.min ?? NaN, 1)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">50 % point (edge)</p>
-          <p className="text-2xl font-bold text-green-400">{results && Number.isFinite(results.edge) ? `${(results.edge / NM).toFixed(1)} nm` : "—"}</p>
-          <p className="text-sm text-gray-500 mt-1">Between the blocked and transmitted bands</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">50 % point (edge)</p>
+          <p className="text-2xl font-bold text-legend">{results && Number.isFinite(results.edge) ? `${(results.edge / NM).toFixed(1)} nm` : "—"}</p>
+          <p className="text-sm text-legend-3 mt-1">Between the blocked and transmitted bands</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6 space-y-1">
-        <p className="text-gray-300">
-          Stacks: <span className="text-blue-400 font-mono">{centres.length}</span> × {periods} periods,{" "}
+      <div className="bg-module rounded p-4 mb-6 space-y-1">
+        <p className="text-legend">
+          Stacks: <span className="text-legend font-mono">{centres.length}</span> × {periods} periods,{" "}
           {type === "long-pass" ? "(H/2 L H/2)" : "(L/2 H L/2)"}<sup>N</sup>, quarter waves at λ₀ ={" "}
-          <span className="text-blue-400 font-mono">{centres.map((c) => (c / NM).toFixed(1)).join(", ") || "—"} nm</span>{" "}
+          <span className="text-legend font-mono">{centres.map((c) => (c / NM).toFixed(1)).join(", ") || "—"} nm</span>{" "}
           (from the incident side)
         </p>
-        <p className="text-gray-300">Layers: <span className="text-blue-400 font-mono">{ready ? stack.layers.length : "—"}</span></p>
-        <p className="text-gray-300 text-xs mt-2">
+        <p className="text-legend">Layers: <span className="text-legend font-mono">{ready ? stack.layers.length : "—"}</span></p>
+        <p className="text-legend text-xs mt-2">
           One stack reflects g = λ₀/λ in 1 ± Δg, Δg = (2/π) asin((n<sub>H</sub> − n<sub>L</sub>)/(n<sub>H</sub> + n<sub>L</sub>)) = {Number.isFinite(dg) ? dg.toFixed(4) : "—"}.
           K = ⌈ln(λ<sub>to</sub>/λ<sub>from</sub>) / ln((1 + Δg)/(1 − Δg))⌉ stacks with λ₀ from λ<sub>from</sub>(1 + Δg) to λ<sub>to</sub>(1 − Δg)
           cover the blocked band with overlapping zones. Each stack also reflects near λ₀/3.

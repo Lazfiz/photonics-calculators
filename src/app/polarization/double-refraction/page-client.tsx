@@ -78,7 +78,7 @@ export default function DoubleRefractionPage() {
 
   return (
     <>
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 text-gray-300 text-sm font-mono space-y-1">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6 text-legend text-sm font-mono space-y-1">
         <p>1/n(θ)² = cos²θ/n<sub>o</sub>² + sin²θ/n<sub>e</sub>² &nbsp;(θ: wave normal to optic axis)</p>
         <p>tan θ<sub>S</sub> = (n<sub>o</sub>²/n<sub>e</sub>²) tan θ, &nbsp;ρ = θ<sub>S</sub> − θ &nbsp;(ρ &gt; 0: ray turned away from the axis)</p>
         <p>k<sub>x</sub> = sin θ<sub>i</sub> conserved; e wave: k<sub>⊥</sub>²/n<sub>e</sub>² + k<sub>∥</sub>²/n<sub>o</sub>² = 1</p>
@@ -100,57 +100,57 @@ export default function DoubleRefractionPage() {
       </div>
       <CrystalNote material={material} lambda={lambda} />
 
-      <p className="text-xs text-gray-500 mb-6">
+      <p className="text-xs text-legend-3 mb-6">
         The optic axis lies in the plane of incidence, tilted by the axis angle from the surface normal toward the incoming beam&apos;s
         side (+x). Both beams leave the plate parallel to the incident beam.
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">n<sub>o</sub> / n<sub>e</sub></p>
-          <p className="text-xl font-bold text-blue-400">{fix(no, 5)} / {fix(ne, 5)}</p>
-          <p className="text-xs text-gray-500">Δn = {fix(ne - no, 5)} ({ne < no ? "negative" : "positive"} uniaxial)</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">n<sub>o</sub> / n<sub>e</sub></p>
+          <p className="text-xl font-bold text-legend">{fix(no, 5)} / {fix(ne, 5)}</p>
+          <p className="text-xs text-legend-3">Δn = {fix(ne - no, 5)} ({ne < no ? "negative" : "positive"} uniaxial)</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">e wave</p>
-          <p className="text-xl font-bold text-blue-400">n = {fix(w.e.index, 5)}</p>
-          <p className="text-xs text-gray-500">wave normal {deg(w.e.axisAngle)} from the optic axis</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">e wave</p>
+          <p className="text-xl font-bold text-legend">n = {fix(w.e.index, 5)}</p>
+          <p className="text-xs text-legend-3">wave normal {deg(w.e.axisAngle)} from the optic axis</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Walk-off (e ray − e wave normal)</p>
-          <p className="text-xl font-bold text-yellow-400">{deg(rayE - w.e.waveAngle)}</p>
-          <p className="text-xs text-gray-500">largest: {deg(Math.abs(peak.rho))} at θ = {deg(peak.theta)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Walk-off (e ray − e wave normal)</p>
+          <p className="text-xl font-bold text-legend">{deg(rayE - w.e.waveAngle)}</p>
+          <p className="text-xs text-legend-3">largest: {deg(Math.abs(peak.rho))} at θ = {deg(peak.theta)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Refraction angles (from the normal)</p>
-          <p className="text-sm font-mono text-gray-200">o ray {deg(w.o.waveAngle)}</p>
-          <p className="text-sm font-mono text-gray-200">e wave normal {deg(w.e.waveAngle)}</p>
-          <p className="text-sm font-mono text-gray-200">e ray {deg(rayE)}</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Refraction angles (from the normal)</p>
+          <p className="text-sm font-mono text-legend">o ray {deg(w.o.waveAngle)}</p>
+          <p className="text-sm font-mono text-legend">e wave normal {deg(w.e.waveAngle)}</p>
+          <p className="text-sm font-mono text-legend">e ray {deg(rayE)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Beam separation after the plate</p>
-          <p className="text-xl font-bold text-green-400">{fix(separation * 1e3, 4)} mm</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Beam separation after the plate</p>
+          <p className="text-xl font-bold text-legend">{fix(separation * 1e3, 4)} mm</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <p className="text-sm text-gray-400">Retardance (e relative to o)</p>
-          <p className="text-xl font-bold text-purple-400">{fix(gammaWaves, 3)} waves</p>
-          <p className="text-xs text-gray-500">{fix(gammaWaves * 360, 1)}°; negative: the e wave leads</p>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <p className="text-sm text-legend-2">Retardance (e relative to o)</p>
+          <p className="text-xl font-bold text-legend">{fix(gammaWaves, 3)} waves</p>
+          <p className="text-xs text-legend-3">{fix(gammaWaves * 360, 1)}°; negative: the e wave leads</p>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">e index and walk-off against the wave-normal angle to the axis</h3>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">e index and walk-off against the wave-normal angle to the axis</h3>
           <ChartPanel bare data={axisChart} layout={layout("θ from optic axis (°)", "n(θ)", "Walk-off ρ (°)")} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-          <h3 className="text-sm text-gray-400 mb-2">Separation and retardance against the angle of incidence</h3>
+        <div className="bg-module border border-seam rounded-lg p-4">
+          <h3 className="text-sm text-legend-2 mb-2">Separation and retardance against the angle of incidence</h3>
           <ChartPanel bare data={incidenceChart} layout={layout("Angle of incidence (°)", "Separation (mm)", "Retardance (waves)")} />
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4">
-        <h3 className="text-sm text-gray-400 mb-2">Retardance against wavelength (this plate and geometry)</h3>
+      <div className="bg-module rounded-lg p-4">
+        <h3 className="text-sm text-legend-2 mb-2">Retardance against wavelength (this plate and geometry)</h3>
         <ChartPanel data={spectralChart} layout={layout("Wavelength (nm)", "Retardance (waves)")} />
       </div>
     </>

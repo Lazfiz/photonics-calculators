@@ -77,33 +77,33 @@ export default function FogAttenuationPage() {
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={400} max={2000} />
         <ValidatedNumberInput label="Link range (km)" value={range} onChange={setRange} min={0.001} max={50} step="0.1" />
         <div>
-          <label htmlFor="fog-model" className="block text-sm text-gray-400 mb-1">Model</label>
+          <label htmlFor="fog-model" className="block text-sm text-legend-2 mb-1">Model</label>
           <select id="fog-model" value={model} onChange={(e) => setModel(e.target.value)}
-            className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white">
+            className="w-full bg-raised border border-legend-3/35 rounded-lg px-3 py-2 text-legend">
             {MODELS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
           </select>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-4">
-        <ResultCard label="Specific attenuation" value={`${fmt(calc.alpha)} dB/km`} tone="cyan"
+        <ResultCard label="Specific attenuation" value={`${fmt(calc.alpha)} dB/km`}
           subtext={`extinction ${fmt(calc.sigma)} km⁻¹ (Np/km)`} />
-        <ResultCard label="Path loss" value={`${fmt(calc.loss)} dB`} tone="orange" subtext={`over ${range} km`} />
-        <ResultCard label="Transmittance" value={calc.transmittance > 0 || !Number.isFinite(calc.loss) ? `${fmt(calc.transmittance * 100)} %` : "< 1e-300 %"} tone="green" />
+        <ResultCard label="Path loss" value={`${fmt(calc.loss)} dB`} subtext={`over ${range} km`} />
+        <ResultCard label="Transmittance" value={calc.transmittance > 0 || !Number.isFinite(calc.loss) ? `${fmt(calc.transmittance * 100)} %` : "< 1e-300 %"} />
         {!isAlNaboulsi(model) && (
-          <ResultCard label="Exponent q" value={fmt(calc.q)} tone="purple"
+          <ResultCard label="Exponent q" value={fmt(calc.q)}
             subtext={calc.q === 0 ? "no wavelength dependence" : `β ∝ λ^(−${fmt(calc.q)})`} />
         )}
       </div>
       {calc.outside && (
-        <p className="mb-6 text-sm text-yellow-300">
+        <p className="mb-6 text-sm text-signal">
           {isAlNaboulsi(model)
             ? "Outside the fitted range of Al Naboulsi's law (690–1550 nm, V = 50–1000 m): an extrapolation."
             : [wavelength > 1550 ? "Beyond 1550 nm the visibility laws are extrapolated." : "", visibility < 0.05 ? "Below 50 m visibility: extrapolation." : ""].filter(Boolean).join(" ")}
         </p>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-3">Specific attenuation at {wavelength} nm</h3>
         <ChartPanel bare data={plotData} layout={{
           xaxis: { title: "Visibility (km)", color: "#9ca3af", gridcolor: "#374151", type: "log" },
@@ -113,7 +113,7 @@ export default function FogAttenuationPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">Kim, Kruse: σ = σ_R(λ) + [3.912/V − σ_R(550 nm)] · (λ/550 nm)^(−q)</p>
         <p className="font-mono">Al Naboulsi: σ = (0.11478λ + 3.8367)/V (advection), (0.18126λ² + 0.13709λ + 3.7502)/V (radiation)</p>
@@ -127,7 +127,7 @@ export default function FogAttenuationPage() {
           Al Naboulsi fitted FASCOD results for advection fog (sea fog, droplet diameters near 20 µm) and radiation fog
           (inland, about 4 µm) over 690–1550 nm and V = 50–1000 m.
         </p>
-        <p className="text-gray-500">
+        <p className="text-legend-3">
           Visibility laws give a mean loss for a typical droplet size distribution; measured fog attenuation scatters
           widely around them. Not modelled: absorption bands, rain and snow, turbulence, geometric loss.
         </p>

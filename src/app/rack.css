@@ -211,6 +211,63 @@
     .bezel { padding: 6px; border-radius: 4px; }
   }
 
+  /* ---------- hubs: one calculator = one labelled key (cap with its number, name and line beside it) ---------- */
+  .bank-keys {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .hub-key {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 2px 12px;
+    align-content: start;
+    min-height: 56px;
+    height: 100%;
+    padding: 8px 12px 9px 8px;
+    color: var(--color-legend);
+    text-decoration: none;
+    background: #221f1c;
+    border: 1px solid var(--color-seam);
+    border-radius: 3px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+  .hub-key-cap {
+    grid-row: span 2;
+    display: grid;
+    place-content: center;
+    height: 40px;
+    font: 500 11px/1 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-legend-2);
+    background: linear-gradient(#3a3732, #2d2b27);
+    border: 1px solid #0b0a09;
+    border-radius: 3px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 0 #0b0a09;
+  }
+  .hub-key-name { font-size: 14px; font-weight: 700; line-height: 1.3; }
+  .hub-key-desc { font-size: 13px; line-height: 1.45; color: var(--color-legend-2); }
+  .hub-key:hover { background: var(--color-raised); }
+  .hub-key:hover .hub-key-name { text-decoration: underline; text-underline-offset: 3px; }
+  .hub-key:focus-visible { outline: 2px solid var(--color-phosphor); outline-offset: 2px; }
+  .hub-key:active .hub-key-cap { transform: translateY(1px); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6); }
+
+  /* laser-warning placard: the one orange panel, black legend */
+  .placard {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 16px;
+    align-items: start;
+    padding: 16px 18px;
+    color: var(--color-ink);
+    background: var(--color-signal);
+    border: 3px solid var(--color-ink);
+    border-radius: 4px;
+    box-shadow: 0 0 0 2px var(--color-signal);
+  }
+  .placard > svg { width: 36px; height: 36px; margin-top: 2px; }
+
   /* ---------- calculator pages: less chrome deeper in ---------- */
   /* plain panel: a module face without screws, for the nameplate, notes and references */
   .panel {

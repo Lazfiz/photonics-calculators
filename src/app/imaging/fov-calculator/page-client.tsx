@@ -12,8 +12,8 @@ const um = 1e-6;
 const nm = 1e-9;
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -57,7 +57,7 @@ export default function FOVCalculatorPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Sensor width (mm)" value={sensorWRaw} onChange={setSensorW} min={0.5} max={100} step="any" />
           <ValidatedNumberInput label="Sensor height (mm)" value={sensorHRaw} onChange={setSensorH} min={0.5} max={100} step="any" />
           <ValidatedNumberInput label="Magnification at the sensor (×)" value={magRaw} onChange={setMag} min={0.01} max={200} step="any" />
@@ -66,24 +66,24 @@ export default function FOVCalculatorPage() {
           <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={200} max={2000} step="any" />
           <ValidatedNumberInput label="Eyepiece field number (mm)" value={fieldNumberRaw} onChange={setFieldNumber} min={1} max={30} step="any" />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
-          {row("FOV width, sensor/M", fmt(fov.width / mm, 4, " mm"), "text-blue-400")}
-          {row("FOV height", fmt(fov.height / mm, 4, " mm"), "text-green-400")}
-          {row("FOV diagonal", fmt(fov.diagonal / mm, 4, " mm"), "text-yellow-400")}
-          {row("Pixel footprint p/M", fmt(footprintNm, 1, " nm"), "text-purple-400")}
+          {row("FOV width, sensor/M", fmt(fov.width / mm, 4, " mm"), "text-legend")}
+          {row("FOV height", fmt(fov.height / mm, 4, " mm"), "text-legend")}
+          {row("FOV diagonal", fmt(fov.diagonal / mm, 4, " mm"), "text-legend")}
+          {row("Pixel footprint p/M", fmt(footprintNm, 1, " nm"), "text-legend")}
           {row("Nyquist pixel λ/(4NA)", fmt(nyquistNm, 1, " nm"))}
           {row("Magnification for Nyquist", fmt(nyquistMag, 1, "×"))}
           {row("Eyepiece field FN/M", fmt(eyepieceFieldMm, 3, " mm"))}
-          <p className="text-sm text-purple-400">The camera is {verdict}.</p>
-          <p className="text-xs text-gray-500">
+          <p className="text-sm text-legend">The camera is {verdict}.</p>
+          <p className="text-xs text-legend-3">
             The incoherent image carries spatial frequencies up to 2NA/λ; sampling them at Nyquist needs an object-side
             pixel no larger than λ/(4NA). The eyepiece field is the field stop FN seen through the objective.
           </p>
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h2 className="text-lg font-semibold mb-4">Field of view vs magnification</h2>
         <ChartPanel bare data={chart} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" },

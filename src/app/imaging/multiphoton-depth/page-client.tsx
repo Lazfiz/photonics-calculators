@@ -57,7 +57,7 @@ export default function MultiphotonDepthPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <div>
             <ValidatedNumberInput label="Objective NA" value={na} onChange={setNa} min={0.2} max={1.5} step="0.01" />
           </div>
@@ -84,18 +84,18 @@ export default function MultiphotonDepthPage() {
           </div>
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
-          {!valid && <p className="text-sm text-yellow-300" role="status">The NA must be smaller than the refractive index.</p>}
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">1P equivalent λ (½ excitation)</span><span className="font-mono text-blue-400">{(wavelength / 2).toFixed(0)} nm</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Lateral FWHM (2P)</span><span className="font-mono text-green-400">{fmt(results.lateral, 0, "nm")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Axial FWHM (2P)</span><span className="font-mono text-cyan-400">{fmt(results.axial, 2, "µm")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Pulse energy</span><span className="font-mono text-yellow-400">{fmt(results.pulseEnergy, 3, "nJ")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Peak power (Gaussian pulse)</span><span className="font-mono text-purple-400">{fmt(results.peakPower, 2, "kW")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Attenuation length 1/µ</span><span className="font-mono text-blue-300">{fmt(results.attenuationLength, 0, "µm")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Depth at 1% signal</span><span className="font-mono text-red-400">{fmt(results.depth1e2, 0, "µm")}</span></div>
-          <div className="flex justify-between border-b border-gray-800 pb-2"><span className="text-gray-400">Depth at 0.1% signal</span><span className="font-mono text-orange-400">{fmt(results.depth1e3, 0, "µm")}</span></div>
-          <div className="text-xs text-gray-500 mt-2 space-y-1">
+          {!valid && <p className="text-sm text-signal" role="status">The NA must be smaller than the refractive index.</p>}
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">1P equivalent λ (½ excitation)</span><span className="font-mono text-legend">{(wavelength / 2).toFixed(0)} nm</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Lateral FWHM (2P)</span><span className="font-mono text-legend">{fmt(results.lateral, 0, "nm")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Axial FWHM (2P)</span><span className="font-mono text-legend">{fmt(results.axial, 2, "µm")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Pulse energy</span><span className="font-mono text-legend">{fmt(results.pulseEnergy, 3, "nJ")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Peak power (Gaussian pulse)</span><span className="font-mono text-legend">{fmt(results.peakPower, 2, "kW")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Attenuation length 1/µ</span><span className="font-mono text-legend">{fmt(results.attenuationLength, 0, "µm")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Depth at 1% signal</span><span className="font-mono text-legend">{fmt(results.depth1e2, 0, "µm")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Depth at 0.1% signal</span><span className="font-mono text-legend">{fmt(results.depth1e3, 0, "µm")}</span></div>
+          <div className="text-xs text-legend-3 mt-2 space-y-1">
             <p>FWHM = 2√(ln 2)·ω; ω_xy = 0.320λ/(√2 NA) (NA ≤ 0.7) or 0.325λ/(√2 NA^0.91); ω_z = 0.532λ/(√2 (n − √(n² − NA²))) (Zipfel et al., Nat. Biotechnol. 21, 1369, 2003); the NA = 0.7 branch switch jumps ≈ 2 %, inherent to the fit.</p>
             <p>Signal ∝ exp(−2µd) at constant surface power, µ = µ_a + µ_s | Depth = −ln(fraction)/(2µ)</p>
             <p>Default µ_s = 6 mm⁻¹ (attenuation length ≈ 170 µm), a typical value for cortex near 800 nm. µ does not follow the wavelength input: enter the value for your wavelength (scattering falls at longer λ). At 1280 nm Kobat, Horton &amp; Xu reached 1.6 mm in mouse cortex, near the depth limit set by out-of-focus background (J. Biomed. Opt. 16, 106014, 2011; Theer &amp; Denk, JOSA A 23, 3139, 2006).</p>
@@ -103,7 +103,7 @@ export default function MultiphotonDepthPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h2 className="text-lg font-semibold mb-4">Signal &amp; Excitation vs Depth</h2>
         <ChartPanel bare data={plotData} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" }, xaxis: { title: "Depth (µm)", gridcolor: "#333" }, yaxis: { title: "%", gridcolor: "#333", type: "log" }, legend: { font: { size: 11 } }, margin: { l: 60, r: 20, t: 20, b: 60 } }} />
       </div>

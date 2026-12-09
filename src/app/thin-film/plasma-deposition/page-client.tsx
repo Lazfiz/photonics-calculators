@@ -67,21 +67,21 @@ export default function PlasmaDepositionPage() {
       </div>
 
       {errors.length > 0 && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">No result: {errors.join("; ")}.</p>
+        <p className="mb-6 text-sm text-signal" role="status">No result: {errors.join("; ")}.</p>
       )}
       {d && noRoot && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           No result: at this pressure and chamber size particle balance needs Tₑ outside {TE_MIN}–{TE_MAX} eV, outside this model.
         </p>
       )}
       {d && !noRoot && (d.Te <= TE_FIT_MIN || d.Te > TE_FIT_MAX) && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           Tₑ = {fmt(d.Te, 2, " eV")} lies outside the {TE_FIT_MIN}–{TE_FIT_MAX}{" "}eV range of the argon rate-constant fits
           (Lieberman &amp; Lichtenberg Table 3.3): extrapolated.
         </p>
       )}
       {d && !noRoot && !lowPressureRegime(d, R, l, gasTemp) && (
-        <p className="mb-6 text-sm text-gray-400">
+        <p className="mb-6 text-sm text-legend-2">
           Collisional regime: λᵢ = {fmt(d.lambdaI * 1e3, 2, " mm")} is below (Tᵢ/Tₑ)·max(R, l) ={" "}
           {fmt(((gasTemp * k_B_eV) / d.Te) * Math.max(R, l) * 1e3, 2, " mm")}, so the ions diffuse to the walls and the
           diffusion term sets h<sub>l</sub> and h<sub>R</sub>. The ion energy assumes a collisionless sheath; once λᵢ is
@@ -91,12 +91,12 @@ export default function PlasmaDepositionPage() {
 
       {d && !noRoot && (
         <div className="grid gap-4 sm:grid-cols-3 mb-6">
-          <ResultCard label="Electron temperature Tₑ" value={fmt(d.Te, 2, " eV")} tone="yellow" subtext="particle balance K_iz/u_B = 1/(n_g d_eff)" />
-          <ResultCard label="Centre plasma density n₀" value={fmtExp(d.n0, 2, " m⁻³")} tone="green" subtext="P_abs / (e u_B A_eff E_T)" />
+          <ResultCard label="Electron temperature Tₑ" value={fmt(d.Te, 2, " eV")} subtext="particle balance K_iz/u_B = 1/(n_g d_eff)" />
+          <ResultCard label="Centre plasma density n₀" value={fmtExp(d.n0, 2, " m⁻³")} subtext="P_abs / (e u_B A_eff E_T)" />
           <ResultCard
             label="Ion current density at the electrode"
             value={fmt(q * d.ionFluxAxial * 1e2, 1, " µA/cm²")}
-            tone="cyan"
+
             subtext={`flux h_l n₀ u_B = ${fmtExp(d.ionFluxAxial, 2, " m⁻² s⁻¹")}`}
           />
           <ResultCard label="Ion energy at a floating substrate" value={fmt(d.Ei, 1, " eV")} subtext="V_s + Tₑ/2, V_s = Tₑ ln √(M/2πm)" />
@@ -108,8 +108,8 @@ export default function PlasmaDepositionPage() {
         </div>
       )}
 
-      <div className="bg-gray-900 rounded p-4 mb-6 text-sm text-gray-400">
-        <p className="font-semibold text-gray-200 mb-2">Model</p>
+      <div className="bg-module rounded p-4 mb-6 text-sm text-legend-2">
+        <p className="font-semibold text-legend mb-2">Model</p>
         <p>λᵢ = 1/(n<sub>g</sub>σᵢ), σᵢ = 10⁻¹⁸ m²; D<sub>a</sub> = Dᵢ(1 + Tₑ/Tᵢ), Dᵢ = eTᵢλᵢ/(M v̄ᵢ), Tᵢ = T<sub>gas</sub></p>
         <p>h<sub>l</sub> = 0.86 [3 + l/2λᵢ + (0.86 l u<sub>B</sub>/πD<sub>a</sub>)²]<sup>−½</sup>, h<sub>R</sub> = 0.80 [4 + R/λᵢ + (0.80 R u<sub>B</sub>/χ₀₁J₁(χ₀₁)D<sub>a</sub>)²]<sup>−½</sup></p>
         <p>d<sub>eff</sub> = Rl / (2(Rh<sub>l</sub> + lh<sub>R</sub>)); A<sub>eff</sub> = 2πR(Rh<sub>l</sub> + lh<sub>R</sub>)</p>
@@ -120,7 +120,7 @@ export default function PlasmaDepositionPage() {
           low-pressure and the diffusion (high-pressure) solutions. The substrate sits on an end wall (an electrode). The wall is floating; an rf-biased or self-biased electrode
           (capacitive discharge) draws the same ion flux but at the bias voltage, set by the matching and the electrode areas. Deposition
           gases (SiH₄, O₂, N₂) attach electrons and change Tₑ and the loss channels, so the page models the argon carrier only.
-          The ion current density is what the <Link className="text-blue-400 underline" href="/thin-film/ion-assisted-deposition">ion-assisted deposition</Link> page takes.
+          The ion current density is what the <Link className="text-legend underline" href="/thin-film/ion-assisted-deposition">ion-assisted deposition</Link> page takes.
         </p>
       </div>
 
@@ -131,7 +131,7 @@ export default function PlasmaDepositionPage() {
         yaxis2: { title: "n₀ (10¹⁶ m⁻³)", gridcolor: "#374151", overlaying: "y", side: "right" },
         margin: { t: 20, b: 40, l: 50, r: 60 }, autosize: true,
       }} />
-      <p className="text-gray-500 text-xs mt-2 text-center">
+      <p className="text-legend-3 text-xs mt-2 text-center">
         0.1–100 mTorr at the current power and chamber; pressures where Tₑ leaves the {TE_FIT_MIN}–{TE_FIT_MAX} eV rate-constant fits are left out.
       </p>
     </>

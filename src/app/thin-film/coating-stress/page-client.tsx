@@ -71,19 +71,19 @@ export default function CoatingStressPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <ResultCard label="Curvature, 1 layer" value={`${fmtKappa(kappa1)} m⁻¹`} tone="blue" subtext={`R = ${fmtRadius(kappa1)}, ${shape(kappa1)}`} />
-        <ResultCard label={`Curvature, ${numLayers} layers`} value={`${fmtKappa(kappaN)} m⁻¹`} tone="green" subtext={`R = ${fmtRadius(kappaN)}, ${shape(kappaN)}`} />
+        <ResultCard label="Curvature, 1 layer" value={`${fmtKappa(kappa1)} m⁻¹`} subtext={`R = ${fmtRadius(kappa1)}, ${shape(kappa1)}`} />
+        <ResultCard label={`Curvature, ${numLayers} layers`} value={`${fmtKappa(kappaN)} m⁻¹`} subtext={`R = ${fmtRadius(kappaN)}, ${shape(kappaN)}`} />
       </div>
 
       {thicknessRatio > 0.05 && (
-        <p className="text-sm text-amber-400 mb-6">
+        <p className="text-sm text-signal mb-6">
           The coating is {(thicknessRatio * 100).toPrecision(2)}{" "}% as thick as the substrate. Stoney&apos;s equation assumes
           t<sub>f</sub> ≪ t<sub>s</sub>, and its error grows with t<sub>f</sub>/t<sub>s</sub>, so treat the curvature as an
           estimate.
         </p>
       )}
 
-      <h3 className="text-lg font-semibold mb-3 text-gray-200">Curvature vs Number of Layers</h3>
+      <h3 className="text-lg font-semibold mb-3 text-legend">Curvature vs Number of Layers</h3>
       <ChartPanel data={layerData} layout={{
         paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#9ca3af" },
         xaxis: { title: "Number of layers", gridcolor: "#374151" },
@@ -93,7 +93,7 @@ export default function CoatingStressPage() {
         legend: { x: 0.02, y: 0.98 },
       }} />
 
-      <h3 className="text-lg font-semibold mb-3 mt-6 text-gray-200">Curvature vs Layer Thickness ({numLayers} layers)</h3>
+      <h3 className="text-lg font-semibold mb-3 mt-6 text-legend">Curvature vs Layer Thickness ({numLayers} layers)</h3>
       <ChartPanel data={thicknessData} layout={{
         paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#9ca3af" },
         xaxis: { title: "Layer thickness (nm)", gridcolor: "#374151" },
@@ -101,9 +101,9 @@ export default function CoatingStressPage() {
         margin: { t: 20, b: 40, l: 60, r: 20 }, autosize: true,
       }} />
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mt-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mt-8">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">κ = 6 σ<sub>f</sub> d<sub>f</sub> N (1 − ν<sub>s</sub>) / (E<sub>s</sub> t<sub>s</sub>²)</p>
           <p>
             Stoney&apos;s equation with the substrate&apos;s biaxial modulus E<sub>s</sub>/(1 − ν<sub>s</sub>) (Janssen et al.,

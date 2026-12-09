@@ -48,16 +48,16 @@ export default function DarkNoiseTemperaturePage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
         <ValidatedNumberInput label="Dark Current at 25 °C (nA)" value={darkCurrent25Raw} onChange={setDarkCurrent25} min={1e-6} max={1e6} step="0.1" />
         <ValidatedNumberInput label="Noise Bandwidth (Hz)" value={bandwidthRaw} onChange={setBandwidth} min={1e-3} max={1e10} step="1" />
-        <label className="block text-sm text-gray-300">
+        <label className="block text-sm text-legend">
           <span className="mb-1 block">Dark-current mechanism</span>
-          <select value={mechanism} onChange={e => setMechanism(e.target.value)} className="w-full rounded bg-gray-800 border border-gray-700 px-3 py-2 text-white">
+          <select value={mechanism} onChange={e => setMechanism(e.target.value)} className="w-full rounded bg-raised border border-legend-3/35 px-3 py-2 text-legend">
             <option value="generation">Depletion generation (∝ n_i)</option>
             <option value="diffusion">Diffusion (∝ n_i²)</option>
           </select>
         </label>
-        <label className="block text-sm text-gray-300">
+        <label className="block text-sm text-legend">
           <span className="mb-1 block">Band gap</span>
-          <select value={gapModel} onChange={e => setGapModel(e.target.value)} className="w-full rounded bg-gray-800 border border-gray-700 px-3 py-2 text-white">
+          <select value={gapModel} onChange={e => setGapModel(e.target.value)} className="w-full rounded bg-raised border border-legend-3/35 px-3 py-2 text-legend">
             <option value="fixed">Fixed E_g (enter below; Si ≈ 1.20 eV fits E_g(T))</option>
             <option value="si">Si, Varshni E_g(T)</option>
             <option value="ge">Ge, Varshni E_g(T)</option>
@@ -66,16 +66,16 @@ export default function DarkNoiseTemperaturePage() {
         {gapModel === "fixed" ? (
           <ValidatedNumberInput label="Band Gap E_g (eV)" value={egRaw} onChange={setEg} min={0.1} max={6} step="0.01" />
         ) : (
-          <p className="text-sm text-gray-400 self-end pb-2">E_g(25 °C) = {gap25.toFixed(4)} eV, E_g(−40 °C) = {gapCold.toFixed(4)} eV</p>
+          <p className="text-sm text-legend-2 self-end pb-2">E_g(25 °C) = {gap25.toFixed(4)} eV, E_g(−40 °C) = {gapCold.toFixed(4)} eV</p>
         )}
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Dark @ 25 °C" value={fmtA(dark25)} tone="blue" />
-        <ResultCard label="Shot noise @ 25 °C" value={`${fmtA(noise25)} rms`} tone="yellow" subtext={`in ${bandwidth} Hz`} />
-        <ResultCard label="Dark @ −40 °C" value={fmtA(darkCold)} tone="green" />
-        <ResultCard label="Ratio (80 / −40 °C)" value={`×${ratio.toExponential(1)}`} tone="red" />
+        <ResultCard label="Dark @ 25 °C" value={fmtA(dark25)} />
+        <ResultCard label="Shot noise @ 25 °C" value={`${fmtA(noise25)} rms`} subtext={`in ${bandwidth} Hz`} />
+        <ResultCard label="Dark @ −40 °C" value={fmtA(darkCold)} />
+        <ResultCard label="Ratio (80 / −40 °C)" value={`×${ratio.toExponential(1)}`} />
       </div>
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 font-mono space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend font-mono space-y-1">
         <p>n_i ∝ T^(3/2) · exp(−E_g(T) / 2k_BT); &nbsp;I_dark ∝ n_i (generation) or n_i² (diffusion)</p>
         <p>E_g(T) = E_g(0) − αT² / (T + β) &nbsp;(Varshni)</p>
         <p>i_n = √(2q · I_dark · Δf)</p>

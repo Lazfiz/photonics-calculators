@@ -54,30 +54,30 @@ export default function HeatMirrorPage() {
         <ValidatedNumberInput label="Surface temperature for ε (K)" value={temp} onChange={setTemp} min={200} max={600} step="1" />
       </div>
 
-      {!valid && <p className="text-yellow-400 text-sm mb-6">Set positive indices, non-negative thicknesses and a temperature in 50–1000 K.</p>}
+      {!valid && <p className="text-signal text-sm mb-6">Set positive indices, non-negative thicknesses and a temperature in 50–1000 K.</p>}
 
       {perf && bare && (
         <div className="grid gap-4 sm:grid-cols-3 mb-6">
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">Light transmittance τ<sub>v</sub> (D65)</p>
-            <p className="text-2xl font-bold text-green-400">{pct(perf.Tvis)}</p>
-            <p className="text-sm text-gray-500 mt-1">ρ<sub>v</sub> = {pct(perf.Rvis)}; bare pane {pct(bare.Tvis)}</p>
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">Light transmittance τ<sub>v</sub> (D65)</p>
+            <p className="text-2xl font-bold text-legend">{pct(perf.Tvis)}</p>
+            <p className="text-sm text-legend-3 mt-1">ρ<sub>v</sub> = {pct(perf.Rvis)}; bare pane {pct(bare.Tvis)}</p>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">Solar transmittance τ<sub>e</sub> (AM1.5 G)</p>
-            <p className="text-2xl font-bold text-amber-400">{pct(perf.Tsol)}</p>
-            <p className="text-sm text-gray-500 mt-1">ρ<sub>e</sub> = {pct(perf.Rsol)}, absorbed {pct(1 - perf.Tsol - perf.Rsol)}</p>
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">Solar transmittance τ<sub>e</sub> (AM1.5 G)</p>
+            <p className="text-2xl font-bold text-legend">{pct(perf.Tsol)}</p>
+            <p className="text-sm text-legend-3 mt-1">ρ<sub>e</sub> = {pct(perf.Rsol)}, absorbed {pct(1 - perf.Tsol - perf.Rsol)}</p>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-            <p className="text-sm text-gray-400">Normal emittance ε<sub>n</sub> at {temp} K</p>
-            <p className="text-2xl font-bold text-red-400">{Number.isFinite(perf.emittance) ? perf.emittance.toFixed(3) : "—"}</p>
-            <p className="text-sm text-gray-500 mt-1">Uncoated glass (this model): {bare.emittance.toFixed(3)}</p>
+          <div className="bg-module border border-seam rounded-lg p-6">
+            <p className="text-sm text-legend-2">Normal emittance ε<sub>n</sub> at {temp} K</p>
+            <p className="text-2xl font-bold text-legend">{Number.isFinite(perf.emittance) ? perf.emittance.toFixed(3) : "—"}</p>
+            <p className="text-sm text-legend-3 mt-1">Uncoated glass (this model): {bare.emittance.toFixed(3)}</p>
           </div>
         </div>
       )}
 
-      <div className="bg-gray-900 rounded p-4 mb-6">
-        <p className="text-gray-300 text-xs">
+      <div className="bg-module rounded p-4 mb-6">
+        <p className="text-legend text-xs">
           A heat mirror passes visible light and reflects thermal infrared: a silver film thin enough to see through (≈ 10–15 nm) reflects
           like a metal beyond about 2 µm, and the two high-index layers cancel its visible reflection (an induced-transmission filter).
           τ<sub>v</sub> and ρ<sub>v</sub> weight the pane&apos;s T and R with D65 × V(λ) (ISO 9050, EN 410), τ<sub>e</sub>{" "}with the ASTM G173 AM1.5

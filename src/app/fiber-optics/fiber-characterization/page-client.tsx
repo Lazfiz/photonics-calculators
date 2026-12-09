@@ -91,41 +91,41 @@ export default function FiberCharacterizationPage() {
       </div>
 
       {!valid && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           No mode result: the model needs n₂ &lt; n₁ and V ≥ {MIN_V} (here V = {fmt(calc.V, 3)}).
         </p>
       )}
       {valid && calc.V > LP11_CUTOFF_V && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           V = {calc.V.toFixed(2)}{" "}&gt; 2.405: LP11 is also guided at this wavelength. Mode values are for LP01.
         </p>
       )}
 
       {valid && (calc.V < MFD_FIT_V_RANGE[0] || calc.V > MFD_FIT_V_RANGE[1]) && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           V = {calc.V.toFixed(2)} is outside {MFD_FIT_V_RANGE[0]}–{MFD_FIT_V_RANGE[1]}: the Marcuse MFD fit is extrapolated; A_eff and γ use it.
         </p>
       )}
       {valid && calc.delta > WEAK_GUIDANCE_DELTA && (
-        <p className="mb-6 text-sm text-yellow-300" role="status">
+        <p className="mb-6 text-sm text-signal" role="status">
           Δ = {(calc.delta * 100).toFixed(1)}{" "}% &gt; 5 %: this is a weak-guidance (LP) model, so the mode values are approximate.
         </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <ResultCard label="V-number" value={fmt(calc.V, 3)} tone="blue" subtext={Number.isFinite(calc.V) ? (calc.V < LP11_CUTOFF_V ? "Single-mode" : "LP11 guided (theory)") : undefined} />
-        <ResultCard label="Theoretical LP11 cutoff" value={fmt(calc.cutoff_nm, 0, " nm")} tone="purple" subtext="λc from a and NA; measured fibre and cable cutoffs are lower" />
-        <ResultCard label="MFD" value={fmt(calc.mfd_um, 2, " µm")} tone="green" subtext={`Gaussian fit; Petermann II ${fmt(calc.mfdPII_um, 2, " µm")}`} />
-        <ResultCard label="Effective area" value={fmt(calc.aeff_um2, 1, " µm²")} tone="yellow" subtext="π w² (Gaussian fit)" />
-        <ResultCard label="Nonlinear γ" value={fmt(calc.gamma_perWkm, 2, " /(W·km)")} tone="purple" subtext="2πn₂/(λA_eff), n₂ = 2.6e-20 m²/W" />
-        <ResultCard label="Numerical aperture" value={fmt(calc.NA, 4)} tone="cyan" subtext={`Acceptance half-angle ${fmt(calc.acceptance_deg, 2, "°")}`} />
-        <ResultCard label="Relative index Δ" value={fmt(calc.delta * 100, 3, " %")} tone="gray" subtext="(n₁² − n₂²)/(2n₁²)" />
-        <ResultCard label="Effective index" value={fmt(calc.nEff, 5)} tone="gray" subtext={`b = ${fmt(calc.b, 4)}; ${fmt(calc.confinement * 100, 1, " %")} of power in the core`} />
-        <ResultCard label="Dispersion D" value={fmt(calc.D, 2, " ps/(nm·km)")} tone="orange" subtext="From λ₀ and S₀ you enter (datasheet), not from the geometry" />
+        <ResultCard label="V-number" value={fmt(calc.V, 3)} subtext={Number.isFinite(calc.V) ? (calc.V < LP11_CUTOFF_V ? "Single-mode" : "LP11 guided (theory)") : undefined} />
+        <ResultCard label="Theoretical LP11 cutoff" value={fmt(calc.cutoff_nm, 0, " nm")} subtext="λc from a and NA; measured fibre and cable cutoffs are lower" />
+        <ResultCard label="MFD" value={fmt(calc.mfd_um, 2, " µm")} subtext={`Gaussian fit; Petermann II ${fmt(calc.mfdPII_um, 2, " µm")}`} />
+        <ResultCard label="Effective area" value={fmt(calc.aeff_um2, 1, " µm²")} subtext="π w² (Gaussian fit)" />
+        <ResultCard label="Nonlinear γ" value={fmt(calc.gamma_perWkm, 2, " /(W·km)")} subtext="2πn₂/(λA_eff), n₂ = 2.6e-20 m²/W" />
+        <ResultCard label="Numerical aperture" value={fmt(calc.NA, 4)} subtext={`Acceptance half-angle ${fmt(calc.acceptance_deg, 2, "°")}`} />
+        <ResultCard label="Relative index Δ" value={fmt(calc.delta * 100, 3, " %")} subtext="(n₁² − n₂²)/(2n₁²)" />
+        <ResultCard label="Effective index" value={fmt(calc.nEff, 5)} subtext={`b = ${fmt(calc.b, 4)}; ${fmt(calc.confinement * 100, 1, " %")} of power in the core`} />
+        <ResultCard label="Dispersion D" value={fmt(calc.D, 2, " ps/(nm·km)")} subtext="From λ₀ and S₀ you enter (datasheet), not from the geometry" />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h3 className="text-lg font-semibold mb-3">V-number vs Wavelength</h3>
           <ChartPanel bare data={vNumberData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -135,7 +135,7 @@ export default function FiberCharacterizationPage() {
             legend: { bgcolor: "transparent", font: { color: "#9ca3af", size: 10 } },
           }} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h3 className="text-lg font-semibold mb-3">Mode Field Diameter vs Wavelength</h3>
           <ChartPanel bare data={mfdData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -147,9 +147,9 @@ export default function FiberCharacterizationPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">V = 2πa·NA/λ,  NA = √(n₁² − n₂²),  λc = 2πa·NA/2.405</p>
           <p className="font-mono">w/a = 0.65 + 1.619/V^1.5 + 2.879/V^6,  A_eff = πw²,  γ = 2πn₂/(λA_eff)</p>
           <p className="font-mono">n_eff² = n₂² + b(n₁² − n₂²),  b = W²/V²,  D = (S₀/4)(λ − λ₀⁴/λ³)</p>

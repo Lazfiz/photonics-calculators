@@ -92,7 +92,7 @@ export default function SpectralRangePage() {
       </div>
 
       {!reachable ? (
-        <div className="mb-8 rounded-lg border border-red-800 bg-red-950/40 p-4 text-sm text-red-200">
+        <div className="mb-8 rounded-lg border border-signal/50 bg-signal/10 p-4 text-sm text-legend">
           The grating cannot send {centreNm} nm to the detector centre in order {order}: mλ must stay below
           d·(1 + cos D_v) = {fmt(d * (1 + Math.cos(deviation * DEG)) * 1e9)} nm, or the incidence angle passes 90°. Use fewer lines/mm, a lower order or a
           smaller deviation angle.
@@ -100,7 +100,7 @@ export default function SpectralRangePage() {
       ) : (
         <>
           {(overlaps || order >= 2 || !Number.isFinite(cov.lambdaLow) || !Number.isFinite(cov.lambdaHigh)) && (
-            <div className="mb-6 rounded-lg border border-yellow-800 bg-yellow-950/40 p-4 text-sm text-yellow-100 space-y-1">
+            <div className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-4 text-sm text-legend space-y-1">
               {!Number.isFinite(cov.lambdaLow) && <p>The short-wavelength edge of the detector lies beyond the zero order: it gets no order-{order} light, and the zero order and order {order + 1} fall on the detector.</p>}
               {!Number.isFinite(cov.lambdaHigh) && <p>The long-wavelength edge lies past grazing diffraction (β ≥ 90°).</p>}
               {order >= 2 && Number.isFinite(cov.lambdaLow) && Number.isFinite(cov.lambdaHigh) && (
@@ -120,25 +120,25 @@ export default function SpectralRangePage() {
           )}
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-            <ResultCard label="λ at Short Edge" value={`${fmt(cov.lambdaLow * 1e9)} nm`} tone="blue" />
-            <ResultCard label="λ at Long Edge" value={`${fmt(cov.lambdaHigh * 1e9)} nm`} tone="green" />
-            <ResultCard label="Spectral Range" value={`${fmt(range * 1e9)} nm`} tone="yellow" subtext={`${fmt((range * 1e9) / pixels)} nm/pixel on average`} />
-            <ResultCard label="Reciprocal Dispersion (centre)" value={`${fmt(recip * 1e6)} nm/mm`} tone="purple" subtext="d·cos β₀ / (m·f)" />
-            <ResultCard label="Grating Angles" value={`α ${(cov.incidence / DEG).toFixed(2)}°, β₀ ${(cov.beta0 / DEG).toFixed(2)}°`} tone="cyan"
+            <ResultCard label="λ at Short Edge" value={`${fmt(cov.lambdaLow * 1e9)} nm`} />
+            <ResultCard label="λ at Long Edge" value={`${fmt(cov.lambdaHigh * 1e9)} nm`} />
+            <ResultCard label="Spectral Range" value={`${fmt(range * 1e9)} nm`} subtext={`${fmt((range * 1e9) / pixels)} nm/pixel on average`} />
+            <ResultCard label="Reciprocal Dispersion (centre)" value={`${fmt(recip * 1e6)} nm/mm`} subtext="d·cos β₀ / (m·f)" />
+            <ResultCard label="Grating Angles" value={`α ${(cov.incidence / DEG).toFixed(2)}°, β₀ ${(cov.beta0 / DEG).toFixed(2)}°`}
               subtext={`anamorphic r = ${anamorphicMagnification(cov.incidence, cov.beta0).toFixed(3)}`} />
-            <ResultCard label="Resolution δλ (centre)" value={`${fmt(resolution * 1e9, 3)} nm`} tone="red" subtext={limitedBy} />
-            <ResultCard label="Resolving Power λ/δλ" value={fmt(lc / resolution, 3)} tone="orange" />
+            <ResultCard label="Resolution δλ (centre)" value={`${fmt(resolution * 1e9, 3)} nm`} subtext={limitedBy} />
+            <ResultCard label="Resolving Power λ/δλ" value={fmt(lc / resolution, 3)} />
             <ResultCard label="Limits: slit / 2 px / diffraction" value={`${fmt(slitLimit * 1e9, 3)} / ${fmt(pixelLimit * 1e9, 3)} / ${fmt(diffLimit * 1e9, 3)} nm`}
-              tone="gray" subtext={`R = mN = ${fmt(order * grooveDensity * gratingWidth, 3)}`} />
+ subtext={`R = mN = ${fmt(order * grooveDensity * gratingWidth, 3)}`} />
           </div>
 
           {charts && (
             <>
-              <div className="bg-gray-900 rounded-lg p-4 mb-6">
+              <div className="bg-module rounded-lg p-4 mb-6">
                 <h3 className="text-lg font-semibold mb-3">Wavelength Across the Detector</h3>
                 <ChartPanel data={charts.across} layout={chartLayout("Position on detector (mm)", "Wavelength (nm)")} />
               </div>
-              <div className="bg-gray-900 rounded-lg p-4 mb-6">
+              <div className="bg-module rounded-lg p-4 mb-6">
                 <h3 className="text-lg font-semibold mb-3">Spectral Range vs Groove Density</h3>
                 <ChartPanel data={charts.vsDensity} layout={chartLayout("Groove density (lines/mm)", "Spectral range (nm)")} />
               </div>
@@ -147,7 +147,7 @@ export default function SpectralRangePage() {
         </>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">mλ_c = 2d·cos(D_v/2)·sin ψ,   α = ψ + D_v/2,   β₀ = ψ − D_v/2,   β(x) = β₀ + atan(x/f)</p>
         <p className="font-mono">δλ_slit = w·d·cos α/(m·f),   δλ_pixel = 2p·d·cos β₀/(m·f),   δλ_diff = λ/(mN)</p>
@@ -159,7 +159,7 @@ export default function SpectralRangePage() {
           largest of the slit, two-pixel and diffraction limits; aberrations, the focal-plane tilt and the real line
           shape (their convolution) are not modelled. Order m + 1 overlaps order m above λ_min(m + 1)/m.
         </p>
-        <p className="text-gray-500">
+        <p className="text-legend-3">
           Reference: C. Palmer, E. Loewen, <em>Diffraction Grating Handbook</em>, 6th ed. (Newport, 2005), ch. 2.
         </p>
       </div>

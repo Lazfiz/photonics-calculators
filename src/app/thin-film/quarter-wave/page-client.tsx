@@ -41,10 +41,10 @@ export default function QuarterWavePage() {
         <ValidatedNumberInput label="Design λ (nm)" value={designWl} onChange={setDesignWl} min={1} />
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6">
-        <p className="text-gray-300">Quarter-wave thickness d = λ/(4n) = <span className="text-blue-400 font-mono">{thickness.toFixed(1)} nm</span></p>
-        <p className="text-gray-300">Optimal n<sub>film</sub> = √(n<sub>inc</sub>·n<sub>sub</sub>) = <span className="text-blue-400 font-mono">{optimalN.toFixed(3)}</span></p>
-        <p className="text-gray-300">R at design λ = <span className="text-blue-400 font-mono">{(designR * 100).toFixed(4)}%</span></p>
+      <div className="bg-module rounded p-4 mb-6">
+        <p className="text-legend">Quarter-wave thickness d = λ/(4n) = <span className="text-legend font-mono">{thickness.toFixed(1)} nm</span></p>
+        <p className="text-legend">Optimal n<sub>film</sub> = √(n<sub>inc</sub>·n<sub>sub</sub>) = <span className="text-legend font-mono">{optimalN.toFixed(3)}</span></p>
+        <p className="text-legend">R at design λ = <span className="text-legend font-mono">{(designR * 100).toFixed(4)}%</span></p>
       </div>
 
       <ChartPanel data={chartData} layout={{ paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#9ca3af" }, xaxis: { title: "Wavelength (nm)", gridcolor: "#374151" }, yaxis: { title: "R / T", gridcolor: "#374151" }, margin: { t: 20, b: 40, l: 50, r: 20 }, autosize: true }} />

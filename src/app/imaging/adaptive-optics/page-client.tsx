@@ -9,8 +9,8 @@ import { adaptiveOpticsSummary, DM_LABELS, DM_TYPES, MAX_MODES, type DmType } fr
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between gap-4 border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between gap-4 border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono text-right ${color}`}>{value}</span>
   </div>
 );
@@ -18,7 +18,7 @@ const row = (label: string, value: string, color = "") => (
 const fmt = (x: number, digits: number, unit = "") => (Number.isFinite(x) ? `${x.toFixed(digits)}${unit}` : "—");
 
 const buttonClass = (active: boolean) =>
-  `px-3 py-2 rounded text-sm font-medium ${active ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300 hover:bg-gray-700"}`;
+  `px-3 py-2 rounded text-sm font-medium ${active ? "bg-screen text-phosphor" : "bg-raised text-legend hover:bg-legend-3/20"}`;
 
 export default function AdaptiveOpticsPage() {
   const [wavelengthRaw, setWavelength] = useURLState("wavelength", 550);
@@ -57,10 +57,10 @@ export default function AdaptiveOpticsPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={200} max={20000} step="any" />
           <ValidatedNumberInput label="D/r₀ at this wavelength" value={dr0Raw} onChange={setDr0} min={0.1} max={200} step="any" />
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-legend-3">
             r₀ grows as λ^(6/5): r₀ = 10 cm at 500 nm is 11.2 cm at 550 nm and 59 cm at 2.2 µm.
           </p>
           <ValidatedNumberInput label="Zernike modes corrected J (piston = 1)" value={modesRaw} onChange={setModes} min={1} max={MAX_MODES} step="1" />
@@ -73,24 +73,24 @@ export default function AdaptiveOpticsPage() {
           <ValidatedNumberInput label="DM stroke, surface peak-to-valley (µm)" value={strokeRaw} onChange={setStroke} min={0} max={100} step="any" />
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
           {row("Uncorrected σ² = 1.0299 (D/r₀)^(5/3)", `${fmt(open, 3, " rad²")} (${fmt(s.openRms * 1e9, 0, " nm rms")})`)}
-          {row("Strehl, uncorrected", fmt(strehlOpen, 4), "text-red-400")}
+          {row("Strehl, uncorrected", fmt(strehlOpen, 4), "text-legend")}
           {row(`Modal residual Δ${modes} (D/r₀)^(5/3)`, `${fmt(modal, 4, " rad²")} (${fmt(s.modalRms * 1e9, 1, " nm rms")})`)}
-          {row(`Strehl, ${modes} modes corrected`, fmt(strehlModal, 4), "text-blue-400")}
+          {row(`Strehl, ${modes} modes corrected`, fmt(strehlModal, 4), "text-legend")}
           {row(`DM pitch d/r₀ = (D/r₀)/${actuators}`, fmt(dr0 / actuators, 4))}
           {row(s.zonalCapped ? "Fitting error (capped at one segment)" : "Fitting error κ (d/r₀)^(5/3)", `${fmt(zonal, 4, " rad²")} (${fmt(s.zonalRms * 1e9, 1, " nm rms")})`)}
-          {row("Strehl, DM fitting limit", fmt(strehlZonal, 4), "text-green-400")}
+          {row("Strehl, DM fitting limit", fmt(strehlZonal, 4), "text-legend")}
           {s.zonalCapped && (
-            <p className="text-sm text-yellow-400">
+            <p className="text-sm text-signal">
               Fewer than ≈ 1.13 piston-only (≈ 1.19 piston + tip-tilt) segments across: κ (d/r₀)^(5/3) exceeds what one
               segment leaves, Noll&apos;s Δ₁ (D/r₀)^(5/3) (Δ₃ with tip-tilt), so the fitting error is capped there.
             </p>
           )}
-          {row("Stroke for ±3σ, tip-tilt removed", fmt(strokeNeededUm, 2, " µm"), !s.strokeShort ? "text-green-400" : "text-yellow-400")}
-          {s.strokeShort && <p className="text-sm text-yellow-400">The stroke is short of ±3σ: large excursions will saturate the mirror.</p>}
-          <p className="text-xs text-gray-500">
+          {row("Stroke for ±3σ, tip-tilt removed", fmt(strokeNeededUm, 2, " µm"), !s.strokeShort ? "text-phosphor" : "text-signal")}
+          {s.strokeShort && <p className="text-sm text-signal">The stroke is short of ±3σ: large excursions will saturate the mirror.</p>}
+          <p className="text-xs text-legend-3">
             The modal and DM rows are two separate estimates of perfect correction, not terms to add: a mirror
             with N actuators across corrects roughly the first (π/4)N² modes (three per piston + tip-tilt segment). Strehl = e^(−σ²) + (1 − e^(−σ²))/(1 +
             (D/r₀)²), the coherent core plus the seeing halo. The stroke row covers the tip-tilt-removed residual (σ² = 0.134
@@ -100,7 +100,7 @@ export default function AdaptiveOpticsPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h2 className="text-lg font-semibold mb-4">Strehl ratio vs Zernike modes corrected</h2>
         <ChartPanel bare data={chart} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" },

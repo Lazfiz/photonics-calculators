@@ -90,7 +90,7 @@ export function ChartHover({ series, box, w, h, xLabel }: { series: HoverSeries[
 
   return (
     <>
-      <svg viewBox={`0 0 ${w} ${h}`} className="absolute inset-0 h-full w-full touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded"
+      <svg viewBox={`0 0 ${w} ${h}`} className="absolute inset-0 h-full w-full touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-phosphor rounded"
         data-export="skip" tabIndex={0} aria-label="Chart values: use the left and right arrow keys to read them"
         onPointerMove={onPointer} onPointerDown={onPointer}
         onPointerLeave={(e) => e.pointerType === "mouse" && setAt(null)} onBlur={() => viaKeyboard && setAt(null)} onKeyDown={onKeyDown}>
@@ -104,13 +104,13 @@ export function ChartHover({ series, box, w, h, xLabel }: { series: HoverSeries[
         )}
       </svg>
       {at !== null && rows.length > 0 && (
-        <div className="pointer-events-none absolute z-10 w-max rounded-md border border-gray-700 bg-gray-950/95 px-2 py-1 text-xs leading-5 text-gray-200 shadow-lg"
+        <div className="pointer-events-none absolute z-10 w-max rounded-md border border-legend-3/35 bg-chassis/95 px-2 py-1 text-xs leading-5 text-legend shadow-lg"
           style={readoutPosition(at / w, box.top / h)} aria-hidden="true">
-          <div className="text-gray-400">{xLabel ? `${xLabel}: ` : ""}<span className="text-gray-100">{header}</span></div>
+          <div className="text-legend-2">{xLabel ? `${xLabel}: ` : ""}<span className="text-legend">{header}</span></div>
           {rows.map(({ s, p, si }) => (
             <div key={si} className="flex items-baseline gap-1.5">
               <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
-              <span>{s.name}: <span className="font-medium text-gray-50">{p.yText}</span></span>
+              <span>{s.name}: <span className="font-medium text-legend">{p.yText}</span></span>
             </div>
           ))}
         </div>
@@ -131,7 +131,7 @@ export function ChartActions({ svgRef, title, legend, csv }: {
   csv: () => { series: CsvSeries[]; xLabel: string; yLabel: string };
 }) {
   const stem = () => fileStem(title || `${location.pathname.split("/").filter(Boolean).pop() ?? ""}-chart`);
-  const button = "min-h-6 rounded border border-gray-700 px-2 text-xs text-gray-300 hover:bg-gray-800 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-400";
+  const button = "min-h-6 rounded border border-legend-3/35 px-2 text-xs text-legend hover:bg-raised hover:text-legend focus-visible:outline-2 focus-visible:outline-phosphor";
   return (
     <div className="flex shrink-0 gap-1.5">
       <button type="button" className={button} aria-label="Download chart as PNG image" onClick={async () => {

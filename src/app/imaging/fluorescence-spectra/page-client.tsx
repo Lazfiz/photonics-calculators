@@ -10,8 +10,8 @@ const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.i
 const fmt = (x: number, digits: number, unit = "") => (Number.isFinite(x) ? `${x.toFixed(digits)}${unit}` : "—");
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -61,8 +61,8 @@ export default function FluorescenceSpectraPage() {
 
   const select = (value: string, onChange: (v: string) => void, label: string) => (
     <div>
-      <label className="block text-sm text-gray-400 mb-1">{label}</label>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white">
+      <label className="block text-sm text-legend-2 mb-1">{label}</label>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full bg-raised border border-legend-3/35 rounded px-3 py-2 text-legend">
         {FLUOROPHORES.map((f) => (
           <option key={f.name} value={f.name}>{`${f.name}: ${f.exPeak_nm}/${f.emPeak_nm} nm, Φ ${f.quantumYield}`}</option>
         ))}
@@ -73,7 +73,7 @@ export default function FluorescenceSpectraPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           {select(dye1.name, setDye1, "Fluorophore 1 (FRET donor)")}
           {select(dye2.name, setDye2, "Fluorophore 2 (FRET acceptor)")}
           <ValidatedNumberInput label="Laser line (nm)" value={laserRaw} onChange={setLaser} min={350} max={800} step="1" />
@@ -84,11 +84,11 @@ export default function FluorescenceSpectraPage() {
           <ValidatedNumberInput label="Donor–acceptor distance r (nm)" value={rRaw} onChange={setR} min={0.5} max={20} step="0.1" />
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
           {dyes.map(({ f, ex, inFilter }, i) => (
             <div key={i} className="space-y-2">
-              <p className={`text-sm font-semibold ${i === 0 ? "text-green-400" : "text-red-400"}`}>{f.name}</p>
+              <p className={`text-sm font-semibold ${i === 0 ? "text-phosphor" : "text-signal"}`}>{f.name}</p>
               {row("Ex/Em peak (FPbase)", `${f.exPeak_nm}/${f.emPeak_nm} nm`)}
               {row("ε, Φ, brightness εΦ", `${f.extinction.toLocaleString("en-US")} M⁻¹cm⁻¹, ${f.quantumYield}, ${brightness(f).toFixed(1)} mM⁻¹cm⁻¹`)}
               {row("Stokes shift", `${f.emPeak_nm - f.exPeak_nm} nm`)}
@@ -96,15 +96,15 @@ export default function FluorescenceSpectraPage() {
               {row("Emission in the filter", fmt(inFilter * 100, 1, " %"))}
             </div>
           ))}
-          {row(`${dye2.name} signal / ${dye1.name} signal in the filter`, fmt(bleed * 100, 2, " %"), "text-yellow-400")}
-          {row(`${dye1.name} signal / ${dye2.name} signal in the filter`, fmt(bleedReverse * 100, 2, " %"), "text-yellow-400")}
-          {row("Förster overlap J", Number.isFinite(J) ? `${J.toExponential(3)} M⁻¹cm⁻¹nm⁴` : "—", "text-purple-400")}
-          {row("Förster radius R₀", fmt(R0 * 1e9, 2, " nm"), "text-purple-400")}
-          {row("FRET efficiency at r", fmt(E * 100, 1, " %"), "text-purple-400")}
+          {row(`${dye2.name} signal / ${dye1.name} signal in the filter`, fmt(bleed * 100, 2, " %"), "text-legend")}
+          {row(`${dye1.name} signal / ${dye2.name} signal in the filter`, fmt(bleedReverse * 100, 2, " %"), "text-legend")}
+          {row("Förster overlap J", Number.isFinite(J) ? `${J.toExponential(3)} M⁻¹cm⁻¹nm⁴` : "—", "text-legend")}
+          {row("Förster radius R₀", fmt(R0 * 1e9, 2, " nm"), "text-legend")}
+          {row("FRET efficiency at r", fmt(E * 100, 1, " %"), "text-legend")}
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h2 className="text-lg font-semibold mb-4">Spectra</h2>
         <ChartPanel bare
           data={chart}
@@ -115,13 +115,13 @@ export default function FluorescenceSpectraPage() {
         />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-1 font-mono">
+        <div className="text-sm text-legend space-y-1 font-mono">
           <p>signal ∝ ε f_ex(λ_laser) Φ ∫_filter F(λ)dλ / ∫F(λ)dλ</p>
           <p>J = ∫F_D ε_A λ⁴ dλ / ∫F_D dλ, R₀ = 0.02108 (κ² Φ_D n⁻⁴ J)^(1/6) nm, E = 1/(1 + (r/R₀)⁶)</p>
         </div>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Peaks, extinction coefficients, quantum yields and spectra come from FPbase (spectra CC BY-SA 4.0), sampled every 1 nm
           and interpolated linearly, so the weak anti-Stokes tails are kept; the excitation spectrum stands in for the
           absorption. A spectrum falls to 0 within 1 nm past its record, and each record ends at 6 % of the peak or less, or below the

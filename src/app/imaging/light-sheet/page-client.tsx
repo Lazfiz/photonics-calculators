@@ -13,8 +13,8 @@ import { axialPsfFwhm } from "../../../physics/imaging/optical-sectioning-thickn
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -64,7 +64,7 @@ export default function LightSheetPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Illumination NA (sheet)" value={naIllRaw} onChange={setNaIll} min={0.01} max={0.3} step="0.01" />
           <ValidatedNumberInput label="Detection NA" value={naDetRaw} onChange={setNaDet} min={0.1} max={1.7} step="0.05" />
           <ValidatedNumberInput label="Excitation wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={300} max={1500} />
@@ -72,21 +72,21 @@ export default function LightSheetPage() {
           <ValidatedNumberInput label="Sample medium index (n)" value={nRaw} onChange={setN} min={1} max={1.6} step="0.01" />
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
           {!valid ? (
-            <p className="text-red-400">NA {Math.max(naDet, naIll)} is not possible in a medium of n = {n}: NA = n sin α must stay below n.</p>
+            <p className="text-signal">NA {Math.max(naDet, naIll)} is not possible in a medium of n = {n}: NA = n sin α must stay below n.</p>
           ) : (
             <>
-              {row("Sheet thickness 2w₀ (1/e²)", `${(2 * w0 * 1e6).toFixed(2)} µm`, "text-blue-400")}
-              {row("Sheet FWHM at the waist", `${(sheetFwhm * 1e6).toFixed(2)} µm`, "text-blue-400")}
-              {row("Rayleigh range z_R", `${(zR * 1e6).toFixed(1)} µm`, "text-green-400")}
-              {row("Field of view 2z_R", `${(2 * zR * 1e6).toFixed(1)} µm`, "text-green-400")}
+              {row("Sheet thickness 2w₀ (1/e²)", `${(2 * w0 * 1e6).toFixed(2)} µm`, "text-legend")}
+              {row("Sheet FWHM at the waist", `${(sheetFwhm * 1e6).toFixed(2)} µm`, "text-legend")}
+              {row("Rayleigh range z_R", `${(zR * 1e6).toFixed(1)} µm`, "text-legend")}
+              {row("Field of view 2z_R", `${(2 * zR * 1e6).toFixed(1)} µm`, "text-legend")}
               {row("Divergence half-angle NA/n", `${(divergence * 1e3).toFixed(1)} mrad`)}
-              {row("Lateral FWHM (detection)", `${(lateral * 1e9).toFixed(0)} nm`, "text-emerald-400")}
-              {row("Detection axial FWHM", `${(detAxial * 1e6).toFixed(3)} µm`, "text-red-400")}
-              {row("Effective axial FWHM (waist)", `${(effAxial * 1e6).toFixed(3)} µm`, "text-purple-400")}
-              {row("Effective axial FWHM (at ±z_R)", `${(effAxialEdge * 1e6).toFixed(3)} µm`, "text-purple-400")}
+              {row("Lateral FWHM (detection)", `${(lateral * 1e9).toFixed(0)} nm`, "text-legend")}
+              {row("Detection axial FWHM", `${(detAxial * 1e6).toFixed(3)} µm`, "text-legend")}
+              {row("Effective axial FWHM (waist)", `${(effAxial * 1e6).toFixed(3)} µm`, "text-legend")}
+              {row("Effective axial FWHM (at ±z_R)", `${(effAxialEdge * 1e6).toFixed(3)} µm`, "text-legend")}
             </>
           )}
         </div>
@@ -95,25 +95,25 @@ export default function LightSheetPage() {
       {valid && (
         <>
           <div className="grid gap-6 md:grid-cols-2 mb-6">
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+            <div className="bg-module border border-seam rounded-lg p-4">
               <h2 className="text-lg font-semibold mb-4">Thickness and field of view vs illumination NA</h2>
               <ChartPanel bare data={naChart} layout={{ ...layout, xaxis: { title: "Illumination NA", gridcolor: "#333" }, yaxis: { title: "FWHM (µm)", type: "log", gridcolor: "#333" }, yaxis2: { title: "Field of view (µm)", type: "log", overlaying: "y", side: "right" }, showlegend: true }} />
             </div>
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+            <div className="bg-module border border-seam rounded-lg p-4">
               <h2 className="text-lg font-semibold mb-4">Sheet profile along the beam</h2>
               <ChartPanel bare data={profileChart} layout={{ ...layout, xaxis: { title: "Distance from the waist x (µm)", gridcolor: "#333" }, yaxis: { title: "Half-thickness w (µm)", gridcolor: "#333" }, showlegend: false }} />
             </div>
           </div>
 
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+          <div className="bg-module border border-seam rounded-lg p-4 mb-6">
             <h3 className="text-lg font-semibold mb-2">Model</h3>
-            <div className="text-sm text-gray-300 space-y-1 font-mono">
+            <div className="text-sm text-legend space-y-1 font-mono">
               <p>w₀ = λ_ex/(π NA_ill), z_R = π n w₀²/λ_ex, w(x) = w₀ √(1 + (x/z_R)²)</p>
               <p>Sheet FWHM = √(2 ln 2) w₀; detection axial FWHM = 0.886 λ_em/(n − √(n² − NA_det²))</p>
               <p>Effective axial FWHM = (1/FWHM_sheet² + 1/FWHM_det²)^(−1/2)</p>
               <p>Lateral FWHM = 0.51 λ_em/NA_det (Airy)</p>
             </div>
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs text-legend-3 mt-2">
               A Gaussian sheet from a cylindrical lens, in the paraxial limit (NA_ill ≲ 0.3). The detected axial profile
               is the product of the sheet and the detection PSF; treating both as Gaussians gives the reciprocal
               quadrature sum (Engelbrecht and Stelzer 2006). A thinner sheet improves sectioning but shortens the field

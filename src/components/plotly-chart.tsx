@@ -18,7 +18,7 @@ export const PlotlyChart = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="w-full h-[400px] flex items-center justify-center bg-screen border border-black rounded-[3px]">
+      <div className="w-full h-[400px] flex items-center justify-center bg-screen border border-seam rounded-[3px]">
         <span className="font-mono text-legend-3 text-sm animate-pulse">Loading visualizer…</span>
       </div>
     ),

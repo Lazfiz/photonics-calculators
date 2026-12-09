@@ -58,22 +58,22 @@ export default function DiamondOpticsPage() {
     <>
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={WAVELENGTH_MIN_NM} max={WAVELENGTH_MAX_NM} step="1" />
-        <div className="text-xs text-gray-500 self-end">
+        <div className="text-xs text-legend-3 self-end">
           {source === "peter" ? MATERIALS.diamond.reference : source === "palik" ? `${DIAMOND_IR_SOURCE}, interpolated` : "Outside 226 nm–20 µm."}
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label={`n at ${wavelength} nm`} value={Number.isFinite(n) ? n.toFixed(4) : "—"} tone="blue"
+        <ResultCard label={`n at ${wavelength} nm`} value={Number.isFinite(n) ? n.toFixed(4) : "—"}
           subtext={source === "peter" ? "Peter's Sellmeier formula" : "Palik's values"} />
-        <ResultCard label="Reflectance per surface" value={Number.isFinite(R) ? `${(100 * R).toFixed(2)} %` : "—"} tone="orange"
+        <ResultCard label="Reflectance per surface" value={Number.isFinite(R) ? `${(100 * R).toFixed(2)} %` : "—"}
           subtext="((n − 1)/(n + 1))², normal incidence" />
-        <ResultCard label="Fresnel-limited transmission" value={Number.isFinite(T) ? `${(100 * T).toFixed(1)} %` : "—"} tone="green"
+        <ResultCard label="Fresnel-limited transmission" value={Number.isFinite(T) ? `${(100 * T).toFixed(1)} %` : "—"}
           subtext={inBand ? "2n/(n² + 1): uncoated plate, both surfaces, no absorption" : "inside an absorption band (multiphonon 2.5–7 µm or the UV edge): lower"} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-lg font-semibold mb-3">Refractive index</h3>
           <ChartPanel data={chart} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
@@ -82,28 +82,28 @@ export default function DiamondOpticsPage() {
             margin: { t: 20, r: 20, b: 50, l: 60 }, height: 320,
           }} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4 overflow-x-auto">
+        <div className="bg-module rounded-lg p-4 overflow-x-auto">
           <h3 className="text-lg font-semibold mb-3">Properties</h3>
           <table className="w-full text-sm">
             <tbody>
               {properties.map(([k, v]) => (
-                <tr key={k}><td className="pr-4 py-1 text-gray-400">{k}</td><td className="py-1 text-gray-200">{v}</td></tr>
+                <tr key={k}><td className="pr-4 py-1 text-legend-2">{k}</td><td className="py-1 text-legend">{v}</td></tr>
               ))}
             </tbody>
           </table>
-          <p className="text-xs text-gray-500 mt-2">Crystran data sheet (type IIa); band gap from Clark, Dean &amp; Harris (1964).</p>
+          <p className="text-xs text-legend-3 mt-2">Crystran data sheet (type IIa); band gap from Clark, Dean &amp; Harris (1964).</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-3">Transmission bands</h3>
         <TransmissionBands rows={bandRows} markerUm={wavelength / 1000} />
-        <p className="text-xs text-gray-500 mt-2">Type IIa, Crystran: 0.3–2.5 µm and 7 to beyond 100 µm. Poorer samples may cut off at 350 nm.</p>
+        <p className="text-xs text-legend-3 mt-2">Type IIa, Crystran: 0.3–2.5 µm and 7 to beyond 100 µm. Poorer samples may cut off at 350 nm.</p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">n² = 1 + 0.3306 λ²/(λ² − 0.175²) + 4.3356 λ²/(λ² − 0.106²)  (λ in µm, 226–644 nm),  T_max = 2n/(n² + 1)</p>
           <p>
             Below 644 nm the index is Peter&apos;s Sellmeier formula, fitted to his own measurements; beyond it, Palik&apos;s

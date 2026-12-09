@@ -45,21 +45,21 @@ export default function BackIlluminationPage() {
         <ValidatedNumberInput label="CFA transmission" value={cfaRaw} onChange={setCfaTransmission} min={0} max={1} step="0.05" />
         <ValidatedNumberInput label="Microlens fill factor gain" value={gainRaw} onChange={setMicrolensGain} min={1} max={3} step="0.1" />
       </div>
-      <div className="mb-8 flex flex-wrap items-center gap-3 text-sm text-gray-300">
+      <div className="mb-8 flex flex-wrap items-center gap-3 text-sm text-legend">
         <span>Noise regime:</span>
         {REGIMES.map((r) => (
-          <button key={r} onClick={() => setRegime(r)} className={`rounded-full border px-3 py-1 transition ${regime === r ? "border-blue-400 bg-blue-500/15 text-blue-200" : "border-gray-700 bg-gray-900 text-gray-300 hover:border-gray-500"}`}>
+          <button key={r} onClick={() => setRegime(r)} className={`rounded-full border px-3 py-1 transition ${regime === r ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>
             {r === "shot" ? "Shot-noise limited (SNR ∝ √QE)" : "Read-noise limited (SNR ∝ QE)"}
           </button>
         ))}
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Effective FI QE" value={pct(effectiveFi)} tone="red" />
-        <ResultCard label="Effective BI QE" value={pct(effectiveBi)} tone="blue" />
-        <ResultCard label="QE Improvement" value={Number.isFinite(qeRatio) ? `${qeRatio.toFixed(2)}×` : "—"} tone="green" subtext={Number.isFinite(qeRatio) ? undefined : "front-side QE is 0"} />
-        <ResultCard label="SNR Improvement" value={Number.isFinite(snrGain) ? `${snrGain.toFixed(2)}×` : "—"} tone="yellow" subtext={Number.isFinite(snrGainDb) ? `${snrGainDb.toFixed(2)} dB (20·log₁₀)` : "needs both QEs > 0"} />
+        <ResultCard label="Effective FI QE" value={pct(effectiveFi)} />
+        <ResultCard label="Effective BI QE" value={pct(effectiveBi)} />
+        <ResultCard label="QE Improvement" value={Number.isFinite(qeRatio) ? `${qeRatio.toFixed(2)}×` : "—"} subtext={Number.isFinite(qeRatio) ? undefined : "front-side QE is 0"} />
+        <ResultCard label="SNR Improvement" value={Number.isFinite(snrGain) ? `${snrGain.toFixed(2)}×` : "—"} subtext={Number.isFinite(snrGainDb) ? `${snrGainDb.toFixed(2)} dB (20·log₁₀)` : "needs both QEs > 0"} />
       </div>
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 font-mono space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend font-mono space-y-1">
         <p>QE_eff = min(1, QE·microlens gain)·CFA; SNR gain = √(QE ratio) shot-limited, QE ratio read-limited</p>
         <p>SNR is an amplitude ratio: dB = 20·log₁₀(SNR gain) (QE ratio 4 → 2× → 6.02 dB shot-limited)</p>
         <p>Both sensors share the same CFA and microlens; the BI advantage is the removal of the gate and metal stack</p>

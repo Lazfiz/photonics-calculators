@@ -85,35 +85,35 @@ export default function BeamWanderPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="Wander variance ⟨r_c²⟩" value={`${fmt(results.variance)} m²`} tone="purple"
+        <ResultCard label="Wander variance ⟨r_c²⟩" value={`${fmt(results.variance)} m²`}
           subtext={`F = ${fmt(results.factor)} at L/z_R = ${fmt(results.lOverZr)}`} />
-        <ResultCard label="RMS wander √⟨r_c²⟩" value={`${fmt(results.rms * 100)} cm`} tone="blue" />
-        <ResultCard label="Angular RMS wander" value={`${fmt(results.angular * 1e6)} µrad`} tone="cyan" subtext="√⟨r_c²⟩ / L" />
-        <ResultCard label="Beam radius W(L)" value={`${fmt(results.W * 100)} cm`} tone="gray" subtext="free-space Gaussian spread at the receiver" />
-        <ResultCard label="Mean on-axis loss" value={`${fmt(results.lossDb)} dB`} tone="orange" subtext="10·log10(1 + 2⟨r_c²⟩/W²)" />
-        <ResultCard label="Rytov variance σ_R²" value={fmt(results.sigmaR2)} tone="blue" subtext="plane wave" />
-        <ResultCard label="Fried parameter r₀" value={`${fmt(results.r0 * 100)} cm`} tone="cyan" subtext={`2W₀ = ${fmt(w0Cm * 2)} cm`} />
+        <ResultCard label="RMS wander √⟨r_c²⟩" value={`${fmt(results.rms * 100)} cm`} />
+        <ResultCard label="Angular RMS wander" value={`${fmt(results.angular * 1e6)} µrad`} subtext="√⟨r_c²⟩ / L" />
+        <ResultCard label="Beam radius W(L)" value={`${fmt(results.W * 100)} cm`} subtext="free-space Gaussian spread at the receiver" />
+        <ResultCard label="Mean on-axis loss" value={`${fmt(results.lossDb)} dB`} subtext="10·log10(1 + 2⟨r_c²⟩/W²)" />
+        <ResultCard label="Rytov variance σ_R²" value={fmt(results.sigmaR2)} subtext="plane wave" />
+        <ResultCard label="Fried parameter r₀" value={`${fmt(results.r0 * 100)} cm`} subtext={`2W₀ = ${fmt(w0Cm * 2)} cm`} />
       </div>
 
       {results.strong && (
-        <div role="alert" className="mb-6 rounded-lg border border-yellow-600 bg-yellow-900/30 p-4 text-sm text-yellow-200">
+        <div role="alert" className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-4 text-sm text-legend">
           Outside weak fluctuations (σ_R² &lt; 1, 2W₀ &lt; r₀): the weak-turbulence wander formula overestimates the
           wander here.
         </div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">RMS wander vs Cn²</h2>
           <ChartPanel bare data={cn2Data} layout={chartLayout("Cn² (m⁻²ᐟ³)", "RMS wander (cm)", true)} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-5">
+        <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Wander and beam radius vs distance</h2>
           <ChartPanel bare data={distData} layout={chartLayout("Distance (km)", "Radius (cm)", true)} />
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h3 className="text-lg font-semibold">Model</h3>
         <p className="font-mono">⟨r_c²⟩ = 2.42 Cn² L³ W₀^(−1/3) · F,   F = 3∫₀¹ ξ² (1 + ((1 − ξ)L/z_R)²)^(−1/6) dξ,   loss = 10·log10(1 + 2⟨r_c²⟩/W²)</p>
         <p>

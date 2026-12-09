@@ -10,8 +10,8 @@ const mm = 1e-3;
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -58,11 +58,11 @@ export default function ImageDistancePage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Focal length f (mm, negative for a diverging lens)" value={focalLengthRaw} onChange={setFocalLength} min={-5000} max={5000} step="0.1" />
           <div>
-            <label className="block text-sm text-gray-400 mb-1" htmlFor="image-distance-solve">Given</label>
-            <select id="image-distance-solve" value={fromMag ? "mag" : "object"} onChange={(e) => setSolve(e.target.value)} className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white">
+            <label className="block text-sm text-legend-2 mb-1" htmlFor="image-distance-solve">Given</label>
+            <select id="image-distance-solve" value={fromMag ? "mag" : "object"} onChange={(e) => setSolve(e.target.value)} className="w-full bg-raised border border-legend-3/35 rounded px-3 py-2 text-legend">
               <option value="object">Object distance o: find the image</option>
               <option value="mag">Magnification M: find both conjugates</option>
             </select>
@@ -74,22 +74,22 @@ export default function ImageDistancePage() {
           )}
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
           {problem ? (
-            <p className="text-red-400">{problem}</p>
+            <p className="text-signal">{problem}</p>
           ) : (
             <>
-              {fromMag && row("Object distance o", fmt(o, 2, " mm"), "text-yellow-400")}
-              {row("Image distance i", fmt(i, 2, " mm"), "text-blue-400")}
-              {row("Magnification M = −i/o", fmt(M, 4, "×"), "text-green-400")}
-              {row("Image", `${real ? "real" : "virtual"}, ${M < 0 ? "inverted" : "upright"}, ${Math.abs(M) > 1 ? "enlarged" : Math.abs(M) < 1 ? "reduced" : "same size"}`, "text-purple-400")}
+              {fromMag && row("Object distance o", fmt(o, 2, " mm"), "text-legend")}
+              {row("Image distance i", fmt(i, 2, " mm"), "text-legend")}
+              {row("Magnification M = −i/o", fmt(M, 4, "×"), "text-legend")}
+              {row("Image", `${real ? "real" : "virtual"}, ${M < 0 ? "inverted" : "upright"}, ${Math.abs(M) > 1 ? "enlarged" : Math.abs(M) < 1 ? "reduced" : "same size"}`, "text-legend")}
               {row("Conjugate ratio |i/o|", fmt(Math.abs(i / o), 4))}
               {row("Object-to-image distance |o + i|", fmt(Math.abs(o + i), 2, " mm"))}
               {row("Newtonian x = o − f, x′ = i − f", `${fmt(newtonX, 2)}, ${fmt(newtonXp, 2)} mm`)}
             </>
           )}
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-legend-3">
             The distances run from the lens (its principal planes, for a thick lens). A microscope objective&apos;s
             working distance, from its front lens to the sample, is set by its mechanics and is shorter than o.
           </p>
@@ -97,20 +97,20 @@ export default function ImageDistancePage() {
       </div>
 
       {chart.length > 0 && (
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+        <div className="bg-module border border-seam rounded-lg p-4 mb-6">
           <h2 className="text-lg font-semibold mb-4">Image distance vs object distance</h2>
           <ChartPanel bare data={chart} layout={{ ...layout, xaxis: { title: "Object distance o (mm)", gridcolor: "#333" }, yaxis: { title: "Image distance i (mm)", gridcolor: "#333" }, showlegend: true }} />
         </div>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-1 font-mono">
+        <div className="text-sm text-legend space-y-1 font-mono">
           <p>1/o + 1/i = 1/f, i = f·o/(o − f), M = −i/o</p>
           <p>From M: o = f(1 − 1/M), i = f(1 − M)</p>
           <p>Newtonian: x·x′ = f², x = o − f, x′ = i − f</p>
         </div>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Paraxial thin lens in air, real-is-positive signs: o &gt; 0 for a real object in front of the lens, i &gt; 0
           for a real image behind it, f &gt; 0 for a converging lens. An object inside the focal length of a converging
           lens gives a virtual, upright, enlarged image (a magnifier); a diverging lens always gives a virtual, upright,

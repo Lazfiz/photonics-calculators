@@ -75,25 +75,25 @@ export default function SPADPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
-        <ResultCard label="Photon Rate" value={`${fmt(photons)} /s`} tone="blue" />
-        <ResultCard label="DCR at Operating T" value={`${fmt(dcr)} /s`} tone="red" subtext={Number.isFinite(doubling) ? `doubles every ${doubling.toFixed(1)} °C` : undefined} />
-        <ResultCard label="Recorded Rate m" value={`${fmt(m)} /s`} tone="green" subtext={`R·τ = ${(R * tau).toFixed(3)}, ${(loss * 100).toFixed(1)} % lost`} />
-        <ResultCard label="Afterpulse Rate m·P_ap" value={`${fmt(afterpulseRate)} /s`} tone="orange" />
-        <ResultCard label={`SNR in ${gate} s`} value={Number.isFinite(snr) ? snr.toFixed(2) : "—"} tone="yellow" />
+        <ResultCard label="Photon Rate" value={`${fmt(photons)} /s`} />
+        <ResultCard label="DCR at Operating T" value={`${fmt(dcr)} /s`} subtext={Number.isFinite(doubling) ? `doubles every ${doubling.toFixed(1)} °C` : undefined} />
+        <ResultCard label="Recorded Rate m" value={`${fmt(m)} /s`} subtext={`R·τ = ${(R * tau).toFixed(3)}, ${(loss * 100).toFixed(1)} % lost`} />
+        <ResultCard label="Afterpulse Rate m·P_ap" value={`${fmt(afterpulseRate)} /s`} />
+        <ResultCard label={`SNR in ${gate} s`} value={Number.isFinite(snr) ? snr.toFixed(2) : "—"} />
       </div>
       {m * gate < SPAD_MIN_GATE_COUNTS && (
-        <p className="mb-6 text-sm text-yellow-400">
+        <p className="mb-6 text-sm text-signal">
           Fewer than 10 counts are recorded in the gate: the SNR formula assumes many counts and is only indicative here.
         </p>
       )}
       {loss > SPAD_LOSS_WARNING && (
-        <p className="mb-6 text-sm text-yellow-400">
+        <p className="mb-6 text-sm text-signal">
           R·τ = {(R * tau).toFixed(2)}: {(loss * 100).toFixed(0)} % of the avalanches fall in the dead time and the recorded rate
           saturates at 1/τ = {fmt(1 / tau)} /s. {pap > 0 ? "The corrected SNR falls as the correction gain (1 + Rτ)² amplifies the afterpulse noise" : "Without afterpulses the corrected SNR levels off at √(T/τ)"}; attenuate the light or shorten the dead time.
         </p>
       )}
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 mt-6 text-sm text-gray-300 space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 mt-6 text-sm text-legend space-y-1">
         <p>R = P·λ/(hc)·PDE + DCR(T);  m = R / (1 + R·τ)  [non-paralyzable]</p>
         <p>DCR(T) = DCR(T_ref) · exp[−(E_a/k_B)(1/T − 1/T_ref)], at a fixed excess bias</p>
         <p>SNR = (R_s/R)·√(m·T) / √(1 + (1 + Rτ)²·P_ap(1 − P_ap)/(1 + P_ap)²)</p>

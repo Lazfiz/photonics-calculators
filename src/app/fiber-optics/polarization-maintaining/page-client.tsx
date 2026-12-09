@@ -21,10 +21,10 @@ const PRESETS = [
 
 function Card({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone: string }) {
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-      <p className="text-sm text-gray-400">{label}</p>
+    <div className="bg-module border border-seam rounded-lg p-4">
+      <p className="text-sm text-legend-2">{label}</p>
       <p className={`text-xl font-bold ${tone}`}>{value}</p>
-      {sub && <p className="text-xs text-gray-400">{sub}</p>}
+      {sub && <p className="text-xs text-legend-2">{sub}</p>}
     </div>
   );
 }
@@ -72,11 +72,11 @@ export default function PMFiberCalculator() {
       <div className="mb-6">
         <label htmlFor="preset" className="block text-sm font-medium mb-2">Load typical values</label>
         <select id="preset" value="" onChange={(e) => loadPreset(e.target.value)}
-          className="w-full sm:w-80 bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:border-blue-500 focus:outline-none">
+          className="w-full sm:w-80 bg-raised border border-legend-3/35 rounded-lg px-4 py-2 focus:border-phosphor focus:outline-none">
           <option value="" disabled>Choose a fibre type…</option>
           {PRESETS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select>
-        <p className="text-xs text-gray-400 mt-2">
+        <p className="text-xs text-legend-2 mt-2">
           Presets fill B and h with typical orders of magnitude. Datasheets give a beat length (B = λ/L_B) and a
           crosstalk XT over a length L (h = artanh(10^(−|XT|/10))/L); use those for your fibre.
         </p>
@@ -92,27 +92,27 @@ export default function PMFiberCalculator() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <Card label="Beat Length" value={show(calc.L_B, () => `${(calc.L_B * 1e3).toPrecision(4)} mm`)} sub="L_B = λ/B" tone="text-blue-400" />
-        <Card label="DGD per Length" value={show(calc.dgd, () => `${(calc.dgd * 1e12).toPrecision(4)} ps/m`)} sub="B/c: group ≈ phase B in stress fibres; for e-core fibre the group value differs from the phase value: it can be several times smaller or larger, depending on V" tone="text-gray-200" />
+        <Card label="Beat Length" value={show(calc.L_B, () => `${(calc.L_B * 1e3).toPrecision(4)} mm`)} sub="L_B = λ/B" tone="text-legend" />
+        <Card label="DGD per Length" value={show(calc.dgd, () => `${(calc.dgd * 1e12).toPrecision(4)} ps/m`)} sub="B/c: group ≈ phase B in stress fibres; for e-core fibre the group value differs from the phase value: it can be several times smaller or larger, depending on V" tone="text-legend" />
         <Card label="Fibre Crosstalk" value={dbText(calc.fibreXt)}
-          sub="10 log tanh(hL), for a perfect launch" tone="text-gray-200" />
+          sub="10 log tanh(hL), for a perfect launch" tone="text-legend" />
         <Card label="Output PER" value={dbText(calc.outDb)}
-          sub={`from ${er} dB in; exact coupled-power solution`} tone={calc.outDb >= target ? "text-green-400" : "text-red-400"} />
+          sub={`from ${er} dB in; exact coupled-power solution`} tone={calc.outDb >= target ? "text-phosphor" : "text-signal"} />
         <Card label={`Length to ${target} dB`} value={calc.Ltarget === Infinity ? "never" : show(calc.Ltarget, () => (calc.Ltarget === 0 ? "already below" : lengthText(calc.Ltarget)))}
-          sub={h === 0 ? "h = 0: no coupling" : "ln(r₀/r_t)/(2h)"} tone="text-yellow-400" />
+          sub={h === 0 ? "h = 0: no coupling" : "ln(r₀/r_t)/(2h)"} tone="text-legend" />
         <Card label="Meets Requirement" value={calc.outDb >= target ? "Yes" : "No"} sub={`output ${dbText(calc.outDb)} vs ${target} dB`}
-          tone={calc.outDb >= target ? "text-green-400" : "text-red-400"} />
+          tone={calc.outDb >= target ? "text-phosphor" : "text-signal"} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2 font-mono">
+        <div className="text-sm text-legend space-y-2 font-mono">
           <p>dPx/dz = −h(Px − Py), dPy/dz = h(Px − Py)</p>
           <p>Py/Px = (1 − r)/(1 + r), r = e^(−2hL)(1 − ε₀)/(1 + ε₀), ε₀ = 10^(−PER_in/10)</p>
           <p>ε₀ = 0: Py/Px = tanh(hL); small values add: ε ≈ ε₀ + hL</p>
           <p>L_B = λ/B, DGD = B/c</p>
         </div>
-        <p className="text-xs text-gray-400 mt-3">
+        <p className="text-xs text-legend-2 mt-3">
           Random coupling between the two polarization modes along the fibre (Noda, Okamoto and Sasaki 1986). h depends
           on the coating, cabling, bends and temperature, so take it from the datasheet or a measurement. Ignored:
           splice and connector misalignment (an angle θ adds ≈ tan²θ), polarization-dependent loss, and coherent
@@ -132,7 +132,7 @@ export default function PMFiberCalculator() {
         legend: { x: 0.6, y: 0.99 },
         margin: { t: 30 },
       }} />
-      <p className="text-xs text-gray-400 mt-2">Chart: output polarization extinction ratio against fibre length, with the required PER as a dashed line.</p>
+      <p className="text-xs text-legend-2 mt-2">Chart: output polarization extinction ratio against fibre length, with the required PER as a dashed line.</p>
     </>
   );
 }

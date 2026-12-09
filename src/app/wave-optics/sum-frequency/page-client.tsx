@@ -77,13 +77,13 @@ export default function SumFrequencyPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="SFG power P₃" value={fmtPower(P3)} subtext={`η·2P₁P₂/(π(w₁² + w₂²)), sinc²(ΔkL/2) = ${fmt(sinc2, 3)}`} tone="green" />
-        <ResultCard label="SFG wavelength λ₃" value={`${fmt(lambda3 * 1e9, 5)} nm`} subtext="1/λ₃ = 1/λ₁ + 1/λ₂" tone="blue" />
-        <ResultCard label="Normalized efficiency" value={`${fmt(normalized * 100, 3)} %/W`} subtext={`P₃/(P₁P₂); ${fmt(photonFraction * 100, 3)} % of the weaker beam's photons`} tone="orange" />
-        <ResultCard label="First-order QPM period" value={`${fmt(qpmPeriod * 1e6, 4)} µm`} subtext={`2π/|Δk| for the entered indices; update n₁, n₂, n₃ when you change a wavelength. Coherence length ${fmt(qpmPeriod * 5e5, 4)} µm`} tone="cyan" />
+        <ResultCard label="SFG power P₃" value={fmtPower(P3)} subtext={`η·2P₁P₂/(π(w₁² + w₂²)), sinc²(ΔkL/2) = ${fmt(sinc2, 3)}`} />
+        <ResultCard label="SFG wavelength λ₃" value={`${fmt(lambda3 * 1e9, 5)} nm`} subtext="1/λ₃ = 1/λ₁ + 1/λ₂" />
+        <ResultCard label="Normalized efficiency" value={`${fmt(normalized * 100, 3)} %/W`} subtext={`P₃/(P₁P₂); ${fmt(photonFraction * 100, 3)} % of the weaker beam's photons`} />
+        <ResultCard label="First-order QPM period" value={`${fmt(qpmPeriod * 1e6, 4)} µm`} subtext={`2π/|Δk| for the entered indices; update n₁, n₂, n₃ when you change a wavelength. Coherence length ${fmt(qpmPeriod * 5e5, 4)} µm`} />
       </div>
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>Two beams at ω₁ and ω₂ drive a polarization at ω₃ = ω₁ + ω₂ in the χ⁽²⁾ crystal. With both inputs undepleted
           and plane waves, I₃ = 8π² d_eff² L² sinc²(ΔkL/2) I₁I₂/(ε₀ c n₁n₂n₃ λ₃²). Integrated over two Gaussian beams of
           equal radius w this gives P₃ = η P₁P₂/(πw²). Without phase matching Δk = 2π(n₃/λ₃ − n₁/λ₁ − n₂/λ₂) and the
@@ -92,7 +92,7 @@ export default function SumFrequencyPage() {
           are a 1064 + 1550 nm → 631 nm mixer in periodically poled LiNbO₃: extraordinary indices from the Zelmon
           Sellmeier (21 °C) and d_eff = 2d₃₃/π = 12.4 pm/V
           from d₃₃ = 19.5 pm/V of congruent LiNbO₃ for SHG of 1.313 µm (Shoji et al. 1997; 25.2 pm/V at 1.064 µm).</p>
-        {warnings.map((msg) => <p key={msg} className="text-yellow-400">{msg}</p>)}
+        {warnings.map((msg) => <p key={msg} className="text-signal">{msg}</p>)}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2 mb-8">

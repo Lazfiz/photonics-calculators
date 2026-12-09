@@ -64,34 +64,34 @@ export default function CornealVsRetinalPage() {
             label="Retina: max power"
             value={r.retina ? fmtPower(r.retina.pMax) : "not reached (absorbed in front)"}
             subtext={r.retina ? LIMIT_LABELS[r.retina.kind] : undefined}
-            tone="blue"
+
           />
           <ResultCard
             label="Cornea / lens: max power"
             value={r.front ? fmtPower(r.front.pMax) : "no separate limit"}
             subtext={r.front ? LIMIT_LABELS[r.front.kind] : "the retinal limits protect the front of the eye"}
-            tone="yellow"
+
           />
-          <ResultCard label="Tissue at risk first" value={RETINAL.includes(governing.kind) ? "Retina" : "Cornea / lens"} subtext={LIMIT_LABELS[governing.kind]} tone="red" />
+          <ResultCard label="Tissue at risk first" value={RETINAL.includes(governing.kind) ? "Retina" : "Cornea / lens"} subtext={LIMIT_LABELS[governing.kind]} />
         </div>
       ) : (
-        <p className="text-amber-300 mb-4">The eye limits cover 180 nm to 1 mm.</p>
+        <p className="text-signal mb-4">The eye limits cover 180 nm to 1 mm.</p>
       )}
 
       {reachesRetina && r.retina && (
         <div className="grid gap-4 sm:grid-cols-3 mb-4">
-          <ResultCard label="Retinal image diameter" value={`${fmtNum(r.s * 1e6)} µm`} subtext="no smaller than 25.5 µm (α_min × 17 mm)" tone="cyan" />
-          <ResultCard label="Retina / cornea irradiance gain" value={`${fmtNum(r.gain)}×`} subtext="vs the corneal irradiance over 7 mm" tone="cyan" />
+          <ResultCard label="Retinal image diameter" value={`${fmtNum(r.s * 1e6)} µm`} subtext="no smaller than 25.5 µm (α_min × 17 mm)" />
+          <ResultCard label="Retina / cornea irradiance gain" value={`${fmtNum(r.gain)}×`} subtext="vs the corneal irradiance over 7 mm" />
           <ResultCard
             label="Retinal irradiance at that power"
             value={`${fmtNum(retinalIrradiance(r.retina.pMax, d, r.s))} W/m²`}
             subtext="before absorption in the eye"
-            tone="cyan"
+
           />
         </div>
       )}
 
-      <p className="text-sm text-gray-400 mb-8">
+      <p className="text-sm text-legend-2 mb-8">
         Which part of the eye limits the exposure, from the ICNIRP 2013 eye limits (Health Phys. 105:271, Tables 3, 5
         and 8). From 400 to 1400 nm the cornea and lens pass the beam and the eye focuses it on the retina; ICNIRP puts
         the cornea-to-retina irradiance gain for a point source at about 100 000. Here the eye is a 17 mm lens that
@@ -107,7 +107,7 @@ export default function CornealVsRetinalPage() {
         Absorption in the ocular media is not modelled.
       </p>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -115,7 +115,7 @@ export default function CornealVsRetinalPage() {
           yaxis: { title: "Max power (W)", type: "log", gridcolor: "#374151" },
           margin: { t: 30, r: 30, b: 50, l: 70 },
         }} />
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Largest power of this beam within the retinal and the corneal limits, 180 nm to 20 µm, for the chosen time.
           The lower curve governs.
         </p>

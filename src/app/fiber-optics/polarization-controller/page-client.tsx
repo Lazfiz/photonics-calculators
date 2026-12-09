@@ -14,10 +14,10 @@ const DEG = Math.PI / 180;
 
 function Card({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone: string }) {
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-      <p className="text-sm text-gray-400">{label}</p>
+    <div className="bg-module border border-seam rounded-lg p-4">
+      <p className="text-sm text-legend-2">{label}</p>
       <p className={`text-xl font-bold ${tone}`}>{value}</p>
-      {sub && <p className="text-xs text-gray-400">{sub}</p>}
+      {sub && <p className="text-xs text-legend-2">{sub}</p>}
     </div>
   );
 }
@@ -83,49 +83,49 @@ export default function PolarizationControllerCalculator() {
         <ValidatedNumberInput label="Input Azimuth ψ (°)" value={psiRaw} onChange={setPsi} min={-90} max={90} step="any" />
         <ValidatedNumberInput label="Input Ellipticity χ (°)" value={chiRaw} onChange={setChi} min={-45} max={45} step="any" />
       </div>
-      <p className="text-xs text-gray-400 mb-8">
+      <p className="text-xs text-legend-2 mb-8">
         Paddle angle: the tilt of the loop plane from the x axis. The bend&apos;s fast axis lies in the loop plane.
         χ &gt; 0 is right-handed (S₃ &gt; 0), as on the site&apos;s Stokes and Mueller calculators.
       </p>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
         <Card label="Retardance per Loop" value={show(calc.perLoop, () => `${calc.perLoop.toFixed(4)} rad`)}
-          sub={show(calc.Bbend, () => `${waves(calc.perLoop).toFixed(4)} waves; bend B = ${calc.Bbend.toExponential(3)}`)} tone="text-blue-400" />
+          sub={show(calc.Bbend, () => `${waves(calc.perLoop).toFixed(4)} waves; bend B = ${calc.Bbend.toExponential(3)}`)} tone="text-legend" />
         <Card label="Paddle Retardances" value={calc.paddles.map((p) => show(p.retardance, () => waves(p.retardance).toFixed(3))).join(" / ")}
-          sub={`waves for ${L1} / ${L2} / ${L3} loops (λ/4 = 0.25, λ/2 = 0.5)`} tone="text-gray-200" />
+          sub={`waves for ${L1} / ${L2} / ${L3} loops (λ/4 = 0.25, λ/2 = 0.5)`} tone="text-legend" />
         <Card label="Loop Diameter for λ/4 and λ/2" value={show(calc.dQuarter, () => `${(calc.dQuarter * 1e3).toFixed(1)} / ${(calc.dHalf * 1e3).toFixed(1)} mm`)}
-          sub={`λ/4 with ${Math.max(L1, 1)} loops, λ/2 with ${Math.max(L2, 1)} loops`} tone="text-yellow-400" />
+          sub={`λ/4 with ${Math.max(L1, 1)} loops, λ/2 with ${Math.max(L2, 1)} loops`} tone="text-legend" />
         <Card label="Output Azimuth ψ" value={show(calc.ell.psi, () => `${(calc.ell.psi / DEG).toFixed(2)}°`)}
-          sub={Number.isFinite(calc.ell.psi) ? "major axis from x" : "circular: no major axis"} tone="text-green-400" />
+          sub={Number.isFinite(calc.ell.psi) ? "major axis from x" : "circular: no major axis"} tone="text-legend" />
         <Card label="Output Ellipticity χ" value={show(calc.ell.chi, () => `${(calc.ell.chi / DEG).toFixed(2)}°`)}
-          sub={`${calc.hand}; axis ratio ${show(calc.ell.chi, () => Math.abs(Math.tan(calc.ell.chi)).toFixed(3))}`} tone="text-green-400" />
+          sub={`${calc.hand}; axis ratio ${show(calc.ell.chi, () => Math.abs(Math.tan(calc.ell.chi)).toFixed(3))}`} tone="text-legend" />
         <Card label="Output Stokes (S₁, S₂, S₃)" value={calc.out.slice(1).map((v) => show(v, () => v.toFixed(3))).join(", ")}
-          sub="normalized, S₀ = 1" tone="text-gray-200" />
+          sub="normalized, S₀ = 1" tone="text-legend" />
       </div>
 
       {d / D > MAX_BEND_STRAIN && (
-        <p role="alert" className="mb-8 rounded-lg border border-red-700 bg-red-950 p-3 text-sm text-red-200">
+        <p role="alert" className="mb-8 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           Bend strain d/D = {((d / D) * 100).toFixed(1)} % exceeds the ≈ 1 % proof-test strain of standard fibre: the
           fibre may break. Use loops of at least {(d * 100 * 1e3).toFixed(1)} mm.
         </p>
       )}
       {D < LOW_LOSS_LOOP_DIAMETER && (
-        <p role="alert" className="mb-8 rounded-lg border border-yellow-700 bg-yellow-950 p-3 text-sm text-yellow-200">
+        <p role="alert" className="mb-8 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           Below ≈ 30 mm loop diameter the bend loss of standard single-mode fibre at 1550 nm rises steeply and depends
           strongly on its NA (from ≈ 0.01 to ≈ 0.5 dB per turn at 20 mm). Check it with the macro-bending loss calculator
           or the datasheet.
         </p>
       )}
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h3 className="text-lg font-semibold mb-3">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2 font-mono">
+        <div className="text-sm text-legend space-y-2 font-mono">
           <p>B_bend = 0.133 (d/D)² (Ulrich et al. 1980)</p>
           <p>Γ = 2π² · 0.133 · N d²/(λD) per paddle (Lefèvre 1980)</p>
           <p>S_out = M(Γ₃, θ₃) M(Γ₂, θ₂) M(Γ₁, θ₁) S_in (linear retarders)</p>
           <p>D(λ/4) = 4π · 0.133 · N d²/λ, D(λ/2) = 2π · 0.133 · N d²/λ</p>
         </div>
-        <p className="text-xs text-gray-400 mt-3">
+        <p className="text-xs text-legend-2 mt-3">
           Each paddle is a linear retarder whose fast axis turns with the paddle. The coefficient 0.133 is for silica
           (photoelastic constants, Poisson ratio) and depends little on wavelength. Ignored: the twist of the fibre
           between paddles (a small circular retardance), fibre tension, the fibre&apos;s own birefringence, and
@@ -147,7 +147,7 @@ export default function PolarizationControllerCalculator() {
             legend: { x: 0.01, y: 0.99 },
             margin: { t: 30 },
           }} />
-          <p className="text-xs text-gray-400 mt-2">Chart: S₁, S₂ and S₃ after each paddle.</p>
+          <p className="text-xs text-legend-2 mt-2">Chart: S₁, S₂ and S₃ after each paddle.</p>
         </div>
         <div>
           <ChartPanel data={[
@@ -160,7 +160,7 @@ export default function PolarizationControllerCalculator() {
             showlegend: false,
             margin: { t: 30 },
           }} />
-          <p className="text-xs text-gray-400 mt-2">Chart: output polarization ellipse (field, normalized).</p>
+          <p className="text-xs text-legend-2 mt-2">Chart: output polarization ellipse (field, normalized).</p>
         </div>
       </div>
     </>

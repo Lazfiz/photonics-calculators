@@ -44,23 +44,23 @@ export default function BandwidthPage() {
         <ValidatedNumberInput label="Temperature (K)" value={temperatureRaw} onChange={setTemperature} min={0} max={1000} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="RC 3dB Bandwidth" value={fc.toExponential(3) + " Hz"} tone="blue" subtext="1/(2π·R_L·C_j)" />
-        <ResultCard label="Johnson Noise (V rms)" value={vJohnson.toExponential(3)} tone="red" />
-        <ResultCard label="Shot Noise (V rms)" value={vShot.toExponential(3)} tone="green" />
-        <ResultCard label="Total Noise (V rms)" value={vTotal.toExponential(3)} tone="yellow" />
-        <ResultCard label="Johnson Limit √(kT/C)" value={kTC.toExponential(3) + " V"} tone="purple" subtext="Δf → ∞, independent of R_L" />
+        <ResultCard label="RC 3dB Bandwidth" value={fc.toExponential(3) + " Hz"} subtext="1/(2π·R_L·C_j)" />
+        <ResultCard label="Johnson Noise (V rms)" value={vJohnson.toExponential(3)} />
+        <ResultCard label="Shot Noise (V rms)" value={vShot.toExponential(3)} />
+        <ResultCard label="Total Noise (V rms)" value={vTotal.toExponential(3)} />
+        <ResultCard label="Johnson Limit √(kT/C)" value={kTC.toExponential(3) + " V"} subtext="Δf → ∞, independent of R_L" />
       </div>
       {signalVoltageTooHigh(photoCurrent, loadR) && (
-        <p className="mb-6 text-sm text-yellow-400">
+        <p className="mb-6 text-sm text-signal">
           Signal voltage I·R_L above {SIGNAL_VOLTAGE_LIMIT} V: beyond the unbiased photovoltaic range; reverse bias not modelled.
         </p>
       )}
       {quantumCorrectionNeeded(bandwidth, fc, temperature) && (
-        <p className="mb-6 text-sm text-yellow-400">
+        <p className="mb-6 text-sm text-signal">
           Noise band above {CLASSICAL_LIMIT_FRACTION}·k_B·T/h: classical Johnson density; quantum (hf ≳ k_BT) correction not modelled.
         </p>
       )}
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 font-mono space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend font-mono space-y-1">
         <p>Photodiode on a load resistor R_L; the output voltage across R_L ∥ C_j is low-passed at f_c = 1/(2π·R_L·C_j)</p>
         <p>v²_Johnson = 4·k·T·R_L · f_c·atan(Δf/f_c) → k·T/C_j for Δf ≫ f_c</p>
         <p>v²_Shot = 2·q·I·R_L² · f_c·atan(Δf/f_c)</p>

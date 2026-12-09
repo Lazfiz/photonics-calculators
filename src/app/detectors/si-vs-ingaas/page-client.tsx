@@ -64,30 +64,30 @@ export default function SiVsInGaAsPage() {
         <ValidatedNumberInput label="Amplifier Noise (pA/√Hz)" value={ampNoiseRaw} onChange={setAmpNoise} min={0} max={100} step="0.1" />
       </div>
 
-      <div className="mb-8 flex flex-wrap items-center gap-3 text-sm text-gray-300">
+      <div className="mb-8 flex flex-wrap items-center gap-3 text-sm text-legend">
         <span>InGaAs window:</span>
         {INGAAS_WINDOWS.map((w) => (
-          <button key={w} onClick={() => setWindow(w)} className={`rounded-full border px-3 py-1 transition ${cap === w ? "border-blue-400 bg-blue-500/15 text-blue-200" : "border-gray-700 bg-gray-900 text-gray-300 hover:border-gray-500"}`}>
+          <button key={w} onClick={() => setWindow(w)} className={`rounded-full border px-3 py-1 transition ${cap === w ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>
             {w === "inp" ? `InP cap (standard, opaque below ${edge_nm.toFixed(0)} nm)` : "None (visible-extended)"}
           </button>
         ))}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Si QE" value={pct(si)} tone="blue" subtext={zeroReason(si, false) ?? `ℛ = ${siResponsivity.toFixed(3)} A/W`} />
-        <ResultCard label="InGaAs QE" value={pct(ingaas)} tone="orange" subtext={zeroReason(ingaas, true) ?? `ℛ = ${ingaasResponsivity.toFixed(3)} A/W`} />
-        <ResultCard label="Si SNR" value={fmtSnr(siSnr)} tone="green" subtext={`dark ${fmtE(siDark)} A`} />
-        <ResultCard label="InGaAs SNR" value={fmtSnr(ingaasSnr)} tone="yellow" subtext={`dark ${fmtE(ingaasDark)} A`} />
+        <ResultCard label="Si QE" value={pct(si)} subtext={zeroReason(si, false) ?? `ℛ = ${siResponsivity.toFixed(3)} A/W`} />
+        <ResultCard label="InGaAs QE" value={pct(ingaas)} subtext={zeroReason(ingaas, true) ?? `ℛ = ${ingaasResponsivity.toFixed(3)} A/W`} />
+        <ResultCard label="Si SNR" value={fmtSnr(siSnr)} subtext={`dark ${fmtE(siDark)} A`} />
+        <ResultCard label="InGaAs SNR" value={fmtSnr(ingaasSnr)} subtext={`dark ${fmtE(ingaasDark)} A`} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend space-y-1">
         <p>SNR = I_s/√((2q·(I_s + I_dark) + i_amp²)·B), I_s = ℛ·P, I_dark = q·n_i·W·A/τ_g (reverse bias)</p>
         <p>
-          <strong className="text-blue-400">Si:</strong>{" "}Green&apos;s 300 K absorption, W = 20 µm, L = 100 µm, R = 5 %,
+          <strong className="text-legend">Si:</strong>{" "}Green&apos;s 300 K absorption, W = 20 µm, L = 100 µm, R = 5 %,
           τ_g = 1 ms; the absorption edge does not move with temperature.
         </p>
         <p>
-          <strong className="text-orange-400">InGaAs:</strong> In₀.₅₃Ga₀.₄₇As, d = 3 µm fully depleted, R = 2 %, τ_g = 100 µs;
+          <strong className="text-legend">InGaAs:</strong> In₀.₅₃Ga₀.₄₇As, d = 3 µm fully depleted, R = 2 %, τ_g = 100 µs;
           the cutoff follows the band gap (1682 nm at 300 K). Ideal collection: real devices lose part of the light short
           of 1.1 µm in the contact layers. The InP cap is taken as opaque above its band gap.
         </p>

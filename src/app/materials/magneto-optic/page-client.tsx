@@ -10,7 +10,7 @@ import {
 
 const IDS = ["tgg", "tsag", "cef3", "silica", "yig"] as const satisfies readonly MagnetoOpticId[];
 const CURVE_IDS = ["tgg", "tsag", "cef3", "silica"] as const;
-const COLORS: Record<MagnetoOpticId, string> = { tgg: "#60a5fa", tsag: "#34d399", cef3: "#fbbf24", silica: "#a78bfa", yig: "#f87171" };
+const COLORS: Record<MagnetoOpticId, string> = { tgg: "#4a9fe8", tsag: "#38b05c", cef3: "#b8921c", silica: "#7dff9b", yig: "#d95f55" };
 const DEFAULT_ID: MagnetoOpticId = "tgg";
 const WAVELENGTH_MIN_NM = 250;
 const WAVELENGTH_MAX_NM = 2000;
@@ -45,7 +45,7 @@ function verdetChart(selected: MagnetoOpticId, lambda_nm: number, V: number) {
     return { x: pts.map((p) => round6(p.x)), y: pts.map((p) => round6(p.y)), type: "scatter", mode: "lines", name: MAGNETO_OPTIC[id].name, line: { color: COLORS[id], width: 2 } };
   });
   if (selected !== "yig" && Number.isFinite(V) && V !== 0) {
-    traces.push({ x: [round6(lambda_nm)], y: [round6(Math.abs(V))], type: "scatter", mode: "markers", name: "selected", line: { color: "#f87171" }, marker: { color: "#f87171", size: 9 } });
+    traces.push({ x: [round6(lambda_nm)], y: [round6(Math.abs(V))], type: "scatter", mode: "markers", name: "selected", line: { color: "#d95f55" }, marker: { color: "#d95f55", size: 9 } });
   }
   return traces;
 }
@@ -84,7 +84,7 @@ export default function MagnetoOpticPage() {
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-6" role="group" aria-label="Material">
         {IDS.map((id) => (
           <button key={id} onClick={() => choose(id)} aria-pressed={material === id}
-            className={`px-3 py-2 rounded text-sm ${material === id ? "bg-blue-600" : "bg-gray-800 hover:bg-gray-700"}`}>
+            className={`px-3 py-2 rounded text-sm ${material === id ? "bg-screen" : "bg-raised hover:bg-legend-3/20"}`}>
             {MAGNETO_OPTIC[id].name}
           </button>
         ))}
@@ -95,52 +95,52 @@ export default function MagnetoOpticPage() {
         <ValidatedNumberInput label="Magnetic field B (T)" value={fieldRaw} onChange={setField} min={FIELD_MIN_T} max={FIELD_MAX_T} step="0.01" />
         <ValidatedNumberInput label="Length L (mm)" value={lengthRaw} onChange={setLength} min={LENGTH_MIN_MM} max={LENGTH_MAX_MM} step="0.5" />
       </div>
-      <p className="text-xs mb-6 text-gray-500">
+      <p className="text-xs mb-6 text-legend-3">
         {m.kind}; {m.source}; fit range {rangeText(material)}.{" "}
-        {!inRange && <span className="text-yellow-400">The wavelength is outside the fit range.</span>}
+        {!inRange && <span className="text-signal">The wavelength is outside the fit range.</span>}
       </p>
 
       {yig ? (
         <>
           <div className="grid gap-4 sm:grid-cols-2 mb-4">
-            <ResultCard label="Saturated rotation |θ/L|" value={Number.isFinite(V) ? `${sig(V, 4)} rad/m` : "—"} tone="blue"
+            <ResultCard label="Saturated rotation |θ/L|" value={Number.isFinite(V) ? `${sig(V, 4)} rad/m` : "—"}
               subtext={Number.isFinite(V) ? `${sig(V / DEG / 1e3, 4)} °/mm; ferrimagnetic, not a Verdet constant` : outside} />
-            <ResultCard label={`Rotation of ${length_mm} mm`} value={Number.isFinite(rotation_deg) ? `${fmt(rotation_deg, 2)}°` : "—"} tone="green"
+            <ResultCard label={`Rotation of ${length_mm} mm`} value={Number.isFinite(rotation_deg) ? `${fmt(rotation_deg, 2)}°` : "—"}
               subtext={Number.isFinite(rotation_deg) ? "above saturation; independent of B" : outside} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2 mb-8">
-            <ResultCard label="Field for 45° at this length" value="—" tone="orange" subtext="saturated: set by length" />
-            <ResultCard label="Length for 45°" value={Number.isFinite(length45_mm) ? `${sig(length45_mm, 4)} mm` : "—"} tone="purple"
+            <ResultCard label="Field for 45° at this length" value="—" subtext="saturated: set by length" />
+            <ResultCard label="Length for 45°" value={Number.isFinite(length45_mm) ? `${sig(length45_mm, 4)} mm` : "—"}
               subtext={Number.isFinite(length45_mm) ? nonReciprocal : outside} />
           </div>
         </>
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 mb-4">
-            <ResultCard label="Verdet constant V" value={Number.isFinite(V) ? `${sig(V, 4)} rad/(T·m)` : "—"} tone="blue"
+            <ResultCard label="Verdet constant V" value={Number.isFinite(V) ? `${sig(V, 4)} rad/(T·m)` : "—"}
               subtext={Number.isFinite(V) ? (V < 0 ? "paramagnetic: negative" : "diamagnetic: positive") : outside} />
-            <ResultCard label="Faraday rotation θ = V·B·L" value={Number.isFinite(rotation_deg) ? `${fmt(rotation_deg, 3)}°` : "—"} tone="green"
+            <ResultCard label="Faraday rotation θ = V·B·L" value={Number.isFinite(rotation_deg) ? `${fmt(rotation_deg, 3)}°` : "—"}
               subtext={Number.isFinite(rotation_deg) ? nonReciprocal : outside} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2 mb-8">
-            <ResultCard label="Field for 45° at this length" value={Number.isFinite(field45) ? `${sig(field45, 4)} T` : "—"} tone="orange"
+            <ResultCard label="Field for 45° at this length" value={Number.isFinite(field45) ? `${sig(field45, 4)} T` : "—"}
               subtext={Number.isFinite(field45) ? undefined : outside} />
-            <ResultCard label="Length for 45° at this field" value={Number.isFinite(length45_mm) ? `${sig(length45_mm, 4)} mm` : "—"} tone="purple"
+            <ResultCard label="Length for 45° at this field" value={Number.isFinite(length45_mm) ? `${sig(length45_mm, 4)} mm` : "—"}
               subtext={Number.isFinite(length45_mm) ? undefined : outside} />
           </div>
         </>
       )}
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-3">Verdet constant against wavelength</h3>
         <ChartPanel data={chart} layout={layout("Wavelength (nm)", "|V| (rad/(T·m))", true)} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 overflow-x-auto">
+      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
         <h3 className="text-lg font-semibold mb-3">Materials at {wavelength_nm} nm</h3>
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-gray-400">
+            <tr className="text-left text-legend-2">
               <th className="pr-4 py-1">Material</th><th className="pr-4 py-1">V (rad/(T·m))</th><th className="pr-4 py-1">Kind</th>
               <th className="pr-4 py-1">Range</th><th className="py-1">Source</th>
             </tr>
@@ -149,23 +149,23 @@ export default function MagnetoOpticPage() {
             {IDS.map((id) => {
               const v = verdetConstant(id, lambda);
               return (
-                <tr key={id} onClick={() => choose(id)} className={`cursor-pointer hover:bg-gray-800 ${id === material ? "bg-gray-800" : ""}`}>
-                  <td className="pr-4 py-1"><span style={{ color: COLORS[id] }}>{MAGNETO_OPTIC[id].name}</span></td>
+                <tr key={id} onClick={() => choose(id)} className={`cursor-pointer hover:bg-raised ${id === material ? "bg-raised" : ""}`}>
+                  <td className="pr-4 py-1"><span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle" style={{ background: COLORS[id] }} /><span className="text-legend">{MAGNETO_OPTIC[id].name}</span></td>
                   <td className="pr-4 py-1">{Number.isFinite(v) ? sig(v, 4) : "—"}{id === "yig" && Number.isFinite(v) ? " rad/m" : ""}</td>
-                  <td className="pr-4 py-1 text-gray-300">{MAGNETO_OPTIC[id].kind}</td>
-                  <td className="pr-4 py-1 text-gray-300">{rangeText(id)}</td>
-                  <td className="py-1 text-gray-400">{MAGNETO_OPTIC[id].source}</td>
+                  <td className="pr-4 py-1 text-legend">{MAGNETO_OPTIC[id].kind}</td>
+                  <td className="pr-4 py-1 text-legend">{rangeText(id)}</td>
+                  <td className="py-1 text-legend-2">{MAGNETO_OPTIC[id].source}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-        <p className="text-xs text-gray-500 mt-2">Click a row to select the material.</p>
+        <p className="text-xs text-legend-3 mt-2">Click a row to select the material.</p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">θ = V B L</p>
           <p>
             Sign convention (Vojna et al.): V &lt; 0 when the medium rotates the polarization clockwise for light propagating

@@ -77,16 +77,16 @@ export default function SecurityPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="Bob's received power" value={`${fmt(dBm(r.bobPower))} dBm`} tone="green" subtext={`beam radius ${fmt(r.bobBeamRadius)} m at Bob`} />
-        <ResultCard label="Eve's received power" value={r.evePower > 0 ? `${fmt(dBm(r.evePower))} dBm` : "0 (outside the beam)"} tone="red" subtext={`beam radius ${fmt(r.eveBeamRadius)} m at Eve`} />
-        <ResultCard label="Bob / Eve power ratio" value={r.evePower > 0 ? `${fmt(dB(r.bobPower / r.evePower))} dB` : "∞"} tone="purple" subtext="optical power" />
-        <ResultCard label="SNR Bob / Eve" value={`${fmt(dB(r.snrBob))} / ${r.snrEve > 0 ? fmt(dB(r.snrEve)) : "−∞"} dB`} tone="blue" subtext="(P / (NEP·√B))²" />
-        <ResultCard label="Secrecy capacity" value={`${fmt(r.secrecy / 1e9)} Gb/s`} tone="yellow" subtext={`${fmt(r.secrecy / inputs.bandwidth)} bit/s/Hz × B`} />
-        <ResultCard label="Beam divergence" value={`${fmt(divergence * 1e3)} mrad`} tone="gray" subtext="full angle 2λ/(πw₀)" />
+        <ResultCard label="Bob's received power" value={`${fmt(dBm(r.bobPower))} dBm`} subtext={`beam radius ${fmt(r.bobBeamRadius)} m at Bob`} />
+        <ResultCard label="Eve's received power" value={r.evePower > 0 ? `${fmt(dBm(r.evePower))} dBm` : "0 (outside the beam)"} subtext={`beam radius ${fmt(r.eveBeamRadius)} m at Eve`} />
+        <ResultCard label="Bob / Eve power ratio" value={r.evePower > 0 ? `${fmt(dB(r.bobPower / r.evePower))} dB` : "∞"} subtext="optical power" />
+        <ResultCard label="SNR Bob / Eve" value={`${fmt(dB(r.snrBob))} / ${r.snrEve > 0 ? fmt(dB(r.snrEve)) : "−∞"} dB`} subtext="(P / (NEP·√B))²" />
+        <ResultCard label="Secrecy capacity" value={`${fmt(r.secrecy / 1e9)} Gb/s`} subtext={`${fmt(r.secrecy / inputs.bandwidth)} bit/s/Hz × B`} />
+        <ResultCard label="Beam divergence" value={`${fmt(divergence * 1e3)} mrad`} subtext="full angle 2λ/(πw₀)" />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 mb-6">
-        <h2 className="text-sm font-semibold text-gray-300 mb-2">Eve&apos;s power and the secrecy capacity vs her offset from the beam axis</h2>
+      <div className="bg-module border border-seam rounded-xl p-4 mb-6">
+        <h2 className="text-sm font-semibold text-legend mb-2">Eve&apos;s power and the secrecy capacity vs her offset from the beam axis</h2>
         <ChartPanel bare data={plotData} layout={{
           xaxis: { title: "Eve's offset (m)", color: "#9ca3af", gridcolor: "#374151" },
           yaxis: { title: "Received power (dBm)", color: "#9ca3af", gridcolor: "#374151" },
@@ -96,7 +96,7 @@ export default function SecurityPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-xl p-5 text-sm text-gray-400 space-y-2">
+      <div className="bg-module border border-seam rounded-xl p-5 text-sm text-legend-2 space-y-2">
         <p>
           Each receiver collects the part of the Gaussian beam (radius w(z) = w₀√(1 + (z/z_R)²)) that falls on its aperture,
           computed exactly, so no receiver gets more than the transmitted power even in the near field. Eve is assumed not

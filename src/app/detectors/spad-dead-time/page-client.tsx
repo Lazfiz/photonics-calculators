@@ -51,7 +51,7 @@ export default function SpadDeadTimePage() {
       <div role="group" aria-label="Dead-time model" className="flex gap-2 mb-6">
         {DEAD_TIME_MODELS.map((m) => (
           <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m}
-            className={`px-4 py-2 rounded text-sm font-medium capitalize ${mode === m ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300 hover:bg-gray-700"}`}>
+            className={`px-4 py-2 rounded text-sm font-medium capitalize ${mode === m ? "bg-screen text-phosphor" : "bg-raised text-legend hover:bg-legend-3/20"}`}>
             {m}
           </button>
         ))}
@@ -62,29 +62,29 @@ export default function SpadDeadTimePage() {
         <ValidatedNumberInput label="True count rate without dead time (PDE·Φ + dark) (Mcps)" value={trueRateRaw} onChange={setTrueRate} min={0.001} max={1e4} step="1" />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-6 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-6 mb-8">
         <h2 className="text-lg font-semibold mb-4">Results</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <div><span className="text-gray-400 text-sm">Measured Rate ({mode})</span><div className="text-xl font-mono text-green-400">{(measured / 1e6).toFixed(3)} Mcps</div></div>
-          <div><span className="text-gray-400 text-sm">Count Loss = dead fraction of the time</span><div className="text-xl font-mono text-red-400">{(loss * 100).toFixed(2)}%</div></div>
-          <div><span className="text-gray-400 text-sm">Correction Factor R/m</span><div className="text-xl font-mono">{Number.isFinite(correction) ? correction.toFixed(4) : "—"}</div>{!Number.isFinite(correction) && <div className="text-xs text-yellow-400">paralyzed: e^(Rτ) overflows, measured rate underflows to 0</div>}</div>
-          <div><span className="text-gray-400 text-sm">True Rate at 10 % Loss</span><div className="text-xl font-mono">{(rateAt10 / 1e6).toFixed(2)} Mcps</div></div>
+          <div><span className="text-legend-2 text-sm">Measured Rate ({mode})</span><div className="text-xl font-mono text-legend">{(measured / 1e6).toFixed(3)} Mcps</div></div>
+          <div><span className="text-legend-2 text-sm">Count Loss = dead fraction of the time</span><div className="text-xl font-mono text-legend">{(loss * 100).toFixed(2)}%</div></div>
+          <div><span className="text-legend-2 text-sm">Correction Factor R/m</span><div className="text-xl font-mono">{Number.isFinite(correction) ? correction.toFixed(4) : "—"}</div>{!Number.isFinite(correction) && <div className="text-xs text-legend">paralyzed: e^(Rτ) overflows, measured rate underflows to 0</div>}</div>
+          <div><span className="text-legend-2 text-sm">True Rate at 10 % Loss</span><div className="text-xl font-mono">{(rateAt10 / 1e6).toFixed(2)} Mcps</div></div>
           {mode === "paralyzable" && (
-            <div><span className="text-gray-400 text-sm">Peak Recorded Rate 1/(eτ), at R = 1/τ</span><div className="text-xl font-mono">{(peakRate / 1e6).toFixed(3)} Mcps</div></div>
+            <div><span className="text-legend-2 text-sm">Peak Recorded Rate 1/(eτ), at R = 1/τ</span><div className="text-xl font-mono">{(peakRate / 1e6).toFixed(3)} Mcps</div></div>
           )}
         </div>
         {pastPeak && (
-          <p className="mt-4 text-sm text-yellow-400">
+          <p className="mt-4 text-sm text-signal">
             Rτ = {(R * tau).toFixed(2)}{" "}&gt; 1: past the paralyzable peak, a higher true rate gives fewer counts. The same recorded
             rate also comes from a true rate below 1/τ, so a rate correction is ambiguous here.
           </p>
         )}
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 overflow-x-auto">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6 overflow-x-auto">
         <h3 className="text-sm font-semibold mb-3">Pile-up Correction Table (τ = {deadTime} ns)</h3>
-        <table className="text-sm text-gray-300 w-full">
-          <thead><tr className="text-gray-400 border-b border-gray-700">
+        <table className="text-sm text-legend w-full">
+          <thead><tr className="text-legend-2 border-b border-legend-3/35">
             <th className="py-1 text-left">True rate (Mcps)</th>
             <th className="py-1">Measured NP</th>
             <th className="py-1">Measured P</th>
@@ -92,25 +92,25 @@ export default function SpadDeadTimePage() {
             <th className="py-1">Loss P</th>
           </tr></thead>
           <tbody>{table.map((r) => (
-            <tr key={r.rate} className="border-b border-gray-800">
+            <tr key={r.rate} className="border-b border-seam">
               <td className="py-1">{r.rate}</td>
               <td className="py-1 text-center">{r.mnp.toFixed(3)}</td>
               <td className="py-1 text-center">{r.mp.toFixed(3)}</td>
-              <td className="py-1 text-center text-red-400">{r.lossNp.toFixed(1)}%</td>
-              <td className="py-1 text-center text-red-400">{r.lossP.toFixed(1)}%</td>
+              <td className="py-1 text-center text-legend">{r.lossNp.toFixed(1)}%</td>
+              <td className="py-1 text-center text-legend">{r.lossP.toFixed(1)}%</td>
             </tr>
           ))}</tbody>
         </table>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-3">Measured vs True Rate</h3>
           <ChartPanel bare data={rateChart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             font: { color: "#9ca3af" }, xaxis: { title: "True Rate (Mcps)", gridcolor: "#374151" },
             yaxis: { title: "Measured (Mcps)", gridcolor: "#374151" }, margin: { t: 20, b: 40, l: 60, r: 20 } }} />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+        <div className="bg-module border border-seam rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-3">Count Loss vs Dead Time</h3>
           <ChartPanel bare data={dtChart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             font: { color: "#9ca3af" }, xaxis: { title: "Dead Time (ns)", gridcolor: "#374151" },
@@ -118,8 +118,8 @@ export default function SpadDeadTimePage() {
         </div>
       </div>
 
-      <div className="mt-8 bg-gray-900/50 border border-gray-800 rounded-lg p-4 text-sm text-gray-400">
-        <h3 className="text-white font-semibold mb-2">Formulas</h3>
+      <div className="mt-8 bg-module/50 border border-seam rounded-lg p-4 text-sm text-legend-2">
+        <h3 className="text-legend font-semibold mb-2">Formulas</h3>
         <p>Non-paralyzable: m = R / (1 + R·τ); correction R = m / (1 − m·τ)</p>
         <p>Paralyzable: m = R·exp(−R·τ); peak m = 1/(e·τ) at R = 1/τ</p>
         <p>Loss 1 − m/R equals the fraction of time the counter is dead</p>

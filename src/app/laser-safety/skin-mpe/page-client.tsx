@@ -66,29 +66,29 @@ export default function SkinMpePage() {
       {r ? (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
-            <ResultCard main="safety" label="Skin limit H" value={`${fmt(r.H)} J/m² (${fmt(r.H * 1e-4)} J/cm²)`} tone="blue" />
-            <ResultCard label="As irradiance H/t" value={`${fmt(r.H / t)} W/m² (${fmt((r.H / t) * 1e-4)} W/cm²)`} tone="blue" />
-            <ResultCard label={narrow ? "Beam peak" : "Beam over 3.5 mm"} value={`${fmt(r.E)} W/m² (${fmt(r.E * 1e-4)} W/cm²)`} tone="yellow" />
-            <ResultCard label="Max power for this time" value={fmtPower(r.pMax)} tone="green" />
+            <ResultCard main="safety" label="Skin limit H" value={`${fmt(r.H)} J/m² (${fmt(r.H * 1e-4)} J/cm²)`} />
+            <ResultCard label="As irradiance H/t" value={`${fmt(r.H / t)} W/m² (${fmt((r.H / t) * 1e-4)} W/cm²)`} />
+            <ResultCard label={narrow ? "Beam peak" : "Beam over 3.5 mm"} value={`${fmt(r.E)} W/m² (${fmt(r.E * 1e-4)} W/cm²)`} />
+            <ResultCard label="Max power for this time" value={fmtPower(r.pMax)} />
           </div>
-          <div className={`rounded-lg border p-4 mb-4 ${r.ratio > 1 ? "border-red-800 bg-red-950/40" : "border-green-800 bg-green-950/30"}`}>
-            <p className="text-sm text-gray-400">Power / max power</p>
-            <p className={`text-2xl font-bold ${r.ratio > 1 ? "text-red-400" : "text-green-400"}`}>
+          <div className={`rounded-lg border p-4 mb-4 ${r.ratio > 1 ? "border-signal bg-signal/10" : "border-phosphor-dim bg-screen/40"}`}>
+            <p className="text-sm text-legend-2">Power / max power</p>
+            <p className={`text-2xl font-bold ${r.ratio > 1 ? "text-signal" : "text-phosphor"}`}>
               {fmt(r.ratio)}× {r.ratio > 1 ? "— exceeds the skin limit" : "— within the skin limit"}
             </p>
           </div>
           {narrow && (
-            <p className="text-sm text-amber-300 mb-4">
+            <p className="text-sm text-signal mb-4">
               The beam is under 1 mm (1/e diameter d/√2). ICNIRP Table 7 note b compares its actual exposure, the peak 8P/(πd²),
               not the 3.5 mm average; the results here use the peak, {fmt(peak)} W/m², {fmt((peak * t) / r.H)}× the limit.
             </p>
           )}
         </>
       ) : (
-        <p className="text-amber-300 mb-4">The skin limits cover 180 nm to 1 mm.</p>
+        <p className="text-signal mb-4">The skin limits cover 180 nm to 1 mm.</p>
       )}
 
-      <p className="text-sm text-gray-400 mb-8">
+      <p className="text-sm text-legend-2 mb-8">
         Skin exposure limit from ICNIRP 2013 (Health Phys. 105:271, Table 7) for one exposure of 1 ns to 30 000 s. From
         400 to 1400 nm: 200 C_A J/m² up to 100 ns, 1.1×10⁴ C_A t^0.25 J/m² up to 10 s, then 2 C_A kW/m², with C_A = 1
         below 700 nm, rising to 5 at 1050 nm. In the UV and above 1400 nm the skin has the eye&apos;s corneal limit. Above
@@ -98,7 +98,7 @@ export default function SkinMpePage() {
         up to t; the tables&apos; rounded joints can make it up to 2 % lower than the limit at t alone.
       </p>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -106,7 +106,7 @@ export default function SkinMpePage() {
           yaxis: { title: "Radiant exposure at t (J/m²)", type: "log", gridcolor: "#374151" },
           margin: { t: 30, r: 30, b: 50, l: 70 },
         }} />
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           The skin limit across the spectrum for the chosen exposure time, and the beam&apos;s radiant exposure over the
           averaging aperture.
         </p>

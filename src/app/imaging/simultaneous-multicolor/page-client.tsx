@@ -6,7 +6,7 @@ import { useURLState } from "../../../hooks/use-url-state";
 import { FLUOROPHORES, fluorophoreByName, spectrumAt } from "../../../physics/imaging/fluorophores";
 import { type Channel, multicolorSummary } from "../../../physics/imaging/simultaneous-multicolor";
 
-const COLORS = ["#60a5fa", "#4ade80", "#f87171", "#a78bfa"];
+const COLORS = ["#4a9fe8", "#38b05c", "#d95f55", "#7dff9b"];
 const DEFAULT_CHANNELS: readonly Channel[] = [
   { dye: "EGFP", laser: 488, center: 525, width: 50 },
   { dye: "mCherry", laser: 561, center: 610, width: 40 },
@@ -86,9 +86,9 @@ export default function SimultaneousMulticolorPage() {
   const eLo = Math.min(1, eMs / 10), eHi = Math.max(100, eMs * 10);
   const exposures = Array.from({ length: 101 }, (_, i) => eLo * (eHi / eLo) ** (i / 100)); // ms, log-spaced
   const timing = [
-    { x: exposures, y: exposures.map((e) => 1000 / (e + readout * 1e3)), type: "scatter" as const, mode: "lines" as const, name: "Simultaneous", line: { color: "#4ade80", width: 2 } },
-    { x: exposures, y: exposures.map((e) => 1000 / (num * (e + readout * 1e3))), type: "scatter" as const, mode: "lines" as const, name: `Sequential (${num} channels)`, line: { color: "#f87171", width: 2 } },
-    { x: [exposure * 1e3], y: [fpsSimultaneous], type: "scatter" as const, mode: "markers" as const, name: "Current", marker: { color: "#facc15", size: 10 } },
+    { x: exposures, y: exposures.map((e) => 1000 / (e + readout * 1e3)), type: "scatter" as const, mode: "lines" as const, name: "Simultaneous", line: { color: "#38b05c", width: 2 } },
+    { x: exposures, y: exposures.map((e) => 1000 / (num * (e + readout * 1e3))), type: "scatter" as const, mode: "lines" as const, name: `Sequential (${num} channels)`, line: { color: "#d95f55", width: 2 } },
+    { x: [exposure * 1e3], y: [fpsSimultaneous], type: "scatter" as const, mode: "markers" as const, name: "Current", marker: { color: "#b8921c", size: 10 } },
   ];
 
   const update = (i: number, patch: Partial<Channel>) => {
@@ -98,19 +98,19 @@ export default function SimultaneousMulticolorPage() {
     if (patch.center !== undefined) setCenter(patch.center);
     if (patch.width !== undefined) setWidth(patch.width);
   };
-  const field = "mt-1 w-full bg-gray-900 border border-gray-700 rounded px-2 py-1 text-white text-sm";
+  const field = "mt-1 w-full bg-module border border-legend-3/35 rounded px-2 py-1 text-legend text-sm";
 
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-4 mb-6">
         {[
-          ["Binned pixel", `${(pixel * binning).toFixed(1)} µm`, "text-blue-400"],
-          ["Frame rate, simultaneous", fmt(fpsSimultaneous, 1, " fps"), "text-green-400"],
-          ["Frame rate, sequential", fmt(fpsSequential, 1, " fps"), "text-red-400"],
-          ["SNR, own dye only", fmt(snrOwn, 2), "text-yellow-400"],
+          ["Binned pixel", `${(pixel * binning).toFixed(1)} µm`, "text-legend"],
+          ["Frame rate, simultaneous", fmt(fpsSimultaneous, 1, " fps"), "text-legend"],
+          ["Frame rate, sequential", fmt(fpsSequential, 1, " fps"), "text-legend"],
+          ["SNR, own dye only", fmt(snrOwn, 2), "text-legend"],
         ].map(([label, value, color]) => (
-          <div key={label} className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-            <p className="text-sm text-gray-400">{label}</p>
+          <div key={label} className="bg-module border border-seam rounded-lg p-4">
+            <p className="text-sm text-legend-2">{label}</p>
             <p className={`text-2xl font-bold ${color}`}>{value}</p>
           </div>
         ))}
@@ -118,9 +118,9 @@ export default function SimultaneousMulticolorPage() {
 
       <div className="grid gap-4 sm:grid-cols-3 mb-6">
         <ValidatedNumberInput label="Number of channels (1–4)" value={numRaw} onChange={setNum} min={1} max={4} step="1" />
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Acquisition</span>
-          <select value={mode} onChange={(e) => setAcq(e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Acquisition</span>
+          <select value={mode} onChange={(e) => setAcq(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="simultaneous">Simultaneous: all lasers, one frame</option>
             <option value="sequential">Sequential: laser i only in frame i</option>
           </select>
@@ -129,12 +129,12 @@ export default function SimultaneousMulticolorPage() {
         <ValidatedNumberInput label="Exposure (ms)" value={exposureRaw} onChange={setExposure} min={0.01} max={10000} step="1" />
         <ValidatedNumberInput label="Readout time (ms)" value={readoutRaw} onChange={setReadout} min={0} max={1000} step="0.5" />
         <ValidatedNumberInput label="Pixel size (µm)" value={pixelRaw} onChange={setPixel} min={0.5} max={50} step="0.1" />
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Binning</span>
-          <select value={binning} onChange={(e) => setBinning(+e.target.value)} className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Binning</span>
+          <select value={binning} onChange={(e) => setBinning(+e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value={1}>1×1</option><option value={2}>2×2</option><option value={4}>4×4</option>
           </select>
-          <select value={binMode} onChange={(e) => setBinMode(e.target.value)} className="mt-2 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+          <select value={binMode} onChange={(e) => setBinMode(e.target.value)} className="mt-2 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="charge">Charge binning (CCD): one read</option>
             <option value="digital">Digital sum (CMOS): B² reads</option>
           </select>
@@ -144,13 +144,13 @@ export default function SimultaneousMulticolorPage() {
         <ValidatedNumberInput label="Dark current (e⁻/pixel/s)" value={darkRaw} onChange={setDark} min={0} max={1e4} step="0.001" />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-3">Channels</h3>
         <div className="grid gap-3 sm:grid-cols-4">
           {channels.map((c, i) => (
-            <div key={i} className="bg-gray-800 rounded p-3" style={{ borderLeft: `3px solid ${COLORS[i]}` }}>
+            <div key={i} className="bg-raised rounded p-3" style={{ borderLeft: `3px solid ${COLORS[i]}` }}>
               <p className="text-sm font-medium mb-2">Channel {i + 1}</p>
-              <label className="block text-xs text-gray-400">Fluorophore
+              <label className="block text-xs text-legend-2">Fluorophore
                 <select value={c.dye} onChange={(e) => update(i, { dye: e.target.value })} className={field}>
                   {FLUOROPHORES.map((f) => <option key={f.name} value={f.name}>{f.name}</option>)}
                 </select>
@@ -162,27 +162,27 @@ export default function SimultaneousMulticolorPage() {
           ))}
         </div>
         {warnings.length > 0 && (
-          <ul className="mt-3 text-sm text-amber-400 list-disc pl-5">{warnings.map((w) => <li key={w}>{w}</li>)}</ul>
+          <ul className="mt-3 text-sm text-signal list-disc pl-5">{warnings.map((w) => <li key={w}>{w}</li>)}</ul>
         )}
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 overflow-x-auto">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6 overflow-x-auto">
         <h3 className="text-lg font-semibold mb-1">Spillover matrix (%)</h3>
-        <p className="text-xs text-gray-500 mb-3">Signal of each dye in each channel, as a percentage of its signal in its own channel, {mode === "simultaneous" ? "with all lasers on in one frame, so it depends only on the emission spectra" : "with laser i alone in frame i, so it includes the excitation crosstalk"}.</p>
+        <p className="text-xs text-legend-3 mb-3">Signal of each dye in each channel, as a percentage of its signal in its own channel, {mode === "simultaneous" ? "with all lasers on in one frame, so it depends only on the emission spectra" : "with laser i alone in frame i, so it includes the excitation crosstalk"}.</p>
         <table className="text-sm font-mono">
           <thead>
-            <tr className="text-gray-400">
+            <tr className="text-legend-2">
               <th className="text-left pr-4 font-normal">Channel ↓ / dye →</th>
-              {channels.map((c, j) => <th key={j} className="px-3 font-normal" style={{ color: COLORS[j] }}>{c.dye}</th>)}
-              <th className="px-3 font-normal text-yellow-400">SNR</th>
+              {channels.map((c, j) => <th key={j} className="px-3 font-normal text-legend"><span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle" style={{ background: COLORS[j] }} />{c.dye}</th>)}
+              <th className="px-3 font-normal text-legend">SNR</th>
             </tr>
           </thead>
           <tbody>
             {L.map((rowI, i) => (
               <tr key={i}>
-                <td className="pr-4" style={{ color: COLORS[i] }}>{`${i + 1}: ${channels[i].center}/${channels[i].width}`}</td>
-                {rowI.map((v, j) => <td key={j} className={`px-3 text-right ${i === j ? "text-gray-500" : v > 0.05 ? "text-red-400" : ""}`}>{fmt(v * 100, 2)}</td>)}
-                <td className="px-3 text-right text-yellow-400">{fmt(snr[i], 2)}</td>
+                <td className="pr-4 text-legend"><span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle" style={{ background: COLORS[i] }} />{`${i + 1}: ${channels[i].center}/${channels[i].width}`}</td>
+                {rowI.map((v, j) => <td key={j} className={`px-3 text-right ${i === j ? "text-legend-3" : v > 0.05 ? "text-signal" : ""}`}>{fmt(v * 100, 2)}</td>)}
+                <td className="px-3 text-right text-legend">{fmt(snr[i], 2)}</td>
               </tr>
             ))}
           </tbody>
@@ -190,14 +190,14 @@ export default function SimultaneousMulticolorPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 mb-6">
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-2">Emission spectra and filters</h3>
           <ChartPanel data={spectra} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: "Wavelength (nm)", gridcolor: "#374151" }, yaxis: { title: "Normalised emission", gridcolor: "#374151", range: [0, 1.05] },
             margin: { t: 30, r: 20, b: 50, l: 50 }, showlegend: true,
           }} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-2">Frame rate vs exposure</h3>
           <ChartPanel data={timing} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: "Exposure (ms)", type: "log", gridcolor: "#374151" }, yaxis: { title: "Frame rate (fps)", gridcolor: "#374151", type: "log" },
@@ -206,15 +206,15 @@ export default function SimultaneousMulticolorPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="space-y-1 text-sm text-gray-300 font-mono">
+        <div className="space-y-1 text-sm text-legend font-mono">
           <p>R_ij ∝ ε_j Σ_k∈lasers(i) f_ex,j(λ_k) Φ_j ∫_filter i F_j dλ / ∫F_j dλ, spillover L_ij = R_ij / R_jj</p>
           <p>Simultaneous: lasers(i) = all lasers, so the excitation cancels in L_ij. Sequential: lasers(i) = {"{laser i}"}.</p>
           <p>S = flux × t × QE × B², SNR_i = S / √(S + Σ_j≠i L_ij S + I_dark t B² + σ_read²)</p>
           <p>σ_read² = σ² (charge binning) or B²σ² (digital sum); f = 1/(t + t_read), sequential 1/(N(t + t_read))</p>
         </div>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Spectra are the sampled FPbase spectra (CC BY-SA 4.0) of the fluorescence-spectra page. Every laser delivers the same photon
           flux. Simultaneously, spillover depends only on the emission ratio between filters; excitation crosstalk (a laser
           exciting another dye) enters only in sequential mode. Filters are ideal top hats and each dye gives the same own-channel signal S; bleed-through photons count as

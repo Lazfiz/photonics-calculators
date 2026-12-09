@@ -10,8 +10,8 @@ const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.i
 const mm = 1e-3;
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -46,25 +46,25 @@ export default function MagnificationPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Objective focal length f_obj (mm)" value={objFocalRaw} onChange={setObjFocal} min={1} max={100} step="any" />
           <ValidatedNumberInput label="Tube lens focal length f_TL (mm)" value={tubeFocalRaw} onChange={setTubeFocal} min={50} max={400} step="any" />
           <ValidatedNumberInput label="Camera adapter magnification (×)" value={adapterRaw} onChange={setAdapter} min={0.1} max={5} step="any" />
           <ValidatedNumberInput label="Eyepiece magnification (×)" value={eyepieceRaw} onChange={setEyepiece} min={1} max={30} step="any" />
           <ValidatedNumberInput label="Objective NA" value={naRaw} onChange={setNa} min={0.01} max={1.7} step="0.01" />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
-          {row("Objective magnification f_TL/f_obj", fmt(Mobj, 2, "×"), "text-blue-400")}
-          {row("On the camera, M_obj × adapter", fmt(Mcam, 2, "×"), "text-green-400")}
-          {row("Visual, M_obj × eyepiece", fmt(Mvis, 1, "×"), "text-yellow-400")}
+          {row("Objective magnification f_TL/f_obj", fmt(Mobj, 2, "×"), "text-legend")}
+          {row("On the camera, M_obj × adapter", fmt(Mcam, 2, "×"), "text-legend")}
+          {row("Visual, M_obj × eyepiece", fmt(Mvis, 1, "×"), "text-legend")}
           {row("Useful visual range 500–1000 × NA", `${fmt(useful.min, 0)}–${fmt(useful.max, 0)}×`)}
           {row("Exit pupil 500 mm · NA / M", fmt(pupilMm, 3, " mm"))}
-          <p className="text-sm text-purple-400">Visual magnification {verdict}.</p>
+          <p className="text-sm text-legend">Visual magnification {verdict}.</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h2 className="text-lg font-semibold mb-4">Magnification vs objective focal length</h2>
         <ChartPanel bare data={chart} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" },
@@ -74,13 +74,13 @@ export default function MagnificationPage() {
         }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-1 font-mono">
+        <div className="text-sm text-legend space-y-1 font-mono">
           <p>M_obj = f_TL / f_obj; M_camera = M_obj · M_adapter; M_visual = M_obj · M_eyepiece</p>
           <p>Useful visual magnification 500·NA to 1000·NA; exit pupil 500 mm · NA / M_visual</p>
         </div>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Infinity-corrected microscope: the tube lens forms the intermediate image. A C-mount camera adapter is a relay
           with its own magnification (0.35×, 0.5×, 0.63×, 1×), independent of the tube lens. An objective&apos;s marked
           magnification assumes its maker&apos;s tube lens (Nikon and Leica 200 mm, Olympus 180 mm, Zeiss 164.5 mm), so its

@@ -37,19 +37,19 @@ export default function NEPPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-8">
-        <ResultCard label="NEP" value={noiseFree ? "—" : `${nep.toExponential(2)} W`} tone="blue" subtext={noiseFree ? "No noise current at T = 0 and I_d = 0, so NEP is undefined" : "Total for bandwidth B"} />
-        <ResultCard label="NEP (spectral)" value={noiseFree ? "—" : `${nepSpectral.toExponential(2)} W/√Hz`} tone="cyan" subtext="Per root Hz" />
-        <ResultCard label="D*" value={Number.isFinite(detectivity) ? `${detectivity.toExponential(2)} Jones` : "—"} tone="green" subtext="√(A·B)/NEP" />
-        <ResultCard label="Noise current (rms)" value={`${totalNoiseCurrent.toExponential(3)} A`} tone="orange" subtext={`shot ${iShot.toExponential(2)} A, Johnson ${iThermal.toExponential(2)} A`} />
+        <ResultCard label="NEP" value={noiseFree ? "—" : `${nep.toExponential(2)} W`} subtext={noiseFree ? "No noise current at T = 0 and I_d = 0, so NEP is undefined" : "Total for bandwidth B"} />
+        <ResultCard label="NEP (spectral)" value={noiseFree ? "—" : `${nepSpectral.toExponential(2)} W/√Hz`} subtext="Per root Hz" />
+        <ResultCard label="D*" value={Number.isFinite(detectivity) ? `${detectivity.toExponential(2)} Jones` : "—"} subtext="√(A·B)/NEP" />
+        <ResultCard label="Noise current (rms)" value={`${totalNoiseCurrent.toExponential(3)} A`} subtext={`shot ${iShot.toExponential(2)} A, Johnson ${iThermal.toExponential(2)} A`} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-6 text-sm text-gray-400 leading-6">
-        <p className="font-semibold text-white mb-2">Formulas</p>
+      <div className="bg-module border border-seam rounded-lg p-6 text-sm text-legend-2 leading-6">
+        <p className="font-semibold text-legend mb-2">Formulas</p>
         <p>i<sub>shot</sub> = √(2qI<sub>d</sub>B)</p>
         <p>i<sub>thermal</sub> = √(4kTB/R<sub>L</sub>)</p>
         <p>NEP = √(i<sub>shot</sub>² + i<sub>thermal</sub>²) / ℛ (total power equivalent in B)</p>
         <p>D* = √(A · B) / NEP (Jones — cm·√Hz/W)</p>
-        <p className="mt-2 text-gray-500">Dark-current shot noise and load-resistor Johnson noise only: no signal shot noise, no amplifier noise.</p>
+        <p className="mt-2 text-legend-3">Dark-current shot noise and load-resistor Johnson noise only: no signal shot noise, no amplifier noise.</p>
       </div>
     </>
   );

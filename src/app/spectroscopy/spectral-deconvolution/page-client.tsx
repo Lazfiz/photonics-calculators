@@ -33,8 +33,8 @@ const MODES = ["bands", "vibronic"] as const;
 type Mode = (typeof MODES)[number];
 const modeLabel: Record<Mode, string> = { bands: "Overlapping bands", vibronic: "Vibronic emission band" };
 const profileLabel: Record<Profile, string> = { gaussian: "Gaussian", lorentzian: "Lorentzian", "pseudo-voigt": "Pseudo-Voigt" };
-const colors = ["#60a5fa", "#34d399", "#fbbf24", "#f87171", "#a78bfa"];
-const vibronicColors = ["#34d399", "#fbbf24", "#a78bfa", "#22d3ee"]; // 0–0 … 0–3, none blue or red like the two bands
+const colors = ["#4a9fe8", "#38b05c", "#b8921c", "#d95f55", "#7dff9b"];
+const vibronicColors = ["#38b05c", "#b8921c", "#7dff9b", "#e4dfd4"]; // 0–0 … 0–3, none blue or red like the two bands
 
 const fmt = (x: number, digits = 4) =>
   !Number.isFinite(x) ? "—" : x === 0 ? "0" : Math.abs(x) >= 1e-3 && Math.abs(x) < 1e5 ? x.toPrecision(digits) : x.toExponential(3);
@@ -63,7 +63,7 @@ export default function SpectralDeconvolutionPage() {
     <>
       <div role="group" aria-label="Model" className="flex gap-2 mb-5 flex-wrap">
         {MODES.map((m) => (
-          <button key={m} onClick={() => setMode(m)} className={`px-3 py-1 rounded text-sm ${mode === m ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300"}`}>
+          <button key={m} onClick={() => setMode(m)} className={`px-3 py-1 rounded text-sm ${mode === m ? "bg-screen text-phosphor" : "bg-raised text-legend"}`}>
             {modeLabel[m]}
           </button>
         ))}
@@ -122,7 +122,7 @@ function BandModel(props: {
     <>
       <div role="group" aria-label="Peak profile" className="flex gap-2 mb-5 flex-wrap">
         {PROFILES.map((p) => (
-          <button key={p} onClick={() => setProfile(p)} className={`px-3 py-1 rounded text-sm ${profile === p ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300"}`}>
+          <button key={p} onClick={() => setProfile(p)} className={`px-3 py-1 rounded text-sm ${profile === p ? "bg-screen text-phosphor" : "bg-raised text-legend"}`}>
             {profileLabel[p]}
           </button>
         ))}
@@ -147,48 +147,48 @@ function BandModel(props: {
         {peaks.length < MAX_PEAKS && (
           <button
             onClick={() => setPeaks([...peaks, { center: round6((xMin + xMax) / 2), fwhm: round6(Math.max(W_MIN, Math.abs(xMax - xMin) / 10)), height: 0.5 }])}
-            className="px-3 py-1 rounded text-sm bg-gray-800 text-gray-300"
+            className="px-3 py-1 rounded text-sm bg-raised text-legend"
           >
             Add a peak
           </button>
         )}
         {peaks.length > 1 && (
-          <button onClick={() => setPeaks(peaks.slice(0, -1))} className="px-3 py-1 rounded text-sm bg-gray-800 text-gray-300">
+          <button onClick={() => setPeaks(peaks.slice(0, -1))} className="px-3 py-1 rounded text-sm bg-raised text-legend">
             Remove the last peak
           </button>
         )}
-        <button onClick={() => setSeed((seed % 1e6) + 1)} className="px-3 py-1 rounded text-sm bg-gray-800 text-gray-300">
+        <button onClick={() => setSeed((seed % 1e6) + 1)} className="px-3 py-1 rounded text-sm bg-raised text-legend">
           New noise draw (seed {seed})
         </button>
       </div>
 
-      {!validWindow && <p className="mb-4 text-sm text-amber-300">The window end must be above its start.</p>}
-      {validWindow && narrow && <p className="mb-4 text-sm text-amber-300">A peak is narrower than three sample steps ({fmt(step)}): widen it or narrow the window.</p>}
-      {validWindow && outside && <p className="mb-4 text-sm text-amber-300">A peak centre lies outside the window, so only its wing is sampled and its height is poorly determined.</p>}
+      {!validWindow && <p className="mb-4 text-sm text-signal">The window end must be above its start.</p>}
+      {validWindow && narrow && <p className="mb-4 text-sm text-signal">A peak is narrower than three sample steps ({fmt(step)}): widen it or narrow the window.</p>}
+      {validWindow && outside && <p className="mb-4 text-sm text-signal">A peak centre lies outside the window, so only its wing is sampled and its height is poorly determined.</p>}
 
       {stats && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-          <ResultCard label="Band maximum" value={fmt(stats.peak)} tone="blue" subtext={`height ${fmt(stats.max)}`} />
-          <ResultCard label="Band FWHM" value={fmt(stats.fwhm)} tone="green" subtext={Number.isFinite(stats.fwhm) ? "around the main maximum" : "the band doesn't fall to half within the window"} />
-          <ResultCard label="Band centroid" value={fmt(stats.centroid)} tone="yellow" subtext="first moment over the window" />
-          <ResultCard label="Total area" value={fmt(sumArea)} tone="purple" subtext="Σ height × FWHM × shape factor, whole lines" />
+          <ResultCard label="Band maximum" value={fmt(stats.peak)} subtext={`height ${fmt(stats.max)}`} />
+          <ResultCard label="Band FWHM" value={fmt(stats.fwhm)} subtext={Number.isFinite(stats.fwhm) ? "around the main maximum" : "the band doesn't fall to half within the window"} />
+          <ResultCard label="Band centroid" value={fmt(stats.centroid)} subtext="first moment over the window" />
+          <ResultCard label="Total area" value={fmt(sumArea)} subtext="Σ height × FWHM × shape factor, whole lines" />
         </div>
       )}
 
       {validWindow && (
         <div className="overflow-x-auto mb-6">
-          <table className="w-full text-sm text-gray-300">
-            <caption className="text-left text-gray-400 mb-2">Peaks: true values and the least-squares heights fitted to the simulated data (± 1 standard error)</caption>
+          <table className="w-full text-sm text-legend">
+            <caption className="text-left text-legend-2 mb-2">Peaks: true values and the least-squares heights fitted to the simulated data (± 1 standard error)</caption>
             <thead>
-              <tr className="text-left text-gray-400">
+              <tr className="text-left text-legend-2">
                 <th className="py-1 pr-3">Peak</th><th className="pr-3">Centre</th><th className="pr-3">FWHM</th><th className="pr-3">Height</th>
                 <th className="pr-3">Area</th><th className="pr-3">Area share</th><th className="pr-3">Fitted height</th><th>Fitted area</th>
               </tr>
             </thead>
             <tbody>
               {peaks.map((p, i) => (
-                <tr key={i} className="border-t border-gray-800">
-                  <td className="py-1 pr-3" style={{ color: colors[i] }}>{i + 1}</td>
+                <tr key={i} className="border-t border-seam">
+                  <td className="py-1 pr-3 text-legend"><span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle" style={{ background: colors[i] }} />{i + 1}</td>
                   <td className="pr-3">{fmt(p.center)}</td>
                   <td className="pr-3">{fmt(p.fwhm)}</td>
                   <td className="pr-3">{fmt(p.height)}</td>
@@ -200,22 +200,22 @@ function BandModel(props: {
               ))}
             </tbody>
           </table>
-          {!fit && <p className="mt-2 text-sm text-amber-300">The heights can&apos;t be separated: two peaks share a centre and width, or a peak has no samples under it.</p>}
+          {!fit && <p className="mt-2 text-sm text-signal">The heights can&apos;t be separated: two peaks share a centre and width, or a peak has no samples under it.</p>}
         </div>
       )}
 
       {validWindow && pairs.length > 0 && (
         <div className="overflow-x-auto mb-6">
-          <table className="w-full text-sm text-gray-300">
-            <caption className="text-left text-gray-400 mb-2">Neighbouring peaks</caption>
+          <table className="w-full text-sm text-legend">
+            <caption className="text-left text-legend-2 mb-2">Neighbouring peaks</caption>
             <thead>
-              <tr className="text-left text-gray-400">
+              <tr className="text-left text-legend-2">
                 <th className="py-1 pr-3">Pair</th><th className="pr-3">Separation / mean FWHM</th><th className="pr-3">Dip between them</th><th>Height correlation</th>
               </tr>
             </thead>
             <tbody>
               {pairs.map(({ i, j, ratio, dip, corr }) => (
-                <tr key={`${i}-${j}`} className="border-t border-gray-800">
+                <tr key={`${i}-${j}`} className="border-t border-seam">
                   <td className="py-1 pr-3">{i + 1} – {j + 1}</td>
                   <td className="pr-3">{fmt(ratio, 3)}</td>
                   <td className="pr-3">{dip > 0 ? `${fmt(100 * dip, 3)} % (resolved)` : "none (one merged band)"}</td>
@@ -229,10 +229,10 @@ function BandModel(props: {
 
       {series.length > 0 && <SimpleLineChart title="Band model and simulated spectrum" xLabel="x (the unit of the centres and widths)" yLabel="Intensity (a.u.)" series={series} />}
 
-      <div className="bg-gray-900 rounded-lg p-4 mt-6 text-sm text-gray-300 space-y-1">
-        <p className="font-mono text-blue-400">I(x) = Σᵢ hᵢ · shape((x − xᵢ)/wᵢ)</p>
-        <p className="font-mono text-green-400">Gaussian exp(−4 ln2 u²), area √(π/(4 ln2)) h w; Lorentzian 1/(1 + 4u²), area (π/2) h w</p>
-        <p className="font-mono text-yellow-400">pseudo-Voigt η·L + (1 − η)·G with one FWHM; heights: (BᵀB) h = Bᵀy, cov = s²(BᵀB)⁻¹</p>
+      <div className="bg-module rounded-lg p-4 mt-6 text-sm text-legend space-y-1">
+        <p className="font-mono text-legend">I(x) = Σᵢ hᵢ · shape((x − xᵢ)/wᵢ)</p>
+        <p className="font-mono text-legend">Gaussian exp(−4 ln2 u²), area √(π/(4 ln2)) h w; Lorentzian 1/(1 + 4u²), area (π/2) h w</p>
+        <p className="font-mono text-legend">pseudo-Voigt η·L + (1 − η)·G with one FWHM; heights: (BᵀB) h = Bᵀy, cov = s²(BᵀB)⁻¹</p>
         <p>
           The spectrum is the sum of the peaks you enter, sampled at {N_SAMPLES + 1} points, plus seeded Gaussian noise. The
           heights are then fitted to that simulated spectrum by linear least squares with every centre and width held at its
@@ -279,8 +279,8 @@ function VibronicModel(props: {
       points: lams.map((l) => ({ x: l, y: round6(vibronicSpectrumNm(l, band, "emission", weights.map((w, m) => (m === k ? w : 0))) / emNm.max) })),
     }));
   const series = [
-    { name: "Absorption ε(λ)", color: "#60a5fa", points: lams.map((x, i) => ({ x, y: round6(absY[i]) })) },
-    { name: "Emission (photons per nm)", color: "#f87171", points: lams.map((x, i) => ({ x, y: round6(emY[i]) })) },
+    { name: "Absorption ε(λ)", color: "#4a9fe8", points: lams.map((x, i) => ({ x, y: round6(absY[i]) })) },
+    { name: "Emission (photons per nm)", color: "#d95f55", points: lams.map((x, i) => ({ x, y: round6(emY[i]) })) },
     ...components,
   ];
 
@@ -294,28 +294,28 @@ function VibronicModel(props: {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-        <ResultCard label="Emission maximum" value={`${fmt(emNm.peak)} nm`} tone="red" subtext={`per nm; per cm⁻¹ it is at ${fmtCm(emNu.peak)} cm⁻¹ = ${fmt(1e7 / emNu.peak)} nm`} />
-        <ResultCard label="Absorption maximum" value={`${fmt(1e7 / abs.peak)} nm`} tone="blue" subtext={`${fmtCm(abs.peak)} cm⁻¹; 0–0 at ${fmtCm(nu00)} cm⁻¹`} />
+        <ResultCard label="Emission maximum" value={`${fmt(emNm.peak)} nm`} subtext={`per nm; per cm⁻¹ it is at ${fmtCm(emNu.peak)} cm⁻¹ = ${fmt(1e7 / emNu.peak)} nm`} />
+        <ResultCard label="Absorption maximum" value={`${fmt(1e7 / abs.peak)} nm`} subtext={`${fmtCm(abs.peak)} cm⁻¹; 0–0 at ${fmtCm(nu00)} cm⁻¹`} />
         <ResultCard
           label="Stokes shift of the maxima"
           value={`${fmtCm(abs.peak - emNu.peak)} cm⁻¹`}
-          tone="yellow"
+
           subtext={`line-shape centroids: 2Sν̃_v = ${fmtCm(2 * reorg)} cm⁻¹; reorganisation energy Sν̃_v = ${fmtCm(reorg)} cm⁻¹ = ${fmt((hc_eV_nm * reorg) / 1e7)} eV`}
         />
         <ResultCard
           label="Emission band FWHM"
           value={`${fmt(emNm.fwhm)} nm`}
-          tone="green"
+
           subtext={`0–0 line carries e^(−S) = ${fmt(100 * Math.exp(-S), 3)} % of the line strength`}
         />
       </div>
 
       <SimpleLineChart title="Absorption and emission bands (each scaled to peak 1)" xLabel="Wavelength (nm)" yLabel="Normalised intensity" series={series} />
 
-      <div className="bg-gray-900 rounded-lg p-4 mt-6 text-sm text-gray-300 space-y-1">
-        <p className="font-mono text-blue-400">P_n = e^(−S) Sⁿ / n!, lines at ν̃₀₀ ± n ν̃_v (absorption +, emission −)</p>
-        <p className="font-mono text-red-400">ε(ν̃) ∝ ν̃ Σ P_n g(ν̃ − ν̃₀₀ − nν̃_v); F(ν̃) ∝ ν̃³ Σ P_n g(ν̃ − ν̃₀₀ + nν̃_v)</p>
-        <p className="font-mono text-green-400">F(λ) = F(ν̃) · 10⁷/λ² (photons per nm)</p>
+      <div className="bg-module rounded-lg p-4 mt-6 text-sm text-legend space-y-1">
+        <p className="font-mono text-legend">P_n = e^(−S) Sⁿ / n!, lines at ν̃₀₀ ± n ν̃_v (absorption +, emission −)</p>
+        <p className="font-mono text-legend">ε(ν̃) ∝ ν̃ Σ P_n g(ν̃ − ν̃₀₀ − nν̃_v); F(ν̃) ∝ ν̃³ Σ P_n g(ν̃ − ν̃₀₀ + nν̃_v)</p>
+        <p className="font-mono text-legend">F(λ) = F(ν̃) · 10⁷/λ² (photons per nm)</p>
         <p>
           One vibrational mode, the same frequency in both electronic states, displaced harmonic potentials, emission from
           the relaxed v′ = 0 level, and T ≈ 0, so absorption and emission line shapes are mirror images about the 0–0 line.

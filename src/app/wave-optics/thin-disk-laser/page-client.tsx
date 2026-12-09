@@ -110,28 +110,28 @@ export default function ThinDiskLaserPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-4">
-        <ResultCard label="Threshold inversion β_th" value={`${fmt(beta * 100)} %`} subtext={`transparency ${fmt(betaTr * 100)} %; pump bleaches at ${fmt(betaBleach * 100)} %`} tone="blue" />
-        <ResultCard label="Pump absorbed" value={`${fmt(etaAbs * 100)} %`} subtext={`${M} passes at β_th; unpumped ${fmt(multipassAbsorption(alphaUnpumped, d, M) * 100)} %`} tone="cyan" />
-        <ResultCard label="Threshold pump power" value={`${fmt(pTh)} W`} subtext={`${fmt(pTh / area / 1e7)} kW/cm² over the spot`} tone="orange" />
-        <ResultCard main label="Output power" value={`${fmt(pOut)} W`} subtext={`slope ${fmt(slope * 100)} %; δ = ${fmt(delta * 100)} %`} tone="purple" />
+        <ResultCard label="Threshold inversion β_th" value={`${fmt(beta * 100)} %`} subtext={`transparency ${fmt(betaTr * 100)} %; pump bleaches at ${fmt(betaBleach * 100)} %`} />
+        <ResultCard label="Pump absorbed" value={`${fmt(etaAbs * 100)} %`} subtext={`${M} passes at β_th; unpumped ${fmt(multipassAbsorption(alphaUnpumped, d, M) * 100)} %`} />
+        <ResultCard label="Threshold pump power" value={`${fmt(pTh)} W`} subtext={`${fmt(pTh / area / 1e7)} kW/cm² over the spot`} />
+        <ResultCard main label="Output power" value={`${fmt(pOut)} W`} subtext={`slope ${fmt(slope * 100)} %; δ = ${fmt(delta * 100)} %`} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Ion density" value={`${fmt(N / 1e26)} × 10²⁰ cm⁻³`} subtext="doping × 1.38 × 10²² Y sites/cm³" tone="green" />
-        <ResultCard label="Absorbed pump intensity" value={`${fmt(absorbedIntensity / 1e7)} kW/cm²`} tone="yellow" />
-        <ResultCard label="Temperature rise through the disk" value={`${fmt(dT)} K`} subtext="η_h I_abs d/(2κ), heat sink and solder not included" tone="red" />
+        <ResultCard label="Ion density" value={`${fmt(N / 1e26)} × 10²⁰ cm⁻³`} subtext="doping × 1.38 × 10²² Y sites/cm³" />
+        <ResultCard label="Absorbed pump intensity" value={`${fmt(absorbedIntensity / 1e7)} kW/cm²`} />
+        <ResultCard label="Temperature rise through the disk" value={`${fmt(dT)} K`} subtext="η_h I_abs d/(2κ), heat sink and solder not included" />
       </div>
 
       {!reachable && (
-        <p className="mb-6 rounded-lg border border-yellow-700 bg-yellow-950/40 p-3 text-sm text-yellow-200">
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           Threshold needs an inversion above {fmt(betaBleach * 100)} %, where the pump is no longer absorbed: the laser cannot reach
           threshold. Lower the loss, add laser passes or use a thicker or more heavily doped disk.
         </p>
       )}
       {spotD > diskD && (
-        <p className="mb-6 rounded-lg border border-yellow-700 bg-yellow-950/40 p-3 text-sm text-yellow-200">The pump spot is larger than the disk.</p>
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">The pump spot is larger than the disk.</p>
       )}
 
-      <div className="rounded-xl border border-gray-800 bg-gray-900/80 p-4 mb-6 text-sm text-gray-300 leading-6 space-y-1">
+      <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>Threshold: m d N(βσ_e − (1 − β)σ_a) = δ = −ln R_oc − ln(1 − loss). Pump absorption α_p = N(σ_ap − β(σ_ap + σ_ep)), clamped at β_th
           above threshold: η_abs = 1 − e^(−M α_p d).</p>
         <p>P_th = h c N d β_th A/(λ_p τ η_abs); P_out = η_abs(λ_p/λ)(−ln R_oc/δ)(P − P_th) for a top-hat pump and mode of equal area.

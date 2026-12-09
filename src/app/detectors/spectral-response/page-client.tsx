@@ -52,9 +52,9 @@ export default function SpectralResponsePage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="Peak responsivity" value={`${fmt(peak)} A/W`} tone="blue" subtext={`at ${r.peakWavelengthNm} nm, QE ${fmt(r.peakQe * 100, 1)}%`} />
-        <ResultCard label="Half-response band" value={halfBand} tone="green" subtext="ℛ ≥ ℛ_peak/2" />
-        <ResultCard label="Responsivity @ 650 nm" value={`${fmt(r.responsivity650)} A/W`} tone="yellow" subtext={`QE ${fmt(r.qe650 * 100, 1)}%`} />
+        <ResultCard label="Peak responsivity" value={`${fmt(peak)} A/W`} subtext={`at ${r.peakWavelengthNm} nm, QE ${fmt(r.peakQe * 100, 1)}%`} />
+        <ResultCard label="Half-response band" value={halfBand} subtext="ℛ ≥ ℛ_peak/2" />
+        <ResultCard label="Responsivity @ 650 nm" value={`${fmt(r.responsivity650)} A/W`} subtext={`QE ${fmt(r.qe650 * 100, 1)}%`} />
       </div>
 
       <h2 className="text-lg font-semibold mb-3">Check a datasheet value</h2>
@@ -64,12 +64,12 @@ export default function SpectralResponsePage() {
         <ResultCard
           label="Implied quantum efficiency"
           value={Number.isFinite(measQe) ? `${(measQe * 100).toFixed(1)}%` : "—"}
-          tone={impossible ? "red" : "green"}
+          status={impossible ? "red" : "green"}
           subtext={impossible ? "η > 100%: impossible without internal gain (APD, PMT)" : `η = 1 limit ${fmt(r.limitAtMeasured)} A/W`}
         />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend space-y-1">
         <p>ℛ(λ) = η(λ)·q·λ/(h·c), η(λ) = (1 − R)·[1 − e^(−α·W)/(1 + α·L)] (Gärtner), α(λ) of silicon at 300 K (Green 2008)</p>
         <p>η = ℛ·h·c/(q·λ): a value above 100% means the datasheet number includes gain or is wrong.</p>
         <p>

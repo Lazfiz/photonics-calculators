@@ -19,10 +19,10 @@ const count = (v: number) => (Number.isFinite(v) ? Math.round(v).toLocaleString(
 function Toggle<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2">
-      <span className="text-sm text-gray-400 mr-1">{label}</span>
+      <span className="text-sm text-legend-2 mr-1">{label}</span>
       {options.map(([v, text]) => (
         <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)}
-          className={`text-sm px-4 py-2 rounded ${value === v ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300 border border-gray-600"}`}>
+          className={`text-sm px-4 py-2 rounded ${value === v ? "bg-screen text-phosphor" : "bg-raised text-legend border border-legend-3/50"}`}>
           {text}
         </button>
       ))}
@@ -49,17 +49,17 @@ function Axes({ ticks, X, Y, plot, height, xLabel, yLabel }: {
   const digits = ticks.some((t) => Math.abs(t * 10 - Math.round(t * 10)) > 1e-9) ? 2 : 1;
   return (
     <>
-      <rect x={PAD.left} y={PAD.top} width={plot} height={plot} fill="#030712" stroke="#374151" />
+      <rect x={PAD.left} y={PAD.top} width={plot} height={plot} fill="#070d09" stroke="#3f6b4c" />
       {ticks.map((t) => (
         <g key={t}>
-          <line x1={X(t)} x2={X(t)} y1={PAD.top} y2={PAD.top + plot} stroke="#1f2937" />
-          <line x1={PAD.left} x2={PAD.left + plot} y1={Y(t)} y2={Y(t)} stroke="#1f2937" />
-          <text x={X(t)} y={PAD.top + plot + 16} fill="#9ca3af" fontSize={TICK_FONT} textAnchor="middle">{fmt(t, digits)}</text>
-          <text x={PAD.left - 6} y={Y(t) + 4} fill="#9ca3af" fontSize={TICK_FONT} textAnchor="end">{fmt(t, digits)}</text>
+          <line x1={X(t)} x2={X(t)} y1={PAD.top} y2={PAD.top + plot} stroke="#1d3826" />
+          <line x1={PAD.left} x2={PAD.left + plot} y1={Y(t)} y2={Y(t)} stroke="#1d3826" />
+          <text x={X(t)} y={PAD.top + plot + 16} fill="#b8b2a6" fontSize={TICK_FONT} textAnchor="middle">{fmt(t, digits)}</text>
+          <text x={PAD.left - 6} y={Y(t) + 4} fill="#b8b2a6" fontSize={TICK_FONT} textAnchor="end">{fmt(t, digits)}</text>
         </g>
       ))}
-      <text x={PAD.left + plot / 2} y={height - 6} fill="#d1d5db" fontSize={12} textAnchor="middle">{xLabel}</text>
-      <text x={14} y={PAD.top + plot / 2} fill="#d1d5db" fontSize={12} textAnchor="middle" transform={`rotate(-90 14 ${PAD.top + plot / 2})`}>{yLabel}</text>
+      <text x={PAD.left + plot / 2} y={height - 6} fill="#e4dfd4" fontSize={12} textAnchor="middle">{xLabel}</text>
+      <text x={14} y={PAD.top + plot / 2} fill="#e4dfd4" fontSize={12} textAnchor="middle" transform={`rotate(-90 14 ${PAD.top + plot / 2})`}>{yLabel}</text>
     </>
   );
 }
@@ -83,16 +83,16 @@ function FourierMap({ lee, p, nuX, nuY, radiusNu }: { lee: boolean; p: number; n
           xLabel="νx (cycles per pixel)" yLabel="νy (cycles per pixel)" />
         {orders.map(({ m, power }) => (
           <g key={m}>
-            <circle cx={X(m / p)} cy={Y(0)} r={2} fill="#4b5563" />
-            {power > 1e-4 && <circle cx={X(m / p)} cy={Y(0)} r={rMax * Math.sqrt(power / 0.25)} fill={m === -1 ? "#34d399" : "#60a5fa"} fillOpacity={0.75} />}
+            <circle cx={X(m / p)} cy={Y(0)} r={2} fill="#9a9488" />
+            {power > 1e-4 && <circle cx={X(m / p)} cy={Y(0)} r={rMax * Math.sqrt(power / 0.25)} fill={m === -1 ? "#38b05c" : "#4a9fe8"} fillOpacity={0.75} />}
             {power > 1e-4 && Math.abs(m) <= 2 && (
-              <text x={X(m / p)} y={Y(0) + rMax + 14} fill="#e5e7eb" fontSize={11} textAnchor="middle">{fmt(power * 100, 1)}%</text>
+              <text x={X(m / p)} y={Y(0) + rMax + 14} fill="#e4dfd4" fontSize={11} textAnchor="middle">{fmt(power * 100, 1)}%</text>
             )}
           </g>
         ))}
-        {!lee && <circle cx={X(0)} cy={Y(0)} r={rMax} fill="#60a5fa" fillOpacity={0.75} />}
-        <circle cx={X(ax)} cy={Y(ay)} r={radiusNu * unit} fill="none" stroke="#fbbf24" strokeWidth={2} clipPath="url(#fourier-clip)" />
-        <g stroke="#fbbf24" strokeWidth={1.5}>
+        {!lee && <circle cx={X(0)} cy={Y(0)} r={rMax} fill="#4a9fe8" fillOpacity={0.75} />}
+        <circle cx={X(ax)} cy={Y(ay)} r={radiusNu * unit} fill="none" stroke="#b8921c" strokeWidth={2} clipPath="url(#fourier-clip)" />
+        <g stroke="#b8921c" strokeWidth={1.5}>
           <line x1={X(ax) - 5} x2={X(ax) + 5} y1={Y(ay)} y2={Y(ay)} />
           <line x1={X(ax)} x2={X(ax)} y1={Y(ay) - 5} y2={Y(ay) + 5} />
         </g>
@@ -110,8 +110,8 @@ function FieldMap({ fields, label }: { fields: Field[]; label: string }) {
     <div ref={ref}>
       <svg width={width} height={height} role="img" aria-label={label} className="block">
         <Axes ticks={[-0.3, -0.15, 0, 0.15, 0.3]} X={X} Y={Y} plot={plot} height={height} xLabel="Re T₋₁" yLabel="Im T₋₁" />
-        <circle cx={X(0)} cy={Y(0)} r={(plot / (2 * half)) / Math.PI} fill="none" stroke="#6b7280" strokeDasharray="4 4" />
-        <path d={path} stroke="#34d399" strokeWidth={fields.length > 1000 ? 2 : 5} strokeLinecap="round" />
+        <circle cx={X(0)} cy={Y(0)} r={(plot / (2 * half)) / Math.PI} fill="none" stroke="#9a9488" strokeDasharray="4 4" />
+        <path d={path} stroke="#38b05c" strokeWidth={fields.length > 1000 ? 2 : 5} strokeLinecap="round" />
       </svg>
     </div>
   );
@@ -154,7 +154,7 @@ export default function DmdHolographyPage() {
 
   return (
     <>
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6 text-gray-300 text-sm font-mono space-y-1">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6 text-legend text-sm font-mono space-y-1">
         <p>Lee: T₋₁,₀ = (w<sub>y</sub>/p) sin(πw<sub>x</sub>/p)/π · e<sup>2πi s<sub>x</sub>/p</sup>; η = 1/π² (p even), sin²[π(p−1)/2p]/π² (p odd)</p>
         <p>superpixel: aperture at (−λf₁/(n²d), λf₁/(nd)); η = [sin(π⌊n²/2⌋/n²)/(n² sin(π/n²))]² × sinc²(π/n²) sinc²(π/n)</p>
         <p>aperture radius ≤ λf₁/(2pd) (Lee), λf₁/(4nd) (superpixel); Fourier-plane resolution λf₁/(Nd)</p>
@@ -175,7 +175,7 @@ export default function DmdHolographyPage() {
         <ValidatedNumberInput label="Mirrors down (y)" value={rowsIn} onChange={setRows} min={64} max={8192} step="1" />
         <ValidatedNumberInput label="Binary pattern rate (Hz)" value={rateIn} onChange={setRate} min={1} max={100000} step="1" />
       </div>
-      <p className="text-xs text-gray-500 mb-6">
+      <p className="text-xs text-legend-3 mb-6">
         The defaults are Goorden et al.&apos;s setup: a ViALUX V-4100 with a 1024 × 768 DMD of 13.68 µm pitch, at 633 nm with
         f₁ = 300 mm. TI&apos;s DLP7000 (1024 × 768, 13.68 µm; part of the DLP Discovery 4100 platform) runs at 32 552 binary
         patterns per second with its DLPC410 controller (datasheet DLPS026G, Table 8-1). Each
@@ -183,13 +183,13 @@ export default function DmdHolographyPage() {
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Best efficiency (filtered order)" tone="green" value={`${fmt(r.efficiency * 100, 2)} %`}
+        <ResultCard label="Best efficiency (filtered order)" value={`${fmt(r.efficiency * 100, 2)} %`}
           subtext={`${lee ? "Eq. 22" : `half of the ${n * n} pixels on`}: phasor sum ${fmt(r.phasorEfficiency * 100, 2)} % × pixel envelope ${fmt(r.envelope, 3)}`} />
-        <ResultCard label="Aperture centre (from the zero order)" tone="yellow" value={`(${mm(r.apertureX)}, ${mm(r.apertureY)}) mm`}
+        <ResultCard label="Aperture centre (from the zero order)" value={`(${mm(r.apertureX)}, ${mm(r.apertureY)}) mm`}
           subtext={`radius at most ${mm(r.apertureRadius)} mm; phase steps ${fmt(r.phaseStepX * 180 / Math.PI, 1)}° (x), ${fmt(r.phaseStepY * 180 / Math.PI, 1)}° (y)`} />
         <ResultCard label={lee ? "Lee cells (p × p)" : "Superpixels (n × n)"} value={count(r.cells)}
           subtext={`finest target period ${fmt(r.finestPeriod, 0)} pixels${lee ? `; carrier period ${fmt(r.carrierPeriod * 1e6, 2)} µm` : ""}`} />
-        <ResultCard label="Distinct values per cell" tone="purple" value={fields.length > 0 ? count(fields.length) : "—"}
+        <ResultCard label="Distinct values per cell" value={fields.length > 0 ? count(fields.length) : "—"}
           subtext={fields.length > 0 ? "complex values T₋₁ one cell can encode" : `counted by trying all 2^(n²) patterns, only up to n = ${SUPERPIXEL_ENUMERATED}`} />
         <ResultCard label="Pixel-grid order spacing λf₁/d" value={`${mm(r.fourierPeriod)} mm`}
           subtext="these orders vanish for flat pixels of 100 % fill; a real DMD shows them. The map spans one spacing." />
@@ -200,22 +200,22 @@ export default function DmdHolographyPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 min-w-0">
-          <h3 className="text-sm text-gray-400 mb-3">Fourier plane: one pixel-grid order spacing (+)</h3>
+        <div className="bg-module border border-seam rounded-lg p-4 min-w-0">
+          <h3 className="text-sm text-legend-2 mb-3">Fourier plane: one pixel-grid order spacing (+)</h3>
           <FourierMap lee={lee} p={p} nuX={r.nuX} nuY={r.nuY} radiusNu={radiusNu} />
-          <p className="text-xs text-gray-500 mt-2">
+          <p className="text-xs text-legend-3 mt-2">
             Position = ν · λf₁/d, so 1 cycle per pixel is {mm(r.fourierPeriod)} mm. The amber circle is the largest aperture.
             {lee
               ? " Dots: the orders of the brightest Lee cell, area proportional to power; green is the filtered order −1."
               : " The blue dot is the zero order; the superpixel pattern's own spectrum depends on the target field and is not drawn."}
           </p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 min-w-0">
-          <h3 className="text-sm text-gray-400 mb-3">Complex values one cell can encode</h3>
+        <div className="bg-module border border-seam rounded-lg p-4 min-w-0">
+          <h3 className="text-sm text-legend-2 mb-3">Complex values one cell can encode</h3>
           {fields.length > 0
             ? <FieldMap fields={fields} label={fieldsLabel} />
-            : <p className="text-sm text-gray-400">{fieldsLabel} Counting the fields means trying all 2^(n²) pixel patterns.</p>}
-          <p className="text-xs text-gray-500 mt-2">
+            : <p className="text-sm text-legend-2">{fieldsLabel} Counting the fields means trying all 2^(n²) pixel patterns.</p>}
+          <p className="text-xs text-legend-3 mt-2">
             Amplitude of the filtered order relative to the incident field; the dashed circle is 1/π, the limit of a
             continuous Lee hologram. {lee
               ? "A Lee cell encodes few levels: the parallel hologram has ⌊p/2⌋ amplitudes, the orthogonal one p."
@@ -224,7 +224,7 @@ export default function DmdHolographyPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+      <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <p>
           <strong>Worked example (Goorden et al. 2014).</strong>{" "}With 4 × 4 superpixels, 633 nm, f₁ = 300 mm and a 13.68 µm
           pitch (the defaults), the paper puts the aperture at (−0.87, 3.47) mm and finds 6561 distinct fields (343 for

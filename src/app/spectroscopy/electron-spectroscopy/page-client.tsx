@@ -68,10 +68,10 @@ export default function ElectronSpectroscopyPage() {
         <ValidatedNumberInput label="Binding Energy E_B vs Fermi Level (eV)" value={ebRaw} onChange={setEb} min={0} max={20000} step="0.1" />
         <ValidatedNumberInput label="Spectrometer Work Function φ_sp (eV)" value={phiRaw} onChange={setPhi} min={1} max={7} step="0.01" />
         <ValidatedNumberInput label="Emission Angle θ from Normal (°)" value={thetaRaw} onChange={setTheta} min={0} max={85} />
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Material (TPP-2M)</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Material (TPP-2M)</span>
           <select value={custom ? "custom" : material} onChange={(e) => setMaterial(e.target.value)}
-            className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+            className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             {Object.entries(TPP2M_MATERIALS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
             <option value="custom">Custom material</option>
           </select>
@@ -85,25 +85,25 @@ export default function ElectronSpectroscopyPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-        <ResultCard label="Kinetic Energy E_k" value={emitted ? `${fmt(Ek, 6)} eV` : "not emitted"} tone={emitted ? "blue" : "red"}
+        <ResultCard label="Kinetic Energy E_k" value={emitted ? `${fmt(Ek, 6)} eV` : "not emitted"} status={emitted ? "blue" : "red"}
           subtext={emitted ? "hν − E_B − φ_sp" : `E_B above hν − φ_sp = ${fmt(hv - phi, 5)} eV: use a harder source`} />
-        <ResultCard label="Inelastic Mean Free Path λ" value={`${fmt(lambda / nm, 3)} nm`} tone={belowFit ? "red" : aboveFit ? "orange" : "green"}
+        <ResultCard label="Inelastic Mean Free Path λ" value={`${fmt(lambda / nm, 3)} nm`} status={belowFit ? "red" : aboveFit ? "orange" : "green"}
           subtext={belowFit ? "below 50 eV TPP-2M does not apply" : aboveFit ? "above the 50–2000 eV fit range: extrapolated" : `TPP-2M at hν − E_B, E_p = ${fmt(Ep, 3)} eV`} />
-        <ResultCard label="95 % Sampling Depth" value={`${fmt(depth95 / nm, 3)} nm`} tone="yellow" subtext={`3λ cos θ at θ = ${thetaDeg}°`} />
-        <ResultCard label="Signal from Top 1 nm" value={`${fmt(100 * top1nm, 3)} %`} tone="purple" subtext="1 − exp(−1 nm/(λ cos θ))" />
+        <ResultCard label="95 % Sampling Depth" value={`${fmt(depth95 / nm, 3)} nm`} subtext={`3λ cos θ at θ = ${thetaDeg}°`} />
+        <ResultCard label="Signal from Top 1 nm" value={`${fmt(100 * top1nm, 3)} %`} subtext="1 − exp(−1 nm/(λ cos θ))" />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-2">Common Sources for E_B = {fmt(Eb, 5)} eV</h3>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
           {SOURCES.map((s) => {
             const ek = kineticEnergy(s.energy, Eb, phi);
             const l = ek > 0 ? imfpTpp2m(s.energy - Eb, mat) : NaN;
             return (
-              <div key={s.name} className={`rounded p-2 text-sm ${ek > 0 ? "bg-gray-800" : "bg-red-900/30"}`}>
-                <p className="text-green-400 font-semibold">{s.name}, {s.energy} eV</p>
-                <p className="text-gray-300">{ek > 0 ? `E_k ${fmt(ek, 5)} eV` : "not reached"}</p>
-                <p className="text-gray-400">{ek > 0 ? (Number.isFinite(l) ? `λ ${fmt(l / nm, 3)} nm${s.energy - Eb > 2000 ? " (extrapolated)" : ""}` : "λ: below 50 eV") : ""}</p>
+              <div key={s.name} className={`rounded p-2 text-sm ${ek > 0 ? "bg-raised" : "bg-signal/10"}`}>
+                <p className="text-legend font-semibold">{s.name}, {s.energy} eV</p>
+                <p className="text-legend">{ek > 0 ? `E_k ${fmt(ek, 5)} eV` : "not reached"}</p>
+                <p className="text-legend-2">{ek > 0 ? (Number.isFinite(l) ? `λ ${fmt(l / nm, 3)} nm${s.energy - Eb > 2000 ? " (extrapolated)" : ""}` : "λ: below 50 eV") : ""}</p>
               </div>
             );
           })}
@@ -111,7 +111,7 @@ export default function ElectronSpectroscopyPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <ChartPanel data={imfpChart} layout={{
             paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#d1d5db" },
             title: { text: `IMFP in ${custom ? "Custom Material" : TPP2M_MATERIALS[material].label}`, font: { color: "white" } },
@@ -120,23 +120,23 @@ export default function ElectronSpectroscopyPage() {
             margin: { t: 40, r: 20, b: 50, l: 60 },
           }} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           {depthChart.length ? <ChartPanel data={depthChart} layout={{
             paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#d1d5db" },
             title: { text: "Where the Signal Comes From", font: { color: "white" } },
             xaxis: { title: "Depth z (nm)", gridcolor: "#374151" },
             yaxis: { title: "Signal from depth < z (%)", gridcolor: "#374151", range: [0, 100] },
             margin: { t: 40, r: 20, b: 50, l: 60 },
-          }} /> : <p className="text-sm text-gray-400">No photoelectrons at these energies.</p>}
+          }} /> : <p className="text-sm text-legend-2">No photoelectrons at these energies.</p>}
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 text-sm text-gray-300 space-y-1">
-        <p className="font-mono text-blue-400">{"E_k = hν − E_B − φ_sp,  λ = E/{E_p²[β ln(γE) − C/E + D/E²]} (TPP-2M),  I(z) ∝ e^(−z/(λ cos θ))"}</p>
+      <div className="bg-module rounded-lg p-4 text-sm text-legend space-y-1">
+        <p className="font-mono text-legend">{"E_k = hν − E_B − φ_sp,  λ = E/{E_p²[β ln(γE) − C/E + D/E²]} (TPP-2M),  I(z) ∝ e^(−z/(λ cos θ))"}</p>
         <p>A conducting sample in contact with the spectrometer shares its Fermi level, so the measured kinetic energy depends on the
           spectrometer&apos;s work function, not the sample&apos;s; E_B is referred to the Fermi level. In UPS the sample work function is
           hν minus the spectrum width (secondary-electron cutoff to Fermi edge). Insulators charge, which shifts every peak.</p>
-        <p className="text-gray-400">TPP-2M (Tanuma, Powell &amp; Penn 1994) is fitted to IMFPs from optical data for 50–2000 eV, with an RMS deviation
+        <p className="text-legend-2">TPP-2M (Tanuma, Powell &amp; Penn 1994) is fitted to IMFPs from optical data for 50–2000 eV, with an RMS deviation
           of about 11 %; it takes the energy above the Fermi level, hν − E_B (E_k + φ_sp), and fails below 50 eV, where UPS electrons sit
           (the universal curve puts their IMFP of order 0.5–1 nm). Elastic scattering makes the effective attenuation length 10–30 % shorter than λ, so the depths here are upper estimates.</p>
       </div>

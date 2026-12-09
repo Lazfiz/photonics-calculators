@@ -47,20 +47,20 @@ export default function PhotonTransferPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-6">
-        <ResultCard label="Total noise at full well" value={`${fix(full.total)} e⁻`} subtext={`${fix(full.total / gain)} DN`} tone="red" />
-        <ResultCard label="Temporal noise at full well" value={`${fix(full.temporal)} e⁻`} subtext="after flat-field correction" tone="green" />
-        <ResultCard label="Noise floor" value={`${fix(floor / gain)} DN`} subtext={`read ${fix(readNoise)} e⁻, quantization K/√12 = ${fix(full.quantization)} e⁻`} tone="gray" />
-        <ResultCard label="Read + quantization → shot" value={`${fix(readCross, 0)} e⁻`} subtext={`S = σ_r² + K²/12, ${fix(readCross / gain, 1)} DN`} tone="blue" />
+        <ResultCard label="Total noise at full well" value={`${fix(full.total)} e⁻`} subtext={`${fix(full.total / gain)} DN`} />
+        <ResultCard label="Temporal noise at full well" value={`${fix(full.temporal)} e⁻`} subtext="after flat-field correction" />
+        <ResultCard label="Noise floor" value={`${fix(floor / gain)} DN`} subtext={`read ${fix(readNoise)} e⁻, quantization K/√12 = ${fix(full.quantization)} e⁻`} />
+        <ResultCard label="Read + quantization → shot" value={`${fix(readCross, 0)} e⁻`} subtext={`S = σ_r² + K²/12, ${fix(readCross / gain, 1)} DN`} />
         <ResultCard
           label="Shot → PRNU crossover"
           value={Number.isFinite(prnuCross) ? `${fix(prnuCross, 0)} e⁻` : "—"}
           subtext={!Number.isFinite(prnuCross) ? "no PRNU" : prnuCross > wellCapacity ? "S = 1/PRNU², above full well: PRNU never dominates" : `S = 1/PRNU², ${fix(prnuCross / gain, 0)} DN`}
-          tone="yellow"
+
         />
-        <ResultCard label="Dynamic range" value={`${fix(dynamicRange, 1)} dB`} subtext={`full well ${fix(wellCapacity / gain, 0)} DN over the noise floor`} tone="purple" />
+        <ResultCard label="Dynamic range" value={`${fix(dynamicRange, 1)} dB`} subtext={`full well ${fix(wellCapacity / gain, 0)} DN over the noise floor`} />
       </div>
 
-      <p className="text-gray-400 text-sm mb-6">
+      <p className="text-legend-2 text-sm mb-6">
         σ_total² = σ_read² + σ_q² + S + (PRNU·S)², all in e⁻; divide by K for DN. In the shot-noise regime σ²(DN) = S(DN)/K,
         so K = S/(σ²_diff/2 − σ_read²) from the offset-subtracted mean S of a frame-differenced (FPN-free) pair of flats (Janesick 2007, ch. 5).
       </p>

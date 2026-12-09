@@ -30,10 +30,10 @@ function presetCurves() {
 
 function Card({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone: string }) {
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-      <p className="text-sm text-gray-400">{label}</p>
+    <div className="bg-module border border-seam rounded-lg p-4">
+      <p className="text-sm text-legend-2">{label}</p>
       <p className={`text-xl font-bold ${tone}`}>{value}</p>
-      {sub && <p className="text-xs text-gray-400">{sub}</p>}
+      {sub && <p className="text-xs text-legend-2">{sub}</p>}
     </div>
   );
 }
@@ -79,10 +79,10 @@ export default function HeatCapacityPage() {
       <div className="mb-6">
         <label htmlFor="material" className="block text-sm font-medium mb-2">Material</label>
         <select id="material" value={id} onChange={(e) => choose(e.target.value)}
-          className="w-full sm:w-80 bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:border-blue-500 focus:outline-none">
+          className="w-full sm:w-80 bg-raised border border-legend-3/35 rounded-lg px-4 py-2 focus:border-phosphor focus:outline-none">
           {IDS.map((k) => <option key={k} value={k}>{HEAT_CAPACITY_MATERIALS[k].name}</option>)}
         </select>
-        <p className="text-xs text-gray-400 mt-2">
+        <p className="text-xs text-legend-2 mt-2">
           Choosing a material fills its measured specific heat at {mat.tRef}{" "}K, Debye temperature and density. Enter
           another material&apos;s values (its c_p at room temperature) to use the same model for it.
         </p>
@@ -100,24 +100,24 @@ export default function HeatCapacityPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
         <Card label="Specific Heat c_p(T)" value={show(cp, () => `${(cp / 1000).toFixed(4)} J/(g·K)`)}
-          sub={show(cp, () => `${cp.toFixed(1)} J/(kg·K) at ${T} K`)} tone="text-blue-400" />
+          sub={show(cp, () => `${cp.toFixed(1)} J/(kg·K) at ${T} K`)} tone="text-legend" />
         <Card label="Volumetric ρ·c_p" value={show(cp, () => `${(density * cp / 1e6).toFixed(3)} MJ/(m³·K)`)}
-          sub="heat per unit volume and kelvin" tone="text-red-400" />
+          sub="heat per unit volume and kelvin" tone="text-legend" />
         <Card label="Heat T₁ → T₂" value={show(q, () => (Math.abs(q) >= 1e4 ? `${(q / 1000).toFixed(3)} kJ` : `${q.toFixed(1)} J`))}
-          sub={q < 0 ? "negative: heat released on cooling" : "m ∫ c_p dT"} tone="text-green-400" />
+          sub={q < 0 ? "negative: heat released on cooling" : "m ∫ c_p dT"} tone="text-legend" />
         <Card label="Mean c_p over T₁–T₂" value={show(meanCp, () => `${(meanCp / 1000).toFixed(4)} J/(g·K)`)}
-          sub={T1 === T2 ? "T₁ = T₂" : `${(T1 - T0_CELSIUS).toFixed(1)} °C → ${(T2 - T0_CELSIUS).toFixed(1)} °C`} tone="text-yellow-400" />
+          sub={T1 === T2 ? "T₁ = T₂" : `${(T1 - T0_CELSIUS).toFixed(1)} °C → ${(T2 - T0_CELSIUS).toFixed(1)} °C`} tone="text-legend" />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <SimpleLineChart bare title="Specific heat of the presets, scaled Debye model" xLabel="Temperature (K)" yLabel="c_p (J/(g·K))" series={series} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-8 overflow-x-auto">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-8 overflow-x-auto">
         <h2 className="text-lg font-semibold mb-3">Preset Materials</h2>
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-gray-400 border-b border-gray-800">
+            <tr className="text-legend-2 border-b border-seam">
               <th className="text-left py-1">Material</th><th className="text-right py-1">c_p (J/(kg·K))</th>
               <th className="text-right py-1">at (K)</th><th className="text-right py-1">θ_D (K)</th>
               <th className="text-right py-1">Density (g/cm³)</th>
@@ -127,7 +127,7 @@ export default function HeatCapacityPage() {
             {IDS.map((k) => {
               const m = HEAT_CAPACITY_MATERIALS[k];
               return (
-                <tr key={k} className="border-b border-gray-800/50">
+                <tr key={k} className="border-b border-seam/50">
                   <td className="py-1">{m.name}</td>
                   <td className="text-right py-1">{m.cRef.toFixed(1)}</td>
                   <td className="text-right py-1">{m.tRef}</td>
@@ -140,14 +140,14 @@ export default function HeatCapacityPage() {
         </table>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-3">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2 font-mono">
+        <div className="text-sm text-legend space-y-2 font-mono">
           <p>C_V/(3Nk_B) = D(x) = (3/x³) ∫₀ˣ t⁴eᵗ/(eᵗ − 1)² dt, x = θ_D/T</p>
           <p>c_p(T) = c_p(T_ref) · D(θ_D/T)/D(θ_D/T_ref)</p>
           <p>Q = m ∫ c_p dT</p>
         </div>
-        <p className="text-xs text-gray-400 mt-3">
+        <p className="text-xs text-legend-2 mt-3">
           The Debye curve gives the shape, the measured value its scale. One θ_D serves all temperatures, and the
           harmonic model has no c_p − c_V or anharmonic term, so above room temperature it runs low: silicon at
           1000 K comes out 8 % below the measured value. One θ_D also drifts away from room temperature: sapphire is 5 % low

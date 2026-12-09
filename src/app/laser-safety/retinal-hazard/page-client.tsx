@@ -66,19 +66,19 @@ export default function RetinalHazardPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
-        <ResultCard label="Power into the eye" value={fmtPower(r.pIn)} subtext={`${fmtNum((r.pIn / P) * 100)} % through the pupil`} tone="yellow" />
-        <ResultCard label="Retinal image diameter" value={`${fmtNum(r.s * 1e6)} µm`} subtext="no smaller than 25.5 µm" tone="cyan" />
-        <ResultCard label="Retinal irradiance" value={`${fmtNum(r.eRetina)} W/m²`} subtext={`${fmtNum(r.eRetina * 1e-4)} W/cm², before absorption`} tone="red" />
-        <ResultCard label="Corneal irradiance (7 mm)" value={`${fmtNum(r.eCornea)} W/m²`} subtext={`gain ${fmtNum(r.eRetina / r.eCornea)}× (${fmtNum(retinalGain(r.s))}× at a 7 mm pupil)`} tone="blue" />
+        <ResultCard label="Power into the eye" value={fmtPower(r.pIn)} subtext={`${fmtNum((r.pIn / P) * 100)} % through the pupil`} />
+        <ResultCard label="Retinal image diameter" value={`${fmtNum(r.s * 1e6)} µm`} subtext="no smaller than 25.5 µm" />
+        <ResultCard label="Retinal irradiance" value={`${fmtNum(r.eRetina)} W/m²`} subtext={`${fmtNum(r.eRetina * 1e-4)} W/cm², before absorption`} />
+        <ResultCard label="Corneal irradiance (7 mm)" value={`${fmtNum(r.eCornea)} W/m²`} subtext={`gain ${fmtNum(r.eRetina / r.eCornea)}× (${fmtNum(retinalGain(r.s))}× at a 7 mm pupil)`} />
       </div>
       {r.governing && (
         <div className="grid gap-4 sm:grid-cols-2 mb-4">
-          <ResultCard label="Max power within the eye limits" value={fmtPower(r.governing.pMax)} subtext={LIMIT_LABELS[r.governing.kind]} tone="green" />
-          <ResultCard label="Power / max power" value={`${fmtNum(ratio)}× ${ratio > 1 ? "(exceeds)" : "(within)"}`} tone={ratio > 1 ? "red" : "green"} />
+          <ResultCard label="Max power within the eye limits" value={fmtPower(r.governing.pMax)} subtext={LIMIT_LABELS[r.governing.kind]} />
+          <ResultCard label="Power / max power" value={`${fmtNum(ratio)}× ${ratio > 1 ? "(exceeds)" : "(within)"}`} status={ratio > 1 ? "red" : "green"} />
         </div>
       )}
 
-      <p className="text-sm text-gray-400 mb-8">
+      <p className="text-sm text-legend-2 mb-8">
         How much of the beam reaches the retina and how small the eye focuses it. The eye is a 17 mm lens that
         accommodates to the beam: a TEM₀₀ beam of 1/e² diameter d (capped by the pupil) focuses to 4λf/(πd), but
         aberrations and eye movements keep the image at 25.5 µm or more (α_min = 1.5 mrad × 17 mm), which ICNIRP 2013
@@ -92,7 +92,7 @@ export default function RetinalHazardPage() {
         credit for a pupil under 7 mm.
       </p>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -100,7 +100,7 @@ export default function RetinalHazardPage() {
           yaxis: { title: "W/m² or µm", type: "log", gridcolor: "#374151" },
           margin: { t: 30, r: 30, b: 50, l: 70 },
         }} />
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Retinal irradiance and image diameter against beam diameter for this power and pupil: thin beams diffract to a
           larger image, wide beams are cut by the pupil.
         </p>

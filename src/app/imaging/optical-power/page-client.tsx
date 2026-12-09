@@ -10,8 +10,8 @@ const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.i
 const mm = 1e-3;
 
 const row = (label: string, value: string, color = "") => (
-  <div className="flex justify-between border-b border-gray-800 pb-2">
-    <span className="text-gray-400">{label}</span>
+  <div className="flex justify-between border-b border-seam pb-2">
+    <span className="text-legend-2">{label}</span>
     <span className={`font-mono ${color}`}>{value}</span>
   </div>
 );
@@ -56,19 +56,19 @@ export default function OpticalPowerPage() {
   return (
     <>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <h2 className="text-lg font-semibold">Lens power</h2>
           <ValidatedNumberInput label="Focal length in air f (mm, negative for a diverging lens)" value={focalLengthRaw} onChange={setFocalLength} min={-10000} max={10000} step="0.1" />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Result</h2>
-          {Number.isFinite(lensPower) ? row("Optical power P = 1/f", signed(lensPower, 3, " D"), "text-blue-400") : <p className="text-red-400">The focal length must not be 0.</p>}
-          <p className="text-xs text-gray-500">1 dioptre (D) = 1 m⁻¹. Powers of thin lenses in contact add.</p>
+          {Number.isFinite(lensPower) ? row("Optical power P = 1/f", signed(lensPower, 3, " D"), "text-legend") : <p className="text-signal">The focal length must not be 0.</p>}
+          <p className="text-xs text-legend-3">1 dioptre (D) = 1 m⁻¹. Powers of thin lenses in contact add.</p>
         </div>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 mb-8">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-4">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <h2 className="text-lg font-semibold">Two-element eye</h2>
           <ValidatedNumberInput label="Cornea power φ₁ (D)" value={corneaRaw} onChange={setCornea} min={30} max={60} step="0.01" />
           <ValidatedNumberInput label="Crystalline lens power φ₂ (D, 0 without a lens)" value={lensRaw} onChange={setLens} min={0} max={35} step="0.01" />
@@ -77,33 +77,33 @@ export default function OpticalPowerPage() {
           <ValidatedNumberInput label="Axial length, cornea to retina (mm)" value={axialRaw} onChange={setAxial} min={15} max={35} step="0.01" />
           <ValidatedNumberInput label="Spectacle vertex distance (mm)" value={vertexRaw} onChange={setVertex} min={0} max={20} step="0.5" />
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 space-y-3">
+        <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
-          {row("Eye power φ = φ₁ + φ₂ − (t/n)φ₁φ₂", fmt(P, 2, " D"), "text-green-400")}
+          {row("Eye power φ = φ₁ + φ₂ − (t/n)φ₁φ₂", fmt(P, 2, " D"), "text-legend")}
           {row("Focal lengths, in air and in the eye (1/φ, n/φ)", `${fmt(1000 / P, 2)}, ${fmt((1000 * n) / P, 2)} mm`)}
           {row("Rear focal point from the cornea (emmetropic length)", fmt(Lemm, 2, " mm"))}
-          {row("Refraction at the cornea K", signed(K, 2, " D"), "text-yellow-400")}
-          {row("Eye", state, "text-purple-400")}
-          {row("Contact lens correction", signed(K, 2, " D"), "text-blue-400")}
-          {row(`Spectacle correction at ${vertexMm} mm`, signed(Kspec, 2, " D"), "text-blue-400")}
+          {row("Refraction at the cornea K", signed(K, 2, " D"), "text-legend")}
+          {row("Eye", state, "text-legend")}
+          {row("Contact lens correction", signed(K, 2, " D"), "text-legend")}
+          {row(`Spectacle correction at ${vertexMm} mm`, signed(Kspec, 2, " D"), "text-legend")}
           {row("Change per mm of axial length", signed(dKdL, 2, " D/mm"))}
-          {!Number.isFinite(K) && <p className="text-red-400 text-sm">The axial length must exceed the cornea-to-lens spacing.</p>}
+          {!Number.isFinite(K) && <p className="text-signal text-sm">The axial length must exceed the cornea-to-lens spacing.</p>}
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h2 className="text-lg font-semibold mb-4">Refraction vs axial length</h2>
         <ChartPanel bare data={chart} layout={{ ...layout, xaxis: { title: "Axial length (mm)", gridcolor: "#333" }, yaxis: { title: "K (D)", gridcolor: "#333" }, showlegend: true }} />
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+      <div className="bg-module border border-seam rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-1 font-mono">
+        <div className="text-sm text-legend space-y-1 font-mono">
           <p>P = 1/f; two elements in index n: φ = φ₁ + φ₂ − (t/n)φ₁φ₂ (Gullstrand)</p>
           <p>Back from the retina: V₃ = n/(L − t), V₂ = V₃ − φ₂, V₁ = V₂/(1 + (t/n)V₂), K = V₁ − φ₁</p>
           <p>Spectacle lens at vertex distance d: F = K/(1 + dK)</p>
         </div>
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Paraxial eye of two thin elements: the cornea at the vertex and the crystalline lens t behind it, unaccommodated.
           The defaults are Gullstrand&apos;s exact eye (43.05 D and 19.11 D, principal planes 5.73 mm apart, 58.64 D in
           all) with a typical 24 mm axial length. This eye is emmetropic at 24.31 mm, so the 24 mm default is slightly

@@ -18,15 +18,15 @@ const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.i
 const fmt = (x: number, digits: number, unit = "") => (Number.isFinite(x) ? `${x.toFixed(digits)}${unit}` : "—");
 
 const card = (label: string, value: string, sub: string, color: string) => (
-  <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-    <p className="text-sm text-gray-400">{label}</p>
+  <div className="bg-module border border-seam rounded-lg p-4">
+    <p className="text-sm text-legend-2">{label}</p>
     <p className={`text-2xl font-bold ${color}`}>{value}</p>
-    <p className="text-xs text-gray-500 mt-1">{sub}</p>
+    <p className="text-xs text-legend-3 mt-1">{sub}</p>
   </div>
 );
 
 const buttonClass = (active: boolean) =>
-  `px-3 py-2 rounded text-sm font-medium ${active ? "bg-blue-600 text-white" : "bg-gray-800 text-gray-300 hover:bg-gray-700"}`;
+  `px-3 py-2 rounded text-sm font-medium ${active ? "bg-screen text-phosphor" : "bg-raised text-legend hover:bg-legend-3/20"}`;
 
 const MODES: DoseMode[] = ["perView", "totalDose"];
 const MODE_LABELS: Record<DoseMode, string> = { perView: "Same signal per view", totalDose: "Same total dose" };
@@ -78,10 +78,10 @@ export default function ComputationalImagingPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-        {card("Single-view SNR", fmt(snr1, 2), mode === "totalDose" ? `Each view gets 1/${views} of the signal and background` : "S / √(S + B + σ_r²)", "text-yellow-400")}
-        {card(`Fused SNR, N = ${views}`, fmt(snrN, 2), mode === "totalDose" ? `S / √(S + B + N·σ_r²); ${fmt(snrN / fusedSnr({ ...fusion, views: 1 }) * 100, 1, " %")} of one exposure` : `√N × single view`, "text-blue-400")}
-        {card("Synthetic NA", fmt(naSyn, 3), `Space-bandwidth gain ${fmt(sbp, 1)}× over one coherent image`, "text-green-400")}
-        {card("Finest period, synthetic", fmt(pSynthetic, 0, " nm"), `Coherent, objective alone: ${fmt(pCoherent, 0, " nm")}; incoherent widefield: ${fmt(pIncoherent, 0, " nm")}`, "text-purple-400")}
+        {card("Single-view SNR", fmt(snr1, 2), mode === "totalDose" ? `Each view gets 1/${views} of the signal and background` : "S / √(S + B + σ_r²)", "text-legend")}
+        {card(`Fused SNR, N = ${views}`, fmt(snrN, 2), mode === "totalDose" ? `S / √(S + B + N·σ_r²); ${fmt(snrN / fusedSnr({ ...fusion, views: 1 }) * 100, 1, " %")} of one exposure` : `√N × single view`, "text-legend")}
+        {card("Synthetic NA", fmt(naSyn, 3), `Space-bandwidth gain ${fmt(sbp, 1)}× over one coherent image`, "text-legend")}
+        {card("Finest period, synthetic", fmt(pSynthetic, 0, " nm"), `Coherent, objective alone: ${fmt(pCoherent, 0, " nm")}; incoherent widefield: ${fmt(pIncoherent, 0, " nm")}`, "text-legend")}
       </div>
 
       <div role="group" aria-label="Dose" className="flex flex-wrap gap-2 mb-4">
@@ -100,7 +100,7 @@ export default function ComputationalImagingPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 mb-6">
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-2">Fused SNR vs number of views</h3>
           <ChartPanel data={snrChart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: "Number of views N", type: "log", gridcolor: "#374151" },
@@ -108,7 +108,7 @@ export default function ComputationalImagingPage() {
             margin: { t: 30, r: 20, b: 50, l: 60 },
           }} />
         </div>
-        <div className="bg-gray-900 rounded-lg p-4">
+        <div className="bg-module rounded-lg p-4">
           <h3 className="text-sm font-semibold mb-2">Finest resolved period vs illumination NA</h3>
           <ChartPanel data={resolutionChart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: "Illumination NA", gridcolor: "#374151" },
@@ -118,16 +118,16 @@ export default function ComputationalImagingPage() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-3">Key Formulas</h3>
-        <div className="space-y-2 text-sm text-gray-300 font-mono">
-          <p><span className="text-blue-400">One view:</span> SNR₁ = S / √(S + B + σ_r²)</p>
-          <p><span className="text-blue-400">Same signal per view:</span> SNR_N = √N · SNR₁</p>
-          <p><span className="text-blue-400">Same total dose:</span> SNR_N = S / √(S + B + N·σ_r²)</p>
-          <p><span className="text-blue-400">Synthetic aperture:</span> NA_syn = NA_obj + NA_ill, finest period λ / NA_syn</p>
-          <p><span className="text-blue-400">Space-bandwidth gain:</span> (NA_syn / NA_obj)²</p>
+        <div className="space-y-2 text-sm text-legend font-mono">
+          <p><span className="text-legend">One view:</span> SNR₁ = S / √(S + B + σ_r²)</p>
+          <p><span className="text-legend">Same signal per view:</span> SNR_N = √N · SNR₁</p>
+          <p><span className="text-legend">Same total dose:</span> SNR_N = S / √(S + B + N·σ_r²)</p>
+          <p><span className="text-legend">Synthetic aperture:</span> NA_syn = NA_obj + NA_ill, finest period λ / NA_syn</p>
+          <p><span className="text-legend">Space-bandwidth gain:</span> (NA_syn / NA_obj)²</p>
         </div>
-        <p className="mt-3 text-xs text-gray-500">
+        <p className="mt-3 text-xs text-legend-3">
           The N views are independent and summed with equal weights after registration; B is the mean background under the
           signal, so it adds its shot noise. Splitting a fixed dose costs only read noise, so fusion is free in the
           shot-noise limit. The synthetic aperture is that of Fourier ptychography: coherent images under tilted plane-wave

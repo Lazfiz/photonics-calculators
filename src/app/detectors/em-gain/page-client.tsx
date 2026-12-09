@@ -53,22 +53,22 @@ export default function EmGainPage() {
         <ValidatedNumberInput label="Conventional-Output Read Noise (e⁻ rms)" value={convReadRaw} onChange={setConvRead} min={0} max={500} step="0.1" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="Output Signal" value={`${(inputSignal * emGain).toFixed(0)} e⁻`} tone="blue" />
-        <ResultCard label="Effective Read Noise" value={`${(readNoise / emGain).toFixed(3)} e⁻`} tone="green" />
-        <ResultCard label="SNR with EM" value={fix(snrWithEM)} tone="purple" />
-        <ResultCard label="SNR at G = 1" value={fix(snrWithoutEM)} tone="gray" subtext="Same EM amplifier and read noise" />
-        <ResultCard label="EM Benefit vs G = 1" value={Number.isFinite(emBenefit) ? `×${emBenefit.toFixed(2)}` : "—"} tone="yellow" subtext="Same EM amplifier at unity gain" />
-        <ResultCard label="SNR, Conventional Output" value={fix(snrConventional)} tone="gray"
+        <ResultCard label="Output Signal" value={`${(inputSignal * emGain).toFixed(0)} e⁻`} />
+        <ResultCard label="Effective Read Noise" value={`${(readNoise / emGain).toFixed(3)} e⁻`} />
+        <ResultCard label="SNR with EM" value={fix(snrWithEM)} />
+        <ResultCard label="SNR at G = 1" value={fix(snrWithoutEM)} subtext="Same EM amplifier and read noise" />
+        <ResultCard label="EM Benefit vs G = 1" value={Number.isFinite(emBenefit) ? `×${emBenefit.toFixed(2)}` : "—"} subtext="Same EM amplifier at unity gain" />
+        <ResultCard label="SNR, Conventional Output" value={fix(snrConventional)}
           subtext={Number.isFinite(emVsConventional) ? `EM output ×${emVsConventional.toFixed(2)} of it` : undefined} />
-        <ResultCard label="Crossover Signal" value={crossover === Infinity ? "∞" : Number.isFinite(crossover) ? `${crossover.toPrecision(3)} e⁻` : "—"} tone="blue"
+        <ResultCard label="Crossover Signal" value={crossover === Infinity ? "∞" : Number.isFinite(crossover) ? `${crossover.toPrecision(3)} e⁻` : "—"}
           subtext="EM output wins below, conventional above" />
-        <ResultCard label="ENF² (F²)" value={fix(enf2, 4)} tone="orange" />
-        <ResultCard label="Gain per Stage" value={Number.isFinite(stageProbability) ? `${(stageProbability * 100).toFixed(3)} %` : "—"} tone="red" />
+        <ResultCard label="ENF² (F²)" value={fix(enf2, 4)} />
+        <ResultCard label="Gain per Stage" value={Number.isFinite(stageProbability) ? `${(stageProbability * 100).toFixed(3)} %` : "—"} />
       </div>
       {!Number.isFinite(enf2) && (
-        <p className="mb-6 text-sm text-yellow-400">A gain of {emGain} needs more than 100 % multiplication per stage with {stages} stages (G ≤ 2^N).</p>
+        <p className="mb-6 text-sm text-signal">A gain of {emGain} needs more than 100 % multiplication per stage with {stages} stages (G ≤ 2^N).</p>
       )}
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 font-mono space-y-1">
+      <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend font-mono space-y-1">
         <p>SNR_EM = S / √(F²·(S + CIC) + (σ_read/G)²)</p>
         <p>F² = 2(G − 1)·G^(−(N+1)/N) + 1/G  (Robbins &amp; Hadwen 2003)</p>
         <p>G = (1 + p)^N; F² → 2 − 1/G for N → ∞, F² = 1 at G = 1</p>

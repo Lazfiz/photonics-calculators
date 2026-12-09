@@ -6,6 +6,7 @@ import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import { prnuPattern } from "../../../physics/detectors/sensor-noise";
 import { prnuMap, snrToDb, uniformitySummary } from "../../../physics/detectors/uniformity";
+import { SEQUENTIAL } from "@/components/chart-colors";
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 const fix = (x: number, digits = 2) => (Number.isFinite(x) ? x.toFixed(digits) : "—");
@@ -32,7 +33,7 @@ export default function UniformityPage() {
 
   // Map of the photo response S·(1 + PRNU·pattern): its spatial rms is PRNU·S by construction.
   const { z, rms: mapRms } = prnuMap(meanSignal, prnu, PATTERN);
-  const mapData = [{ x: INDEX, y: INDEX, z, type: "heatmap" as const, colorscale: "Viridis", name: "Signal (e⁻)" }];
+  const mapData = [{ x: INDEX, y: INDEX, z, type: "heatmap" as const, colorscale: SEQUENTIAL, name: "Signal (e⁻)" }];
 
   // One frame of a flat field spreads by σ_total; averaging many frames leaves σ_spatial.
   const span = 4 * (n.total > 0 ? n.total : 1);
@@ -54,15 +55,15 @@ export default function UniformityPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-6">
-        <ResultCard label="Total noise (one frame)" value={`${fix(n.total)} e⁻`} subtext={`SNR ${fix(snr, 1)} (${fix(db(snr), 1)} dB)`} tone="red" />
-        <ResultCard label="Spatial noise" value={`${fix(n.spatial)} e⁻`} subtext={`PRNU·S ${fix(n.prnu, 1)} e⁻, DSNU ${fix(n.dsnu, 1)} e⁻`} tone="yellow" />
-        <ResultCard label="Temporal noise" value={`${fix(n.temporal)} e⁻`} subtext={`shot √(S + D) ${fix(Math.hypot(n.shot, n.darkShot))} e⁻, read ${fix(n.read, 1)} e⁻`} tone="blue" />
-        <ResultCard label="SNR after flat-field correction" value={`${fix(snrFlat, 1)}`} subtext={`${fix(db(snrFlat), 1)} dB: the spatial terms removed`} tone="green" />
-        <ResultCard label="Shot = PRNU at" value={Number.isFinite(crossover) ? `${fix(crossover, 0)} e⁻` : "—"} subtext={Number.isFinite(crossover) ? "S = 1/PRNU²; PRNU dominates above" : "no PRNU"} tone="purple" />
-        <ResultCard label="Map rms (below)" value={`${fix(mapRms, 1)} e⁻`} subtext="spatial standard deviation of the map = PRNU·S" tone="gray" />
+        <ResultCard label="Total noise (one frame)" value={`${fix(n.total)} e⁻`} subtext={`SNR ${fix(snr, 1)} (${fix(db(snr), 1)} dB)`} />
+        <ResultCard label="Spatial noise" value={`${fix(n.spatial)} e⁻`} subtext={`PRNU·S ${fix(n.prnu, 1)} e⁻, DSNU ${fix(n.dsnu, 1)} e⁻`} />
+        <ResultCard label="Temporal noise" value={`${fix(n.temporal)} e⁻`} subtext={`shot √(S + D) ${fix(Math.hypot(n.shot, n.darkShot))} e⁻, read ${fix(n.read, 1)} e⁻`} />
+        <ResultCard label="SNR after flat-field correction" value={`${fix(snrFlat, 1)}`} subtext={`${fix(db(snrFlat), 1)} dB: the spatial terms removed`} />
+        <ResultCard label="Shot = PRNU at" value={Number.isFinite(crossover) ? `${fix(crossover, 0)} e⁻` : "—"} subtext={Number.isFinite(crossover) ? "S = 1/PRNU²; PRNU dominates above" : "no PRNU"} />
+        <ResultCard label="Map rms (below)" value={`${fix(mapRms, 1)} e⁻`} subtext="spatial standard deviation of the map = PRNU·S" />
       </div>
 
-      <p className="text-gray-400 text-sm mb-6">
+      <p className="text-legend-2 text-sm mb-6">
         σ_total² = S + D + σ_read² + DSNU² + (PRNU·S)² (EMVA 1288 Eq. 48). The map shows the photo response only: white
         pixel-to-pixel PRNU plus a shading gradient, scaled to the PRNU you enter.
       </p>

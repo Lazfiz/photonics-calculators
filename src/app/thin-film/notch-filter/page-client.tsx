@@ -48,30 +48,30 @@ export default function NotchFilterPage() {
         <ValidatedNumberInput label={<>n<sub>incident</sub></>} value={nInc} onChange={setNInc} min={1} max={5} step="0.01" />
       </div>
 
-      {!valid && <p className="text-yellow-400 text-sm mb-6">Set n<sub>H</sub> above n<sub>L</sub>, positive indices and λ₀ in 100–20 000 nm.</p>}
+      {!valid && <p className="text-signal text-sm mb-6">Set n<sub>H</sub> above n<sub>L</sub>, positive indices and λ₀ in 100–20 000 nm.</p>}
 
       <div className="grid gap-4 sm:grid-cols-3 mb-6">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Blocking at λ₀</p>
-          <p className="text-2xl font-bold text-red-400">{Number.isFinite(od) ? `OD ${od.toFixed(2)}` : "—"}</p>
-          <p className="text-sm text-gray-500 mt-1">R = {Number.isFinite(R0) ? `${(R0 * 100).toFixed(4)} %` : "—"}, T = 10<sup>−OD</sup></p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Blocking at λ₀</p>
+          <p className="text-2xl font-bold text-legend">{Number.isFinite(od) ? `OD ${od.toFixed(2)}` : "—"}</p>
+          <p className="text-sm text-legend-3 mt-1">R = {Number.isFinite(R0) ? `${(R0 * 100).toFixed(4)} %` : "—"}, T = 10<sup>−OD</sup></p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Notch FWHM (R ≥ R(λ₀)/2)</p>
-          <p className="text-2xl font-bold text-green-400">{Number.isFinite(notch.short) ? nm(notch.long - notch.short, 2) : "—"}</p>
-          <p className="text-sm text-gray-500 mt-1">{Number.isFinite(notch.short) ? `${nm(notch.short)} – ${nm(notch.long)}` : ""}</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Notch FWHM (R ≥ R(λ₀)/2)</p>
+          <p className="text-2xl font-bold text-legend">{Number.isFinite(notch.short) ? nm(notch.long - notch.short, 2) : "—"}</p>
+          <p className="text-sm text-legend-3 mt-1">{Number.isFinite(notch.short) ? `${nm(notch.short)} – ${nm(notch.long)}` : ""}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-6">
-          <p className="text-sm text-gray-400">Pairs needed</p>
-          <p className="text-lg font-bold text-blue-400 font-mono">OD 3: {pairsFor(3)}, OD 4: {pairsFor(4)}, OD 6: {pairsFor(6)}</p>
-          <p className="text-sm text-gray-500 mt-1">Layers now: {indices.length}</p>
+        <div className="bg-module border border-seam rounded-lg p-6">
+          <p className="text-sm text-legend-2">Pairs needed</p>
+          <p className="text-lg font-bold text-legend font-mono">OD 3: {pairsFor(3)}, OD 4: {pairsFor(4)}, OD 6: {pairsFor(6)}</p>
+          <p className="text-sm text-legend-3 mt-1">Layers now: {indices.length}</p>
         </div>
       </div>
 
-      <div className="bg-gray-900 rounded p-4 mb-6 space-y-1">
-        <p className="text-gray-300">Zone of the infinite stack: <span className="text-blue-400 font-mono">{nm(zone.short)} – {nm(zone.long)}</span> ({nm(zone.long - zone.short)})</p>
-        <p className="text-gray-300">d<sub>H</sub> = <span className="text-blue-400 font-mono">{nm(lambda0 / (4 * nH))}</span>, d<sub>L</sub> = <span className="text-blue-400 font-mono">{nm(lambda0 / (4 * nL))}</span></p>
-        <p className="text-gray-300 text-xs mt-2">
+      <div className="bg-module rounded p-4 mb-6 space-y-1">
+        <p className="text-legend">Zone of the infinite stack: <span className="text-legend font-mono">{nm(zone.short)} – {nm(zone.long)}</span> ({nm(zone.long - zone.short)})</p>
+        <p className="text-legend">d<sub>H</sub> = <span className="text-legend font-mono">{nm(lambda0 / (4 * nH))}</span>, d<sub>L</sub> = <span className="text-legend font-mono">{nm(lambda0 / (4 * nL))}</span></p>
+        <p className="text-legend text-xs mt-2">
           A quarter-wave stack (HL)<sup>N</sup> reflects R = tanh²(N ln(n<sub>H</sub>/n<sub>L</sub>) + ½ ln(n<sub>s</sub>/n₀)) at λ₀. Its notch
           is about as wide as the zone λ₀/(1 ± Δg), Δg = (2/π) asin((n<sub>H</sub> − n<sub>L</sub>)/(n<sub>H</sub> + n<sub>L</sub>)), so the index
           contrast sets the width and the number of pairs the depth. It reflects again near λ₀/3, λ₀/5, … Real notch filters

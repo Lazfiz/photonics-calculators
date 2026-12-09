@@ -55,6 +55,8 @@ const SKIP = new Set(["colorscale", "colorbar", "x", "y", "z", "text", "customda
 
 function walk(value: unknown, path: string[]): unknown {
   const key = path[path.length - 1] ?? "";
+  // Plotly 3 reads a title only as { text }; a plain string (the pages' axis titles) would draw no title at all.
+  if (typeof value === "string" && key === "title") return { text: value };
   if (typeof value === "string") return /color$/i.test(key) ? scopeColor(value, roleOf(path)) : value;
   if (Array.isArray(value)) {
     // marker.color as a list of colours, one per point

@@ -45,25 +45,25 @@ export default function ThermalVsPhotochemicalPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
-        <ResultCard label="Thermal limit at t" value={`${fmtNum(r.hTh)} J/m²`} subtext={`${fmtNum(r.hTh / t)} W/m², ${fmtPower(r.pTh)} through 7 mm`} tone="blue" />
+        <ResultCard label="Thermal limit at t" value={`${fmtNum(r.hTh)} J/m²`} subtext={`${fmtNum(r.hTh / t)} W/m², ${fmtPower(r.pTh)} through 7 mm`} />
         <ResultCard
           label="Photochemical limit at t"
           value={Number.isFinite(r.hPh) ? `${fmtNum(r.hPh)} J/m²` : r.photo ? "applies from 10 s" : "none from 600 nm"}
           subtext={Number.isFinite(r.hPh) ? `${fmtNum(r.hPh / t)} W/m², ${fmtPower(r.pPh)} through 7 mm` : undefined}
-          tone="purple"
+
         />
-        <ResultCard label="Governing at t" value={LIMIT_LABELS[r.governing]} tone="yellow" />
+        <ResultCard label="Governing at t" value={LIMIT_LABELS[r.governing]} />
         <ResultCard
           label="Photochemical governs from"
           value={Number.isFinite(r.crossover) ? fmtTime(r.crossover) : "never (thermal lower to 30 000 s)"}
-          tone="green"
+
         />
       </div>
-      <p className="text-sm text-gray-400 mb-8">
+      <p className="text-sm text-legend-2 mb-8">
         C_B = {fmtNum(correctionCB(lambda))}, C_E = {fmtNum(correctionCE(alpha, t))} at t, T₂ = {fmtNum(timeT2(alpha))} s.
       </p>
 
-      <p className="text-sm text-gray-400 mb-8">
+      <p className="text-sm text-legend-2 mb-8">
         Retinal limits from ICNIRP 2013 (Health Phys. 105:271, Tables 2–5), as corneal radiant exposure averaged over
         7 mm. Thermal: 18 C_E t^0.75 J/m² (2 mJ/m² below 5 µs), and from T₂ a constant irradiance; a point source
         (α ≤ 1.5 mrad) has 10 W/m² from 10 s. Photochemical (blue light), from 10 s: 100 C_B J/m² to 100 s, then
@@ -74,7 +74,7 @@ export default function ThermalVsPhotochemicalPage() {
         photochemical exposure is measured over an 11 mrad field of view (to 100 s), which this page does not do.
       </p>
 
-      <div className="bg-gray-900 rounded-lg p-4">
+      <div className="bg-module rounded-lg p-4">
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -82,7 +82,7 @@ export default function ThermalVsPhotochemicalPage() {
           yaxis: { title: "Limit as irradiance H/t (W/m²)", type: "log", gridcolor: "#374151" },
           margin: { t: 30, r: 30, b: 50, l: 70 },
         }} />
-        <p className="text-xs text-gray-500 mt-2">
+        <p className="text-xs text-legend-3 mt-2">
           Both retinal limits as irradiance at the cornea against exposure time; the lower curve governs.
         </p>
       </div>

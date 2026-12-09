@@ -69,10 +69,10 @@ export default function PhotoelasticPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 mb-4">
-        <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-          <span className="text-sm text-gray-300">Glass</span>
+        <label className="block rounded-lg border border-seam bg-module p-4">
+          <span className="text-sm text-legend">Glass</span>
           <select value={isCustom ? CUSTOM : glassId} onChange={(e) => setMaterial(e.target.value)}
-            className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white">
+            className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             {GLASS_IDS.map((id) => <option key={id} value={id}>{STRESS_OPTIC[id].name}</option>)}
             <option value={CUSTOM}>Custom</option>
           </select>
@@ -87,61 +87,61 @@ export default function PhotoelasticPage() {
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={WAVELENGTH_MIN_NM} max={WAVELENGTH_MAX_NM} step="1" />
       </div>
       {(wavelength_nm < 400 || wavelength_nm > 2500) && (
-        <p className="text-sm mb-4 text-yellow-400">
+        <p className="text-sm mb-4 text-signal">
           C is measured in the visible (silica&apos;s C rises 5.6 % from 650 to 460 nm, Jog 1957) and glasses absorb outside
           roughly 0.35–2.5 µm; outside this range the retardance is indicative only.
         </p>
       )}
-      <p className="text-xs mb-6 text-gray-500">For uniaxial stress (σ₂ = 0), a positive value is tension and a negative one compression.</p>
+      <p className="text-xs mb-6 text-legend-3">For uniaxial stress (σ₂ = 0), a positive value is tension and a negative one compression.</p>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-4">
-        <ResultCard label="Stress-optic coefficient C" value={`${sig(C * 1e12, 4)} ×10⁻¹² Pa⁻¹`} tone="blue"
+        <ResultCard label="Stress-optic coefficient C" value={`${sig(C * 1e12, 4)} ×10⁻¹² Pa⁻¹`}
           subtext={isCustom ? "custom value" : STRESS_OPTIC[glassId].source} />
-        <ResultCard label="Birefringence Δn = C·σ" value={Number.isFinite(deltaN) ? deltaN.toExponential(3) : "—"} tone="green" subtext="signed" />
-        <ResultCard label="Phase Γ = 2πR/λ" value={Number.isFinite(phase) ? `${sig(phase, 4)} rad` : "—"} tone="cyan"
+        <ResultCard label="Birefringence Δn = C·σ" value={Number.isFinite(deltaN) ? deltaN.toExponential(3) : "—"} subtext="signed" />
+        <ResultCard label="Phase Γ = 2πR/λ" value={Number.isFinite(phase) ? `${sig(phase, 4)} rad` : "—"}
           subtext={Number.isFinite(order) ? `fringe order R/λ = ${sig(order, 4)}` : undefined} />
       </div>
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label={`Retardance R in ${thickness_mm} mm`} value={Number.isFinite(R_nm) ? `${sig(R_nm, 4)} nm` : "—"} tone="orange"
+        <ResultCard label={`Retardance R in ${thickness_mm} mm`} value={Number.isFinite(R_nm) ? `${sig(R_nm, 4)} nm` : "—"}
           subtext="signed: flips between tension and compression" />
-        <ResultCard label="Retardance per cm" value={Number.isFinite(R_nm_per_cm) ? `${sig(R_nm_per_cm, 4)} nm/cm` : "—"} tone="purple"
+        <ResultCard label="Retardance per cm" value={Number.isFinite(R_nm_per_cm) ? `${sig(R_nm_per_cm, 4)} nm/cm` : "—"}
           subtext="the unit glass catalogs use for stress birefringence" />
-        <ResultCard label="Stress for half-wave retardance" value={Number.isFinite(halfWave_MPa) ? `${sig(halfWave_MPa, 4)} MPa` : "—"} tone="yellow"
+        <ResultCard label="Stress for half-wave retardance" value={Number.isFinite(halfWave_MPa) ? `${sig(halfWave_MPa, 4)} MPa` : "—"}
           subtext={Number.isFinite(halfWave_MPa) ? "R = λ/2 at this thickness and wavelength" : "C = 0: no birefringence at any stress"} />
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6">
+      <div className="bg-module rounded-lg p-4 mb-6">
         <h3 className="text-lg font-semibold mb-3">Retardance against stress</h3>
         {chart.length ? <ChartPanel data={chart} layout={layout("|σ₁ − σ₂| (MPa)", "|R| (nm)")} />
-          : <p className="text-sm text-gray-400">C = 0: the retardance is zero at every stress.</p>}
+          : <p className="text-sm text-legend-2">C = 0: the retardance is zero at every stress.</p>}
       </div>
 
-      <div className="bg-gray-900 rounded-lg p-4 mb-6 overflow-x-auto">
+      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
         <h3 className="text-lg font-semibold mb-3">Glasses at {sig(stress_MPa, 4)} MPa</h3>
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-gray-400">
+            <tr className="text-left text-legend-2">
               <th className="pr-4 py-1">Glass</th><th className="pr-4 py-1">C (×10⁻¹² Pa⁻¹)</th>
               <th className="pr-4 py-1">R per cm (nm/cm)</th><th className="py-1">Source</th>
             </tr>
           </thead>
           <tbody>
             {GLASS_IDS.map((id) => (
-              <tr key={id} onClick={() => setMaterial(id)} className={`cursor-pointer hover:bg-gray-800 ${!isCustom && id === glassId ? "bg-gray-800" : ""}`}>
+              <tr key={id} onClick={() => setMaterial(id)} className={`cursor-pointer hover:bg-raised ${!isCustom && id === glassId ? "bg-raised" : ""}`}>
                 <td className="pr-4 py-1">{STRESS_OPTIC[id].name}</td>
                 <td className="pr-4 py-1">{sig(STRESS_OPTIC[id].C * 1e12, 4)}</td>
                 <td className="pr-4 py-1">{sig(photoelasticRetardance(STRESS_OPTIC[id].C, 0.01, sigma) * 1e9, 4)}</td>
-                <td className="py-1 text-gray-400">{STRESS_OPTIC[id].source}</td>
+                <td className="py-1 text-legend-2">{STRESS_OPTIC[id].source}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        <p className="text-xs text-gray-500 mt-2">Click a row to select the glass.</p>
+        <p className="text-xs text-legend-3 mt-2">Click a row to select the glass.</p>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+      <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-2">Model</h3>
-        <div className="text-sm text-gray-300 space-y-2">
+        <div className="text-sm text-legend space-y-2">
           <p className="font-mono">R = C d (σ₁ − σ₂),  Γ = 2πR/λ</p>
           <p>
             The principal stress axes are the birefringence axes. C comes from the Schott data sheets (K in 10⁻⁶ mm²/N =

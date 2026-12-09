@@ -6,6 +6,7 @@ import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import { airyIntensity, axialIntensity, lateralOpticalCoordinate } from "../../../physics/imaging/diffraction-psf";
 import { psfSummary } from "../../../physics/imaging/psf-calculator";
+import { SEQUENTIAL } from "@/components/chart-colors";
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 
@@ -38,7 +39,7 @@ export default function PSFCalculatorPage() {
     const x = Array.from({ length: size }, (_, i) => -extent + i * step);
     const vScale = lateralOpticalCoordinate(1e-9, wavelength * 1e-9, na);
     const z = x.map((yy) => x.map((xx) => airyIntensity(Math.hypot(xx, yy) * vScale)));
-    return [{ z, x, y: x, type: "heatmap" as const, colorscale: "Viridis", showscale: false }];
+    return [{ z, x, y: x, type: "heatmap" as const, colorscale: SEQUENTIAL, showscale: false }];
   })();
 
   const xs = Array.from({ length: 201 }, (_, i) => airyRadiusNm * (-2.5 + i * 0.025));
@@ -63,46 +64,46 @@ export default function PSFCalculatorPage() {
       </div>
 
       {!valid && (
-        <p className="text-red-400 mb-6">NA {na} is not possible in a medium of n = {n}: NA = n sin α must stay below n.</p>
+        <p className="text-signal mb-6">NA {na} is not possible in a medium of n = {n}: NA = n sin α must stay below n.</p>
       )}
 
       {valid && (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-              <p className="text-sm text-gray-400">Airy radius (first zero)</p>
-              <p className="text-2xl font-bold text-blue-400">{airyRadiusNm.toFixed(1)} nm</p>
+            <div className="bg-module border border-seam rounded-lg p-4">
+              <p className="text-sm text-legend-2">Airy radius (first zero)</p>
+              <p className="text-2xl font-bold text-legend">{airyRadiusNm.toFixed(1)} nm</p>
             </div>
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-              <p className="text-sm text-gray-400">Lateral FWHM</p>
-              <p className="text-2xl font-bold text-green-400">{fwhm.toFixed(1)} nm</p>
+            <div className="bg-module border border-seam rounded-lg p-4">
+              <p className="text-sm text-legend-2">Lateral FWHM</p>
+              <p className="text-2xl font-bold text-legend">{fwhm.toFixed(1)} nm</p>
             </div>
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-              <p className="text-sm text-gray-400">Axial FWHM</p>
-              <p className="text-2xl font-bold text-yellow-400">{axialFWHM.toFixed(0)} nm</p>
+            <div className="bg-module border border-seam rounded-lg p-4">
+              <p className="text-sm text-legend-2">Axial FWHM</p>
+              <p className="text-2xl font-bold text-legend">{axialFWHM.toFixed(0)} nm</p>
             </div>
-            <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
-              <p className="text-sm text-gray-400">First axial zero</p>
-              <p className="text-2xl font-bold text-purple-400">±{axialZeroNm.toFixed(0)} nm</p>
+            <div className="bg-module border border-seam rounded-lg p-4">
+              <p className="text-sm text-legend-2">First axial zero</p>
+              <p className="text-2xl font-bold text-legend">±{axialZeroNm.toFixed(0)} nm</p>
             </div>
           </div>
 
-          <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 mb-6">
+          <div className="bg-module border border-seam rounded-lg p-4 mb-6">
             <h3 className="text-lg font-semibold mb-2">Formulas</h3>
-            <div className="text-sm text-gray-300 space-y-1 font-mono">
+            <div className="text-sm text-legend space-y-1 font-mono">
               <p>I(r) = [2J₁(v)/v]², v = 2π NA r/λ</p>
               <p>Airy radius r = 0.610 λ/NA; lateral FWHM = 0.514 λ/NA</p>
               <p>I(z) = sinc²(π z (n − √(n² − NA²))/λ)</p>
               <p>Axial FWHM = 0.886 λ/(n − √(n² − NA²)) → 1.77 nλ/NA² at low NA</p>
             </div>
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs text-legend-3 mt-2">
               Scalar theory, uniformly filled pupil, no aberrations, λ in vacuum. Above NA ≈ 0.9 the vector focus differs: with linear polarization it is ≈ 30 % wider along the polarization and slightly narrower across it at NA 1.4 (Richards &amp; Wolf 1959); the 10–20 % average widening holds for unpolarized or circular light. A coverslip or index mismatch stretches the axial PSF further.
             </p>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2 mb-6">
-            <div className="bg-gray-900 rounded-lg p-4">
-              <h3 className="text-sm text-gray-400 mb-2">2D PSF (Lateral)</h3>
+            <div className="bg-module rounded-lg p-4">
+              <h3 className="text-sm text-legend-2 mb-2">2D PSF (Lateral)</h3>
               <ChartPanel data={psfData} layout={{
                 paper_bgcolor: "transparent", plot_bgcolor: "transparent",
                 font: { color: "#9ca3af" },
@@ -111,8 +112,8 @@ export default function PSFCalculatorPage() {
                 margin: { t: 10, r: 10, b: 50, l: 60 },
               }} />
             </div>
-            <div className="bg-gray-900 rounded-lg p-4">
-              <h3 className="text-sm text-gray-400 mb-2">Lateral PSF Profile</h3>
+            <div className="bg-module rounded-lg p-4">
+              <h3 className="text-sm text-legend-2 mb-2">Lateral PSF Profile</h3>
               <ChartPanel data={lateralProfile} layout={{
                 paper_bgcolor: "transparent", plot_bgcolor: "transparent",
                 font: { color: "#9ca3af" },
@@ -123,8 +124,8 @@ export default function PSFCalculatorPage() {
             </div>
           </div>
 
-          <div className="bg-gray-900 rounded-lg p-4">
-            <h3 className="text-sm text-gray-400 mb-2">Axial PSF Profile</h3>
+          <div className="bg-module rounded-lg p-4">
+            <h3 className="text-sm text-legend-2 mb-2">Axial PSF Profile</h3>
             <ChartPanel data={axialProfile} layout={{
               paper_bgcolor: "transparent", plot_bgcolor: "transparent",
               font: { color: "#9ca3af" },
