@@ -74,6 +74,11 @@ html[data-url-state="pending"] [data-url-state-target] {
  * with tabular figures, like a panel readout.
  */
 @layer base {
+  /* checkboxes, radios and progress in the dim phosphor, not the browser's blue; it inherits, so one rule covers all */
+  html {
+    accent-color: var(--color-phosphor-dim);
+  }
+
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
     width: 22px;

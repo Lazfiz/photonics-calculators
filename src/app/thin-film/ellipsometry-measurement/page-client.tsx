@@ -8,6 +8,7 @@ import { useURLState } from "../../../hooks/use-url-state";
 import {
   FIT_TOLERANCE, filmPsiDelta, pseudoOpticalConstants, pseudoSubstrateReflectance, transparentFilmThickness,
 } from "../../../physics/thin-film/ellipsometry";
+import { SEQUENTIAL } from "@/components/chart-colors";
 
 export default function EllipsometryMeasurementPage() {
   const [psiDeg, setPsiDeg] = useURLState("psiDeg", 10.573, { min: 0, max: 90 });
@@ -61,7 +62,7 @@ export default function EllipsometryMeasurementPage() {
     const deltas = Array.from({ length: 50 }, (_, j) => j * 360 / 50);
     const z = deltas.map(d => psis.map(p => pseudoOpticalConstants(p * Math.PI / 180, d * Math.PI / 180, theta).n));
     return [
-      { x: psis, y: deltas, z, zmin: 0, zmax: 5, type: "heatmap" as const, colorscale: "Viridis", showscale: true, colorbar: { title: { text: "⟨n⟩", font: { color: "#9ca3af" } }, tickfont: { color: "#9ca3af" } } },
+      { x: psis, y: deltas, z, zmin: 0, zmax: 5, type: "heatmap" as const, colorscale: SEQUENTIAL, showscale: true, colorbar: { title: { text: "⟨n⟩", font: { color: "#9ca3af" } }, tickfont: { color: "#9ca3af" } } },
       { x: filmPath.x, y: filmPath.y, type: "scatter" as const, mode: "lines" as const, name: "Film, d = 0 to D_φ", line: { color: "#f9fafb", width: 2 } },
       { x: [psiDeg], y: [deltaDeg], type: "scatter" as const, mode: "markers" as const, name: "Measurement", marker: { color: "#f87171", size: 10, symbol: "x" } },
     ];
@@ -150,7 +151,8 @@ export default function EllipsometryMeasurementPage() {
         paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#9ca3af" },
         xaxis: { title: "Ψ (°)", gridcolor: "#374151" },
         yaxis: { title: "Δ (°)", gridcolor: "#374151" },
-        margin: { t: 20, b: 40, l: 50, r: 20 }, autosize: true
+        margin: { t: 20, b: 70, l: 50, r: 20 }, autosize: true,
+        legend: { orientation: "h" as const, x: 0, y: -0.2 },
       }} />
       <p className="text-legend-3 text-xs mt-2 text-center">⟨n⟩ over the Ψ-Δ plane at the current angle of incidence. The white curve is the film model from d = 0 (bare substrate) to one period; the red × is the measurement.</p>
     </>

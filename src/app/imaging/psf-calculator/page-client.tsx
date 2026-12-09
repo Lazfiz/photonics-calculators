@@ -6,6 +6,7 @@ import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import { airyIntensity, axialIntensity, lateralOpticalCoordinate } from "../../../physics/imaging/diffraction-psf";
 import { psfSummary } from "../../../physics/imaging/psf-calculator";
+import { SEQUENTIAL } from "@/components/chart-colors";
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 
@@ -38,7 +39,7 @@ export default function PSFCalculatorPage() {
     const x = Array.from({ length: size }, (_, i) => -extent + i * step);
     const vScale = lateralOpticalCoordinate(1e-9, wavelength * 1e-9, na);
     const z = x.map((yy) => x.map((xx) => airyIntensity(Math.hypot(xx, yy) * vScale)));
-    return [{ z, x, y: x, type: "heatmap" as const, colorscale: "Viridis", showscale: false }];
+    return [{ z, x, y: x, type: "heatmap" as const, colorscale: SEQUENTIAL, showscale: false }];
   })();
 
   const xs = Array.from({ length: 201 }, (_, i) => airyRadiusNm * (-2.5 + i * 0.025));

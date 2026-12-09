@@ -6,6 +6,7 @@ import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import { SMF28_REFERENCE_T_C, uniformGratingReflectance } from "../../../physics/fiber-optics/fiber-bragg-grating";
 import { braggSensorSummary } from "../../../physics/fiber-optics/fiber-bragg-grating-summary";
+import { SEQUENTIAL } from "@/components/chart-colors";
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(Math.max(x, lo), hi);
 
@@ -87,7 +88,7 @@ export default function FiberBraggGratingSensorPage() {
     const temps = grid(ranges.heatTemp, 20);
     const z = strains.map((s) => temps.map((t) => s * calc.strainPm / 1000 + calc.tempShiftAt(t) * 1e9));
     return [{
-      z, x: temps, y: strains, type: "heatmap" as const, colorscale: "Viridis" as const,
+      z, x: temps, y: strains, type: "heatmap" as const, colorscale: SEQUENTIAL,
       colorbar: { title: { text: "Δλ (nm)", side: "right" } },
     }, marker(calc.dT, calc.strainUe, "Operating point")];
   }, [calc, ranges.heatStrain, ranges.heatTemp]);

@@ -188,7 +188,7 @@ function BandModel(props: {
             <tbody>
               {peaks.map((p, i) => (
                 <tr key={i} className="border-t border-seam">
-                  <td className="py-1 pr-3" style={{ color: colors[i] }}>{i + 1}</td>
+                  <td className="py-1 pr-3 text-legend"><span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle" style={{ background: colors[i] }} />{i + 1}</td>
                   <td className="pr-3">{fmt(p.center)}</td>
                   <td className="pr-3">{fmt(p.fwhm)}</td>
                   <td className="pr-3">{fmt(p.height)}</td>

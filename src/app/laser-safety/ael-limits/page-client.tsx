@@ -98,7 +98,7 @@ export default function AELLimitsPage() {
             <tbody className="divide-y divide-seam">
               {rows.map((r) => (
                 <tr key={r.name}>
-                  <td className="py-2 pr-4 font-medium" style={{ color: r.color }}>{r.name}</td>
+                  <td className="py-2 pr-4 font-medium text-legend"><span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle" style={{ background: r.color }} />{r.name}</td>
                   <td className="py-2 pr-4">
                     {Number.isFinite(r.pulse.energy) ? `${fmtEnergy(r.pulse.energy)} through ${fmtNum(r.pulse.stop * 1e3)} mm` : "—"}
                   </td>

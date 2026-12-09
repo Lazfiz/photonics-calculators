@@ -148,7 +148,7 @@ export default function ClassificationPage() {
               <tbody className="divide-y divide-seam">
                 {result.checks.map((c) => (
                   <tr key={c.cls}>
-                    <td className="py-2 pr-4 font-medium" style={{ color: COLORS[c.cls] }}>{NAMES[c.cls]}</td>
+                    <td className="py-2 pr-4 font-medium text-legend"><span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle" style={{ background: COLORS[c.cls] }} />{NAMES[c.cls]}</td>
                     <td className="py-2 pr-4">{Number.isFinite(c.condition3.power) ? fmtPower(c.condition3.power) : "—"}</td>
                     <td className="py-2 pr-4">{c.condition1 && Number.isFinite(c.condition1.power) ? fmtPower(c.condition1.power) : "—"}</td>
                     <td className="py-2 pr-4">{c.condition3.limiting ? AEL_LABELS[c.condition3.limiting] : "not defined here"}</td>

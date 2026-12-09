@@ -9,6 +9,7 @@ import {
   besselBeamIntensity, coreFwhm, coreRadius, maxPropagationDistance, radialWavenumber,
 } from "../../../physics/wave-optics/bessel-beam";
 import { rayleighRange } from "../../../physics/wave-optics/gaussian-beam";
+import { SEQUENTIAL } from "@/components/chart-colors";
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 const fmt = (x: number, digits = 4) => (Number.isFinite(x) ? x.toPrecision(digits).replace("e+", "e") : "—");
@@ -54,7 +55,7 @@ export default function BesselBeamPage() {
   };
   const heat = [{
     z: axis.map((y) => axis.map((x) => round6(lookup(Math.hypot(x, y))))),
-    x: axis, y: axis, type: "heatmap" as const, colorscale: "Inferno", colorbar: { title: { text: "I / I(0)" } },
+    x: axis, y: axis, type: "heatmap" as const, colorscale: SEQUENTIAL, colorbar: { title: { text: "I / I(0)" } },
   }];
 
   return (

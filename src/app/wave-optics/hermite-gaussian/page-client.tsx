@@ -9,6 +9,7 @@ import { beamRadius, rayleighRange } from "../../../physics/wave-optics/gaussian
 import {
   hgAmplitude1D, hgSecondMomentRadius, lgIntensity, lgRingRadius, lgSecondMomentRadius, modeGouyPhase, peakIntensityPerWatt,
 } from "../../../physics/wave-optics/higher-order-modes";
+import { SEQUENTIAL } from "@/components/chart-colors";
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 const index = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, Math.round(x))) : fallback);
@@ -74,7 +75,7 @@ export default function HigherOrderModesPage() {
   for (const row of map) for (const v of row) peakMap = Math.max(peakMap, v);
   const heat = [{
     z: map.map((row) => row.map((v) => round6(v / peakMap))),
-    x: axis, y: axis, type: "heatmap" as const, colorscale: "Inferno", colorbar: { title: { text: "I / I_peak" } },
+    x: axis, y: axis, type: "heatmap" as const, colorscale: SEQUENTIAL, colorbar: { title: { text: "I / I_peak" } },
   }];
 
   const rs = axis.slice((G - 1) / 2);

@@ -6,6 +6,7 @@ import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import { prnuPattern } from "../../../physics/detectors/sensor-noise";
 import { prnuMap, snrToDb, uniformitySummary } from "../../../physics/detectors/uniformity";
+import { SEQUENTIAL } from "@/components/chart-colors";
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 const fix = (x: number, digits = 2) => (Number.isFinite(x) ? x.toFixed(digits) : "—");
@@ -32,7 +33,7 @@ export default function UniformityPage() {
 
   // Map of the photo response S·(1 + PRNU·pattern): its spatial rms is PRNU·S by construction.
   const { z, rms: mapRms } = prnuMap(meanSignal, prnu, PATTERN);
-  const mapData = [{ x: INDEX, y: INDEX, z, type: "heatmap" as const, colorscale: "Viridis", name: "Signal (e⁻)" }];
+  const mapData = [{ x: INDEX, y: INDEX, z, type: "heatmap" as const, colorscale: SEQUENTIAL, name: "Signal (e⁻)" }];
 
   // One frame of a flat field spreads by σ_total; averaging many frames leaves σ_spatial.
   const span = 4 * (n.total > 0 ? n.total : 1);
