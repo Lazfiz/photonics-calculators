@@ -102,7 +102,7 @@ export const fiberOptics: CalculatorEntry[] = [
   {
     slug: "connector-insertion-loss",
     title: "Fiber Connector Insertion Loss Calculator",
-    description: "Single-mode fiber connector insertion loss from lateral offset, tilt and end gap, the gap's return loss, and N connections against IEC 61753-1 grades.",
+    description: "Single-mode fiber connector insertion loss from offset, tilt and end gap, the gap's return loss, and the total for N connectors against IEC 61753-1 grades.",
     heading: "Connector Insertion Loss",
     tier: "textbook",
     modelNote: "Gaussian mode overlap for offset, tilt (in glass at contact) and a gap of up to 5 µm, times the gap's Airy transmission. Budgets use IEC 61753-1 single-mode grades (random mate). No MFD mismatch.",
