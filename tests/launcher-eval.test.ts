@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 
 import { calculators } from "../src/registry";
 import { findSchema } from "../src/schemas";
-import { fillInputs, launch, parseQuantities } from "../scripts/launcher/baseline";
-import { loadQuestions, scoreOne } from "../scripts/launcher/score";
+import { fillInputs, launch, parseQuantities } from "../src/launcher/baseline";
+import { loadQuestions, scoreOne, type Question } from "../scripts/launcher/score";
 
 // The launcher's evaluation set (scripts/launcher/questions.json) must stay answerable as the site changes: every
 // calculator it names exists, and every input it expects is a key of that page's schema, in range. The baseline's
@@ -22,8 +22,8 @@ test("launcher eval set: about 100 questions, unique ids, known tags, some of ea
   for (const q of questions) assert.equal(q.expect === null, q.tags.includes("none"), `${q.id}: "none" tag iff no calculator`);
 });
 
-test("launcher eval set: every calculator exists and every input is a key of its schema, in range", () => {
-  for (const q of questions) {
+function checkAnswerable(set: Question[]) {
+  for (const q of set) {
     for (const slug of [q.expect, ...(q.also ?? [])].filter((s): s is string => s !== null)) {
       assert.ok(live.has(slug), `${q.id}: no calculator ${slug}`);
     }
@@ -48,6 +48,25 @@ test("launcher eval set: every calculator exists and every input is a key of its
       }
     }
   }
+}
+
+test("launcher eval set: every calculator exists and every input is a key of its schema, in range", () => {
+  checkAnswerable(questions);
+});
+
+test("held-out set: about 30 new questions, ids apart from the tuning set, OD and eye-safety phrasings, all answerable", () => {
+  const heldout = loadQuestions("heldout");
+  assert.ok(heldout.length >= 30, `${heldout.length} questions`);
+  const ids = new Set(questions.map((q) => q.id));
+  assert.equal(new Set(heldout.map((q) => q.id)).size, heldout.length);
+  for (const q of heldout) assert.ok(!ids.has(q.id), `${q.id} is also in questions.json`);
+  const asked = new Set(questions.map((q) => q.q.toLowerCase()));
+  for (const q of heldout) assert.ok(!asked.has(q.q.toLowerCase()), `${q.id} repeats a tuning question`);
+  assert.ok(heldout.filter((q) => q.expect === "laser-safety/optical-density" || q.expect === "laser-safety/od-requirements").length >= 4);
+  assert.ok(heldout.filter((q) => q.id.startsWith("h-eye-")).length >= 4);
+  assert.ok(heldout.filter((q) => q.tags.includes("none")).length >= 3);
+  for (const q of heldout) assert.equal(q.expect === null, q.tags.includes("none"), `${q.id}: "none" tag iff no calculator`);
+  checkAnswerable(heldout);
 });
 
 test("baseline: numbers and units, as people type them", () => {
