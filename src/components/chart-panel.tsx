@@ -35,7 +35,7 @@ function needsPlotly(data: Record<string, unknown>[]): boolean {
   return data.some(t => PLOTLY_TRACE_TYPES.includes(t.type as string));
 }
 
-type SimpleChartType = typeof import("./simple-chart").default;
+type SimpleChartType = typeof import("./scoped-simple-chart").default;
 let loadedSimpleChart: SimpleChartType | null = null;
 
 // SimpleChart loads after hydration, out of the initial JS; until then a placeholder of the chart's size holds its
@@ -46,7 +46,7 @@ function LazySimpleChart(props: ChartPanelProps) {
   const [SimpleChart, setSimpleChart] = useState<SimpleChartType | null>(() => loadedSimpleChart);
   useEffect(() => {
     if (SimpleChart) return;
-    import("./simple-chart").then(
+    import("./scoped-simple-chart").then(
       (m) => { loadedSimpleChart = m.default; setSimpleChart(() => m.default); },
       (error: unknown) => setSimpleChart(() => { throw error; }),
     );
@@ -54,6 +54,8 @@ function LazySimpleChart(props: ChartPanelProps) {
   return SimpleChart ? <SimpleChart {...props} /> : <ChartPlaceholder layout={props.layout} title={props.title} className={props.className} bare={props.bare} />;
 }
 
+// Both renderers draw the page's colours in the scope palette (chart-scope.ts): SimpleChart through
+// ScopedSimpleChart, Plotly in plotly-chart.tsx. The mapping loads with them, after hydration.
 export default function ChartPanel(props: ChartPanelProps) {
   if (needsPlotly(props.data)) return <PlotlyPanel {...props} />;
   return (

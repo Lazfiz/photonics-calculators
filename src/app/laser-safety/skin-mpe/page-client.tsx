@@ -66,7 +66,7 @@ export default function SkinMpePage() {
       {r ? (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
-            <ResultCard label="Skin limit H" value={`${fmt(r.H)} J/m² (${fmt(r.H * 1e-4)} J/cm²)`} tone="blue" />
+            <ResultCard main="safety" label="Skin limit H" value={`${fmt(r.H)} J/m² (${fmt(r.H * 1e-4)} J/cm²)`} tone="blue" />
             <ResultCard label="As irradiance H/t" value={`${fmt(r.H / t)} W/m² (${fmt((r.H / t) * 1e-4)} W/cm²)`} tone="blue" />
             <ResultCard label={narrow ? "Beam peak" : "Beam over 3.5 mm"} value={`${fmt(r.E)} W/m² (${fmt(r.E * 1e-4)} W/cm²)`} tone="yellow" />
             <ResultCard label="Max power for this time" value={fmtPower(r.pMax)} tone="green" />

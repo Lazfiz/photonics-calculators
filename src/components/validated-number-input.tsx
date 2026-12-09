@@ -63,8 +63,8 @@ export default function ValidatedNumberInput({
   };
 
   return (
-    <label className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
-      <span className="text-sm text-gray-300">{label}</span>
+    <label className="card block p-4">
+      <span className="text-sm text-legend">{label}</span>
       <input
         type="number"
         inputMode={numberInputMode(min)}
@@ -80,10 +80,10 @@ export default function ValidatedNumberInput({
         }}
         aria-invalid={warning !== null}
         aria-describedby={warning ? warningId : undefined}
-        className="mt-3 w-full bg-gray-950 border border-gray-700 rounded px-3 py-2 text-white"
+        className="field mt-3 w-full py-2 text-[17px]"
       />
       {warning && (
-        <p id={warningId} className="mt-1 text-xs text-yellow-400">{warning}</p>
+        <p id={warningId} className="mt-1 font-mono text-xs text-signal">{warning}</p>
       )}
     </label>
   );

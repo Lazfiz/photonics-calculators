@@ -3,6 +3,7 @@
 import type { PlotParams } from "react-plotly.js";
 import { PlotlyChart } from "./plotly-chart";
 import { chartBoxClass } from "./chart-placeholder";
+import { SCOPE } from "./chart-colors";
 
 interface PlotlyPanelProps {
   data: Record<string, unknown>[];
@@ -57,16 +58,16 @@ function exportButtons(title?: string) {
 export default function PlotlyPanel({ data, layout = {}, config = {}, title, className = "", bare = false }: PlotlyPanelProps) {
   return (
     <div className={chartBoxClass(className, bare)}>
-      {title ? <h3 className="text-lg font-semibold mb-3">{title}</h3> : null}
+      {title ? <h3 className="mb-3 font-mono text-base font-bold text-legend">{title}</h3> : null}
       <PlotlyChart
         data={data as PlotParams["data"]}
         layout={{
           paper_bgcolor: "transparent",
-          plot_bgcolor: "transparent",
-          font: { color: "#9ca3af" },
+          plot_bgcolor: SCOPE.screen,
+          font: { color: SCOPE.text },
           margin: { t: 30, r: 20, b: 50, l: 60 },
           height: 400,
-          modebar: { bgcolor: "rgba(0,0,0,0)", color: "#9ca3af", activecolor: "#f3f4f6" },
+          modebar: { bgcolor: "rgba(0,0,0,0)", color: SCOPE.text, activecolor: SCOPE.title },
           ...layout,
         }}
         config={{ responsive: true, displaylogo: false, modeBarButtons: [exportButtons(title)], ...config }}

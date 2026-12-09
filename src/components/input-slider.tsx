@@ -44,10 +44,10 @@ export default function InputSlider({ label, value, onChange, min, max, step = 1
   };
 
   return (
-    <div className="block rounded-lg border border-gray-800 bg-gray-900 p-4">
+    <div className="card block p-4">
       <div className="flex items-center justify-between gap-3">
-        <label htmlFor={sliderId} className="text-sm text-gray-300">{label}</label>
-        <span className="whitespace-nowrap text-sm font-medium text-blue-300">
+        <label htmlFor={sliderId} className="text-sm text-legend">{label}</label>
+        <span className="whitespace-nowrap font-mono text-sm tabular-nums text-legend-2">
           {value}
           {unit ? ` ${unit}` : ""}
         </span>
@@ -63,7 +63,7 @@ export default function InputSlider({ label, value, onChange, min, max, step = 1
           setText(null); // the slider wins over any half-typed text
           onChange(Number(e.target.value));
         }}
-        className="mt-3 w-full accent-blue-500 min-h-[44px] py-2"
+        className="fader mt-3"
       />
       <div className="mt-3 flex items-center gap-3">
         <input
@@ -80,11 +80,9 @@ export default function InputSlider({ label, value, onChange, min, max, step = 1
             if (e.key === "Enter") commit();
           }}
           aria-invalid={invalid}
-          className={`w-full bg-gray-950 border rounded px-3 py-3 min-h-[44px] text-white ${
-            invalid ? "border-yellow-400" : "border-gray-700"
-          }`}
+          className="field min-h-[44px] w-full py-2.5"
         />
-        <span className="text-xs text-gray-500 whitespace-nowrap">
+        <span className="whitespace-nowrap font-mono text-xs text-legend-3">
           {min}–{max}{unit ? ` ${unit}` : ""}
         </span>
       </div>

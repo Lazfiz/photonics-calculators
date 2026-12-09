@@ -19,17 +19,17 @@ export default function RelatedCalculatorLinks({
   if (!links.length) return null;
 
   return (
-    <div className="mt-8 rounded-xl border border-gray-800 bg-gray-900/80 p-4">
-      <p className="text-base font-semibold text-white">{title}</p>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="panel mt-4 p-4 sm:mt-6 sm:px-6">
+      <p className="font-mono text-base font-bold text-legend">{title}</p>
+      <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
         {links.map((item) => (
           <Link
             key={item.href}
             href={item.href}
-            className="rounded-lg border border-gray-700 bg-gray-950/70 p-3 transition hover:border-blue-500 hover:bg-gray-950"
+            className="group rounded-[3px] border border-seam bg-chassis p-3 transition-colors hover:bg-raised"
           >
-            <p className="text-sm font-medium text-white">{item.label}</p>
-            <p className="mt-1 text-xs text-gray-400">{item.desc}</p>
+            <p className="text-sm font-semibold text-legend underline decoration-transparent underline-offset-[3px] group-hover:decoration-legend-3">{item.label}</p>
+            <p className="mt-1 text-xs leading-snug text-legend-2">{item.desc}</p>
           </Link>
         ))}
       </div>

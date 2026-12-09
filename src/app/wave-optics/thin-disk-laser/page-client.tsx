@@ -113,7 +113,7 @@ export default function ThinDiskLaserPage() {
         <ResultCard label="Threshold inversion β_th" value={`${fmt(beta * 100)} %`} subtext={`transparency ${fmt(betaTr * 100)} %; pump bleaches at ${fmt(betaBleach * 100)} %`} tone="blue" />
         <ResultCard label="Pump absorbed" value={`${fmt(etaAbs * 100)} %`} subtext={`${M} passes at β_th; unpumped ${fmt(multipassAbsorption(alphaUnpumped, d, M) * 100)} %`} tone="cyan" />
         <ResultCard label="Threshold pump power" value={`${fmt(pTh)} W`} subtext={`${fmt(pTh / area / 1e7)} kW/cm² over the spot`} tone="orange" />
-        <ResultCard label="Output power" value={`${fmt(pOut)} W`} subtext={`slope ${fmt(slope * 100)} %; δ = ${fmt(delta * 100)} %`} tone="purple" />
+        <ResultCard main label="Output power" value={`${fmt(pOut)} W`} subtext={`slope ${fmt(slope * 100)} %; δ = ${fmt(delta * 100)} %`} tone="purple" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
         <ResultCard label="Ion density" value={`${fmt(N / 1e26)} × 10²⁰ cm⁻³`} subtext="doping × 1.38 × 10²² Y sites/cm³" tone="green" />

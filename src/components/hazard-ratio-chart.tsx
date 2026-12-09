@@ -37,10 +37,10 @@ export default function HazardRatioChart({
     });
     const traces: Record<string, unknown>[] = [];
     for (const [kind, ys] of byKind) traces.push(...segmentedLine(rs, ys, LIMIT_LABELS[kind], { color: LIMIT_COLORS[kind] }));
-    traces.push({ x: [rMin, rMax], y: [1, 1], type: "scatter", mode: "lines", name: "Limit", line: { color: "#f87171", dash: "dash" } });
+    traces.push({ x: [rMin, rMax], y: [1, 1], type: "scatter", mode: "lines", name: "Limit", line: { color: "#ff6b1a", dash: "dash" } });
     for (const m of markers) {
       if (m.r >= rMin && m.r <= rMax) {
-        traces.push({ x: [m.r], y: [m.y ?? 1], type: "scatter", mode: "markers", name: m.label, marker: { color: "#f87171", size: 9 } });
+        traces.push({ x: [m.r], y: [m.y ?? 1], type: "scatter", mode: "markers", name: m.label, marker: { color: "#ff6b1a", size: 9 } });
       }
     }
     return traces;

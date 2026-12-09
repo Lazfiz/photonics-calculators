@@ -5,6 +5,7 @@ import { useId, useRef } from "react";
 import { useElementWidth } from "@/hooks/use-element-width";
 import ChartLegend from "./chart-legend";
 import { ChartActions, ChartHover, type HoverSeries, type PlotBox } from "./chart-hover";
+import { SCOPE, SERIES, seriesColor } from "./chart-colors";
 import { TICK_FONT, formatTick, formatValue, labelStride, labelWidth, niceTicks, plotValue, splitAtGaps, tickCount } from "./chart-axes";
 
 /** A point; `y: null` is a gap, where the line breaks. */
@@ -42,7 +43,7 @@ export default function SimpleLineChart({
   title,
   xLabel,
   yLabel,
-  series,
+  series: rawSeries,
   xScale = "linear",
   yScale = "linear",
   height = 320,
@@ -62,6 +63,11 @@ export default function SimpleLineChart({
   const [ref, measured] = useElementWidth<HTMLDivElement>();
   const svgRef = useRef<SVGSVGElement>(null);
   const width = measured ?? DEFAULT_WIDTH;
+  // The pages' Tailwind colours in the scope palette (chart-scope.ts); a lone blue or green curve is the phosphor.
+  const series = rawSeries.map((s) => {
+    const color = seriesColor(s.color);
+    return { ...s, color: rawSeries.length === 1 && (color === SERIES.blue || color === SERIES.green) ? SCOPE.trace : color };
+  });
 
   const plotted = series.map((s) =>
     s.points.map((p) => {
@@ -106,24 +112,25 @@ export default function SimpleLineChart({
             <rect x={left} y={top} width={innerW} height={innerH} />
           </clipPath>
         </defs>
+        <rect x={left} y={top} width={innerW} height={innerH} fill={SCOPE.screen} />
 
         {yTicks.map((tick, i) => (
           <g key={`y-${i}`}>
-            <line x1={left} x2={width - right} y1={yAt(tick)} y2={yAt(tick)} stroke="#374151" strokeWidth="1" />
-            <text x={left - 10} y={yAt(tick) + 4} textAnchor="end" fill="#9ca3af" fontSize="12">{yText[i]}</text>
+            <line x1={left} x2={width - right} y1={yAt(tick)} y2={yAt(tick)} stroke={SCOPE.grid} strokeWidth="1" />
+            <text x={left - 10} y={yAt(tick) + 4} textAnchor="end" fill={SCOPE.text} fontSize="12">{yText[i]}</text>
           </g>
         ))}
         {xTicks.map((tick, i) => (
           <g key={`x-${i}`}>
-            <line x1={xAt(tick)} x2={xAt(tick)} y1={top} y2={height - bottom} stroke="#374151" strokeWidth="1" />
+            <line x1={xAt(tick)} x2={xAt(tick)} y1={top} y2={height - bottom} stroke={SCOPE.grid} strokeWidth="1" />
             {i % xStride === 0 && (
-              <text x={xAt(tick)} y={height - bottom + 18} textAnchor="middle" fill="#9ca3af" fontSize="12">{xText[i]}</text>
+              <text x={xAt(tick)} y={height - bottom + 18} textAnchor="middle" fill={SCOPE.text} fontSize="12">{xText[i]}</text>
             )}
           </g>
         ))}
 
-        <line x1={left} x2={left} y1={top} y2={height - bottom} stroke="#9ca3af" />
-        <line x1={left} x2={width - right} y1={height - bottom} y2={height - bottom} stroke="#9ca3af" />
+        <line x1={left} x2={left} y1={top} y2={height - bottom} stroke={SCOPE.axis} />
+        <line x1={left} x2={width - right} y1={height - bottom} y2={height - bottom} stroke={SCOPE.axis} />
 
         <g clipPath={`url(#${id}-clip)`}>
           {series.map((s, si) => {
@@ -139,8 +146,8 @@ export default function SimpleLineChart({
           })}
         </g>
 
-        <text x={left + innerW / 2} y={height - 12} textAnchor="middle" fill="#cbd5e1" fontSize="13">{xLabel}</text>
-        <text x={18} y={top + innerH / 2} textAnchor="middle" fill="#cbd5e1" fontSize="13" transform={`rotate(-90 18 ${top + innerH / 2})`}>{yLabel}</text>
+        <text x={left + innerW / 2} y={height - 12} textAnchor="middle" fill={SCOPE.title} fontSize="13">{xLabel}</text>
+        <text x={18} y={top + innerH / 2} textAnchor="middle" fill={SCOPE.title} fontSize="13" transform={`rotate(-90 18 ${top + innerH / 2})`}>{yLabel}</text>
       </>
     );
   }
@@ -150,14 +157,14 @@ export default function SimpleLineChart({
 
   const actions = <ChartActions svgRef={svgRef} title={title} legend={legend} csv={csv} />;
   return (
-    <div className={bare ? undefined : "rounded-xl border border-gray-800 bg-gray-900/80 p-4"}>
-      {title ? <div className="mb-2 flex items-start justify-between gap-3"><p className="text-sm font-medium text-gray-200">{title}</p>{actions}</div> : null}
+    <div className={bare ? undefined : "card p-4"}>
+      {title ? <div className="mb-2 flex items-start justify-between gap-3"><p className="font-mono text-sm font-bold text-legend">{title}</p>{actions}</div> : null}
       <div ref={ref} className="relative">
         {title ? null : <div className="absolute right-0 top-0 z-10">{actions}</div>}
         {/* Fixed pixel height: the server render (DEFAULT_WIDTH, scaled to fit) and the measured one take the same space. */}
         <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} width="100%" height={height} className="block overflow-visible" role="img"
           aria-label={title || `${yLabel} versus ${xLabel}`}>
-          {body ?? <text x={width / 2} y={height / 2} textAnchor="middle" fill="#9ca3af" fontSize={TICK_FONT}>No finite values to plot</text>}
+          {body ?? <text x={width / 2} y={height / 2} textAnchor="middle" fill={SCOPE.text} fontSize={TICK_FONT}>No finite values to plot</text>}
         </svg>
         {hover && <ChartHover series={hover.series} box={hover.box} w={width} h={height} xLabel={xLabel} />}
       </div>

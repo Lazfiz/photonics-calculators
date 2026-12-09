@@ -58,7 +58,7 @@ export default function PulsedMPEPage() {
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
-            <ResultCard
+            <ResultCard main="safety"
               label="Max energy per pulse"
               value={fmtEnergy(result.qMax)}
               tone="yellow"

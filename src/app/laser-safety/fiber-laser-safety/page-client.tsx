@@ -117,7 +117,7 @@ export default function FiberLaserSafetyPage() {
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-4">
             <ResultCard label="Output power" value={fmtPower(P)} tone="blue" subtext={`Fiber loss: ${lossDb.toPrecision(3)} dB`} />
-            <ResultCard label="NOHD" value={nohdText} tone="red" />
+            <ResultCard main="safety" label="NOHD" value={nohdText} tone="red" />
             <ResultCard label="Governing limit" value={nohd.limiting ? LIMIT_LABELS[nohd.limiting] : "None exceeded"} tone="yellow" />
             <ResultCard
               label="Beam divergence, 1/e² full angle"

@@ -55,7 +55,7 @@ export default function ExposureTimeChart({
             ? "Beam peak (under 1 mm)"
             : `Beam over ${(limit.apertures[0].d * 1e3).toFixed(1)} mm`
           : d / Math.SQRT2 < ACTUAL_EXPOSURE_BELOW ? "Beam peak to 0.35 s, then over 1.5 → 3.5 mm" : "Beam over 1 → 3.5 mm",
-        line: { color: "#f87171", dash: seen.size === 1 ? "dash" : "dot" },
+        line: { color: "#ff6b1a", dash: seen.size === 1 ? "dash" : "dot" },
       });
     }
     const result = exposureDuration(lambda, P, d, alpha);
@@ -63,7 +63,7 @@ export default function ExposureTimeChart({
     if (first && Number.isFinite(first.tMax) && first.irradiance > 0) {
       traces.push({
         x: [first.tMax], y: [first.irradiance], type: "scatter", mode: "markers", name: "t_max",
-        marker: { color: "#f87171", size: 9 },
+        marker: { color: "#ff6b1a", size: 9 },
       });
     }
     const onBeam = limits.find((l) => l.kind === (result.limiting ?? limits[0]?.kind));

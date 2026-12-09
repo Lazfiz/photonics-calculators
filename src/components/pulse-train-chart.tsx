@@ -44,11 +44,11 @@ export default function PulseTrainChart({
       ...segmentedLine(fs, rules.map((r) => r.group), "2. Pulse groups", { color: "#34d399", dash: "dot" }),
       ...segmentedLine(fs, rules.map((r) => r.reduced), "3. C_P × single", { color: "#c084fc", dash: "dot" }),
     ];
-    if (energy > 0) traces.push({ x: [fMin, fMax], y: [energy, energy], type: "scatter", mode: "lines", name: "Your pulse", line: { color: "#f87171", dash: "dash" } });
+    if (energy > 0) traces.push({ x: [fMin, fMax], y: [energy, energy], type: "scatter", mode: "lines", name: "Your pulse", line: { color: "#ff6b1a", dash: "dash" } });
     if (prf >= fMin && prf <= fMax) {
       const here = pulseTrainLimits(lambda, d, { duration, prf, exposure }, alpha).qMax;
       if (Number.isFinite(here) && here > 0) {
-        traces.push({ x: [prf], y: [here], type: "scatter", mode: "markers", name: "Your repetition rate", marker: { color: "#f87171", size: 9 } });
+        traces.push({ x: [prf], y: [here], type: "scatter", mode: "markers", name: "Your repetition rate", marker: { color: "#ff6b1a", size: 9 } });
       }
     }
     return traces;

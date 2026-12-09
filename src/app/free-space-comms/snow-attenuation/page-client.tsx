@@ -63,7 +63,7 @@ export default function SnowAttenuationPage() {
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
         <ResultCard label="Specific attenuation γ" value={`${fmt(calc.specific)} dB/km`} tone="cyan"
           subtext={`a = ${calc.a.toFixed(4)}, b = ${calc.b}`} />
-        <ResultCard label="Path attenuation" value={`${fmt(calc.total)} dB`} tone="orange" subtext={`over ${range} km`} />
+        <ResultCard main label="Path attenuation" value={`${fmt(calc.total)} dB`} tone="orange" subtext={`over ${range} km`} />
         <ResultCard label="Transmittance" value={`${fmt(calc.transmittance * 100, 4)} %`} tone="green" />
         <ResultCard label="Koschmieder-equivalent visibility" value={Number.isFinite(calc.visibility) ? `${fmt(calc.visibility)} km` : "—"}
           tone="purple" subtext="3.912/V = this extinction; not a forecast" />

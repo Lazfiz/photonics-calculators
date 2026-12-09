@@ -64,20 +64,20 @@ export default function ReportProblem({ open = false }: ReportProblemProps) {
 
   return (
     // A click on the summary before hydration toggles `open` natively; that isn't a mismatch worth a warning.
-    <details id="report" open={open} suppressHydrationWarning className="mt-8 scroll-mt-6 rounded-xl border border-gray-800 bg-gray-900/50 p-4 text-sm">
-      <summary className="cursor-pointer text-gray-300 hover:text-white">Report a problem</summary>
+    <details id="report" open={open} suppressHydrationWarning className="panel mt-4 scroll-mt-6 p-4 text-sm sm:mt-6 sm:px-6">
+      <summary className="cursor-pointer font-mono text-legend-2 hover:text-legend">Report a problem</summary>
       {status.kind === "sent" ? (
-        <p className="mt-3 text-green-400" role="status">
+        <p className="mt-3 text-legend" role="status">
           Thank you. The report was sent, with this page and its current inputs.
         </p>
       ) : (
         <form onSubmit={submit} className="mt-3 space-y-3">
-          <p className="text-gray-400">
+          <p className="text-legend-2">
             A wrong value, a formula, a reference, or a page that misbehaves. The report includes this page and its
             current inputs.
           </p>
           <label className="block">
-            <span className="text-gray-300">What&apos;s wrong?</span>
+            <span className="text-legend">What&apos;s wrong?</span>
             <textarea
               required
               value={message}
@@ -85,18 +85,18 @@ export default function ReportProblem({ open = false }: ReportProblemProps) {
               minLength={REPORT_LIMITS.minMessage}
               maxLength={REPORT_LIMITS.maxMessage}
               rows={4}
-              className="mt-1 block w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-white focus:border-blue-500 focus:outline-none"
+              className="mt-1 block w-full rounded-[2px] border border-black bg-screen px-3 py-2 text-legend focus:outline-2 focus:outline-offset-2 focus:outline-phosphor"
             />
           </label>
           <label className="block">
-            <span className="text-gray-300">Your email (optional, only to reply)</span>
+            <span className="text-legend">Your email (optional, only to reply)</span>
             <input
               type="email"
               value={contact}
               onChange={(e) => setContact(e.target.value)}
               maxLength={REPORT_LIMITS.maxContact}
               autoComplete="email"
-              className="mt-1 block w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-white focus:border-blue-500 focus:outline-none"
+              className="mt-1 block w-full rounded-[2px] border border-black bg-screen px-3 py-2 text-legend focus:outline-2 focus:outline-offset-2 focus:outline-phosphor"
             />
           </label>
           {/* Honeypot: hidden from people and screen readers; bots fill every field. */}
@@ -110,20 +110,20 @@ export default function ReportProblem({ open = false }: ReportProblemProps) {
             <button
               type="submit"
               disabled={status.kind === "sending"}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-white transition-colors hover:bg-blue-500 disabled:opacity-60"
+              className="key disabled:opacity-60"
             >
               {status.kind === "sending" ? "Sending…" : "Send report"}
             </button>
             {status.kind === "error" && (
-              <p className="text-red-400" role="alert">
+              <p className="text-signal" role="alert">
                 {status.message}
               </p>
             )}
           </div>
           {status.kind === "fallback" && (
-            <p className="text-yellow-300" role="alert">
+            <p className="text-signal" role="alert">
               The report form isn&apos;t available right now. Please{" "}
-              <a href={status.issueUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-yellow-200">
+              <a href={status.issueUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-legend">
                 open an issue on GitHub
               </a>{" "}
               instead; your message is filled in.

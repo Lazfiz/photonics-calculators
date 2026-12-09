@@ -42,32 +42,35 @@ export default function CalculatorShell({ href, children, maxWidthClassName = "m
   return (
     <>
       <JsonLdScript data={calculatorJsonLd(calculator)} />
-      <main className="min-h-screen bg-gray-950 text-white p-6">
+      <main className="min-h-screen bg-rack px-3 py-3 text-legend sm:px-6 sm:py-6">
         <div className={`${maxWidthClassName} mx-auto`} role="region" aria-label={title}>
-          <nav aria-label="Breadcrumb" className="text-xs text-gray-500 mb-3">
-            <ol className="flex flex-wrap items-center gap-1">
-              {/* Every crumb is an ancestor, so each is a link; the page itself is the title. */}
-              <li className="flex items-center gap-1">
-                <Link href="/" className="-my-1 py-1 hover:text-gray-300">Home</Link>
-              </li>
-              <li className="flex items-center gap-1">
-                <span aria-hidden="true">›</span>
-                <Link href={`/${category.id}`} className="-my-1 py-1 hover:text-gray-300">{category.label}</Link>
-              </li>
-              <li className="flex items-center gap-1">
-                <span aria-hidden="true">›</span>
-                <span aria-current="page" className="text-gray-400">{title}</span>
-              </li>
-            </ol>
-          </nav>
-          <h1 className="text-3xl font-bold mb-2">{title}</h1>
-          <div className="flex items-start justify-between gap-4 mb-2">
-            <p className="text-gray-400 flex-1">{calculator.lede ?? calculator.description}</p>
-            <ShareButton />
-          </div>
-          <p className="mb-4">
-            <ModelBadge tier={calculator.tier} />
-          </p>
+          {/* Nameplate: a plain panel. Rails and screws stay on the home page; a calculator gets one bezel. */}
+          <header className="panel mb-3 px-4 py-3 sm:mb-4 sm:px-6 sm:py-5">
+            <nav aria-label="Breadcrumb" className="mb-1.5 font-mono text-xs text-legend-3 sm:mb-2">
+              <ol className="flex flex-wrap items-center gap-1">
+                {/* Every crumb is an ancestor, so each is a link; the page itself is the title. */}
+                <li className="flex items-center gap-1">
+                  <Link href="/" className="-my-1 py-1 underline decoration-legend-3/50 underline-offset-[3px] hover:text-legend">Home</Link>
+                </li>
+                <li className="flex items-center gap-1">
+                  <span aria-hidden="true">›</span>
+                  <Link href={`/${category.id}`} className="-my-1 py-1 underline decoration-legend-3/50 underline-offset-[3px] hover:text-legend">{category.label}</Link>
+                </li>
+                <li className="flex items-center gap-1">
+                  <span aria-hidden="true">›</span>
+                  <span aria-current="page" className="text-legend-2">{title}</span>
+                </li>
+              </ol>
+            </nav>
+            <div className="flex items-start justify-between gap-3 sm:gap-4">
+              <h1 className="eng font-mono text-xl font-bold leading-tight tracking-[-0.01em] text-legend sm:text-3xl">{title}</h1>
+              <ShareButton />
+            </div>
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-legend-2 sm:text-base">{calculator.lede ?? calculator.description}</p>
+            <p className="mt-2 sm:mt-3">
+              <ModelBadge tier={calculator.tier} />
+            </p>
+          </header>
           {calculator.knownIssue && <KnownIssueNotice text={calculator.knownIssue} />}
           <div data-url-state-target="">
             <ErrorBoundary>{children}</ErrorBoundary>

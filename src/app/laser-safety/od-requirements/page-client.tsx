@@ -68,7 +68,7 @@ export default function ODRequirementsPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-8">
         <ResultCard label="Beam irradiance" value={`${fmtNum(irradiance)} W/cm²`} tone="yellow" subtext={`Averaged over ${fmtNum(aperture)} mm`} />
         <ResultCard label="Target irradiance" value={`${fmtNum(target)} W/cm²`} tone="blue" subtext="Limit / safety factor" />
-        <ResultCard label="Required OD" value={`OD ${requiredOD.toFixed(2)}`} tone="red" />
+        <ResultCard main="safety" label="Required OD" value={`OD ${requiredOD.toFixed(2)}`} tone="red" />
         <ResultCard label="Behind the filter" value={fmtPower(power * 1e-3 * Math.pow(10, -requiredOD))} tone="green" subtext="Beam power at the required OD" />
       </div>
 

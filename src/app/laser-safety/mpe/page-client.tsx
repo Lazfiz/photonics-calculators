@@ -91,7 +91,7 @@ export default function MPEPage() {
       {mpe && narrow ? (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-            <ResultCard label="MPE, radiant exposure" value={`${fmtNum(mpe.H)} J/m²`} tone="blue" subtext={`${fmtNum(mpe.H / 10)} mJ/cm²`} />
+            <ResultCard main="safety" label="MPE, radiant exposure" value={`${fmtNum(mpe.H)} J/m²`} tone="blue" subtext={`${fmtNum(mpe.H / 10)} mJ/cm²`} />
             <ResultCard label="MPE, irradiance H/t" value={`${fmtNum(mpe.H / exposure)} W/m²`} tone="yellow" subtext={`${fmtNum(mpe.H / exposure / 10)} mW/cm², for a constant exposure`} />
             <ResultCard label="Lowest limit" value={LIMIT_LABELS[mpe.limit.kind]} tone="red" subtext={`Averaged over ${(mpe.D * 1e3).toFixed(2)} mm`} />
             <ResultCard label="Max power, narrow beam" value={fmtPower(narrow.pMax)} tone="green" subtext={`All of it inside the aperture; ${LIMIT_LABELS[narrow.limit.kind].toLowerCase()}`} />

@@ -87,6 +87,8 @@
   }
   .seg > * { grid-area: 1 / 1; text-align: right; }
   .seg .seg-ghost { color: rgba(125, 255, 155, 0.085); }
+  .seg.seg-signal { color: var(--color-signal); }
+  .seg.seg-signal .seg-ghost { color: rgba(255, 107, 26, 0.09); }
 
   /* ---------- LEDs ---------- */
   .led {
@@ -149,7 +151,7 @@
   }
   .jack:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-  /* ---------- faders (range inputs); input[type] beats the site-wide slider rules in globals.css ---------- */
+  /* ---------- faders (range inputs); this layer beats the site-wide slider rules in globals.css (base layer) ---------- */
   input[type="range"].fader {
     -webkit-appearance: none;
     appearance: none;
@@ -207,6 +209,67 @@
   }
   @media (width < 40rem) {
     .bezel { padding: 6px; border-radius: 4px; }
+  }
+
+  /* ---------- calculator pages: less chrome deeper in ---------- */
+  /* plain panel: a module face without screws, for the nameplate, notes and references */
+  .panel {
+    background: var(--color-module);
+    border: 1px solid var(--color-seam);
+    border-radius: 3px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  /* room under the page for the phone's sticky readout strip (result-card.tsx) */
+  @media (width < 48rem) {
+    main:has([data-main-readout]) { padding-bottom: 72px; }
+  }
+
+  /* a calculator's input or result card (the shared components; the pages' own bg-gray-900 cards look the same) */
+  .card {
+    background: var(--color-module);
+    border: 1px solid var(--color-seam);
+    border-radius: 3px;
+  }
+  /* a number field: a recessed display window with legend-coloured digits */
+  .field {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-legend);
+    background: var(--color-screen);
+    border: 1px solid #000;
+    border-radius: 2px;
+    padding-inline: 12px;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+  }
+  .field:focus-visible { outline: 2px solid var(--color-phosphor); outline-offset: 2px; }
+  .field[aria-invalid="true"] { border-color: var(--color-signal); }
+
+  /* the model-tier indicator: an LED drawn before the badge's text */
+  .tier-led::before {
+    content: "";
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #1a221c;
+    border: 1px solid #000;
+  }
+  .tier-led-on::before { background: var(--color-phosphor-dim); box-shadow: 0 0 6px rgba(125, 255, 155, 0.45); }
+  .tier-led-half::before { background: linear-gradient(90deg, var(--color-phosphor-dim) 50%, #1a221c 50%); }
+
+  /* the one bezel round a calculator: a recessed chassis the page's cards sit in. The shell's wrapper carries only
+     data-url-state-target (tests read its markup), so it takes the bezel by that attribute. */
+  .instrument,
+  [data-url-state-target] {
+    background: var(--color-chassis);
+    border: 1px solid #000;
+    border-radius: 6px;
+    padding: 14px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 0 0 4px #1a1917;
+  }
+  @media (width < 40rem) {
+    .instrument,
+    [data-url-state-target] { padding: 8px; border-radius: 4px; }
   }
 
   /* blanking plate vents */

@@ -21,7 +21,7 @@ export function ChartReserve({ layout = {}, title }: { layout?: Record<string, u
     <div aria-hidden="true">
       {title ? (
         <div className="mb-2 flex min-h-6 items-start justify-between gap-3">
-          <h3 className="text-lg font-semibold">{title}</h3>
+          <h3 className="font-mono text-base font-bold text-legend">{title}</h3>
         </div>
       ) : null}
       <div style={plot} />

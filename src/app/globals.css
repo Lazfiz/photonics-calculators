@@ -29,6 +29,32 @@
   --font-seg: var(--font-dseg), var(--font-chivo-mono), ui-monospace, monospace;
 }
 
+/*
+ * Bridge until the class sweep (design stage 3): Tailwind's gray scale is remapped to the warm graphite of the tokens,
+ * so the ~5000 gray-* classes already in the calculators render in the rack palette. bg-gray-900 cards become module
+ * faces, border-gray-800 becomes their edge, text-gray-400 becomes legend-2. Text contrast on gray-900:
+ * 300 9.4:1, 400 7.3:1, 500 5.7:1; on gray-800 fills 300 7.6:1, 400 6.0:1, 500 4.7:1.
+ */
+@theme {
+  --color-gray-50: #f7f4ee;
+  --color-gray-100: #efeae0;
+  --color-gray-200: #e4dfd4;
+  --color-gray-300: #cfc9bd;
+  --color-gray-400: #b8b2a6;
+  --color-gray-500: #a39d91;
+  --color-gray-600: #6b665c;
+  --color-gray-700: #4a463f;
+  --color-gray-800: #36332e;
+  --color-gray-900: #262421;
+  --color-gray-950: #171614;
+}
+
+/* gray-500 text stays a fixed step below gray-400 (tests/og-and-theme.test.ts): #9a9488 is 5.1:1 on the module face
+   (gray-900) and 6.0:1 on gray-950. On gray-800 fills it is 4.2:1; the stage 3 sweep moves those onto legend tokens. */
+.text-gray-500 {
+  color: #9a9488;
+}
+
 /* A shared link hides the calculator until hydration applies its URL values (src/lib/url-state-pending.ts).
    visibility keeps the layout; the animation shows the content anyway if the JS never runs. */
 html[data-url-state="pending"] [data-url-state-target] {
@@ -42,38 +68,50 @@ html[data-url-state="pending"] [data-url-state-target] {
   }
 }
 
-/* Mobile-friendly slider thumbs (min 28px tap target) — in the base layer, so rack.css's .fader styles (components layer) win. */
+/*
+ * Every slider is a fader: a dark slot and a cap with an engraved line, at least 28 px tall to tap. In the base layer,
+ * so rack.css's .fader (components layer) and page utilities still win. Number fields and selects take the mono face
+ * with tabular figures, like a panel readout.
+ */
 @layer base {
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: #3b82f6;
-    border: 2px solid #1e3a5f;
+    width: 22px;
+    height: 30px;
+    margin-top: -12px;
+    border-radius: 2px;
+    background: linear-gradient(transparent 45%, #e4dfd4 45% 55%, transparent 55%), linear-gradient(#4d4a43, #35322d);
+    border: 1px solid #0b0a09;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2px 0 #0b0a09;
     cursor: pointer;
-    margin-top: -10px;
   }
 
   input[type="range"]::-webkit-slider-runnable-track {
     height: 6px;
     border-radius: 3px;
-    background: #374151;
+    background: #0b0a09;
+    box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255, 255, 255, 0.06);
   }
 
   input[type="range"]::-moz-range-thumb {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: #3b82f6;
-    border: 2px solid #1e3a5f;
+    width: 22px;
+    height: 30px;
+    border-radius: 2px;
+    background: linear-gradient(transparent 45%, #e4dfd4 45% 55%, transparent 55%), linear-gradient(#4d4a43, #35322d);
+    border: 1px solid #0b0a09;
     cursor: pointer;
   }
 
   input[type="range"]::-moz-range-track {
     height: 6px;
     border-radius: 3px;
-    background: #374151;
+    background: #0b0a09;
+  }
+
+  input[type="number"],
+  select {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -148,10 +186,46 @@ sup {
   }
 }
 
-/* The site is dark-only (<html class="dark">, bg-gray-950). Tailwind's gray-500 text on gray-900 is about 3.7:1, under
-   WCAG AA. Lighten it site-wide without rewriting ~440 class names, but keep it a step below gray-400 (#99a1af, 6.8:1) so
-   the two still read as two levels: #8a919e is 5.6:1 on gray-900 and 4.6:1 on gray-800. Border, placeholder and
-   disabled variants keep Tailwind's gray-500. */
-.text-gray-500 {
-  color: #8a919e;
+
+/*
+ * Print (design rule 7): the paper-label style, black on white, so a printed page carries the inputs, the result and
+ * its references. Screens, cards and the scope turn white; the controls that only work on screen are left out.
+ */
+@media print {
+  html,
+  body,
+  main {
+    background: #fff !important;
+  }
+  * {
+    color: #000 !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+  main *,
+  .panel,
+  .card,
+  .field,
+  .seg,
+  [data-url-state-target] {
+    background: transparent !important;
+    border-color: #999 !important;
+  }
+  .seg .seg-ghost {
+    visibility: hidden;
+  }
+  svg rect[fill="#070d09"] {
+    fill: #fff;
+  }
+  svg text {
+    fill: #000;
+  }
+  nav[aria-label="Breadcrumb"],
+  #report,
+  button,
+  input[type="range"],
+  [data-sticky-readout],
+  [data-export="skip"] {
+    display: none !important;
+  }
 }

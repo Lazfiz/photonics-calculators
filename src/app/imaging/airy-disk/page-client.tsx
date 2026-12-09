@@ -47,7 +47,7 @@ export default function AiryDiskPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
         <ResultCard label="Airy radius (first dark ring)" value={`${(r0 * 1e6).toFixed(3)} µm`} subtext="0.610 λ/NA" tone="blue" />
-        <ResultCard label="Airy disk diameter (1 AU)" value={`${(2 * r0 * 1e6).toFixed(3)} µm`} subtext="1.22 λ/NA" tone="green" />
+        <ResultCard main label="Airy disk diameter (1 AU)" value={`${(2 * r0 * 1e6).toFixed(3)} µm`} subtext="1.22 λ/NA" tone="green" />
         <ResultCard label="Intensity FWHM" value={`${(fwhm * 1e9).toFixed(1)} nm`} subtext="0.514 λ/NA" tone="yellow" />
         <ResultCard label="Abbe limit λ/2NA" value={`${(abbe * 1e9).toFixed(1)} nm`} subtext={`${(1e-3 / abbe).toFixed(0)} line pairs/mm`} tone="purple" />
       </div>
