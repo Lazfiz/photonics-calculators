@@ -41,7 +41,7 @@ export default function SiteSearch({ total }: { total: number }) {
   return (
     <div className="relative w-full">
       <div className="grid grid-cols-1 items-center gap-x-4 gap-y-2 sm:grid-cols-[auto_minmax(0,1fr)]">
-        <label htmlFor="site-search" className="font-mono text-[13px] text-legend-2">
+        <label htmlFor="site-search" className="font-mono text-[11px] text-legend-2 sm:text-[13px]">
           <b className="block text-[15px] text-legend">Find</b>name or quantity, e.g. nohd, airy, sellmeier
         </label>
         <div className="relative">
