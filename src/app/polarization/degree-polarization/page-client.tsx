@@ -169,7 +169,7 @@ export default function DegreeOfPolarizationPage() {
           )}
           {!results && <p className="mt-2 text-sm text-legend-3">—</p>}
           {spectral && Number.isNaN(spectral.avgDop) && (
-            <p className="mt-2 text-sm text-legend">Too many retardance cycles across this band to average; lower the retardance or the bandwidth.</p>
+            <p className="mt-2 text-sm text-signal">Too many retardance cycles across this band to average; lower the retardance or the bandwidth.</p>
           )}
           {spectral && (
             <div className="mt-2 text-sm text-legend-2">

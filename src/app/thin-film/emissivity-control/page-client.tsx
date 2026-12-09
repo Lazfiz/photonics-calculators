@@ -88,7 +88,7 @@ export default function EmissivityControlPage() {
         <ValidatedNumberInput label="Band to (µm)" value={bandHi} onChange={setBandHi} min={0.3} max={1000} step="1" />
       </div>
 
-      {!valid && <p className="text-legend text-sm mb-6">Set positive indices (κ ≥ 0), non-negative thicknesses, 50–3000 K and a band within 0.3–1000 µm.</p>}
+      {!valid && <p className="text-signal text-sm mb-6">Set positive indices (κ ≥ 0), non-negative thicknesses, 50–3000 K and a band within 0.3–1000 µm.</p>}
 
       {results && (
         <div className="grid gap-4 sm:grid-cols-3 mb-6">

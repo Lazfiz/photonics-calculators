@@ -61,7 +61,7 @@ export default function ThermalExpansionPage() {
       </div>
 
       {Math.abs(dT) > 50 && (
-        <p className="text-sm mb-4 text-legend">
+        <p className="text-sm mb-4 text-signal">
           α itself changes with temperature; over large ranges use the mean α of the range (Si: 2.92 × 10⁻⁶/K from 300 to 400 K
           vs 2.57 at 300 K, Okada &amp; Tokumaru 1984; the silicon section below integrates α(T)).
         </p>
@@ -112,7 +112,7 @@ export default function ThermalExpansionPage() {
           </div>
         </div>
       ) : (
-        <p className="text-sm mb-4 text-legend">
+        <p className="text-sm mb-4 text-signal">
           The fit holds from {SI_ALPHA_T_MIN} to {SI_ALPHA_T_MAX} K ({(SI_ALPHA_T_MIN - T0_CELSIUS).toFixed(2)} to {(SI_ALPHA_T_MAX - T0_CELSIUS).toFixed(2)} °C);
           T₀ = {T1.toFixed(1)} K and T₀ + ΔT = {T2.toFixed(1)} K must both lie in it.
         </p>

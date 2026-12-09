@@ -120,7 +120,7 @@ export default function AcoustoOpticPage() {
         <ValidatedNumberInput label="Beam width D (mm)" value={beamRaw} onChange={setBeam} min={0.01} max={100} step="0.1" />
       </div>
       {!isCustom && id === "teo2-shear" && (
-        <p className="text-xs mb-4 text-legend">
+        <p className="text-xs mb-4 text-signal">
           TeO₂ slow-shear cells use anisotropic Bragg diffraction (light near the optic axis, polarization changes); their Bragg angles differ from these isotropic values.
         </p>
       )}
@@ -143,7 +143,7 @@ export default function AcoustoOpticPage() {
             : intermediate ? "intermediate regime, η approximate" : `at ${sig(power_W, 4)} W acoustic power`} />
       </div>
       {ramanNath && (
-        <p className="text-sm text-legend mb-4">
+        <p className="text-sm text-signal mb-4">
           Q &lt; 1: the cell is in the Raman–Nath regime, where the Bragg sin² efficiency does not apply. Several orders appear
           and the first order peaks near J₁² ≈ 34 %, so η and the power for 100 % shown here are not valid.
         </p>

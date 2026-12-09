@@ -66,7 +66,7 @@ export default function AfterpulsingPage() {
         <ResultCard label={`Trap 1 Released in ${deadTime} ns`} value={`${(release1 * 100).toFixed(1)}%`} subtext="1 − e^(−t_d/τ₁), harmless" />
       </div>
       {warnings.map((w) => (
-        <p key={w} className="mb-6 text-sm text-legend">{w}</p>
+        <p key={w} className="mb-6 text-sm text-signal">{w}</p>
       ))}
       <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend font-mono space-y-1">
         <p>P_ap = Σ η_k · exp(−t_d / τ_k)  [Cova 1991; Ziarkash 2018]</p>

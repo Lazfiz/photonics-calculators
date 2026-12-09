@@ -40,7 +40,7 @@ export default function ThermalNoisePage() {
           {" "}(<span className="font-mono">{Number.isFinite(pNoise_dBm) ? pNoise_dBm.toFixed(2) : "—"} dBm</span>)</p>
         <p className="text-sm text-legend-3 mt-2">Classical limit hf ≪ k<sub>B</sub>T (k<sub>B</sub>T/h = {temperature > 0 ? `${(fQuantum / 1e12).toPrecision(3)} THz` : "0 Hz"} at {temperature} K).</p>
         {quantumRegime && (
-          <p className="text-sm text-legend mt-1">
+          <p className="text-sm text-signal mt-1">
             B = {bandwidth.toExponential(2)} Hz exceeds {THERMAL_QUANTUM_FRACTION}·k<sub>B</sub>T/h{temperature > 0 ? ` = ${(THERMAL_QUANTUM_FRACTION * fQuantum).toExponential(2)} Hz` : " (zero at T = 0)"}: the classical k<sub>B</sub>TB overstates the noise (Planck regime).
             The Planck-integrated available power saturates at (π²/6)(k<sub>B</sub>T)²/h = {planckSaturationPower.toExponential(2)} W, however large B is.
           </p>

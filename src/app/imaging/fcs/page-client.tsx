@@ -81,7 +81,7 @@ export default function FCSPage() {
           {row("Mean count rate N·ε", fmt(countRate / 1e3, 0, " kHz"))}
           {row("SNR of G at the shortest lag", fmt(snr, 1), "text-legend")}
           {warnings.map((w) => (
-            <p key={w} className="text-legend text-sm">{w}</p>
+            <p key={w} className="text-signal text-sm">{w}</p>
           ))}
         </div>
       </div>

@@ -90,7 +90,7 @@ export default function BlueLightHazardPage() {
             ))}
           </div>
           {results.tMax < 0.25 && (
-            <p className="mt-4 text-sm text-legend">
+            <p className="mt-4 text-sm text-signal">
               Below 0.25 s the retinal thermal limit governs, which this page doesn&apos;t evaluate.
             </p>
           )}

@@ -98,7 +98,7 @@ export default function MicrowaveSpectroscopyPage() {
             : "sum not converged before the J cap (distortion turns the levels over, or J = 1000 is reached, as for a very small B at high T): lower T or D"} />
         <ResultCard label="Strongest Line" value={strongest ? `J = ${strongest.J + 1} ← ${strongest.J}` : "—"}
           subtext={strongest ? `${fmt(toGHz(strongest.sigma), 6)} GHz` : "—"} />
-        <ResultCard label="Its Intensity S" value={noDipole ? "0 (μ = 0)" : strongest ? `${fmt(strongest.S * 100, 4)} cm/molecule` : "—"} status={noDipole ? "red" : "orange"}
+        <ResultCard label="Its Intensity S" value={noDipole ? "0 (μ = 0)" : strongest ? `${fmt(strongest.S * 100, 4)} cm/molecule` : "—"} status={noDipole ? "red" : undefined}
           subtext={noDipole ? "no permanent dipole: no pure rotational spectrum" : strongest ? `HITRAN units, per molecule in v = ${v}, not abundance-weighted; JPL log₁₀ I = ${(Math.log10(strongest.S * 100 * JPL)).toFixed(4)}` : "—"} />
         <ResultCard label="J = 1 ← 0 Intensity" value={lines.length && !noDipole ? `${fmt(lines[0].S * 100, 4)} cm/molecule` : "—"}
           subtext={lines.length && !noDipole ? `JPL log₁₀ I = ${Math.log10(lines[0].S * 100 * JPL).toFixed(4)} (nm²·MHz)` : "—"} />

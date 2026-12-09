@@ -74,7 +74,7 @@ export default function EdgeFilterPage() {
         <ValidatedNumberInput label="Periods (N)" value={periods} onChange={setPairs} min={1} max={40} step="1" />
       </div>
 
-      {!valid && <p className="text-legend text-sm mb-6">Set n<sub>H</sub> above n<sub>L</sub>: the edge needs an index contrast.</p>}
+      {!valid && <p className="text-signal text-sm mb-6">Set n<sub>H</sub> above n<sub>L</sub>: the edge needs an index contrast.</p>}
 
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
         <div className="bg-module border border-seam rounded-lg p-6">

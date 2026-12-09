@@ -91,7 +91,7 @@ export default function SpinningDiskPage() {
         <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
           {!valid ? (
-            <p className="text-legend">NA {na} is not possible in a medium of n = {n}: NA = n sin α must stay below n.</p>
+            <p className="text-signal">NA {na} is not possible in a medium of n = {n}: NA = n sin α must stay below n.</p>
           ) : (
             <>
               {row("Airy unit (sample)", fmt(airyNm, 1, "nm"))}

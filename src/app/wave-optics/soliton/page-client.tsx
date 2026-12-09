@@ -105,7 +105,7 @@ export default function SolitonPage() {
           soliton period z₀. A non-integer N reshapes into ⌈N + ½⌉ − 1 solitons (the eigenvalues N − k + ½ that stay positive) and sheds the rest as dispersive radiation.
           The plots solve the NLS by the split-step Fourier method for the sech input; fibre loss, β₃, self-steepening and
           the Raman response are left out.</p>
-        {simNote && <p className="text-legend">{simNote}</p>}
+        {simNote && <p className="text-signal">{simNote}</p>}
       </div>
 
       {sim && (

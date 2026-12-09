@@ -115,10 +115,10 @@ export default function FiberBandwidthPage() {
         )}
       </div>
       {belowCutoff && (
-        <p className="-mt-6 mb-6 text-xs text-legend">Below the 1260 nm cable cutoff (ITU-T G.652) SMF carries LP11 too; intermodal delay (~ps/m) dominates and is not modelled.</p>
+        <p className="-mt-6 mb-6 text-xs text-signal">Below the 1260 nm cable cutoff (ITU-T G.652) SMF carries LP11 too; intermodal delay (~ps/m) dominates and is not modelled.</p>
       )}
       {isMmf && Math.abs(wavelength - 850) > 30 && (
-        <p className="-mt-6 mb-6 text-xs text-legend">The OM grades rate modal bandwidth at 850 nm; enter the value at {wavelength} nm from the fibre datasheet.</p>
+        <p className="-mt-6 mb-6 text-xs text-signal">The OM grades rate modal bandwidth at 850 nm; enter the value at {wavelength} nm from the fibre datasheet.</p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-3 mb-4">

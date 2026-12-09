@@ -98,14 +98,14 @@ export default function IntensifiedCCDPage() {
         <ResultCard label="Photoelectrons" value={fix(photoelectrons)} subtext={`+ ${fmt(background)} background in the gate`} />
         <ResultCard label="Phosphor Gain" value={`${fix(photonsPerElectron, 1)} photons/e⁻`} subtext={`${ph.photonsAt5kV} at 5 kV ∝ V (effective η = ${fix(efficiency, 3)} at ${fix(ph.peak * 1e9, 0)} nm); decay ${ph.decay}`} />
         <ResultCard label="CCD e⁻ per Photoelectron" value={fmt(ge)} subtext={`MCP ${fmt(gain)} × ${fix(transfer, 1)} e⁻ per MCP electron`} />
-        <ResultCard label="Output Signal per Pixel" value={`${fmt(output)} e⁻`} status={evenFieldFull || eventFull ? "orange" : "yellow"} subtext={evenFieldFull ? "Signal + background exceed the full well in an even field: lower the gain" : eventFull ? `One photoelectron puts ${fmt(eventPeak)} e⁻ in its centre pixel, above the full well: lower the gain` : `Even field. One photoelectron puts ${fmt(eventPeak)} e⁻ (mean; ${fix(spot.peak * 100, 1)} %) in its centre pixel`} />
+        <ResultCard label="Output Signal per Pixel" value={`${fmt(output)} e⁻`} status={evenFieldFull || eventFull ? "orange" : undefined} subtext={evenFieldFull ? "Signal + background exceed the full well in an even field: lower the gain" : eventFull ? `One photoelectron puts ${fmt(eventPeak)} e⁻ in its centre pixel, above the full well: lower the gain` : `Even field. One photoelectron puts ${fmt(eventPeak)} e⁻ (mean; ${fix(spot.peak * 100, 1)} %) in its centre pixel`} />
         <ResultCard label="Noise Factor F" value={fix(noiseFactor, 4)} subtext={`K_f² + 1/G_e (variance; phosphor and coupling)`} />
         <ResultCard label="ICCD SNR per Element" value={fix(snr)} subtext={`Photoelectrons of one pixel area, read through the spot: read noise of N_eff = ${fix(noisePixels, 1)} pixels, background of κ = ${fix(spot.footprint, 2)}. High-gain limit ${fix(highGainLimit)}`} />
         <ResultCard label="Bare CCD SNR" value={fix(bareSnr)} subtext="Same photons at the bare QE, no gate, no background" />
       </div>
 
       {gainSaturated && (
-        <p className="mb-6 text-sm text-legend">
+        <p className="mb-6 text-sm text-signal">
           MCP stack gain {fmt(gain)}{" "}is above the ≈ 10⁷ chevron saturation level (Wiza 1979); the model doesn&apos;t saturate.
         </p>
       )}

@@ -68,12 +68,12 @@ export default function SPCMPage() {
         <ResultCard label="SNR without dead time or afterpulses" value={Number.isFinite(snrIdeal) ? snrIdeal.toFixed(1) : "—"} />
       </div>
       {m * gate < MIN_GATE_COUNTS && (
-        <p className="mb-6 text-sm text-legend">
+        <p className="mb-6 text-sm text-signal">
           Fewer than 10 counts are recorded in the gate: the SNR formula assumes many counts and is only indicative here.
         </p>
       )}
       {loss > MAX_MODEL_LOSS && (
-        <p className="mb-6 text-sm text-legend">
+        <p className="mb-6 text-sm text-signal">
           {(loss * 100).toFixed(0)}{" "}% of the avalanches fall in the dead time. Real modules drift from the non-paralyzable model
           here: the SPCM-AQRH datasheet lists a correction of 1.16 at 5 Mc/s recorded, where a fixed 22 ns gives 1.12. Use the
           module&apos;s own correction table at these rates.

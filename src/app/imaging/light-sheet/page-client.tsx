@@ -75,7 +75,7 @@ export default function LightSheetPage() {
         <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
           {!valid ? (
-            <p className="text-legend">NA {Math.max(naDet, naIll)} is not possible in a medium of n = {n}: NA = n sin α must stay below n.</p>
+            <p className="text-signal">NA {Math.max(naDet, naIll)} is not possible in a medium of n = {n}: NA = n sin α must stay below n.</p>
           ) : (
             <>
               {row("Sheet thickness 2w₀ (1/e²)", `${(2 * w0 * 1e6).toFixed(2)} µm`, "text-legend")}

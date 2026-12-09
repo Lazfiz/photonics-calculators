@@ -117,7 +117,7 @@ export default function SensorDesignPage() {
         <ResultCard label="Noise Floor" value={`${fmt(floor, 3)} e⁻`} subtext={`${fmt(m.floorDn, 2)} DN${m.adcLimitsFloor ? ": below 0.5 DN, the ADC step limits it" : ""}`} />
         <ResultCard label="Dynamic Range (FW/σ_read)" value={`${fmt(m.drDatasheetDb, 2)} dB`} subtext={`${fmt(m.drDatasheetStops, 2)} stops, the usual datasheet figure`} />
         <ResultCard label="Dynamic Range at this exposure" value={Number.isFinite(drExposure) ? `${fmt(drExposure, 2)} dB` : "—"} subtext={Number.isFinite(drExposure) ? `${fmt(m.drExposureStops, 2)} stops: (min(FW, ADC full scale) − D)/noise floor` : "The dark charge fills the well"} />
-        <ResultCard label="ADC Full Scale" value={`${fmt(adcFullScale, 0)} e⁻`} subtext={adcFullScale < well ? "Below the full well: the ADC clips first" : `Quantization noise ${fmt(m.quantization, 3)} e⁻`} status={adcFullScale < well ? "orange" : "yellow"} />
+        <ResultCard label="ADC Full Scale" value={`${fmt(adcFullScale, 0)} e⁻`} subtext={adcFullScale < well ? "Below the full well: the ADC clips first" : `Quantization noise ${fmt(m.quantization, 3)} e⁻`} status={adcFullScale < well ? "orange" : undefined} />
         <ResultCard label="Peak SNR √FW" value={fmt(m.peakSnr, 1)} subtext="Shot-noise limit at the largest signal" />
         <ResultCard label="Dark ≤ Read Noise Below" value={crossoverInRange ? `${fmt(crossoverRaw, 1)} °C` : "—"} subtext={crossoverInRange ? "Cooling further gains little at this exposure" : `outside the ${T_MIN.toString().replace("-", "−")}…${T_MAX} °C range`} />
         <ResultCard label="Dark Current Density at 25 °C" value={`${fmt(density, 3)} pA/cm²`} subtext={`q·R/p² for a ${pitch} µm pixel`} />

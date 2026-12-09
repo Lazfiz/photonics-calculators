@@ -55,9 +55,9 @@ export default function LightFieldPage() {
   return (
     <>
       {naTooHigh && (
-        <p className="mb-4 text-sm text-legend">The NA must be below the medium index n ({fmt(n, 2)}): results are blank.</p>
+        <p className="mb-4 text-sm text-signal">The NA must be below the medium index n ({fmt(n, 2)}): results are blank.</p>
       )}
-      {noAngle && <p className="mb-4 text-sm text-legend">{noAngle}</p>}
+      {noAngle && <p className="mb-4 text-sm text-signal">{noAngle}</p>}
       {r.pixelLimited && (
         <p className="mb-4 text-sm text-legend">Pixel limited. A refocused slice still has e = W, so its depth of field uses the diffraction count W/R_obj; a single view uses the pixel-limited N_u.</p>
       )}

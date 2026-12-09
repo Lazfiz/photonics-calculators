@@ -88,8 +88,8 @@ export default function HardCoatingPage() {
         <ValidatedNumberInput label="Substrate diameter (mm)" value={diamMm} onChange={setDiamMm} min={1} max={1000} step="1" />
       </div>
 
-      {!opticsValid && <p className="text-legend text-sm mb-4">Optics: set positive indices, a thickness ≥ 0 and λ₀ in 200–5000 nm.</p>}
-      {!mechValid && <p className="text-legend text-sm mb-4">Stress: set positive moduli, toughness and sizes, and Poisson ratios in 0–0.49.</p>}
+      {!opticsValid && <p className="text-signal text-sm mb-4">Optics: set positive indices, a thickness ≥ 0 and λ₀ in 200–5000 nm.</p>}
+      {!mechValid && <p className="text-signal text-sm mb-4">Stress: set positive moduli, toughness and sizes, and Poisson ratios in 0–0.49.</p>}
 
       {optics && (
         <div className="grid gap-4 sm:grid-cols-3 mb-6">

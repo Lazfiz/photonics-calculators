@@ -67,7 +67,7 @@ export default function TemporalNoisePage() {
         <p className="text-legend">1/f noise from f<sub>L</sub> to B = <span className="text-legend font-mono">{fmt(oneOverFNoise)} e⁻</span></p>
         <p className="text-legend">Total noise (with 1/f) = <span className="text-legend font-mono">{fmt(totalNoiseWithF)} e⁻</span>
           {" "}= <span className="font-mono">{fmt(totalNoiseVoltage * 1e6)} μV rms</span> at the sense node</p>
-        {!(bandwidth > fLow) && <p className="text-legend text-sm">The read-out bandwidth must be above f<sub>L</sub>.</p>}
+        {!(bandwidth > fLow) && <p className="text-signal text-sm">The read-out bandwidth must be above f<sub>L</sub>.</p>}
         <p className="text-legend text-sm mt-1">σ<sub>1/f</sub> = σ<sub>read</sub>·√((f<sub>c</sub>/B)·ln(B/f<sub>L</sub>)) | σ<sub>dark</sub> = √(I<sub>dark</sub>·t) | σ<sub>total</sub> = √(σ²<sub>read</sub> + σ²<sub>dark</sub> + σ²<sub>1/f</sub>)</p>
         <p className="text-legend-3 text-sm mt-1">f<sub>L</sub> is set by how long the pixel is observed (of order 1/t for a time t; correlated double sampling raises it). The result depends on it only through the logarithm. Sharp band edges stand in for the real sampling filter.</p>
       </div>

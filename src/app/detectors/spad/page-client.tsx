@@ -82,12 +82,12 @@ export default function SPADPage() {
         <ResultCard label={`SNR in ${gate} s`} value={Number.isFinite(snr) ? snr.toFixed(2) : "—"} />
       </div>
       {m * gate < SPAD_MIN_GATE_COUNTS && (
-        <p className="mb-6 text-sm text-legend">
+        <p className="mb-6 text-sm text-signal">
           Fewer than 10 counts are recorded in the gate: the SNR formula assumes many counts and is only indicative here.
         </p>
       )}
       {loss > SPAD_LOSS_WARNING && (
-        <p className="mb-6 text-sm text-legend">
+        <p className="mb-6 text-sm text-signal">
           R·τ = {(R * tau).toFixed(2)}: {(loss * 100).toFixed(0)} % of the avalanches fall in the dead time and the recorded rate
           saturates at 1/τ = {fmt(1 / tau)} /s. {pap > 0 ? "The corrected SNR falls as the correction gain (1 + Rτ)² amplifies the afterpulse noise" : "Without afterpulses the corrected SNR levels off at √(T/τ)"}; attenuate the light or shorten the dead time.
         </p>

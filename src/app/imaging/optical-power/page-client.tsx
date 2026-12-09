@@ -62,7 +62,7 @@ export default function OpticalPowerPage() {
         </div>
         <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Result</h2>
-          {Number.isFinite(lensPower) ? row("Optical power P = 1/f", signed(lensPower, 3, " D"), "text-legend") : <p className="text-legend">The focal length must not be 0.</p>}
+          {Number.isFinite(lensPower) ? row("Optical power P = 1/f", signed(lensPower, 3, " D"), "text-legend") : <p className="text-signal">The focal length must not be 0.</p>}
           <p className="text-xs text-legend-3">1 dioptre (D) = 1 m⁻¹. Powers of thin lenses in contact add.</p>
         </div>
       </div>

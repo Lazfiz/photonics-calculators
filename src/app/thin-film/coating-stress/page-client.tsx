@@ -76,7 +76,7 @@ export default function CoatingStressPage() {
       </div>
 
       {thicknessRatio > 0.05 && (
-        <p className="text-sm text-legend mb-6">
+        <p className="text-sm text-signal mb-6">
           The coating is {(thicknessRatio * 100).toPrecision(2)}{" "}% as thick as the substrate. Stoney&apos;s equation assumes
           t<sub>f</sub> ≪ t<sub>s</sub>, and its error grows with t<sub>f</sub>/t<sub>s</sub>, so treat the curvature as an
           estimate.

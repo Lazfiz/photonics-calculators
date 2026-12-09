@@ -86,7 +86,7 @@ export default function GradientIndexPage() {
       </div>
 
       {!tmm.resolved && (
-        <p className="text-legend text-sm mb-4">
+        <p className="text-signal text-sm mb-4">
           The layer is too thick for {GRADED_MAX_SUBLAYERS} sublayers: below 2 per λ_min/n_max (λ_min = λ/2) the equal
           staircase steps act as a grating and add a false Bragg reflection to the short-wavelength end of the spectrum.
         </p>

@@ -91,7 +91,7 @@ export default function Reconstruction3DPage() {
       </div>
 
       {!valid && (
-        <p className="text-legend mb-6">NA {na} is not possible in a medium of n = {n}: NA = n sin α must stay below n.</p>
+        <p className="text-signal mb-6">NA {na} is not possible in a medium of n = {n}: NA = n sin α must stay below n.</p>
       )}
 
       {valid && (
@@ -120,7 +120,7 @@ export default function Reconstruction3DPage() {
           </div>
 
           {method === "lightsheet" && fovUm > sheetLengthUm && (
-            <p className="text-sm text-legend mb-6">
+            <p className="text-sm text-signal mb-6">
               The FOV ({fovUm.toFixed(0)} µm) exceeds the sheet length 2z_R = {sheetLengthUm.toFixed(0)} µm: the axial FWHM holds at the
               waist only, and the sheet is thicker toward the edge of the FOV.
             </p>

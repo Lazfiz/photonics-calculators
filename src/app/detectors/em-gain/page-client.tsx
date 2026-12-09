@@ -66,7 +66,7 @@ export default function EmGainPage() {
         <ResultCard label="Gain per Stage" value={Number.isFinite(stageProbability) ? `${(stageProbability * 100).toFixed(3)} %` : "—"} />
       </div>
       {!Number.isFinite(enf2) && (
-        <p className="mb-6 text-sm text-legend">A gain of {emGain} needs more than 100 % multiplication per stage with {stages} stages (G ≤ 2^N).</p>
+        <p className="mb-6 text-sm text-signal">A gain of {emGain} needs more than 100 % multiplication per stage with {stages} stages (G ≤ 2^N).</p>
       )}
       <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend font-mono space-y-1">
         <p>SNR_EM = S / √(F²·(S + CIC) + (σ_read/G)²)</p>

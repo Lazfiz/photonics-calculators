@@ -77,7 +77,7 @@ export default function OpticalPathLengthPage() {
       </div>
 
       {glass && !glassOk && (
-        <p className="mb-6 text-sm text-legend">
+        <p className="mb-6 text-sm text-signal">
           {fmt(lambda * 1e9)} nm is outside the {glass.name} formula range ({fmt(glass.model.range[0] * 1e9)}–{fmt(glass.model.range[1] * 1e9)} nm).
         </p>
       )}

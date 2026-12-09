@@ -107,7 +107,7 @@ export default function LowCoherencePage() {
           {row("B-scan time", fmt(bScanTime, 4, " s"))}
           {row("Shot-noise SNR", Number.isFinite(snr) && snr > 0 ? `${(10 * Math.log10(snr)).toFixed(1)} dB` : "—", "text-legend")}
           {Rs > 0.1 * Rr && (
-            <p className="text-sm text-legend">The SNR assumes shot noise from a much stronger reference (R_r ≫ R_s); here the sample arm adds noise and the SNR is optimistic.</p>
+            <p className="text-sm text-signal">The SNR assumes shot noise from a much stronger reference (R_r ≫ R_s); here the sample arm adds noise and the SNR is optimistic.</p>
           )}
           {bwNm / lambdaNm > 0.1 && (
             <p className="text-sm text-signal">Δλ/λ₀ = {(bwNm / lambdaNm).toFixed(3)} exceeds 0.1: the Gaussian, Δλ ≪ λ₀ formulas lose accuracy.</p>

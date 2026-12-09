@@ -103,13 +103,13 @@ export default function CGHPage() {
           {row("SLM aperture N_xΔx × N_yΔx", `${fmt(Nx * pitchUm * 1e-3, 4)} × ${fmt(Ny * pitchUm * 1e-3, 4, " mm")}`)}
           {row("Hologram frame size", fmt(memoryMB, 4, " MB"))}
           {z < zAlias && (
-            <p className="text-sm text-legend">
+            <p className="text-sm text-signal">
               Lensless Fresnel replay: the quadratic phase aliases on the SLM below z = {fmt(zAlias * 1e3, 3, " mm")}; use a
               Fourier lens or a longer distance.
             </p>
           )}
           {sinMax > PARAXIAL_SIN_LIMIT && (
-            <p className="text-sm text-legend">
+            <p className="text-sm text-signal">
               λ/(2Δx) = {fmt(sinMax, 3)} is large: the field λz/Δx is paraxial. A lensless field is 2z·tan θ_max; a
               Fourier lens obeying the sine condition gives λf/Δx exactly.
             </p>

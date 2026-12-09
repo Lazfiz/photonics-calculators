@@ -83,13 +83,13 @@ export default function AdaptiveOpticsPage() {
           {row(s.zonalCapped ? "Fitting error (capped at one segment)" : "Fitting error κ (d/r₀)^(5/3)", `${fmt(zonal, 4, " rad²")} (${fmt(s.zonalRms * 1e9, 1, " nm rms")})`)}
           {row("Strehl, DM fitting limit", fmt(strehlZonal, 4), "text-legend")}
           {s.zonalCapped && (
-            <p className="text-sm text-legend">
+            <p className="text-sm text-signal">
               Fewer than ≈ 1.13 piston-only (≈ 1.19 piston + tip-tilt) segments across: κ (d/r₀)^(5/3) exceeds what one
               segment leaves, Noll&apos;s Δ₁ (D/r₀)^(5/3) (Δ₃ with tip-tilt), so the fitting error is capped there.
             </p>
           )}
           {row("Stroke for ±3σ, tip-tilt removed", fmt(strokeNeededUm, 2, " µm"), !s.strokeShort ? "text-phosphor" : "text-signal")}
-          {s.strokeShort && <p className="text-sm text-legend">The stroke is short of ±3σ: large excursions will saturate the mirror.</p>}
+          {s.strokeShort && <p className="text-sm text-signal">The stroke is short of ±3σ: large excursions will saturate the mirror.</p>}
           <p className="text-xs text-legend-3">
             The modal and DM rows are two separate estimates of perfect correction, not terms to add: a mirror
             with N actuators across corrects roughly the first (π/4)N² modes (three per piston + tip-tilt segment). Strehl = e^(−σ²) + (1 − e^(−σ²))/(1 +

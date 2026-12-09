@@ -101,7 +101,7 @@ export default function DualCombSpectroscopyPage() {
         <ResultCard
           label="RF image of the band"
           value={map.aliasFree ? `${fmt(map.rfMin / 1e6)}–${fmt(map.rfMax / 1e6)} MHz` : "aliased"}
-          status={map.aliasFree ? "red" : "red"}
+          status={map.aliasFree ? "green" : "red"}
           subtext={`N·Δf_r = ${fmt((calc.N * Math.abs(dfr)) / 1e6)} MHz of [0, ${fmt(fr / 2e6)}] MHz`}
         />
         <ResultCard label="Resolution (tooth spacing)" value={`${fmt(fr / 1e6)} MHz`} subtext={`${fmt(toNm(fr, centerWavelength) * 1e3)} pm`} />

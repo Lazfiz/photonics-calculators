@@ -51,12 +51,12 @@ export default function BandwidthPage() {
         <ResultCard label="Johnson Limit √(kT/C)" value={kTC.toExponential(3) + " V"} subtext="Δf → ∞, independent of R_L" />
       </div>
       {signalVoltageTooHigh(photoCurrent, loadR) && (
-        <p className="mb-6 text-sm text-legend">
+        <p className="mb-6 text-sm text-signal">
           Signal voltage I·R_L above {SIGNAL_VOLTAGE_LIMIT} V: beyond the unbiased photovoltaic range; reverse bias not modelled.
         </p>
       )}
       {quantumCorrectionNeeded(bandwidth, fc, temperature) && (
-        <p className="mb-6 text-sm text-legend">
+        <p className="mb-6 text-sm text-signal">
           Noise band above {CLASSICAL_LIMIT_FRACTION}·k_B·T/h: classical Johnson density; quantum (hf ≳ k_BT) correction not modelled.
         </p>
       )}

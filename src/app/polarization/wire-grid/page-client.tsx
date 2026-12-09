@@ -104,10 +104,10 @@ export default function WireGridPage() {
         ))}
       </div>
 
-      {!widthOk && <p className="text-sm text-legend mb-4">The strip width must be smaller than the period.</p>}
-      {diffracts && <p className="text-sm text-legend mb-4">p ≥ λ: a diffraction order propagates and the quasi-static model does not apply.</p>}
+      {!widthOk && <p className="text-sm text-signal mb-4">The strip width must be smaller than the period.</p>}
+      {diffracts && <p className="text-sm text-signal mb-4">p ≥ λ: a diffraction order propagates and the quasi-static model does not apply.</p>}
       {!diffracts && g.periodRatio > 0.5 && (
-        <p className="text-sm text-legend mb-4">p/λ = {fix(g.periodRatio, 2)}: the formulas are first order in p/λ and lose accuracy well before p reaches λ.</p>
+        <p className="text-sm text-signal mb-4">p/λ = {fix(g.periodRatio, 2)}: the formulas are first order in p/λ and lose accuracy well before p reaches λ.</p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">

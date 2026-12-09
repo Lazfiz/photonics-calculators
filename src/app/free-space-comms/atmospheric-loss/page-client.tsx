@@ -67,7 +67,7 @@ export default function AtmosphericLossPage() {
       </div>
 
       {(wavelength > 1600 || (wavelength >= 1350 && wavelength <= 1450) || (wavelength >= 1800 && wavelength <= 1950)) && (
-        <div className="mb-6 space-y-1 rounded-lg border border-phosphor-dim bg-phosphor/10 p-3 text-sm text-phosphor">
+        <div className="mb-6 space-y-1 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           {wavelength > 1600 && (
             <p>Kim&apos;s q law is fitted up to 1.55 µm and the Peck–Reeder index to 1.69 µm: extrapolation.</p>
           )}

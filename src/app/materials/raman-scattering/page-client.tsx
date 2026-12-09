@@ -74,7 +74,7 @@ export default function RamanScatteringPage() {
         gain measured at {line.gains.map((p) => `${Math.round(p.lambda * 1e9)} nm`).join(", ")}; {line.source}.{" "}
         <span className={basis === "scaled" ? "text-signal" : ""}>g_R at {sig(pump_nm, 5)} nm is {BASIS_LABEL[basis]}.</span>
         {line.absorbsBelow && lambdaP < line.absorbsBelow && (
-          <span className="text-legend"> {line.name} absorbs below {sig(line.absorbsBelow * 1e9, 3)} nm, so this pump is absorbed and g_R does not apply.</span>
+          <span className="text-signal"> {line.name} absorbs below {sig(line.absorbsBelow * 1e9, 3)} nm, so this pump is absorbed and g_R does not apply.</span>
         )}
       </p>
 

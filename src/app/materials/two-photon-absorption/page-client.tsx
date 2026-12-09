@@ -150,24 +150,24 @@ export default function TwoPhotonAbsorptionPage() {
           : `Custom medium: β = ${sig(betaRef / 1e-11, 4)} cm/GW at ${sig(lambdaRef * 1e9, 5)} nm, E_g = ${sig(bandGap_eV, 4)} eV.`}{" "}
         2PA window {indirect ? sig(SI_FIT_MIN_LAMBDA * 1e9, 4) : sig(hc_eV_nm / edge_eV, 4)}–{sig((2 * hc_eV_nm) / bandGap_eV, 4)} nm.{" "}
         {indirect && regime === "two-photon" && lambda < hc_eV_nm * 1e-9 / bandGap_eV && (
-          <span className="text-legend">Above the 1.12 eV indirect gap, phonon-assisted linear absorption (5 × 10² cm⁻¹ at 850 nm) is not included in T. </span>
+          <span className="text-signal">Above the 1.12 eV indirect gap, phonon-assisted linear absorption (5 × 10² cm⁻¹ at 850 nm) is not included in T. </span>
         )}
         {nearEdge && regime === "two-photon" && (
           <span className="text-signal">Measured only 3 % above the 2PA edge, where band-tail and exciton absorption exceed the two-band model ({sig(medium!.beta / 1e-11, 3)} vs {sig(scalingBeta(medium!.lambda, medium!.n!, bandGap_eV, medium!.Ep_eV!) / 1e-11, 2)} cm/GW from Eq. 1), so β here is Eq. 1, not scaled from the measurement. </span>
         )}
         {effective && regime === "two-photon" && Number.isFinite(beta) && Math.abs(lambda - medium.lambda) > 1e-3 * medium.lambda && (
-          <span className="text-legend">Away from the measured wavelength the two-band scaling of wide-gap solids is order-of-magnitude (DeSalvo et al.). </span>
+          <span className="text-signal">Away from the measured wavelength the two-band scaling of wide-gap solids is order-of-magnitude (DeSalvo et al.). </span>
         )}
         {effective && regime === "two-photon" && !Number.isFinite(beta) && (
-          <span className="text-legend">
+          <span className="text-signal">
             {effectiveRefNearEdge
               ? `Measured at 2ħω = ${sig(twoPhotonRatio(medium.lambda, bandGap_eV), 3)} E′_g, within 10 % of the fitted 2PA edge`
               : "This wavelength lies within 10 % of the fitted 2PA edge"}, where β hangs on E′_g (BBO at 355 nm: F₂ scaling gives
             0.076 cm/GW, measured 0.010): no estimate away from the measured wavelength.{" "}
           </span>
         )}
-        {refRegime !== "two-photon" && <span className="text-legend">The measurement wavelength lies outside the 2PA window, so β cannot be scaled.</span>}
-        {refRegime === "two-photon" && regime && regime !== "two-photon" && <span className="text-legend">{REGIME_NOTE[regime]}</span>}
+        {refRegime !== "two-photon" && <span className="text-signal">The measurement wavelength lies outside the 2PA window, so β cannot be scaled.</span>}
+        {refRegime === "two-photon" && regime && regime !== "two-photon" && <span className="text-signal">{REGIME_NOTE[regime]}</span>}
       </p>
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">

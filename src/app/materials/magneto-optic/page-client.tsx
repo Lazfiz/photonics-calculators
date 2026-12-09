@@ -97,7 +97,7 @@ export default function MagnetoOpticPage() {
       </div>
       <p className="text-xs mb-6 text-legend-3">
         {m.kind}; {m.source}; fit range {rangeText(material)}.{" "}
-        {!inRange && <span className="text-legend">The wavelength is outside the fit range.</span>}
+        {!inRange && <span className="text-signal">The wavelength is outside the fit range.</span>}
       </p>
 
       {yig ? (

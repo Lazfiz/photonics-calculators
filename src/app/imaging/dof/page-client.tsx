@@ -65,7 +65,7 @@ export default function DepthOfFieldPage() {
               {row("Wave term without the paraxial step", fmt(exact / um, 4, " µm"), "text-legend")}
             </>
           ) : (
-            <p className="text-legend">The NA must be smaller than the refractive index n.</p>
+            <p className="text-signal">The NA must be smaller than the refractive index n.</p>
           )}
         </div>
       </div>

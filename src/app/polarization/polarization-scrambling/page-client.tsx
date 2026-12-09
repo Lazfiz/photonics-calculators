@@ -205,7 +205,7 @@ export default function PolarizationScramblingPage() {
         <ResultCard label="Residual DOP, this input (long-time average)" value={fix(longTime, 4)} subtext={`${fix(longTime * 100, 2)} % of the light stays polarized`} />
         <ResultCard label="Residual DOP, worst case over all inputs" value={fix(worst, 4)} subtext="largest over fully polarized inputs" />
       </div>
-      {n === 1 && <p className="text-sm text-legend mb-4">One stage cannot scramble light on its own axis: the Stokes component along its eigen-axis is never touched.</p>}
+      {n === 1 && <p className="text-sm text-signal mb-4">One stage cannot scramble light on its own axis: the Stokes component along its eigen-axis is never touched.</p>}
 
       <div className="grid gap-4">
         <div className={card}>
@@ -218,7 +218,7 @@ export default function PolarizationScramblingPage() {
                 {timeChart.capped ? ` The longest window is capped at ${fix(timeChart.tMax * 1e3, 1)} ms to keep 64 samples per period of the fastest stage.` : ""}
               </p>
             </>
-          ) : <p className="text-sm text-legend">The frequencies are too far apart to average over enough periods of the slowest stage with the sampling limit.</p>}
+          ) : <p className="text-sm text-signal">The frequencies are too far apart to average over enough periods of the slowest stage with the sampling limit.</p>}
         </div>
         <div className={card}>
           <h3 className="text-sm text-legend-2 mb-2">Long-time residual DOP against drive amplitude</h3>

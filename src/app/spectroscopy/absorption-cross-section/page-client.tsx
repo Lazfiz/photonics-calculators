@@ -57,7 +57,7 @@ export default function AbsorptionCrossSectionPage() {
         <ResultCard label="Number density n" value={`${fmt(numberDensity_cm3)} cm⁻³`} subtext="n = N_A · c" />
         <ResultCard label="Napierian coefficient α" value={`${fmt(alpha_cm)} cm⁻¹`}
           subtext={alpha_cm > 0 ? `α = σ·n; 1/e length ${fmt(1 / alpha_cm)} cm` : "α = σ·n"} />
-        <ResultCard label="Absorbance over 1 cm" value={fmt(A1cm)} status={A1cm > 2 ? "red" : "orange"}
+        <ResultCard label="Absorbance over 1 cm" value={fmt(A1cm)} status={A1cm > 2 ? "red" : undefined}
           subtext={A1cm > 2 ? "above ≈ 2 a spectrometer can't measure it; dilute" : "A = ε·c·l = α·l / ln 10"} />
       </div>
 

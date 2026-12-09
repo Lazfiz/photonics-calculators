@@ -104,7 +104,7 @@ export default function SelfPhaseModulationPage() {
           the pulse shape stays the same. The values are on axis (the beam&apos;s edge sees less phase) and leave out
           dispersion, self-steepening and the Raman response, so they hold while L is much shorter than the dispersion
           length.</p>
-        {notes.map((msg) => <p key={msg} className="text-legend">{msg}</p>)}
+        {notes.map((msg) => <p key={msg} className="text-signal">{msg}</p>)}
       </div>
 
       {spectrum && (

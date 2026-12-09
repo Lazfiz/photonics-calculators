@@ -95,7 +95,7 @@ export default function OpticalCoherencePage() {
             SNR = ρ P_s Δt/(2e) with Δt = 1/(A-scan rate) and the reference arm strong enough for shot-noise-limited
             detection. Spectral width Δλ/λ₀ = {(bwNm / lambdaNm).toFixed(3)}; the Gaussian formulas assume it is small.
             {exceedsNarrowbandLimit(lambda0, dLambda) && (
-              <span className="text-legend"> Above {OCT_NARROWBAND_LIMIT} they lose accuracy.</span>
+              <span className="text-signal"> Above {OCT_NARROWBAND_LIMIT} they lose accuracy.</span>
             )}
           </p>
         </div>

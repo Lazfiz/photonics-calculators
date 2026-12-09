@@ -57,7 +57,7 @@ export default function AntiFogPage() {
         <ValidatedNumberInput label={<>n<sub>substrate</sub></>} value={nSub} onChange={setNSub} min={1} max={4} step="0.01" />
       </div>
 
-      {!valid && <p className="text-legend text-sm mb-6">Set positive indices, a thickness ≥ 0, a contact angle in 0–180° and water at −25 to 100 °C.</p>}
+      {!valid && <p className="text-signal text-sm mb-6">Set positive indices, a thickness ≥ 0, a contact angle in 0–180° and water at −25 to 100 °C.</p>}
 
       {valid && optics && (
         <div className="grid gap-4 sm:grid-cols-3 mb-6">

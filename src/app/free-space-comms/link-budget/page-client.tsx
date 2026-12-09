@@ -101,7 +101,7 @@ export default function LinkBudgetPage() {
         <ResultCard label="RX gain (πD/λ)²" value={`${calc.rxGain.toFixed(2)} dBi`} />
         <ResultCard label="Free-space path loss" value={`${calc.fspl.toFixed(2)} dB`} subtext={`atmosphere ${calc.atmos.toFixed(1)} dB`} />
         <ResultCard label="Received power" value={`${calc.pr.toFixed(2)} dBm`} subtext={`Friis${calc.capped ? " (capped at P_t)" : ""}: ${calc.friisPr.toFixed(2)} dBm`} />
-        <ResultCard label={`Margin vs ${sensitivity} dBm`} value={`${margin.toFixed(2)} dB`} status={margin >= 0 ? "yellow" : "red"} />
+        <ResultCard label={`Margin vs ${sensitivity} dBm`} value={`${margin.toFixed(2)} dB`} status={margin >= 0 ? "green" : "red"} />
       </div>
 
       {calc.friisPr - calc.pr > 0.1 && (

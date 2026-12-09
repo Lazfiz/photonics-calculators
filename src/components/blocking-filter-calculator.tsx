@@ -96,7 +96,7 @@ export default function BlockingFilterCalculator({ type, defaults, blockName, pa
         <ValidatedNumberInput label="Periods per stack (N)" value={periods} onChange={setPairs} min={1} max={40} step="1" />
       </div>
 
-      <div className="space-y-1 mb-6 text-sm text-legend">
+      <div className="space-y-1 mb-6 text-sm text-signal">
         {!indicesOk && <p>Set n<sub>H</sub> above n<sub>L</sub>: the stacks need an index contrast.</p>}
         {!bandsOk && <p>Each band needs &quot;from&quot; below &quot;to&quot;.</p>}
         {tooBig && <p>{centres.length} stacks × {periods} periods is too many to compute here; narrow the band or use fewer periods.</p>}

@@ -125,7 +125,7 @@ export default function StrayLightPage() {
           <ul className="space-y-1">
             {overlaps.map((o) => (
               <li key={o.order}>
-                Order {o.order}: <span className="text-legend">{fmt(o.wavelength * 1e9)} nm</span>
+                Order {o.order}: <span className="text-signal">{fmt(o.wavelength * 1e9)} nm</span>
               </li>
             ))}
           </ul>

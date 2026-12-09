@@ -114,8 +114,8 @@ export default function SpectralUnmixingPage() {
 
         <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
-          {missing.length > 0 && <p className="text-sm text-legend">{missingEmissionMessage(missing)}</p>}
-          {duplicate && <p className="text-sm text-legend">{DUPLICATE_MESSAGE}</p>}
+          {missing.length > 0 && <p className="text-sm text-signal">{missingEmissionMessage(missing)}</p>}
+          {duplicate && <p className="text-sm text-signal">{DUPLICATE_MESSAGE}</p>}
           {rewritten && <p className="text-sm text-signal" role="status">{rangeRewrittenMessage(start, end)}</p>}
           {lowPhotons && <p className="text-sm text-signal" role="status">{lowPhotonsMessage(photons / bands)}</p>}
           <table className="w-full text-sm font-mono">

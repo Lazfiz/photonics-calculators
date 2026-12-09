@@ -78,7 +78,7 @@ export default function WavelengthSeparationPage() {
         <p className="text-legend">T<sub>A</sub>(λ₂) = 1 − R<sub>A</sub>(λ₂) = <span className="text-legend font-mono">{pct(TA2)}</span> (stack A alone)</p>
         <p className="text-legend">Smallest λ₂/λ₁ for separate stop bands = <span className="text-legend font-mono">{Number.isFinite(minRatio) ? minRatio.toFixed(3) : "—"}</span></p>
         {overlap && (
-          <p className="text-legend text-sm">
+          <p className="text-signal text-sm">
             λ₂/λ₁ = {sepRatio.toFixed(3)} is below {minRatio.toFixed(3)}: the stop bands overlap.
           </p>
         )}

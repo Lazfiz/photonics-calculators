@@ -91,7 +91,7 @@ export default function StrehlRatioPage() {
           {row(`Strehl, exact for ${mode}`, fmt(exact, 4), "text-legend")}
           {row("Maréchal tolerance λ/14", fmt(lambda14Nm, 2, " nm"), rmsNm <= lambda14Nm ? "text-phosphor" : "text-signal")}
           {row("σ for S = 0.8 with exp(−(2πσ/λ)²)", fmt(sigma08Nm, 2, " nm"), rmsNm <= sigma08Nm ? "text-phosphor" : "text-signal")}
-          {waves > MAX_STREHL_RMS_WAVES && <p className="text-sm text-legend">— : the exact Strehl is computed up to {MAX_STREHL_RMS_WAVES} waves RMS.</p>}
+          {waves > MAX_STREHL_RMS_WAVES && <p className="text-sm text-signal">— : the exact Strehl is computed up to {MAX_STREHL_RMS_WAVES} waves RMS.</p>}
           <p className="text-xs text-legend-3">
             Maréchal&apos;s λ/14 is where the first-order form 1 − (2πσ/λ)² reaches 0.8; the exponential form reaches 0.8
             at 0.0752λ. The exponential stays within 2 % of the exact Strehl of each term up to σ = 0.1λ (S ≈ 0.67);

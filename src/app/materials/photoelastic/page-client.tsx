@@ -87,7 +87,7 @@ export default function PhotoelasticPage() {
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={WAVELENGTH_MIN_NM} max={WAVELENGTH_MAX_NM} step="1" />
       </div>
       {(wavelength_nm < 400 || wavelength_nm > 2500) && (
-        <p className="text-sm mb-4 text-legend">
+        <p className="text-sm mb-4 text-signal">
           C is measured in the visible (silica&apos;s C rises 5.6 % from 650 to 460 nm, Jog 1957) and glasses absorb outside
           roughly 0.35–2.5 µm; outside this range the retardance is indicative only.
         </p>

@@ -54,7 +54,7 @@ export default function HeatMirrorPage() {
         <ValidatedNumberInput label="Surface temperature for ε (K)" value={temp} onChange={setTemp} min={200} max={600} step="1" />
       </div>
 
-      {!valid && <p className="text-legend text-sm mb-6">Set positive indices, non-negative thicknesses and a temperature in 50–1000 K.</p>}
+      {!valid && <p className="text-signal text-sm mb-6">Set positive indices, non-negative thicknesses and a temperature in 50–1000 K.</p>}
 
       {perf && bare && (
         <div className="grid gap-4 sm:grid-cols-3 mb-6">

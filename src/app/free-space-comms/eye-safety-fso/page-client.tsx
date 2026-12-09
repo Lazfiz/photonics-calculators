@@ -102,7 +102,7 @@ export default function EyeSafetyFsoPage() {
               <ResultCard label={`Beam Ø at ${fmtNum(distance)} m`} value={`${fmtNum(atRange.dr * 1e3)} mm`} subtext="1/e², √(a² + (rφ)²)" />
             </div>
           ) : (
-            <p className="text-sm text-legend">The eye limits are defined from 180 nm to 1 mm.</p>
+            <p className="text-sm text-signal">The eye limits are defined from 180 nm to 1 mm.</p>
           )}
           <div className="bg-module border border-seam rounded-xl p-5 text-xs text-legend-2 space-y-1">
             <p>Limits: ICNIRP 2013 eye exposure limits, the irradiance averaged over each limit&apos;s aperture (7 mm retinal, 3.5 mm or larger corneal).</p>

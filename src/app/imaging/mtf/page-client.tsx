@@ -74,12 +74,12 @@ export default function MTFPage() {
           {row("Strehl ratio, paraxial sinc²(kW₀₂₀/2)", fmt(strehl, 4))}
           {row("Strehl ratio, exact phase", fmt(strehlExact, 4), "text-legend")}
           {paraxialOptimistic && (
-            <p className="text-sm text-legend">
+            <p className="text-sm text-signal">
               Paraxial W₀₂₀ is {Math.round(100 * (1 - Math.abs(w020) / Math.abs(edgeWaves)))} % below the exact edge path n·Δz(1 − cos θ): at this NA the wavefront is not quadratic, so use the exact-phase values; the paraxial ones are unreliable (usually optimistic).
             </p>
           )}
-          {exact < 0 && <p className="text-sm text-legend">Negative OTF: the pattern is imaged with reversed contrast.</p>}
-          {!Number.isFinite(exact) && <p className="text-sm text-legend">The exact-phase OTF is not computed past {MAX_HIGH_NA_PHASE} rad of phase across the pupil overlap; the OTF there is close to 0.</p>}
+          {exact < 0 && <p className="text-sm text-signal">Negative OTF: the pattern is imaged with reversed contrast.</p>}
+          {!Number.isFinite(exact) && <p className="text-sm text-signal">The exact-phase OTF is not computed past {MAX_HIGH_NA_PHASE} rad of phase across the pupil overlap; the OTF there is close to 0.</p>}
           <p className="text-xs text-legend-3">
             Scalar, uniform pupil amplitude in ρ = sin θ/(NA/n): an aplanatic lens weights it by (1 − (NAρ/n)²)^(−1/4), which
             lowers the defocused OTF further at high NA (by a third at NA 0.95, Δz 0.5 µm); no polarization. The exact phase is 2π(nΔz/λ)√(1 − (NAρ/n)²)

@@ -98,7 +98,7 @@ export default function CavityBandpassCalculator({ defaults, pairsKey, maxPairs 
         <ValidatedNumberInput label="Cavities" value={cavities} onChange={setCavities} min={1} max={6} step="1" />
       </div>
 
-      {!valid && <p className="text-legend text-sm mb-6">Set n<sub>H</sub> above n<sub>L</sub> (the mirrors need an index contrast), positive indices and λ₀ in 100–20 000 nm.</p>}
+      {!valid && <p className="text-signal text-sm mb-6">Set n<sub>H</sub> above n<sub>L</sub> (the mirrors need an index contrast), positive indices and λ₀ in 100–20 000 nm.</p>}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
         <div className="bg-module border border-seam rounded-lg p-6">

@@ -48,7 +48,7 @@ export default function NotchFilterPage() {
         <ValidatedNumberInput label={<>n<sub>incident</sub></>} value={nInc} onChange={setNInc} min={1} max={5} step="0.01" />
       </div>
 
-      {!valid && <p className="text-legend text-sm mb-6">Set n<sub>H</sub> above n<sub>L</sub>, positive indices and λ₀ in 100–20 000 nm.</p>}
+      {!valid && <p className="text-signal text-sm mb-6">Set n<sub>H</sub> above n<sub>L</sub>, positive indices and λ₀ in 100–20 000 nm.</p>}
 
       <div className="grid gap-4 sm:grid-cols-3 mb-6">
         <div className="bg-module border border-seam rounded-lg p-6">

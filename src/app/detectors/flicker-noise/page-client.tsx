@@ -51,7 +51,7 @@ export default function FlickerNoisePage() {
         <ResultCard label="Total (rms)" value={fmtE(totalRms, "A")} />
         <ResultCard label="1/f–Shot Corner" value={fmtE(cornerFreq, "Hz")} />
       </div>
-      {!(fHigh > fLow) && <p className="text-legend text-sm mb-4">f_high must be above f_low.</p>}
+      {!(fHigh > fLow) && <p className="text-signal text-sm mb-4">f_high must be above f_low.</p>}
       <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend font-mono space-y-1">
         <p>σ_1/f = √(K_f · I^α · ln(f_high/f_low)) — the same noise in every decade</p>
         <p>f_c = K_f · I^α / (2qI) — where the 1/f density meets the shot noise of I</p>

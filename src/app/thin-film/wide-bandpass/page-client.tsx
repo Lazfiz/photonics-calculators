@@ -69,9 +69,9 @@ export default function WideBandpassPage() {
         <ValidatedNumberInput label="Cut-off edge (nm), back face short-pass" value={cutOff} onChange={setCutOff} min={100} max={20000} step="10" />
       </div>
 
-      {!valid && <p className="text-legend text-sm mb-6">Set n<sub>H</sub> above n<sub>L</sub> and the cut-on below the cut-off.</p>}
+      {!valid && <p className="text-signal text-sm mb-6">Set n<sub>H</sub> above n<sub>L</sub> and the cut-on below the cut-off.</p>}
       {valid && results && !Number.isFinite(results.on) && (
-        <p className="text-legend text-sm mb-6">No pass band above 50 %: the edges are too close or the stacks too weak.</p>
+        <p className="text-signal text-sm mb-6">No pass band above 50 %: the edges are too close or the stacks too weak.</p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 mb-6">

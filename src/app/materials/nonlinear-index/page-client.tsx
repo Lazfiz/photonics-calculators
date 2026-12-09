@@ -96,9 +96,9 @@ export default function NonlinearIndexPage() {
         {medium
           ? `n₂ = ${exp(n2 * 1e4, 2)} cm²/W (${exp(n2, 2)} m²/W), n₀ = ${sig(n0, 4)} at ${fit ? sig(wavelength_nm, 6) : Math.round(medium.lambda * 1e9)} nm; ${medium.source}.`
           : `Custom medium: n₂ = ${exp(n2, 2)} m²/W.`}{" "}
-        {offReference && <span className="text-legend">n₂ is the {Math.round(medium!.lambda * 1e9)} nm value; its dispersion is not modelled.</span>}
-        {at?.status === "held" && <span className="text-legend">The n₂ fit covers {fitRange} nm only: n₂ is held at its long-wavelength end.</span>}
-        {at?.status === "below" && <span className="text-legend">The n₂ fit starts at {fitRange.split("–")[0]} nm; below it n₂ rises steeply towards the band gap, so none is given.</span>}
+        {offReference && <span className="text-signal">n₂ is the {Math.round(medium!.lambda * 1e9)} nm value; its dispersion is not modelled.</span>}
+        {at?.status === "held" && <span className="text-signal">The n₂ fit covers {fitRange} nm only: n₂ is held at its long-wavelength end.</span>}
+        {at?.status === "below" && <span className="text-signal">The n₂ fit starts at {fitRange.split("–")[0]} nm; below it n₂ rises steeply towards the band gap, so none is given.</span>}
       </p>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-4">

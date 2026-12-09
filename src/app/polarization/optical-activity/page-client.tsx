@@ -152,7 +152,7 @@ export default function OpticalActivityPage() {
           The default linear temperature term is fitted within a few degrees of 20 °C; at {fix(temp_C, 1)} °C the corrected [α] is an extrapolation.
         </p>
       )}
-      {drudeBad && <p className="text-sm text-legend mb-4">The Drude form needs λ and λ_ref above λ₀: no rotation can be computed.</p>}
+      {drudeBad && <p className="text-sm text-signal mb-4">The Drude form needs λ and λ_ref above λ₀: no rotation can be computed.</p>}
 
       <div className="grid gap-4 lg:grid-cols-[1fr_auto] mb-8">
         <div className="grid gap-4 sm:grid-cols-2">

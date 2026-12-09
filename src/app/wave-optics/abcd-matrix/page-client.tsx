@@ -106,7 +106,7 @@ export default function ABCDMatrixPage() {
           <p className="text-xs text-legend-3 mt-2">
             det M = {fmt(det, 6)} {valid && (Math.abs(det - detExpected) < 1e-6 ? "✓" : <WarningIcon />)} (expected n<sub>in</sub>/n<sub>out</sub> = {fmt(detExpected, 6)})
           </p>
-          {!valid && <p className="text-sm text-legend mt-2">An element has f = 0 or R = 0, which has no ray matrix.</p>}
+          {!valid && <p className="text-sm text-signal mt-2">An element has f = 0 or R = 0, which has no ray matrix.</p>}
         </div>
         <div className="bg-module border border-seam rounded-lg p-6">
           <p className="text-sm text-legend-2 mb-2">Output ray</p>

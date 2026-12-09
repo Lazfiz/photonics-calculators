@@ -58,7 +58,7 @@ export default function ElectronMultiplyingPage() {
         <ResultCard label="ENF²" value={fix(enf2, 4)} />
       </div>
       {!Number.isFinite(enf2) && (
-        <p className="mb-6 text-sm text-legend">A gain of {emGain} needs more than 100 % multiplication per stage with {stages} stages (G ≤ 2^N).</p>
+        <p className="mb-6 text-sm text-signal">A gain of {emGain} needs more than 100 % multiplication per stage with {stages} stages (G ≤ 2^N).</p>
       )}
       <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend font-mono space-y-1">
         <p>EMCCD: σ = √(F²·(S + D) + (σ_read/G)²), F² = 2(G − 1)·G^(−(N+1)/N) + 1/G</p>

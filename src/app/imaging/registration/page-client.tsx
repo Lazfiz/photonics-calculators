@@ -95,7 +95,7 @@ export default function RegistrationPage() {
         {card("Intensity registration bound (per axis)", fmt(crlb * pixelNm, 3, " nm"), `${fmt(crlb, 5, " px")}: Cramér–Rao bound for the translation`, "text-legend")}
       </div>
       {tooFew && (
-        <p className="mb-4 text-sm text-legend">
+        <p className="mb-4 text-sm text-signal">
           A {model} transform needs at least {minControlPoints(model)} control-point pairs: the point-based results are blank.
         </p>
       )}

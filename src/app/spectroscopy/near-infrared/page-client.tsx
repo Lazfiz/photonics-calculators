@@ -161,7 +161,7 @@ export default function NearInfraredPage() {
             <ValidatedNumberInput label="DPF at λ₂" value={dpf2Raw} onChange={setDpf2} min={1} max={50} step="0.1" />
           </>}
       </div>
-      {outOfDpfRange && <p className="mb-4 text-sm text-legend">The Scholkmann–Wolf equation is fitted for 690–832 nm: pick wavelengths in that range or enter DPF values.</p>}
+      {outOfDpfRange && <p className="mb-4 text-sm text-signal">The Scholkmann–Wolf equation is fitted for 690–832 nm: pick wavelengths in that range or enter DPF values.</p>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
         <ResultCard label="Δ[HbO₂]" value={`${fmt(toMicroMolar(dc.hbo2))} µM`} subtext="oxyhaemoglobin" />
         <ResultCard label="Δ[HbR]" value={`${fmt(toMicroMolar(dc.hbr))} µM`} subtext="deoxyhaemoglobin" />

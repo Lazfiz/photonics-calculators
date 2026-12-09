@@ -69,7 +69,7 @@ export default function DynamicRangePage() {
           label="Noise Floor in DN"
           value={fmt(floorDn, 2)}
           subtext={floorDn < NOISE_FLOOR_ADC_LIMIT_DN ? "Below 0.5 DN: the ADC step sets the floor, add bits" : "The ADC samples the noise floor"}
-          status={floorDn < NOISE_FLOOR_ADC_LIMIT_DN ? "orange" : "red"}
+          status={floorDn < NOISE_FLOOR_ADC_LIMIT_DN ? "orange" : undefined}
         />
         <ResultCard label="SNR at Half Full Well" value={fmt(s.snrHalf, 2)} subtext={`${fmt(s.snrHalfFlat, 2)} after flat-field correction`} />
         <ResultCard label="Shot = Read Noise at" value={`${fmt(s.shotReadCrossover, 2)} e⁻`} subtext="Read-noise-limited below" />

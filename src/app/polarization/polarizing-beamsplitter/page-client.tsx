@@ -108,7 +108,7 @@ export default function PBSPage() {
       </div>
 
       {evanescent && (
-        <p className="text-sm text-legend mb-4">
+        <p className="text-sm text-signal mb-4">
           n<sub>g</sub> sin θ<sub>g</sub> = {fix(beta, 3)} exceeds a layer index, so light cannot propagate in that layer: lower the angle or the glass index.
         </p>
       )}

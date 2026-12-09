@@ -91,7 +91,7 @@ export default function PolymerOpticsPage() {
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={320} max={1620} step="any" />
       </div>
       {outside && (
-        <p className="text-sm text-legend mb-6">
+        <p className="text-sm text-signal mb-6">
           {POLYMERS[id].name}: the fit covers {rangeText(id)} only.
         </p>
       )}

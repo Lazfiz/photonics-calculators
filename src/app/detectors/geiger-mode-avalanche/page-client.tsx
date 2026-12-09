@@ -93,7 +93,7 @@ export default function GeigerModeAPDPage() {
         <ResultCard label="Max Count Rate 1/τ" value={`${(maxRate / 1e6).toFixed(1)} Mcps`} />
       </div>
       {belowBreakdown && (
-        <p className="mb-6 text-sm text-legend">
+        <p className="mb-6 text-sm text-signal">
           At {temperature} °C the breakdown voltage has risen {bvShift.toFixed(2)} V, past the {overbiasRef} V excess bias: the diode is
           below breakdown and cannot count.
         </p>

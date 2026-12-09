@@ -66,7 +66,7 @@ export default function FourierTransformPage() {
         <ResultCard label="Nyquist Frequency f_s/2" value={`${fmt(fs / 2)} Hz`} subtext={`record length T = N/f_s = ${fmt(N / fs)} s`} />
         <ResultCard label="Bin Spacing Δf = f_s/N" value={`${fmt(df)} Hz`} subtext={`ENBW ${fmt(WINDOWS[win].enbw, 3)} bins (${WINDOWS[win].label})`} />
         {tones.map((t, i) => (
-          <ResultCard key={i} label={`Tone ${i + 1} Read Amplitude`} value={fmt(t.read)} status={i === 0 ? "yellow" : "red"}
+          <ResultCard key={i} label={`Tone ${i + 1} Read Amplitude`} value={fmt(t.read)}
             subtext={`true ${fmt(t.a)} at ${fmt(t.fa)} Hz, bin ${fmt(t.bin)}`} />
         ))}
       </div>

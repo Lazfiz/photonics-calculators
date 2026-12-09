@@ -104,7 +104,7 @@ export default function FilamentationPage() {
           filament forms. The filament&apos;s length and plasma density need a full propagation model; this page gives the
           threshold and where the filament starts. P uses the pulse&apos;s peak power, which self-focuses first. Far above
           P_cr, small irregularities in the beam make it break into several filaments.</p>
-        {lensNote && <p className="text-legend">{lensNote}</p>}
+        {lensNote && <p className="text-signal">{lensNote}</p>}
       </div>
 
       <SimpleLineChart title="Collapse distance against peak power" xLabel="Peak power (MW)" yLabel="Collapse distance (mm)" series={curves} xScale="log" yScale="log" />

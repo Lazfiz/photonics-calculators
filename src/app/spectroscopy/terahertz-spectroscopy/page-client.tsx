@@ -94,11 +94,11 @@ export default function TerahertzSpectroscopyPage() {
           <ValidatedNumberInput label="Absorption Coefficient α (cm⁻¹)" value={aRaw} onChange={setA} min={0} max={1e5} step="1" />
         </>}
       </div>
-      {extrapolated && <p className="mb-4 text-sm text-legend">The water model is fitted below 1 THz; above about 2 THz the intermolecular modes (5.3 THz) take over, so values there are extrapolated.</p>}
+      {extrapolated && <p className="mb-4 text-sm text-signal">The water model is fitted below 1 THz; above about 2 THz the intermolecular modes (5.3 THz) take over, so values there are extrapolated.</p>}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
         <ResultCard label={`n + iκ at ${fmt(fProbe, 3)} THz`} value={`${fmt(p.nk.re, 4)} + ${fmt(p.nk.im, 3)}i`} subtext={`ε = ñ²; time delay (n − 1)d/c = ${fmt(delay * 1e12, 4)} ps`} />
-        <ResultCard label="Absorption Coefficient α" value={`${fmt(p.alpha / 100, 4)} cm⁻¹`} status={beyond ? "red" : "orange"}
+        <ResultCard label="Absorption Coefficient α" value={`${fmt(p.alpha / 100, 4)} cm⁻¹`} status={beyond ? "red" : undefined}
           subtext={beyond ? `above α_max = ${fmt(p.aMax / 100, 4)} cm⁻¹: lost in the noise, use a thinner sample` : `α_max = ${fmt(p.aMax / 100, 4)} cm⁻¹ at ${drDb} dB`} />
         <ResultCard label="Power Transmission |T|²" value={`${fmt(100 * p.t.magnitude ** 2, 4)} %`}
           subtext={`Fresnel loss ${fmt(100 * (1 - (16 * (p.nk.re ** 2 + p.nk.im ** 2)) / ((p.nk.re + 1) ** 2 + p.nk.im ** 2) ** 2), 3)} % at two faces, e^(−αd) = ${fmt(Math.exp(-p.alpha * d), 4)}`} />

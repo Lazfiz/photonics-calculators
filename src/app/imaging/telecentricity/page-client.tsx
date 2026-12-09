@@ -86,7 +86,7 @@ export default function TelecentricityPage() {
           {row("Telecentric: Δm/m", fmt(100 * telecentric, 4, " %"), "text-legend")}
           {row("Telecentric: edge image shift", fmt(teleShiftUm, 2, " µm"), "text-legend")}
           {(Number.isNaN(ordinary) || Number.isNaN(telecentric)) && (
-            <p className="text-sm text-legend">— : the displacement would move the object through the entrance pupil.</p>
+            <p className="text-sm text-signal">— : the displacement would move the object through the entrance pupil.</p>
           )}
           {t.outOfFocus && (
             <p className="text-sm text-signal" role="status">

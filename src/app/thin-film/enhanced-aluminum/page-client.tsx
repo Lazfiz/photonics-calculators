@@ -58,7 +58,7 @@ export default function EnhancedAluminumPage() {
         <ValidatedNumberInput label={<>n<sub>substrate</sub></>} value={nSub} onChange={setNSub} min={1} max={5} step="0.01" />
       </div>
 
-      {!valid && <p className="text-legend text-sm mb-6">Set positive indices, non-negative thicknesses and λ₀ in 250–1200 nm.</p>}
+      {!valid && <p className="text-signal text-sm mb-6">Set positive indices, non-negative thicknesses and λ₀ in 250–1200 nm.</p>}
 
       {results && (
         <div className="grid gap-4 sm:grid-cols-3 mb-6">

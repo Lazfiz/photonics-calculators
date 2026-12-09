@@ -92,7 +92,7 @@ export default function AfocalPage() {
               )}
             </>
           )}
-          {notice && <p className="text-legend text-sm">{notice}</p>}
+          {notice && <p className="text-signal text-sm">{notice}</p>}
         </div>
       </div>
 

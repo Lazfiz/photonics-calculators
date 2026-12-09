@@ -136,7 +136,7 @@ export default function ElectroOpticPage() {
         {longitudinal ? "Field and light along z: E = V/L, and V_π does not depend on the crystal size."
           : cubic ? "Field along [110] across the gap d, light along [1̄10]: E = V/d, induced axes at ±45° between [110] and [001]."
           : "Field along z across the gap d, light across it: E = V/d."}{" "}
-        {!Number.isFinite(m.n) && <span className="text-legend">The wavelength is {outside}.</span>}
+        {!Number.isFinite(m.n) && <span className="text-signal">The wavelength is {outside}.</span>}
       </p>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-4">

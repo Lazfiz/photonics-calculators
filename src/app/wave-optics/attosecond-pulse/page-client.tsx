@@ -79,7 +79,7 @@ export default function AttosecondPulsePage() {
           subtext={intensityCm2 > ibs
             ? `above the barrier-suppression intensity ${fmt(ibs, 3)} W/cm²: ionization saturates the medium; long drivers cap the cutoff near I_BS, few-cycle drivers reach somewhat beyond it`
             : `barrier-suppression intensity ${fmt(ibs, 3)} W/cm²`}
-          status={intensityCm2 > ibs ? "red" : "orange"}
+          status={intensityCm2 > ibs ? "red" : undefined}
         />
         <ResultCard label="Cutoff photon energy" value={`${fmt(cutoff / q)} eV`} subtext={`I_p + 3.17 U_p; λ = ${fmt(((h * c) / cutoff) * 1e9)} nm, last odd harmonic ${qMax}; Keldysh γ = ${fmt(keldysh, 3)}`} />
         <ResultCard
@@ -92,10 +92,10 @@ export default function AttosecondPulsePage() {
       </div>
 
       {keldysh > 1 && (
-        <p className="text-sm text-legend mb-6">Keldysh γ = {fmt(keldysh, 3)} &gt; 1: multiphoton regime, where the three-step cutoff law I_p + 3.17 U_p is only indicative.</p>
+        <p className="text-sm text-signal mb-6">Keldysh γ = {fmt(keldysh, 3)} &gt; 1: multiphoton regime, where the three-step cutoff law I_p + 3.17 U_p is only indicative.</p>
       )}
       {drift > 1 && (
-        <p className="text-sm text-legend mb-6">Lorentz drift Γ = √(2I_p) a₀³ c/(16ω) = {fmt(drift, 3)}{" "}&gt; 1 (Klaiber et al. 2008): the
+        <p className="text-sm text-signal mb-6">Lorentz drift Γ = √(2I_p) a₀³ c/(16ω) = {fmt(drift, 3)}{" "}&gt; 1 (Klaiber et al. 2008): the
           magnetic force pushes the returning electron past the ion by more than its wave-packet spread, so recombination and the
           harmonic yield fall, more steeply as Γ grows (Galloway et al. 2016 measured it at mid-infrared drivers).</p>
       )}

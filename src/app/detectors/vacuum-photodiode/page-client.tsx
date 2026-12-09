@@ -97,7 +97,7 @@ export default function VacuumPhotodiodePage() {
         <ResultCard label="Responsivity" value={`${fix(resp * 1e3, 3)} mA/W`} subtext={`Threshold ${fix(cutoff_nm, 0)} nm (hc/φ)`} />
         <ResultCard label="Photocurrent" value={`${fmt(iPhoto)} A`} status={overChild ? "orange" : "green"} subtext={`${fmt(iPhoto * load)} V across the load`} />
         <ResultCard label="Thermionic Dark Current" value={`${fmt(iDark)} A`} subtext={`${Number(dark_fA.toPrecision(3))} fA/cm² at 25 °C, scaled to T over an effective ψ = ${fix(psi, 3)} eV`} />
-        <ResultCard label="Space-Charge Limit" value={`${fmt(iChild)} A`} status={overChild ? "orange" : "yellow"} subtext={overChild ? "Photo + dark current exceed Child's law" : "Child's law; nonlinearity starts well below it"} />
+        <ResultCard label="Space-Charge Limit" value={`${fmt(iChild)} A`} status={overChild ? "orange" : undefined} subtext={overChild ? "Photo + dark current exceed Child's law" : "Child's law; nonlinearity starts well below it"} />
         <ResultCard label="Transit Time" value={`${fix(transit * 1e12, 1)} ps`} subtext={`Transit limit ${fix(fTransit / 1e9, 3)} GHz (0.553/τ)`} />
         <ResultCard label="Capacitance" value={`${fix(capacitance * 1e12, 3)} pF`} subtext={`gap ε₀A/d ${fix(capGap * 1e12, 3)} pF + stray ${fix(stray_pF, 2)} pF; RC limit ${fix(fRC / 1e9, 3)} GHz`} />
         <ResultCard label="Bandwidth" value={`${fix(bandwidth / 1e9, 3)} GHz`} subtext="1/√(1/f_RC² + 1/f_tr²), used as the noise bandwidth" />
@@ -106,7 +106,7 @@ export default function VacuumPhotodiodePage() {
       </div>
 
       {loadCollapse && (
-        <p className="mb-6 text-sm text-legend">
+        <p className="mb-6 text-sm text-signal">
           DC load line: I<sub>ph</sub>·R<sub>L</sub> = {fix(loadDrop, 1)} V against a {fix(voltage, 0)} V bias. The load drops that voltage out of the
           bias, so the anode voltage collapses and the current is limited to about V/R<sub>L</sub> = {fmt(voltage / load)} A. The results
           above assume the full bias on the gap.

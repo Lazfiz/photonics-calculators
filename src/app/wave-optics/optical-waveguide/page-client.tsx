@@ -59,7 +59,7 @@ export default function OpticalWaveguidePage() {
       </div>
 
       {!guided && (
-        <p className="mb-6 text-sm text-legend">No guided modes: the core index must be higher than the cladding index (total internal reflection needs n₁ &gt; n₂).</p>
+        <p className="mb-6 text-sm text-signal">No guided modes: the core index must be higher than the cladding index (total internal reflection needs n₁ &gt; n₂).</p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">

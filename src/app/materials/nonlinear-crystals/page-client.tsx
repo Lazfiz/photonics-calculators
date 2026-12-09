@@ -147,13 +147,13 @@ export default function NonlinearCrystalsPage() {
           subtext={`w₀ = ${sig(wOpt * 1e6, 3)} µm (ξ = ${sig(opt.xi, 3)}) with Δk tuned to σ = ${sig(opt.sigma, 3)}, h = ${sig(opt.h, 3)}`} />
       </div>
       {shg.B > 1 && (
-        <p className="text-sm text-legend mb-6">
+        <p className="text-sm text-signal mb-6">
           Walk-off B = {sig(shg.B, 3)}: the SH beam leaves the fundamental within the crystal, so h falls from 0.646 to {sig(best.h, 3)}; a
           shorter crystal or a noncritical/QPM cut converts more per W².
         </p>
       )}
       {efficiency > DEPLETION_WARNING && (
-        <p className="text-sm text-legend mb-6">
+        <p className="text-sm text-signal mb-6">
           Above about 10 % conversion the pump depletes and P_2ω grows slower than P_ω²; this model overestimates it.
         </p>
       )}

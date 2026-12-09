@@ -102,7 +102,7 @@ export default function FiberDelayLineCalculator() {
                 {row("Loop FSR:", show(calc ? calc.fsr / 1e6 : undefined, 4, "MHz"))}
               </div>
               {narrowSource && (
-                <p className="mt-3 text-xs text-legend">
+                <p className="mt-3 text-xs text-signal">
                   Narrow source (σ_λ &lt; {NARROW_SOURCE_FACTOR}λ²B/c): the broad-source spread above underestimates the broadening.
                 </p>
               )}

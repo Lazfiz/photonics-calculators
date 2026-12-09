@@ -97,7 +97,7 @@ export default function DispersionShiftedCalculator() {
                 </p>
               )}
               {valid && calc.Lmax / km > 1000 && (
-                <p className="mt-2 text-xs text-legend">PMD and fibre nonlinearity, not included, limit such links first</p>
+                <p className="mt-2 text-xs text-signal">PMD and fibre nonlinearity, not included, limit such links first</p>
               )}
               <p className="mt-3 text-xs text-legend-3">Limit: 4Bσ ≤ 1 on the output rms width, with the input pulse width chosen to minimise it (Agrawal; covers broad and narrow sources and β₃ at λ₀).</p>
             </div>

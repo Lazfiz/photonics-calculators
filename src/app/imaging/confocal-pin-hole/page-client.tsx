@@ -54,7 +54,7 @@ export default function ConfocalPinholePage() {
       </div>
 
       {!valid && (
-        <p className="text-legend mb-6">NA {na} is not possible in a medium of n = {n}: NA = n sin α must stay below n.</p>
+        <p className="text-signal mb-6">NA {na} is not possible in a medium of n = {n}: NA = n sin α must stay below n.</p>
       )}
 
       {valid && (

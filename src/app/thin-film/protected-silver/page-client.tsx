@@ -57,7 +57,7 @@ export default function ProtectedSilverPage() {
         <ValidatedNumberInput label="Adhesion layer (nm)" value={adhesionThick} onChange={setAdhesionThick} min={0} max={500} step="1" />
       </div>
 
-      {!valid && <p className="text-legend text-sm mb-6">Set positive indices and non-negative thicknesses.</p>}
+      {!valid && <p className="text-signal text-sm mb-6">Set positive indices and non-negative thicknesses.</p>}
 
       {results && (
         <div className="grid gap-4 sm:grid-cols-3 mb-6">

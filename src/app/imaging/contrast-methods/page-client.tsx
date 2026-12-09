@@ -104,7 +104,7 @@ export default function ContrastMethodsPage() {
           {row("Contrast, +Δφ edge", pct(dicPlus), "text-legend")}
           {row("Contrast, −Δφ edge", pct(dicMinus), "text-legend")}
           {warnings.map((w) => (
-            <p key={w} className="text-legend text-sm">{w}</p>
+            <p key={w} className="text-signal text-sm">{w}</p>
           ))}
         </div>
       </div>

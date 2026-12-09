@@ -120,7 +120,7 @@ export default function PhotorefractivePage() {
       </p>
 
       {outOfRange && (
-        <p className="text-sm mb-4 text-legend">
+        <p className="text-sm mb-4 text-signal">
           {crystal?.name}&apos;s index fit covers {Math.round(crystal!.range[0] * 1e9)}–{Math.round(crystal!.range[1] * 1e9)} nm.
         </p>
       )}

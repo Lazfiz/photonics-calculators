@@ -83,8 +83,8 @@ export default function DichroicPolarizerPage() {
         α = 68.5 mm⁻¹. A metal has κ of order 1 to 10 and blocks both axes. The defaults are illustrative, not a measured material.
       </p>
 
-      {d < 10 * lambda && <p className="text-sm text-legend mb-4">The sheet is less than 10 wavelengths thick: interference between its faces, which this incoherent model leaves out, can change k₁ and k₂.</p>}
-      {swapped && <p className="text-sm text-legend mb-4">The &quot;block&quot; axis transmits more than the &quot;pass&quot; axis: the ratios below are below 1 (negative dB).</p>}
+      {d < 10 * lambda && <p className="text-sm text-signal mb-4">The sheet is less than 10 wavelengths thick: interference between its faces, which this incoherent model leaves out, can change k₁ and k₂.</p>}
+      {swapped && <p className="text-sm text-signal mb-4">The &quot;block&quot; axis transmits more than the &quot;pass&quot; axis: the ratios below are below 1 (negative dB).</p>}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
         <div className="bg-module border border-seam rounded-lg p-4">

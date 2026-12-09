@@ -95,7 +95,7 @@ export default function SolarProtectionPage() {
         <ValidatedNumberInput label="IR periods per stack" value={irPairs} onChange={setIrPairs} min={1} max={40} step="1" />
       </div>
 
-      <div className="space-y-1 mb-6 text-sm text-legend">
+      <div className="space-y-1 mb-6 text-sm text-signal">
         {!valid && <p>Set n<sub>H</sub> above n<sub>L</sub> and each band&apos;s &quot;from&quot; below its &quot;to&quot;.</p>}
         {tooBig && <p>Too many stacks to compute here; narrow the bands or use fewer periods.</p>}
         {thirdOrder.map((z) => (

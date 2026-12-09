@@ -83,7 +83,7 @@ export default function ChromaticDispersionPage() {
       </div>
 
       {(lambda0 < 1300 || lambda0 > 1324) && (
-        <p className="text-xs text-legend mb-4">λ₀ = {lambda0} nm is outside the G.652 range 1300–1324 nm</p>
+        <p className="text-xs text-signal mb-4">λ₀ = {lambda0} nm is outside the G.652 range 1300–1324 nm</p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">

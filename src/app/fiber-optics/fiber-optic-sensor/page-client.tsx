@@ -202,7 +202,7 @@ export default function FiberOpticSensorPage() {
         </div>
       </div>
 
-      {chart.empty && <p className="text-sm text-legend mb-2">{chart.empty}</p>}
+      {chart.empty && <p className="text-sm text-signal mb-2">{chart.empty}</p>}
       <ChartPanel data={chart.data} layout={{
         paper_bgcolor: "transparent", plot_bgcolor: "transparent",
         font: { color: "#9ca3af" },
