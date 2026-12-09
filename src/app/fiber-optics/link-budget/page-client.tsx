@@ -121,7 +121,7 @@ export default function LinkBudgetPage() {
         }} />
         <p className="mt-2 text-xs text-gray-400">
           Solid line: signal power from {fmt(txPowerDbm, 1, " dBm")} to {fmt(b.receivedPowerDbm, 2, " dBm")}, with connector and
-          splice steps. Dashed violet: sensitivity plus the {marginDb} dB margin. Dotted blue: receiver sensitivity.
+          splice steps. Dashed copper: sensitivity plus the {marginDb} dB margin. Dotted blue: receiver sensitivity.
         </p>
       </div>
 

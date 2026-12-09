@@ -6,7 +6,7 @@
  * Loaded with the chart code, after hydration: it isn't in the pages' initial JS.
  */
 
-import { SCOPE, SERIES, familyOf, seriesColor } from "./chart-colors";
+import { SCOPE, SERIES, familyOf, seriesColor, seriesColors } from "./chart-colors";
 
 type Role = "paper" | "plot" | "grid" | "axis" | "text" | "series";
 
@@ -86,6 +86,24 @@ export function scopeChart(data: Record<string, unknown>[], layout: Record<strin
     const color = seriesColor(DEFAULT_ORDER[i % DEFAULT_ORDER.length]);
     const mode = typeof t.mode === "string" ? t.mode : "";
     return mode.includes("lines") || !mode ? { ...out, line: { ...line, color } } : { ...out, marker: { ...marker, color } };
+  });
+  // Old colours of one family share a scope colour; give a later series the next free one (seriesColors).
+  const sources = (data ?? []).map((t, i) => {
+    if (FIELDS.has(String(t.type))) return undefined;
+    const c = (t.line as { color?: unknown } | undefined)?.color ?? (t.marker as { color?: unknown } | undefined)?.color;
+    return typeof c === "string" ? c : c === undefined ? DEFAULT_ORDER[i % DEFAULT_ORDER.length] : undefined;
+  });
+  const listed = sources.filter((c): c is string => c !== undefined);
+  const distinct = seriesColors(listed);
+  sources.forEach((source, i) => {
+    if (source === undefined) return;
+    const target = distinct[listed.indexOf(source)];
+    const mapped = seriesColor(source);
+    if (target === mapped) return;
+    for (const part of ["line", "marker"] as const) {
+      const o = traces[i][part] as Record<string, unknown> | undefined;
+      if (o?.color === mapped) traces[i] = { ...traces[i], [part]: { ...o, color: target } };
+    }
   });
   const shown = traces.filter((t) => t.visible !== false && t.showlegend !== false);
   const only = shown.length === 1 ? (shown[0].line as { color?: string } | undefined) : undefined;

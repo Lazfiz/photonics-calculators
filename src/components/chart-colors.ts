@@ -60,3 +60,25 @@ export function seriesColor(color: string): string {
   if (!f) return color;
   return f === "dark" ? SCOPE.axis : f === "mid" ? SCOPE.text : f === "light" ? SCOPE.title : SERIES[f];
 }
+
+// The six series colours, then the phosphor and the legend white for a seventh and eighth series.
+const SPARE: string[] = [SERIES.green, SERIES.blue, SERIES.yellow, SERIES.pink, SERIES.teal, SERIES.copper, SCOPE.trace, SCOPE.title];
+
+/**
+ * One chart's series colours, in order. Two old colours of the same family (orange and violet both become copper, red
+ * and pink both pink) would draw two series alike, so a later one takes the first series colour still free.
+ */
+export function seriesColors(sources: string[]): string[] {
+  const bySource = new Map<string, string>();
+  const used = new Set<string>();
+  return sources.map((source) => {
+    const key = source.trim().toLowerCase();
+    const known = bySource.get(key);
+    if (known) return known;
+    let color = seriesColor(source);
+    if (used.has(color) && SPARE.includes(color)) color = SPARE.find((c) => !used.has(c)) ?? color;
+    bySource.set(key, color);
+    used.add(color);
+    return color;
+  });
+}

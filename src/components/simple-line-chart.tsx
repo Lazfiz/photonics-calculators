@@ -5,7 +5,7 @@ import { useId, useRef } from "react";
 import { useElementWidth } from "@/hooks/use-element-width";
 import ChartLegend from "./chart-legend";
 import { ChartActions, ChartHover, type HoverSeries, type PlotBox } from "./chart-hover";
-import { SCOPE, SERIES, seriesColor } from "./chart-colors";
+import { SCOPE, SERIES, seriesColors } from "./chart-colors";
 import { TICK_FONT, formatTick, formatValue, labelStride, labelWidth, niceTicks, plotValue, splitAtGaps, tickCount } from "./chart-axes";
 
 /** A point; `y: null` is a gap, where the line breaks. */
@@ -64,8 +64,9 @@ export default function SimpleLineChart({
   const svgRef = useRef<SVGSVGElement>(null);
   const width = measured ?? DEFAULT_WIDTH;
   // The pages' Tailwind colours in the scope palette (chart-scope.ts); a lone blue or green curve is the phosphor.
-  const series = rawSeries.map((s) => {
-    const color = seriesColor(s.color);
+  const colors = seriesColors(rawSeries.map((s) => s.color));
+  const series = rawSeries.map((s, i) => {
+    const color = colors[i];
     return { ...s, color: rawSeries.length === 1 && (color === SERIES.blue || color === SERIES.green) ? SCOPE.trace : color };
   });
 
