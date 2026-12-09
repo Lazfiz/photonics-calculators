@@ -2,13 +2,13 @@ import WarningIcon from "./warning-icon";
 
 const HEADING = "Educational only, not compliance-grade";
 
-function Body() {
+function Body({ onPlacard = false }: { onPlacard?: boolean }) {
   return (
     <>
-      <p className="text-base font-semibold text-legend">
+      <p className={`text-base font-semibold ${onPlacard ? "" : "text-legend"}`}>
         These pages implement the published exposure limits for the cases each one states, but they are educational tools: no laser safety officer has signed them off.
       </p>
-      <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-6 text-legend-2 marker:text-signal">
+      <ul className={`mt-3 list-disc space-y-1 pl-5 text-sm leading-6 ${onPlacard ? "marker:text-ink" : "text-legend-2 marker:text-signal"}`}>
         <li>Do not use these results alone for PPE selection, NHZ / NOHD approval, controlled-area sign-off, enclosure/interlock approval, or formal classification.</li>
         <li>Always verify against ANSI Z136.1, IEC 60825-1, your local procedures, and the responsible laser safety officer / CLSO.</li>
       </ul>
@@ -16,8 +16,21 @@ function Body() {
   );
 }
 
+/** The laser-safety hub's version: the orange placard of direction B, in full at every width. */
+export function LaserSafetyPlacard() {
+  return (
+    <div role="note" aria-label={HEADING} className="placard">
+      <WarningIcon />
+      <div className="min-w-0">
+        <p className="mb-2 font-mono text-base font-bold uppercase tracking-wide">{HEADING}</p>
+        <Body onPlacard />
+      </div>
+    </div>
+  );
+}
+
 /**
- * The warning placard on every laser-safety page. On a phone it is one line that expands, so the first input is on the
+ * The warning panel on every laser-safety page. On a phone it is one line that expands, so the first input is on the
  * first screen (design audit item 12); from md up it is shown in full.
  */
 export default function LaserSafetyDisclaimer() {
