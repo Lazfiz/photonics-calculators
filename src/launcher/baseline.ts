@@ -1,10 +1,12 @@
 // The launcher's no-model baseline: the site search picks the calculator, plain code reads the numbers and units out
 // of the question and fills the page's inputs through its URL query (the keys `useURLState` reads). No model, no API
 // key, no network. It is the bar a model has to beat: `npx tsx scripts/launcher/score.ts` scores it on
-// `scripts/launcher/questions.json`. Script-only: nothing in the site imports it.
-import { rankCalculators } from "../../src/mcp/tools";
-import { findSchema } from "../../src/schemas";
-import type { CalculatorSchema, ChoiceSpec, InputSpec } from "../../src/schemas/types";
+// `scripts/launcher/questions.json`. `fillInputs` also reads the inputs for the Jev launcher (jev.ts), which only picks
+// the page. Server-side only: the launcher preview's API route imports it, no client component does.
+import { rankCalculators } from "../mcp/tools";
+import { T0_CELSIUS } from "../physics/constants";
+import { findSchema } from "../schemas";
+import type { CalculatorSchema, ChoiceSpec, InputSpec } from "../schemas/types";
 
 /** A unit as the question or a schema writes it: its dimension and its size in that dimension's base unit. */
 interface Unit {
@@ -112,7 +114,7 @@ const UNITS_CI = new Map<string, Unit>();
 for (const [spellings, dim, factor, ci] of UNIT_TABLE) {
   for (const s of spellings) {
     const key = s.normalize("NFKC");
-    const unit = s === "°C" || s === "C" || s === "degC" || s === "celsius" ? { dim, factor, offset: 273.15 } : { dim, factor };
+    const unit = s === "°C" || s === "C" || s === "degC" || s === "celsius" ? { dim, factor, offset: T0_CELSIUS } : { dim, factor };
     UNITS.set(key, unit);
     if (ci === "ci") UNITS_CI.set(key.toLowerCase(), unit);
   }
