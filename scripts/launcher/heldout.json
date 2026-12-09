@@ -1,0 +1,406 @@
+{
+  "about": "Held-out launcher questions, written after the Jev results on questions.json and never used to tune a launcher or its prompt: score on them, don't tune on them. Same format and tags as questions.json; more laser-eyewear (OD) and eye-safety phrasings.",
+  "questions": [
+    {
+      "id": "h-od-1",
+      "q": "What OD do my goggles need for a 500 mW 808 nm diode laser with a 4 mm beam?",
+      "expect": "laser-safety/optical-density",
+      "also": [
+        "laser-safety/od-requirements"
+      ],
+      "inputs": {
+        "power": 500,
+        "wavelength": 808,
+        "beamDiam": 4
+      },
+      "tags": []
+    },
+    {
+      "id": "h-od-2",
+      "q": "safety glasses rating for a 10 W fiber laser at 1070nm",
+      "expect": "laser-safety/optical-density",
+      "also": [
+        "laser-safety/od-requirements"
+      ],
+      "inputs": {
+        "power": 10000,
+        "wavelength": 1070
+      },
+      "tags": [
+        "units"
+      ]
+    },
+    {
+      "id": "h-od-3",
+      "q": "how much attenuation do I need in front of my eyes for 1 watt of 405 nm",
+      "expect": "laser-safety/optical-density",
+      "also": [
+        "laser-safety/od-requirements"
+      ],
+      "inputs": {
+        "power": 1000,
+        "wavelength": 405
+      },
+      "tags": [
+        "units",
+        "vague"
+      ]
+    },
+    {
+      "id": "h-od-4",
+      "q": "Optical density needed for a 2 W beam when the exposure limit I was given is 1 mW/cm² averaged over a 7 mm aperture",
+      "expect": "laser-safety/od-requirements",
+      "also": [
+        "laser-safety/optical-density"
+      ],
+      "inputs": {
+        "power": 2000,
+        "validatedMpeIrradiance": 0.001,
+        "aperture": 7
+      },
+      "tags": [
+        "units"
+      ]
+    },
+    {
+      "id": "h-od-5",
+      "q": "optcal densty for 200mw 1064",
+      "expect": "laser-safety/optical-density",
+      "also": [
+        "laser-safety/od-requirements"
+      ],
+      "inputs": {
+        "power": 200,
+        "wavelength": 1064
+      },
+      "tags": [
+        "typo"
+      ]
+    },
+    {
+      "id": "h-eye-1",
+      "q": "Is 1550 nm actually eye safe for a 10 mJ, 5 ns pulse?",
+      "expect": "laser-safety/eye-safe-wavelength",
+      "also": [
+        "laser-safety/mpe"
+      ],
+      "inputs": {
+        "pulseEnergy": 10,
+        "pulseWidth": 5
+      },
+      "tags": []
+    },
+    {
+      "id": "h-eye-2",
+      "q": "how long can I look at a 1 mW pointer before it hurts my eye",
+      "expect": "laser-safety/exposure-duration",
+      "also": [
+        "laser-safety/mpe",
+        "laser-safety/retinal-hazard"
+      ],
+      "inputs": {
+        "power": 1
+      },
+      "tags": [
+        "vague"
+      ]
+    },
+    {
+      "id": "h-eye-3",
+      "q": "maximum permissible exposure at 10.6 um for 10 seconds",
+      "expect": "laser-safety/mpe",
+      "inputs": {
+        "wavelength": 10600,
+        "exposure": 10
+      },
+      "tags": [
+        "units"
+      ]
+    },
+    {
+      "id": "h-eye-4",
+      "q": "is it dangerous to look at a 3 W 532 nm beam hitting a white card from 1 m away",
+      "expect": "laser-safety/diffuse-reflection",
+      "inputs": {
+        "power": 3000,
+        "wavelength": 532,
+        "viewingDistance": 1
+      },
+      "tags": [
+        "units"
+      ]
+    },
+    {
+      "id": "h-eye-5",
+      "q": "skin exposure limit for 20 W at 1064 nm, 5 mm spot, 1 s",
+      "expect": "laser-safety/skin-mpe",
+      "inputs": {
+        "power": 20000,
+        "wavelength": 1064,
+        "beamDiameter": 5,
+        "exposureTime": 1
+      },
+      "tags": [
+        "units"
+      ]
+    },
+    {
+      "id": "h-eye-6",
+      "q": "retinal hazard from 50 mW at 650nm, 2 mm beam, 0.25 s",
+      "expect": "laser-safety/retinal-hazard",
+      "also": [
+        "laser-safety/mpe"
+      ],
+      "inputs": {
+        "wavelength": 650,
+        "power": 50,
+        "beamDiam": 2,
+        "exposureTime": 0.25
+      },
+      "tags": []
+    },
+    {
+      "id": "h-nohd-1",
+      "q": "hazard distance for a 300 mW 445nm laser diode, 0.5 mrad divergence, 3 mm beam",
+      "expect": "laser-safety/nohd",
+      "inputs": {
+        "power": 300,
+        "wavelength": 445,
+        "divergence": 0.5,
+        "beamDia": 3
+      },
+      "tags": []
+    },
+    {
+      "id": "h-class-1",
+      "q": "which laser class is a 4.5 mW 635 nm module",
+      "expect": "laser-safety/classification",
+      "inputs": {
+        "power": 4.5,
+        "wavelength": 635
+      },
+      "tags": []
+    },
+    {
+      "id": "h-gauss-1",
+      "q": "Rayleigh range for a 0.5 mm waist radius at 633 nm",
+      "expect": "wave-optics/gaussian-beam",
+      "inputs": {
+        "waist": 500,
+        "wavelength": 633
+      },
+      "tags": [
+        "units"
+      ]
+    },
+    {
+      "id": "h-gauss-2",
+      "q": "beam size 5 m away if the waist is 200 microns at 1550",
+      "expect": "wave-optics/gaussian-beam",
+      "inputs": {
+        "waist": 200,
+        "wavelength": 1550,
+        "z": 5000
+      },
+      "tags": [
+        "units"
+      ]
+    },
+    {
+      "id": "h-m2-1",
+      "q": "M squared from a 1.2 mrad full-angle divergence and a 0.4 mm waist at 1064",
+      "expect": "wave-optics/m2-factor",
+      "inputs": {
+        "theta": 1.2,
+        "w0": 0.4,
+        "wavelength": 1064
+      },
+      "tags": []
+    },
+    {
+      "id": "h-vnum-1",
+      "q": "is a fibre with a 4.1 um core radius and NA 0.12 single mode at 1310 nm",
+      "expect": "fiber-optics/v-number",
+      "inputs": {
+        "coreRadius": 4.1,
+        "na": 0.12,
+        "wavelength": 1310
+      },
+      "tags": []
+    },
+    {
+      "id": "h-bend-1",
+      "q": "macrobend loss for 10 turns at 15 mm radius, 1550nm",
+      "expect": "fiber-optics/macro-bending-loss",
+      "inputs": {
+        "numBends": 10,
+        "bendRadius": 15,
+        "wavelength": 1550
+      },
+      "tags": []
+    },
+    {
+      "id": "h-disp-1",
+      "q": "pulse spreading over 80 km of fibre at 1550 nm with a 0.1 nm wide source",
+      "expect": "fiber-optics/chromatic-dispersion",
+      "inputs": {
+        "length": 80,
+        "wavelength": 1550,
+        "sourceLineWidth": 0.1
+      },
+      "tags": []
+    },
+    {
+      "id": "h-link-1",
+      "q": "Will a +3 dBm transmitter reach a -24 dBm receiver over 60 km at 0.22 dB/km?",
+      "expect": "fiber-optics/link-budget",
+      "inputs": {
+        "txPower": 3,
+        "rxSensitivity": -24,
+        "fiberLength": 60,
+        "fiberAttenuation": 0.22
+      },
+      "tags": []
+    },
+    {
+      "id": "h-res-1",
+      "q": "smallest feature a 1.4 NA oil objective can resolve at 520 nm",
+      "expect": "imaging/resolution",
+      "also": [
+        "imaging/airy-disk"
+      ],
+      "inputs": {
+        "na": 1.4,
+        "wavelength": 520
+      },
+      "tags": []
+    },
+    {
+      "id": "h-dof-1",
+      "q": "depth of field of a 0.25 NA 10x objective at 550 nm",
+      "expect": "imaging/dof",
+      "inputs": {
+        "na": 0.25,
+        "magnification": 10,
+        "wavelength": 550
+      },
+      "tags": []
+    },
+    {
+      "id": "h-fov-1",
+      "q": "field of view of a 13.3 x 13.3 mm sensor behind a 20x objective",
+      "expect": "imaging/fov-calculator",
+      "inputs": {
+        "sensorW": 13.3,
+        "sensorH": 13.3,
+        "mag": 20
+      },
+      "tags": []
+    },
+    {
+      "id": "h-ifov-1",
+      "q": "IFOV of 5 um pixels with a 100mm lens",
+      "expect": "imaging/pixel-fov",
+      "inputs": {
+        "pixelSizeUm": 5,
+        "focalLengthMm": 100
+      },
+      "tags": []
+    },
+    {
+      "id": "h-lens-1",
+      "q": "where does the image form for an object 300 mm from a 100 mm lens",
+      "expect": "imaging/image-distance",
+      "inputs": {
+        "objectDistMm": 300,
+        "focalLengthMm": 100
+      },
+      "tags": []
+    },
+    {
+      "id": "h-lidt-1",
+      "q": "my mirror is rated 10 J/cm2 at 10 ns; will it survive 50 mJ, 1 ns pulses in a 1 mm beam",
+      "expect": "materials/damage-threshold",
+      "inputs": {
+        "fRef": 10,
+        "tauRef": 10,
+        "tau": 1,
+        "energy": 0.05,
+        "diameter": 1
+      },
+      "tags": [
+        "units"
+      ]
+    },
+    {
+      "id": "h-raman-1",
+      "q": "where is the 1332 cm-1 diamond line with a 785 nm laser",
+      "expect": "spectroscopy/raman-shift",
+      "inputs": {
+        "laserWavelength": 785,
+        "ramanShiftCm": 1332
+      },
+      "tags": []
+    },
+    {
+      "id": "h-brew-1",
+      "q": "brewster polarizr with 6 plates n=1.5",
+      "expect": "polarization/brewster-polarizer",
+      "inputs": {
+        "plates": 6,
+        "n2": 1.5
+      },
+      "tags": [
+        "typo"
+      ]
+    },
+    {
+      "id": "h-peak-1",
+      "q": "average power 2 W at 10 kHz, what's the peak",
+      "expect": "laser-safety/peak-power",
+      "inputs": {
+        "avgPower": 2,
+        "repRate": 10000
+      },
+      "tags": [
+        "units"
+      ]
+    },
+    {
+      "id": "h-none-1",
+      "q": "cheapest supplier for 1064 nm laser line mirrors",
+      "expect": null,
+      "inputs": {},
+      "tags": [
+        "none"
+      ]
+    },
+    {
+      "id": "h-none-2",
+      "q": "should I buy a Thorlabs or a Newport power meter",
+      "expect": null,
+      "inputs": {},
+      "tags": [
+        "none"
+      ]
+    },
+    {
+      "id": "h-none-3",
+      "q": "write a laser safety SOP for our lab",
+      "expect": null,
+      "inputs": {},
+      "tags": [
+        "none"
+      ]
+    },
+    {
+      "id": "h-none-4",
+      "q": "design a 3x zoom lens with four elements",
+      "expect": null,
+      "inputs": {},
+      "tags": [
+        "none"
+      ]
+    }
+  ]
+}

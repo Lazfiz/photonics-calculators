@@ -1,13 +1,16 @@
-// Scores a launcher on the evaluation set: right calculator first (top 1) and in the first three (top 3), the inputs it
-// filled, and whether it declines the questions no calculator answers. Runs the no-model baseline (baseline.ts).
-//   npx tsx scripts/launcher/score.ts            # markdown report: scores, then every question it gets wrong
-//   npx tsx scripts/launcher/score.ts --json     # one JSON object per question, for comparing launchers
-//   npx tsx scripts/launcher/score.ts --decline=0  # when the baseline says "no calculator" (see launch)
-// A model launcher is scored the same way: give `scoreAll` a function with the signature of `launch`.
+// Scores a launcher on an evaluation set: right calculator first (top 1) and in the first three (top 3), the inputs it
+// filled, and whether it declines the questions no calculator answers.
+//   npx tsx scripts/launcher/score.ts                    # the no-model baseline on questions.json, as markdown
+//   npx tsx scripts/launcher/score.ts --set=heldout      # on heldout.json, the questions no launcher was tuned on
+//   npx tsx scripts/launcher/score.ts --launcher=jev     # Jev (src/launcher/jev.ts); needs TYPESAFE_API_KEY
+//   npx tsx scripts/launcher/score.ts --json             # one JSON object per question, for comparing launchers
+//   npx tsx scripts/launcher/score.ts --decline=0        # when the baseline says "no calculator" (see launch)
+// The Jev launcher takes a `fetchImpl`, so the tests score it against a fake API and CI never calls the real one.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { findSchema } from "../../src/schemas";
-import { launch, type LaunchResult } from "./baseline";
+import { launch, type LaunchResult } from "../../src/launcher/baseline";
+import { launchJev } from "../../src/launcher/jev";
 
 export interface Question {
   id: string;
@@ -21,8 +24,9 @@ export interface Question {
   tags: string[];
 }
 
-export function loadQuestions(): Question[] {
-  const path = fileURLToPath(new URL("./questions.json", import.meta.url));
+/** "questions": the 114 the baseline was built against. "heldout": written later, for scoring only, never for tuning. */
+export function loadQuestions(set: "questions" | "heldout" = "questions"): Question[] {
+  const path = fileURLToPath(new URL(`./${set}.json`, import.meta.url));
   return (JSON.parse(readFileSync(path, "utf8")) as { questions: Question[] }).questions;
 }
 
@@ -89,6 +93,24 @@ export function scoreAll(questions: Question[], run: (q: string) => LaunchResult
   return questions.map((question) => scoreOne(question, run(question.q)));
 }
 
+/** The same for a launcher that answers asynchronously (Jev), a few questions at a time. */
+export async function scoreAllAsync(
+  questions: Question[],
+  run: (q: string) => Promise<LaunchResult>,
+  concurrency = 4,
+): Promise<Scored[]> {
+  const scored: Scored[] = new Array(questions.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < questions.length) {
+      const i = next++;
+      scored[i] = scoreOne(questions[i], await run(questions[i].q));
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(concurrency, questions.length) }, worker));
+  return scored;
+}
+
 const pct = (n: number, d: number) => (d === 0 ? "—" : `${((100 * n) / d).toFixed(0)} %`);
 
 export function summary(scored: Scored[]) {
@@ -114,10 +136,10 @@ export function summary(scored: Scored[]) {
   };
 }
 
-function report(scored: Scored[]): string {
+function report(scored: Scored[], name = "Baseline"): string {
   const s = summary(scored);
   const lines = [
-    `| Measure | Baseline |`,
+    `| Measure | ${name} |`,
     `|---|---|`,
     `| Right calculator first (top 1), ${s.answerable} answerable questions | ${s.top1} (${pct(s.top1, s.answerable)}) |`,
     `| Right calculator in the first 3 (top 3) | ${s.top3} (${pct(s.top3, s.answerable)}) |`,
@@ -151,8 +173,18 @@ function report(scored: Scored[]): string {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   // --decline=0 declines only when the search finds nothing; --decline=1 whenever no page has every word.
-  const decline = Number(process.argv.find((a) => a.startsWith("--decline="))?.split("=")[1] ?? 0);
-  const scored = scoreAll(loadQuestions(), (q) => launch(q, decline));
-  if (process.argv.includes("--json")) for (const x of scored) console.log(JSON.stringify(x));
-  else console.log(report(scored));
+  const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split("=")[1];
+  const decline = Number(arg("decline") ?? 0);
+  const set = arg("set") === "heldout" ? "heldout" : "questions";
+  const questions = loadQuestions(set);
+  const jev = arg("launcher") === "jev";
+  const apiKey = process.env.TYPESAFE_API_KEY;
+  if (jev && !apiKey) throw new Error("--launcher=jev needs TYPESAFE_API_KEY in the environment");
+  const scoring = jev
+    ? scoreAllAsync(questions, (q) => launchJev(q, { apiKey: apiKey!, timeoutMs: 30_000, retries: 3 }))
+    : Promise.resolve(scoreAll(questions, (q) => launch(q, decline)));
+  void scoring.then((scored) => {
+    if (process.argv.includes("--json")) for (const x of scored) console.log(JSON.stringify(x));
+    else console.log(report(scored, jev ? "Jev" : "Baseline"));
+  });
 }
