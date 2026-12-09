@@ -53,7 +53,7 @@ export default function LinearModeAPDPage() {
   const snrChart = [
     { x: gains, y: curves.map((p) => p.snr), type: "scatter" as const, mode: "lines" as const, name: "SNR", line: { color: "#34d399", width: 2 } },
     { x: [mOptShown, mOptShown], y: [0, snrMax], type: "scatter" as const, mode: "lines" as const, name: `M_opt = ${mOptShown.toFixed(1)}`, line: { color: "#9ca3af", width: 1, dash: "dot" as const } },
-    { x: gains, y: gains.map((g) => excessNoiseFactor(g, k)), type: "scatter" as const, mode: "lines" as const, name: "F(M)", line: { color: "#a78bfa", width: 2, dash: "dash" as const }, yaxis: "y2" },
+    { x: gains, y: gains.map((g) => excessNoiseFactor(g, k)), type: "scatter" as const, mode: "lines" as const, name: "F(M)", line: { color: "#c77a4a", width: 2, dash: "dash" as const }, yaxis: "y2" },
   ];
 
   return (

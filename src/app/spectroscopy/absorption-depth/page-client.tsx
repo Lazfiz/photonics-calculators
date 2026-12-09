@@ -62,7 +62,7 @@ export default function AbsorptionDepthPage() {
     if (!(delta > 0 && Number.isFinite(delta))) return [];
     const zs = Array.from({ length: 201 }, (_, i) => (i / 200) * 5 * delta);
     return [
-      { x: zs.map((z) => r6(z * zScale)), y: zs.map((z) => r6(Math.exp(-alpha * z))), type: "scatter", mode: "lines", name: "I(z)/I₀", line: { color: "#818cf8", width: 2 } },
+      { x: zs.map((z) => r6(z * zScale)), y: zs.map((z) => r6(Math.exp(-alpha * z))), type: "scatter", mode: "lines", name: "I(z)/I₀", line: { color: "#4a9fe8", width: 2 } },
       { x: [r6(delta * zScale)], y: [r6(Math.exp(-1))], type: "scatter", mode: "markers", name: "z = δ, 1/e", line: { color: "#fbbf24" }, marker: { color: "#fbbf24", size: 10 } },
     ];
   })();

@@ -7,7 +7,7 @@
 export const LOG_FLOOR = 1e-300;
 
 /** Trace colours in order (Plotly-like), indexed by the trace's position in the chart. */
-export const PALETTE = ["#60a5fa", "#f97316", "#10b981", "#8b5cf6", "#ef4444", "#06b6d4", "#eab308", "#ec4899"];
+export const PALETTE = ["#60a5fa", "#f97316", "#10b981", "#c77a4a", "#ef4444", "#06b6d4", "#eab308", "#ec4899"];
 
 /** Tick and legend label font size in px (the UI rule's minimum). */
 export const TICK_FONT = 11;

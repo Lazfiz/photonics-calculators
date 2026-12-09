@@ -24,7 +24,7 @@ function spectrumSeries(phiMax: number, shape: PulseShape, t0: number) {
   const toTHz = (o: number) => round6(o / t0 / (2 * Math.PI) * 1e-12);
   return [
     { name: "Input (transform limited)", color: "#9ca3af", dashed: true, points: keep.map((i) => ({ x: toTHz(s.omegaT0[i]), y: round6dp(s.input[i]) })) },
-    { name: "After SPM", color: "#a78bfa", points: keep.map((i) => ({ x: toTHz(s.omegaT0[i]), y: round6dp(s.output[i]) })) },
+    { name: "After SPM", color: "#c77a4a", points: keep.map((i) => ({ x: toTHz(s.omegaT0[i]), y: round6dp(s.output[i]) })) },
   ];
 }
 

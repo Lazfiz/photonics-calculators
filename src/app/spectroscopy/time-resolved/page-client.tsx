@@ -64,7 +64,7 @@ export default function TimeResolvedPage() {
 
   const chart = [
     { x: tNs, y: single.map(logY), type: "scatter", mode: "lines", name: "IRF ⊗ decay, one pulse", line: { color: "#60a5fa", width: 2 } },
-    { x: tNs, y: train.map(logY), type: "scatter", mode: "lines", name: `IRF ⊗ decay, ${fmt(rep / 1e6, 3)} MHz`, line: { color: "#a78bfa", width: 2, dash: "dash" } },
+    { x: tNs, y: train.map(logY), type: "scatter", mode: "lines", name: `IRF ⊗ decay, ${fmt(rep / 1e6, 3)} MHz`, line: { color: "#c77a4a", width: 2, dash: "dash" } },
     { x: tNs, y: intrinsic.map(logY), type: "scatter", mode: "lines", name: "Intrinsic decay", line: { color: "#f59e0b", dash: "dot" } },
     ...(sigma > 0 ? [{ x: tNs, y: irfCurve.map(logY), type: "scatter", mode: "lines", name: "IRF", line: { color: "#f87171", dash: "dot" } }] : []),
   ];

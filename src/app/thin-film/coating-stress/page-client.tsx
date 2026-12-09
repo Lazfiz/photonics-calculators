@@ -50,7 +50,7 @@ export default function CoatingStressPage() {
     const thicknesses = Array.from({ length: 101 }, (_, i) => (i * dMax) / 100);
     return [{
       x: thicknesses, y: thicknesses.map((d) => curvature.perLayer(d) * numLayers),
-      type: "scatter", mode: "lines", name: "κ", line: { color: "#a78bfa" },
+      type: "scatter", mode: "lines", name: "κ", line: { color: "#c77a4a" },
     }];
   }, [curvature, numLayers, dFilm]);
 

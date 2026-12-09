@@ -79,7 +79,7 @@ export default function NearInfraredPage() {
   const hbNm = Array.from({ length: 176 }, (_, i) => 650 + 2 * i);
   const hbSpectra = [
     { x: hbNm, y: hbNm.map((nm) => r6(hbExtinction(nm * 1e-9).hbo2 * 10)), type: "scatter", mode: "lines", name: "HbO₂", line: { color: "#f87171", width: 2 } },
-    { x: hbNm, y: hbNm.map((nm) => r6(hbExtinction(nm * 1e-9).hbr * 10)), type: "scatter", mode: "lines", name: "HbR", line: { color: "#818cf8", width: 2 } },
+    { x: hbNm, y: hbNm.map((nm) => r6(hbExtinction(nm * 1e-9).hbr * 10)), type: "scatter", mode: "lines", name: "HbR", line: { color: "#4a9fe8", width: 2 } },
     { x: [l1, l1], y: [0, 4000], type: "scatter", mode: "lines", name: `λ₁ = ${l1} nm`, line: { color: "#fbbf24", width: 1, dash: "dash" } },
     { x: [l2, l2], y: [0, 4000], type: "scatter", mode: "lines", name: `λ₂ = ${l2} nm`, line: { color: "#34d399", width: 1, dash: "dash" } },
   ];

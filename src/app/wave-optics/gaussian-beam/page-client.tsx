@@ -42,7 +42,7 @@ export default function GaussianBeamPage() {
     { name: "Distance z", color: "#facc15", showPoints: true, points: [{ x: round6(z_mm), y: round6(w_um) }] },
   ];
   const gouy = [
-    { name: "Gouy phase ψ(z)", color: "#a78bfa", points: zs.map((x) => ({ x: round6(x), y: round6(gouyPhase(beam, x * 1e-3) * deg) })) },
+    { name: "Gouy phase ψ(z)", color: "#c77a4a", points: zs.map((x) => ({ x: round6(x), y: round6(gouyPhase(beam, x * 1e-3) * deg) })) },
     { name: "Distance z", color: "#facc15", showPoints: true, points: [{ x: round6(z_mm), y: round6(psiDeg) }] },
   ];
 

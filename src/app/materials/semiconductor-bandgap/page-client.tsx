@@ -8,8 +8,8 @@ import { SEMICONDUCTOR_GAPS, type SemiconductorGap, type SemiconductorId } from 
 import { T0_CELSIUS } from "../../../physics/constants";
 
 const COLORS: Record<SemiconductorId, string> = {
-  GaAs: "#f87171", InP: "#60a5fa", GaP: "#34d399", Si: "#f59e0b", Ge: "#a78bfa",
-  InAs: "#ec4899", GaSb: "#84cc16", InSb: "#fb923c", GaN: "#06b6d4", InGaAs: "#e879f9",
+  GaAs: "#f87171", InP: "#60a5fa", GaP: "#34d399", Si: "#f59e0b", Ge: "#c77a4a",
+  InAs: "#ec4899", GaSb: "#84cc16", InSb: "#fb923c", GaN: "#06b6d4", InGaAs: "#c77a4a",
 };
 // Band-gap sets live in materials/bandgap.ts (Si, Ge: Sze 1981; III–V: Vurgaftman et al. 2001; GaP is its X (indirect) gap).
 const SEMICONDUCTORS: Record<string, SemiconductorGap & { color: string }> = Object.fromEntries(

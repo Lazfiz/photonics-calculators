@@ -136,7 +136,7 @@ export default function DielectricHRPage() {
 
       {dispersion && (
         <ChartPanel title="Dispersion on reflection, inside the stop band" data={[
-          { x: dispersion.x, y: dispersion.gd, type: "scatter", mode: "lines", name: "GD (fs)", line: { color: "#a78bfa" } },
+          { x: dispersion.x, y: dispersion.gd, type: "scatter", mode: "lines", name: "GD (fs)", line: { color: "#c77a4a" } },
           { x: dispersion.x, y: dispersion.gdd, type: "scatter", mode: "lines", name: "GDD (fs²)", yaxis: "y2", line: { color: "#fbbf24" } },
         ]} layout={{
           paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#9ca3af" },

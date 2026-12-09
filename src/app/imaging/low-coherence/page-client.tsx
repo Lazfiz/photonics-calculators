@@ -69,7 +69,7 @@ export default function LowCoherencePage() {
 
   const rsAxis = Array.from({ length: 61 }, (_, i) => 10 ** (-6 + i * 0.1));
   const visChart = [
-    { x: rsAxis, y: rsAxis.map((r) => fringeVisibility(Rr, r)), type: "scatter" as const, mode: "lines" as const, name: "V", line: { color: "#a78bfa" } },
+    { x: rsAxis, y: rsAxis.map((r) => fringeVisibility(Rr, r)), type: "scatter" as const, mode: "lines" as const, name: "V", line: { color: "#c77a4a" } },
     { x: [Rs], y: [V], type: "scatter" as const, mode: "markers" as const, name: "Current", marker: { color: "#f87171", size: 10 } },
   ];
 

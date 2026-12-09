@@ -40,7 +40,7 @@ export default function DigitalHolographyPage() {
 
   const zAxis = Array.from({ length: 121 }, (_, i) => (i + 1) * (Math.max(2 * zMin, 1.2 * z) * 1e3) / 121);
   const pitchChart = [
-    { x: zAxis, y: zAxis.map((d) => fresnelReconstructionPitch(lambda, d * 1e-3, N, dx) * 1e6), type: "scatter" as const, mode: "lines" as const, name: "λz/(NΔx)", line: { color: "#a78bfa" } },
+    { x: zAxis, y: zAxis.map((d) => fresnelReconstructionPitch(lambda, d * 1e-3, N, dx) * 1e6), type: "scatter" as const, mode: "lines" as const, name: "λz/(NΔx)", line: { color: "#c77a4a" } },
     { x: [zAxis[0], zAxis[zAxis.length - 1]], y: [pitchUm, pitchUm], type: "scatter" as const, mode: "lines" as const, name: "Sensor pixel Δx", line: { color: "#60a5fa", dash: "dot" } },
     { x: [zMin * 1e3, zMin * 1e3], y: [0, fresnelReconstructionPitch(lambda, zAxis[zAxis.length - 1] * 1e-3, N, dx) * 1e6], type: "scatter" as const, mode: "lines" as const, name: "In-line z_min", line: { color: "#facc15", dash: "dash" } },
     { x: [zMm], y: [pitch * 1e6], type: "scatter" as const, mode: "markers" as const, name: "Current", marker: { color: "#f87171", size: 10 } },

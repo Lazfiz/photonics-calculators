@@ -35,7 +35,7 @@ export default function AiryDiskPage() {
   const rs = Array.from({ length: 151 }, (_, i) => i * 0.02);
   const profileSeries = [
     { name: "Intensity [2J₁(v)/v]²", color: "#60a5fa", points: rs.map((x) => ({ x, y: airyIntensity(x * BESSEL_J1_FIRST_ZERO) })) },
-    { name: "Encircled energy", color: "#a78bfa", points: rs.map((x) => ({ x, y: encircledEnergyAiry(x * BESSEL_J1_FIRST_ZERO) })) },
+    { name: "Encircled energy", color: "#c77a4a", points: rs.map((x) => ({ x, y: encircledEnergyAiry(x * BESSEL_J1_FIRST_ZERO) })) },
   ];
 
   return (

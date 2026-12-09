@@ -17,7 +17,7 @@ import {
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 const show = (x: number, text: () => string) => (Number.isFinite(x) ? text() : "—");
 const IDS = Object.keys(XRAY_MATERIALS) as XRayMaterialId[];
-const COLORS = ["#60a5fa", "#f87171", "#34d399", "#fbbf24", "#a78bfa", "#fb923c", "#f472b6", "#22d3ee", "#a3e635", "#e5e7eb"];
+const COLORS = ["#60a5fa", "#f87171", "#34d399", "#fbbf24", "#c77a4a", "#fb923c", "#f472b6", "#22d3ee", "#a3e635", "#e5e7eb"];
 // 300 log-spaced energies, 1–30 keV (the range of the Henke tables)
 const CHART_E = Array.from({ length: 300 }, (_, i) => HENKE_E_MIN * (HENKE_E_MAX / HENKE_E_MIN) ** (i / 299));
 const round = (x: number) => Number(x.toPrecision(5));

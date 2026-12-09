@@ -55,7 +55,7 @@ export default function DetectivityPage() {
     const finite = (d: number) => (Number.isFinite(d) ? d : 0);
     return [
       { x: wl, y: wl.map(w => finite(dStarDetector(responsivityAtWl(w), darkCurrent, r0a, temperature))), type: "scatter", mode: "lines", name: "Detector D*", line: { color: "#60a5fa", width: 2 } },
-      { x: wl, y: wl.map(w => finite(dStar(responsivityAtWl(w), totalNoise))), type: "scatter", mode: "lines", name: "System D* (incl. R_L)", line: { color: "#a78bfa", width: 2, dash: "dash" } },
+      { x: wl, y: wl.map(w => finite(dStar(responsivityAtWl(w), totalNoise))), type: "scatter", mode: "lines", name: "System D* (incl. R_L)", line: { color: "#c77a4a", width: 2, dash: "dash" } },
     ];
   })();
 
@@ -69,7 +69,7 @@ export default function DetectivityPage() {
     const pos = (d: number) => (Number.isFinite(d) && d > 0 ? d : null);
     return [
       { x: temps, y: det.map(pos), type: "scatter", mode: "lines", name: "Detector D*", line: { color: "#f87171", width: 2 } },
-      { x: temps, y: sys.map(pos), type: "scatter", mode: "lines", name: "System D* (incl. R_L)", line: { color: "#a78bfa", width: 2, dash: "dash" } },
+      { x: temps, y: sys.map(pos), type: "scatter", mode: "lines", name: "System D* (incl. R_L)", line: { color: "#c77a4a", width: 2, dash: "dash" } },
     ];
   })();
 

@@ -93,7 +93,7 @@ export default function DyeLaserResonatorPage() {
   const profileSeries = [
     {
       name: "TEM₀₀ radius w(z)",
-      color: "#a78bfa",
+      color: "#c77a4a",
       points: Number.isFinite(mode.w0)
         ? Array.from({ length: 201 }, (_, i) => {
             const z = (L * i) / 200;

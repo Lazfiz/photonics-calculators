@@ -65,8 +65,8 @@ export default function ApertureAveragingPage() {
       { type: "scatter", mode: "lines", x, y: d2s.map((d) => hardApertureFactor(d)), name: "plane, hard aperture", line: { color: "#22c55e", width: 2 } },
       { type: "scatter", mode: "lines", x, y: d2s.map((d) => weakApertureFactor(d, "plane")), name: "plane, Gaussian aperture", line: { color: "#06b6d4", width: 2 } },
       { type: "scatter", mode: "lines", x, y: d2s.map((d) => andrewsApertureFactor(d, "plane")), name: "plane, Andrews 1992", line: { color: "#06b6d4", dash: "dash" } },
-      { type: "scatter", mode: "lines", x, y: d2s.map((d) => weakApertureFactor(d, "spherical")), name: "spherical, Gaussian aperture", line: { color: "#a855f7", width: 2 } },
-      { type: "scatter", mode: "lines", x, y: d2s.map((d) => andrewsApertureFactor(d, "spherical")), name: "spherical, Andrews 1992", line: { color: "#a855f7", dash: "dash" } },
+      { type: "scatter", mode: "lines", x, y: d2s.map((d) => weakApertureFactor(d, "spherical")), name: "spherical, Gaussian aperture", line: { color: "#c77a4a", width: 2 } },
+      { type: "scatter", mode: "lines", x, y: d2s.map((d) => andrewsApertureFactor(d, "spherical")), name: "spherical, Andrews 1992", line: { color: "#c77a4a", dash: "dash" } },
       ...(rxDiameter > 0 ? [{
         type: "scatter", mode: "markers", name: "Current", x: [rxDiameter],
         y: [(hard ? hardApertureFactor : (d: number) => weakApertureFactor(d, "plane"))(apertureParameter(lambda, L, rxDiameter * 1e-2))],

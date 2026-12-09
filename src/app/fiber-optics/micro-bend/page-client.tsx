@@ -47,7 +47,7 @@ export default function MicroBendPage() {
     const y = exact.y;
     const Lc_mm = criticalPeriod(fiber, lambda, mode) * 1e3;
     const traces: Record<string, unknown>[] = [
-      { ...exact, type: "scatter" as const, mode: "lines" as const, name: "Exact LP01 field", line: { color: "#a78bfa", width: 2 } },
+      { ...exact, type: "scatter" as const, mode: "lines" as const, name: "Exact LP01 field", line: { color: "#c77a4a", width: 2 } },
       { ...curve(gaussianMicrobendLoss), type: "scatter" as const, mode: "lines" as const, name: "Gaussian mode (Petermann)", line: { color: "#34d399", width: 1.5, dash: "dash" as const } },
     ];
     if (y.length > 0 && Number.isFinite(Lc_mm)) {

@@ -40,7 +40,7 @@ export default function GratingEfficiencyPage() {
     const x = Array.from({ length: 401 }, (_, i) => lo + ((hi - lo) * i) / 400);
     const traces: Record<string, unknown>[] = [
       { x: x.map((l) => l * 1e9), y: x.map((l) => r6(littrowBlazeEfficiency(l, d, order, phi))), type: "scatter", mode: "lines",
-        name: `Order ${order} (scalar)`, line: { color: "#c084fc", width: 2 } },
+        name: `Order ${order} (scalar)`, line: { color: "#c77a4a", width: 2 } },
     ];
     for (const l of littrowRayleighWavelengths(d, order, lo).filter((l) => l <= hi).slice(0, 3)) {
       traces.push({ x: [l * 1e9, l * 1e9], y: [0, 1.05], type: "scatter", mode: "lines", name: `Rayleigh ${(l * 1e9).toFixed(1)} nm`,

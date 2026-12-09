@@ -49,7 +49,7 @@ export default function PenetrationDepthPage() {
     if (!Number.isFinite(dp)) return [];
     const zs = Array.from({ length: 201 }, (_, i) => (i / 200) * 5 * dp);
     return [
-      { x: zs.map((z) => r6(z * zScale)), y: zs.map((z) => r6(Math.exp(-z / dp))), type: "scatter", mode: "lines", name: "Intensity", line: { color: "#818cf8", width: 2 } },
+      { x: zs.map((z) => r6(z * zScale)), y: zs.map((z) => r6(Math.exp(-z / dp))), type: "scatter", mode: "lines", name: "Intensity", line: { color: "#4a9fe8", width: 2 } },
       { x: zs.map((z) => r6(z * zScale)), y: zs.map((z) => r6(Math.exp(-z / (2 * dp)))), type: "scatter", mode: "lines", name: "|Field|", line: { color: "#f472b6", width: 2, dash: "dash" } },
       { x: [r6(dp * zScale)], y: [r6(Math.exp(-1))], type: "scatter", mode: "markers", name: "z = d_p", line: { color: "#fbbf24" }, marker: { color: "#fbbf24", size: 10 } },
     ];

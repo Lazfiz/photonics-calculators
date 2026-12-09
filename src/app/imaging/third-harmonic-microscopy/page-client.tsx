@@ -31,7 +31,7 @@ export default function ThirdHarmonicMicroscopyPage() {
     const depths = Array.from({ length: 81 }, (_, i) => i * 25);
     const f = (d: number) => ballisticFraction(d * 1e-6, scatteringCoeff * 100);
     return [
-      { x: depths, y: depths.map((d) => aboveFloor(f(d) ** 3)), type: "scatter", mode: "lines", name: "THG ∝ P³", line: { color: "#a78bfa" } },
+      { x: depths, y: depths.map((d) => aboveFloor(f(d) ** 3)), type: "scatter", mode: "lines", name: "THG ∝ P³", line: { color: "#c77a4a" } },
       { x: depths, y: depths.map((d) => aboveFloor(f(d) ** 2)), type: "scatter", mode: "lines", name: "SHG ∝ P² (ref)", line: { color: "#34d399", dash: "dash" } },
       { x: depths, y: depths.map((d) => aboveFloor(f(d))), type: "scatter", mode: "lines", name: "Ballistic power", line: { color: "#60a5fa", dash: "dot" } },
     ];
@@ -42,7 +42,7 @@ export default function ThirdHarmonicMicroscopyPage() {
     const hi = Math.min(500, power * 10);
     const powers = Array.from({ length: 61 }, (_, i) => lo * (hi / lo) ** (i / 60));
     return [
-      { x: powers, y: powers.map((p) => (p / power) ** 3), type: "scatter", mode: "lines", name: "THG ∝ P³", line: { color: "#a78bfa" } },
+      { x: powers, y: powers.map((p) => (p / power) ** 3), type: "scatter", mode: "lines", name: "THG ∝ P³", line: { color: "#c77a4a" } },
       { x: powers, y: powers.map((p) => (p / power) ** 2), type: "scatter", mode: "lines", name: "SHG ∝ P²", line: { color: "#34d399", dash: "dash" } },
       { x: [power], y: [1], type: "scatter", mode: "markers", name: "Current", marker: { color: "#f87171", size: 12 } },
     ];

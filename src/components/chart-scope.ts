@@ -72,7 +72,7 @@ function walk(value: unknown, path: string[]): unknown {
 }
 
 /** The colours SimpleChart gives traces that name none (chart-axes PALETTE), in the same order. */
-const DEFAULT_ORDER = ["#60a5fa", "#f97316", "#10b981", "#8b5cf6", "#ef4444", "#06b6d4", "#eab308", "#ec4899"];
+const DEFAULT_ORDER = ["#60a5fa", "#f97316", "#10b981", "#c77a4a", "#ef4444", "#06b6d4", "#eab308", "#ec4899"];
 const FIELDS = new Set(["heatmap", "contour", "surface", "histogram2d", "histogram2dcontour"]);
 
 /**

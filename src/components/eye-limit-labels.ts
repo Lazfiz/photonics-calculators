@@ -11,9 +11,9 @@ export const LIMIT_LABELS: Record<EyeLimitKind, string> = {
 };
 
 export const LIMIT_COLORS: Record<EyeLimitKind, string> = {
-  cornealUv: "#c084fc",
+  cornealUv: "#c77a4a",
   retinalThermal: "#60a5fa",
-  retinalPhotochemical: "#a78bfa",
+  retinalPhotochemical: "#7dff9b",
   anteriorSegment: "#34d399",
   cornealIr: "#fbbf24",
 };

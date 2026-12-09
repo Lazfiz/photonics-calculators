@@ -41,7 +41,7 @@ export default function DepthOfFieldPage() {
     { x: nas, y: curves.map((c) => c.total / um), type: "scatter" as const, mode: "lines" as const, name: "Total", line: { color: "#60a5fa" } },
     { x: nas, y: curves.map((c) => c.wave / um), type: "scatter" as const, mode: "lines" as const, name: "Wave term λ₀n/NA²", line: { color: "#34d399", dash: "dash" } },
     { x: nas, y: curves.map((c) => c.detector / um), type: "scatter" as const, mode: "lines" as const, name: "Detector term ne/(M·NA)", line: { color: "#fbbf24", dash: "dash" } },
-    { x: nas, y: nas.map((a) => quarterWaveDepth(lambdaNm * nm, n, a) / um), type: "scatter" as const, mode: "lines" as const, name: "Wave term, non-paraxial", line: { color: "#a78bfa", dash: "dot" } },
+    { x: nas, y: nas.map((a) => quarterWaveDepth(lambdaNm * nm, n, a) / um), type: "scatter" as const, mode: "lines" as const, name: "Wave term, non-paraxial", line: { color: "#c77a4a", dash: "dot" } },
     { x: [na], y: [dof.total / um], type: "scatter" as const, mode: "markers" as const, name: "Current", marker: { color: "#facc15", size: 9 } },
   ];
 

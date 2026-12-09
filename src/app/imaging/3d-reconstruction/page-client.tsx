@@ -56,7 +56,7 @@ export default function Reconstruction3DPage() {
   const spacings = Array.from({ length: 40 }, (_, i) => sliceSpacing * 0.2 * 15 ** (i / 39)); // log-spaced, 0.2x to 3x the step
   const stackDepth = numSlices * sliceSpacing;
   const samplingChart = [
-    { x: spacings, y: spacings.map((s) => (Math.round(stackDepth / s) * pixelsPerSide ** 2) / 1e6), type: "scatter", mode: "lines" as const, name: "Voxels for the same depth (M)", line: { color: "#a78bfa", width: 2 } },
+    { x: spacings, y: spacings.map((s) => (Math.round(stackDepth / s) * pixelsPerSide ** 2) / 1e6), type: "scatter", mode: "lines" as const, name: "Voxels for the same depth (M)", line: { color: "#c77a4a", width: 2 } },
     { x: [sliceSpacing], y: [totalVoxels / 1e6], type: "scatter", mode: "markers" as const, name: "Current", marker: { color: "#f87171", size: 10 } },
   ];
 

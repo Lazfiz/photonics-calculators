@@ -78,7 +78,7 @@ export default function ShackHartmannPage() {
     const counts = Array.from({ length: 41 }, (_, i) => 10 ** (Math.log10(cLo) + ((Math.log10(cHi) - Math.log10(cLo)) * i) / 40));
     return [
       { x: counts, y: counts.map((nPh) => centroidPrecision(lam, fl, pitch, shape, nPh) * 1e6), type: "scatter", mode: "lines", name: "σ_centroid (µm)", line: { color: "#60a5fa", width: 2 } },
-      { x: counts, y: counts.map((nPh) => ((centroidPrecision(lam, fl, pitch, shape, nPh) * pitch) / fl) * 1e9), type: "scatter", mode: "lines", name: "Wavefront noise (nm)", line: { color: "#a78bfa", width: 2, dash: "dash" } },
+      { x: counts, y: counts.map((nPh) => ((centroidPrecision(lam, fl, pitch, shape, nPh) * pitch) / fl) * 1e9), type: "scatter", mode: "lines", name: "Wavefront noise (nm)", line: { color: "#c77a4a", width: 2, dash: "dash" } },
       { x: [photons], y: [sigmaC * 1e6], type: "scatter", mode: "markers", name: "Current (µm)", marker: { color: "#fbbf24", size: 11 } },
       { x: [photons], y: [sigmaW * 1e9], type: "scatter", mode: "markers", name: "Current (nm)", marker: { color: "#fbbf24", size: 11, symbol: "diamond" } },
     ];

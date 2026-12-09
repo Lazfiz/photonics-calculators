@@ -50,7 +50,7 @@ export default function BeamWanderPage() {
     const xs = Array.from({ length: n }, (_, i) => 10 ** (-18 + (7 * i) / (n - 1))); // 1e-18 .. 1e-11
     return [{
       type: "scatter", mode: "lines", x: xs, y: xs.map((c) => Math.sqrt(beamWanderVarianceDiffracting(c, L, W0, lambda)) * 100),
-      name: "rms wander", line: { color: "#a78bfa", width: 2 },
+      name: "rms wander", line: { color: "#c77a4a", width: 2 },
     }, {
       type: "scatter", mode: "markers", x: [cn2], y: [Math.sqrt(beamWanderVarianceDiffracting(cn2, L, W0, lambda)) * 100],
       name: "Current", marker: { color: "#facc15", size: 10 },
@@ -65,8 +65,8 @@ export default function BeamWanderPage() {
     const kHi = Math.max(10, pathLength * 10);
     const kms = Array.from({ length: n }, (_, i) => kLo * (kHi / kLo) ** (i / (n - 1))); // log-spaced
     return [
-      { type: "scatter", mode: "lines", x: kms, y: kms.map((k) => Math.sqrt(beamWanderVarianceDiffracting(cn2, k * 1e3, W0, lambda)) * 100), name: "rms wander", line: { color: "#a78bfa", width: 2 } },
-      { type: "scatter", mode: "lines", x: kms, y: kms.map((k) => Math.sqrt(beamWanderVariance(cn2, k * 1e3, W0)) * 100), name: "wander without diffraction (W₀ form)", line: { color: "#a78bfa", dash: "dot" } },
+      { type: "scatter", mode: "lines", x: kms, y: kms.map((k) => Math.sqrt(beamWanderVarianceDiffracting(cn2, k * 1e3, W0, lambda)) * 100), name: "rms wander", line: { color: "#c77a4a", width: 2 } },
+      { type: "scatter", mode: "lines", x: kms, y: kms.map((k) => Math.sqrt(beamWanderVariance(cn2, k * 1e3, W0)) * 100), name: "wander without diffraction (W₀ form)", line: { color: "#c77a4a", dash: "dot" } },
       { type: "scatter", mode: "lines", x: kms, y: kms.map((k) => beamRadius(W0, lambda, k * 1e3) * 100), name: "beam radius W(L)", line: { color: "#3b82f6", dash: "dash" } },
       { type: "scatter", mode: "markers", x: [pathLength], y: [Math.sqrt(beamWanderVarianceDiffracting(cn2, pathLength * 1e3, W0, lambda)) * 100],
         name: "Current wander", marker: { color: "#facc15", size: 10 } },

@@ -42,7 +42,7 @@ export default function PhotodiodeTiaNoisePage() {
     { x: freqs, y: spot.map(s => toFa(s.current)), type: "scatter", mode: "lines", name: "i_n", line: { color: "#f87171" } },
     { x: freqs, y: spot.map(s => toFa(s.johnson)), type: "scatter", mode: "lines", name: "Johnson (R_f)", line: { color: "#fbbf24" } },
     { x: freqs, y: spot.map(s => toFa(s.voltage)), type: "scatter", mode: "lines", name: "e_n/R_f", line: { color: "#60a5fa" } },
-    { x: freqs, y: spot.map(s => toFa(s.capacitive)), type: "scatter", mode: "lines", name: "e_n·2πf·C_S", line: { color: "#a78bfa" } },
+    { x: freqs, y: spot.map(s => toFa(s.capacitive)), type: "scatter", mode: "lines", name: "e_n·2πf·C_S", line: { color: "#c77a4a" } },
     { x: freqs, y: spot.map(s => toFa(s.total)), type: "scatter", mode: "lines", name: "Total", line: { color: "#34d399", dash: "dash" } },
   ];
 

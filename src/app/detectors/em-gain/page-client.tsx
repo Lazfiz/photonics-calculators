@@ -39,7 +39,7 @@ export default function EmGainPage() {
   }));
   chartData.push({ x: [1, 1e4], y: [1, 1], type: "scatter" as const, mode: "lines" as const, name: "No benefit", line: { color: "#9ca3af", dash: "dash" } });
   if (Number.isFinite(emBenefit)) {
-    chartData.push({ x: [emGain], y: [emBenefit], type: "scatter" as const, mode: "markers" as const, name: "Current", marker: { color: "#c084fc", size: 10 } });
+    chartData.push({ x: [emGain], y: [emBenefit], type: "scatter" as const, mode: "markers" as const, name: "Current", marker: { color: "#c77a4a", size: 10 } });
   }
 
   return (

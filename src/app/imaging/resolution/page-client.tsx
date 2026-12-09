@@ -26,7 +26,7 @@ export default function ResolutionPage() {
 
   // Curves run up to just below min(n, 1.8): the formulas need NA < n.
   const wavelengths = [400, 500, 550, 600, 700];
-  const colors = ["#60a5fa", "#34d399", "#fbbf24", "#f87171", "#c084fc"];
+  const colors = ["#60a5fa", "#34d399", "#fbbf24", "#f87171", "#c77a4a"];
   const naLo = Math.min(0.1, na);
   const naHi = Math.min(n, 1.8) * 0.999;
   const nas = Array.from({ length: 141 }, (_, i) => naLo + ((naHi - naLo) * i) / 140);

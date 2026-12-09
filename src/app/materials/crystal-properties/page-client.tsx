@@ -67,7 +67,7 @@ function walkoffChart(no: number, ne: number, angle: number, rho: number) {
 function rotationChart(lambdaNm: number, rotation: number) {
   const [lo, hi] = crystalRange("quartz").map((x) => x * 1e9);
   const nm = nmGrid(Math.max(lo, 230), hi);
-  const traces = [{ x: nm.map(round6), y: nm.map((x) => round6(quartzRotatoryPower(x * 1e-9) / DEG / 1e3)), type: "scatter", mode: "lines", name: "ρ(λ)", line: { color: "#a78bfa", width: 2 } }];
+  const traces = [{ x: nm.map(round6), y: nm.map((x) => round6(quartzRotatoryPower(x * 1e-9) / DEG / 1e3)), type: "scatter", mode: "lines", name: "ρ(λ)", line: { color: "#c77a4a", width: 2 } }];
   if (!Number.isFinite(rotation)) return traces;
   return [...traces, { x: [round6(lambdaNm)], y: [round6(rotation)], type: "scatter", mode: "markers", name: "λ", line: { color: "#f87171" }, marker: { color: "#f87171", size: 9 } }];
 }

@@ -12,10 +12,10 @@ const colors: Record<WindowName, string> = {
   hanning: "#34d399",
   hamming: "#fbbf24",
   blackman: "#f87171",
-  "blackman-harris": "#c084fc",
+  "blackman-harris": "#c77a4a",
   nuttall: "#fb923c",
   gaussian: "#38bdf8",
-  triangular: "#a78bfa",
+  triangular: "#c77a4a",
   kaiser: "#f472b6",
 };
 

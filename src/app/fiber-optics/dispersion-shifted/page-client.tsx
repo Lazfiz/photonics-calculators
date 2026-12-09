@@ -12,7 +12,7 @@ const nm = 1e-9, km = 1e3;
 const PS_NM_KM = 1e-6, PS_NM2_KM = 1e3;
 const KEYS = Object.keys(FIBER_PRESETS) as FiberPresetKey[];
 const COLORS: Record<FiberPresetKey, string> = {
-  G652: "#f87171", DSF: "#a78bfa", NZDSF_PLUS: "#34d399", NZDSF_MINUS: "#60a5fa", DCF: "#fbbf24",
+  G652: "#f87171", DSF: "#c77a4a", NZDSF_PLUS: "#34d399", NZDSF_MINUS: "#60a5fa", DCF: "#fbbf24",
 };
 // Linear-about-1550 presets are valid across the S, C and L bands only.
 const BAND_MIN = 1460, BAND_MAX = 1625;

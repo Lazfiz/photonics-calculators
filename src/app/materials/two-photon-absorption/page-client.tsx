@@ -45,7 +45,7 @@ function betaCurves(
     name: `Measured (${Math.round(lambdaRef * 1e9)} nm)`, marker: { color: "#f59e0b", size: 8 }, line: { color: "#f59e0b", width: 0 },
   } : {
     x, y: x.map((l) => +(scaledBeta(betaRef, lambdaRef, l * 1e-9, bandGap_eV) / 1e-11).toFixed(6)),
-    type: "scatter" as const, mode: "lines" as const, name: "Scaled from measured β", line: { color: "#a78bfa", width: 2 },
+    type: "scatter" as const, mode: "lines" as const, name: "Scaled from measured β", line: { color: "#c77a4a", width: 2 },
   }];
   if (n !== null && Ep_eV !== null) {
     curves.push({
@@ -64,7 +64,7 @@ function indirectCurves(bandGap_eV: number, betaRef: number, lambdaRef: number) 
   return [
     {
       x, y: x.map((l) => +(indirectBeta(l * 1e-9, bandGap_eV) / 1e-11).toFixed(6)),
-      type: "scatter" as const, mode: "lines" as const, name: "Bristow fit (C = 43 cm/GW)", line: { color: "#a78bfa", width: 2 },
+      type: "scatter" as const, mode: "lines" as const, name: "Bristow fit (C = 43 cm/GW)", line: { color: "#c77a4a", width: 2 },
     },
     {
       x: [+(lambdaRef * 1e9).toFixed(3)], y: [+(betaRef / 1e-11).toFixed(6)], type: "scatter" as const, mode: "markers" as const,

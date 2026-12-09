@@ -35,7 +35,7 @@ function angularChart(d: MacNeilleDesign) {
   const phi = Array.from({ length: 161 }, (_, i) => -20 + i * 0.25);
   const resp = phi.map((p) => macNeilleResponse(d, d.lambda0, d.thetaGlass + Math.asin(Math.sin(p * DEG) / d.nGlass)));
   return [
-    { x: phi, y: resp.map((q) => q.Tp / q.Ts), type: "scatter" as const, mode: "lines" as const, name: "Tₚ/Tₛ (transmitted)", line: { color: "#a78bfa", width: 2 } },
+    { x: phi, y: resp.map((q) => q.Tp / q.Ts), type: "scatter" as const, mode: "lines" as const, name: "Tₚ/Tₛ (transmitted)", line: { color: "#c77a4a", width: 2 } },
     { x: phi, y: resp.map((q) => q.Rs / q.Rp), type: "scatter" as const, mode: "lines" as const, name: "Rₛ/Rₚ (reflected)", line: { color: "#34d399", width: 2 } },
   ];
 }
