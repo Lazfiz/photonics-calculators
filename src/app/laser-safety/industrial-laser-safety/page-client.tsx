@@ -84,7 +84,7 @@ export default function IndustrialLaserSafetyPage() {
       {valid ? (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-4">
-            <ResultCard
+            <ResultCard main="safety"
               label="NOHD of the direct beam"
               value={directText}
               tone="red"

@@ -54,7 +54,7 @@ export default function InfraredHazardPage() {
         <>
           <div className="grid gap-4 sm:grid-cols-3 mb-4">
             <ResultCard label="Governing limit" value={LIMIT_LABELS[governing.limit.kind]} tone="yellow" />
-            <ResultCard label="Max power for this time" value={fmtPower(governing.pMax)} tone="green" />
+            <ResultCard main="safety" label="Max power for this time" value={fmtPower(governing.pMax)} tone="green" />
             <ResultCard label="Power / max power" value={`${fmtNum(ratio)}× ${ratio > 1 ? "(exceeds)" : "(within)"}`} tone={ratio > 1 ? "red" : "green"} />
           </div>
 

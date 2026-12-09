@@ -70,7 +70,7 @@ export default function PhotodiodeTiaNoisePage() {
         <ResultCard label="Responsivity" value={`${(responsivity * 1e3).toFixed(2)} mA/W`} tone="blue" />
         <ResultCard label="TIA Bandwidth" value={fmtHz(fTia)} tone="cyan" subtext={`√(GBW/2πR_f·C_S); Butterworth C_f = ${Number.isFinite(cf) ? `${(cf * 1e12).toPrecision(3)} pF` : "—"}`} />
         <ResultCard label="Noise Bandwidth (ENBW)" value={fmtHz(F)} tone={band > fTia ? "orange" : "purple"} subtext={band > fTia ? "Set by the TIA roll-off (B > f_TIA); the e_n·C noise peaks near f_TIA" : "Set by the post-filter B"} />
-        <ResultCard label="Input Noise Current" value={`${iRms.toExponential(3)} A rms`} tone="yellow" subtext={`Dominant: ${dominant}; ${(Math.sqrt(terms.total) * 1e15).toFixed(1)} fA/√Hz band average`} />
+        <ResultCard main label="Input Noise Current" value={`${iRms.toExponential(3)} A rms`} tone="yellow" subtext={`Dominant: ${dominant}; ${(Math.sqrt(terms.total) * 1e15).toFixed(1)} fA/√Hz band average`} />
         <ResultCard label="NEP (in the noise band)" value={`${nep.toExponential(3)} W`} tone="green" subtext={`Output noise ${(iRms * rf * 1e3).toPrecision(3)} mV rms`} />
       </div>
       <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 font-mono space-y-1">

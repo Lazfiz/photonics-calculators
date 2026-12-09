@@ -74,7 +74,7 @@ export default function OpticalDensityPage() {
       {covered ? (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-            <ResultCard
+            <ResultCard main="safety"
               label="Required OD"
               value={`OD ${result.od.toFixed(2)}`}
               tone={result.od > 0 ? "red" : "green"}

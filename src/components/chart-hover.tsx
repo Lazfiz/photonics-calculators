@@ -4,6 +4,7 @@ import { useState, type KeyboardEvent, type PointerEvent, type RefObject } from 
 
 import type { LegendItem } from "./chart-legend";
 import { chartCsv, fileStem, type CsvSeries } from "./chart-axes";
+import { SCOPE } from "./chart-colors";
 
 /**
  * A hoverable point: its SVG position (1 unit = 1 px) and its values as the readout prints them. `cx`: where the dot
@@ -95,9 +96,9 @@ export function ChartHover({ series, box, w, h, xLabel }: { series: HoverSeries[
         onPointerLeave={(e) => e.pointerType === "mouse" && setAt(null)} onBlur={() => viaKeyboard && setAt(null)} onKeyDown={onKeyDown}>
         {at !== null && rows.length > 0 && (
           <g pointerEvents="none">
-            <line x1={at} y1={box.top} x2={at} y2={box.top + box.height} stroke="#9ca3af" strokeWidth={1} strokeDasharray="3,3" />
+            <line x1={at} y1={box.top} x2={at} y2={box.top + box.height} stroke={SCOPE.text} strokeWidth={1} strokeDasharray="3,3" />
             {rows.map(({ s, p, si }) => inPlot(p.y) && (
-              <circle key={si} cx={p.cx ?? p.x} cy={p.y} r={4.5} fill={s.color} stroke="#111827" strokeWidth={1.5} />
+              <circle key={si} cx={p.cx ?? p.x} cy={p.y} r={4.5} fill={s.color} stroke={SCOPE.screen} strokeWidth={1.5} />
             ))}
           </g>
         )}

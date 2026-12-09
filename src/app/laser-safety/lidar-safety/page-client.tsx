@@ -155,7 +155,7 @@ export default function LidarSafetyPage() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
             <ResultCard label="Average power" value={fmtPower(Q * prf)} tone="blue" subtext={`Peak power E/τ: ${fmtPower(Q / tau)}`} />
             {scanOn ? (
-              <ResultCard
+              <ResultCard main="safety"
                 label="NOHD (scanned)"
                 value={nohdScan >= rSearch ? `> ${fmtDistance(rSearch)}` : nohdText(nohdScan)}
                 tone={nohdScan === 0 ? "green" : "red"}

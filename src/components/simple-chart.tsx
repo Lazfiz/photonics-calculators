@@ -12,6 +12,7 @@ import {
 // Shared Plotly wrapper to prevent double-bundling
 import PlotlyPanel from "./plotly-panel";
 import { ChartReserve, chartBoxClass } from "./chart-placeholder";
+import { SCOPE, SERIES } from "./chart-colors";
 
 interface Trace {
   x?: (number | string | null)[];
@@ -44,9 +45,11 @@ interface SimpleChartProps {
 /** Plotted point in SVG px; `i` is its index in the trace (per-point colours and text). */
 type Pt = { x: number; y: number; i: number };
 
-const AXIS_COLOR = "#4b5563";
-const TEXT_COLOR = "#9ca3af";
-const Y2_COLOR = "#f97316";
+// The scope look (chart-colors.ts): graticule and legend-coloured text. The right-hand axis takes the colour of the
+// second series (by convention its trace), as Plotly's orange did: copper, not the warning orange.
+const AXIS_COLOR = SCOPE.axis;
+const TEXT_COLOR = SCOPE.text;
+const Y2_COLOR = SERIES.copper;
 
 /** Coordinates rounded to 0.01 px: smaller markup, and no 1-ulp differences between renders. */
 const px = (v: number) => Math.round(v * 100) / 100;
@@ -92,7 +95,7 @@ function ChartBody({ data, layout, w, title }: { data: Trace[]; layout: Record<s
   const xLabel = axisTitle(xaxis);
   const yLabel = axisTitle(yaxis);
   const y2Label = axisTitle(yaxis2);
-  const gridColor = (xaxis?.gridcolor as string) || (yaxis?.gridcolor as string) || "#1f2937";
+  const gridColor = (xaxis?.gridcolor as string) || (yaxis?.gridcolor as string) || SCOPE.grid;
 
   const categories = xCategories(data as { x?: (number | string)[] }[], xaxis?.type);
   // Category labels wider than their slot are rotated (xaxis.tickangle, or −45° as Plotly's auto-rotation) and hang
@@ -124,7 +127,7 @@ function ChartBody({ data, layout, w, title }: { data: Trace[]; layout: Record<s
   const allX = values((t) => (t.x ?? []).slice(0, 10000).map(xValue));
   const allY1 = values((t, ti) => (onY2[ti] ? [] : (t.y ?? []).slice(0, 10000).map((v) => yValue(v, ti))));
   const allY2 = values((t, ti) => (onY2[ti] ? (t.y ?? []).slice(0, 10000).map((v) => yValue(v, ti)) : []));
-  const heading = title ? <h3 className="text-lg font-semibold">{title}</h3> : null;
+  const heading = title ? <h3 className="font-mono text-base font-bold text-legend">{title}</h3> : null;
   if (allX.length === 0 || allY1.length + allY2.length === 0) return heading && <div className="mb-3">{heading}</div>;
 
   let xMin = Math.min(...allX);
@@ -244,6 +247,9 @@ function ChartBody({ data, layout, w, title }: { data: Trace[]; layout: Record<s
             <rect x={ml} y={mt} width={plotW} height={plotH} />
           </clipPath>
         </defs>
+
+        {/* The screen behind the graticule */}
+        <rect x={ml} y={mt} width={plotW} height={plotH} fill={SCOPE.screen} />
 
         {/* Grid lines */}
         {xTicks.map((v) => (

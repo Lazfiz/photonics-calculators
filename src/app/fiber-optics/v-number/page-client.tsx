@@ -76,7 +76,7 @@ export default function VNumberCalculator() {
             <p className="text-sm text-yellow-300" role="status">No result: {invalidReason}</p>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
-              <ResultCard label="V-number" value={calc.V.toFixed(3)} tone={singleMode ? "green" : "yellow"} subtext={singleMode ? "V < 2.405: single-mode (LP01 only)" : "V ≥ 2.405: multimode"} />
+              <ResultCard main label="V-number" value={calc.V.toFixed(3)} tone={singleMode ? "green" : "yellow"} subtext={singleMode ? "V < 2.405: single-mode (LP01 only)" : "V ≥ 2.405: multimode"} />
               <ResultCard label="Numerical aperture" value={calc.NA.toFixed(4)} tone="blue" subtext={Number.isFinite(calc.acceptanceDeg) ? `Acceptance half-angle ${calc.acceptanceDeg.toFixed(2)}° in air` : undefined} />
               <ResultCard label="LP11 cutoff wavelength" value={`${calc.cutoff_nm.toFixed(0)} nm`} tone="purple" subtext="λc = 2πa·NA/2.405; single-mode above it" />
               <ResultCard

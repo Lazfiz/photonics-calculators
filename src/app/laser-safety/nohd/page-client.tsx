@@ -142,7 +142,7 @@ export default function NOHDPage() {
       {covered ? (
         <>
           <div className={`grid gap-4 sm:grid-cols-2 mb-4 ${growth === "gaussian" ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
-            <ResultCard
+            <ResultCard main="safety"
               label="NOHD"
               value={nohdText}
               tone={nohd === 0 ? "green" : "red"}

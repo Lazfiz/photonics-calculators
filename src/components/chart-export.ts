@@ -5,8 +5,8 @@
 
 import type { LegendItem } from "./chart-legend";
 
-export const BACKGROUND = "#111827"; // gray-900, the chart cards' background
-const TEXT = "#d1d5db";
+export const BACKGROUND = "#262421"; // the module face (gray-900), the chart cards' background
+const TEXT = "#cfc9bd";
 const FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 /** PNG pixels per CSS px: sharp on high-density screens and in documents. */
 const SCALE = 2;

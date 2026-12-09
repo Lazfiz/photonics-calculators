@@ -95,7 +95,7 @@ export default function ClassificationPage() {
       {result.laserClass ? (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
-            <ResultCard
+            <ResultCard main="safety"
               label="Class (IEC 60825-1:2014)"
               value={`Class ${result.laserClass}`}
               subtext={!c1Applies && (result.laserClass === "1" || result.laserClass === "2") ? `Condition 1 not assessed: may be ${result.laserClass}M` : undefined}

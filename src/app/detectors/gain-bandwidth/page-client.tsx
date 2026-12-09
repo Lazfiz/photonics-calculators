@@ -36,7 +36,7 @@ export default function GainBandwidthPage() {
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
         <ResultCard label="Open-loop f₋₃dB" value={fmtHz(openLoopBandwidth)} tone="blue" subtext="GBW / A₀" />
         <ResultCard label="Closed-loop Gain" value={`${closedLoopGain.toFixed(2)} V/V`} tone="green" subtext="A₀ / (1 + β·A₀)" />
-        <ResultCard label="Closed-loop BW" value={fmtHz(closedLoopBW)} tone="yellow" subtext="GBW / A_cl" />
+        <ResultCard main label="Closed-loop BW" value={fmtHz(closedLoopBW)} tone="yellow" subtext="GBW / A_cl" />
       </div>
       <div className="bg-gray-900 rounded-lg p-4 mb-6 text-sm text-gray-300 font-mono space-y-1">
         <p>A(f) = A₀ / (1 + j·f/f₀),  GBW = A₀·f₀</p>

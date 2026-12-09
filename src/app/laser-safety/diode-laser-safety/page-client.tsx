@@ -100,7 +100,7 @@ export default function DiodeLaserSafetyPage() {
       {valid ? (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-4">
-            <ResultCard label="NOHD" value={nohdText} tone="red" />
+            <ResultCard main="safety" label="NOHD" value={nohdText} tone="red" />
             <ResultCard label="Governing limit" value={nohd.limiting ? LIMIT_LABELS[nohd.limiting] : "None exceeded"} tone="yellow" />
             <ResultCard label="Beam size at the NOHD, slow × fast (1/e²)" value={sizeAtNohd} tone="orange" />
             <ResultCard

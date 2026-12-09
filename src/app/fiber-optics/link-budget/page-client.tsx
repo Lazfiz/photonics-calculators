@@ -65,7 +65,7 @@ export default function LinkBudgetPage() {
     const span = [0, Math.max(L, 1e-3)];
     return [
       { x, y, type: "scatter" as const, mode: "lines" as const, name: "Signal power", line: { color: closes ? "#34d399" : "#f87171", width: 2 } },
-      { x: span, y: [rxSensitivityDbm + marginDb, rxSensitivityDbm + marginDb], type: "scatter" as const, mode: "lines" as const, name: "Sensitivity + margin", line: { color: "#a78bfa", dash: "dash" } },
+      { x: span, y: [rxSensitivityDbm + marginDb, rxSensitivityDbm + marginDb], type: "scatter" as const, mode: "lines" as const, name: "Sensitivity + margin", line: { color: "#fbbf24", dash: "dash" } },
       { x: span, y: [rxSensitivityDbm, rxSensitivityDbm], type: "scatter" as const, mode: "lines" as const, name: "Rx sensitivity", line: { color: "#60a5fa", dash: "dot" } },
     ];
   }, [lengthKm, connectors, connectorLossDb, splices, spliceLossDb, txPowerDbm, fiberLossDbPerKm, rxSensitivityDbm, marginDb, closes]);
@@ -121,7 +121,7 @@ export default function LinkBudgetPage() {
         }} />
         <p className="mt-2 text-xs text-gray-400">
           Solid line: signal power from {fmt(txPowerDbm, 1, " dBm")} to {fmt(b.receivedPowerDbm, 2, " dBm")}, with connector and
-          splice steps. Dashed violet: sensitivity plus the {marginDb} dB margin. Dotted blue: receiver sensitivity.
+          splice steps. Dashed yellow: sensitivity plus the {marginDb} dB margin. Dotted blue: receiver sensitivity.
         </p>
       </div>
 
