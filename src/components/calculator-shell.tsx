@@ -6,6 +6,9 @@ import RelatedCalculatorLinks, { type RelatedCalculatorItem } from "./related-ca
 import ReportProblem from "./report-problem";
 import ShareButton from "./share-button";
 import UrlStateReveal from "./url-state-reveal";
+import WorkedExample from "./worked-example";
+import { findExample } from "../examples";
+import { runExample } from "../examples/run";
 import { JsonLdScript } from "../lib/json-ld";
 import { displayName, getCalculator, getCategory, type Calculator } from "../registry";
 import { calculatorJsonLd } from "../registry/metadata";
@@ -29,7 +32,7 @@ function relatedCalculators(calculator: Calculator): RelatedCalculatorItem[] {
 
 /**
  * The frame of every calculator page, rendered by its page.tsx around the client component: JSON-LD,
- * breadcrumbs, heading, lede, share button, model tier, the "Model and references" section, the "Report a
+ * breadcrumbs, heading, lede, share button, model tier, the worked example if the page has one, the "Model and references" section, the "Report a
  * problem" form and related links, all from the registry entry. A server component: the registry stays out
  * of client bundles.
  */
@@ -38,6 +41,7 @@ export default function CalculatorShell({ href, children, maxWidthClassName = "m
   const category = getCategory(calculator.category);
   const title = displayName(calculator);
   const related = relatedCalculators(calculator);
+  const example = findExample(href);
 
   return (
     <>
@@ -76,6 +80,7 @@ export default function CalculatorShell({ href, children, maxWidthClassName = "m
             <ErrorBoundary>{children}</ErrorBoundary>
           </div>
           <UrlStateReveal />
+          {example && <WorkedExample run={runExample(example)} />}
           <ModelReferences calculator={calculator} />
           <ReportProblem />
           {related.length > 0 && <RelatedCalculatorLinks currentHref={href} items={related} />}
