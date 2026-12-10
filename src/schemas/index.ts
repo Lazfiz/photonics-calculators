@@ -184,6 +184,7 @@ import superResolution from "./imaging/super-resolution";
 import telecentricity from "./imaging/telecentricity";
 import thirdHarmonicMicroscopy from "./imaging/third-harmonic-microscopy";
 import threePhotonMicroscopy from "./imaging/three-photon-microscopy";
+import twoPhotonMicroscopy from "./imaging/two-photon-microscopy";
 import lowCoherence from "./imaging/low-coherence";
 import tirf from "./imaging/tirf";
 import aelLimits from "./laser-safety/ael-limits";
@@ -483,7 +484,7 @@ export const schemas: readonly CalculatorSchema[] = [
   palmStorm, photoacoustic, pixelFov, plenopticCamera, psfCalculator, pupilMatching, registration, resolution,
   secondHarmonicGeneration, sensorCmos, shackHartmann, signalToNoise, simultaneousMulticolor, speckleImaging,
   spectralUnmixing, spinningDisk, stimulatedRamanMicroscopy, stitching, strehlRatio, structuredIllumination,
-  sumFrequencyMicroscopy, superResolution, telecentricity, thirdHarmonicMicroscopy, threePhotonMicroscopy,
+  sumFrequencyMicroscopy, superResolution, telecentricity, thirdHarmonicMicroscopy, threePhotonMicroscopy, twoPhotonMicroscopy,
   dmdDiffraction, dmdHolography, lcosSteering, dmdTiming,
 ];
 
