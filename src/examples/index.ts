@@ -22,6 +22,21 @@ import fovCalculator from "./imaging/fov-calculator";
 import cavityModeSpacing from "./wave-optics/cavity-mode-spacing";
 import geometricLoss from "./free-space-comms/geometric-loss";
 import polarizerExtinction from "./polarization/polarizer-extinction";
+import twoPhotonMicroscopy from "./imaging/two-photon-microscopy";
+import dmdTiming from "./spatial-light-modulators/dmd-timing";
+import lcosBeamSteering from "./spatial-light-modulators/lcos-beam-steering";
+import modeFieldDiameter from "./fiber-optics/mode-field-diameter";
+import beamDiameterConversion from "./laser-safety/beam-diameter-conversion";
+import stokes from "./polarization/stokes";
+import shotNoise from "./detectors/shot-noise";
+import quantumEfficiency from "./detectors/quantum-efficiency";
+import m2Factor from "./wave-optics/m2-factor";
+import quarterWave from "./thin-film/quarter-wave";
+import opticalParametricOscillator from "./wave-optics/optical-parametric-oscillator";
+import dichroic from "./thin-film/dichroic";
+import photonTransfer from "./detectors/photon-transfer";
+import strehlRatio from "./imaging/strehl-ratio";
+import connectorInsertionLoss from "./fiber-optics/connector-insertion-loss";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -30,6 +45,10 @@ export const examples: readonly WorkedExample[] = [
   // Batch 1: the Search Console priority pages (docs/seo-2026-12.md), then a core page per remaining category.
   mpe, classification, multipleWavelength, dmdDiffraction, ccdVsCmos, boxcarIntegrator, fiberBraggGrating, vNumber,
   damageThreshold, fovCalculator, cavityModeSpacing, geometricLoss, polarizerExtinction,
+  // Batch 3: the rest of the DMD & SLM section, then pages with impressions but few clicks (Google and Bing, docs/seo-2026-12.md).
+  dmdTiming, lcosBeamSteering, twoPhotonMicroscopy, modeFieldDiameter, beamDiameterConversion, stokes, shotNoise,
+  quantumEfficiency, m2Factor, quarterWave, opticalParametricOscillator, dichroic, photonTransfer, strehlRatio,
+  connectorInsertionLoss,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));

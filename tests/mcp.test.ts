@@ -180,9 +180,11 @@ test("MCP run_calculator: the API's numbers for the inputs given; errors say why
   assert.equal(range.isError, true);
   assert.match(range.content[0].text, /wavelength/);
   assert.match((await call("run_calculator", { slug: "nope/nope" })).content[0].text, /find_calculator/);
-  const notYet = await call("run_calculator", { slug: "imaging/two-photon-microscopy" });
-  assert.equal(notYet.isError, true);
-  assert.match(notYet.content[0].text, /can't be run here yet/);
+  // Two-photon microscopy was the last page without a schema; it runs now, in the page's units.
+  const twoPhoton = await call("run_calculator", { slug: "imaging/two-photon-microscopy", inputs: { exposureDepth: 0 } });
+  assert.equal(twoPhoton.isError, undefined);
+  const twoPhotonOut = twoPhoton.structuredContent?.outputs as Record<string, { value: number | null }>;
+  assert.equal(twoPhotonOut.ballisticPower.value, 30);
 });
 
 test("MCP get_checks and /checks.json: every reference case passes on this build", async () => {
