@@ -1,4 +1,4 @@
-// The worked examples by page (docs/worked-examples.md). The first ten, for review before the rest are written.
+// The worked examples by page (docs/worked-examples.md): the first ten, then the rollout in batches.
 import nohd from "./laser-safety/nohd";
 import laserOpticalDensity from "./laser-safety/optical-density";
 import gaussianBeam from "./wave-optics/gaussian-beam";
@@ -9,11 +9,27 @@ import etalonFsr from "./spectroscopy/etalon-fsr";
 import airyDisk from "./imaging/airy-disk";
 import lambertBeerLaw from "./spectroscopy/lambert-beer-law";
 import blackbody from "./spectroscopy/blackbody";
+import mpe from "./laser-safety/mpe";
+import classification from "./laser-safety/classification";
+import multipleWavelength from "./laser-safety/multiple-wavelength";
+import dmdDiffraction from "./spatial-light-modulators/dmd-diffraction";
+import ccdVsCmos from "./detectors/ccd-vs-cmos";
+import boxcarIntegrator from "./detectors/boxcar-integrator";
+import fiberBraggGrating from "./fiber-optics/fiber-bragg-grating";
+import vNumber from "./fiber-optics/v-number";
+import damageThreshold from "./materials/damage-threshold";
+import fovCalculator from "./imaging/fov-calculator";
+import cavityModeSpacing from "./wave-optics/cavity-mode-spacing";
+import geometricLoss from "./free-space-comms/geometric-loss";
+import polarizerExtinction from "./polarization/polarizer-extinction";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
   nohd, laserOpticalDensity, gaussianBeam, couplingEfficiency, linkBudget, singleAr, etalonFsr, airyDisk, lambertBeerLaw,
   blackbody,
+  // Batch 1: the Search Console priority pages (docs/seo-2026-12.md), then a core page per remaining category.
+  mpe, classification, multipleWavelength, dmdDiffraction, ccdVsCmos, boxcarIntegrator, fiberBraggGrating, vNumber,
+  damageThreshold, fovCalculator, cavityModeSpacing, geometricLoss, polarizerExtinction,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));

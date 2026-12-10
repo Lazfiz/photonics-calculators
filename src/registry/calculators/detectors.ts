@@ -651,8 +651,9 @@ export const detectors: CalculatorEntry[] = [
   },
   {
     slug: "photon-transfer",
-    title: "Photon Transfer Curve (PTC)",
-    description: "Photon transfer curve: read, shot and PRNU noise regimes vs signal, their crossovers, conversion gain and dynamic range.",
+    title: "Photon Transfer Curve (PTC) Calculator",
+    heading: "Photon Transfer Curve (PTC)",
+    description: "Photon transfer curve (PTC) of a camera sensor from conversion gain, read noise, full well and PRNU: noise vs signal, regime crossovers and dynamic range.",
     tier: "textbook",
     modelNote: "σ_total² = σ_read² + σ_q² + S + (PRNU·S)² in e⁻, with σ_q = K/√12 and DN = e⁻/K. A linear sensor with a constant conversion gain, no dark charge and no DSNU. The temporal curve is what a frame-differenced or flat-fielded measurement sees.",
     references: [

@@ -47,7 +47,7 @@ test("worked examples: every quoted result is finite, nothing warns, and the san
     const run = runExample(example);
     assert.deepEqual(run.run.warnings, [], `${example.href} warns`);
     assert.ok(example.results.length >= 1, example.href);
-    for (const key of example.results) assert.ok(Number.isFinite(run.context.out(key)), `${example.href} ${key}`);
+    for (const { key } of run.results) assert.ok(Number.isFinite(run.context.out(key)), `${example.href} ${key}`);
     assert.ok(run.steps.length >= 2 && run.steps.length <= 5, `${example.href}: 2 to 5 steps`);
     assert.ok(run.check.pass, `${example.href}: sanity check fails: ${run.check.text}`);
   }
@@ -58,7 +58,7 @@ test("worked examples: the rendered section shows each result as the calculator 
     const run = runExample(example);
     const html = renderToStaticMarkup(createElement(WorkedExample, { run }));
     for (const result of run.results) {
-      const expected = formatNumber(run.run.outputs[result.key] as number);
+      const expected = formatNumber(run.run.outputs[result.key] as number, result.digits);
       assert.ok(result.value.startsWith(expected), `${example.href} ${result.key}: ${result.value} vs ${expected}`);
       assert.ok(html.includes(result.value.replaceAll("&", "&amp;")), `${example.href}: ${result.value} not shown`);
     }
@@ -71,7 +71,9 @@ test("worked examples: plain voice, no filler, no hyphen for a minus sign", () =
     const text = textOf(example).toLowerCase();
     for (const word of FILLER) assert.ok(!text.includes(word), `${example.href}: "${word}"`);
     assert.ok(!/(^|[\s(=])-\d/.test(text), `${example.href}: a hyphen used as a minus sign`);
-    assert.ok(!/\b(i|we|our|my)\b/.test(text), `${example.href}: first person`);
+    // "I" only as a capital word on its own: symbols such as θi are not first person.
+    const raw = textOf(example);
+    assert.ok(!/(^|[\s"(])I\b/.test(raw) && !/\b(we|our|my)\b/.test(text), `${example.href}: first person`);
   }
 });
 

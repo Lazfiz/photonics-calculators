@@ -32,8 +32,8 @@ export interface WorkedExample {
   scenario: string;
   /** The inputs the example sets, by URL key in the page's units; the rest keep the page's defaults. */
   inputs: Record<string, number | string>;
-  /** The outputs shown as the result, in order. */
-  results: readonly string[];
+  /** The outputs shown as the result, in order: a key, or [key, significant figures] (1 for a whole number). */
+  results: readonly (string | readonly [key: string, digits: number])[];
   /** The working, one formula or decision per step, in words with the numbers filled in from the run. */
   steps(c: ExampleContext): string[];
   check(c: ExampleContext): Check;
