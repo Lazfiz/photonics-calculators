@@ -37,6 +37,21 @@ import dichroic from "./thin-film/dichroic";
 import photonTransfer from "./detectors/photon-transfer";
 import strehlRatio from "./imaging/strehl-ratio";
 import connectorInsertionLoss from "./fiber-optics/connector-insertion-loss";
+import opticalPower from "./imaging/optical-power";
+import fiberLoopMirror from "./fiber-optics/fiber-loop-mirror";
+import dmdHolography from "./spatial-light-modulators/dmd-holography";
+import electroOptic from "./materials/electro-optic";
+import acoustoOptic from "./materials/acousto-optic";
+import nonlinearIndex from "./materials/nonlinear-index";
+import chromaticDispersion from "./materials/chromatic-dispersion";
+import birefringentCrystals from "./materials/birefringent-crystals";
+import depthOfField from "./imaging/dof";
+import naFNumber from "./imaging/na-fnumber";
+import confocalPinHole from "./imaging/confocal-pin-hole";
+import tirf from "./imaging/tirf";
+import fsoLinkBudget from "./free-space-comms/link-budget";
+import fogAttenuation from "./free-space-comms/fog-attenuation";
+import pointingLoss from "./free-space-comms/pointing-loss";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -49,6 +64,9 @@ export const examples: readonly WorkedExample[] = [
   dmdTiming, lcosBeamSteering, twoPhotonMicroscopy, modeFieldDiameter, beamDiameterConversion, stokes, shotNoise,
   quantumEfficiency, m2Factor, quarterWave, opticalParametricOscillator, dichroic, photonTransfer, strehlRatio,
   connectorInsertionLoss,
+  // Batch 4: the last retitled pages without one, then the Materials and Imaging category pages and free-space comms.
+  opticalPower, fiberLoopMirror, dmdHolography, electroOptic, acoustoOptic, nonlinearIndex, chromaticDispersion,
+  birefringentCrystals, depthOfField, naFNumber, confocalPinHole, tirf, fsoLinkBudget, fogAttenuation, pointingLoss,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
