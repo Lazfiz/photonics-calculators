@@ -68,6 +68,7 @@ import jonesCalculus from "./polarization/jones-calculus";
 import poincareSphere from "./polarization/poincare-sphere";
 import waveplateThickness from "./polarization/waveplate-thickness";
 import scintillation from "./free-space-comms/scintillation";
+import opticalGlassCatalog from "./materials/optical-glass-catalog";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -86,7 +87,7 @@ export const examples: readonly WorkedExample[] = [
   // Batch 5: the pages ranked above the default priority, then the calculators each category names on the home page.
   ftirResolution, odRequirements, fiberChromaticDispersion, braggReflector, resolution, opticalCoherence, ramanShift, nep,
   responsivity, spadDeadTime, transparencyRange, abcdMatrix, jonesCalculus, poincareSphere, waveplateThickness,
-  scintillation,
+  scintillation, opticalGlassCatalog,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
