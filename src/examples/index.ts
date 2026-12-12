@@ -52,6 +52,23 @@ import tirf from "./imaging/tirf";
 import fsoLinkBudget from "./free-space-comms/link-budget";
 import fogAttenuation from "./free-space-comms/fog-attenuation";
 import pointingLoss from "./free-space-comms/pointing-loss";
+import ftirResolution from "./spectroscopy/ftir-resolution";
+import odRequirements from "./laser-safety/od-requirements";
+import fiberChromaticDispersion from "./fiber-optics/chromatic-dispersion";
+import braggReflector from "./thin-film/bragg-reflector";
+import resolution from "./imaging/resolution";
+import opticalCoherence from "./imaging/optical-coherence";
+import ramanShift from "./spectroscopy/raman-shift";
+import nep from "./detectors/nep";
+import responsivity from "./detectors/responsivity";
+import spadDeadTime from "./detectors/spad-dead-time";
+import transparencyRange from "./materials/transparency-range";
+import abcdMatrix from "./wave-optics/abcd-matrix";
+import jonesCalculus from "./polarization/jones-calculus";
+import poincareSphere from "./polarization/poincare-sphere";
+import waveplateThickness from "./polarization/waveplate-thickness";
+import scintillation from "./free-space-comms/scintillation";
+import opticalGlassCatalog from "./materials/optical-glass-catalog";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -67,6 +84,10 @@ export const examples: readonly WorkedExample[] = [
   // Batch 4: the last retitled pages without one, then the Materials and Imaging category pages and free-space comms.
   opticalPower, fiberLoopMirror, dmdHolography, electroOptic, acoustoOptic, nonlinearIndex, chromaticDispersion,
   birefringentCrystals, depthOfField, naFNumber, confocalPinHole, tirf, fsoLinkBudget, fogAttenuation, pointingLoss,
+  // Batch 5: the pages ranked above the default priority, then the calculators each category names on the home page.
+  ftirResolution, odRequirements, fiberChromaticDispersion, braggReflector, resolution, opticalCoherence, ramanShift, nep,
+  responsivity, spadDeadTime, transparencyRange, abcdMatrix, jonesCalculus, poincareSphere, waveplateThickness,
+  scintillation, opticalGlassCatalog,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
