@@ -69,6 +69,21 @@ import poincareSphere from "./polarization/poincare-sphere";
 import waveplateThickness from "./polarization/waveplate-thickness";
 import scintillation from "./free-space-comms/scintillation";
 import opticalGlassCatalog from "./materials/optical-glass-catalog";
+import michelsonInterferometer from "./spectroscopy/michelson-interferometer";
+import aelLimits from "./laser-safety/ael-limits";
+import bendInsensitive from "./fiber-optics/bend-insensitive";
+import amplitudeSplitting from "./thin-film/amplitude-splitting";
+import reconstruction3d from "./imaging/3d-reconstruction";
+import absorptionCrossSection from "./spectroscopy/absorption-cross-section";
+import flickerNoise from "./detectors/flicker-noise";
+import brillouinScattering from "./materials/brillouin-scattering";
+import attosecondPulse from "./wave-optics/attosecond-pulse";
+import birefringence from "./polarization/birefringence";
+import fsoAdaptiveOptics from "./free-space-comms/adaptive-optics";
+import atmosphericAttenuation from "./laser-safety/atmospheric-attenuation";
+import birefringenceFiber from "./fiber-optics/birefringence-fiber";
+import angleTuning from "./thin-film/angle-tuning";
+import imagingAdaptiveOptics from "./imaging/adaptive-optics";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -88,6 +103,10 @@ export const examples: readonly WorkedExample[] = [
   ftirResolution, odRequirements, fiberChromaticDispersion, braggReflector, resolution, opticalCoherence, ramanShift, nep,
   responsivity, spadDeadTime, transparencyRange, abcdMatrix, jonesCalculus, poincareSphere, waveplateThickness,
   scintillation, opticalGlassCatalog,
+  // Batch 6: the Michelson interferometer (named on the home page), then each category's next page in index order.
+  michelsonInterferometer, aelLimits, bendInsensitive, amplitudeSplitting, reconstruction3d, absorptionCrossSection,
+  flickerNoise, brillouinScattering, attosecondPulse, birefringence, fsoAdaptiveOptics, atmosphericAttenuation,
+  birefringenceFiber, angleTuning, imagingAdaptiveOptics,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
