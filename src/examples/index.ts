@@ -84,6 +84,21 @@ import atmosphericAttenuation from "./laser-safety/atmospheric-attenuation";
 import birefringenceFiber from "./fiber-optics/birefringence-fiber";
 import angleTuning from "./thin-film/angle-tuning";
 import imagingAdaptiveOptics from "./imaging/adaptive-optics";
+import absorptionDepth from "./spectroscopy/absorption-depth";
+import afterpulsing from "./detectors/afterpulsing";
+import crystalProperties from "./materials/crystal-properties";
+import besselBeam from "./wave-optics/bessel-beam";
+import birefringenceImaging from "./polarization/birefringence-imaging";
+import apertureAveraging from "./free-space-comms/aperture-averaging";
+import aversionResponse from "./laser-safety/aversion-response";
+import connectorReturnLoss from "./fiber-optics/connector-return-loss";
+import angleShift from "./thin-film/angle-shift";
+import sensorCmos from "./imaging/sensor-cmos";
+import apodizationComparison from "./spectroscopy/apodization-comparison";
+import amplifierNoise from "./detectors/amplifier-noise";
+import colorCenters from "./materials/color-centers";
+import cavityDumped from "./wave-optics/cavity-dumped";
+import circularDichroism from "./polarization/circular-dichroism";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -107,6 +122,11 @@ export const examples: readonly WorkedExample[] = [
   michelsonInterferometer, aelLimits, bendInsensitive, amplitudeSplitting, reconstruction3d, absorptionCrossSection,
   flickerNoise, brillouinScattering, attosecondPulse, birefringence, fsoAdaptiveOptics, atmosphericAttenuation,
   birefringenceFiber, angleTuning, imagingAdaptiveOptics,
+  // Batch 7: each category's next page in index order, continuing from batch 6. Afocal, birefringent polarizer and
+  // Brewster polarizer always show a warning, so the category's next page is used instead.
+  absorptionDepth, afterpulsing, crystalProperties, besselBeam, birefringenceImaging, apertureAveraging,
+  aversionResponse, connectorReturnLoss, angleShift, sensorCmos, apodizationComparison, amplifierNoise, colorCenters,
+  cavityDumped, circularDichroism,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
