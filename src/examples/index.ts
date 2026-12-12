@@ -69,6 +69,36 @@ import poincareSphere from "./polarization/poincare-sphere";
 import waveplateThickness from "./polarization/waveplate-thickness";
 import scintillation from "./free-space-comms/scintillation";
 import opticalGlassCatalog from "./materials/optical-glass-catalog";
+import michelsonInterferometer from "./spectroscopy/michelson-interferometer";
+import aelLimits from "./laser-safety/ael-limits";
+import bendInsensitive from "./fiber-optics/bend-insensitive";
+import amplitudeSplitting from "./thin-film/amplitude-splitting";
+import reconstruction3d from "./imaging/3d-reconstruction";
+import absorptionCrossSection from "./spectroscopy/absorption-cross-section";
+import flickerNoise from "./detectors/flicker-noise";
+import brillouinScattering from "./materials/brillouin-scattering";
+import attosecondPulse from "./wave-optics/attosecond-pulse";
+import birefringence from "./polarization/birefringence";
+import fsoAdaptiveOptics from "./free-space-comms/adaptive-optics";
+import atmosphericAttenuation from "./laser-safety/atmospheric-attenuation";
+import birefringenceFiber from "./fiber-optics/birefringence-fiber";
+import angleTuning from "./thin-film/angle-tuning";
+import imagingAdaptiveOptics from "./imaging/adaptive-optics";
+import absorptionDepth from "./spectroscopy/absorption-depth";
+import afterpulsing from "./detectors/afterpulsing";
+import crystalProperties from "./materials/crystal-properties";
+import besselBeam from "./wave-optics/bessel-beam";
+import birefringenceImaging from "./polarization/birefringence-imaging";
+import apertureAveraging from "./free-space-comms/aperture-averaging";
+import aversionResponse from "./laser-safety/aversion-response";
+import connectorReturnLoss from "./fiber-optics/connector-return-loss";
+import angleShift from "./thin-film/angle-shift";
+import sensorCmos from "./imaging/sensor-cmos";
+import apodizationComparison from "./spectroscopy/apodization-comparison";
+import amplifierNoise from "./detectors/amplifier-noise";
+import colorCenters from "./materials/color-centers";
+import cavityDumped from "./wave-optics/cavity-dumped";
+import circularDichroism from "./polarization/circular-dichroism";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -88,6 +118,15 @@ export const examples: readonly WorkedExample[] = [
   ftirResolution, odRequirements, fiberChromaticDispersion, braggReflector, resolution, opticalCoherence, ramanShift, nep,
   responsivity, spadDeadTime, transparencyRange, abcdMatrix, jonesCalculus, poincareSphere, waveplateThickness,
   scintillation, opticalGlassCatalog,
+  // Batch 6: the Michelson interferometer (named on the home page), then each category's next page in index order.
+  michelsonInterferometer, aelLimits, bendInsensitive, amplitudeSplitting, reconstruction3d, absorptionCrossSection,
+  flickerNoise, brillouinScattering, attosecondPulse, birefringence, fsoAdaptiveOptics, atmosphericAttenuation,
+  birefringenceFiber, angleTuning, imagingAdaptiveOptics,
+  // Batch 7: each category's next page in index order, continuing from batch 6. Afocal, birefringent polarizer and
+  // Brewster polarizer always show a warning, so the category's next page is used instead.
+  absorptionDepth, afterpulsing, crystalProperties, besselBeam, birefringenceImaging, apertureAveraging,
+  aversionResponse, connectorReturnLoss, angleShift, sensorCmos, apodizationComparison, amplifierNoise, colorCenters,
+  cavityDumped, circularDichroism,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
