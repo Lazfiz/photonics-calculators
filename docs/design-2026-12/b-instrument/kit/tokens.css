@@ -1,0 +1,44 @@
+/*
+ * Redesign B's tokens, copied from Lazfiz/photonics-calculators, src/app/globals.css at commit 900ff83 (the first
+ * @theme block, verbatim) and src/components/chart-colors.ts (SCOPE and SERIES, as CSS variables). Not linked at run
+ * time. Each colour is a Tailwind colour here too: bg-module, text-legend-2, border-seam and so on. Phosphor means a
+ * live value; signal (orange) means a hazard or a failed check.
+ */
+@theme {
+  --color-rack: #121110;     /* behind the modules, page background */
+  --color-chassis: #1c1b19;  /* panel */
+  --color-module: #262421;   /* module face */
+  --color-raised: #2e2c28;   /* keys, caps, hover */
+  --color-seam: #0c0b0a;     /* gaps and borders between modules */
+  --color-screen: #070d09;   /* display windows and plots */
+  --color-legend: #e4dfd4;   /* text */
+  --color-legend-2: #b8b2a6; /* secondary text */
+  --color-legend-3: #9a9488; /* small print */
+  --color-phosphor: #7dff9b; /* live values and traces */
+  --color-phosphor-dim: #3fbf62;
+  --color-signal: #ff6b1a;   /* the one warning colour */
+  --color-ink: #12110f;      /* text on signal and on paper */
+  --color-paper: #e8e2d2;    /* paper labels: notes and references */
+  --color-paper-ink: #4e493f;
+
+  --font-sans: var(--font-chivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-chivo-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-seg: var(--font-dseg), var(--font-chivo-mono), ui-monospace, monospace;
+}
+
+/* The oscilloscope colours of the charts (chart-colors.ts SCOPE and SERIES at 900ff83). */
+:root {
+  --scope-screen: #070d09;
+  --scope-grid: #1d3826;
+  --scope-axis: #3f6b4c;
+  --scope-text: #b8b2a6;
+  --scope-title: #e4dfd4;
+  --scope-trace: #7dff9b;
+  --series-green: #38b05c;
+  --series-blue: #4a9fe8;
+  --series-yellow: #b8921c;
+  --series-red: #d95f55;
+  --series-teal: #26a6b0;
+  --series-copper: #c77a4a;
+  --series-orange: #ff6b1a;
+}

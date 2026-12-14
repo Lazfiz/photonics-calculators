@@ -9,6 +9,8 @@ really cool, not plain, and look hand-made by someone who loves optics before it
   reachable from the review container, so main was served locally with `next dev`; the dev-only Next.js badge is hidden.
 - `a-drawing-office/`, `b-instrument/`, `c-spectral/` — three directions, each a static `index.html` (home), `hub.html`
   (Laser Safety) and `calculator.html` (NOHD). Open them straight from disk; they need only Google Fonts.
+- `b-instrument/kit/` — B packaged for the simulators (Lattice, Continuum): tokens, parts, chart colours, fonts, an
+  apply guide and before/after images. See its `README.md`.
 - `shared/` — the real content (`data.js`, exported from the registry), the NOHD model the mockups compute with
   (`physics.js`: exact for visible CW beams and t < 10 s, giving the site's 99.75 m at its defaults) and the DSEG7 font
   (OFL, `fonts/DSEG-LICENSE.txt`).
