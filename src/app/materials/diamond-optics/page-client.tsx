@@ -107,7 +107,7 @@ export default function DiamondOpticsPage() {
           <p className="font-mono">n² = 1 + 0.3306 λ²/(λ² − 0.175²) + 4.3356 λ²/(λ² − 0.106²)  (λ in µm, 226–644 nm),  T_max = 2n/(n² + 1)</p>
           <p>
             Below 644 nm the index is Peter&apos;s Sellmeier formula, fitted to his own measurements; beyond it, Palik&apos;s
-            tabulated values (0.656–20 µm) interpolated linearly in wavelength. Diamond is cubic, so it has one index. An uncoated,
+            tabulated values (0.656–20 µm) interpolated linearly in 1/λ². Diamond is cubic, so it has one index. An uncoated,
             non-absorbing plate with both surfaces&apos; multiple reflections added in intensity transmits at most
             T = 2n/(n² + 1) (incoherent: no interference between the surfaces): about 71 % in the visible. Absorption in the two- and three-phonon band (2.5–7 µm), near the UV
             edge and from nitrogen impurities (type I diamond) lowers it.

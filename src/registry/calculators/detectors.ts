@@ -900,7 +900,7 @@ export const detectors: CalculatorEntry[] = [
     slug: "sndr",
     title: "SNDR Calculator",
     description: "SINAD (SNDR), SNR, THD, signal-to-distortion ratio and ENOB, with the ideal quantisation SNR of an N-bit ADC.",
-    lede: "Signal-to-Noise-and-Distortion Ratio. SNDR = Psignal/(Pnoise + Pdistortion).",
+    lede: "Signal-to-Noise-and-Distortion Ratio. SNDR = P_signal/(P_noise + P_distortion).",
     tier: "textbook",
     modelNote: "Power ratios as defined by IEEE 1241; the ideal SQNR assumes a full-scale sine and quantisation error uniform over one LSB. THD is the entered distortion power, not a sum of measured harmonics.",
     references: [
@@ -1029,7 +1029,7 @@ export const detectors: CalculatorEntry[] = [
     title: "Johnson (Thermal) Noise Calculator",
     description: "Thermal noise voltage, current, and power across a resistor.",
     heading: "Johnson (Thermal) Noise",
-    lede: "vn = √(4kBTRΔf). Thermal noise voltage across a resistor.",
+    lede: "v_n = √(4k_BTRΔf). Thermal noise voltage across a resistor.",
     tier: "textbook",
     modelNote: "Classical Johnson–Nyquist noise of a resistor in thermal equilibrium, valid for h·f ≪ k_B·T (6.25 THz at 300 K). Excess (1/f) noise of real resistors is left out.",
     references: [
@@ -1048,7 +1048,7 @@ export const detectors: CalculatorEntry[] = [
     title: "Photoresponse Non-Uniformity Calculator",
     description: "PRNU, DSNU, and spatial uniformity analysis for image sensors.",
     heading: "Photoresponse Non-Uniformity",
-    lede: "PRNU measures the spatial variation in pixel sensitivity across the sensor array. σPRNU = PRNU% × mean signal; DSNU is the spatial rms of the dark image.",
+    lede: "PRNU measures the spatial variation in pixel sensitivity across the sensor array. σ_PRNU = PRNU% × mean signal; DSNU is the spatial rms of the dark image.",
     tier: "textbook",
     modelNote: "EMVA 1288 definitions: PRNU as a fraction of the mean photo signal, DSNU in e⁻ rms, and independent Gaussian terms σ_total² = S + D + σ_read² + DSNU² + (PRNU·S)². Quantization noise is left out. The map is an illustrative pattern (white noise plus a shading gradient) scaled to the PRNU you enter; real PRNU also has column and row structure.",
     references: [
@@ -1102,7 +1102,7 @@ export const detectors: CalculatorEntry[] = [
     title: "Well Capacity & Dynamic Range Calculator",
     description: "Well capacity, dynamic range, pixel capacitance, and usable bit depth for image sensors.",
     heading: "Well Capacity & Dynamic Range",
-    lede: "DR = 20·log₁₀(Nwell/σread). C = Nwell·q/Vswing. Larger wells → more DR at a fixed read noise.",
+    lede: "DR = 20·log₁₀(N_well/σ_read). C = N_well·q/V_swing. Larger wells → more DR at a fixed read noise.",
     tier: "textbook",
     modelNote: "Definitions: DR = 20·log₁₀(N_well/σ_read), usable bits log₂(N_well/σ_read), and a linear sense node C = N_well·q/V_swing with conversion gain q/C. Real sense-node capacitance grows with charge, so the conversion gain falls near full well. σ_r is held fixed as N varies; at a fixed swing and fixed sense-node voltage noise, σ_r grows ∝ N and DR = 20·log(V_swing/v_n) does not depend on well depth. The minimum detectable signal solves S/√(S + σ²) = 3, with the signal's own shot noise.",
     references: [

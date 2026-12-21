@@ -11,7 +11,8 @@ import { SFG_XI_MAX, SFG_XI_WARN, sfgSummary } from "../../../physics/imaging/su
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 const fmt = (x: number, digits: number, unit: string) => (Number.isFinite(x) ? `${x.toFixed(digits)} ${unit}` : "—");
-const sci = (x: number, unit: string) => (Number.isFinite(x) ? `${x.toExponential(2)} ${unit}` : "—");
+const sci = (x: number, unit: string) =>
+  !Number.isFinite(x) ? "—" : `${x >= 0.01 && x < 1e4 ? Number(x.toPrecision(3)) : x.toExponential(2)} ${unit}`;
 
 export default function SumFrequencyMicroscopyPage() {
   const [l1Raw, setL1] = useURLState("lambda1", 1040); // nm
@@ -118,7 +119,7 @@ export default function SumFrequencyMicroscopyPage() {
           <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Lateral / axial FWHM of I₁·I₂</span><span className="font-mono text-legend">{fmt(results.lateralNm, 0, "nm")} / {fmt(results.axialUm, 2, "µm")}</span></div>
           <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Smaller confocal parameter b</span><span className="font-mono">{fmt(results.bMinUm, 2, "µm")} (L/b = {results.xi.toFixed(3)})</span></div>
           <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Coherence length, forward / backward</span><span className="font-mono text-legend">{fmt(results.forwardUm, 2, "µm")} / {fmt(results.backwardNm, 1, "nm")}</span></div>
-          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Forward SFG power (thin layer)</span><span className="font-mono text-legend">{sci(results.power * 1e12, "pW")}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Forward SFG power (thin layer)</span><span className="font-mono text-legend">{sci(results.power * 1e9, "nW")}</span></div>
           <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">SFG photons per second</span><span className="font-mono">{sci(results.photonRate, "/s")}</span></div>
           <div className="text-xs text-legend-3 mt-2 space-y-1">
             <p>ω₃ = ω₁ + ω₂, so 1/λ₃ = 1/λ₁ + 1/λ₂ (energy conservation).</p>

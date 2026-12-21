@@ -721,7 +721,7 @@ export const fiberOptics: CalculatorEntry[] = [
     title: "Multi-Core Fiber Crosstalk",
     description: "Inter-core coupling coefficient, bend-averaged power coupling and crosstalk of a multi-core fiber versus core pitch, bend radius, core mismatch and length.",
     tier: "textbook",
-    modelNote: "Snyder κ (exact LP01); Koshiba h̄ → Hayashi 2κ²R/(βΛ) for Δβ = 0; XT = tanh(h̄L). LP01 only, no trenches, worst core sums neighbours; physical R, no ≈ 1.27× elasto-optic factor (+1 dB).",
+    modelNote: "Snyder κ (exact LP01); Koshiba h̄ → Hayashi 2κ²R/(βΛ) for Δβ = 0; XT = tanh(h̄L). LP01 only, no trenches, worst core sums neighbours; physical R, no ≈ 1.26× elasto-optic factor (+1 dB).",
     references: [
       {
         citation: "Snyder A. W. (1972). Coupled-mode theory for optical fibers. J. Opt. Soc. Am. 62, 1267. Coupling coefficient of two identical step-index cores.",

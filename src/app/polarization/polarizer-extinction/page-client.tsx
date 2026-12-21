@@ -78,10 +78,10 @@ export default function PolarizerExtinctionPage() {
         </div>
         <div className="bg-module border border-seam rounded-lg p-4">
           <p className="text-sm text-legend-2">T_perpendicular</p>
-          <p className="text-2xl font-bold text-legend">{(T_perp * 100).toExponential(2)}</p>
+          <p className="text-2xl font-bold text-legend">{(T_perp * 100).toExponential(2)}%</p>
         </div>
         <div className="bg-module border border-seam rounded-lg p-4">
-          <p className="text-sm text-legend-2">Contrast at {angleDeg}°</p>
+          <p className="text-sm text-legend-2">Contrast T∥/T(θ) at {angleDeg}°</p>
           <p className="text-2xl font-bold text-legend">{Number.isFinite(contrastDb) ? `${contrastDb.toFixed(1)} dB` : "—"}</p>
           {!Number.isFinite(contrastDb) && (
             <p className="text-xs text-legend-3">

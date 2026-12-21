@@ -131,7 +131,7 @@ export default function DispersionCompPage() {
 
       <h3 className="text-lg font-semibold mb-3">With DCF (dispersion nulled at λ₀ = {refWavelength} nm)</h3>
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ResultCard label="DCF length" value={dcfValid ? `${fmt(calc.Lc_km)} km` : "—"} subtext="Lc = −D·L / DDCF" />
+        <ResultCard label="DCF length" value={dcfValid ? `${fmt(calc.Lc_km)} km` : "—"} subtext="L_c = −D·L / D_DCF" />
         <ResultCard
           label="Residual slope"
           value={`${fmt(calc.Sres_psnm2)} ps/nm²`}
@@ -144,7 +144,7 @@ export default function DispersionCompPage() {
           status={!dcfValid ? "gray" : band > 0 ? "green" : "red"}
           subtext={!dcfValid ? undefined : band > MAX_BAND_NM ? "limited by the curvature of D(λ), not modelled" : band > 0 ? `λ₀ ± ${fmt(band)} nm` : "the penalty exceeds the limit even at λ₀"}
         />
-        <ResultCard label={`Residual at ${channelWavelength} nm`} value={dcfValid ? `${fmt(calc.Dres_psnm, 4)} ps/nm` : "—"} subtext="Sres · (λ − λ₀)" />
+        <ResultCard label={`Residual at ${channelWavelength} nm`} value={dcfValid ? `${fmt(calc.Dres_psnm, 4)} ps/nm` : "—"} subtext="S_res · (λ − λ₀)" />
         <ResultCard label="RMS broadening" value={dcfValid ? `${fmt(calc.sigmaComp_ps)} ps` : "—"} subtext="σ_b = √(σ_D² + λ²|D_acc|/4πc), optimum input pulse" />
         <ResultCard label="Dispersion penalty" value={dcfValid ? fmtPenalty(calc.penaltyComp) : "—"} status={dcfValid ? penaltyTone(calc.penaltyComp) : "gray"} />
       </div>

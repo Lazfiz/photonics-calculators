@@ -156,7 +156,7 @@ export default function Reconstruction3DPage() {
       <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-3">Key Formulas</h3>
         <div className="space-y-2 text-sm text-legend font-mono">
-          <p><span className="text-legend">Lateral (widefield, light sheet):</span> FWHM = 0.51 λ/NA</p>
+          <p><span className="text-legend">Lateral (widefield, light sheet):</span> FWHM = 0.514 λ/NA</p>
           <p><span className="text-legend">Axial (widefield):</span> FWHM = 0.886 λ/(n − √(n² − NA²))</p>
           <p><span className="text-legend">Confocal:</span> PSF = illumination × (detection ⊗ pinhole); 0.37 λ/NA and 0.64 λ/(n − √(n² − NA²)) as the pinhole → 0</p>
           <p><span className="text-legend">Light sheet:</span> w₀ = λ/(π NA_sheet), FWHM_z = (1/FWHM_sheet² + 1/FWHM_det²)^(−1/2)</p>

@@ -25,7 +25,7 @@ export default defineSchema({
     { key: "palmPhotons", label: "PALM photons detected", unit: "", toSI: 1, siUnit: "", default: 5000, min: 1, max: 1000000 },
   ],
   outputs: [
-    { key: "abbe", label: "Diffraction limit, lateral FWHM λ/2NA", unit: "nm", toSI: 1e-9, siUnit: "m" },
+    { key: "abbe", label: "Diffraction limit, lateral λ/(2NA)", unit: "nm", toSI: 1e-9, siUnit: "m" },
     { key: "rayleigh", label: "Rayleigh distance 0.61λ/NA", unit: "nm", toSI: 1e-9, siUnit: "m" },
     { key: "axial", label: "Diffraction limit, axial FWHM", unit: "nm", toSI: 1e-9, siUnit: "m" },
     { key: "sted", label: "STED lateral FWHM (2D)", unit: "nm", toSI: 1e-9, siUnit: "m" },

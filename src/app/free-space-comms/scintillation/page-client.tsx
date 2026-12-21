@@ -145,6 +145,9 @@ export default function ScintillationPage() {
           when weak, peaks above 1 in the focusing regime and saturates at 1. A receiver larger than the Fresnel zone
           averages the scintillation down. The label under σ_R² follows Andrews &amp; Phillips&apos; convention, weak for
           σ_R² &lt; 1 and moderate to strong from 1; the change is gradual, and the σ_I² and gamma-gamma values hold on both sides.
+          The aperture terms are an interpolation for a Gaussian aperture that falls as d⁻² instead of d^(−7/3), so for d² ≫ 1
+          in weak turbulence σ_I²(D) comes out too high (1.8× at 10 cm and 1 km). The aperture-averaging page has the exact
+          weak-fluctuation factor.
         </p>
         <p>
           Both fade models are shown. The log-normal one assumes σ_ln² = ln(1 + σ_I²), P(I &lt; F⟨I⟩) =

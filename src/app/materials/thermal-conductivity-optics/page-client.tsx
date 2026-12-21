@@ -56,7 +56,7 @@ export default function ThermalConductivityPage() {
         </select>
         <p className="text-xs text-legend-2 mt-2">
           Choosing a material fills its room-temperature conductivity and dn/dT from the Crystran data sheet
-          {mat.note ? ` (${mat.note})` : ""}. Edit either for another material or temperature.
+          {mat.note ? ` (${mat.note.replace(/\.$/, "")})` : ""}. Edit either for another material or temperature.
         </p>
       </div>
 

@@ -11,7 +11,8 @@ import {
 } from "../../../physics/imaging/second-harmonic-generation-summary";
 
 const fmt = (x: number, digits: number, unit: string) => (Number.isFinite(x) ? `${x.toFixed(digits)} ${unit}` : "—");
-const sci = (x: number, unit: string) => (Number.isFinite(x) ? `${x.toExponential(2)} ${unit}` : "—");
+const sci = (x: number, unit: string) =>
+  !Number.isFinite(x) ? "—" : `${x >= 0.01 && x < 1e4 ? Number(x.toPrecision(3)) : x.toExponential(2)} ${unit}`;
 
 export default function SecondHarmonicGenerationPage() {
   const [wavelength, setWavelength] = useURLState("wavelength", 800, { min: 400, max: 2000 }); // nm

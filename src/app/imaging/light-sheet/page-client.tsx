@@ -111,7 +111,7 @@ export default function LightSheetPage() {
               <p>w₀ = λ_ex/(π NA_ill), z_R = π n w₀²/λ_ex, w(x) = w₀ √(1 + (x/z_R)²)</p>
               <p>Sheet FWHM = √(2 ln 2) w₀; detection axial FWHM = 0.886 λ_em/(n − √(n² − NA_det²))</p>
               <p>Effective axial FWHM = (1/FWHM_sheet² + 1/FWHM_det²)^(−1/2)</p>
-              <p>Lateral FWHM = 0.51 λ_em/NA_det (Airy)</p>
+              <p>Lateral FWHM = 0.514 λ_em/NA_det (Airy)</p>
             </div>
             <p className="text-xs text-legend-3 mt-2">
               A Gaussian sheet from a cylindrical lens, in the paraxial limit (NA_ill ≲ 0.3). The detected axial profile
