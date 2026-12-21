@@ -27,7 +27,10 @@ export default function NotchFilterPage() {
     () => notchFilterSummary({ nH, nL, nSub, nInc, lambda0, pairs }),
     [nH, nL, nSub, nInc, lambda0, pairs],
   );
-  const pairsFor = (target: number) => notchPairsForOD(target, { nH, nL, nSub, nInc, lambda0 });
+  const pairsFor = (target: number) => {
+    const n = notchPairsForOD(target, { nH, nL, nSub, nInc, lambda0 });
+    return Number.isFinite(n) ? n : "—";
+  };
 
   const spectrum = useMemo(() => {
     if (!valid) return null;

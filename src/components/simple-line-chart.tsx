@@ -26,11 +26,11 @@ const DEFAULT_WIDTH = 900;
 // Rounded to 0.01 px: Node (prerender) and Chrome can differ by 1 ulp, a hydration mismatch at full precision.
 const px = (v: number) => Math.round(v * 100) / 100;
 
-/** [min, max] of an axis in plotted units (log10 on a log axis); a single value gets ±half a decade or ±10 %. */
+/** [min, max] of an axis in plotted units (log10 on a log axis); a single value or a flat line gets ±half a decade or ±10 %. */
 function extent(values: number[], scale: AxisScale): [number, number] {
   const s = values.map((v) => (scale === "log" ? Math.log10(v) : v));
   const lo = Math.min(...s), hi = Math.max(...s);
-  if (hi > lo) return [lo, hi];
+  if (hi - lo > 1e-9 * (scale === "log" ? 1 : Math.max(Math.abs(lo), Math.abs(hi)))) return [lo, hi]; // less is rounding noise: a flat line
   const d = scale === "log" ? 0.5 : Math.abs(lo) * 0.1 || 1;
   return [lo - d, hi + d];
 }

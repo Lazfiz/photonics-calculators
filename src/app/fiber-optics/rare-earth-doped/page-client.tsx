@@ -30,6 +30,9 @@ function Card({ label, value, sub, tone }: { label: string; value: string; sub?:
   );
 }
 
+/** Six digits, so a preset doesn't fill in 0.056999999999999995. */
+const round6 = (v: number) => +v.toPrecision(6);
+
 export default function RareEarthDopedCalculator() {
   const [dopantRaw, setDopant] = useURLState("dopant", "Er");
   const [ppmRaw, setPpm] = useURLState("dopantConcentration", 1000); // wt-ppm of the ion
@@ -62,12 +65,12 @@ export default function RareEarthDopedCalculator() {
     const sig = d.signals[0];
     setDopant(d.id);
     setLp(Math.round(pumpLine.lambda * 1e9));
-    setSap(pumpLine.sigmaA / SIGMA_UNIT);
-    setSep(pumpLine.sigmaE / SIGMA_UNIT);
+    setSap(round6(pumpLine.sigmaA / SIGMA_UNIT));
+    setSep(round6(pumpLine.sigmaE / SIGMA_UNIT));
     setLs(Math.round(sig.lambda * 1e9));
-    setSas(sig.sigmaA / SIGMA_UNIT);
-    setSes(sig.sigmaE / SIGMA_UNIT);
-    setTau(d.tau * 1e3);
+    setSas(round6(sig.sigmaA / SIGMA_UNIT));
+    setSes(round6(sig.sigmaE / SIGMA_UNIT));
+    setTau(round6(d.tau * 1e3));
   };
 
   const calc = rareEarthSummary(spec);

@@ -10,6 +10,7 @@ import { absorbanceFromTransmittance, attenuationDb, transmittance } from "../..
 const odPresets = [0.1, 0.3, 1, 2, 3, 4, 6];
 const OD_MAX = 8, T_MIN = 1e-6, T_MAX = 100; // T in percent; T_MIN is OD 8
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
+const round6 = (v: number) => +v.toPrecision(6); // the field that follows the other one
 const fmtPct = (t: number) => (t >= 0.01 ? t.toPrecision(4) : t.toExponential(3));
 
 export default function OpticalDensityPage() {
@@ -43,8 +44,8 @@ export default function OpticalDensityPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <InputSlider label="Optical density (OD)" value={mode === "abs" ? absorbanceRaw : od} onChange={(v) => { setAbsorbance(v); setMode("abs"); }} min={0} max={OD_MAX} step={0.01} />
-        <ValidatedNumberInput label="Transmission (%)" value={mode === "trans" ? transmissionRaw : trans} onChange={(v) => { setTransmission(v); setMode("trans"); }} min={T_MIN} max={T_MAX} />
+        <InputSlider label="Optical density (OD)" value={mode === "abs" ? absorbanceRaw : round6(od)} onChange={(v) => { setAbsorbance(v); setMode("abs"); }} min={0} max={OD_MAX} step={0.01} />
+        <ValidatedNumberInput label="Transmission (%)" value={mode === "trans" ? transmissionRaw : round6(trans)} onChange={(v) => { setTransmission(v); setMode("trans"); }} min={T_MIN} max={T_MAX} />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">

@@ -40,6 +40,9 @@ function Card({ label, value, sub, tone }: { label: string; value: string; sub?:
   );
 }
 
+/** Six digits, so a preset doesn't fill in 0.056999999999999995. */
+const round6 = (v: number) => +v.toPrecision(6);
+
 export default function FiberAmplifierCalculator() {
   const [lengthRaw, setLength] = useURLState("fiberLength", 10); // m
   const [pumpRaw, setPump] = useURLState("pumpPower", 200); // mW
@@ -78,12 +81,12 @@ export default function FiberAmplifierCalculator() {
     const pumpLine = ion.pumps[p.pump];
     const sig = ion.signals[0];
     setLp(Math.round(pumpLine.lambda * 1e9));
-    setSap(pumpLine.sigmaA / SIGMA_UNIT);
-    setSep(pumpLine.sigmaE / SIGMA_UNIT);
+    setSap(round6(pumpLine.sigmaA / SIGMA_UNIT));
+    setSep(round6(pumpLine.sigmaE / SIGMA_UNIT));
     setLs(Math.round(sig.lambda * 1e9));
-    setSas(sig.sigmaA / SIGMA_UNIT);
-    setSes(sig.sigmaE / SIGMA_UNIT);
-    setTau(ion.tau * 1e3);
+    setSas(round6(sig.sigmaA / SIGMA_UNIT));
+    setSes(round6(sig.sigmaE / SIGMA_UNIT));
+    setTau(round6(ion.tau * 1e3));
     setN(p.N);
     setRadius(p.r);
     setLength(p.L);

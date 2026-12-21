@@ -83,7 +83,7 @@ export default function VacuumPhotodiodePage() {
       <div role="group" aria-label="Photocathode dark emission" className="flex flex-wrap items-center gap-2 mb-8 text-sm">
         <span className="text-legend">Dark emission at 25 °C (Burle Table I):</span>
         {PHOTOCATHODE_DARK_EMISSION.map((p) => {
-          const v = p.jDark25 / FA_PER_CM2;
+          const v = +(p.jDark25 / FA_PER_CM2).toPrecision(6); // no 92.00000000000001
           return (
             <button key={p.name} onClick={() => setDarkEmission(v)} aria-pressed={Math.abs(dark_fA - v) < 1e-9 * v}
               className={`px-3 py-1 rounded ${Math.abs(dark_fA - v) < 1e-9 * v ? "bg-screen text-phosphor" : "bg-raised text-legend border border-legend-3/50"}`}>
