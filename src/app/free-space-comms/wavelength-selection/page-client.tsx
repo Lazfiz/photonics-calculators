@@ -94,7 +94,9 @@ export default function WavelengthSelectionPage() {
           <strong>Eye safety</strong>: the IEC 60825-1:2014 Class 1 limit for a CW point source over 100 s, on a log
           scale from 0 (0.1 mW) to 100 (1 W). At 1310 nm the correction C₇ ≈ 259 lifts the retinal limit to about 0.5 W,
           above the 9.6 mW corneal limit at 1550 nm; 850 and 1064 nm reach the retina. A wide FSO beam can carry more power
-          than these figures within the same class.
+          than these figures within the same class. In the EU, amendment A11 is reported to add a skin limit that caps 1310 nm
+          near 0.1 W (we have not read the A11 text; see the laser classification page), which would take about 5 points off
+          its score.
         </p>
         <p>
           <strong>Atmosphere</strong>: 100 − 5 × the link loss in dB, from Rayleigh scattering plus Kim&apos;s visibility

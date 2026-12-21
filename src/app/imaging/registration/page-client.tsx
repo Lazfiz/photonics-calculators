@@ -155,7 +155,7 @@ export default function RegistrationPage() {
           The fiducials are spread uniformly over the image, so f² = L²/6 and the RMS target sits at d = f. The 2-D TRE and
           FRE follow Fitzpatrick&apos;s first-order least-squares analysis with isotropic, independent localisation errors, for fiducials on a regular, centred, isotropic layout; random placement raises the affine TRE by ≈ 20 % at N = 10 (rigid ≈ 6 %). The
           bound assumes a noise-free reference, white Gaussian noise on the moving image, and a random texture whose gradient
-          variance is σ_s²/ℓ². The bound assumes a noise-free reference and no interpolation bias; with two equally noisy images it is √2 larger. Elastic (B-spline) registration has a displacement field instead of a matrix and is not modelled.
+          variance is σ_s²/ℓ². It also assumes no interpolation bias; with two equally noisy images it is √2 larger. Elastic (B-spline) registration has a displacement field instead of a matrix and is not modelled.
         </p>
       </div>
     </>

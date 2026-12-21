@@ -94,7 +94,7 @@ export default function BrillouinScatteringPage() {
       </div>
       <p className="text-xs mb-6 text-legend-3">
         n = {sig(medium.n, 4)}, v_A = {sig(medium.vA, 4)} m/s, ρ = {sig(medium.rho, 4)} kg/m³, {choice === "diamond" ? "effective p" : "p₁₂"} = {sig(medium.p12, 3)}
-        {choice !== "custom" && `; ${BRILLOUIN_MEDIA[choice].source}`}. Δν_B is the gain bandwidth at the pump wavelength: it scales as
+        {choice !== "custom" && `; ${BRILLOUIN_MEDIA[choice].source.replace(/\.$/, "")}`}. Δν_B is the gain bandwidth at the pump wavelength: it scales as
         λ_p⁻², so measure or scale it when you change λ.
         {measured && ` Measured at ${sig(measured.lambda * 1e9, 6)} nm: ν_B ${sig(measured.nuB / 1e9, 4)} GHz, Δν_B ${sig(measured.fwhm / 1e6, 3)} MHz, g_B ${exp(measured.gB, 2)} m/W.`}
       </p>

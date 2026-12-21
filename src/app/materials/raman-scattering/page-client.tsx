@@ -142,7 +142,7 @@ export default function RamanScatteringPage() {
             between measured points it is interpolated in pump wavenumber. The KGW and Ba(NO₃)₂ gains at 532 nm (Markevich &amp;
             Chulkov 2016) and 1064 nm (EKSMA) come from different measurements and disagree by about 2× with the expected
             ω_s scaling; Basiev et al.&apos;s spontaneous cross-sections relative to diamond side with the 1064 nm values, so
-            treat gains between the two as ±50 %. Silica fibre gains and thresholds are on the fibre SRS pages.
+            treat gains between the two as ±40 %. Silica fibre gains and thresholds are on the fibre SRS pages.
           </p>
         </div>
       </div>

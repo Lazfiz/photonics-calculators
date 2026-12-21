@@ -16,7 +16,7 @@ const row = (label: string, value: string, color = "") => (
   </div>
 );
 
-const fmt = (x: number, digits: number, unit = "") => (Number.isFinite(x) ? `${x.toFixed(digits)}${unit}` : "—");
+const fmt = (x: number, digits: number, unit = "") => (Number.isFinite(x) ? `${x.toFixed(digits).replace(/^-(0\.?0*)$/, "$1")}${unit}` : "—");
 
 export default function AfocalPage() {
   const [f1Raw, setF1] = useURLState("f1Mm", 100);

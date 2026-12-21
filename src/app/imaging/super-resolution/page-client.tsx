@@ -66,13 +66,14 @@ export default function SuperResolutionPage() {
 
         <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           <h2 className="text-lg font-semibold">Results</h2>
-          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Diffraction limit, lateral FWHM λ/2NA</span><span className="font-mono">{fmtNm(results.abbe)}</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Diffraction limit, lateral λ/(2NA)</span><span className="font-mono">{fmtNm(results.abbe)}</span></div>
           <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Rayleigh distance 0.61λ/NA</span><span className="font-mono text-legend-2">{fmtNm(results.rayleigh)}</span></div>
           <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Diffraction limit, axial FWHM</span><span className="font-mono">{Number.isFinite(results.axial) ? fmtNm(results.axial) : "— (NA ≥ n)"}</span></div>
           <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">STED lateral FWHM (2D)</span><span className="font-mono text-legend">{fmtNm(results.sted)}</span></div>
           <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">PALM/STORM precision σ</span><span className="font-mono text-legend">{fmtNm(results.palm)}</span></div>
           <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">PALM/STORM FWHM (2.35σ)</span><span className="font-mono text-legend">{fmtNm(results.palmFwhm)}</span></div>
           <div className="text-xs text-legend-3 mt-2 space-y-1">
+            <p>λ/(2NA) is Abbe&apos;s limit, the finest period the objective passes, used as the confocal spot size in the STED law. The FWHM of the Airy pattern is 0.514 λ/NA, 3 % larger.</p>
             <p>STED: d = λ/(2NA√(1 + (I/I_sat)(λ/λ_STED)²)), Harke et al.&apos;s law d = d_c/√(1 + d_c²a²I/I_sat) (Opt. Express 16, 4154,
               2008, Eq. 7) with the confocal d_c = λ/(2NA) at the excitation and a doughnut steepness a = 2NA/λ_STED, chosen so
               that λ_STED = λ recovers Westphal &amp; Hell&apos;s λ/(2NA√(1 + I/I_sat)) (Phys. Rev. Lett. 94, 143903, 2005) and high

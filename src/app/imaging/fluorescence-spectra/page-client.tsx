@@ -8,6 +8,9 @@ import { fluorescenceSpectraSummary } from "../../../physics/imaging/fluorescenc
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 const fmt = (x: number, digits: number, unit = "") => (Number.isFinite(x) ? `${x.toFixed(digits)}${unit}` : "—");
+/** A signal ratio in percent up to 10×, then as a multiple. */
+const ratio = (x: number) =>
+  x < 10 ? fmt(x * 100, 2, " %") : Number.isFinite(x) ? `${Number(x.toPrecision(3)).toLocaleString("en-US")}×` : "—";
 
 const row = (label: string, value: string, color = "") => (
   <div className="flex justify-between border-b border-seam pb-2">
@@ -96,8 +99,8 @@ export default function FluorescenceSpectraPage() {
               {row("Emission in the filter", fmt(inFilter * 100, 1, " %"))}
             </div>
           ))}
-          {row(`${dye2.name} signal / ${dye1.name} signal in the filter`, fmt(bleed * 100, 2, " %"), "text-legend")}
-          {row(`${dye1.name} signal / ${dye2.name} signal in the filter`, fmt(bleedReverse * 100, 2, " %"), "text-legend")}
+          {row(`${dye2.name} signal / ${dye1.name} signal in the filter`, ratio(bleed), "text-legend")}
+          {row(`${dye1.name} signal / ${dye2.name} signal in the filter`, ratio(bleedReverse), "text-legend")}
           {row("Förster overlap J", Number.isFinite(J) ? `${J.toExponential(3)} M⁻¹cm⁻¹nm⁴` : "—", "text-legend")}
           {row("Förster radius R₀", fmt(R0 * 1e9, 2, " nm"), "text-legend")}
           {row("FRET efficiency at r", fmt(E * 100, 1, " %"), "text-legend")}

@@ -88,7 +88,7 @@ export default function OpticalCoherencePage() {
           {row("Coherence length l_c (path difference)", fmt(lc * 1e6, 4, " µm"), "text-legend")}
           {row("Coherence time τ_c", fmt(tauC * 1e15, 4, " fs"), "text-legend")}
           {row("Spectral width Δν", fmt(dNu * 1e-12, 4, " THz"))}
-          {row("Signal power κ·R_s·P", fmt(pSignal * 1e9, 4, " nW"))}
+          {row("Signal power κ·R_s·P", fmt(pSignal * 1e6, 4, " µW"))}
           {row("Shot-noise SNR (Fourier domain)", dB(snr), "text-legend")}
           {row("Sensitivity (1/R_s at SNR = 1)", dB(sensitivity), "text-legend")}
           <p className="text-xs text-legend-3">

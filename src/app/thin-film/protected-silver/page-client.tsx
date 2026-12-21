@@ -83,7 +83,7 @@ export default function ProtectedSilverPage() {
         <h3 className="text-sm font-semibold text-legend mb-2">Silver model</h3>
         <p className="text-sm text-legend">
           Ag uses the n, k Yang et al. (2015) measured on template-stripped silver, which include the interband edge: R falls to about
-          5 % near 310 nm and is under 80 % below about 345 nm, so silver is a poor UV mirror. The overcoat and adhesion layers are lossless with constant
+          4 % near 310 nm and is under 80 % below about 350 nm, so silver is a poor UV mirror. The overcoat and adhesion layers are lossless with constant
           indices; under opaque Ag (≳ 50 nm) the adhesion layer hardly matters. Exact transfer matrix, normal incidence, back face ignored. Template-stripped silver is
           the best case: evaporated and sputtered films reflect a little less, and much less once they tarnish.
         </p>

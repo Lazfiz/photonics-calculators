@@ -87,7 +87,7 @@ export default function VacuumPhotodiodePage() {
           return (
             <button key={p.name} onClick={() => setDarkEmission(v)} aria-pressed={Math.abs(dark_fA - v) < 1e-9 * v}
               className={`px-3 py-1 rounded ${Math.abs(dark_fA - v) < 1e-9 * v ? "bg-screen text-phosphor" : "bg-raised text-legend border border-legend-3/50"}`}>
-              {p.name}: {v} fA/cm²
+              {p.name}: {Number(v.toPrecision(3))} fA/cm²
             </button>
           );
         })}
