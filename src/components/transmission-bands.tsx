@@ -27,7 +27,7 @@ export default function TransmissionBands({
             <div className="relative h-4 flex-1 rounded bg-raised" role="img"
               aria-label={`${r.name}: ${r.bands.length ? r.bands.map(([lo, hi]) => `${+lo.toPrecision(4)}–${+hi.toPrecision(4)} µm`).join(" and ") : "no sourced range"}`}>
               {r.bands.map(([lo, hi]) => (
-                <div key={lo} className={`absolute top-0.5 bottom-0.5 rounded-sm ${r.selected ? "bg-screen" : "bg-legend-3"}`}
+                <div key={lo} className={`absolute top-0.5 bottom-0.5 rounded-sm ${r.selected ? "bg-phosphor-dim" : "bg-legend-3"}`}
                   style={{ left: `${pos(lo)}%`, width: `${Math.max(pos(hi) - pos(lo), 0.5)}%` }} />
               ))}
               {marker !== null && <div className="absolute top-0 bottom-0 w-px bg-phosphor" style={{ left: `${marker}%` }} />}
@@ -45,7 +45,7 @@ export default function TransmissionBands({
         </div>
       </div>
       <figcaption className="mt-1 text-center text-legend-2">
-        Wavelength (µm, log scale){marker !== null ? `; the amber line marks ${fmt(markerUm!)} µm` : ""}. Bands as listed in the data sheets.
+        Wavelength (µm, log scale){marker !== null ? `; the green line marks ${fmt(markerUm!)} µm` : ""}. Bands as listed in the data sheets.
       </figcaption>
     </figure>
   );

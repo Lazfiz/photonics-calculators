@@ -142,3 +142,15 @@ test("API defaults reproduce the page's worked example", () => {
   close(r.outputs.efficiency ?? NaN, 84.64, 1e-5);
   close(r.outputs.bestIncidence ?? NaN, 45.2, 5e-4);
 });
+
+test("anti-blazed (532 nm at 45°, order 3.504): the light splits among four orders, two in the tilt plane and two beside it", () => {
+  const orders = ordersNearBlaze(brown(532, 45)).sort((a, b) => b.efficiency - a.efficiency);
+  // By quadrature of the scalar diffraction integral over one tilted mirror, outside this code (docs/audit/review-2026-12.md, C5).
+  const expected: [number, number, number][] = [[4, -4, 0.2304], [3, -3, 0.2286], [3, -4, 0.1629], [4, -3, 0.1629]];
+  for (const [mx, my, efficiency] of expected) {
+    const order = orders.slice(0, 4).find((o) => o.mx === mx && o.my === my);
+    assert.ok(order, `(${mx}, ${my}) is not among the four strongest`);
+    assert.ok(Math.abs(order.efficiency - efficiency) < 1e-4, `(${mx}, ${my}): ${order.efficiency}`);
+  }
+  assert.ok(orders[4].efficiency < 0.03);
+});

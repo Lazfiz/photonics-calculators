@@ -13,7 +13,7 @@ export default defineExample({
     return [
       `The first dark ring of the Airy pattern lies at r = 0.61 λ / NA = ${c.output("airyRadius")} from the centre: ` +
         "the Rayleigh resolution.",
-      `The central peak is ${c.output("fwhm")} wide at half its height (0.51 λ / NA).`,
+      `The central peak is ${c.output("fwhm")} wide at half its height (0.514 λ / NA).`,
       `Abbe's limit λ / (2 NA) = ${c.output("abbeLimit")} is the finest grating period the objective can transmit.`,
     ];
   },

@@ -13,8 +13,8 @@ export default defineExample({
       "Visibility is where contrast falls to 2 %, so at 550 nm the extinction is −ln(0.02)/V = 3.912/V.",
       `In Kim's model, fog (V ≤ 0.5 km) has the exponent q = ${c.output("exponentQ", 1)}: the extinction no longer ` +
         `depends on wavelength, ${c.output("extinction")} at ${c.input("wavelength")}. A longer wavelength doesn't help.`,
-      `That is ${c.output("specificAttenuation")}, so ${c.output("transmittance")} of the light survives 1 km. No ` +
-        "link budget covers that; the link needs a radio backup or a shorter span.",
+      `That is ${c.output("specificAttenuation")}, so ${c.output("transmittance")} of the light survives 1 km. Few ` +
+        "link budgets can spare that much; the link needs a radio backup or a shorter span.",
     ];
   },
   check(c) {

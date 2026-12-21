@@ -14,8 +14,9 @@ export default defineExample({
         "the cladding.",
       `The 2 % ellipticity splits the two polarizations by B = ${c.output("geometricB")}, so they beat every ` +
         `${c.output("beatLength")}.`,
-      `The group birefringence gives a differential group delay of ${c.output("dgd")}. A PM fibre is about 1000 times ` +
-        "more birefringent, which is why a slightly oval core doesn't hold the polarization.",
+      `The group birefringence gives a differential group delay of ${c.output("dgd")}. A PM fibre with ` +
+        `B = 4 × 10⁻⁴ is about ${Math.round(4e-6 / c.out("geometricB")) * 100} times more birefringent, which is why a slightly ` +
+        "oval core doesn't hold the polarization.",
     ];
   },
   check(c) {

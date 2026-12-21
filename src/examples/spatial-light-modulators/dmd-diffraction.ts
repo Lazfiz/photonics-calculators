@@ -17,8 +17,8 @@ export default defineExample({
       `The tilted mirrors reflect the beam to θi − 2γ = ${c.output("onAngle")}. In the grating formed by the mirror array ` +
         `that direction is order ${c.output("blazeOrder")}.`,
       `A whole number is blazed: one diffraction order lands on the mirror reflection and takes almost all the light. ` +
-        `${c.output("blazeOrder")} is close to n + ½, the worst case: the light splits between two orders, and the nearest ` +
-        `one carries ${c.output("efficiency")} of the power.`,
+        `${c.output("blazeOrder")} is close to n + ½, the worst case: most of the light splits among the four orders ` +
+        `around it, and the strongest carries ${c.output("efficiency")} of the power.`,
       `Moving the incidence to ${c.output("bestIncidence")} blazes order ${c.output("bestOrder", 1)}, which leaves at ` +
         `${c.output("bestOutput")}.`,
     ];
