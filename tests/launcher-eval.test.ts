@@ -102,3 +102,41 @@ test("scorer: top 1 / top 3, also-accepted pages, inputs against defaults, decli
   assert.equal(scoreOne(none, { candidates: [], inputs: {}, url: null }).allInputs, true);
   assert.equal(scoreOne(none, { candidates: ["a/b"], inputs: {}, url: "/a/b" }).top1, false);
 });
+
+test("baseline: powers of ten as people and this site write them, in one number", () => {
+  const read = (s: string) => parseQuantities(s).map((q) => [q.value, q.unitText ?? null]);
+  assert.deepEqual(read("1.2 × 10^3 W, 1.2 × 10³ W, 1x10^-14, 1 × 10⁻¹⁴, 10^-14"), [[1200, "W"], [1200, "W"], [1e-14, null], [1e-14, null], [1e-14, null]]);
+  // Two numbers with a × between them stay two.
+  assert.deepEqual(parseQuantities("2 × 100, 2 x 10 mm").map((q) => q.value), [2, 100, 2, 10]);
+  const nohd = findSchema("/laser-safety/nohd")!;
+  for (const power of ["1.2 × 10^3 W", "1.2 × 10³ W", "1200 W"]) {
+    assert.deepEqual(fillInputs(nohd, `NOHD of a ${power} laser at 1064 nm, 2 mm beam, 1 mrad divergence`),
+      { power: 1.2e6, wavelength: 1064, beamDia: 2, divergence: 1 }, power);
+  }
+});
+
+test("baseline: a digit inside a unit is part of the unit", () => {
+  const read = (s: string) => parseQuantities(s).map((q) => [q.value, q.unit?.dim, q.unit?.factor]);
+  assert.deepEqual(read("1000 cm-1, 1000 cm⁻¹, 1000 cm^-1"), [1, 2, 3].map(() => [1000, "wavenumber", 100]));
+  assert.deepEqual(read("5 W/cm^2, 3 mm^2"), [[5, "irradiance", 1e4], [3, "area", 1e-6]]);
+  // A compound unit the table doesn't list is not its first half.
+  assert.deepEqual(read("30 pm/V, 0.5 dB/m, 500 MHz·km").map(([, dim]) => dim), ["other", "other", "other"]);
+  const raman = findSchema("/spectroscopy/raman-shift")!;
+  assert.deepEqual(fillInputs(raman, "Raman shift of 1000 cm-1 with a 785 nm laser"), { ramanShiftCm: 1000, laserWavelength: 785 });
+  const scintillation = findSchema("/free-space-comms/scintillation")!;
+  for (const cn2 of ["1e-14 m^-2/3", "1 × 10⁻¹⁴ m^(−2/3)", "10^-14"]) {
+    assert.deepEqual(fillInputs(scintillation, `Scintillation over 2 km at 1550 nm with Cn2 = ${cn2}`), { cz: 1e-14, wavelength: 1550, distance: 2 }, cn2);
+  }
+});
+
+test("baseline: everyday words don't pick an option of the same spelling", () => {
+  const dmd = findSchema("/spatial-light-modulators/dmd-diffraction")!;
+  assert.deepEqual(fillInputs(dmd, "DMD at 532 nm off blaze"), { wavelength: 532 });
+  assert.deepEqual(fillInputs(dmd, "DMD at 532 nm, off state"), { wavelength: 532, state: "off" });
+  // "in" is indium and "be" beryllium.
+  for (const slug of ["thin-film/thermal-evaporation", "materials/x-ray-optics"]) {
+    const schema = findSchema(`/${slug}`)!;
+    const filled = fillInputs(schema, "what would it be in vacuum");
+    for (const { key } of schema.choices ?? []) assert.ok(!(key in filled), `${slug} ${key}=${filled[key]}`);
+  }
+});

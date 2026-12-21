@@ -12,7 +12,8 @@ export default defineExample({
   results: ["fspl", "receivedPower", "margin"],
   steps(c) {
     return [
-      `The transmitter's gain 8/θ² is ${c.output("txGain")} and the receiver's (πD/λ)² is ${c.output("rxGain")}.`,
+      `The transmitter's gain is 8/θ² = ${c.output("txGain")}, with θ the half-angle of ${(c.inputs.divergence as number) / 2} mrad, ` +
+        `and the receiver's is (πD/λ)² = ${c.output("rxGain")}.`,
       `Free-space path loss over 2 km is ${c.output("fspl")}, and the air takes ${c.output("atmosphericLoss")}.`,
       `The receiver gets ${c.output("receivedPower")}, leaving ${c.output("margin")} over its sensitivity for haze, ` +
         "scintillation and ageing.",
@@ -23,8 +24,9 @@ export default defineExample({
       (c.inputs.misc as number);
     return {
       text:
-        `Adding up in dB: 10 + ${c.output("txGain")} + ${c.output("rxGain")} − ${c.output("fspl")} − ${c.output("atmosphericLoss")} − 3 dB = ${c.value(friis, "dBm")}, ` +
-        `within 0.01 dB of the exact Gaussian capture. The margin is ${c.output("receivedPower")} − (−35 dBm).`,
+        `Adding up in dB: 10 + ${c.output("txGain", 4)} + ${c.output("rxGain", 4)} − ${c.output("fspl", 4)} − ` +
+        `${c.output("atmosphericLoss")} − 3 dB = ${c.value(friis, "dBm", 4)}, within 0.01 dB of the exact Gaussian capture, ` +
+        `${c.output("receivedPower", 4)}. The margin is ${c.output("receivedPower", 4)} − (−35 dBm) = ${c.output("margin", 4)}.`,
       pass: Math.abs(friis - c.out("receivedPower")) < 0.02 &&
         Math.abs(c.out("receivedPower") - (c.inputs.sensitivity as number) - c.out("margin")) < 1e-9,
     };

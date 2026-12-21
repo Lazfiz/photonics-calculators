@@ -86,3 +86,41 @@ test("formatNumber: significant figures, grouping, powers of ten and the minus s
   assert.equal(formatNumber(2e-5), "2.00 × 10⁻⁵");
   assert.equal(formatNumber(0), "0");
 });
+
+/** A run of one page's example, and everything it says. */
+function told(href: string) {
+  const run = runExample(findExample(href)!);
+  return { out: run.context.out, inputs: run.context.inputs, text: [findExample(href)!.scenario, ...run.steps, run.check.text].join(" ").replace(/\s/g, " ") };
+}
+
+// docs/audit/review-2026-12.md: a number in the text that didn't follow from the formula or the case it stands with.
+test("worked examples: the numbers in the text follow from the formula beside them", () => {
+  const airy = told("/imaging/airy-disk");
+  const coefficient = Number(/\(([\d.]+) λ \/ NA\)/.exec(airy.text)![1]);
+  assert.equal(formatNumber((coefficient * 488) / 0.9), formatNumber(airy.out("fwhm")));
+
+  // 8/θ² is 75.1 dBi for the 0.5 mrad half-angle, not for the 1 mrad full angle entered.
+  const link = told("/free-space-comms/link-budget");
+  const half = Number(/half-angle of ([\d.]+) mrad/.exec(link.text)![1]);
+  assert.ok(Math.abs(10 * Math.log10(8 / (half * 1e-3) ** 2) - link.out("txGain")) < 1e-9);
+
+  // One sample per 633 nm fringe: Nyquist is 1/(2 × 633 nm) = 7899 cm⁻¹. Both zero crossings would give twice that.
+  const ftir = told("/spectroscopy/ftir-resolution");
+  assert.match(ftir.text, /one sample per fringe of its 633 nm HeNe/);
+  assert.ok(Math.abs(1 / (2 * 633e-7) - (ftir.inputs.spectralRange as number)) < 1);
+  assert.match(ftir.text, /half the 20\.0 kHz sample rate/);
+
+  // 3.50 is halfway between orders in both grating directions (tests/spatial-light-modulators-dmd-diffraction: 23, 23, 16, 16 %).
+  assert.match(told("/spatial-light-modulators/dmd-diffraction").text, /splits among the four orders/);
+
+  const oval = told("/fiber-optics/birefringence-fiber");
+  const times = Number(/about (\d+) times more birefringent/.exec(oval.text)![1]);
+  assert.ok(Math.abs(times / (4e-4 / oval.out("geometricB")) - 1) < 0.02, `${times}`);
+});
+
+test("worked examples: bend-insensitive compares the two mode fields at one wavelength, where both are single-mode", () => {
+  const { out, inputs, text } = told("/fiber-optics/bend-insensitive");
+  assert.ok((inputs.wavelength as number) > out("designCutoff") && (inputs.wavelength as number) > out("smfCutoff"));
+  assert.ok(text.includes(`at 1550 nm is ${formatNumber(out("designMfd1550"))} µm, against ${formatNumber(out("smfMfd1550"))} µm`), text);
+  assert.ok(!text.includes("1310 nm"));
+});

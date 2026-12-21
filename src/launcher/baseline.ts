@@ -107,23 +107,61 @@ const UNIT_TABLE: [string[], string, number, ("ci" | "")?][] = [
   [["×", "x", "X"], "times", 1],
   [["eV"], "photon energy", 1],
   [["ppm/K", "ppm/°C", "×10⁻⁶/K", "1e-6/K"], "expansion", 1],
+  [["/K", "1/K", "/°C", "1/°C"], "expansion", 1e6],
+  [["m^(−2/3)", "m^-2/3", "m⁻²ᐟ³"], "structure constant", 1],
 ];
+
+/** NFKC with ASCII minus signs, so "cm⁻¹", "cm−1" and "cm-1" are one spelling. */
+const plain = (text: string) => text.normalize("NFKC").replace(/−/g, "-").replace(/⁄|ᐟ/g, "/");
 
 const UNITS = new Map<string, Unit>();
 const UNITS_CI = new Map<string, Unit>();
 for (const [spellings, dim, factor, ci] of UNIT_TABLE) {
   for (const s of spellings) {
-    const key = s.normalize("NFKC");
+    const key = plain(s);
     const unit = s === "°C" || s === "C" || s === "degC" || s === "celsius" ? { dim, factor, offset: T0_CELSIUS } : { dim, factor };
     UNITS.set(key, unit);
     if (ci === "ci") UNITS_CI.set(key.toLowerCase(), unit);
   }
 }
-const SPELLINGS = [...UNITS.keys(), ...UNITS_CI.keys()].sort((a, b) => b.length - a.length);
+
+/** The longest unit the text starts with, and its length there: exact spelling before any-case. */
+function readUnit(rest: string, spaced: boolean): { unit: Unit; length: number } | undefined {
+  for (const { spelling, pattern } of SPELLINGS) {
+    const typed = pattern.exec(rest)?.[0];
+    if (typed === undefined) continue;
+    const unit = pattern.ignoreCase ? UNITS_CI.get(spelling) : UNITS.get(spelling);
+    // A unit ends the word: "5 W" but not "5 Watt…" read as "W", "2 m" but not "2 mirrors".
+    if (!unit || /^[\p{L}\p{N}]/u.test(rest.slice(typed.length))) continue;
+    // "e", "x", "h" and "M" only right after the number ("100e", "10x", "1M"), never as the next word.
+    if (/^(e|x|X|h|M)$/.test(spelling) && spaced) continue;
+    return { unit, length: typed.length };
+  }
+  return undefined;
+}
+
+/** What is left of a unit the table doesn't list: an exponent ("m" of "m^-3") or another unit ("pm/V", "MHz·km"). */
+function compoundTail(after: string): number {
+  const exponent = /^\^\s*\(?[-+]?\d+(?:[./]\d+)?\)?/.exec(after)?.[0].length ?? 0;
+  const second = /^[/·*](?=\p{L})/u.test(after.slice(exponent)) ? readUnit(after.slice(exponent + 1), false) : undefined;
+  return exponent + (second ? second.length + 1 : 0);
+}
+
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+/** Each spelling as a pattern, longest first; an exponent may be typed with a caret ("cm^-1", "W/cm^2"). */
+const SPELLINGS = [
+  ...[...UNITS.keys()].map((spelling) => ({ spelling, flags: "u" })),
+  ...[...UNITS_CI.keys()].map((spelling) => ({ spelling, flags: "iu" })),
+]
+  .sort((a, b) => b.spelling.length - a.spelling.length)
+  .map(({ spelling, flags }) => ({
+    spelling,
+    pattern: new RegExp(`^${escape(spelling).replace(/(?<=\p{L})(?=-?\d)/gu, "\\^?")}`, flags),
+  }));
 
 /** A schema input's unit, read with the same table ("e⁻ rms" is "e⁻"). Undefined for a unit the table doesn't know. */
 export function inputUnit(unit: string): Unit | undefined {
-  const u = unit.normalize("NFKC").replace(/\s+rms$/, "").trim();
+  const u = plain(unit).replace(/\s+rms$/, "").trim();
   return UNITS.get(u) ?? UNITS_CI.get(u.toLowerCase());
 }
 
@@ -142,13 +180,21 @@ export interface Quantity {
   index: number;
 }
 
-const NUMBER = /(?<![\w.])[-+−]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:[.,]\d+)?(?:(?:e|×10\^?|x10\^)[-+−]?\d+)?/gi;
+// A number may carry a power of ten as people and this site write it: "1e-14", "1.2 × 10^3", "1x10^-14", "×10-14". A
+// bare power is a number too ("Cn² of 10^-14"). "2 × 100" and "2 x 10 mm" are two numbers, not a power.
+const POWER = String.raw`(?:e|\s*[×x*·]\s*10\s*\^\s*|\s*×\s*10(?=[-+]))[-+]?\d+`;
+const NUMBER = new RegExp(String.raw`(?<![\w.])[-+]?(?:10\s*\^\s*[-+]?\d+|(?:\d{1,3}(?:,\d{3})+|\d+)(?:[.,]\d+)?(?:${POWER})?)`, "gi");
+
+/** The question with its superscript powers of ten written out ("10⁻¹⁴" as "10^-14") before NFKC flattens them. */
+const readable = (question: string) =>
+  plain(question.replace(/(?<=(?<!\d)10\s?)[⁺⁻]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (power) => `^${power}`));
 
 function toNumber(text: string): number {
-  let t = text.replace(/−/g, "-");
-  if (/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(t.replace(/^[-+]/, ""))) t = t.replace(/,/g, "");
+  const power = /^([-+]?)10\s*\^\s*([-+]?\d+)$/.exec(text);
+  if (power) return Number(`${power[1]}1e${power[2]}`);
+  let t = text.replace(/\s*[×x*·]\s*10\s*\^?\s*/i, "e");
+  if (/^[-+]?\d{1,3}(?:,\d{3})+(?![\d,])/.test(t)) t = t.replace(/,/g, "");
   else t = t.replace(",", ".");
-  t = t.replace(/(?:×10\^?|x10\^)/i, "e");
   return Number(t);
 }
 
@@ -169,19 +215,34 @@ function around(before: string, after: string): { context: string[]; weights: nu
  * how "NA 0.25" or "n = 1.5" find their inputs.
  */
 export function parseQuantities(question: string): Quantity[] {
-  const q = question.normalize("NFKC");
+  const q = readable(question);
   const out: Quantity[] = [];
-  const matches = [...q.matchAll(NUMBER)];
-  matches.forEach((m, k) => {
+  // Each number with its unit. A digit inside a unit ("cm-1", "W/cm^2", "m^-2/3") is not the next number.
+  const matches: { text: string; index: number; space: string; unit?: Unit; unitText?: string; end: number }[] = [];
+  for (const m of q.matchAll(NUMBER)) {
     const index = m.index ?? 0;
-    const value = toNumber(m[0]);
+    if (index < (matches.at(-1)?.end ?? 0)) continue;
+    const from = index + m[0].length;
+    const space = /^\s*/.exec(q.slice(from))![0];
+    const rest = q.slice(from + space.length);
+    const read = readUnit(rest, space.length > 0);
+    const tail = read ? compoundTail(rest.slice(read.length)) : 0;
+    const length = (read?.length ?? 0) + tail;
+    matches.push({
+      text: m[0], index, space, end: from + space.length + length,
+      // "30 pm/V" is not a length: a compound the table doesn't list fits no input.
+      ...(read ? { unit: tail > 0 ? { dim: "other", factor: 1 } : read.unit, unitText: rest.slice(0, length) } : {}),
+    });
+  }
+  matches.forEach((m, k) => {
+    const { index, unit, unitText } = m;
+    const value = toNumber(m.text);
     if (!Number.isFinite(value)) return;
-    const start = k > 0 ? (matches[k - 1].index ?? 0) + matches[k - 1][0].length : 0;
-    const end = k + 1 < matches.length ? (matches[k + 1].index ?? q.length) : q.length;
+    const start = k > 0 ? matches[k - 1].index + matches[k - 1].text.length : 0;
+    const end = k + 1 < matches.length ? matches[k + 1].index : q.length;
     // A number's words stop at the neighbouring numbers and at a comma, semicolon or "and": in "2 mm beam, 633 nm",
     // "beam" is not the wavelength's.
     const before = q.slice(start, index).split(CLAUSE).pop() ?? "";
-    let rest = q.slice(index + m[0].length, end);
     // "f/2.8", "f/#4": an f-number; "λ/10": a fraction of a wave
     if (/\bf\s*\/\s*#?\s*$/i.test(before)) {
       out.push({ value, context: ["f", "number"], weights: [1, 1], index });
@@ -191,27 +252,7 @@ export function parseQuantities(question: string): Quantity[] {
       out.push({ value: 1 / value, unitText: "waves", unit: { dim: "waves", factor: 1 }, ...around(before, ""), index });
       return;
     }
-    // "1x10^-14" was read whole; a plain "x" after a number is a magnification ("10x").
-    const space = rest.match(/^\s*/)?.[0] ?? "";
-    rest = rest.slice(space.length);
-    let unit: Unit | undefined;
-    let unitText: string | undefined;
-    for (const s of SPELLINGS) {
-      const candidate = rest.slice(0, s.length);
-      const exact = UNITS.get(candidate);
-      const loose = UNITS_CI.get(candidate.toLowerCase());
-      if ((candidate === s && exact) || (candidate.toLowerCase() === s && loose)) {
-        const next = rest.charAt(s.length);
-        // A unit ends the word: "5 W" but not "5 Watt…" read as "W", "2 m" but not "2 mirrors".
-        if (/[\p{L}\p{N}]/u.test(next) && !/[²⁻¹]/.test(next)) continue;
-        // "e", "x", "h" and "M" only right after the number ("100e", "10x", "1M"), never as the next word.
-        if (/^(e|x|X|h|M)$/.test(s) && space.length > 0) continue;
-        unit = (candidate === s && exact) || loose;
-        unitText = candidate;
-        break;
-      }
-    }
-    const after = rest.slice(unitText?.length ?? 0).split(CLAUSE)[0];
+    const after = q.slice(Math.min(m.end, end), end).split(CLAUSE)[0];
     out.push({ value, unit, unitText, ...around(before, after), index });
   });
   return out;
@@ -290,6 +331,9 @@ function contextScore(q: Quantity, input: InputSpec): number {
   return score;
 }
 
+/** Option values that are also everyday words ("in" is indium, "be" beryllium): they count only as "off state". */
+const EVERYDAY = new Set(["in", "be", "on", "off", "no", "yes", "one", "both"]);
+
 const FRACTION_LABEL = /reflect|transmi|efficien|fill factor|quantum|qe\b|fraction/i;
 
 /** The page value of a quantity for one input, or undefined when the units don't fit or it is out of range. */
@@ -302,7 +346,7 @@ function pageValue(q: Quantity, input: InputSpec): number | undefined {
     value = q.value / 100;
   } else if (q.unit?.dim === "times" && (input.unit === "" || input.unit === "×") && /magnif/i.test(input.label)) {
     value = q.value;
-  } else if (!q.unit && (input.unit === "" || !target || (input.unit === "nm" && /wavelength|λ/i.test(input.label)))) {
+  } else if (!q.unit && (input.unit === "" || !target || target.dim === "structure constant" || (input.unit === "nm" && /wavelength|λ/i.test(input.label)))) {
     value = q.value;
   }
   if (value === undefined || !Number.isFinite(value)) return undefined;
@@ -345,10 +389,14 @@ export function fillInputs(schema: CalculatorSchema, question: string): Record<s
     usedI.add(p.ii);
     filled[schema.inputs[p.ii].key] = p.value;
   }
-  // Choices: an option value or a distinctive label word typed in the question ("OM3", "quartz", "fwhm", "pv").
+  // Choices: an option value typed in the question ("OM3", "quartz", "fwhm", "pv").
   const typed = new Set(words(question));
   for (const choice of schema.choices ?? []) {
-    const hit = choice.options.find((o) => o.value.length >= 2 && typed.has(o.value.toLowerCase()));
+    const hit = choice.options.find((o) => {
+      const value = o.value.toLowerCase();
+      if (EVERYDAY.has(value)) return new RegExp(`\\b${value}[- ]state\\b`, "i").test(question);
+      return value.length >= 2 && typed.has(value);
+    });
     if (hit) filled[choice.key] = hit.value;
   }
   return filled;
