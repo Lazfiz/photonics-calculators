@@ -14,7 +14,8 @@ between pages were covered in `review-2026-12-text.md`.
 - **Buttons.** Every preset button and list option was clicked once, looking for values with more than nine digits in
   the input fields.
 - **Pass 2.** Each candidate was measured again after the page had settled, and looked at in a screenshot or
-  reproduced from the source. The full run was repeated on the fixed build.
+  reproduced from the source. The full run was repeated on the fixed build;
+  the fixes that came out of it (single-ar's flat curve, B10, two presets) were checked on their pages in a last build.
 
 ## Pages checked
 
