@@ -4,7 +4,7 @@ import ChartPanel from "../../../components/chart-panel";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import {
-  accelerationFactor, cc1246Count, cc1246Obscuration, centreShift, environmentStack, wetIndex, solidIndex,
+  accelerationFactor, CC1246_COVERED, cc1246Count, cc1246Obscuration, geometricTransmission, centreShift, environmentStack, wetIndex, solidIndex,
   type CoatingMaterial, type MixingLaw,
 } from "../../../physics/thin-film/environmental-stability";
 import { reflectanceSpectrum } from "../../../physics/thin-film/transfer-matrix";
@@ -136,7 +136,7 @@ export default function EnvironmentalStabilityPage() {
   const level = clamp(levelRaw, 1, 2000, 300);
   const surfaces = Math.round(clamp(surfRaw, 1, 100, 2));
   const pac = cc1246Obscuration(level);
-  const transmitted = (1 - pac) ** surfaces;
+  const transmitted = geometricTransmission(pac, surfaces);
 
   const tUse = clamp(tUseRaw, -60, 300, 25);
   const tTest = clamp(tTestRaw, -60, 300, 85);
@@ -233,6 +233,7 @@ export default function EnvironmentalStabilityPage() {
           value={show(transmitted, () => `${(transmitted * 100).toFixed(4)} %`)}
           sub="(1 − obscuration)^surfaces at normal incidence" tone="text-legend" />
       </div>
+      {pac > 1 && <p className="mb-4 text-sm text-signal" role="status">{CC1246_COVERED}</p>}
       <div className="overflow-x-auto mb-4">
         <table className="text-sm w-full max-w-md">
           <thead><tr className="text-legend-2 text-left"><th className="py-1 pr-4">Size ≥ (µm)</th><th className="py-1">Particles per 0.1 m²</th></tr></thead>

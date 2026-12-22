@@ -34,6 +34,9 @@ export default defineSchema({
     { key: "mfd", label: "Mode-field diameter (Marcuse fit)", unit: "µm", toSI: 1e-6, siUnit: "m" },
     { key: "n2", label: "Cladding index n₂", unit: "", toSI: 1, siUnit: "" },
   ],
+  validate({ elastoOptic }) {
+    return elastoOptic === 0 || elastoOptic === 1 ? undefined : "elastoOptic is a switch: use 1 (on) or 0 (off).";
+  },
   compute({ bendRadius, wavelength, coreRadius, coreNA, coreIndex, numBends, elastoOptic }) {
     const eo = elastoOptic === 1;
     const s = macroBendSummary({ a: coreRadius, n1: coreIndex, NA: coreNA }, wavelength, bendRadius, numBends, eo);

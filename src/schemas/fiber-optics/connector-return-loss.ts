@@ -28,10 +28,12 @@ export default defineSchema({
     const warnings: string[] = [];
     const noStep = "No index step: nothing is reflected, so the return loss is infinite.";
     if (n1 === n2) warnings.push(noStep);
+    const tooSmall = "The reflection coupled back into the mode is so small that it underflows to zero: the return loss is infinite.";
+    if (n1 !== n2 && R === 0) warnings.push(tooSmall);
     return {
       values: { returnLoss: returnLossDb(R), flatReturnLoss: returnLossDb(Rflat), reflectance: R, reflectedPower: R },
       warnings,
-      reasons: n1 === n2 ? { returnLoss: noStep, flatReturnLoss: noStep } : {},
+      reasons: n1 === n2 ? { returnLoss: noStep, flatReturnLoss: noStep } : R === 0 ? { returnLoss: tooSmall } : {},
     };
   },
   checks: [

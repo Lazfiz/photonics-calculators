@@ -47,6 +47,8 @@ export default defineSchema({
     ].filter((e): e is string => typeof e === "string");
     const warnings: string[] = [];
     if (!Number.isFinite(pseudo.n)) warnings.push("No pseudo-optical constants: Ψ must be in [0°, 90°), the angle between 0° and 90°, and ρ ≠ −1.");
+    const negativeK = pseudo.k < 0 ? "⟨k⟩ is negative (Δ above 180°), which no bulk sample that absorbs or is transparent has: no reflectance is given for it. A film on the substrate can put Δ there." : "";
+    if (negativeK) warnings.push(negativeK);
     let thickness = film.thickness, period = film.period, absX = film.absX;
     if (errors.length > 0) {
       warnings.push(`No thickness: ${errors.join("; ")}.`);
@@ -69,6 +71,7 @@ export default defineSchema({
         Rp: refl.Rp, Rs: refl.Rs, Ravg: refl.Ravg, thickness, period, absX,
       },
       warnings,
+      reasons: negativeK ? { Rp: negativeK, Rs: negativeK, Ravg: negativeK } : {},
     };
   },
   checks: [

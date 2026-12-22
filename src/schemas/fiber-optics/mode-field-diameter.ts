@@ -42,6 +42,9 @@ export default defineSchema({
     { key: "gamma", label: "Power in the core Γ", unit: "%", toSI: 0.01, siUnit: "" },
     { key: "bendLoss", label: "Bend loss per turn at 10 mm radius", unit: "dB", toSI: 1, siUnit: "dB" },
   ],
+  validate({ elastoOptic }) {
+    return elastoOptic === 0 || elastoOptic === 1 ? undefined : "elastoOptic is a switch: use 1 (on) or 0 (off).";
+  },
   compute({ wavelength, coreRadius, na, coreIndex, elastoOptic }) {
     const fiber = { a: coreRadius, n1: coreIndex, NA: na };
     const eo = elastoOptic === 1;

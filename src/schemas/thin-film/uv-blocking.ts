@@ -1,4 +1,4 @@
-import { blockingFilterResponse } from "../../physics/thin-film/edge-filter";
+import { NO_EDGE, blockingFilterResponse } from "../../physics/thin-film/edge-filter";
 import { stopBandHalfWidth } from "../../physics/thin-film/quarter-wave-stack";
 import { defineSchema } from "../types";
 
@@ -7,6 +7,7 @@ const NM = 1e-9;
 const clampInt = (x: number, lo: number, hi: number) => Math.round(Math.min(Math.max(x, lo), hi));
 
 /** A long-pass edge filter (`type` is fixed): (H/2 L H/2)^N stacks in series cover the blocked band. */
+
 export default defineSchema({
   href: "/thin-film/uv-blocking",
   inputs: [
@@ -36,12 +37,12 @@ export default defineSchema({
     if (!r.indicesOk) warnings.push("Set nH above nL: the stacks need an index contrast.");
     if (!r.bandsOk) warnings.push('Each band needs "from" below "to".');
     if (r.tooBig) {
-      warnings.push(`${r.centres.length} stacks × ${periods} periods is too many to compute here; narrow the band or use fewer periods.`);
+      warnings.push(`${r.stacks} stacks × ${periods} periods is too many to compute here; narrow the band or use fewer periods.`);
     }
     if (r.bandsOk && r.overlap) warnings.push("The two bands overlap: the transmitted band should lie above the blocked band.");
     // Third-order zones, g = λ₀/λ in 3 ± Δg, that reach into the transmitted band.
     const dg = stopBandHalfWidth(nH, nL);
-    for (const c of r.centres) {
+    for (const c of r.tooBig ? [] : r.centres) {
       const from = c / (3 + dg);
       const to = c / (3 - dg);
       if (to > passFrom && from < passTo) {
@@ -49,6 +50,7 @@ export default defineSchema({
       }
     }
     const res = r.results;
+    if (res && !Number.isFinite(res.edge)) warnings.push(NO_EDGE);
     const reasons: Partial<Record<"edgeWavelength", string>> = {};
     if (res && !Number.isFinite(res.edge)) {
       const noEdge = "The stack transmits 50 % or more at its design wavelength (too few periods for this nH/nL contrast), so T never crosses 50 %: no edge.";

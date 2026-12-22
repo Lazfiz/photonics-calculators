@@ -132,7 +132,8 @@ export function gapReflectionFactor(nFiber: number, nGap: number, z: number, lam
     im += (a * (ci + cr * u)) / den;
   }
   const single = 1 / (1 + (z / (2 * zR)) ** 2);
-  return (re * re + im * im) / single;
+  // Each pass couples no better than the first, so the factor is ≤ (1 − r²)² (Σ r^(2m))² = 1; the clamp removes rounding.
+  return Math.min(1, (re * re + im * im) / single);
 }
 
 /**

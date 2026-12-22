@@ -1,5 +1,5 @@
 import { MUELLER_ELEMENTS, applyMueller, chainMueller, type MuellerMatrix } from "../../physics/polarization/mueller";
-import { degreeOfPolarization, isPhysicalStokes, polarizedIntensity, type Stokes } from "../../physics/polarization/stokes";
+import { isPhysicalStokes, outputDegreeOfPolarization, polarizedIntensity, type Stokes } from "../../physics/polarization/stokes";
 import { defineSchema } from "../types";
 
 const GOLDSTEIN = "Goldstein D. H. (2011). Polarized Light, 3rd ed., ch. Mueller Matrices for Polarizing Components (polarizer, retarder and " +
@@ -53,7 +53,7 @@ export default defineSchema({
       values: {
         out0: out[0], out1: out[1], out2: out[2], out3: out[3],
         polarized: polarizedIntensity(out),
-        dop: lit ? degreeOfPolarization(out) : NaN,
+        dop: outputDegreeOfPolarization(out, s0),
       },
       warnings,
       reasons,

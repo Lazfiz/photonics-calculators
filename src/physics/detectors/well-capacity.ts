@@ -29,6 +29,10 @@ export interface WellCapacitySummary {
   minDetectable: number;
 }
 
+/** Shown when the read noise exceeds the full well. */
+export const READ_NOISE_ABOVE_WELL =
+  "The read noise is above the full well: no pixel signal clears the noise, so the dynamic range and the usable bits are negative.";
+
 /** wellCapacity e⁻, readNoise e⁻ rms, pixelSize m, voltageSwing V. */
 export function wellCapacitySummary({ wellCapacity, readNoise, pixelSize, voltageSwing }: { wellCapacity: number; readNoise: number; pixelSize: number; voltageSwing: number }): WellCapacitySummary {
   const conversionGain = voltageSwing / wellCapacity;

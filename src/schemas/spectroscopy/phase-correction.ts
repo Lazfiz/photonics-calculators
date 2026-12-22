@@ -45,6 +45,7 @@ export default defineSchema({
     const M = Math.round(doubleSided);
     const r = phaseCorrectionDemo({ N, M, eps: zpdShift, phi0: phaseOffset, phi2: dispersion, noisePct: noise * 100, seed: 1 });
     const key: Method = method in METHODS ? (method as Method) : "mertz";
+    const noForman = Number.isFinite(r.errors.forman) ? "" : "Forman's convolution keeps N − M points and none are left here: use more single-sided points N or fewer double-sided points M.";
     return {
       values: {
         errorSelected: r.errors[key],
@@ -57,6 +58,8 @@ export default defineSchema({
         resolution: (1 / (N * DEMO_DX)) * 100,
         zpdFound: r.shift,
       },
+      warnings: noForman ? [noForman] : [],
+      reasons: noForman ? { errorForman: noForman, ...(key === "forman" ? { errorSelected: noForman } : {}) } : {},
     };
   },
   checks: [

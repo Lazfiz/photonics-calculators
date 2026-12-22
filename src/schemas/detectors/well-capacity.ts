@@ -1,4 +1,4 @@
-import { wellCapacitySummary } from "../../physics/detectors/well-capacity";
+import { READ_NOISE_ABOVE_WELL, wellCapacitySummary } from "../../physics/detectors/well-capacity";
 import { defineSchema } from "../types";
 
 const JANESICK = "Janesick J. R. (2007). Photon Transfer. SPIE Press, doi:10.1117/3.725073: dynamic range 20·log₁₀(N_well/σ_read), sense-node capacitance C = N_well·q/V_swing, " +
@@ -22,7 +22,10 @@ export default defineSchema({
     { key: "minDetectable", label: "Minimum detectable signal (SNR = 3, read + shot noise)", unit: "e⁻", toSI: 1, siUnit: "e⁻" },
   ],
   compute(si) {
-    return { values: wellCapacitySummary({ wellCapacity: si.wellCapacity, readNoise: si.readNoise, pixelSize: si.pixelSize, voltageSwing: si.voltageSwing }) };
+    return {
+      warnings: si.readNoise > si.wellCapacity ? [READ_NOISE_ABOVE_WELL] : [],
+      values: wellCapacitySummary({ wellCapacity: si.wellCapacity, readNoise: si.readNoise, pixelSize: si.pixelSize, voltageSwing: si.voltageSwing }),
+    };
   },
   checks: [
     {

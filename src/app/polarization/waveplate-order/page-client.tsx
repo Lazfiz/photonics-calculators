@@ -53,6 +53,7 @@ export default function WaveplateOrderPage() {
         <ValidatedNumberInput label="Thickness (μm)" value={thicknessUm} onChange={setThicknessUm} min={0.1} max={50000} step="any" />
       </div>
       <CrystalNote material={material} lambda={lambda} />
+      {dn === 0 && <p className="mb-6 text-sm text-signal" role="status">The birefringence is zero: this plate retards nothing at any thickness.</p>}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-module border border-seam rounded-lg p-5">

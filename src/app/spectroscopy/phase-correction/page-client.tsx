@@ -83,7 +83,7 @@ export default function PhaseCorrectionPage() {
           <tbody>
             <tr className="border-t border-seam"><td className="py-1 pr-4">No correction</td><td className="py-1 pr-4">{fmt(100 * errors.none)} %</td><td className="py-1">−M … N</td></tr>
             <tr className="border-t border-seam"><td className="py-1 pr-4">Mertz</td><td className="py-1 pr-4">{fmt(100 * errors.mertz)} %</td><td className="py-1">−M … N</td></tr>
-            <tr className="border-t border-seam"><td className="py-1 pr-4">Forman</td><td className="py-1 pr-4">{fmt(100 * errors.forman)} %</td><td className="py-1">−M … N (resolution of N − M)</td></tr>
+            <tr className="border-t border-seam"><td className="py-1 pr-4">Forman</td><td className="py-1 pr-4">{fmt(100 * errors.forman)} %</td><td className="py-1">−M … N (resolution of N − M{Number.isFinite(errors.forman) ? "" : "; no points left here"})</td></tr>
             <tr className="border-t border-seam"><td className="py-1 pr-4">Magnitude</td><td className="py-1 pr-4">{fmt(100 * errors.magnitude)} %</td><td className="py-1">double-sided −N … N</td></tr>
           </tbody>
         </table>

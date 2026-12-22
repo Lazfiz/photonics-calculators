@@ -52,7 +52,7 @@ export default defineSchema({
       if (!design.valid) for (const k of meanKeys) reasons[k] = invalid;
       else if (design.tooBig) for (const k of meanKeys) reasons[k] = tooBig;
     }
-    for (const z of thirdOrderZones(design.irCentres, nH, nL)) {
+    for (const z of design.tooBig ? [] : thirdOrderZones(design.irCentres, nH, nL)) {
       if (z.to > 400 * NM && z.from < 700 * NM) {
         warnings.push(`A third-order zone of the IR reflector, ${(z.from / NM).toFixed(0)}–${(z.to / NM).toFixed(0)} nm, blocks visible light.`);
       }
@@ -66,8 +66,8 @@ export default defineSchema({
         visibleTransmittance: solar?.vis ?? NaN,
         nirTransmittance: solar?.nir ?? NaN,
         bareGlassTransmittance: bareGlassTransmittance(nSub),
-        uvStacks: design.uvCentres.length,
-        irStacks: design.irCentres.length,
+        uvStacks: design.uvStacks,
+        irStacks: design.irStacks,
       },
       warnings,
       reasons,

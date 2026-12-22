@@ -14,7 +14,7 @@ import {
   muellerElementMatrix,
   type MuellerElementKind,
 } from "../../../physics/polarization/mueller";
-import { analyzerIntensity, degreeOfPolarization, isPhysicalStokes, polarizedIntensity, type Stokes } from "../../../physics/polarization/stokes";
+import { analyzerIntensity, isPhysicalStokes, outputDegreeOfPolarization, polarizedIntensity, type Stokes } from "../../../physics/polarization/stokes";
 
 const DEG = Math.PI / 180;
 
@@ -59,10 +59,9 @@ export default function MuellerPolarimetryPage() {
   }, [inputS, element1, param1, axis1, element2, param2, axis2]);
 
   // No light left (e.g. crossed polarizers): the output has no defined state.
-  const lit = outputS !== null && outputS[0] > 1e-12 * inputS[0];
 
   const finalIntensity = outputS ? analyzerIntensity(outputS, analyzerAngle * DEG) : NaN;
-  const dopOut = outputS && lit ? degreeOfPolarization(outputS) : NaN;
+  const dopOut = outputS ? outputDegreeOfPolarization(outputS, inputS[0]) : NaN;
 
   const scanData = useMemo(() => {
     if (!outputS) return null;

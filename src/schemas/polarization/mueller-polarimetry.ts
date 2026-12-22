@@ -1,5 +1,5 @@
 import { MUELLER_ELEMENT_KINDS, applyMueller, chainMueller, muellerElementKind, muellerElementMatrix } from "../../physics/polarization/mueller";
-import { analyzerIntensity, degreeOfPolarization, isPhysicalStokes, polarizedIntensity, type Stokes } from "../../physics/polarization/stokes";
+import { analyzerIntensity, isPhysicalStokes, outputDegreeOfPolarization, polarizedIntensity, type Stokes } from "../../physics/polarization/stokes";
 import { defineSchema } from "../types";
 
 const DEG = Math.PI / 180;
@@ -64,7 +64,7 @@ export default defineSchema({
       values: {
         out0: out[0], out1: out[1], out2: out[2], out3: out[3],
         polarized: polarizedIntensity(out),
-        dop: lit ? degreeOfPolarization(out) : NaN,
+        dop: outputDegreeOfPolarization(out, s0),
         analyzed: analyzerIntensity(out, analyzerAngle),
       },
       warnings,

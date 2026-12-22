@@ -1,4 +1,5 @@
 import { thinDiskLaser } from "../../physics/wave-optics/quasi-three-level";
+import { pumpWavelengthWarning } from "../../physics/wave-optics/pump-wavelength";
 import { defineSchema } from "../types";
 
 const SOURCE =
@@ -67,6 +68,8 @@ export default defineSchema({
       reasons.temperatureRise = noThreshold;
     }
     if (p.pumpSpotDiameter > p.diskDiameter) warnings.push("The pump spot is larger than the disk.");
+    const pumpWarning = pumpWavelengthWarning(p.wavelength, p.pumpWavelength);
+    if (pumpWarning) warnings.push(pumpWarning);
     return {
       values: {
         thresholdInversion: op.beta,

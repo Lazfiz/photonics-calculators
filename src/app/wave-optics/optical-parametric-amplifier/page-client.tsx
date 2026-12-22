@@ -68,7 +68,7 @@ export default function OPACalculator() {
   const warnings = [
     !valid && "The signal wavelength must be longer than the pump wavelength: the idler is at 1/λ_i = 1/λ_p − 1/λ_s.",
     valid && pumpDrawn > 0.1 * Pp && `The amplified signal and idler take ${fmt((100 * pumpDrawn) / Pp, 3)} % of the pump power (more than 10 %): the pump depletes and the gain saturates below this value.`,
-    valid && !Number.isFinite(G) && "The gain overflows: the pump would be depleted long before this.",
+    valid && !(Number.isFinite(G) && Number.isFinite(pumpDrawn)) && "The gain overflows: the pump would be depleted long before this.",
     valid && gvm === 0 && "With zero group-velocity mismatch the bandwidth is set by group-velocity dispersion, which this model omits.",
     reachesDegeneracy && `The gain band reaches degeneracy (λ = 2λ_p = ${fmt(2 * lambdaP * 1e9, 5)} nm), where signal and idler merge: the linear δ_si model doesn't hold there (group-velocity dispersion sets the width), so the bandwidth is only indicative and the spectrum stops at degeneracy.`,
   ].filter(Boolean) as string[];

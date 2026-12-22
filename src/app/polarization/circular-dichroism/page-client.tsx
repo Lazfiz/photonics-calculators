@@ -94,7 +94,7 @@ export default function CircularDichroismPage() {
           <ResultCard label="Mean-residue ellipticity" value={sci(mre * MOLAR_ELLIPTICITY_CONV_PER_SI, " deg·cm²·dmol⁻¹")}
             subtext={Number.isFinite(mre) ? `[θ] / (N − 1), N = ${residues}` : "N must be a whole number."} />
         )}
-        <ResultCard label="Dissymmetry factor g" value={val(g, 5)} subtext="2ΔA / (A_L + A_R)" />
+        <ResultCard label="Dissymmetry factor g" value={val(g, 5)} subtext={Number.isFinite(g) ? "2ΔA / (A_L + A_R)" : "Needs an absorbance above 0."} />
         <ResultCard label="Mean absorbance" value={val(meanA, 4)} subtext={`optimum for S/N: ${fix(CD_OPTIMUM_ABSORBANCE, 3)}`} />
         <ResultCard label="Relative S/N" value={val(snr, 3)} subtext="1 at the optimum (shot-noise limit)" />
       </div>

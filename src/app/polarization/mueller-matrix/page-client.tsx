@@ -6,7 +6,7 @@ import { useURLState } from "../../../hooks/use-url-state";
 import ChartPanel from "../../../components/chart-panel";
 import { CONVENTION_NOTE, fix, stokesProblem } from "../../../components/polarization-format";
 import { MUELLER_ELEMENTS as ELEMENTS, applyMueller, chainMueller, type MuellerMatrix } from "../../../physics/polarization/mueller";
-import { degreeOfPolarization, isPhysicalStokes, type Stokes } from "../../../physics/polarization/stokes";
+import { isPhysicalStokes, outputDegreeOfPolarization, type Stokes } from "../../../physics/polarization/stokes";
 
 const NONE = "none";
 const DEFAULT_ELEMENT = "h-polarizer";
@@ -55,7 +55,7 @@ export default function MuellerMatrixPage() {
   }, [combinedMatrix, inputStokes]);
 
   // No light left (e.g. crossed polarizers): the output has no defined state.
-  const dop = outputStokes && outputStokes[0] > 1e-12 * inputStokes[0] ? degreeOfPolarization(outputStokes) : NaN;
+  const dop = outputStokes ? outputDegreeOfPolarization(outputStokes, inputStokes[0]) : NaN;
 
   const chartData = useMemo(() => {
     if (!outputStokes) return null;

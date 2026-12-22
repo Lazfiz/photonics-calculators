@@ -54,7 +54,7 @@ export default defineSchema({
     const iTh = thresholdCurrent(p.stripeWidth * p.activeThickness * L, nTh, p.A, p.B, p.C, p.etaI);
     const etaD = differentialEfficiency(p.etaI, p.alpha_i, alphaM);
     const warnings: string[] = [];
-    let reasons = {};
+    let reasons: Record<string, string> = {};
     if (!Number.isFinite(nTh) && Number.isFinite(gTh)) {
       const beyondFit =
         `The material gain needed, ${(gTh / p.gamma / 100).toPrecision(4)} 1/cm, is more than ${MAX_LOG_GAIN_RATIO} g₀ (N above e² N_tr): ` +
@@ -64,6 +64,11 @@ export default defineSchema({
         thresholdCarrierDensity: beyondFit, thresholdCurrent: beyondFit, thresholdCurrentDensity: beyondFit,
         carrierLifetime: beyondFit, radiativeShare: beyondFit,
       };
+    }
+    if (p.mirrorR1 === 1 && p.mirrorR2 === 1) {
+      const closed = "Both facets reflect everything: no light leaves, so neither facet has a share of the output.";
+      warnings.push(closed);
+      reasons = { ...reasons, frontShare: closed };
     }
     return {
       values: {

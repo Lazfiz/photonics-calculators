@@ -36,6 +36,8 @@ export default defineSchema({
     const m = Math.round(order);
     const warnings: string[] = [];
     if (!Number.isFinite(dn)) warnings.push("The wavelength is outside this crystal's Sellmeier data range: no indices.");
+    const none = "The birefringence is zero: this plate retards nothing at any thickness.";
+    if (dn === 0) warnings.push(none);
     return {
       values: {
         absDn: Math.abs(dn),
@@ -44,6 +46,7 @@ export default defineSchema({
         wholeWaveThickness: plateThickness(dn, wavelengthNm, m),
       },
       warnings,
+      reasons: dn === 0 ? { zeroOrderThickness: none, orderThickness: none, wholeWaveThickness: none } : {},
     };
   },
   checks: [

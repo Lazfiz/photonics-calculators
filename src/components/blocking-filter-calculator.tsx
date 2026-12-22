@@ -5,7 +5,7 @@ import ChartPanel from "./chart-panel";
 import ValidatedNumberInput from "./validated-number-input";
 import { useURLState } from "../hooks/use-url-state";
 import { clampToRange } from "../lib/number-input";
-import { blockingFilterResponse, type EdgeType } from "../physics/thin-film/edge-filter";
+import { blockingFilterResponse, NO_EDGE, type EdgeType } from "../physics/thin-film/edge-filter";
 import { stopBandHalfWidth } from "../physics/thin-film/quarter-wave-stack";
 import { stackResponse } from "../physics/thin-film/transfer-matrix";
 
@@ -61,12 +61,12 @@ export default function BlockingFilterCalculator({ type, defaults, blockName, pa
     }),
     [type, nH, nL, nSub, nInc, periods, blockFrom, blockTo, passFrom, passTo],
   );
-  const { bandsOk, indicesOk, centres, stack, tooBig, overlap, results } = response;
+  const { bandsOk, indicesOk, stacks, centres, stack, tooBig, overlap, results } = response;
   const ready = results !== null;
 
   // Third-order zones, g = λ₀/λ in 3 ± Δg, that reach into the pass band.
   const dg = stopBandHalfWidth(nH, nL);
-  const thirdOrder = centres
+  const thirdOrder = (tooBig ? [] : centres)
     .map((c) => ({ from: c / (3 + dg) / NM, to: c / (3 - dg) / NM }))
     .filter((z) => z.to > passFrom && z.from < passTo);
 
@@ -99,8 +99,9 @@ export default function BlockingFilterCalculator({ type, defaults, blockName, pa
       <div className="space-y-1 mb-6 text-sm text-signal">
         {!indicesOk && <p>Set n<sub>H</sub> above n<sub>L</sub>: the stacks need an index contrast.</p>}
         {!bandsOk && <p>Each band needs &quot;from&quot; below &quot;to&quot;.</p>}
-        {tooBig && <p>{centres.length} stacks × {periods} periods is too many to compute here; narrow the band or use fewer periods.</p>}
+        {tooBig && <p>{stacks} stacks × {periods} periods is too many to compute here; narrow the band or use fewer periods.</p>}
         {bandsOk && overlap && <p>The two bands overlap: the {type === "long-pass" ? "transmitted band should lie above" : "transmitted band should lie below"} the blocked band.</p>}
+        {results && !Number.isFinite(results.edge) && <p>{NO_EDGE}</p>}
         {thirdOrder.map((z) => (
           <p key={z.from}>A third-order reflection zone, {z.from.toFixed(0)}–{z.to.toFixed(0)} nm, falls in the transmitted band.</p>
         ))}
@@ -126,9 +127,9 @@ export default function BlockingFilterCalculator({ type, defaults, blockName, pa
 
       <div className="bg-module rounded p-4 mb-6 space-y-1">
         <p className="text-legend">
-          Stacks: <span className="text-legend font-mono">{centres.length}</span> × {periods} periods,{" "}
+          Stacks: <span className="text-legend font-mono">{stacks}</span> × {periods} periods,{" "}
           {type === "long-pass" ? "(H/2 L H/2)" : "(L/2 H L/2)"}<sup>N</sup>, quarter waves at λ₀ ={" "}
-          <span className="text-legend font-mono">{centres.map((c) => (c / NM).toFixed(1)).join(", ") || "—"} nm</span>{" "}
+          <span className="text-legend font-mono">{(tooBig ? [] : centres).map((c) => (c / NM).toFixed(1)).join(", ") || "—"} nm</span>{" "}
           (from the incident side)
         </p>
         <p className="text-legend">Layers: <span className="text-legend font-mono">{ready ? stack.layers.length : "—"}</span></p>

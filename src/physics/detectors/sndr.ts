@@ -26,6 +26,10 @@ export interface SndrSummary {
   sqnr: number;
 }
 
+/** Shown when the effective number of bits is negative. */
+export const ENOB_NEGATIVE =
+  "The noise and distortion are too strong for even one effective bit: SINAD is below 1.76 dB, so the ENOB is negative.";
+
 /** Signal, noise and distortion power (same unit) and the ADC resolution; bits is rounded to an integer. */
 export function sndrSummary({ signalPower, noisePower, distortionPower, bits }: { signalPower: number; noisePower: number; distortionPower: number; bits: number }): SndrSummary {
   const n = Math.round(bits);

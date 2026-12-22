@@ -4,7 +4,7 @@ import ChartPanel from "../../../components/chart-panel";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
-import { imfpTpp2m, kineticEnergy, plasmonEnergy, samplingDepth, TPP2M_MATERIALS, type Tpp2mMaterial } from "../../../physics/spectroscopy/photoemission";
+import { imfpTpp2m, kineticEnergy, plasmonEnergy, samplingDepth, TPP2M_FAILS, TPP2M_MATERIALS, type Tpp2mMaterial } from "../../../physics/spectroscopy/photoemission";
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 const fmt = (x: number, digits = 4) => (Number.isFinite(x) ? x.toPrecision(digits) : "—");
@@ -88,7 +88,7 @@ export default function ElectronSpectroscopyPage() {
         <ResultCard label="Kinetic Energy E_k" value={emitted ? `${fmt(Ek, 6)} eV` : "not emitted"} status={emitted ? "blue" : "red"}
           subtext={emitted ? "hν − E_B − φ_sp" : `E_B above hν − φ_sp = ${fmt(hv - phi, 5)} eV: use a harder source`} />
         <ResultCard label="Inelastic Mean Free Path λ" value={`${fmt(lambda / nm, 3)} nm`} status={belowFit ? "red" : aboveFit ? "orange" : "green"}
-          subtext={belowFit ? "below 50 eV TPP-2M does not apply" : aboveFit ? "above the 50–2000 eV fit range: extrapolated" : `TPP-2M at hν − E_B, E_p = ${fmt(Ep, 3)} eV`} />
+          subtext={belowFit ? "below 50 eV TPP-2M does not apply" : emitted && !Number.isFinite(lambda) ? TPP2M_FAILS : aboveFit ? "above the 50–2000 eV fit range: extrapolated" : `TPP-2M at hν − E_B, E_p = ${fmt(Ep, 3)} eV`} />
         <ResultCard label="95 % Sampling Depth" value={`${fmt(depth95 / nm, 3)} nm`} subtext={`3λ cos θ at θ = ${thetaDeg}°`} />
         <ResultCard label="Signal from Top 1 nm" value={`${fmt(100 * top1nm, 3)} %`} subtext="1 − exp(−1 nm/(λ cos θ))" />
       </div>
@@ -103,7 +103,7 @@ export default function ElectronSpectroscopyPage() {
               <div key={s.name} className={`rounded p-2 text-sm ${ek > 0 ? "bg-raised" : "bg-signal/10"}`}>
                 <p className="text-legend font-semibold">{s.name}, {s.energy} eV</p>
                 <p className="text-legend">{ek > 0 ? `E_k ${fmt(ek, 5)} eV` : "not reached"}</p>
-                <p className="text-legend-2">{ek > 0 ? (Number.isFinite(l) ? `λ ${fmt(l / nm, 3)} nm${s.energy - Eb > 2000 ? " (extrapolated)" : ""}` : "λ: below 50 eV") : ""}</p>
+                <p className="text-legend-2">{ek > 0 ? (Number.isFinite(l) ? `λ ${fmt(l / nm, 3)} nm${s.energy - Eb > 2000 ? " (extrapolated)" : ""}` : s.energy - Eb < 50 ? "λ: below 50 eV" : "λ: —") : ""}</p>
               </div>
             );
           })}

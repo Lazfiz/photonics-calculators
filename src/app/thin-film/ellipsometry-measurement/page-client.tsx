@@ -88,6 +88,7 @@ export default function EllipsometryMeasurementPage() {
         <p className="text-legend">R<sub>p</sub> at θ: <span className="text-legend font-mono">{fmt(results.Rp)}</span></p>
         <p className="text-legend">R<sub>s</sub> at θ: <span className="text-legend font-mono">{fmt(results.Rs)}</span></p>
         <p className="text-legend">R<sub>avg</sub> at θ: <span className="text-legend font-mono">{fmt(results.Ravg)}</span></p>
+        {results.k < 0 && <p className="text-sm text-signal" role="status">⟨k⟩ is negative (Δ above 180°), which no bulk sample that absorbs or is transparent has: no reflectance is given for it. A film on the substrate can put Δ there.</p>}
       </div>
 
       <h2 className="text-lg font-semibold text-legend mb-2">Film thickness (transparent film of known index)</h2>

@@ -4,6 +4,7 @@ import SimpleLineChart from "../../../components/simple-line-chart";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
+import { pumpWavelengthWarning } from "../../../physics/wave-optics/pump-wavelength";
 import {
   diskTemperatureRise, multipassAbsorption, thinDiskLaser,
 } from "../../../physics/wave-optics/quasi-three-level";
@@ -56,6 +57,7 @@ export default function ThinDiskLaserPage() {
     sigmaE, sigmaA, sigmaAP, sigmaEP, tau, heatFraction: heat, kappa,
   });
   const { N, area, delta, beta, betaTr, betaBleach, alphaUnpumped, alphaTh, etaAbs, pTh, slope, pOut, absorbedIntensity, dT } = op;
+  const pumpWarning = pumpWavelengthWarning(lambda, lambdaP);
   const reachable = Number.isFinite(pTh);
 
   const passCurve = (alpha: number) =>
@@ -129,6 +131,11 @@ export default function ThinDiskLaserPage() {
       )}
       {spotD > diskD && (
         <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">The pump spot is larger than the disk.</p>
+      )}
+      {pumpWarning && (
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
+          {pumpWarning}
+        </p>
       )}
 
       <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
