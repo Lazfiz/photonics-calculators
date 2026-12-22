@@ -1,5 +1,6 @@
-// Values from textbook tables and figures, against the calculators as the pages and the API run them. The books were not read directly:
-// each value is quoted from the test suite of an open-source package, named with it.
+// Textbook values quoted in the test suites of two open-source packages, against the calculators as the pages and the API run
+// them. We have not read the books, so these do not count as independent references (docs/unverified-sources.md).
+// Examples from sources we did read are in tests/published-examples.test.ts.
 // - pypolar 1.3.0 (tests/test_ellipsometry.py, tests/test_mueller.py)
 // - ofiber 1.1.0 (tests/test_dispersion.py)
 import test from "node:test";
