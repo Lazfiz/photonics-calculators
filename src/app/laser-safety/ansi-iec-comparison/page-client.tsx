@@ -109,7 +109,8 @@ export default function AnsiIecComparisonPage() {
           continuous C₂ = 10^(0.2(λ − 295)) J/m² at 302.5–315 nm, 10 W/m² after 10³ s at 315–400 nm) over a 1 mm stop
           at every duration, against ICNIRP&apos;s 1 nm steps and 1 → 3.5 mm aperture. ICNIRP also limits an eye-only
           exposure to the skin limit (twice it in the IR), which is lower than the retinal limit from about 1300 nm; IEC leaves that out of the classes and caps Classes 1 and 3R at the Class 3B AEL, 0.5 W through 7 mm,
-          from 1250 nm.
+          from 1250 nm. This page applies the cap at every wavelength, our cautious choice; it also lowers the Class 1
+          energy above 0.1 mm for emissions of about 3 ms to 1 s.
         </p>
         <p>
           A product also has a time base (100 s for Class 1 above 400 nm, 30 000 s in the UV): the CW AEL is the power

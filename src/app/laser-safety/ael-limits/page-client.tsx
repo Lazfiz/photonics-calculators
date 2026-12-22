@@ -141,8 +141,9 @@ export default function AELLimitsPage() {
           rebuilt from those limits (ICNIRP 2013 from 400 nm; IEC&apos;s own UV values over a 1 mm stop below), so they
           differ from IEC 60825-1:2014&apos;s tables by its rounding to two figures: Class 1 at 633 nm is 0.385 mW here,
           3.9×10⁻⁴ W in the table. Class 2 is the Class 1 AEL below 0.25 s and C₆ × 1 mW from 0.25 s; Class 3R is five
-          times Class 1 (Class 2 at 400–700 nm). From 1250 to 1400 nm Classes 1 and 3R are also capped at the Class 3B
-          AEL, 0.5 W through 7 mm; the EU amendment A11 adds the skin limit through 1 → 3.5 mm (0.1 W from 0.35 s), as
+          times Class 1 (Class 2 at 400–700 nm). Classes 1 and 3R are also capped at the Class 3B AEL, 0.5 W
+          through 7 mm for a CW laser: from 1250 to 1400 nm as IEC does (Schulmeister 2017), elsewhere as our cautious
+          choice, since we have not read the standard&apos;s text on it. At 1250–1400 nm the EU amendment A11 adds the skin limit through 1 → 3.5 mm (0.1 W from 0.35 s), as
           Schulmeister&apos;s 2022 white paper describes it; we have not read the A11 text, so these rows are unverified.
           They are the unrounded skin limit times the stop area, within 4 % of the white paper&apos;s rounded values
           (stricter from 0.35 s). Where A11 changes the Class 1 or 3R value, its row (and a dashed curve) appears under the

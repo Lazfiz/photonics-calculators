@@ -7,7 +7,7 @@ export const laserSafety: CalculatorEntry[] = [
     description: "IEC 60825-1:2014 accessible emission limits (AEL) of Classes 1, 2, 3R and 3B from 180 nm to 1 mm, for one emission or a CW laser over the class time base.",
     lede: "IEC 60825-1:2014 accessible emission limits of Classes 1, 2, 3R and 3B from 180 nm to 1 mm: for one emission of a given duration, and for a CW laser over the class time base.",
     tier: "textbook",
-    modelNote: "AELs rebuilt from the limits they come from (ICNIRP 2013 from 400 nm, IEC's UV values over 1 mm), so within IEC's two-figure rounding; Class 3B cap at 1250–1400 nm, EU A11 skin AEL for Classes 1 and 3R (1×, the cautious reading) through the corneal stop per Schulmeister 2022 (A11 text not read). Not modelled: pulse trains, Class 1C, below 1 ns.",
+    modelNote: "AELs rebuilt from the limits they come from (ICNIRP 2013 from 400 nm, IEC's UV values over 1 mm), so within IEC's two-figure rounding; Classes 1 and 3R capped at the Class 3B AEL (IEC at 1250–1400 nm; elsewhere our cautious choice), EU A11 skin AEL for Classes 1 and 3R (1×, the cautious reading) through the corneal stop per Schulmeister 2022 (A11 text not read). Not modelled: pulse trains, Class 1C, below 1 ns.",
     references: [
       {
         citation: "IEC 60825-1:2014. Safety of laser products – Part 1: Equipment classification and requirements. 4.3 e) (time bases), Tables 3–8 (AELs), Table 10 (measurement conditions).",
@@ -37,7 +37,7 @@ export const laserSafety: CalculatorEntry[] = [
     lede: "The eye exposure limit (MPE, ICNIRP 2013) against the Class 1 accessible emission limit (AEL, IEC 60825-1:2014) from 180 nm to 1 mm: where they agree, where they part, and how ANSI Z136.1 differs.",
     keywords: ["ANSI vs IEC", "MPE vs AEL", "ANSI IEC comparison"],
     tier: "textbook",
-    modelNote: "MPE: least ICNIRP 2013 eye limit over its aperture. AEL: IEC 60825-1:2014 Class 1 rebuilt from it (IEC's own UV values, Class 3B cap at 1250–1400 nm). ANSI Z136.1 values not computed (tables not public).",
+    modelNote: "MPE: least ICNIRP 2013 eye limit over its aperture. AEL: IEC 60825-1:2014 Class 1 rebuilt from it (IEC's own UV values, capped at the Class 3B AEL). ANSI Z136.1 values not computed (tables not public).",
     references: [
       {
         citation: "ICNIRP (2013). Guidelines on limits of exposure to laser radiation of wavelengths between 180 nm and 1,000 µm. Health Phys. 105(3), 271–295. Tables 2–5 and 8.",
@@ -147,7 +147,7 @@ export const laserSafety: CalculatorEntry[] = [
     lede: "Class of a CW laser product from 180 nm to 1 mm: the accessible emission limits rebuilt from the eye limits, with the beam measured through the naked-eye and binocular stops.",
     keywords: ["laser class calculator", "IEC 60825-1 classification"],
     tier: "textbook",
-    modelNote: "CW AELs rebuilt from ICNIRP 2013 (IEC's UV values) over each stop: 100 mm from the waist (Condition 3), 50 mm at 2 m (Condition 1, 400–1400 nm only); within IEC's rounding. Not modelled: pulses, scanning, Class 1C.",
+    modelNote: "CW AELs rebuilt from ICNIRP 2013 (IEC's UV values) over each stop: 100 mm from the waist (Condition 3), 50 mm at 2 m (Condition 1, 400–1400 nm only); within IEC's rounding. Classes 1 and 3R capped at the Class 3B AEL (IEC at 1250–1400 nm; elsewhere our cautious choice). Not modelled: pulses, scanning, Class 1C.",
     references: [
       {
         citation: "IEC 60825-1:2014. Safety of laser products – Part 1: Equipment classification and requirements. 4.3 e) (time bases), 5.3 (classes), Tables 3–8 (AELs), Table 10 (measurement conditions).",
