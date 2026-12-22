@@ -30,7 +30,7 @@ const INPUTS: Record<Input, string> = {
   aligned: "Linear, along the pass axis",
   unpolarized: "Unpolarized",
 };
-const isInput = (v: string): v is Input => v in INPUTS;
+const isInput = (v: string): v is Input => Object.hasOwn(INPUTS, v);
 
 export default function PolarizerTypesPage() {
   const [selected, setSelected] = useState<string[]>(POLARIZER_IDS);

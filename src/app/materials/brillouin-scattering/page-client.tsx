@@ -106,7 +106,7 @@ export default function BrillouinScatteringPage() {
       </div>
       <p className="text-sm text-legend-2 mb-8">
         The SBS threshold of a fibre (effective area, length, loss, polarization and source linewidth) is on the{" "}
-        <Link href="/fiber-optics/sbs-threshold" className="text-legend hover:underline">SBS threshold calculator</Link>.
+        <Link href="/fiber-optics/sbs-threshold" className="text-legend underline">SBS threshold calculator</Link>.
       </p>
 
       <div className="bg-module rounded-lg p-4 mb-6">

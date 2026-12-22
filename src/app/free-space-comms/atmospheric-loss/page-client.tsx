@@ -54,7 +54,7 @@ export default function AtmosphericLossPage() {
       <div className="mb-5 flex flex-wrap gap-2">
         {weatherPresets.map((p) => (
           <button key={p.label} onClick={() => setVisibility(p.visibility)}
-            className={`rounded-full border px-3 py-1 text-sm transition ${visibility === p.visibility ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>
+            aria-pressed={visibility === p.visibility} className={`rounded-full border px-3 py-1 text-sm transition ${visibility === p.visibility ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>
             {p.label} (V = {p.visibility} km)
           </button>
         ))}

@@ -48,7 +48,7 @@ export default function BackIlluminationPage() {
       <div className="mb-8 flex flex-wrap items-center gap-3 text-sm text-legend">
         <span>Noise regime:</span>
         {REGIMES.map((r) => (
-          <button key={r} onClick={() => setRegime(r)} className={`rounded-full border px-3 py-1 transition ${regime === r ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>
+          <button key={r} onClick={() => setRegime(r)} aria-pressed={regime === r} className={`rounded-full border px-3 py-1 transition ${regime === r ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>
             {r === "shot" ? "Shot-noise limited (SNR ∝ √QE)" : "Read-noise limited (SNR ∝ QE)"}
           </button>
         ))}

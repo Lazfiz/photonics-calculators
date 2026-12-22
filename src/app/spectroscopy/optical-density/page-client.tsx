@@ -37,7 +37,7 @@ export default function OpticalDensityPage() {
     <>
       <div className="mb-5 flex flex-wrap gap-2">
         {odPresets.map((preset) => (
-          <button key={preset} onClick={() => { setAbsorbance(preset); setMode("abs"); }} className={`rounded-full border px-3 py-1 text-sm transition ${mode === "abs" && absorbance === preset ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>
+          <button key={preset} onClick={() => { setAbsorbance(preset); setMode("abs"); }} aria-pressed={mode === "abs" && absorbance === preset} className={`rounded-full border px-3 py-1 text-sm transition ${mode === "abs" && absorbance === preset ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>
             OD {preset}
           </button>
         ))}

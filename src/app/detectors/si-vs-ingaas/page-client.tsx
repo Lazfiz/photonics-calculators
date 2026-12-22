@@ -67,7 +67,7 @@ export default function SiVsInGaAsPage() {
       <div className="mb-8 flex flex-wrap items-center gap-3 text-sm text-legend">
         <span>InGaAs window:</span>
         {INGAAS_WINDOWS.map((w) => (
-          <button key={w} onClick={() => setWindow(w)} className={`rounded-full border px-3 py-1 transition ${cap === w ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>
+          <button key={w} onClick={() => setWindow(w)} aria-pressed={cap === w} className={`rounded-full border px-3 py-1 transition ${cap === w ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>
             {w === "inp" ? `InP cap (standard, opaque below ${edge_nm.toFixed(0)} nm)` : "None (visible-extended)"}
           </button>
         ))}

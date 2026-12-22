@@ -93,7 +93,7 @@ export default function LambertBeerLawPage() {
     <>
       <div role="group" aria-label="Solve for" className="flex gap-2 mb-5 flex-wrap">
         {SOLVE.map((s) => (
-          <button key={s} onClick={() => setSolve(s)} className={`px-3 py-1 rounded text-sm ${solve === s ? "bg-screen text-phosphor" : "bg-raised text-legend"}`}>
+          <button key={s} onClick={() => setSolve(s)} aria-pressed={solve === s} className={`px-3 py-1 rounded text-sm ${solve === s ? "bg-screen text-phosphor" : "bg-raised text-legend"}`}>
             Solve for {solveLabel[s]}
           </button>
         ))}
@@ -168,7 +168,7 @@ export default function LambertBeerLawPage() {
 
       <div role="group" aria-label="Options" className="flex gap-2 mb-6 flex-wrap">
         {(["conc", "path", "epsilon"] as const).map((v) => (
-          <button key={v} onClick={() => setPlotVar(v)} className={`px-3 py-1 rounded text-sm ${plotVar === v ? "bg-screen text-phosphor" : "bg-raised text-legend"}`}>
+          <button key={v} onClick={() => setPlotVar(v)} aria-pressed={plotVar === v} className={`px-3 py-1 rounded text-sm ${plotVar === v ? "bg-screen text-phosphor" : "bg-raised text-legend"}`}>
             {v === "conc" ? "Sweep Concentration" : v === "path" ? "Sweep Path Length" : "Sweep ε"}
           </button>
         ))}

@@ -50,8 +50,8 @@ export default function FRAPPage() {
       <div className="grid gap-6 md:grid-cols-2 mb-8">
         <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <div>
-            <label className="block text-sm text-legend-2 mb-1">Bleach profile</label>
-            <select value={model} onChange={(e) => setModel(e.target.value)} className="w-full bg-raised border border-legend-3/35 rounded px-3 py-2 text-legend">
+            <label htmlFor="bleach-profile" className="block text-sm text-legend-2 mb-1">Bleach profile</label>
+            <select id="bleach-profile" value={model} onChange={(e) => setModel(e.target.value)} className="w-full bg-raised border border-legend-3/35 rounded px-3 py-2 text-legend">
               <option value="disk">Uniform disk (Soumpasis 1983)</option>
               <option value="gaussian">Gaussian beam (Axelrod 1976)</option>
             </select>

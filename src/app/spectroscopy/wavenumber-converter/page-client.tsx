@@ -50,7 +50,7 @@ export default function WavenumberConverterPage() {
     <>
       <div className="mb-5 flex flex-wrap gap-2">
         {rangePresets.map((preset) => (
-          <button key={preset.label} onClick={() => { setWavelengthMin(preset.min); setWavelengthMax(preset.max); }} className={`rounded-full border px-3 py-1 text-sm transition ${wavelengthMin === preset.min && wavelengthMax === preset.max ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>
+          <button key={preset.label} onClick={() => { setWavelengthMin(preset.min); setWavelengthMax(preset.max); }} aria-pressed={wavelengthMin === preset.min && wavelengthMax === preset.max} className={`rounded-full border px-3 py-1 text-sm transition ${wavelengthMin === preset.min && wavelengthMax === preset.max ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>
             {preset.label}
           </button>
         ))}
@@ -69,7 +69,7 @@ export default function WavenumberConverterPage() {
       <div className="bg-module rounded-lg p-4 mb-6">
         <div className="mb-3 flex flex-wrap gap-2">
           {singlePresets.map((preset) => (
-            <button key={preset} onClick={() => { setSingleValue(preset); setMode("wl-to-wn"); }} className={`rounded-full border px-3 py-1 text-sm transition ${wlMode && singleValue === preset ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-raised text-legend hover:border-legend-3"}`}>
+            <button key={preset} onClick={() => { setSingleValue(preset); setMode("wl-to-wn"); }} aria-pressed={wlMode && singleValue === preset} className={`rounded-full border px-3 py-1 text-sm transition ${wlMode && singleValue === preset ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-raised text-legend hover:border-legend-3"}`}>
               {preset} nm
             </button>
           ))}

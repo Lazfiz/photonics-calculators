@@ -21,7 +21,7 @@ export default function ThermalLensHazardPage() {
   const [thickness, setThickness] = useURLState("thickness", 3, { min: 0.01 }); // mm
 
   // Gaussian beam heating an insulated plate: src/physics/laser-safety/filter-heating.ts. SI inside.
-  const key: FilterMaterialKey = materialKey in FILTER_MATERIALS ? (materialKey as FilterMaterialKey) : "polycarbonate";
+  const key: FilterMaterialKey = Object.hasOwn(FILTER_MATERIALS, materialKey) ? (materialKey as FilterMaterialKey) : "polycarbonate";
   const material = FILTER_MATERIALS[key];
   const deposition: HeatDeposition = depositionKey === "volume" ? "volume" : "surface";
   const pAbs = Math.max(power, 0) * 1e-3 * Math.min(Math.max(absorption, 0), 1);

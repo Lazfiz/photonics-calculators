@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import ChartPanel from "../../../components/chart-panel";
 import { useURLState } from "../../../hooks/use-url-state";
 import ValidatedNumberInput from "../../../components/validated-number-input";
@@ -42,7 +42,8 @@ function berCurve(scheme: PhotonCountingScheme, noisePerSlot: number, name: stri
 export default function BERPage() {
   const [photons, setPhotons] = useURLState("photons", 100);
   const [darkCount, setDarkCount] = useURLState("darkCount", 100);
-  const [modulation, setModulation] = useState<PhotonCountingScheme>("OOK");
+  const [modulationRaw, setModulation] = useURLState("modulation", "OOK");
+  const modulation: PhotonCountingScheme = modulationRaw === "DPSK" ? "DPSK" : "OOK";
 
   const calc = useMemo(() => {
     const n = clamp(photons, 0, MAX_PHOTONS_PER_BIT);
@@ -80,7 +81,7 @@ export default function BERPage() {
             <div className="flex gap-2">
               {(["OOK", "DPSK"] as const).map((m) => (
                 <button key={m} onClick={() => setModulation(m)}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${modulation === m ? "bg-screen text-phosphor" : "bg-raised text-legend-2 hover:bg-legend-3/20"}`}>
+                  aria-pressed={modulation === m} className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${modulation === m ? "bg-screen text-phosphor" : "bg-raised text-legend-2 hover:bg-legend-3/20"}`}>
                   {m}
                 </button>
               ))}

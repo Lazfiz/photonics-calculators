@@ -73,16 +73,16 @@ export default function CGHPage() {
           <ValidatedNumberInput label="Replay distance or Fourier-lens focal length z (mm)" value={zRaw} onChange={setZ} min={10} max={5000} step="10" />
           <ValidatedNumberInput label="Pixel fill factor (area)" value={fillRaw} onChange={setFill} min={0.1} max={1} step="0.05" />
           <div>
-            <label className="block text-sm text-legend-2 mb-1">Modulation</label>
-            <select value={amplitude ? "amplitude" : "phase"} onChange={(e) => setType(e.target.value)} className="w-full bg-raised border border-legend-3/35 rounded px-3 py-2 text-legend">
+            <label htmlFor="modulation" className="block text-sm text-legend-2 mb-1">Modulation</label>
+            <select id="modulation" value={amplitude ? "amplitude" : "phase"} onChange={(e) => setType(e.target.value)} className="w-full bg-raised border border-legend-3/35 rounded px-3 py-2 text-legend">
               <option value="phase">Phase (kinoform)</option>
               <option value="amplitude">Binary amplitude</option>
             </select>
           </div>
           {!amplitude && (
             <div>
-              <label className="block text-sm text-legend-2 mb-1">Phase bit depth</label>
-              <select value={bits} onChange={(e) => setBits(+e.target.value)} className="w-full bg-raised border border-legend-3/35 rounded px-3 py-2 text-legend">
+              <label htmlFor="phase-bits" className="block text-sm text-legend-2 mb-1">Phase bit depth</label>
+              <select id="phase-bits" value={bits} onChange={(e) => setBits(+e.target.value)} className="w-full bg-raised border border-legend-3/35 rounded px-3 py-2 text-legend">
                 {BIT_DEPTHS.map((b) => (
                   <option key={b} value={b}>{b} bit ({2 ** b} levels)</option>
                 ))}

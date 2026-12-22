@@ -68,14 +68,14 @@ export default function QuantumEfficiencyPage() {
       <div className="mb-3 flex flex-wrap items-center gap-3 text-sm text-legend">
         <span>Absorber:</span>
         {QE_MATERIALS.map((m) => (
-          <button key={m} onClick={() => selectMaterial(m)} className={chip(material === m)}>
+          <button key={m} onClick={() => selectMaterial(m)} aria-pressed={material === m} className={chip(material === m)}>
             {m === "si" ? "Silicon" : "In₀.₅₃Ga₀.₄₇As (InP cap)"}
           </button>
         ))}
       </div>
       <div className="mb-5 flex flex-wrap gap-2">
         {PRESETS.map((p) => (
-          <button key={p.id} onClick={() => applyPreset(p)} className={`${chip(active?.id === p.id)} text-sm`}>{p.label}</button>
+          <button key={p.id} onClick={() => applyPreset(p)} aria-pressed={active?.id === p.id} className={`${chip(active?.id === p.id)} text-sm`}>{p.label}</button>
         ))}
       </div>
 
@@ -95,7 +95,7 @@ export default function QuantumEfficiencyPage() {
       <div className="mb-8 flex flex-wrap items-center gap-3 text-sm text-legend">
         <span>Front surface:</span>
         {surfaceOptions.map((s) => (
-          <button key={s} onClick={() => setSurface(s)} className={chip(surface === s)}>
+          <button key={s} onClick={() => setSurface(s)} aria-pressed={surface === s} className={chip(surface === s)}>
             {s === "ar" ? "AR coated (fixed R)" : "Bare silicon (Fresnel)"}
           </button>
         ))}

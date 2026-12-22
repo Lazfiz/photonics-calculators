@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import ChartPanel from "../../../components/chart-panel";
 import { useURLState } from "../../../hooks/use-url-state";
 import ValidatedNumberInput from "../../../components/validated-number-input";
@@ -28,7 +28,8 @@ export default function DegreeOfPolarizationPage() {
   const [s2, setS2] = useURLState("s2", 0.3);
   const [s3, setS3] = useURLState("s3", 0.2);
 
-  const [spectralMode, setSpectralMode] = useState(false);
+  const [view, setView] = useURLState("view", "vector");
+  const spectralMode = view === "spectrum";
   const [centerWl, setCenterWl] = useURLState("centerWl", 550);
   const [bandwidth, setBandwidth] = useURLState("bandwidth", 100);
   const [retardance, setRetardance] = useURLState("retardance", 5); // waves at center
@@ -183,12 +184,12 @@ export default function DegreeOfPolarizationPage() {
       )}
 
       {!spectralMode && (
-        <button onClick={() => setSpectralMode(true)} className="mt-4 px-4 py-2 bg-raised border border-legend-3/35 rounded text-sm hover:border-phosphor-dim">
+        <button onClick={() => setView("spectrum")} className="mt-4 px-4 py-2 bg-raised border border-legend-3/35 rounded text-sm hover:border-phosphor-dim">
           Show Spectral Analysis →
         </button>
       )}
       {spectralMode && (
-        <button onClick={() => setSpectralMode(false)} className="mt-4 px-4 py-2 bg-raised border border-legend-3/35 rounded text-sm hover:border-phosphor-dim">
+        <button onClick={() => setView("vector")} className="mt-4 px-4 py-2 bg-raised border border-legend-3/35 rounded text-sm hover:border-phosphor-dim">
           ← Hide Spectral Analysis
         </button>
       )}

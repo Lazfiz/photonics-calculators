@@ -4,6 +4,9 @@ import { defineSchema } from "../types";
 
 const IDS = Object.keys(SEMICONDUCTOR_GAPS) as SemiconductorId[];
 
+/** The materials the page shows at first. */
+const DEFAULT_SELECTION = "GaAs,InP,Si,GaN,InGaAs";
+
 const VARSHNI_REF = "Varshni Y. P. (1967). Temperature dependence of the energy gap in semiconductors. Physica 34, 149, " +
   "doi:10.1016/0031-8914(67)90062-6: E_g(T) = E_g(0) − αT²/(T + β). Coefficients: Vurgaftman I., Meyer J. R., Ram-Mohan L. R. (2001). " +
   "Band parameters for III–V compound semiconductors and their alloys. J. Appl. Phys. 89, 5815, doi:10.1063/1.1368156 (" +
@@ -15,6 +18,17 @@ const edge = (id: SemiconductorId) => ({ label: `${SEMICONDUCTOR_GAPS[id].name} 
 
 export default defineSchema({
   href: "/materials/semiconductor-bandgap",
+  choices: [
+    {
+      key: "materials",
+      label: "Materials shown on the page (display only; no effect on the outputs)",
+      options: [
+        { value: DEFAULT_SELECTION, label: "GaAs, InP, Si, GaN, InGaAs" },
+        ...IDS.map((id) => ({ value: id, label: SEMICONDUCTOR_GAPS[id].name })),
+      ],
+      default: DEFAULT_SELECTION,
+    },
+  ],
   inputs: [
     { key: "temperature", label: "Temperature", unit: "K", toSI: 1, siUnit: "K", default: 300, min: 10, max: 700 },
   ],

@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useEffectEvent, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 
+import { settledValue } from "@/lib/number-input";
 import { parseParam, readParam, subscribe, writeParam, type ParamRange } from "@/lib/url-state-store";
 
 /**
@@ -52,4 +53,17 @@ export function useURLState<T extends number | string>(
   );
 
   return [value, update];
+}
+
+/**
+ * Brings a value that reaches a number field from outside (a saved link, a preset) inside the field's limits, so the
+ * field never shows a number the page doesn't calculate with. It acts only when the value changes: a limit that moves
+ * because of another field leaves the value alone.
+ */
+export function useSettleInRange(value: number, onChange: (value: number) => void, min?: number, max?: number): void {
+  const settle = useEffectEvent(() => {
+    const settled = settledValue(value, min, max);
+    if (settled !== null) onChange(settled);
+  });
+  useEffect(() => settle(), [value]);
 }

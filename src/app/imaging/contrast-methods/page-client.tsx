@@ -77,8 +77,8 @@ export default function ContrastMethodsPage() {
           <ValidatedNumberInput label="Index step Δn (object − medium)" value={dnRaw} onChange={setDn} min={-0.2} max={0.2} step="0.001" />
           <h2 className="text-lg font-semibold pt-2">Phase contrast</h2>
           <div>
-            <label className="block text-sm text-legend-2 mb-1">Phase ring</label>
-            <select value={ring} onChange={(e) => setRing(e.target.value)} className="w-full bg-raised border border-legend-3/35 rounded px-3 py-2 text-legend">
+            <label htmlFor="phase-ring" className="block text-sm text-legend-2 mb-1">Phase ring</label>
+            <select id="phase-ring" value={ring} onChange={(e) => setRing(e.target.value)} className="w-full bg-raised border border-legend-3/35 rounded px-3 py-2 text-legend">
               <option value="positive">Positive: direct light advanced λ/4 (denser objects dark)</option>
               <option value="negative">Negative: direct light retarded λ/4 (denser objects bright)</option>
             </select>

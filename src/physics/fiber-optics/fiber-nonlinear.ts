@@ -22,7 +22,7 @@
  * - Four-wave mixing efficiency: K. Inoue, J. Lightwave Technol. 10, 1553 (1992), doi:10.1109/50.184893.
  */
 import { c } from "../constants";
-import { DB_PER_E_FOLD } from "./macro-bending-loss";
+import { DB_PER_E_FOLD } from "../math";
 
 /** Smith's threshold gain-length product for forward SRS, g_R P L_eff/A_eff (co-polarized). */
 export const SMITH_SRS_FACTOR = 16;

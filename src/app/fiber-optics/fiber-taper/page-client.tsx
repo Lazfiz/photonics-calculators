@@ -13,6 +13,11 @@ const fmt = (x: number, digits: number, unit = "") => (Number.isFinite(x) ? `${x
 /** Diameter in µm with 1 decimal, or 3 significant figures below 1 µm (strong pulls). */
 const fmtDia = (d_um: number) => (Number.isFinite(d_um) && d_um < 1 ? `${d_um.toPrecision(3)} µm` : fmt(d_um, 1, " µm"));
 
+/** The line under the waist diameter; none when the pull has no result (α < 0 closes the hot zone first). */
+export const waistSubtext = (ratio: number, coreWaistUm: number) => Number.isFinite(ratio)
+  ? `taper ratio r₀/r_w = ${1 / ratio < 1e5 ? fmt(1 / ratio, 3) : (1 / ratio).toExponential(2)}; core Ø there ${fmt(coreWaistUm, 2, " µm")}`
+  : undefined;
+
 export default function FiberTaperPage() {
   const [initialDia, setInitialDia] = useURLState("initialDia", 125, { min: 10, max: 1000 }); // µm, cladding
   const [coreDia, setCoreDia] = useURLState("coreDia", 8.2, { min: 1, max: 100 }); // µm
@@ -109,7 +114,7 @@ export default function FiberTaperPage() {
           label="Waist Diameter"
           value={fmtDia(2 * calc.shape.waistRadius * 1e6)}
 
-          subtext={`taper ratio r₀/r_w = ${1 / calc.ratio < 1e5 ? fmt(1 / calc.ratio, 3) : (1 / calc.ratio).toExponential(2)}; core Ø there ${fmt(calc.coreWaist_um, 2, " µm")}`}
+          subtext={waistSubtext(calc.ratio, calc.coreWaist_um)}
         />
         <ResultCard
           label="Taper Lengths"

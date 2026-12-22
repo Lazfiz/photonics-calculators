@@ -93,7 +93,7 @@ export default function SignalToNoisePage() {
           <select value={binning} onChange={(e) => setBinning(+e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             {[1, 2, 3, 4, 5, 6, 7, 8].map(b => <option key={b} value={b}>{b}×{b}</option>)}
           </select>
-          <select value={binMode} onChange={(e) => setBinMode(e.target.value)} className="mt-2 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
+          <select aria-label="Binning method" value={binMode} onChange={(e) => setBinMode(e.target.value)} className="mt-2 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="charge">Charge binning (CCD): one read</option>
             <option value="digital">Digital sum (CMOS): B² reads</option>
           </select>

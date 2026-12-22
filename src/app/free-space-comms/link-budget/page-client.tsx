@@ -78,7 +78,7 @@ export default function LinkBudgetPage() {
               setTxPower(preset.txPower); setDivergence(preset.divergence); setRxAperture(preset.rxAperture); setRange(preset.range);
               setWavelength(preset.wavelength); setAtmosphere(preset.atmosphere); setMisc(preset.misc);
             }}
-            className={`rounded-full border px-3 py-1 text-sm transition ${txPower === preset.txPower && divergence === preset.divergence && range === preset.range ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}
+            aria-pressed={txPower === preset.txPower && divergence === preset.divergence && range === preset.range} className={`rounded-full border px-3 py-1 text-sm transition ${txPower === preset.txPower && divergence === preset.divergence && range === preset.range ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}
           >
             {preset.label}
           </button>

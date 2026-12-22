@@ -67,8 +67,8 @@ export default function DispersionShiftedCalculator() {
         <div className="grid md:grid-cols-2 gap-8">
           <div className="space-y-6">
             <div>
-              <label className="block text-sm font-medium mb-2">Fiber Type</label>
-              <select value={key} onChange={(e) => setFiberKey(e.target.value)}
+              <label htmlFor="fiber-type" className="block text-sm font-medium mb-2">Fiber Type</label>
+              <select id="fiber-type" value={key} onChange={(e) => setFiberKey(e.target.value)}
                 className="w-full bg-raised border border-legend-3/35 rounded-lg px-4 py-2 focus:border-phosphor focus:outline-none">
                 {KEYS.map(k => <option key={k} value={k}>{FIBER_PRESETS[k].label}</option>)}
               </select>

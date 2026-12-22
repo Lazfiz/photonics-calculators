@@ -33,7 +33,7 @@ const DESIGNS: Record<Design, { label: string; text: string }> = {
     text: "Optic axis along the beam in the first wedge, along x in the second: s leaves undeviated, p is deviated.",
   },
 };
-const isDesign = (v: string): v is Design => v in DESIGNS;
+const isDesign = (v: string): v is Design => Object.hasOwn(DESIGNS, v);
 
 export default function BirefringentPolarizerPage() {
   const [material, setMaterial] = useURLState("crystal", "calcite");
@@ -98,7 +98,7 @@ export default function BirefringentPolarizerPage() {
 
       <div role="group" aria-label="Design" className="flex flex-wrap gap-2 mb-4">
         {(Object.keys(DESIGNS) as Design[]).map((t) => (
-          <button key={t} onClick={() => setDesign(t)} className={`text-sm px-4 py-2 rounded ${design === t ? "bg-screen text-phosphor" : "bg-raised text-legend border border-legend-3/50"}`}>
+          <button key={t} onClick={() => setDesign(t)} aria-pressed={design === t} className={`text-sm px-4 py-2 rounded ${design === t ? "bg-screen text-phosphor" : "bg-raised text-legend border border-legend-3/50"}`}>
             {DESIGNS[t].label}
           </button>
         ))}

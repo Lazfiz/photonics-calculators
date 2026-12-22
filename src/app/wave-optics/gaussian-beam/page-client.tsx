@@ -53,7 +53,7 @@ export default function GaussianBeamPage() {
           <button
             key={preset}
             onClick={() => setWavelength(preset)}
-            className={`rounded-full border px-3 py-1 text-sm transition ${wavelength === preset ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}
+            aria-pressed={wavelength === preset} className={`rounded-full border px-3 py-1 text-sm transition ${wavelength === preset ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}
           >
             {preset} nm
           </button>

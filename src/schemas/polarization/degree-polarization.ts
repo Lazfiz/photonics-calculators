@@ -11,6 +11,14 @@ const GOLDSTEIN = "Goldstein D. H. (2011). Polarized Light, 3rd ed., CRC Press, 
 
 export default defineSchema({
   href: "/polarization/degree-polarization",
+  choices: [
+    {
+      key: "view",
+      label: "Analysis the page shows (display only; the outputs give both)",
+      options: [{ value: "vector", label: "Stokes vector" }, { value: "spectrum", label: "Stokes vector and spectral analysis" }],
+      default: "vector",
+    },
+  ],
   inputs: [
     { key: "s0", label: "S₀ (total intensity)", unit: "", toSI: 1, siUnit: "", default: 1, min: 0.001, max: 10 },
     { key: "s1", label: "S₁ (H − V)", unit: "", toSI: 1, siUnit: "", default: 0.8, min: -10, max: 10 },

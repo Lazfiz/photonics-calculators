@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import ChartPanel from "../../../components/chart-panel";
 import { useURLState } from "../../../hooks/use-url-state";
 import { cutoffWavelength } from "../../../physics/detectors/ingaas";
@@ -25,11 +25,13 @@ const T_MAX = 700;
 const TEMPS = Array.from({ length: (T_MAX - T_MIN) / 3 + 1 }, (_, i) => T_MIN + i * 3);
 
 export default function SemiconductorBandgapPage() {
-  const [selected, setSelected] = useState<string[]>(["GaAs", "InP", "Si", "GaN", "InGaAs"]);
+  const [materialsParam, setMaterials] = useURLState("materials", "GaAs,InP,Si,GaN,InGaAs");
+  const selected = useMemo(() => Object.keys(SEMICONDUCTORS).filter((id) => materialsParam.split(",").includes(id)), [materialsParam]);
   const [temperatureRaw, setTemperature] = useURLState("temperature", 300);
   const temperature = Number.isFinite(temperatureRaw) ? Math.min(T_MAX, Math.max(T_MIN, temperatureRaw)) : 300;
 
-  const toggle = (key: string) => setSelected(prev => prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]);
+  const toggle = (key: string) =>
+    setMaterials(Object.keys(SEMICONDUCTORS).filter((id) => (id === key ? !selected.includes(id) : selected.includes(id))).join(","));
 
   const bandgaps = useMemo(() => {
     return selected.map(key => {
@@ -66,7 +68,7 @@ export default function SemiconductorBandgapPage() {
     <>
       <div className="mb-6 flex flex-wrap gap-2">
         {Object.entries(SEMICONDUCTORS).map(([key, s]) => (
-          <button key={key} onClick={() => toggle(key)} className={`px-3 py-1.5 rounded text-sm border ${selected.includes(key) ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 text-legend-3"}`}>{s.name}{s.direct ? "" : " (ind)"}</button>
+          <button key={key} onClick={() => toggle(key)} aria-pressed={selected.includes(key)} className={`px-3 py-1.5 rounded text-sm border ${selected.includes(key) ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 text-legend-3"}`}>{s.name}{s.direct ? "" : " (ind)"}</button>
         ))}
       </div>
 

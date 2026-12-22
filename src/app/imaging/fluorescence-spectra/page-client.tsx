@@ -63,14 +63,14 @@ export default function FluorescenceSpectraPage() {
   ];
 
   const select = (value: string, onChange: (v: string) => void, label: string) => (
-    <div>
-      <label className="block text-sm text-legend-2 mb-1">{label}</label>
+    <label className="block">
+      <span className="block text-sm text-legend-2 mb-1">{label}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full bg-raised border border-legend-3/35 rounded px-3 py-2 text-legend">
         {FLUOROPHORES.map((f) => (
           <option key={f.name} value={f.name}>{`${f.name}: ${f.exPeak_nm}/${f.emPeak_nm} nm, Φ ${f.quantumYield}`}</option>
         ))}
       </select>
-    </div>
+    </label>
   );
 
   return (

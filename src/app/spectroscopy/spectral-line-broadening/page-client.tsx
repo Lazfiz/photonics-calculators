@@ -95,7 +95,7 @@ export default function SpectralLineBroadeningPage() {
     <>
       <div role="group" aria-label="Input mode" className="flex gap-2 mb-5 flex-wrap">
         {MODES.map((m) => (
-          <button key={m} onClick={() => setMode(m)} className={`px-3 py-1 rounded text-sm ${mode === m ? "bg-screen text-phosphor" : "bg-raised text-legend"}`}>
+          <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m} className={`px-3 py-1 rounded text-sm ${mode === m ? "bg-screen text-phosphor" : "bg-raised text-legend"}`}>
             {modeLabel[m]}
           </button>
         ))}

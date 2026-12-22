@@ -56,8 +56,8 @@ export default function ResolutionPage() {
             <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={200} max={2000} />
           </div>
           <div>
-            <label className="block text-sm text-legend-2 mb-1">Immersion Medium</label>
-            <select value={mediumIdx} onChange={e => setMediumIdx(+e.target.value)}
+            <label htmlFor="immersion-medium" className="block text-sm text-legend-2 mb-1">Immersion Medium</label>
+            <select id="immersion-medium" value={mediumIdx} onChange={e => setMediumIdx(+e.target.value)}
               className="w-full bg-raised border border-legend-3/35 rounded px-3 py-2 text-legend">
               {media.map((m, i) => <option key={m.label} value={i}>{m.label} (n = {Number.isFinite(m.n) ? m.n : customN})</option>)}
             </select>
