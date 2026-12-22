@@ -21,7 +21,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Review probe scripts (docs/audit), run with npx tsx.
     "docs/audit/**",
-    // Prebuilt third-party output (Lattice's MCP bundle, built in lattice-sim).
+    // Prebuilt third-party output (the MCP bundles of Lattice and Continuum, built in their own repositories).
     "vendor/**",
   ]),
 ]);

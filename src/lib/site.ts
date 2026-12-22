@@ -14,5 +14,5 @@ export const REPO_URL = "https://github.com/Lazfiz/photonics-calculators";
 export const LATTICE_URL = "https://lattice.photonicscalculators.com";
 
 // Continuum, the supercontinuum simulator (continuum-sim, owner decision A6): the home page's second simulator card.
-// Its own static site on Vercel.
+// Its own static site on Vercel; its MCP server is served here at /continuum/mcp.
 export const CONTINUUM_URL = "https://continuum.photonicscalculators.com";

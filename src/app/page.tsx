@@ -162,6 +162,7 @@ export default function Home() {
               Supercontinuum in the browser: solve the generalised nonlinear Schrödinger equation for soliton fission,
               dispersive waves and the Raman shift.
             </p>
+            <p className="mt-2 text-xs text-legend-3">For agents: its MCP server is at /continuum/mcp on this site.</p>
           </a>
         </section>
 

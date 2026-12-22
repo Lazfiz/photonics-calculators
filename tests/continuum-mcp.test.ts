@@ -1,0 +1,113 @@
+// Continuum's MCP server at /continuum/mcp (continuum-sim docs/mcp-route.md; owner decisions A3, A4, A6): the route
+// file against the vendored bundle in vendor/continuum-mcp, Request in and Response out, as Next calls it.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+
+import { GET, OPTIONS, POST, dynamic, maxDuration, runtime } from "../src/app/continuum/mcp/route";
+
+const URL_CONTINUUM = "https://photonicscalculators.com/continuum/mcp";
+const VENDOR = join(process.cwd(), "vendor", "continuum-mcp");
+
+let nextIp = 1;
+/** A fresh address per call: the bundle's rate limiter lives in the module. */
+async function rpc(method: string, params?: Record<string, unknown>) {
+  const res = await POST(new Request(URL_CONTINUUM, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-forwarded-for": `198.51.100.${nextIp++ % 250}` },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 3, method, ...(params ? { params } : {}) }),
+  }));
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.jsonrpc, "2.0");
+  assert.equal(body.id, 3);
+  return body;
+}
+
+async function call(name: string, args: Record<string, unknown>) {
+  const { result } = await rpc("tools/call", { name, arguments: args });
+  return result as { content: { type: string; text: string }[]; structuredContent: Record<string, unknown>; isError?: boolean };
+}
+
+test("Continuum MCP: the vendored bundle matches its manifest", () => {
+  const manifest = JSON.parse(readFileSync(join(VENDOR, "MANIFEST.json"), "utf8")) as {
+    commit: string; dirty: boolean; files: Record<string, { bytes: number; sha256: string }>;
+  };
+  assert.match(manifest.commit, /^[0-9a-f]{40}$/);
+  assert.equal(manifest.dirty, false);
+  assert.deepEqual(Object.keys(manifest.files).sort(), ["continuum-mcp.mjs", "continuum_kernel_bg.wasm", "worker.mjs"]);
+  for (const [file, { bytes, sha256 }] of Object.entries(manifest.files)) {
+    assert.equal(statSync(join(VENDOR, file)).size, bytes, file);
+    assert.equal(createHash("sha256").update(readFileSync(join(VENDOR, file))).digest("hex"), sha256, file);
+  }
+});
+
+test("Continuum MCP: Node runtime with 60 s; initialize and tools/list round trip; GET 405, OPTIONS 204", async () => {
+  assert.equal(runtime, "nodejs");
+  assert.equal(maxDuration, 60);
+  assert.equal(dynamic, "force-dynamic");
+  const init = await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "0" } });
+  assert.equal(init.result.serverInfo.name, "continuum");
+  assert.equal(init.result.protocolVersion, "2025-06-18");
+  const names = ((await rpc("tools/list")).result.tools as { name: string }[]).map((t) => t.name);
+  assert.equal(names.length, 11);
+  for (const name of ["run_simulation", "run_ensemble", "sweep", "get_validation_report", "report_problem"]) assert.ok(names.includes(name), name);
+  assert.equal((await GET(new Request(URL_CONTINUUM))).status, 405);
+  assert.equal((await OPTIONS(new Request(URL_CONTINUUM, { method: "OPTIONS" }))).status, 204);
+});
+
+test("Continuum MCP: the soliton-fission preset runs on the WASM kernel, with a permalink to the app", async () => {
+  const preset = await call("get_preset", { id: "soliton-fission" });
+  const run = await call("run_simulation", { request: preset.structuredContent.request, spectrum_points: 64 });
+  assert.notEqual(run.isError, true, run.content[0].text);
+  assert.equal(run.structuredContent.kernel, "wasm");
+  assert.match(run.structuredContent.output_hash as string, /^[0-9a-f]{64}$/);
+  assert.match(run.structuredContent.permalink as string, /^https:\/\/continuum\.photonicscalculators\.com\//);
+});
+
+test("Continuum MCP: validation cases of its SPEC §3 pass in the vendored build", async () => {
+  const report = await call("get_validation_report", { cases: ["3.1", "3.7"] });
+  assert.notEqual(report.isError, true, report.content[0].text);
+  assert.equal(report.structuredContent.all_pass, true, report.content[0].text);
+});
+
+/** Runs `fn` with the Resend env set and `fetch` replaced; returns the bodies posted to it. */
+async function withResend(fn: () => Promise<void>) {
+  const saved = { fetch: globalThis.fetch, key: process.env.RESEND_API_KEY, to: process.env.REPORT_TO_EMAIL };
+  const sent: Record<string, unknown>[] = [];
+  process.env.RESEND_API_KEY = "re_test";
+  process.env.REPORT_TO_EMAIL = "owner@example.org";
+  globalThis.fetch = (async (_url: string, init: RequestInit) => {
+    sent.push(JSON.parse(init.body as string));
+    return new Response("{}", { status: 200 });
+  }) as typeof fetch;
+  try {
+    await fn();
+  } finally {
+    globalThis.fetch = saved.fetch;
+    if (saved.key === undefined) delete process.env.RESEND_API_KEY;
+    else process.env.RESEND_API_KEY = saved.key;
+    if (saved.to === undefined) delete process.env.REPORT_TO_EMAIL;
+    else process.env.REPORT_TO_EMAIL = saved.to;
+  }
+  return sent;
+}
+
+test("Continuum MCP report_problem: emails through the site's sender, source continuum-mcp", async () => {
+  const sent = await withResend(async () => {
+    const result = await call("report_problem", {
+      tool: "run_simulation",
+      message: "A test report from photonics-calculators' Continuum route test.",
+      permalink: "https://continuum.photonicscalculators.com/?view=evolution",
+    });
+    assert.notEqual(result.isError, true, result.content[0].text);
+    assert.equal(result.structuredContent.sent, true);
+  });
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].subject, "Problem report (Continuum MCP): /continuum/mcp");
+  assert.deepEqual(sent[0].to, ["owner@example.org"]);
+  assert.match(sent[0].text as string, /^Page: https:\/\/photonicscalculators\.com\/continuum\/mcp\?tool=run_simulation\nSource: continuum-mcp\n/);
+  assert.match(sent[0].text as string, /A test report from photonics-calculators' Continuum route test\./);
+});
