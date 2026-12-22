@@ -105,7 +105,7 @@ export default function PMFiberCalculator() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Model</h3>
+        <h2 className="text-lg font-semibold mb-3">Model</h2>
         <div className="text-sm text-legend space-y-2 font-mono">
           <p>dPx/dz = −h(Px − Py), dPy/dz = h(Px − Py)</p>
           <p>Py/Px = (1 − r)/(1 + r), r = e^(−2hL)(1 − ε₀)/(1 + ε₀), ε₀ = 10^(−PER_in/10)</p>

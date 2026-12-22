@@ -6,6 +6,7 @@ import { fmtNum, fmtPower, LIMIT_LABELS } from "../../../components/eye-limit-la
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { T_MAX, T_MIN } from "../../../physics/laser-safety/eye-exposure-limits";
 import { EYE_SITES, multipleWavelengthExposure, type EyeSite } from "../../../physics/laser-safety/multiple-wavelength";
@@ -141,7 +142,7 @@ export default function MultipleWavelengthPage() {
             </div>
           </div>
 
-          <div className="overflow-x-auto mb-6">
+          <ScrollRegion label="Exposure by wavelength" className="overflow-x-auto mb-6">
             <table className="w-full text-sm text-left text-legend">
               <thead className="text-legend-2 border-b border-seam">
                 <tr>
@@ -174,7 +175,7 @@ export default function MultipleWavelengthPage() {
                 </tr>
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
         </>
       ) : null}
 

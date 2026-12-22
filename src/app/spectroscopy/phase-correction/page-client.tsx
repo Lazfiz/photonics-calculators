@@ -3,6 +3,7 @@
 import SimpleLineChart from "../../../components/simple-line-chart";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { DEMO_DX, phaseCorrectionDemo, type Spectrum } from "../../../physics/spectroscopy/ftir-phase-correction";
 
@@ -75,7 +76,7 @@ export default function PhaseCorrectionPage() {
         <ResultCard label="Resolution 1/L" value={`${fmt(1 / (N * DEMO_DX))} cm⁻¹`} subtext={`ZPD found ${shift >= 0 ? "+" : ""}${shift} samples from 0`} />
       </div>
 
-      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
+      <ScrollRegion label="Error by method" className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
         <table className="w-full text-sm text-legend">
           <thead>
             <tr className="text-left text-legend-2"><th className="py-1 pr-4">Method</th><th className="py-1 pr-4">RMS error</th><th className="py-1">Data used</th></tr>
@@ -87,7 +88,7 @@ export default function PhaseCorrectionPage() {
             <tr className="border-t border-seam"><td className="py-1 pr-4">Magnitude</td><td className="py-1 pr-4">{fmt(100 * errors.magnitude)} %</td><td className="py-1">double-sided −N … N</td></tr>
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
 
       <div className="grid gap-6 lg:grid-cols-2 mb-6">
         <SimpleLineChart title="Spectrum" xLabel="Wavenumber (cm⁻¹)" yLabel="B(σ)" series={spectrumSeries} />
@@ -95,7 +96,7 @@ export default function PhaseCorrectionPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
-        <h3 className="text-lg font-semibold">Model</h3>
+        <h2 className="text-lg font-semibold">Model</h2>
         <p className="font-mono">I(x) = 2∫ B(σ) cos(2πσx + φ(σ)) dσ,   φ(σ) = 2πσεΔx + φ₀ + φ₂((σ − 2000)/2000)²</p>
         <p className="font-mono">Mertz: B = 2Δx·Re[C(σ)e^(−iφ̂)],   Forman: B = cos-FT[I ⊛ IFT(e^(−iφ̂))],   Magnitude: B = Δx|C(σ)|</p>
         <p>

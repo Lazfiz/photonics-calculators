@@ -89,7 +89,7 @@ export default function PSFCalculatorPage() {
           </div>
 
           <div className="bg-module border border-seam rounded-lg p-4 mb-6">
-            <h3 className="text-lg font-semibold mb-2">Formulas</h3>
+            <h2 className="text-lg font-semibold mb-2">Formulas</h2>
             <div className="text-sm text-legend space-y-1 font-mono">
               <p>I(r) = [2J₁(v)/v]², v = 2π NA r/λ</p>
               <p>Airy radius r = 0.610 λ/NA; lateral FWHM = 0.514 λ/NA</p>
@@ -103,7 +103,7 @@ export default function PSFCalculatorPage() {
 
           <div className="grid gap-6 lg:grid-cols-2 mb-6">
             <div className="bg-module rounded-lg p-4">
-              <h3 className="text-sm text-legend-2 mb-2">2D PSF (Lateral)</h3>
+              <h2 className="text-sm text-legend-2 mb-2">2D PSF (Lateral)</h2>
               <ChartPanel data={psfData} layout={{
                 paper_bgcolor: "transparent", plot_bgcolor: "transparent",
                 font: { color: "#9ca3af" },
@@ -113,7 +113,7 @@ export default function PSFCalculatorPage() {
               }} />
             </div>
             <div className="bg-module rounded-lg p-4">
-              <h3 className="text-sm text-legend-2 mb-2">Lateral PSF Profile</h3>
+              <h2 className="text-sm text-legend-2 mb-2">Lateral PSF Profile</h2>
               <ChartPanel data={lateralProfile} layout={{
                 paper_bgcolor: "transparent", plot_bgcolor: "transparent",
                 font: { color: "#9ca3af" },
@@ -125,7 +125,7 @@ export default function PSFCalculatorPage() {
           </div>
 
           <div className="bg-module rounded-lg p-4">
-            <h3 className="text-sm text-legend-2 mb-2">Axial PSF Profile</h3>
+            <h2 className="text-sm text-legend-2 mb-2">Axial PSF Profile</h2>
             <ChartPanel data={axialProfile} layout={{
               paper_bgcolor: "transparent", plot_bgcolor: "transparent",
               font: { color: "#9ca3af" },

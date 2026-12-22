@@ -20,6 +20,16 @@ export default defineSchema({
       ],
       default: "A",
     },
+    {
+      key: "sweep",
+      label: "Variable on the chart's axis (display only; no effect on the outputs)",
+      options: [
+        { value: "conc", label: "Concentration" },
+        { value: "path", label: "Path length" },
+        { value: "epsilon", label: "Molar absorption coefficient" },
+      ],
+      default: "conc",
+    },
   ],
   inputs: [
     { key: "concentration", label: "Concentration c (input unless solving for c)", unit: "mol/L", toSI: 1000, siUnit: "mol/m³", default: 1e-5, min: 0, max: 10 },

@@ -151,7 +151,7 @@ export default function RareEarthDopedCalculator() {
       )}
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Model</h3>
+        <h2 className="text-lg font-semibold mb-3">Model</h2>
         <div className="text-sm text-legend space-y-2 font-mono">
           <p>N = ppm·10⁻⁶·ρ·N_A/M</p>
           <p>Γ = 1 − (U²/V²)(1 − K₀²(W)/K₁²(W)) (LP01, Gloge 1971)</p>

@@ -105,7 +105,7 @@ export default function MicroBendPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Loss vs Deformation Period (A = {amplitudeNm} nm)</h3>
+        <h2 className="text-lg font-semibold mb-3">Loss vs Deformation Period (A = {amplitudeNm} nm)</h2>
         <ChartPanel bare data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -117,7 +117,7 @@ export default function MicroBendPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">f(z) = A sin(2πz/Λ),  curvature C = A(2π/Λ)²,  δ = β − k n₂,  Λc = 2π/δ</p>
           <p className="font-mono">α = (π²/2) (k n₂)³ C² H′(k*)²,  k* = √(2 k n₂ s),  s = 2π/Λ − δ &gt; 0</p>

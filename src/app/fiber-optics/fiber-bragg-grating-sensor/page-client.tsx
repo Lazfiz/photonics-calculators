@@ -165,28 +165,28 @@ export default function FiberBraggGratingSensorPage() {
       )}
 
       <div className="bg-module rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Reflection Spectrum</h3>
+        <h2 className="text-lg font-semibold mb-3">Reflection Spectrum</h2>
         <ChartPanel data={spectralData} layout={{ ...chartLayout("Wavelength (nm)", "Reflectance", 300), yaxis: { title: "Reflectance", gridcolor: "#374151", color: "#9ca3af", range: [0, 1.05] } }} />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-sm font-semibold mb-3">Wavelength Shift vs Strain</h3>
+          <h2 className="text-sm font-semibold mb-3">Wavelength Shift vs Strain</h2>
           <ChartPanel data={strainData} layout={chartLayout("Strain (µε)", "Δλ (nm)")} />
         </div>
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-sm font-semibold mb-3">Wavelength Shift vs Temperature</h3>
+          <h2 className="text-sm font-semibold mb-3">Wavelength Shift vs Temperature</h2>
           <ChartPanel data={tempData} layout={chartLayout("ΔT (K)", "Δλ (nm)")} />
         </div>
       </div>
 
       <div className="bg-module rounded-lg p-4 mb-8">
-        <h3 className="text-sm font-semibold mb-3">Cross-Sensitivity: Δλ for Strain and Temperature Together</h3>
+        <h2 className="text-sm font-semibold mb-3">Cross-Sensitivity: Δλ for Strain and Temperature Together</h2>
         <ChartPanel data={crossSensData} layout={chartLayout("ΔT (K)", "Strain (µε)", 300)} />
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Key Formulas</h3>
+        <h2 className="text-lg font-semibold mb-2">Key Formulas</h2>
         <div className="text-sm text-legend space-y-2 font-mono">
           <p>λ_B = 2·n_eff·Λ; R_max = tanh²(πΔn·L/λ_B) (Erdogan 1997)</p>
           <p>Δλ_B/λ_B = (1 − p_e)·ε + K_T·ΔT + ½K_T′·ΔT² (Kersey 1997; K_T′ from Cosme 2026 Table 3)</p>

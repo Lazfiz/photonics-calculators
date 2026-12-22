@@ -46,7 +46,7 @@ type Stage = ReturnType<typeof stageOf>;
 function StageInputs({ k, s }: { k: number; s: Stage }) {
   return (
     <div className={card}>
-      <h3 className="text-sm text-legend mb-3">Stage {k}</h3>
+      <h2 className="text-sm text-legend mb-3">Stage {k}</h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <ValidatedNumberInput label="Fast-axis azimuth (°)" value={s.axis} onChange={s.setAxis} min={-180} max={180} step="1" />
         <ValidatedNumberInput label="Drive amplitude Γm (rad)" value={s.amp} onChange={s.setAmp} min={0} max={20} step="0.001" />
@@ -209,7 +209,7 @@ export default function PolarizationScramblingPage() {
 
       <div className="grid gap-4">
         <div className={card}>
-          <h3 className="text-sm text-legend-2 mb-2">Residual DOP against averaging time</h3>
+          <h2 className="text-sm text-legend-2 mb-2">Residual DOP against averaging time</h2>
           {timeChart ? (
             <>
               <ChartPanel data={timeChart.data} layout={layoutOf("Averaging time (ms)", { type: "log" })} />
@@ -221,7 +221,7 @@ export default function PolarizationScramblingPage() {
           ) : <p className="text-sm text-signal">The frequencies are too far apart to average over enough periods of the slowest stage with the sampling limit.</p>}
         </div>
         <div className={card}>
-          <h3 className="text-sm text-legend-2 mb-2">Long-time residual DOP against drive amplitude</h3>
+          <h2 className="text-sm text-legend-2 mb-2">Long-time residual DOP against drive amplitude</h2>
           <ChartPanel data={amplitudeChart} layout={layoutOf("Drive amplitude Γm (rad)")} />
           <p className="text-xs text-legend-3 mt-2">
             The same Γm on every stage, for this input; the marker appears when all stages share one amplitude.

@@ -94,7 +94,7 @@ export default function ElectronSpectroscopyPage() {
       </div>
 
       <div className="bg-module rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-2">Common Sources for E_B = {fmt(Eb, 5)} eV</h3>
+        <h2 className="text-lg font-semibold mb-2">Common Sources for E_B = {fmt(Eb, 5)} eV</h2>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
           {SOURCES.map((s) => {
             const ek = kineticEnergy(s.energy, Eb, phi);

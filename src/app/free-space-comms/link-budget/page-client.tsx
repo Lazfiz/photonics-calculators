@@ -115,7 +115,7 @@ export default function LinkBudgetPage() {
       <SimpleLineChart title="Received power vs range" xLabel="Range (km)" yLabel="Received power (dBm)" series={series} />
 
       <div className="mt-6 bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
-        <h3 className="text-lg font-semibold">Model (Friis transmission)</h3>
+        <h2 className="text-lg font-semibold">Model (Friis transmission)</h2>
         <p className="font-mono">P_r = P_t + G_t + G_r − 20 log₁₀(4πR/λ) − γ_atm·R − L_misc   [dB]</p>
         <p>
           The transmitter is a Gaussian beam of full 1/e² divergence θ, so its on-axis gain is 8/(θ/2)². The receiver

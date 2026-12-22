@@ -165,11 +165,11 @@ export default function GlansPrismPage() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">Tangential wave vector at the hypotenuse against φ</h3>
+          <h2 className="text-sm text-legend-2 mb-2">Tangential wave vector at the hypotenuse against φ</h2>
           <ChartPanel data={ktChart} layout={layout("External angle φ (°)", "kₜ (units of k₀)")} />
         </div>
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">Window edges against wavelength (this θ<sub>h</sub>)</h3>
+          <h2 className="text-sm text-legend-2 mb-2">Window edges against wavelength (this θ<sub>h</sub>)</h2>
           <ChartPanel data={spectralChart} layout={layout("Wavelength (nm)", "External angle (°)")} />
         </div>
       </div>

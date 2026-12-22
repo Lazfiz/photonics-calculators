@@ -3,6 +3,7 @@
 import ChartPanel from "../../../components/chart-panel";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { createRng, gaussian } from "../../../physics/random";
 import {
@@ -125,8 +126,8 @@ export default function SpectralCalibrationPage() {
         <ResultCard label="Lines on Detector" value={`${onDetector.length}`} subtext="degree k needs k + 1 lines" />
       </div>
 
-      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
-        <h3 className="text-lg font-semibold mb-3">Fit Quality</h3>
+      <ScrollRegion label="Fit quality" className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
+        <h2 className="text-lg font-semibold mb-3">Fit Quality</h2>
         <table className="w-full text-sm text-legend">
           <thead>
             <tr className="text-left text-legend-2">
@@ -148,11 +149,11 @@ export default function SpectralCalibrationPage() {
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
 
       {chart.length > 0 && (
         <div className="bg-module rounded-lg p-4 mb-6">
-          <h3 className="text-lg font-semibold mb-3">Calibration Error λ_fit − λ_true</h3>
+          <h2 className="text-lg font-semibold mb-3">Calibration Error λ_fit − λ_true</h2>
           <ChartPanel data={chart} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: "Pixel", gridcolor: "#374151" }, yaxis: { title: "Error (nm)", gridcolor: "#374151" },
@@ -166,7 +167,7 @@ export default function SpectralCalibrationPage() {
       )}
 
       <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
-        <h3 className="text-lg font-semibold">Model</h3>
+        <h2 className="text-lg font-semibold">Model</h2>
         <p className="font-mono">x = (i − (N − 1)/2)·p,   β = β₀ + atan(x/f),   λ = d(sin α + sin β)/m</p>
         <p className="font-mono">λ_fit(i) = Σ c_k·u^k,   u = (i − (N − 1)/2)/((N − 1)/2),   least squares over the lines</p>
         <p>

@@ -97,7 +97,7 @@ export default function PlenopticCameraPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="space-y-2 text-legend text-sm">
           <p>
             A plenoptic camera (Ng et al. 2005) puts a microlens array where the sensor would be and the sensor one
@@ -120,7 +120,7 @@ export default function PlenopticCameraPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Spatial–angular trade-off (matched lenslets)</h3>
+        <h2 className="text-lg font-semibold mb-2">Spatial–angular trade-off (matched lenslets)</h2>
         <ChartPanel bare data={chart} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" },
           xaxis: { title: "Pixels across a micro-image N", gridcolor: "#333" },

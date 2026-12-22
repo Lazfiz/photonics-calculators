@@ -2,6 +2,7 @@
 
 import ChartPanel from "../../../components/chart-panel";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import {
   accelerationFactor, CC1246_COVERED, cc1246Count, cc1246Obscuration, geometricTransmission, centreShift, environmentStack, wetIndex, solidIndex,
@@ -234,7 +235,7 @@ export default function EnvironmentalStabilityPage() {
           sub="(1 − obscuration)^surfaces at normal incidence" tone="text-legend" />
       </div>
       {pac > 1 && <p className="mb-4 text-sm text-signal" role="status">{CC1246_COVERED}</p>}
-      <div className="overflow-x-auto mb-4">
+      <ScrollRegion label="Particle contamination" className="overflow-x-auto mb-4">
         <table className="text-sm w-full max-w-md">
           <thead><tr className="text-legend-2 text-left"><th className="py-1 pr-4">Size ≥ (µm)</th><th className="py-1">Particles per 0.1 m²</th></tr></thead>
           <tbody>
@@ -246,7 +247,7 @@ export default function EnvironmentalStabilityPage() {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
       <p className="text-xs text-legend-2 mb-6">
         log₁₀ N = 0.926 (log₁₀² L − log₁₀² x): N particles of size ≥ x per 0.1 m², one at the level L. Particles much
         larger than the wavelength also diffract about as much light again into small angles, so the loss to a

@@ -111,7 +111,7 @@ export default function LinkBudgetPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Power Level along the Link</h3>
+        <h2 className="text-lg font-semibold mb-3">Power Level along the Link</h2>
         <ChartPanel bare data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -126,7 +126,7 @@ export default function LinkBudgetPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">P_tx = P_rx + C_L + M_s    C_L = α_f L + n_c α_con + n_s α_splice</p>
           <p>

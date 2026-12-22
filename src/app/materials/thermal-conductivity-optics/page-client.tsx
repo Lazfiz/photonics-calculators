@@ -1,6 +1,7 @@
 "use client";
 
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { DNDT_PRESET, cylinderCentreRise, rodThermalLens, slabConductionRise, windowThermalPreset } from "../../../physics/materials/thermal-conduction";
 import { WINDOW_MATERIALS, dnDTConvention, type WindowMaterialId } from "../../../physics/materials/window-materials";
@@ -82,7 +83,7 @@ export default function ThermalConductivityPage() {
             : f < 0 ? "negative: a diverging lens (dn/dT < 0)" : "2kA/(P dn/dT), no stress or end-face terms"} tone="text-legend" />
       </div>
 
-      <div className="bg-module border border-seam rounded-lg p-4 mb-8 overflow-x-auto">
+      <ScrollRegion label="Room-temperature data" className="bg-module border border-seam rounded-lg p-4 mb-8 overflow-x-auto">
         <h2 className="text-lg font-semibold mb-3">Room-Temperature Data</h2>
         <table className="w-full text-sm">
           <thead>
@@ -114,7 +115,7 @@ export default function ThermalConductivityPage() {
           in vacuum at 295 K and the wavelength shown, measured with NASA&apos;s CHARMS (Leviton, Frey and co-workers,
           Proc. SPIE 5904, 6273 and 6692). Selected: {dnDTConvention(WINDOW_MATERIALS[id])}.
         </p>
-      </div>
+      </ScrollRegion>
 
       <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-3">Model</h3>

@@ -56,7 +56,7 @@ export default function OpticalDensityPage() {
       </div>
 
       <div className="bg-module rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-2">Reference Values</h3>
+        <h2 className="text-lg font-semibold mb-2">Reference Values</h2>
         <div className="grid grid-cols-2 gap-1 text-sm text-legend">
           {odPresets.map((p) => (
             <p key={p}>OD <span className="text-legend">{p}</span> → <span className="text-legend">{(transmittance(p) * 100).toPrecision(4)}%</span> T</p>

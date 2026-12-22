@@ -80,7 +80,7 @@ export default function GratingEfficiencyPage() {
       </div>
 
       <div className="bg-module rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-3">Scalar Efficiency in Littrow vs Wavelength (dotted: Rayleigh anomalies)</h3>
+        <h2 className="text-lg font-semibold mb-3">Scalar Efficiency in Littrow vs Wavelength (dotted: Rayleigh anomalies)</h2>
         <ChartPanel data={chart} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" }, xaxis: { title: "Wavelength (nm)", gridcolor: "#374151" },
@@ -90,7 +90,7 @@ export default function GratingEfficiencyPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
-        <h3 className="text-lg font-semibold">Model</h3>
+        <h2 className="text-lg font-semibold">Model</h2>
         <p className="font-mono">I_m = sinc²(π·d·ρ·[sin(α − φ) + sin(β_m − φ)] / λ),   ρ = cos α / cos(α − φ),   η_m = I_m / Σ I_m′,   Littrow: α = β = θ</p>
         <p>
           Scalar diffraction from a sawtooth grating with a right-angle apex, mounted in Littrow and turned to follow

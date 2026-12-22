@@ -131,7 +131,7 @@ export default function SignalToNoisePage() {
       <ChartPanel data={chartData} layout={{ xaxis: { title: "Background (photons/pixel)", gridcolor: "#374151" }, yaxis: { title: "SNR", gridcolor: "#374151" } }} />
 
       <div className="bg-module rounded-lg p-4 mt-8">
-        <h3 className="text-lg font-semibold mb-2">Noise Budget (one frame)</h3>
+        <h2 className="text-lg font-semibold mb-2">Noise Budget (one frame)</h2>
         <table className="w-full text-sm text-legend">
           <thead>
             <tr className="text-left text-legend-2"><th className="py-1">Source</th><th className="py-1">σ (e⁻ rms)</th><th className="py-1">Share of variance</th></tr>
@@ -149,7 +149,7 @@ export default function SignalToNoisePage() {
         <p className="text-sm text-legend-2 mt-2">Independent sources add in quadrature, so the largest share of the variance sets the SNR.</p>
       </div>
 
-      <h3 className="text-lg font-semibold mt-8 mb-2">Averaging Frames or Co-adding Scans</h3>
+      <h2 className="text-lg font-semibold mt-8 mb-2">Averaging Frames or Co-adding Scans</h2>
       <ChartPanel data={framesChart} layout={{ xaxis: { title: "Frames averaged N", type: "log", gridcolor: "#374151" }, yaxis: { title: "SNR", type: "log", gridcolor: "#374151" } }} />
       <p className="text-sm text-legend-2 mt-2">
         The same √N law holds for co-added spectra. It assumes noise that is independent from frame to frame; drift,

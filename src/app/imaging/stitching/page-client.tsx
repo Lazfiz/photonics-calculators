@@ -115,7 +115,7 @@ export default function StitchingPage() {
 
       <div className="grid gap-6 md:grid-cols-2 mb-6">
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-sm font-semibold mb-2">Blend weights across the seam</h3>
+          <h2 className="text-sm font-semibold mb-2">Blend weights across the seam</h2>
           {blend > 0 ? (
             <ChartPanel data={blendChart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
               xaxis: { title: "Position from the seam centre (px)", gridcolor: "#374151" },
@@ -127,7 +127,7 @@ export default function StitchingPage() {
           )}
         </div>
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-sm font-semibold mb-2">Worst-tile position error in an n × n grid</h3>
+          <h2 className="text-sm font-semibold mb-2">Worst-tile position error in an n × n grid</h2>
           <ChartPanel data={errorChart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: "Tiles per side n", type: "log", gridcolor: "#374151" },
             yaxis: { title: "Position error (px, per axis)", gridcolor: "#374151" },
@@ -137,7 +137,7 @@ export default function StitchingPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-3">Key Formulas</h3>
+        <h2 className="text-lg font-semibold mb-3">Key Formulas</h2>
         <div className="space-y-2 text-sm text-legend font-mono">
           <p><span className="text-legend">Mosaic width:</span> W = C·w − (C − 1)·round(o·w), and the same for the height with h</p>
           <p><span className="text-legend">Efficiency:</span> η = W·H / (C·R·w·h)</p>

@@ -154,11 +154,11 @@ export default function LiquidCrystalPolarizerPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">Transmission against wavelength (Δn held constant)</h3>
+          <h2 className="text-sm text-legend-2 mb-2">Transmission against wavelength (Δn held constant)</h2>
           <ChartPanel bare data={spectral} layout={layout("Wavelength (nm)")} />
         </div>
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">{va ? "Transmission against director tilt" : "Transmission against Δn·d/λ"}</h3>
+          <h2 className="text-sm text-legend-2 mb-2">{va ? "Transmission against director tilt" : "Transmission against Δn·d/λ"}</h2>
           <ChartPanel bare data={[
             { x: second.x, y: second.y, type: "scatter" as const, mode: "lines" as const, name: "Transmission", line: { color: "#f87171", width: 2 } },
             ...(second.minima.length ? [{ x: second.minima, y: second.minima.map((x) => lcTransmission(twist, 2 * Math.PI * x, pol, ana)), type: "scatter" as const, mode: "markers" as const, name: "Gooch-Tarry points (√3/2, √15/2, √35/2)", marker: { color: "#fbbf24", size: 8 } }] : []),

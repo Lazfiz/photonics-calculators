@@ -97,7 +97,7 @@ export default function TwoPhotonMicroscopyPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Formulas (textbook approximation)</h3>
+        <h2 className="text-lg font-semibold mb-3">Formulas (textbook approximation)</h2>
         <div className="space-y-2 text-legend text-sm">
           <p className="font-mono">I²(r, z) ≈ exp(−r²/ω_xy² − z²/ω_z²), FWHM = 2√(ln 2)·ω</p>
           <p className="font-mono">ω_xy = 0.320λ/(√2 NA) (NA ≤ 0.7), 0.325λ/(√2 NA^0.91) (NA &gt; 0.7)</p>

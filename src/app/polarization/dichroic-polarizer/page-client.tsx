@@ -111,11 +111,11 @@ export default function DichroicPolarizerPage() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">Principal transmittances against thickness (log₁₀)</h3>
+          <h2 className="text-sm text-legend-2 mb-2">Principal transmittances against thickness (log₁₀)</h2>
           <ChartPanel bare data={thicknessChart.logT} layout={layout("log₁₀ k")} />
         </div>
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">Extinction ratio and pass transmittance against thickness</h3>
+          <h2 className="text-sm text-legend-2 mb-2">Extinction ratio and pass transmittance against thickness</h2>
           <ChartPanel bare data={thicknessChart.er} layout={layout("Extinction (dB)", "k₁ (%)")} />
         </div>
       </div>

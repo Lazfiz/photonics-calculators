@@ -110,7 +110,7 @@ export default function BrillouinScatteringPage() {
       </p>
 
       <div className="bg-module rounded-lg p-4 mb-6">
-        <h3 className="text-sm font-bold mb-2">Brillouin shift vs pump wavelength</h3>
+        <h2 className="text-sm font-bold mb-2">Brillouin shift vs pump wavelength</h2>
         <ChartPanel
           data={[
             { x: curve.x, y: curve.y, type: "scatter" as const, mode: "lines" as const, name: "ν_B", line: { color: "#60a5fa", width: 2 } },
@@ -121,7 +121,7 @@ export default function BrillouinScatteringPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">ν_B = 2nv_A/λ_p,  g_B = 2πn⁷p₁₂² / (cλ_p²ρv_AΔν_B)</p>
           <p>

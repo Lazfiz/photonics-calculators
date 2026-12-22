@@ -162,7 +162,7 @@ export default function PhotonicCrystalFiberCalculator() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Chromatic Dispersion</h3>
+        <h2 className="text-lg font-semibold mb-3">Chromatic Dispersion</h2>
         <ChartPanel bare data={dispersionData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -182,7 +182,7 @@ export default function PhotonicCrystalFiberCalculator() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Effective V-Number vs Wavelength</h3>
+        <h2 className="text-lg font-semibold mb-3">Effective V-Number vs Wavelength</h2>
         <ChartPanel bare data={vData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -198,7 +198,7 @@ export default function PhotonicCrystalFiberCalculator() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">V = A₁ + A₂/(1 + A₃ e^(A₄λ/Λ)),  W = B₁ + B₂/(1 + B₃ e^(B₄λ/Λ)),  A_i, B_i polynomials in d/Λ</p>
           <p className="font-mono">n_eff² = n_silica(λ)² − (V² − W²)(λ/2πa_eff)²,  a_eff = Λ/√3</p>

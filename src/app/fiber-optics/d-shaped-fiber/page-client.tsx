@@ -118,7 +118,7 @@ export default function DShapedFiberPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Evanescent Power vs Flat Position</h3>
+        <h2 className="text-lg font-semibold mb-3">Evanescent Power vs Flat Position</h2>
         <ChartPanel bare data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -130,7 +130,7 @@ export default function DShapedFiberPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">ψ(r) = J₀(U) K₀(Wr/a)/K₀(W) for r &gt; a;  η = ∫_(x &gt; h) ψ² dA / ∫ψ² dA</p>
           <p className="font-mono">Δn_eff ≈ η (n_ext² − n₂²) / (2 n_eff),  ∂n_eff/∂n_ext ≈ η n_ext / n_eff</p>

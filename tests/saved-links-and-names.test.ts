@@ -7,7 +7,10 @@ import ts from "typescript";
 
 import { waistSubtext } from "../src/app/fiber-optics/fiber-taper/page-client";
 import { lengthOverB } from "../src/app/imaging/sum-frequency-microscopy/page-client";
+import { COLORS } from "../src/app/materials/semiconductor-bandgap/page-client";
 import { nm } from "../src/app/spectroscopy/absorption-depth/page-client";
+import { seriesColors } from "../src/components/chart-colors";
+import { listFrom, toggledList } from "../src/lib/list-param";
 import { settledValue } from "../src/lib/number-input";
 import { taperSummary } from "../src/physics/fiber-optics/fiber-taper";
 import { ABSORBER_MODELS } from "../src/physics/spectroscopy/absorption-depth";
@@ -128,4 +131,37 @@ test("absorption-depth: the wavelength limits are the printed ones, so a typed 2
 test("sum-frequency-microscopy: no L/b, not NaN, when NA ≥ n leaves no focus", () => {
   assert.equal(lengthOverB(NaN), "");
   assert.equal(lengthOverB(0.1234), " (L/b = 0.123)");
+});
+
+test("a comma list from a link: unknown names are ignored, and one selection always gives one link", () => {
+  const ids = ["Be", "Si", "Au"] as const;
+  assert.deepEqual(listFrom("Au,constructor,Be", ids), ["Be", "Au"]);
+  assert.deepEqual(listFrom("", ids), []);
+  assert.equal(toggledList("Au,Be", ids, "Si"), "Be,Si,Au");
+  assert.equal(toggledList("Au,Be", ids, "Be"), "Au");
+  assert.equal(toggledList("Be", ids, "Be"), "");
+});
+
+test("semiconductor-bandgap: any selection of up to seven materials draws every curve in its own colour", () => {
+  const all = Object.values(COLORS);
+  for (let mask = 1; mask < 2 ** all.length; mask++) {
+    const shown = all.filter((_, i) => (mask >> i) & 1);
+    if (shown.length <= 7) assert.equal(new Set(seriesColors(shown)).size, shown.length, shown.join());
+  }
+});
+
+test("a scrolling box with content on a page is a ScrollRegion, which the keyboard reaches while it scrolls", () => {
+  const found: string[] = [];
+  eachTag((tag, name, attributes, file) => {
+    if (name === "div" && /overflow-[xy]-auto/.test(attributes.get("className")?.getText() ?? "")) found.push(at(file, tag));
+  });
+  // The search results scroll with their links, which take the focus themselves.
+  assert.deepEqual(found.filter((f) => !f.startsWith("src/components/home/site-search.tsx")), []);
+});
+
+test("no page starts its headings below the title with an h3", () => {
+  const first = new Map<string, string>();
+  eachTag((tag, name, attributes, file) => { if (/^h[2-6]$/.test(name) && !first.has(file)) first.set(file, name); });
+  assert.deepEqual([...first].filter(([file, name]) => file.endsWith("page-client.tsx") && name !== "h2"), []);
+  for (const f of ["chart-placeholder", "plotly-panel", "simple-chart"]) assert.equal(first.get(`src/components/${f}.tsx`), "h2", f);
 });

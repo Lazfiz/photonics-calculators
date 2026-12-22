@@ -96,7 +96,7 @@ export default function WaveplateThicknessPage() {
       </div>
 
       <div className="bg-module rounded-lg p-4">
-        <h3 className="text-sm text-legend-2 mb-2">Retardance against wavelength, folded to one wave (both plates designed at λ)</h3>
+        <h2 className="text-sm text-legend-2 mb-2">Retardance against wavelength, folded to one wave (both plates designed at λ)</h2>
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },

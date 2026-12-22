@@ -139,7 +139,7 @@ export default function ConnectorInsertionLossPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-3">Loss vs Lateral Offset</h3>
+          <h2 className="text-lg font-semibold mb-3">Loss vs Lateral Offset</h2>
           <ChartPanel data={offsetData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             xaxis: { title: "Offset (µm)", gridcolor: "#374151", color: "#9ca3af" },
@@ -149,7 +149,7 @@ export default function ConnectorInsertionLossPage() {
           }} />
         </div>
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-3">Link Budget vs Number of Connections</h3>
+          <h2 className="text-lg font-semibold mb-3">Link Budget vs Number of Connections</h2>
           <ChartPanel data={budgetData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             xaxis: { title: "Number of Connections", gridcolor: "#374151", color: "#9ca3af" },
@@ -161,7 +161,7 @@ export default function ConnectorInsertionLossPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Formulas & Notes</h3>
+        <h2 className="text-lg font-semibold mb-2">Formulas & Notes</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">Lateral: η = exp(−d²/w²); angular: η = exp(−(π n_gap w θ/λ)²); gap: η = 1/(1 + (λz/(2π n_gap w²))²)</p>
           <p className="font-mono">Gap reflections (Airy): T = 1/(1 + F sin²(2π n_gap z/λ)), F = 4R/(1 − R)², R = ((n_core − n_gap)/(n_core + n_gap))²</p>

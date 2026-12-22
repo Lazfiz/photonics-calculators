@@ -3,6 +3,7 @@
 import ChartPanel from "../../../components/chart-panel";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import {
   ACOUSTO_OPTIC, accessTime, braggAngle, braggEfficiency, fullEfficiencyPower, kleinCookQ, scanAngle, type AcoustoOpticId,
@@ -155,13 +156,13 @@ export default function AcoustoOpticPage() {
       </div>
 
       <div className="bg-module rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-3">Efficiency against acoustic power</h3>
+        <h2 className="text-lg font-semibold mb-3">Efficiency against acoustic power</h2>
         {chart.length ? <ChartPanel data={chart} layout={layout("Acoustic power (W)", "η (%)")} />
           : <p className="text-sm text-legend-2">No efficiency curve: M₂ or L is zero.</p>}
       </div>
 
-      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
-        <h3 className="text-lg font-semibold mb-3">Presets</h3>
+      <ScrollRegion label="Material presets" className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
+        <h2 className="text-lg font-semibold mb-3">Presets</h2>
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-legend-2">
@@ -188,10 +189,10 @@ export default function AcoustoOpticPage() {
           PbMoO₄ and fused silica: Isomet application note AN4820 (vendor table; the patent lists PbMoO₄ as 3750 m/s and 37).
           n is the ordinary index at 632.8 nm (Uchida 1971; Malitson; Zelmon 1997).
         </p>
-      </div>
+      </ScrollRegion>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">sin θ_B = λ₀f/(2v) outside,  λ₀f/(2nv) inside,  Δθ = λ₀Δf/v</p>
           <p>

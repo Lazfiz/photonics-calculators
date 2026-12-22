@@ -108,7 +108,7 @@ export default function DualCombSpectroscopyPage() {
       </div>
 
       <div className="bg-module rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-3">Optical → RF Mapping</h3>
+        <h2 className="text-lg font-semibold mb-3">Optical → RF Mapping</h2>
         <ChartPanel data={mappingData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
           xaxis: { title: "Optical frequency − ν_c (THz)", gridcolor: "#374151" },
@@ -123,7 +123,7 @@ export default function DualCombSpectroscopyPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">ν<sub>j</sub>(n) = n f<sub>r,j</sub> + f<sub>0,j</sub>,   f<sub>RF</sub>(n) = |wrap(n Δf<sub>r</sub> + Δf<sub>0</sub>)|  into [0, f<sub>r</sub>/2]</p>
           <p className="font-mono">Δν ≤ f<sub>r</sub>²/(2Δf<sub>r</sub>),   T<sub>update</sub> = 1/Δf<sub>r</sub>,   compression = f<sub>r</sub>/Δf<sub>r</sub></p>

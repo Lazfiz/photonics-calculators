@@ -95,7 +95,7 @@ export default function AdaptiveOpticsPage() {
       )}
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-3">Fried parameter vs Cn²</h3>
+        <h2 className="text-lg font-semibold mb-3">Fried parameter vs Cn²</h2>
         <ChartPanel bare data={plotData} layout={{
           xaxis: { title: "Cn² (m⁻²ᐟ³)", color: "#9ca3af", gridcolor: "#374151", type: "log" },
           yaxis: { title: "Length (cm)", color: "#9ca3af", gridcolor: "#374151", type: "log" },
@@ -105,7 +105,7 @@ export default function AdaptiveOpticsPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
-        <h3 className="text-lg font-semibold">Model</h3>
+        <h2 className="text-lg font-semibold">Model</h2>
         <p className="font-mono">r₀ = (0.423 k² Cn² L)^(−3/5),   θ₀ = (2.91 · 3/8 · k² Cn² L^(8/3))^(−3/5),   f_G = 0.427 v/r₀</p>
         <p className="font-mono">d = D√(π/4N),   σ²_fit = 0.28 (d/r₀)^(5/3),   σ²_servo = (f_G/f₃dB)^(5/3)</p>
         <p className="font-mono">S ≈ e^(−σ²) + (1 − e^(−σ²)) / (1 + (D/r₀)²)</p>

@@ -69,14 +69,14 @@ export default function HardCoatingPage() {
 
   return (
     <>
-      <h3 className="text-sm font-semibold text-legend mb-2">Optics</h3>
+      <h2 className="text-sm font-semibold text-legend mb-2">Optics</h2>
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
         <ValidatedNumberInput label={<>n<sub>coating</sub></>} value={nCoat} onChange={setNCoat} min={1} max={4} step="0.01" />
         <ValidatedNumberInput label="Thickness (nm)" value={thickness} onChange={setThickness} min={0} max={20000} step="1" />
         <ValidatedNumberInput label="Design wavelength λ₀ (nm)" value={designWl} onChange={setDesignWl} min={200} max={5000} step="1" />
         <ValidatedNumberInput label={<>n<sub>substrate</sub></>} value={nSub} onChange={setNSub} min={1} max={4} step="0.01" />
       </div>
-      <h3 className="text-sm font-semibold text-legend mb-2">Stress and adhesion</h3>
+      <h2 className="text-sm font-semibold text-legend mb-2">Stress and adhesion</h2>
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
         <ValidatedNumberInput label="Film stress σ (MPa, tensile > 0, compressive < 0)" value={stressMPa} onChange={setStressMPa} min={-10000} max={10000} step="10" />
         <ValidatedNumberInput label="Interface toughness Γ (J/m²)" value={toughness} onChange={setToughness} min={0.01} max={1000} step="0.1" />

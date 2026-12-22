@@ -155,15 +155,15 @@ export default function ModeFieldDiameterPage() {
 
       <div className="grid gap-4 lg:grid-cols-2 mb-8">
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-3">Mode Intensity Profile</h3>
+          <h2 className="text-lg font-semibold mb-3">Mode Intensity Profile</h2>
           <ChartPanel bare data={profileData} layout={{ ...layout("Radial position (µm)", "Normalized intensity"), yaxis: { title: "Normalized intensity", color: "#9ca3af", gridcolor: "#374151", range: [0, 1.05] } }} />
         </div>
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-3">MFD vs Wavelength</h3>
+          <h2 className="text-lg font-semibold mb-3">MFD vs Wavelength</h2>
           <ChartPanel bare data={mfdData} layout={layout("Wavelength (nm)", "MFD (µm)")} />
         </div>
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-3">Bend Loss per Turn vs Radius ({wavelength} nm)</h3>
+          <h2 className="text-lg font-semibold mb-3">Bend Loss per Turn vs Radius ({wavelength} nm)</h2>
           <ChartPanel bare data={bendData} layout={layout("Bend radius (mm)", "Loss per turn (dB)", true)} />
           <p className="mt-2 text-xs text-legend-3">
             Marcuse 1976 curvature loss of LP01, as on the macrobending-loss page. {eo
@@ -173,7 +173,7 @@ export default function ModeFieldDiameterPage() {
           </p>
         </div>
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-2">Model</h3>
+          <h2 className="text-lg font-semibold mb-2">Model</h2>
           <div className="text-sm text-legend space-y-2">
             <p className="font-mono">V = 2π a NA / λ,  U J₁(U)/J₀(U) = W K₁(W)/K₀(W),  U² + W² = V²</p>
             <p className="font-mono">w_PII = √2 a K₁(W) / (U K₀(W)),  MFD = 2w</p>

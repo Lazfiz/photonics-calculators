@@ -59,7 +59,7 @@ export default function RetarderPage() {
       </div>
 
       <div className="bg-module rounded p-4 mb-6">
-        <h3 className="text-sm font-semibold mb-2">Stokes Parameters</h3>
+        <h2 className="text-sm font-semibold mb-2">Stokes Parameters</h2>
         <div className="grid grid-cols-4 gap-2 text-center text-sm">
           <div><span className="text-legend-2">S₀</span><br/><span className="text-legend font-mono">{fix(S[0], 3)}</span></div>
           <div><span className="text-legend-2">S₁</span><br/><span className="text-legend font-mono">{fix(S[1], 3)}</span></div>

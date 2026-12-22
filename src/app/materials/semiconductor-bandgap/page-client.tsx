@@ -7,8 +7,8 @@ import { cutoffWavelength } from "../../../physics/detectors/ingaas";
 import { SEMICONDUCTOR_GAPS, type SemiconductorGap, type SemiconductorId } from "../../../physics/materials/bandgap";
 import { T0_CELSIUS } from "../../../physics/constants";
 
-const COLORS: Record<SemiconductorId, string> = {
-  GaAs: "#f87171", InP: "#60a5fa", GaP: "#34d399", Si: "#f59e0b", Ge: "#c77a4a",
+export const COLORS: Record<SemiconductorId, string> = {
+  GaAs: "#f87171", InP: "#60a5fa", GaP: "#34d399", Si: "#f59e0b", Ge: "#22d3ee",
   InAs: "#ec4899", GaSb: "#84cc16", InSb: "#fb923c", GaN: "#06b6d4", InGaAs: "#c77a4a",
 };
 // Band-gap sets live in materials/bandgap.ts (Si, Ge: Sze 1981; III–V: Vurgaftman et al. 2001; GaP is its X (indirect) gap).
@@ -88,12 +88,12 @@ export default function SemiconductorBandgapPage() {
       </div>
 
       <div className="bg-module rounded-lg p-4 mb-6">
-        <h3 className="text-sm font-bold mb-2">Bandgap Energy vs Temperature</h3>
+        <h2 className="text-sm font-bold mb-2">Bandgap Energy vs Temperature</h2>
         <ChartPanel data={chartData} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" }, xaxis: { title: "Temperature (K)", gridcolor: "#374151" }, yaxis: { title: "E_g (eV)", gridcolor: "#374151" }, legend: { orientation: "h", y: -0.25 }, margin: { t: 20, b: 70, l: 60, r: 20 } }} />
       </div>
 
       <div className="bg-module rounded-lg p-4">
-        <h3 className="text-sm font-bold mb-2">Absorption Edge Wavelength vs Temperature (shaded: visible, 380–750 nm)</h3>
+        <h2 className="text-sm font-bold mb-2">Absorption Edge Wavelength vs Temperature (shaded: visible, 380–750 nm)</h2>
         <ChartPanel data={[...wlChart, ...visRegion]} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" }, xaxis: { title: "Temperature (K)", gridcolor: "#374151" }, yaxis: { title: "λ_edge (nm)", gridcolor: "#374151", type: "log" }, legend: { orientation: "h", y: -0.25 }, margin: { t: 20, b: 70, l: 60, r: 20 } }} />
       </div>
 

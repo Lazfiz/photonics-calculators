@@ -101,7 +101,7 @@ export default function ComputationalImagingPage() {
 
       <div className="grid gap-6 md:grid-cols-2 mb-6">
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-sm font-semibold mb-2">Fused SNR vs number of views</h3>
+          <h2 className="text-sm font-semibold mb-2">Fused SNR vs number of views</h2>
           <ChartPanel data={snrChart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: "Number of views N", type: "log", gridcolor: "#374151" },
             yaxis: { title: "SNR", gridcolor: "#374151" },
@@ -109,7 +109,7 @@ export default function ComputationalImagingPage() {
           }} />
         </div>
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-sm font-semibold mb-2">Finest resolved period vs illumination NA</h3>
+          <h2 className="text-sm font-semibold mb-2">Finest resolved period vs illumination NA</h2>
           <ChartPanel data={resolutionChart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: "Illumination NA", gridcolor: "#374151" },
             yaxis: { title: "Period (nm)", type: "log", gridcolor: "#374151" },
@@ -119,7 +119,7 @@ export default function ComputationalImagingPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-3">Key Formulas</h3>
+        <h2 className="text-lg font-semibold mb-3">Key Formulas</h2>
         <div className="space-y-2 text-sm text-legend font-mono">
           <p><span className="text-legend">One view:</span> SNR₁ = S / √(S + B + σ_r²)</p>
           <p><span className="text-legend">Same signal per view:</span> SNR_N = √N · SNR₁</p>

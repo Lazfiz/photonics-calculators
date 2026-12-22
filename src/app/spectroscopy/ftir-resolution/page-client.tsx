@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import SimpleLineChart from "../../../components/simple-line-chart";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import {
   apodization, FTIR_APODIZATIONS, FTIR_APODIZATION_NAMES, ilsFwhm, ilsHighestSidelobe, instrumentLineShape, modulationFrequency,
@@ -75,8 +76,8 @@ export default function FtirResolutionPage() {
         <ResultCard label="Scan Time L/(2v)" value={`${fmt(time)} s`} subtext={`modulation at σ_max: ${fmt(fMax / 1000)} kHz`} />
       </div>
 
-      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
-        <h3 className="text-lg font-semibold mb-3">Apodization Functions</h3>
+      <ScrollRegion label="Apodization functions" className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
+        <h2 className="text-lg font-semibold mb-3">Apodization Functions</h2>
         <table className="w-full text-sm text-legend">
           <thead>
             <tr className="text-left text-legend-2">
@@ -96,7 +97,7 @@ export default function FtirResolutionPage() {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
 
       <div className="grid gap-6 lg:grid-cols-2 mb-6">
         <SimpleLineChart title="Apodization A(x/L)" xLabel="x / L" yLabel="A" series={shapeSeries} />
@@ -104,7 +105,7 @@ export default function FtirResolutionPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
-        <h3 className="text-lg font-semibold">Model</h3>
+        <h2 className="text-lg font-semibold">Model</h2>
         <p className="font-mono">B(σ) = ∫ I(x)·A(x/L)·cos(2πσx) dx over −L … L,   ILS(s) ∝ ∫₀¹ A(u) cos(2πsu) du,   s = (σ − σ₀)·L</p>
         <p className="font-mono">δσ = 1/L,   N = 2Lσ_max,   t = L/(2v),   f = 2vσ</p>
         <p>

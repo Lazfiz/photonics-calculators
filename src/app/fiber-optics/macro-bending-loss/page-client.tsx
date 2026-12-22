@@ -114,7 +114,7 @@ export default function MacrobendingLossPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-3">Loss per Turn vs Bend Radius</h3>
+          <h2 className="text-lg font-semibold mb-3">Loss per Turn vs Bend Radius</h2>
           <ChartPanel data={radiusData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             xaxis: { title: "Bend Radius (mm)", gridcolor: "#374151", color: "#9ca3af" },
@@ -124,7 +124,7 @@ export default function MacrobendingLossPage() {
           }} />
         </div>
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-3">Loss per Turn vs Wavelength (R = {bendRadius} mm)</h3>
+          <h2 className="text-lg font-semibold mb-3">Loss per Turn vs Wavelength (R = {bendRadius} mm)</h2>
           <ChartPanel data={wavelengthData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             xaxis: { title: "Wavelength (nm)", gridcolor: "#374151", color: "#9ca3af" },
@@ -135,7 +135,7 @@ export default function MacrobendingLossPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">α = √π κ² exp(−2γ³R / 3β²) / (2 γ^(3/2) V² √R K₁²(W))   [1/m, power]</p>
           <p className="font-mono">κ = U/a, γ = W/a, β² = (n₁k)² − κ², U J₁(U)/J₀(U) = W K₁(W)/K₀(W)</p>

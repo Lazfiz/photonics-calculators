@@ -88,7 +88,7 @@ export default function OTDRAnalysisPage() {
 
   return (
     <>
-      <h3 className="text-sm font-semibold text-legend-2 mb-2">Fibre</h3>
+      <h2 className="text-sm font-semibold text-legend-2 mb-2">Fibre</h2>
       <div className="grid gap-4 sm:grid-cols-4 mb-6">
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthIn} onChange={setWavelength} min={800} max={1700} step="1" />
         <ValidatedNumberInput label="Mode Field Diameter (µm)" value={mfdIn} onChange={setMfd} min={2} max={30} step="0.1" />
@@ -104,7 +104,7 @@ export default function OTDRAnalysisPage() {
       <p className="-mt-4 mb-6 text-xs text-legend-3">
         Enter the MFD at the chosen wavelength (SMF-28: ≈ 9.2 µm at 1310 nm, 10.4 µm at 1550 nm).
       </p>
-      <h3 className="text-sm font-semibold text-legend-2 mb-2">OTDR</h3>
+      <h2 className="text-sm font-semibold text-legend-2 mb-2">OTDR</h2>
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
         <ValidatedNumberInput label="Pulse Width (ns)" value={pulseIn} onChange={setPulse} min={1} max={100000} step="any" />
         <ValidatedNumberInput label="Peak Launch Power (dBm)" value={peakPowerIn} onChange={setPeakPower} min={-20} max={40} step="0.5" />
@@ -150,7 +150,7 @@ export default function OTDRAnalysisPage() {
       )}
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Model OTDR Trace</h3>
+        <h2 className="text-lg font-semibold mb-3">Model OTDR Trace</h2>
         <ChartPanel bare data={traceData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           xaxis: { title: "Distance (km)", color: "#9ca3af", gridcolor: "#374151" },
@@ -165,7 +165,7 @@ export default function OTDRAnalysisPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Dynamic Range vs Pulse Width</h3>
+        <h2 className="text-lg font-semibold mb-3">Dynamic Range vs Pulse Width</h2>
         <ChartPanel bare data={pulseData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           xaxis: { title: "Pulse width (ns)", color: "#9ca3af", gridcolor: "#374151", type: "log" },
@@ -179,7 +179,7 @@ export default function OTDRAnalysisPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">Δz = cτ/(2n_g)    P_bs(z) = P₀ · S α_s (v_g τ/2) · e^(−2αz)    S = (3/2)·(λ/(2πn w))²</p>
           <p className="font-mono">P_n = NEP·√(1/(2τ))/√N    DR = 5 log₁₀(P_bs(0)/P_n)    peak = 5 log₁₀(1 + R/η)</p>

@@ -6,6 +6,7 @@ import HazardRatioChart from "../../../components/hazard-ratio-chart";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { FWHM_PER_D1E2 } from "../../../physics/laser-safety/beam-diameter";
 import { exposureLimit, eyeLimits, limitingAperture, limitMaxPower, T_MAX, T_MIN } from "../../../physics/laser-safety/eye-exposure-limits";
@@ -112,7 +113,7 @@ export default function DiodeLaserSafetyPage() {
             <ResultCard label="Peak irradiance at the aperture" value={`${fmtNum(peakIrradiance)} W/cm²`} />
           </div>
 
-          <div className="overflow-x-auto mb-4">
+          <ScrollRegion label="Exposure limits" className="overflow-x-auto mb-4">
             <table className="w-full text-sm text-left text-legend">
               <thead className="text-legend-2 border-b border-seam">
                 <tr>
@@ -133,7 +134,7 @@ export default function DiodeLaserSafetyPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
         </>
       ) : (
         <p className="text-signal mb-4">The eye limits cover 180 nm to 1 mm.</p>

@@ -93,7 +93,7 @@ export default function GradientIndexPage() {
       )}
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-4">
-        <h3 className="text-sm font-semibold text-legend mb-2">Formulas</h3>
+        <h2 className="text-sm font-semibold text-legend mb-2">Formulas</h2>
         <div className="space-y-1 text-sm text-legend font-mono">
           <p>linear: n_s + (n_t − n_s)f</p>
           <p>cosine: n_s + (n_t − n_s)(1 − cos πf)/2</p>

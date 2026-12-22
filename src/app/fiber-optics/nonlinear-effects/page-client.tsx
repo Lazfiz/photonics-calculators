@@ -140,7 +140,7 @@ export default function NonlinearEffectsPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-3">Nonlinear Phase vs Launch Power</h3>
+          <h2 className="text-lg font-semibold mb-3">Nonlinear Phase vs Launch Power</h2>
           <ChartPanel data={calc.phaseVsPower} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             xaxis: { title: "Launch Power per Channel (dBm)", gridcolor: "#374151", color: "#9ca3af" },
@@ -150,7 +150,7 @@ export default function NonlinearEffectsPage() {
           }} />
         </div>
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-3">φ_SPM vs Distance</h3>
+          <h2 className="text-lg font-semibold mb-3">φ_SPM vs Distance</h2>
           <ChartPanel data={calc.phaseVsDistance} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             xaxis: { title: "Distance (km)", gridcolor: "#374151", color: "#9ca3af" },
@@ -159,7 +159,7 @@ export default function NonlinearEffectsPage() {
           }} />
         </div>
         <div className="bg-module rounded-lg p-4 sm:col-span-2">
-          <h3 className="text-lg font-semibold mb-3">FWM Product vs Channel Spacing</h3>
+          <h2 className="text-lg font-semibold mb-3">FWM Product vs Channel Spacing</h2>
           <ChartPanel data={calc.fwmVsSpacing} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             xaxis: { title: "Channel Spacing (GHz)", gridcolor: "#374151", color: "#9ca3af" },
@@ -170,7 +170,7 @@ export default function NonlinearEffectsPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Key Formulas</h3>
+        <h2 className="text-lg font-semibold mb-2">Key Formulas</h2>
         <div className="text-sm text-legend space-y-2 font-mono">
           <p>γ = 2π·n₂ / (λ·A_eff),  L_eff = (1 − e^(−αL)) / α</p>
           <p>φ_SPM = γ·P·L_eff,  φ_XPM ≤ 2γ·P·L_eff·(N − 1)</p>

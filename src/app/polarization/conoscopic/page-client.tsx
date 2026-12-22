@@ -155,7 +155,7 @@ export default function ConoscopicPage() {
           </div>
 
           <div className="bg-module border border-seam rounded-lg p-4">
-            <h3 className="text-sm text-legend-2 mb-3">Conoscopic figure, {crossed ? "crossed" : "parallel"} polars, {light === "white" ? "white light" : `${fix(lambda_nm, 0)} nm`}</h3>
+            <h2 className="text-sm text-legend-2 mb-3">Conoscopic figure, {crossed ? "crossed" : "parallel"} polars, {light === "white" ? "white light" : `${fix(lambda_nm, 0)} nm`}</h2>
             {figure && (
               <RgbaCanvas rgba={figure.rgba} size={SIZE} stale={deferred !== params}
                 label={`Conoscopic figure of a ${fix(d * 1e6, 0)} micrometre plate with NA ${fix(NA, 2)} between ${crossed ? "crossed" : "parallel"} polarizers: ${axial.sign === "+" ? "positive" : "negative"} crystal, 2V ${id ? "0" : fix(axial.twoV / DEG, 1)} degrees`} />

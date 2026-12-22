@@ -5,6 +5,7 @@ import ChartPanel from "../../../components/chart-panel";
 import { AEL_LABELS, fmtEnergy, fmtNum, fmtPower, fmtTime, segmentedLine } from "../../../components/eye-limit-labels";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { T_MAX, T_MIN } from "../../../physics/laser-safety/eye-exposure-limits";
 import { aelEnergy, cwClassLimit, type AelClass, type ClassOptions } from "../../../physics/laser-safety/laser-classes";
@@ -85,7 +86,7 @@ export default function AELLimitsPage() {
       </div>
 
       {inRange ? (
-        <div className="overflow-x-auto mb-8">
+        <ScrollRegion label="Emission limits by class" className="overflow-x-auto mb-8">
           <table className="w-full text-sm text-legend">
             <thead>
               <tr className="border-b border-legend-3/35 text-legend-2 text-left">
@@ -114,7 +115,7 @@ export default function AELLimitsPage() {
               </tr>
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       ) : (
         <p className="text-signal mb-8">IEC 60825-1 covers 180 nm to 1 mm.</p>
       )}

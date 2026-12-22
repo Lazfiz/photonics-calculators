@@ -117,7 +117,7 @@ export default function FresnelPolarizationPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">Amplitude coefficients (magnitude ∠ phase)</h3>
+          <h2 className="text-sm text-legend-2 mb-2">Amplitude coefficients (magnitude ∠ phase)</h2>
           <div className="grid grid-cols-2 gap-3">
             {coeff("rₛ", f.rs)}
             {coeff("rₚ", f.rp)}
@@ -126,7 +126,7 @@ export default function FresnelPolarizationPage() {
           </div>
         </div>
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">Power</h3>
+          <h2 className="text-sm text-legend-2 mb-2">Power</h2>
           <div className="grid grid-cols-2 gap-3 font-mono">
             <div><p className="text-xs text-legend-3">R<sub>s</sub></p><p className="text-legend">{pct(f.Rs, 3)}</p></div>
             <div><p className="text-xs text-legend-3">R<sub>p</sub></p><p className="text-legend">{pct(f.Rp, 3)}</p></div>
@@ -138,11 +138,11 @@ export default function FresnelPolarizationPage() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">Reflectance and transmittance against the angle of incidence</h3>
+          <h2 className="text-sm text-legend-2 mb-2">Reflectance and transmittance against the angle of incidence</h2>
           <ChartPanel data={powerChart} layout={layout("Angle of incidence (°)", "Fraction", [0, 1])} />
         </div>
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">Reflection phases (°)</h3>
+          <h2 className="text-sm text-legend-2 mb-2">Reflection phases (°)</h2>
           <ChartPanel data={phaseChart} layout={layout("Angle of incidence (°)", "Phase (°)", [-180, 180])} />
         </div>
       </div>

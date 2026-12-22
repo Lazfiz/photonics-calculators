@@ -70,7 +70,7 @@ export default function AtmosphericAttenuationPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-6 text-sm text-legend space-y-2">
-        <h3 className="text-lg font-semibold mb-1">Model</h3>
+        <h2 className="text-lg font-semibold mb-1">Model</h2>
         <p className="font-mono">T = exp(−α L),   α = α_Rayleigh + α_aerosol,   attenuation (dB) = 4.343 α L</p>
         <p className="font-mono">α_aerosol = [3.912/V − α_Rayleigh(550 nm)] · (λ/550 nm)^(−q)</p>
         <p>

@@ -1,6 +1,7 @@
 "use client";
 
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { COLOR_CENTERS, stokesShift, type ColorCenterId } from "../../../physics/materials/color-centers";
 import { dopantAbsorption } from "../../../physics/materials/dopant-absorption";
@@ -90,7 +91,7 @@ export default function ColorCentersPage() {
         </p>
       )}
 
-      <div className="bg-module border border-seam rounded-lg p-4 mb-8 overflow-x-auto">
+      <ScrollRegion label="Preset centres" className="bg-module border border-seam rounded-lg p-4 mb-8 overflow-x-auto">
         <h2 className="text-lg font-semibold mb-3">Preset Centres</h2>
         <table className="w-full text-sm">
           <thead>
@@ -117,7 +118,7 @@ export default function ColorCentersPage() {
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
 
       <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-3">Model</h3>

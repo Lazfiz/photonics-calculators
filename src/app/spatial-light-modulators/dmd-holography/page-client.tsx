@@ -201,7 +201,7 @@ export default function DmdHolographyPage() {
 
       <div className="grid gap-6 lg:grid-cols-2 mb-6">
         <div className="bg-module border border-seam rounded-lg p-4 min-w-0">
-          <h3 className="text-sm text-legend-2 mb-3">Fourier plane: one pixel-grid order spacing (+)</h3>
+          <h2 className="text-sm text-legend-2 mb-3">Fourier plane: one pixel-grid order spacing (+)</h2>
           <FourierMap lee={lee} p={p} nuX={r.nuX} nuY={r.nuY} radiusNu={radiusNu} />
           <p className="text-xs text-legend-3 mt-2">
             Position = ν · λf₁/d, so 1 cycle per pixel is {mm(r.fourierPeriod)} mm. The amber circle is the largest aperture.
@@ -211,7 +211,7 @@ export default function DmdHolographyPage() {
           </p>
         </div>
         <div className="bg-module border border-seam rounded-lg p-4 min-w-0">
-          <h3 className="text-sm text-legend-2 mb-3">Complex values one cell can encode</h3>
+          <h2 className="text-sm text-legend-2 mb-3">Complex values one cell can encode</h2>
           {fields.length > 0
             ? <FieldMap fields={fields} label={fieldsLabel} />
             : <p className="text-sm text-legend-2">{fieldsLabel} Counting the fields means trying all 2^(n²) pixel patterns.</p>}

@@ -5,6 +5,7 @@ import ChartPanel from "../../../components/chart-panel";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import { fix } from "../../../components/polarization-format";
+import ScrollRegion from "../../../components/scroll-region";
 import { retarderRow, retarderTypes, type RetarderType } from "../../../physics/polarization/retarders";
 
 const DEG = Math.PI / 180;
@@ -120,7 +121,7 @@ export default function RetarderTypesPage() {
 
       <div className="bg-module border border-seam rounded-lg p-5">
         <h2 className="text-lg font-semibold mb-4">Comparison at λ₀ = {fix(lambda0 * 1e9, 0)} nm, target {fix(R, 3)} waves</h2>
-        <div className="overflow-x-auto">
+        <ScrollRegion label="Retarder comparison" className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-legend-2 border-b border-legend-3/35">
@@ -147,7 +148,7 @@ export default function RetarderTypesPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
         <p className="text-xs text-legend-3 mt-3">
           Indices: quartz (Ghosh 1999), MgF₂ (Dodge 1984), N-BK7 (SCHOTT). Bands are searched from 300 to 2000 nm. The
           achromat&apos;s curve depends on Δn at the 10⁻⁵ level; real plates are trimmed after polishing.

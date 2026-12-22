@@ -156,11 +156,11 @@ export default function BirefringentPolarizerPage() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">{design === "glan" ? "Window edges against the hypotenuse angle" : "Beam separation against the wedge angle"}</h3>
+          <h2 className="text-sm text-legend-2 mb-2">{design === "glan" ? "Window edges against the hypotenuse angle" : "Beam separation against the wedge angle"}</h2>
           <ChartPanel bare data={angleChart} layout={layout(design === "glan" ? "Hypotenuse angle (°)" : "Wedge angle α (°)", design === "glan" ? "External angle (°)" : "Separation (°)")} />
         </div>
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">|Δn| of the listed crystals at {fix(lambda * 1e9, 0)} nm</h3>
+          <h2 className="text-sm text-legend-2 mb-2">|Δn| of the listed crystals at {fix(lambda * 1e9, 0)} nm</h2>
           <ChartPanel bare data={materialChart} layout={layout("", "|Δn|")} />
         </div>
       </div>

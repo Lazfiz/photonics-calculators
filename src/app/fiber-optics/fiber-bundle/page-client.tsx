@@ -83,7 +83,7 @@ export default function FiberBundlePage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Formulas</h3>
+        <h2 className="text-lg font-semibold mb-3">Formulas</h2>
         <div className="text-sm text-legend space-y-2 font-mono">
           <p>Hexagonal rings: n full rings hold 3n(n + 1) + 1 fibres (1, 7, 19, 37, 61, …)</p>
           <p>Bundle diameter: D = (2n + 1)·d_clad (hex); D = ((m − 1)√2 + 1)·d_clad, m = ⌈√N⌉ (square)</p>

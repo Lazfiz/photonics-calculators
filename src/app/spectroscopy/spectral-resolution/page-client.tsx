@@ -144,7 +144,7 @@ export default function SpectralResolutionPage() {
 
       {chartData.length > 0 && (
         <div className="bg-module rounded-lg p-4 mb-6">
-          <h3 className="text-lg font-semibold mb-3">{calc.kind === "fp" ? "Fabry-Pérot Transmission" : "Bandpass vs Slit Width"}</h3>
+          <h2 className="text-lg font-semibold mb-3">{calc.kind === "fp" ? "Fabry-Pérot Transmission" : "Bandpass vs Slit Width"}</h2>
           <ChartPanel data={chartData} layout={calc.kind === "fp"
             ? chartLayout("Wavelength (nm)", "Transmission", [0, 1.05])
             : chartLayout("Slit width (µm)", "δλ (nm)")} />
@@ -152,7 +152,7 @@ export default function SpectralResolutionPage() {
       )}
 
       <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
-        <h3 className="text-lg font-semibold">Model</h3>
+        <h2 className="text-lg font-semibold">Model</h2>
         <p className="font-mono">Grating: mλ = d(sin α + sin β),   δλ_slit = w·d·cos α / (m·f),   δλ_diff = λ / (mN)</p>
         <p className="font-mono">Prism: δλ_slit = w / (f · dθ/dλ),   δλ_diff = λ / (D · dθ/dλ) = λ / (b·|dn/dλ|)</p>
         <p className="font-mono">Fabry-Pérot: δλ = FSR / ℱ,   T = 1 / [1 + (2ℱ/π)² sin²(π Δλ / FSR)]</p>

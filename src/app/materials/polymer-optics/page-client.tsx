@@ -2,6 +2,7 @@
 
 import SimpleLineChart from "../../../components/simple-line-chart";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import {
   POLYMERS,
@@ -116,7 +117,7 @@ export default function PolymerOpticsPage() {
         <SimpleLineChart bare title="Refractive index over each fit's range" xLabel="Wavelength (nm)" yLabel="n" series={curves()} />
       </div>
 
-      <div className="bg-module border border-seam rounded-lg p-4 mb-8 overflow-x-auto">
+      <ScrollRegion label="Polymers" className="bg-module border border-seam rounded-lg p-4 mb-8 overflow-x-auto">
         <h2 className="text-lg font-semibold mb-3">Polymers</h2>
         <table className="w-full text-sm">
           <thead>
@@ -138,7 +139,7 @@ export default function PolymerOpticsPage() {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
 
       <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-3">Model</h3>

@@ -7,6 +7,7 @@ import HazardRatioChart from "../../../components/hazard-ratio-chart";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { correctionCE, T_MAX, T_MIN } from "../../../physics/laser-safety/eye-exposure-limits";
 import { diffuseExposure, diffuseHazardDistance, NEAR_POINT } from "../../../physics/laser-safety/hazard-distance";
@@ -115,7 +116,7 @@ export default function DiffuseReflectionPage() {
             <ResultCard label="Optical density needed here" value={od.toFixed(2)} subtext="log₁₀ of the highest exposure / limit, at least 0" />
           </div>
 
-          <div className="overflow-x-auto mb-4">
+          <ScrollRegion label="Exposure limits" className="overflow-x-auto mb-4">
             <table className="w-full text-sm text-left text-legend">
               <thead className="text-legend-2 border-b border-seam">
                 <tr>
@@ -142,7 +143,7 @@ export default function DiffuseReflectionPage() {
             <p className="text-xs text-legend-3 mt-2">
               The photochemical limit applies from 10 s; before that only the thermal limit does.
             </p>
-          </div>
+          </ScrollRegion>
         </>
       ) : (
         <p className="text-signal mb-4">The eye limits cover 180 nm to 1 mm.</p>

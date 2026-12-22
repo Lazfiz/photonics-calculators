@@ -2,6 +2,7 @@
 
 import SimpleLineChart from "../../../components/simple-line-chart";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import {
   HEAT_CAPACITY_MATERIALS,
@@ -113,7 +114,7 @@ export default function HeatCapacityPage() {
         <SimpleLineChart bare title="Specific heat of the presets, scaled Debye model" xLabel="Temperature (K)" yLabel="c_p (J/(g·K))" series={series} />
       </div>
 
-      <div className="bg-module border border-seam rounded-lg p-4 mb-8 overflow-x-auto">
+      <ScrollRegion label="Preset materials" className="bg-module border border-seam rounded-lg p-4 mb-8 overflow-x-auto">
         <h2 className="text-lg font-semibold mb-3">Preset Materials</h2>
         <table className="w-full text-sm">
           <thead>
@@ -138,7 +139,7 @@ export default function HeatCapacityPage() {
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
 
       <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-3">Model</h3>

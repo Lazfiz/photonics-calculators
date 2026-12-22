@@ -119,7 +119,7 @@ export default function RegistrationPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-6">
-        <h3 className="text-sm font-semibold mb-3">Transform x&apos; = A·x + t (pixels, origin at the image centre)</h3>
+        <h2 className="text-sm font-semibold mb-3">Transform x&apos; = A·x + t (pixels, origin at the image centre)</h2>
         <div className="font-mono text-sm">
           {matrix.map((row, i) => (
             <div key={i} className="flex gap-4">
@@ -135,7 +135,7 @@ export default function RegistrationPage() {
       </div>
 
       <div className="bg-module rounded-lg p-4 mb-6">
-        <h3 className="text-sm font-semibold mb-2">Control-point TRE vs number of pairs (RMS over the image)</h3>
+        <h2 className="text-sm font-semibold mb-2">Control-point TRE vs number of pairs (RMS over the image)</h2>
         <ChartPanel data={chart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
           xaxis: { title: "Control-point pairs N", type: "log", gridcolor: "#374151" },
           yaxis: { title: "TRE (nm)", type: "log", gridcolor: "#374151" },
@@ -144,7 +144,7 @@ export default function RegistrationPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-3">Key Formulas</h3>
+        <h2 className="text-lg font-semibold mb-3">Key Formulas</h2>
         <div className="space-y-2 text-sm text-legend font-mono">
           <p><span className="text-legend">Displacement:</span> ⟨|d|²⟩ = |t|² + (L²/12)·‖A − I‖²_F over a centred L × L image</p>
           <p><span className="text-legend">TRE:</span> TRE² = (FLE²/N)·(1 + m·d²/(2f²)), m = 1, 2, 4 for rigid, similarity, affine</p>

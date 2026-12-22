@@ -81,7 +81,7 @@ export default function OpticalSectioningPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-2">Formulas (FWHM, textbook approximations)</h3>
+        <h2 className="text-lg font-semibold mb-2">Formulas (FWHM, textbook approximations)</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">Confocal: √[(0.886λ / (n − √(n² − NA²)))² + (√2·n·PH / NA)²], PH = AU × 1.22λ/NA</p>
           <p className="font-mono">Point pinhole: 0.64λ / (n − √(n² − NA²))</p>

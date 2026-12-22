@@ -3,6 +3,7 @@
 import ChartPanel from "../../../components/chart-panel";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import {
   SHG_CRYSTALS, SHG_LAMBDA, bestFocus, focusedShg, shgFigureOfMerit, shgPrefactor, waistForXi, walkOffParameter, type ShgCrystalId,
@@ -160,7 +161,7 @@ export default function NonlinearCrystalsPage() {
 
       {chart.length > 0 && (
         <div className="bg-module rounded-lg p-4 mb-6">
-          <h3 className="text-lg font-semibold mb-3">Normalized efficiency over crystal length</h3>
+          <h2 className="text-lg font-semibold mb-3">Normalized efficiency over crystal length</h2>
           <ChartPanel data={chart} layout={layout("Crystal length (mm)", "K (%/W)")} />
           <p className="text-xs text-legend-3 mt-2">
             A fixed waist gives K ∝ L² while L stays below the confocal parameter, then ∝ L⁰; refocusing for each length keeps K ∝ L.
@@ -168,8 +169,8 @@ export default function NonlinearCrystalsPage() {
         </div>
       )}
 
-      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
-        <h3 className="text-lg font-semibold mb-3">Crystals for 1064 → 532 nm</h3>
+      <ScrollRegion label="Crystals for 1064 to 532 nm" className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
+        <h2 className="text-lg font-semibold mb-3">Crystals for 1064 → 532 nm</h2>
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-legend-2">
@@ -201,10 +202,10 @@ export default function NonlinearCrystalsPage() {
           </tbody>
         </table>
         <p className="text-xs text-legend-3 mt-2">Click a row to select the crystal. K is for the length above at the best phase-matched focus.</p>
-      </div>
+      </ScrollRegion>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">P_2ω = K P_ω²,  K = 16π² d_eff² L h(σ, B, ξ) / (ε₀ c n_ω n_2ω λ³),  ξ = L/b,  b = 2πn_ω w₀²/λ,  B = ρ√(L k_ω)/2</p>
           <p>

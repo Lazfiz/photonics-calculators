@@ -3,6 +3,7 @@
 import SimpleLineChart from "../../../components/simple-line-chart";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { c, eV } from "../../../physics/constants";
 import {
@@ -98,8 +99,8 @@ export default function RamanShiftPage() {
 
       <SimpleLineChart title="Scattered wavelength vs Raman shift" xLabel="Raman shift (cm⁻¹)" yLabel="Wavelength (nm)" series={series} />
 
-      <div className="bg-module rounded-lg p-4 mt-6 mb-6 overflow-x-auto">
-        <h3 className="text-lg font-semibold mb-2">Common Raman bands at {fmt(laserNm, 1)} nm</h3>
+      <ScrollRegion label="Common Raman bands" className="bg-module rounded-lg p-4 mt-6 mb-6 overflow-x-auto">
+        <h2 className="text-lg font-semibold mb-2">Common Raman bands at {fmt(laserNm, 1)} nm</h2>
         <table className="w-full text-sm text-legend">
           <thead>
             <tr className="text-left text-legend-2">
@@ -124,7 +125,7 @@ export default function RamanShiftPage() {
           Silicon, cyclohexane and diamond are shift-calibration standards; ≈ marks typical group frequencies, which move
           with the molecule and its surroundings. The graphite D band near 1350 cm⁻¹ moves with the laser wavelength.
         </p>
-      </div>
+      </ScrollRegion>
 
       <div className="bg-module rounded-lg p-4 text-sm text-legend space-y-1">
         <p className="font-mono text-legend">ν̃_L = 10⁷/λ_L (cm⁻¹, λ in nm)</p>

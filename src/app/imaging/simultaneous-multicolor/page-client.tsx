@@ -2,6 +2,7 @@
 
 import ChartPanel from "../../../components/chart-panel";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { FLUOROPHORES, fluorophoreByName, spectrumAt } from "../../../physics/imaging/fluorophores";
 import { type Channel, multicolorSummary } from "../../../physics/imaging/simultaneous-multicolor";
@@ -145,7 +146,7 @@ export default function SimultaneousMulticolorPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-3">Channels</h3>
+        <h2 className="text-lg font-semibold mb-3">Channels</h2>
         <div className="grid gap-3 sm:grid-cols-4">
           {channels.map((c, i) => (
             <div key={i} className="bg-raised rounded p-3" style={{ borderLeft: `3px solid ${COLORS[i]}` }}>
@@ -166,8 +167,8 @@ export default function SimultaneousMulticolorPage() {
         )}
       </div>
 
-      <div className="bg-module border border-seam rounded-lg p-4 mb-6 overflow-x-auto">
-        <h3 className="text-lg font-semibold mb-1">Spillover matrix (%)</h3>
+      <ScrollRegion label="Spillover matrix" className="bg-module border border-seam rounded-lg p-4 mb-6 overflow-x-auto">
+        <h2 className="text-lg font-semibold mb-1">Spillover matrix (%)</h2>
         <p className="text-xs text-legend-3 mb-3">Signal of each dye in each channel, as a percentage of its signal in its own channel, {mode === "simultaneous" ? "with all lasers on in one frame, so it depends only on the emission spectra" : "with laser i alone in frame i, so it includes the excitation crosstalk"}.</p>
         <table className="text-sm font-mono">
           <thead>
@@ -187,18 +188,18 @@ export default function SimultaneousMulticolorPage() {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
 
       <div className="grid gap-6 md:grid-cols-2 mb-6">
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-sm font-semibold mb-2">Emission spectra and filters</h3>
+          <h2 className="text-sm font-semibold mb-2">Emission spectra and filters</h2>
           <ChartPanel data={spectra} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: "Wavelength (nm)", gridcolor: "#374151" }, yaxis: { title: "Normalised emission", gridcolor: "#374151", range: [0, 1.05] },
             margin: { t: 30, r: 20, b: 50, l: 50 }, showlegend: true,
           }} />
         </div>
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-sm font-semibold mb-2">Frame rate vs exposure</h3>
+          <h2 className="text-sm font-semibold mb-2">Frame rate vs exposure</h2>
           <ChartPanel data={timing} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: "Exposure (ms)", type: "log", gridcolor: "#374151" }, yaxis: { title: "Frame rate (fps)", gridcolor: "#374151", type: "log" },
             margin: { t: 30, r: 20, b: 50, l: 60 }, showlegend: true,
@@ -207,7 +208,7 @@ export default function SimultaneousMulticolorPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="space-y-1 text-sm text-legend font-mono">
           <p>R_ij ∝ ε_j Σ_k∈lasers(i) f_ex,j(λ_k) Φ_j ∫_filter i F_j dλ / ∫F_j dλ, spillover L_ij = R_ij / R_jj</p>
           <p>Simultaneous: lasers(i) = all lasers, so the excitation cancels in L_ij. Sequential: lasers(i) = {"{laser i}"}.</p>

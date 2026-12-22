@@ -191,7 +191,7 @@ export default function BirefringenceImagingPage() {
 
       <div className="grid gap-4 lg:grid-cols-2 mb-10">
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">Intensity against sample retardance</h3>
+          <h2 className="text-sm text-legend-2 mb-2">Intensity against sample retardance</h2>
           <ChartPanel bare layout={layout("Sample retardance (waves)", "Intensity")} data={[
             { x: byRetardance.x, y: byRetardance.y, type: "scatter", mode: "lines", name: "I(R_s)", line: { color: "#60a5fa", width: 2 } },
             { x: [Rs / lambda], y: [T], type: "scatter", mode: "markers", name: "Current", marker: { color: "#fbbf24", size: 9 } },
@@ -199,7 +199,7 @@ export default function BirefringenceImagingPage() {
           <p className="text-sm text-legend mt-2">Retardance in waves of λ = {fix(lambda_nm, 0)} nm; the marker is the current sample.</p>
         </div>
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">Intensity against analyzer angle</h3>
+          <h2 className="text-sm text-legend-2 mb-2">Intensity against analyzer angle</h2>
           <ChartPanel bare layout={layout("Analyzer angle A (°)", "Intensity")} data={[
             { x: byAnalyzer.x, y: byAnalyzer.y, type: "scatter", mode: "lines", name: "I(A)", line: { color: "#34d399", width: 2 } },
             { x: [A / DEG], y: [T], type: "scatter", mode: "markers", name: "Current", marker: { color: "#fbbf24", size: 9 } },

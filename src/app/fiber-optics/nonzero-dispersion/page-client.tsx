@@ -93,7 +93,7 @@ export default function NonzeroDispersionPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Chromatic Dispersion vs Wavelength</h3>
+        <h2 className="text-lg font-semibold mb-3">Chromatic Dispersion vs Wavelength</h2>
         <ChartPanel bare data={dispCurveData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           xaxis: { title: "Wavelength (nm)", color: "#9ca3af", gridcolor: "#374151" },
@@ -104,7 +104,7 @@ export default function NonzeroDispersionPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Accumulated Dispersion vs Distance</h3>
+        <h2 className="text-lg font-semibold mb-3">Accumulated Dispersion vs Distance</h2>
         <ChartPanel bare data={accumulatedData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           xaxis: { title: "Distance (km)", color: "#9ca3af", gridcolor: "#374151" },
@@ -115,7 +115,7 @@ export default function NonzeroDispersionPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Key Formulas</h3>
+        <h2 className="text-lg font-semibold mb-2">Key Formulas</h2>
         <div className="text-sm text-legend space-y-2 font-mono">
           <p>D(λ) = D(1550) + S · (λ − 1550 nm),  λ₀ = 1550 nm − D(1550)/S</p>
           <p>G.652 reference: D(λ) = (S₀/4)(λ − λ₀⁴/λ³), S₀ = 0.092, λ₀ = 1310 nm</p>

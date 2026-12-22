@@ -100,7 +100,7 @@ export default function CircularDichroismPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-sm text-legend-2 mb-2">Relative CD signal-to-noise against absorbance</h3>
+        <h2 className="text-sm text-legend-2 mb-2">Relative CD signal-to-noise against absorbance</h2>
         <ChartPanel bare data={chart} layout={layout} />
         <p className="text-xs text-legend-3 mt-2">
           At fixed g the shot-noise-limited S/N is proportional to A·10<sup>−A/2</sup>: it peaks at A = {fix(CD_OPTIMUM_ABSORBANCE, 3)}{" "}

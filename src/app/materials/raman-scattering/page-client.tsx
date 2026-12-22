@@ -3,6 +3,7 @@
 import ChartPanel from "../../../components/chart-panel";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { c } from "../../../physics/constants";
 import { stokesWavelength } from "../../../physics/imaging/coherent-raman";
@@ -91,7 +92,7 @@ export default function RamanScatteringPage() {
 
       {curve && (
         <div className="bg-module rounded-lg p-4 mb-6">
-          <h3 className="text-sm font-bold mb-2">{line.name} gain line at {sig(pump_nm, 5)} nm pump</h3>
+          <h2 className="text-sm font-bold mb-2">{line.name} gain line at {sig(pump_nm, 5)} nm pump</h2>
           <ChartPanel
             data={[{ x: curve.x, y: curve.y, type: "scatter" as const, mode: "lines" as const, name: "g_R", line: { color: "#34d399", width: 2 } }]}
             layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" }, xaxis: { title: "Raman shift (cm⁻¹)", gridcolor: "#374151" }, yaxis: { title: "g_R (cm/GW)", gridcolor: "#374151" }, margin: { t: 20, b: 50, l: 60, r: 20 } }}
@@ -99,8 +100,8 @@ export default function RamanScatteringPage() {
         </div>
       )}
 
-      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
-        <h3 className="text-lg font-semibold mb-3">Raman media at {sig(pump_nm, 5)} nm pump</h3>
+      <ScrollRegion label="Raman media" className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
+        <h2 className="text-lg font-semibold mb-3">Raman media at {sig(pump_nm, 5)} nm pump</h2>
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-legend-2">
@@ -126,10 +127,10 @@ export default function RamanScatteringPage() {
           </tbody>
         </table>
         <p className="text-xs text-legend-3 mt-2">Click a row to select the medium. * scaled as 1/λ_p outside the measured pump range.</p>
-      </div>
+      </ScrollRegion>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">1/λ_s = 1/λ_p − Ω̃,  g(Ω̃) = g_R / (1 + [2(Ω̃ − Ω̃₀)/Δν̃]²),  I_s(L) = I_s(0)·e^(g_R I_p L)</p>
           <p>

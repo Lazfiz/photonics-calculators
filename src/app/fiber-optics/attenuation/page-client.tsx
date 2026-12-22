@@ -95,7 +95,7 @@ export default function AttenuationPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Attenuation Spectrum</h3>
+        <h2 className="text-lg font-semibold mb-3">Attenuation Spectrum</h2>
         <ChartPanel bare data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -107,7 +107,7 @@ export default function AttenuationPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">α = A/λ⁴ + 7.81×10¹¹ e^(−48.48/λ) + 154.2x/(46.6x + 60)·10⁻² e^(4.63/λ) + α_OH(λ)   (λ in µm, dB/km)</p>
           <p>

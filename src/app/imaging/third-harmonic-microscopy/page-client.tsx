@@ -87,7 +87,7 @@ export default function ThirdHarmonicMicroscopyPage() {
       )}
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Physics</h3>
+        <h2 className="text-lg font-semibold mb-3">Physics</h2>
         <div className="space-y-2 text-legend text-sm">
           <p className="font-mono">λ_THG = λ/3, I_THG ∝ |χ⁽³⁾|² I³; FWHM of I³ = FWHM of I / √3 (Gaussian focus)</p>
           <p className="font-mono">I_peak = P_peak/(2π ω_xy²), P_peak = 2√(ln 2/π)·E/τ</p>

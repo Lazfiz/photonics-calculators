@@ -6,6 +6,7 @@ import ResultCard from "../../../components/result-card";
 import SimpleLineChart from "../../../components/simple-line-chart";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { TICK_FONT, niceTicks } from "../../../components/chart-axes";
+import ScrollRegion from "../../../components/scroll-region";
 import { useElementWidth } from "../../../hooks/use-element-width";
 import { useURLState } from "../../../hooks/use-url-state";
 import {
@@ -184,7 +185,7 @@ export default function DmdDiffractionPage() {
 
       <div className="grid gap-6 lg:grid-cols-2 mb-6">
         <div className="bg-module border border-seam rounded-lg p-4 min-w-0">
-          <h3 className="text-sm text-legend-2 mb-3">Orders around the mirror reflection (+)</h3>
+          <h2 className="text-sm text-legend-2 mb-3">Orders around the mirror reflection (+)</h2>
           {orders.length > 0 && Number.isFinite(result.onAngle)
             ? <OrderMap orders={orders} onAngle={result.onAngle} nearest={n} fill={fill} />
             : <p className="text-sm text-legend-2">{result.reason}</p>}
@@ -203,8 +204,8 @@ export default function DmdDiffractionPage() {
         </div>
       </div>
 
-      <div className="bg-module border border-seam rounded-lg p-4 mb-6 overflow-x-auto">
-        <h3 className="text-sm text-legend-2 mb-3">Incidence angles that blaze an order at {fmt(lambda * 1e9, 0)} nm ({state === "on" ? "on" : "off"}-state mirrors)</h3>
+      <ScrollRegion label="Incidence angles that blaze an order" className="bg-module border border-seam rounded-lg p-4 mb-6 overflow-x-auto">
+        <h2 className="text-sm text-legend-2 mb-3">Incidence angles that blaze an order at {fmt(lambda * 1e9, 0)} nm ({state === "on" ? "on" : "off"}-state mirrors)</h2>
         {blazed.length > 0 ? (
           <table className="text-sm text-legend">
             <thead>
@@ -222,7 +223,7 @@ export default function DmdDiffractionPage() {
           <p className="text-sm text-legend-2">No order can be blazed at this wavelength with both beams inside ±90°: nλ/(√2 d sin γ) must lie between sin γ and 1.</p>
         )}
         <p className="text-xs text-legend-3 mt-2">Swapping source and output (reciprocity) gives the second angle of each pair.</p>
-      </div>
+      </ScrollRegion>
 
       <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <p>

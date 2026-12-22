@@ -113,22 +113,22 @@ export default function DispersiveElementPage() {
       </div>
 
       <div className="bg-module rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-3">Diffraction Angle</h3>
+        <h2 className="text-lg font-semibold mb-3">Diffraction Angle</h2>
         <ChartPanel data={charts.angle} layout={chartLayout("β (°)")} />
       </div>
       <div className="bg-module rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-3">Reciprocal Linear Dispersion (f = {focalLength} mm)</h3>
+        <h2 className="text-lg font-semibold mb-3">Reciprocal Linear Dispersion (f = {focalLength} mm)</h2>
         <ChartPanel data={charts.dispersion} layout={chartLayout("nm/mm")} />
       </div>
       {charts.efficiency.length > 0 && (
         <div className="bg-module rounded-lg p-4 mb-6">
-          <h3 className="text-lg font-semibold mb-3">Scalar Blaze Efficiency at α = {incidentAngle}°</h3>
+          <h2 className="text-lg font-semibold mb-3">Scalar Blaze Efficiency at α = {incidentAngle}°</h2>
           <ChartPanel data={charts.efficiency} layout={chartLayout("Efficiency (%)", [0, 105])} />
         </div>
       )}
 
       <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
-        <h3 className="text-lg font-semibold">Model</h3>
+        <h2 className="text-lg font-semibold">Model</h2>
         <p className="font-mono">mλ = d(sin α + sin β),   dβ/dλ = m/(d·cos β),   dλ/dx = d·cos β/(m·f),   R = mN</p>
         <p className="font-mono">I_m = sinc²(π·d·ρ·[sin(α − φ) + sin(β_m − φ)] / λ),   ρ = cos α / cos(α − φ) (α ≥ φ), cos φ (α &lt; φ)</p>
         <p className="font-mono">η_m = k·I_m / Σ I_m′,   k = min(1, ρ(β) / ρ(α)),   ρ(β) as ρ with α → β</p>

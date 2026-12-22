@@ -6,6 +6,7 @@ import { fmtNum, fmtTime, LIMIT_LABELS } from "../../../components/eye-limit-lab
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { exposureDuration } from "../../../physics/laser-safety/eye-exposure-limits";
 
@@ -42,7 +43,7 @@ export default function ExposureDurationPage() {
         </div>
       </div>
 
-      <div className="overflow-x-auto mb-4">
+      <ScrollRegion label="Longest exposure by limit" className="overflow-x-auto mb-4">
         <table className="w-full text-sm text-left text-legend">
           <thead className="text-legend-2 border-b border-seam">
             <tr>
@@ -68,7 +69,7 @@ export default function ExposureDurationPage() {
         <p className="text-xs text-legend-3 mt-2">
           Aperture, irradiance and limit are at the limit&apos;s max time (at 30 000 s if it isn&apos;t reached).
         </p>
-      </div>
+      </ScrollRegion>
 
       <p className="text-sm text-legend-2 mb-8">
         Exposure limits for the eye from ICNIRP 2013 (Health Phys. 105:271, Tables 3, 5, 7 and 8) for a point source

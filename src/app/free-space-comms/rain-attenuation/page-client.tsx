@@ -84,7 +84,7 @@ export default function RainAttenuationPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-3">Path attenuation over {range} km</h3>
+        <h2 className="text-lg font-semibold mb-3">Path attenuation over {range} km</h2>
         <ChartPanel bare data={plotData} layout={{
           xaxis: { title: "Rain rate (mm/h)", color: "#9ca3af", gridcolor: "#374151" },
           yaxis: { title: "A (dB)", color: "#9ca3af", gridcolor: "#374151" },
@@ -94,7 +94,7 @@ export default function RainAttenuationPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
-        <h3 className="text-lg font-semibold">Model (Rec. ITU-R P.1814-1, 2025)</h3>
+        <h2 className="text-lg font-semibold">Model (Rec. ITU-R P.1814-1, 2025)</h2>
         <p className="font-mono">γ = k·R^α [dB/km],   F = 1 / (1 + L(R − 6.2)/2623),   A = γ·L·F − a_ms·L^b_ms</p>
         <p>
           Raindrops (radius 0.1–4 mm) are far larger than the wavelength, so rain attenuation is the same in the 780–850 nm

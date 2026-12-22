@@ -198,7 +198,7 @@ export default function FiberAmplifierCalculator() {
       )}
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Model</h3>
+        <h2 className="text-lg font-semibold mb-3">Model</h2>
         <div className="text-sm text-legend space-y-2 font-mono">
           <p>n₂/N = Σ Γ_kσ_akφ_k / (1/τ + Σ Γ_k(σ_ak + σ_ek)φ_k), φ_k = P_k/(hν_kA)</p>
           <p>dP_k/dz = Γ_k N (σ_ek n₂ − σ_ak n₁) P_k (n₁ = 1 − n₂), solved exactly (Saleh et al. 1990)</p>

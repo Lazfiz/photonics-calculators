@@ -161,7 +161,7 @@ export default function FiberCouplerCalculator() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">P_coupled = P_in sin²(κL) 10^(−α/10),  P_through = P_in cos²(κL) 10^(−α/10)</p>
           <p className="font-mono">κ(λ) = (NA/(n₁a)) (U²/V³) K₀(WD/a) / K₁²(W),  L₅₀:₅₀ = π/(4κ)</p>

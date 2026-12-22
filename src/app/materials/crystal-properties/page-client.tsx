@@ -5,6 +5,7 @@ import { crystalNote } from "../../../components/crystal-select";
 import ResultCard from "../../../components/result-card";
 import TransmissionBands from "../../../components/transmission-bands";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { CRYSTAL_SHEETS, quartzRotatoryPower, type AxisPair } from "../../../physics/materials/crystal-properties";
 import { crystalIndices, crystalRange } from "../../../physics/materials/uniaxial-data";
@@ -159,25 +160,25 @@ export default function CrystalPropertiesPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-3">Dispersion</h3>
+          <h2 className="text-lg font-semibold mb-3">Dispersion</h2>
           <ChartPanel data={nChart} layout={layout("Wavelength (nm)", "Refractive index")} />
         </div>
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-3">Walk-off at {wavelength} nm</h3>
+          <h2 className="text-lg font-semibold mb-3">Walk-off at {wavelength} nm</h2>
           {wChart.length ? <ChartPanel data={wChart} layout={layout("θ from the optic axis (°)", "ρ (°), + away from the axis")} />
             : <p className="text-sm text-legend-2">No indices at this wavelength.</p>}
         </div>
         {crystal === "quartz" && (
           <div className="bg-module rounded-lg p-4 lg:col-span-2">
-            <h3 className="text-lg font-semibold mb-3">Rotatory dispersion of quartz</h3>
+            <h2 className="text-lg font-semibold mb-3">Rotatory dispersion of quartz</h2>
             <ChartPanel data={rChart} layout={layout("Wavelength (nm)", "Rotation (°/mm)")} />
           </div>
         )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <div className="bg-module rounded-lg p-4 overflow-x-auto">
-          <h3 className="text-lg font-semibold mb-3">{LABELS[crystal]}: data sheet</h3>
+        <ScrollRegion label="Data sheet" className="bg-module rounded-lg p-4 overflow-x-auto">
+          <h2 className="text-lg font-semibold mb-3">{LABELS[crystal]}: data sheet</h2>
           <table className="w-full text-sm">
             <tbody>
               {properties.map(([k, v]) => (
@@ -186,15 +187,15 @@ export default function CrystalPropertiesPage() {
             </tbody>
           </table>
           <p className="text-xs text-legend-3 mt-2">Crystran data sheets, room temperature; ∥ and ⊥ are relative to the c (optic) axis as Crystran labels them.</p>
-        </div>
+        </ScrollRegion>
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-3">Transmission bands</h3>
+          <h2 className="text-lg font-semibold mb-3">Transmission bands</h2>
           <TransmissionBands rows={bandRows} markerUm={wavelength / 1000} />
         </div>
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">1/nₑ(θ)² = cos²θ/nₒ² + sin²θ/nₑ²,  tan ρ = (nₒ² − nₑ²) sin 2θ / (2(nₑ² cos²θ + nₒ² sin²θ))</p>
           <p>

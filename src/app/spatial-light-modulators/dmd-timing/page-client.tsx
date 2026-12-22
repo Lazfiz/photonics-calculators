@@ -236,7 +236,7 @@ export default function DmdTimingPage() {
 
       <div className="grid gap-6 lg:grid-cols-2 mb-6">
         <div className="bg-module border border-seam rounded-lg p-4 min-w-0">
-          <h3 className="text-sm text-legend-2 mb-3">One pattern: bit planes and grey level {grey}</h3>
+          <h2 className="text-sm text-legend-2 mb-3">One pattern: bit planes and grey level {grey}</h2>
           <Timeline planes={r.planes} grey={grey} dark={dark} tiMin={r.tiMinPattern} />
           <p className="text-xs text-legend-3 mt-2">
             Each bar is one bit plane, least significant (b0) on the left, its width its duration. Amber: planes where
@@ -246,7 +246,7 @@ export default function DmdTimingPage() {
           </p>
         </div>
         <div className="bg-module border border-seam rounded-lg p-4 min-w-0">
-          <h3 className="text-sm text-legend-2 mb-3">Shortest pattern against bit depth</h3>
+          <h2 className="text-sm text-legend-2 mb-3">Shortest pattern against bit depth</h2>
           <MinTimeChart dmd={dmd} bits={bits} exposure={exposureUs} binaryTime={r.binaryTime} />
           <p className="text-xs text-legend-3 mt-2">
             {dmd ? `Red: TI's minimum pattern times on the DLPC900 + ${dmd} (Table 6-4). ` : ""}Dashed grey: (2^b − 1) times

@@ -6,6 +6,7 @@ import HazardRatioChart from "../../../components/hazard-ratio-chart";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { exposureLimit, eyeLimits, limitingAperture, limitMaxPower, T_MAX, T_MIN } from "../../../physics/laser-safety/eye-exposure-limits";
 import {
@@ -117,7 +118,7 @@ export default function IndustrialLaserSafetyPage() {
             />
           </div>
 
-          <div className="overflow-x-auto mb-4">
+          <ScrollRegion label="Exposure limits" className="overflow-x-auto mb-4">
             <p className="text-sm text-legend-2 mb-2">Direct beam, by eye limit</p>
             <table className="w-full text-sm text-left text-legend">
               <thead className="text-legend-2 border-b border-seam">
@@ -143,7 +144,7 @@ export default function IndustrialLaserSafetyPage() {
               A specular (mirror-like) reflection is a direct beam carrying ρP: use the direct-beam values with the
               reflected power.
             </p>
-          </div>
+          </ScrollRegion>
         </>
       ) : (
         <p className="text-signal mb-4">The eye limits cover 180 nm to 1 mm.</p>

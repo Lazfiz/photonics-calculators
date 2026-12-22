@@ -147,7 +147,7 @@ export default function SpecialtyFiberPage() {
       )}
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">V-Number vs Wavelength</h3>
+        <h2 className="text-lg font-semibold mb-3">V-Number vs Wavelength</h2>
         <ChartPanel bare data={vData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -162,7 +162,7 @@ export default function SpecialtyFiberPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Numerical Aperture Comparison</h3>
+        <h2 className="text-lg font-semibold mb-3">Numerical Aperture Comparison</h2>
         <ChartPanel bare data={naData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -174,7 +174,7 @@ export default function SpecialtyFiberPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">V = 2πa·NA/λ;  single-mode for V &lt; 2.405, λ_c = 2πa·NA/2.405</p>
           <p className="font-mono">w = a(0.65 + 1.619V^−1.5 + 2.879V^−6);  loss (dB) = α (dB/m) × L</p>

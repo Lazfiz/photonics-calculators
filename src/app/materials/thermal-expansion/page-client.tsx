@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useURLState } from "../../../hooks/use-url-state";
 import SimpleLineChart from "../../../components/simple-line-chart";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import {
   alphaPpm, CTE_TABLE, expansionWaves, SI_ALPHA_T_MAX, SI_ALPHA_T_MIN, siliconAlpha, siliconExpansion, siliconMeanAlpha,
   thermalExpansion,
@@ -126,7 +127,7 @@ export default function ThermalExpansionPage() {
       </div>
 
       <h2 className="text-xl font-bold mb-4">Reference CTE Values (×10⁻⁶/K)</h2>
-      <div className="overflow-x-auto">
+      <ScrollRegion label="Reference expansion coefficients" className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-legend-2 border-b border-seam">
@@ -150,7 +151,7 @@ export default function ThermalExpansionPage() {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
     </>
   );
 }

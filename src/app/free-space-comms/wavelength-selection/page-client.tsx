@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import ChartPanel from "../../../components/chart-panel";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { scoreWavelengths } from "../../../physics/free-space-comms/wavelength-selection";
 
@@ -52,9 +53,9 @@ export default function WavelengthSelectionPage() {
 
       <div className="grid lg:grid-cols-2 gap-6 mb-6">
         <div className="bg-module border border-seam rounded-lg p-5">
-          <h3 className="text-lg font-semibold mb-1">Ranking</h3>
+          <h2 className="text-lg font-semibold mb-1">Ranking</h2>
           <div className="text-2xl font-bold text-legend mb-3">{best && Number.isFinite(best.total) ? best.name : "—"}</div>
-          <div className="overflow-x-auto">
+          <ScrollRegion label="Wavelength ranking" className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-legend-2">
                 <tr className="text-left">
@@ -75,7 +76,7 @@ export default function WavelengthSelectionPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
         </div>
         <div className="bg-module border border-seam rounded-lg p-4">
           <ChartPanel bare data={plotData} layout={{
@@ -89,7 +90,7 @@ export default function WavelengthSelectionPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
-        <h3 className="text-lg font-semibold">How the scores are made</h3>
+        <h2 className="text-lg font-semibold">How the scores are made</h2>
         <p>
           <strong>Eye safety</strong>: the IEC 60825-1:2014 Class 1 limit for a CW point source over 100 s, on a log
           scale from 0 (0.1 mW) to 100 (1 W). At 1310 nm the correction C₇ ≈ 259 lifts the retinal limit to about 0.5 W,

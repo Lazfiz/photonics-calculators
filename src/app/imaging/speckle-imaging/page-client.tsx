@@ -89,7 +89,7 @@ export default function SpeckleImagingPage() {
       )}
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="space-y-2 text-legend text-sm">
           <p>
             Objective speckle forms in free space at distance z from a uniformly lit spot of diameter D. Its intensity
@@ -114,7 +114,7 @@ export default function SpeckleImagingPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Speckle contrast vs surface roughness</h3>
+        <h2 className="text-lg font-semibold mb-2">Speckle contrast vs surface roughness</h2>
         <ChartPanel bare data={chart} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" },
           xaxis: { title: "Rms surface roughness σ_h (nm)", gridcolor: "#333", type: "log" },

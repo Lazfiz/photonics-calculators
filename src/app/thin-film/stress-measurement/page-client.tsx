@@ -68,7 +68,7 @@ export default function StressMeasurementPage() {
 
   return (
     <>
-      <h3 className="text-lg font-semibold mb-3">Substrate</h3>
+      <h2 className="text-lg font-semibold mb-3">Substrate</h2>
       <div className="grid gap-4 sm:grid-cols-3 mb-6">
         <ValidatedNumberInput label="Measurement radius a (mm)" value={radius} onChange={setRadius} min={0.1} max={1000} step="0.5" />
         <ValidatedNumberInput label={<>Thickness t<sub>s</sub> (mm)</>} value={substrateThickness} onChange={setSubstrateThickness} min={0.001} max={100} step="0.05" />
@@ -76,14 +76,14 @@ export default function StressMeasurementPage() {
         <ValidatedNumberInput label={<>Poisson&apos;s ratio ν<sub>s</sub></>} value={poissonRatio} onChange={setPoissonRatio} min={0} max={0.5} step="0.01" />
         <ValidatedNumberInput label={<>Expansion α<sub>s</sub> (ppm/K)</>} value={alphaSub} onChange={setAlphaSub} min={-10} max={50} step="0.1" />
       </div>
-      <h3 className="text-lg font-semibold mb-3">Film</h3>
+      <h2 className="text-lg font-semibold mb-3">Film</h2>
       <div className="grid gap-4 sm:grid-cols-3 mb-6">
         <ValidatedNumberInput label={<>Thickness t<sub>f</sub> (nm)</>} value={thickness} onChange={setThickness} min={0.1} max={1e6} step="1" />
         <ValidatedNumberInput label={<>Young&apos;s modulus E<sub>f</sub> (GPa)</>} value={filmModulus} onChange={setFilmModulus} min={0.1} max={1500} step="1" />
         <ValidatedNumberInput label={<>Poisson&apos;s ratio ν<sub>f</sub></>} value={filmPoisson} onChange={setFilmPoisson} min={0} max={0.5} step="0.01" />
         <ValidatedNumberInput label={<>Expansion α<sub>f</sub> (ppm/K)</>} value={alphaFilm} onChange={setAlphaFilm} min={-10} max={50} step="0.1" />
       </div>
-      <h3 className="text-lg font-semibold mb-3">Measurement</h3>
+      <h2 className="text-lg font-semibold mb-3">Measurement</h2>
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
         <ValidatedNumberInput label="Center deflection before (µm)" value={deflectionBefore} onChange={setDeflectionBefore} min={-10000} max={10000} step="0.1" />
         <ValidatedNumberInput label="Center deflection after (µm)" value={deflection} onChange={setDeflection} min={-10000} max={10000} step="0.1" />
@@ -136,7 +136,7 @@ export default function StressMeasurementPage() {
       </div>
 
       <div className="bg-module rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Film Stress vs Temperature</h3>
+        <h2 className="text-lg font-semibold mb-3">Film Stress vs Temperature</h2>
         <ChartPanel data={temperatureData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           xaxis: { title: "Temperature (°C)", gridcolor: "#374151", color: "#9ca3af" },
@@ -150,7 +150,7 @@ export default function StressMeasurementPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">σ<sub>f</sub> = E<sub>s</sub> t<sub>s</sub>² Δκ / (6 (1 − ν<sub>s</sub>) t<sub>f</sub>),   κ = 2h / (a² + h²)</p>
           <p className="font-mono">σ<sub>th</sub> = E<sub>f</sub>/(1 − ν<sub>f</sub>) · (α<sub>s</sub> − α<sub>f</sub>)(T − T<sub>dep</sub>),   σ<sub>intrinsic</sub> = σ<sub>f</sub> − σ<sub>th</sub></p>

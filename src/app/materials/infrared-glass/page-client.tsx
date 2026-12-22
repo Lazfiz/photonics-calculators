@@ -122,7 +122,7 @@ export default function InfraredGlassPage() {
       </div>
 
       <div className="bg-module rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-3">Refractive Index vs Wavelength</h3>
+        <h2 className="text-lg font-semibold mb-3">Refractive Index vs Wavelength</h2>
         <ChartPanel data={indexChart} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
           xaxis: { title: "Wavelength (µm)", gridcolor: "#374151" },
@@ -132,12 +132,12 @@ export default function InfraredGlassPage() {
       </div>
 
       <div className="bg-module rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-3">Transmission Bands</h3>
+        <h2 className="text-lg font-semibold mb-3">Transmission Bands</h2>
         <TransmissionBands rows={bandRows} markerUm={wavelength} />
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">n(λ, T) = n(λ, T₀) + (dn/dT)(T − T₀),  T_max = 2n/(n² + 1)</p>
           <p>

@@ -10,6 +10,7 @@ import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import LaserSafetySuiteLinks from "../../../components/laser-safety-suite-links";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { unintendedTimeWarning } from "../../../physics/laser-safety/aversion-response";
 import { limitingAperture, eyeLimits, T_MAX, T_MIN } from "../../../physics/laser-safety/eye-exposure-limits";
@@ -95,7 +96,7 @@ export default function OpticalDensityPage() {
             />
           </div>
 
-          <div className="overflow-x-auto mb-6">
+          <ScrollRegion label="Exposure limits" className="overflow-x-auto mb-6">
             <table className="w-full text-sm text-left text-legend">
               <thead className="text-legend-2 border-b border-seam">
                 <tr>
@@ -120,7 +121,7 @@ export default function OpticalDensityPage() {
               Each limit holds for every exposure up to t. The photochemical limit starts at 10 s; before that only the
               thermal limit applies.
             </p>
-          </div>
+          </ScrollRegion>
 
           {chartPoints.length > 0 ? (
             <SimpleLineChart

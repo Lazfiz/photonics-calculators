@@ -3,6 +3,7 @@
 import ChartPanel from "../../../components/chart-panel";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { waterAbsorption } from "../../../physics/materials/water-absorption";
 import {
@@ -116,7 +117,7 @@ export default function NearInfraredPage() {
         <ValidatedNumberInput label="Harmonic Wavenumber ω_e (cm⁻¹)" value={weRaw} onChange={setOmegaE} min={10} max={5000} />
         <ValidatedNumberInput label="Anharmonicity ω_e x_e (cm⁻¹)" value={wexeRaw} onChange={setOmegaExe} min={0.01} max={we / 4} />
       </div>
-      <div className="overflow-x-auto mb-4">
+      <ScrollRegion label="Overtone positions" className="overflow-x-auto mb-4">
         <table className="w-full text-sm">
           <thead><tr className="text-legend-2 text-left"><th className="p-2">Band</th><th className="p-2">ν̃ (cm⁻¹)</th><th className="p-2">λ (nm)</th><th className="p-2">ν̃ / ν̃(0→1)</th></tr></thead>
           <tbody>
@@ -130,7 +131,7 @@ export default function NearInfraredPage() {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
       <p className="text-sm text-legend-2 mb-10">
         ν̃(0→v) = v ω_e − ω_e x_e v(v + 1). Highest bound level v_max = {fmt(vMax, 3)}, Morse well depth
         D_e = ω_e²/(4ω_e x_e) = {fmt(morseWellDepth(we, wexe), 5)} cm⁻¹. Defaults: H³⁵Cl (ω_e 2990.946, ω_e x_e

@@ -180,14 +180,14 @@ export default function TwoPhotonAbsorptionPage() {
 
       {curves && (
         <div className="bg-module rounded-lg p-4 mb-6">
-          <h3 className="text-sm font-bold mb-2">β across the 2PA window</h3>
+          <h2 className="text-sm font-bold mb-2">β across the 2PA window</h2>
           <ChartPanel data={curves} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" }, xaxis: { title: "Wavelength (nm)", gridcolor: "#374151" }, yaxis: { title: "β (cm/GW)", gridcolor: "#374151" }, margin: { t: 20, b: 50, l: 60, r: 20 } }} />
         </div>
       )}
 
       {tCurve && (
         <div className="bg-module rounded-lg p-4 mb-6">
-          <h3 className="text-sm font-bold mb-2">Transmission vs peak intensity ({sig(thickness_mm, 4)} mm)</h3>
+          <h2 className="text-sm font-bold mb-2">Transmission vs peak intensity ({sig(thickness_mm, 4)} mm)</h2>
           <ChartPanel
             data={[
               { x: tCurve.x, y: tCurve.y, type: "scatter" as const, mode: "lines" as const, name: "T", line: { color: "#f59e0b", width: 2 } },
@@ -199,7 +199,7 @@ export default function TwoPhotonAbsorptionPage() {
       )}
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">dI/dz = −βI²,  T = 1/(1 + βI₀L),  β ∝ F₂(2ħω/E_g) = (x − 1)^(3/2)/x⁵</p>
           <p>

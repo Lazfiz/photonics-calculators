@@ -3,6 +3,7 @@
 import ChartPanel from "../../../components/chart-panel";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import {
   POCKELS, crossedPolarizerTransmission, cubicCoefficients, gyrotropicTransmission, modulator, pockelsIndexChange, transverseCoefficients,
@@ -174,13 +175,13 @@ export default function ElectroOpticPage() {
 
       {chart.length > 0 && (
         <div className="bg-module rounded-lg p-4 mb-6">
-          <h3 className="text-lg font-semibold mb-3">Amplitude modulator between crossed polarizers</h3>
+          <h2 className="text-lg font-semibold mb-3">Amplitude modulator between crossed polarizers</h2>
           <ChartPanel data={chart} layout={layout(m.VpiRet >= 1000 ? "Voltage (kV)" : "Voltage (V)", "Transmission")} />
         </div>
       )}
 
-      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
-        <h3 className="text-lg font-semibold mb-3">Crystals at {wavelength_nm} nm</h3>
+      <ScrollRegion label="Crystals" className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
+        <h2 className="text-lg font-semibold mb-3">Crystals at {wavelength_nm} nm</h2>
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-legend-2">
@@ -210,10 +211,10 @@ export default function ElectroOpticPage() {
           </tbody>
         </table>
         <p className="text-xs text-legend-3 mt-2">Click a row to select the crystal. Transverse rows use the gap and length above.</p>
-      </div>
+      </ScrollRegion>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">Δn = −½ n³ r E</p>
           <p>

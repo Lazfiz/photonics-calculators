@@ -140,17 +140,17 @@ export default function DoubleRefractionPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">e index and walk-off against the wave-normal angle to the axis</h3>
+          <h2 className="text-sm text-legend-2 mb-2">e index and walk-off against the wave-normal angle to the axis</h2>
           <ChartPanel bare data={axisChart} layout={layout("θ from optic axis (°)", "n(θ)", "Walk-off ρ (°)")} />
         </div>
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">Separation and retardance against the angle of incidence</h3>
+          <h2 className="text-sm text-legend-2 mb-2">Separation and retardance against the angle of incidence</h2>
           <ChartPanel bare data={incidenceChart} layout={layout("Angle of incidence (°)", "Separation (mm)", "Retardance (waves)")} />
         </div>
       </div>
 
       <div className="bg-module rounded-lg p-4">
-        <h3 className="text-sm text-legend-2 mb-2">Retardance against wavelength (this plate and geometry)</h3>
+        <h2 className="text-sm text-legend-2 mb-2">Retardance against wavelength (this plate and geometry)</h2>
         <ChartPanel data={spectralChart} layout={layout("Wavelength (nm)", "Retardance (waves)")} />
       </div>
     </>

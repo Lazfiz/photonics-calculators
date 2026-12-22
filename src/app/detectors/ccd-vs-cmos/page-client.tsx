@@ -2,6 +2,7 @@
 
 import ChartPanel from "../../../components/chart-panel";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { EM_REGISTER_STAGES_CCD97 } from "../../../physics/detectors/camera-snr";
 import { evaluateSensor, SENSORS, type Sensor } from "../../../physics/detectors/ccd-vs-cmos";
@@ -35,7 +36,7 @@ export default function CcdVsCmosPage() {
         <ValidatedNumberInput label="Exposure Time (s)" value={exposureRaw} onChange={setExposureTime} min={0.000001} max={10000} step="0.1" />
         <ValidatedNumberInput label="EMCCD Gain" value={emGainRaw} onChange={setEmGain} min={1} max={1000} step="10" />
       </div>
-      <div className="overflow-x-auto mb-8">
+      <ScrollRegion label="Sensor comparison" className="overflow-x-auto mb-8">
         <table className="w-full text-sm">
           <thead><tr className="text-legend-2 border-b border-seam"><th className="py-2 text-left">Sensor</th><th className="py-2">Read Noise</th><th className="py-2">Dark</th><th className="py-2">FWC</th><th className="py-2">Pixel</th><th className="py-2">QE</th><th className="py-2">Signal</th><th className="py-2">SNR</th><th className="py-2">DR</th><th className="py-2">FPS</th></tr></thead>
           <tbody>
@@ -58,7 +59,7 @@ export default function CcdVsCmosPage() {
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
       <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend font-mono space-y-1">
         <p>S = QE·N_photons; SNR = S / √(F²·(S + D·t) + (σ_read/G)²)</p>
         <p>CCD, CMOS: G = 1, F² = 1. EMCCD: F² = 2(G − 1)·G^(−(N+1)/N) + 1/G, N = {EM_REGISTER_STAGES_CCD97} (CCD97)</p>

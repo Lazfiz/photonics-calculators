@@ -207,7 +207,7 @@ export default function LcosBeamSteeringPage() {
 
       <div className="grid gap-6 lg:grid-cols-2 mb-6">
         <div className="bg-module border border-seam rounded-lg p-4 min-w-0">
-          <h3 className="text-sm text-legend-2 mb-3">Far-field orders along the steering direction</h3>
+          <h2 className="text-sm text-legend-2 mb-3">Far-field orders along the steering direction</h2>
           <OrderMap N={N} F={F} gap={gap} blazed={r.reaches2Pi} nuMax={pitch / lambda} />
           <p className="text-xs text-legend-3 mt-2">
             Green: the steered order; blue: its aliases, a whole number of pixel-grid orders away{gap === "mirror" ? "; red: orders of the unmodulated gaps, the zero order (1 − F)² among them" : ""}.
@@ -216,7 +216,7 @@ export default function LcosBeamSteeringPage() {
           </p>
         </div>
         <div className="bg-module border border-seam rounded-lg p-4 min-w-0">
-          <h3 className="text-sm text-legend-2 mb-3">Steered power against the grating period</h3>
+          <h2 className="text-sm text-legend-2 mb-3">Steered power against the grating period</h2>
           <EfficiencyCurve N={N} F={F} eta={r.efficiency} absorbing={gap === "absorbing"} blazed={r.reaches2Pi} />
           <p className="text-xs text-legend-3 mt-2">
             Green: fraction of the incident power at this fill factor. Dashed grey: F = 100 %, sinc²(π/N).

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import ChartPanel from "../../../components/chart-panel";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
+import { listFrom, toggledList } from "../../../lib/list-param";
 import { fix } from "../../../components/polarization-format";
+import ScrollRegion from "../../../components/scroll-region";
 import {
   POLARIZER_IDS,
   POLARIZERS,
@@ -32,8 +33,12 @@ const INPUTS: Record<Input, string> = {
 };
 const isInput = (v: string): v is Input => Object.hasOwn(INPUTS, v);
 
+/** Every id of POLARIZER_IDS: the table starts with all types. */
+const ALL_TYPES = "glan-taylor,glan-thompson,wollaston,rochon,wire-grid,film,plate,pbs-cube";
+
 export default function PolarizerTypesPage() {
-  const [selected, setSelected] = useState<string[]>(POLARIZER_IDS);
+  const [shown, setShown] = useURLState("types", ALL_TYPES);
+  const selected = listFrom(shown, POLARIZER_IDS);
   const [powerIn, setPower] = useURLState("inputPower", 10); // mW
   const [wavelengthIn, setWavelength] = useURLState("wavelength", 1064); // nm
   const [inputIn, setInput] = useURLState("input", "aligned");
@@ -43,7 +48,7 @@ export default function PolarizerTypesPage() {
   const lambda = clamp(wavelengthIn, 100, 50_000) * NM;
   const input: Input = isInput(inputIn) ? inputIn : "aligned";
 
-  const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((n) => n !== id) : [...s, id]));
+  const toggle = (id: string) => setShown(toggledList(shown, POLARIZER_IDS, id));
 
   const rows = POLARIZER_IDS.filter((id) => selected.includes(id)).map((id) => {
     const spec = POLARIZERS[id];
@@ -123,7 +128,7 @@ export default function PolarizerTypesPage() {
           Both use the stated minima, so the output is a lower bound and the leakage an upper bound. &quot;—&quot;: the vendor
           states no transmission (plots only) or no damage threshold.
         </p>
-        <div className="overflow-x-auto">
+        <ScrollRegion label="Polarizer comparison" className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-legend-2 border-b border-legend-3/35 text-left">
@@ -184,7 +189,7 @@ export default function PolarizerTypesPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
         <p className="text-xs text-legend-3 mt-3">
           Thorlabs catalogue values for one product family per type, read 2026-10-23. Damage thresholds hold only at their
           test wavelength and pulse length; CW thresholds are linear power densities (power ÷ beam diameter).

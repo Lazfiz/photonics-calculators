@@ -127,7 +127,7 @@ function ChartBody({ data, layout, w, title }: { data: Trace[]; layout: Record<s
   const allX = values((t) => (t.x ?? []).slice(0, 10000).map(xValue));
   const allY1 = values((t, ti) => (onY2[ti] ? [] : (t.y ?? []).slice(0, 10000).map((v) => yValue(v, ti))));
   const allY2 = values((t, ti) => (onY2[ti] ? (t.y ?? []).slice(0, 10000).map((v) => yValue(v, ti)) : []));
-  const heading = title ? <h3 className="font-mono text-base font-bold text-legend">{title}</h3> : null;
+  const heading = title ? <h2 className="font-mono text-base font-bold text-legend">{title}</h2> : null;
   if (allX.length === 0 || allY1.length + allY2.length === 0) return heading && <div className="mb-3">{heading}</div>;
 
   let xMin = Math.min(...allX);
