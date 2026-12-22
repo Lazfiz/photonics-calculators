@@ -30,12 +30,17 @@ export default defineSchema({
   compute({ AL, AR, concentration, pathLength, residues }) {
     const dEps = deltaEpsilon(AL, AR, concentration, pathLength);
     const warnings: string[] = [];
-    const reasons: Partial<Record<"deltaEps" | "molarEllipticity", string>> = {};
+    const reasons: Partial<Record<"deltaEps" | "molarEllipticity" | "g", string>> = {};
     if (!(concentration > 0 && pathLength > 0)) {
       const needsCL = "Δε and [θ] need a concentration and a path length above 0.";
       warnings.push(needsCL);
       reasons.deltaEps = needsCL;
       reasons.molarEllipticity = needsCL;
+    }
+    if (AL + AR === 0) {
+      const dark = "g needs a non-zero absorbance: A_L and A_R are both 0.";
+      warnings.push(dark);
+      reasons.g = dark;
     }
     if (residues > 0) warnings.push("Mean-residue ellipticity is not an API output; divide [θ] by (N − 1).");
     return {

@@ -1,4 +1,4 @@
-import { sndrSummary } from "../../physics/detectors/sndr";
+import { ENOB_NEGATIVE, sndrSummary } from "../../physics/detectors/sndr";
 import { defineSchema } from "../types";
 
 const IEEE_1241 = "IEEE Std 1241-2010 (2011). IEEE Standard for Terminology and Test Methods for Analog-to-Digital Converters, doi:10.1109/IEEESTD.2011.5692956: " +
@@ -34,6 +34,7 @@ export default defineSchema({
       values: {
         snr: r.snr, sinad: r.sinad, sinadQuantized: r.sinadQuantized, sdr: r.sdr, thd: r.thd, enob: r.enob, sqnr: r.sqnr,
       },
+      warnings: r.enob < 0 ? [ENOB_NEGATIVE] : [],
       reasons,
     };
   },

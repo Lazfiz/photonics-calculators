@@ -52,6 +52,16 @@ export default defineSchema({
     const warnings: string[] = [];
     const noGap = "No gap (physical contact) or an index-matched gap: the gap reflects nothing, so its return loss is infinite.";
     if (r.jointReturnLoss === Infinity) warnings.push(noGap);
+    const underflow = "The coupling is so small that it underflows to zero: the loss is infinite.";
+    const reasons: Partial<Record<"lateralLoss" | "angularLoss" | "gapLoss" | "totalLoss" | "totalLossN" | "jointReturnLoss", string>> = {};
+    if (r.jointReturnLoss === Infinity) reasons.jointReturnLoss = noGap;
+    if (r.lateral === Infinity) reasons.lateralLoss = underflow;
+    if (r.angular === Infinity) reasons.angularLoss = underflow;
+    if (r.gap === Infinity) reasons.gapLoss = underflow;
+    if (r.total === Infinity) {
+      warnings.push(underflow);
+      reasons.totalLoss = reasons.totalLossN = underflow;
+    }
     return {
       values: {
         lateralLoss: r.lateral,
@@ -65,7 +75,7 @@ export default defineSchema({
         rlGradeMin: IEC_RL_GRADES[rlGrade].rl,
       },
       warnings,
-      reasons: r.jointReturnLoss === Infinity ? { jointReturnLoss: noGap } : {},
+      reasons,
     };
   },
   checks: [

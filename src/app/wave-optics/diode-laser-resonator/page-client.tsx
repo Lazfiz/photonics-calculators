@@ -139,7 +139,7 @@ export default function DiodeLaserResonatorPage() {
         <ResultCard label="Differential efficiency η_d" value={`${fmt(etaD * 100)} %`} subtext={`η_i α_m/(α_i + α_m), both facets`} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
-        <ResultCard label="Slope efficiency" value={`${fmt(slope)} W/A`} subtext={`${fmt(front * 100)} % of it from the front facet`} />
+        <ResultCard label="Slope efficiency" value={`${fmt(slope)} W/A`} subtext={Number.isFinite(front) ? `${fmt(front * 100)} % of it from the front facet` : "both facets reflect everything: no output"} />
         <ResultCard label="Fast-axis divergence θ⊥" value={`${fmt(fast.fwhm * DEG)}° FWHM`} subtext={`1/e² half-angle ${fmt(fast.halfAngle * DEG)}°`} />
         <ResultCard label="Slow-axis divergence θ∥" value={`${fmt(slow.fwhm * DEG)}° FWHM`} subtext={`1/e² half-angle ${fmt(slow.halfAngle * DEG)}°`} />
         <ResultCard label="Longitudinal mode spacing" value={`${fmt(dLambda * 1e9)} nm`} subtext={`λ²/(2n_gL); c/(2n_gL) = ${fmt(c / (2 * ng * L) / 1e9)} GHz`} />

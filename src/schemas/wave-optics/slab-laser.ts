@@ -1,4 +1,5 @@
 import { slabLaser } from "../../physics/wave-optics/slab-laser";
+import { pumpWavelengthWarning } from "../../physics/wave-optics/pump-wavelength";
 import { defineSchema } from "../types";
 
 const SOURCE =
@@ -47,17 +48,25 @@ export default defineSchema({
       sigma: p.sigma, tau: p.tau, heatFraction: p.heatFraction, kappa: p.kappa, dndT: p.dndT,
     });
     const warnings: string[] = [];
-    const reasons: Partial<Record<"outputPower" | "thermalLens", string>> = {};
+    const reasons: Partial<Record<"outputPower" | "slopeEfficiency" | "thermalLens", string>> = {};
     if (!op.tir) {
       const leaks = "The face incidence angle is below the critical angle: the beam leaks out of the faces instead of totally reflecting. Use fewer bounces or a longer slab; no output power is given.";
       warnings.push(leaks);
       reasons.outputPower = leaks;
+      reasons.slopeEfficiency = leaks;
+    } else if (!Number.isFinite(op.pOut) || !Number.isFinite(op.slope)) {
+      const opaque = "The scatter loss along the zigzag path is so large that no light survives a round trip: no output power or slope is given.";
+      warnings.push(opaque);
+      reasons.outputPower = opaque;
+      reasons.slopeEfficiency = opaque;
     }
     if (op.lens === Infinity) {
       const noLens = "No thermal lens forms (no pump, no heat fraction, or dn/dT = 0): its focal length is infinite.";
       warnings.push(noLens);
       reasons.thermalLens = noLens;
     }
+    const pumpWarning = pumpWavelengthWarning(p.wavelength, p.pumpWavelength);
+    if (pumpWarning) warnings.push(pumpWarning);
     return {
       values: {
         zigzagAngle: op.theta,
@@ -67,7 +76,7 @@ export default defineSchema({
         thresholdPump: op.pTh,
         saturationPower: op.pSat,
         outputPower: op.tir ? op.pOut : NaN,
-        slopeEfficiency: op.slope,
+        slopeEfficiency: op.tir ? op.slope : NaN,
         heatDensity: op.Q,
         centreRise: op.dTCentre,
         thermalLens: op.lens,

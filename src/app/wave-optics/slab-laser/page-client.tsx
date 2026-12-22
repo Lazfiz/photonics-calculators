@@ -4,6 +4,7 @@ import SimpleLineChart from "../../../components/simple-line-chart";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
+import { pumpWavelengthWarning } from "../../../physics/wave-optics/pump-wavelength";
 import { slabLaser, slabTemperatureRise } from "../../../physics/wave-optics/slab-laser";
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
@@ -50,6 +51,7 @@ export default function SlabLaserPage() {
     width: W, thickness: t, length: L, crossings: N, n, lambda, lambdaP, pump, etaP, R_oc, scatter, sigma, tau, heatFraction: heat, kappa, dndT,
   });
   const { theta, tir, pathLength, area, delta, pTh, pSat, pOut, slope, Q, dTCentre, lens, outputAt: output } = op;
+  const pumpWarning = pumpWavelengthWarning(lambda, lambdaP);
 
   const pMax = Math.max(2 * pump, 1.5 * (Number.isFinite(pTh) ? pTh : 0), 1);
   const powerCurve = Array.from({ length: 121 }, (_, i) => {
@@ -110,6 +112,11 @@ export default function SlabLaserPage() {
         <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           The face incidence angle is below the critical angle: the beam leaks out of the faces instead of totally reflecting.
           Use fewer bounces or a longer slab.
+        </p>
+      )}
+      {pumpWarning && (
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
+          {pumpWarning}
         </p>
       )}
 

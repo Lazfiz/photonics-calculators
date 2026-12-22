@@ -26,6 +26,9 @@ export default defineSchema({
     { key: "designMfd1310", label: "Design mode-field diameter at 1310 nm", unit: "µm", toSI: 1e-6, siUnit: "m" },
     { key: "designMfd1550", label: "Design mode-field diameter at 1550 nm", unit: "µm", toSI: 1e-6, siUnit: "m" },
   ],
+  validate({ elastoOptic }) {
+    return elastoOptic === 0 || elastoOptic === 1 ? undefined : "elastoOptic is a switch: use 1 (on) or 0 (off).";
+  },
   compute({ radius, wavelength, designRadius, designNA, coreIndex, elastoOptic }) {
     const smf = { ...SMF28_EQUIVALENT, n1: coreIndex };
     const design = { a: designRadius, NA: designNA, n1: coreIndex };

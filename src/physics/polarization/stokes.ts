@@ -27,6 +27,15 @@ export function degreeOfPolarization(S: Stokes): number {
   return isPhysicalStokes(S) ? Math.min(1, polarizedIntensity(S) / S[0]) : NaN;
 }
 
+/**
+ * Degree of polarization of the light `out` that passive elements pass of a physical input with intensity s0In. Their
+ * output can't be more than fully polarized, so rounding above 1 (large near crossed polarizers, where S0 is a small
+ * difference) is cut off. NaN if no light is left (S0 below 1e-12 of the input).
+ */
+export function outputDegreeOfPolarization(out: Stokes, s0In: number): number {
+  return out[0] > 1e-12 * s0In ? Math.min(1, polarizedIntensity(out) / out[0]) : NaN;
+}
+
 /** Degree of linear polarization √(S1² + S2²) / S0; NaN unless physical. */
 export function degreeOfLinearPolarization(S: Stokes): number {
   return isPhysicalStokes(S) ? Math.min(1, Math.hypot(S[1], S[2]) / S[0]) : NaN;

@@ -4,6 +4,7 @@ import SimpleLineChart from "../../../components/simple-line-chart";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
+import { pumpWavelengthWarning } from "../../../physics/wave-optics/pump-wavelength";
 import { solidStateRodLaser } from "../../../physics/wave-optics/laser-resonator";
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
@@ -55,6 +56,7 @@ export default function SolidStateLaserResonatorPage() {
     R_hr, R_oc, alpha: alpha * 100,
   });
   const { fits, Leff, g1, g2, stability, mode, waistPos, rodSpot, clipped, delta, pTh, g0l, iSat, pOut, slope, radiusAt, outputAt } = op;
+  const pumpWarning = pumpWavelengthWarning(lambda, lambdaP);
   const statusTone = stability === "stable" ? "green" : stability === "marginal" ? "yellow" : "red";
 
   const pMax = Math.max(2 * pump, 1.5 * (Number.isFinite(pTh) ? pTh : 0), 1);
@@ -128,6 +130,11 @@ export default function SolidStateLaserResonatorPage() {
       {clipped && (
         <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           TEM₀₀ spot (w) is larger than the rod radius: the mode is clipped and the aperture loss is not modelled.
+        </p>
+      )}
+      {pumpWarning && (
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
+          {pumpWarning}
         </p>
       )}
 

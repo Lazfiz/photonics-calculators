@@ -71,6 +71,7 @@ export default function WaveplateThicknessPage() {
         ))}
       </div>
       <CrystalNote material={material} lambda={lambda0} />
+      {dn === 0 && <p className="mb-6 text-sm text-signal" role="status">The birefringence is zero: this plate retards nothing at any thickness.</p>}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
         <div className="bg-module border border-seam rounded-lg p-4">

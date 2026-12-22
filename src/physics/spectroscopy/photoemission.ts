@@ -57,6 +57,10 @@ export function plasmonEnergy(m: Tpp2mMaterial): number {
   return 28.8 * Math.sqrt((m.Nv * m.rho) / m.M);
 }
 
+/** Shown when the TPP-2M denominator is not positive, so `imfpTpp2m` returns NaN at an energy inside its range. */
+export const TPP2M_FAILS =
+  "TPP-2M gives no positive mean free path for these material values: check the valence electrons, density and molar mass.";
+
 /** TPP-2M inelastic mean free path in m for energy E (eV) above the Fermi level. NaN below 50 eV or for a bad material. */
 export function imfpTpp2m(E: number, m: Tpp2mMaterial): number {
   if (!(E >= 50 && m.rho > 0 && m.Nv > 0 && m.M > 0 && m.Eg >= 0)) return NaN;

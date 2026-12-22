@@ -326,7 +326,7 @@ export function pulseTrainSafeDiameter(lambda: number, Q: number, train: PulseTr
  * (f·τ > 1) are evaluated as one pulse.
  */
 export function eyeSafeTrain(pulseWidth_ns: number, prf: number, exposure: number): { tau: number; train: PulseTrain; overlap: boolean } {
-  const tau = Math.min(Math.max(pulseWidth_ns, 1e-4), T_MAX * 1e9) * 1e-9;
+  const tau = Math.min(Math.max(pulseWidth_ns, 1e-4) * 1e-9, T_MAX); // T_MAX·1e9·1e-9 rounds above T_MAX
   const f = Math.max(prf, 0);
   const T = Math.min(Math.max(exposure, tau), T_MAX);
   const overlap = f * tau > 1;
