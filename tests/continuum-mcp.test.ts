@@ -67,6 +67,24 @@ test("Continuum MCP: the soliton-fission preset runs on the WASM kernel, with a 
   assert.match(run.structuredContent.permalink as string, /^https:\/\/continuum\.photonicscalculators\.com\//);
 });
 
+test("Continuum MCP: SMF-28 follows Corning's datasheet formula D = (S0/4)(λ − λ0⁴/λ³), λ0 = 1314 nm, S0 = 0.092", async () => {
+  const fibre = await call("get_fibre", { id: "corning-smf-28" });
+  assert.notEqual(fibre.isError, true, fibre.content[0].text);
+  const { dispersion_curve: curve, zero_dispersion_nm: zero } = fibre.structuredContent as {
+    dispersion_curve: { wavelength_nm: number; D_ps_per_nm_km: number }[]; zero_dispersion_nm: number[];
+  };
+  // The record is an expansion about 1550 nm, so it is compared where that is accurate, 1500 nm and up.
+  const near = curve.filter((p) => p.wavelength_nm >= 1500);
+  assert.ok(near.length > 5);
+  for (const { wavelength_nm: l, D_ps_per_nm_km: D } of near) {
+    const datasheet = (0.092 / 4) * (l - 1314 ** 4 / l ** 3);
+    assert.ok(Math.abs(D - datasheet) < 0.01, `D(${l} nm) = ${D}, datasheet formula ${datasheet}`);
+  }
+  // Corning gives 1304 to 1324 nm; the expansion's own zero is at 1320 nm.
+  assert.equal(zero.length, 1);
+  assert.ok(zero[0] > 1304 && zero[0] < 1324, `zero dispersion ${zero[0]} nm`);
+});
+
 test("Continuum MCP: validation cases of its SPEC §3 pass in the vendored build", async () => {
   const report = await call("get_validation_report", { cases: ["3.1", "3.7"] });
   assert.notEqual(report.isError, true, report.content[0].text);
