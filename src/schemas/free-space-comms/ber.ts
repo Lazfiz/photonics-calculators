@@ -12,6 +12,14 @@ const TARGETS = [1e-3, 1e-6, 1e-9] as const;
 
 export default defineSchema({
   href: "/free-space-comms/ber",
+  choices: [
+    {
+      key: "modulation",
+      label: "Modulation whose result the page shows (display only; the outputs give both)",
+      options: [{ value: "OOK", label: "OOK" }, { value: "DPSK", label: "DPSK" }],
+      default: "OOK",
+    },
+  ],
   inputs: [
     { key: "photons", label: "Detected signal photons per bit (average)", unit: "", toSI: 1, siUnit: "", default: 100, min: 0.1, max: MAX_PHOTONS_PER_BIT },
     { key: "darkCount", label: "Dark plus background counts per bit slot (per detector)", unit: "", toSI: 1, siUnit: "", default: 100, min: 0, max: MAX_NOISE_PER_SLOT },

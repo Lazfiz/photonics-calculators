@@ -38,7 +38,7 @@ export default function MedicalLaserSafetyPage() {
   const spot = Math.max(spotSize, 1e-4) * 1e-3;
   const tTissue = Math.max(exposureTime, 0);
   const tEye = Math.min(Math.max(eyeExposure, T_MIN), T_MAX);
-  const shape: TargetShape = targetShape in SHAPES ? (targetShape as TargetShape) : "cylinder";
+  const shape: TargetShape = Object.hasOwn(SHAPES, targetShape) ? (targetShape as TargetShape) : "cylinder";
 
   // Tissue side: power density over the 1/e² spot (the clinical P/A), fluence, thermal relaxation of the target.
   const powerDensity = spotPowerDensity(P, spot) / 1e4; // W/cm²

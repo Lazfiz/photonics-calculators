@@ -46,7 +46,7 @@ export default function ConnectorReturnLossPage() {
     <>
       <div className="mb-5 flex flex-wrap gap-2">
         {ANGLE_PRESETS.map((p) => (
-          <button key={p.label} onClick={() => setAngle(p.angle)} className={`rounded-full border px-3 py-1 text-sm transition ${angle === p.angle ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>{p.label}</button>
+          <button key={p.label} onClick={() => setAngle(p.angle)} aria-pressed={angle === p.angle} className={`rounded-full border px-3 py-1 text-sm transition ${angle === p.angle ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>{p.label}</button>
         ))}
       </div>
 

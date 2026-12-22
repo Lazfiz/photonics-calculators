@@ -14,6 +14,9 @@ const fmt = (x: number, digits: number, unit: string) => (Number.isFinite(x) ? `
 const sci = (x: number, unit: string) =>
   !Number.isFinite(x) ? "—" : `${x >= 0.01 && x < 1e4 ? Number(x.toPrecision(3)) : x.toExponential(2)} ${unit}`;
 
+/** " (L/b = 0.123)" after the confocal parameter, or nothing when NA ≥ n leaves no focus. */
+export const lengthOverB = (xi: number) => (Number.isFinite(xi) ? ` (L/b = ${xi.toFixed(3)})` : "");
+
 export default function SumFrequencyMicroscopyPage() {
   const [l1Raw, setL1] = useURLState("lambda1", 1040); // nm
   const [l2Raw, setL2] = useURLState("lambda2", 800); // nm
@@ -117,7 +120,7 @@ export default function SumFrequencyMicroscopyPage() {
           <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">SFG photon energy</span><span className="font-mono">{fmt(hc_eV_nm / results.sfgNm, 3, "eV")}</span></div>
           <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Focus 1/e² radius, beam 1 / beam 2</span><span className="font-mono">{fmt(results.w1, 3, "")}/ {fmt(results.w2, 3, "µm")}</span></div>
           <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Lateral / axial FWHM of I₁·I₂</span><span className="font-mono text-legend">{fmt(results.lateralNm, 0, "nm")} / {fmt(results.axialUm, 2, "µm")}</span></div>
-          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Smaller confocal parameter b</span><span className="font-mono">{fmt(results.bMinUm, 2, "µm")} (L/b = {results.xi.toFixed(3)})</span></div>
+          <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Smaller confocal parameter b</span><span className="font-mono">{fmt(results.bMinUm, 2, "µm")}{lengthOverB(results.xi)}</span></div>
           <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Coherence length, forward / backward</span><span className="font-mono text-legend">{fmt(results.forwardUm, 2, "µm")} / {fmt(results.backwardNm, 1, "nm")}</span></div>
           <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">Forward SFG power (thin layer)</span><span className="font-mono text-legend">{sci(results.power * 1e9, "nW")}</span></div>
           <div className="flex justify-between border-b border-seam pb-2"><span className="text-legend-2">SFG photons per second</span><span className="font-mono">{sci(results.photonRate, "/s")}</span></div>

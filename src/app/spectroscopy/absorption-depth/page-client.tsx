@@ -14,6 +14,9 @@ const fmtLen = (m: number) =>
   m === Infinity ? "∞" : !Number.isFinite(m) ? "—"
     : m >= 1 ? `${fmt(m)} m` : m >= 1e-3 ? `${fmt(m * 1e3)} mm` : m >= 1e-6 ? `${fmt(m * 1e6)} µm` : `${fmt(m * 1e9)} nm`;
 
+/** Metres to nm without the float tail: 250, not 250.00000000000003, which would refuse a typed 250. */
+export const nm = (m: number) => Math.round(m * 1e12) / 1e3;
+
 type Material = AbsorberMaterial;
 const MATERIALS: Record<Exclude<Material, "custom">, { label: string; alpha: (lambda: number) => number; min: number; max: number; note: string }> = {
   silicon: { label: "Silicon (crystalline, 300 K)", ...ABSORBER_MODELS.silicon, note: "Green 2008, band-to-band" },
@@ -30,8 +33,8 @@ export default function AbsorptionDepthPage() {
 
   const material: Material = materialRaw === "water" || materialRaw === "custom" ? materialRaw : "silicon";
   const model = material === "custom" ? null : MATERIALS[material];
-  const minNm = model ? model.min * 1e9 : 100;
-  const maxNm = model ? model.max * 1e9 : 20000;
+  const minNm = model ? nm(model.min) : 100;
+  const maxNm = model ? nm(model.max) : 20000;
   const wlNm = clamp(wlRaw, minNm, maxNm, Math.min(Math.max(550, minNm), maxNm));
   const thickness = clamp(thickRaw, 0, 1e9, 10) * 1e-6;
   const wlMin = clamp(wlMinRaw, minNm, maxNm - 10, minNm);

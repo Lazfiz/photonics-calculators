@@ -81,7 +81,7 @@ export default function GasLaserResonatorPage() {
             key={line.label}
             type="button"
             onClick={() => setWavelength(line.nm)}
-            className={`rounded-lg border px-3 py-1 text-sm ${Math.abs(wavelengthRaw - line.nm) < 1e-6 ? "border-phosphor-dim bg-screen/40 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}
+            aria-pressed={Math.abs(wavelengthRaw - line.nm) < 1e-6} className={`rounded-lg border px-3 py-1 text-sm ${Math.abs(wavelengthRaw - line.nm) < 1e-6 ? "border-phosphor-dim bg-screen/40 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}
           >
             {line.label}
           </button>

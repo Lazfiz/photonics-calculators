@@ -90,7 +90,7 @@ export default function LibsAnalysisPage() {
     <>
       <div role="group" aria-label="Solve for" className="flex gap-2 mb-5 flex-wrap">
         {SOLVE.map((s) => (
-          <button key={s} onClick={() => setSolve(s)} className={`px-3 py-1 rounded text-sm ${solve === s ? "bg-screen text-phosphor" : "bg-raised text-legend"}`}>
+          <button key={s} onClick={() => setSolve(s)} aria-pressed={solve === s} className={`px-3 py-1 rounded text-sm ${solve === s ? "bg-screen text-phosphor" : "bg-raised text-legend"}`}>
             {solveLabel[s]}
           </button>
         ))}

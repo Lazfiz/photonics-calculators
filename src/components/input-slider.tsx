@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 
+import { useSettleInRange } from "@/hooks/use-url-state";
 import { clampToRange, isInRange, numberInputMode, parseNumberInput } from "@/lib/number-input";
 
 interface InputSliderProps {
@@ -17,12 +18,13 @@ interface InputSliderProps {
 /**
  * Slider plus an exact-value field. The field lets the user type freely: in-range values reach
  * `onChange` as they're typed, out-of-range ones are clamped on blur or Enter, and invalid text
- * reverts. `onChange` only ever receives finite numbers within [min, max].
+ * reverts. An out-of-range `value` from a link is clamped too. `onChange` only ever receives finite numbers within [min, max].
  */
 export default function InputSlider({ label, value, onChange, min, max, step = 1, unit }: InputSliderProps) {
   // Text being edited in the number field; null while it shows `value`.
   const [text, setText] = useState<string | null>(null);
   const sliderId = useId();
+  useSettleInRange(value, onChange, min, max);
 
   const typed = text === null ? null : parseNumberInput(text);
   const invalid = text !== null && (typed === null || !isInRange(typed, min, max));

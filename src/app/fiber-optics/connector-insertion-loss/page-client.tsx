@@ -24,8 +24,8 @@ export default function ConnectorInsertionLossPage() {
   const [gapIndex, setGapIndex] = useURLState("gapIndex", 1, { min: 1, max: 2 }); // air; ≈ 1.46 with index-matching gel
   const [wavelength, setWavelength] = useURLState("wavelength", 1550, { min: 200, max: 5000 }); // nm
 
-  const ilGrade = ilGradeRaw in IL_GRADES ? ilGradeRaw : "C";
-  const rlGrade = rlGradeRaw in RL_GRADES ? rlGradeRaw : "2";
+  const ilGrade = Object.hasOwn(IL_GRADES, ilGradeRaw) ? ilGradeRaw : "C";
+  const rlGrade = Object.hasOwn(RL_GRADES, rlGradeRaw) ? rlGradeRaw : "2";
   const n = Math.max(1, Math.round(numConnectors));
 
   const calc = useMemo(() => {

@@ -17,6 +17,14 @@ export function clampToRange(n: number, min?: number, max?: number): number {
   return n;
 }
 
+/** The in-range value to use in place of `n`, or `null` when `n` can stay (in range, or not a number to clamp). */
+export function settledValue(n: number, min?: number, max?: number): number | null {
+  if (!Number.isFinite(n)) return null;
+  const clamped = clampToRange(n, min, max);
+  // Limits that cross (min > max) have no in-range value.
+  return clamped !== n && isInRange(clamped, min, max) ? clamped : null;
+}
+
 /**
  * The on-screen keypad for a number field. "decimal" has no minus key on iPhone, so it is only for fields that can't
  * go negative (min ≥ 0); a field that may take a negative value gets the full keyboard ("text"), and the usual

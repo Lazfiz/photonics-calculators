@@ -19,7 +19,7 @@ const TYPES: Record<PrismType, { label: string; axis: GlanAxis; air: boolean; hy
   foucault: { label: "Glan-Foucault (air, axis ⟂ plane)", axis: "perpendicular", air: true, hypotenuse: 38.5 },
   thompson: { label: "Glan-Thompson (cement, axis ⟂ plane)", axis: "perpendicular", air: false, hypotenuse: 71.6 },
 };
-const isType = (v: string): v is PrismType => v in TYPES;
+const isType = (v: string): v is PrismType => Object.hasOwn(TYPES, v);
 
 const LIMIT_TEXT: Record<GlanFailure, string> = {
   leaks: "the reflected ray starts to leak through",
@@ -104,7 +104,7 @@ export default function GlansPrismPage() {
           <button
             key={t}
             onClick={() => { setType(t); setCutAngleDeg(TYPES[t].hypotenuse); }}
-            className={`text-sm px-4 py-2 rounded ${type === t ? "bg-screen text-phosphor" : "bg-raised text-legend border border-legend-3/50"}`}
+            aria-pressed={type === t} className={`text-sm px-4 py-2 rounded ${type === t ? "bg-screen text-phosphor" : "bg-raised text-legend border border-legend-3/50"}`}
           >
             {TYPES[t].label}
           </button>

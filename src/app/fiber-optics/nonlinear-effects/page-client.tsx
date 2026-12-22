@@ -31,7 +31,7 @@ export default function NonlinearEffectsPage() {
   const [polarizationRaw, setPolarization] = useURLState("polarization", "copolarized");
   const [sourceLinewidth, setSourceLinewidth] = useURLState("sourceLinewidth", 0, { min: 0 }); // MHz, Lorentzian
   const [brillouinBandwidth, setBrillouinBandwidth] = useURLState("brillouinBandwidth", 35, { min: 1 }); // MHz FWHM, as on the SBS page
-  const polarization: NonlinearPolarization = polarizationRaw in POLARIZATIONS ? (polarizationRaw as NonlinearPolarization) : "copolarized";
+  const polarization: NonlinearPolarization = Object.hasOwn(POLARIZATIONS, polarizationRaw) ? (polarizationRaw as NonlinearPolarization) : "copolarized";
   const pol = POLARIZATIONS[polarization];
 
   const calc = useMemo(() => {

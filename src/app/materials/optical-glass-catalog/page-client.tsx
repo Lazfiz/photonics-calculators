@@ -24,7 +24,7 @@ const ABBE_OPTIONS: Record<string, DispersionMaterial> = Object.fromEntries(
 const ABBE_DEFAULT = "N-BK7";
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
-const isGlass = (id: string): id is GlassId => id in SCHOTT_GLASSES;
+const isGlass = (id: string): id is GlassId => Object.hasOwn(SCHOTT_GLASSES, id);
 const fmt = (x: number, digits: number) => (Number.isFinite(x) ? x.toFixed(digits) : "—");
 const round6 = (x: number) => Math.round(x * 1e6) / 1e6;
 
@@ -61,7 +61,7 @@ export default function OpticalGlassCatalogPage() {
     setGlasses(GLASS_IDS.filter((id) => (id === g ? !selected.includes(id) : selected.includes(id))).join(","));
 
   const [abbeParam, setAbbe] = useURLState("material", ABBE_DEFAULT);
-  const abbeId = abbeParam in ABBE_OPTIONS ? abbeParam : ABBE_DEFAULT;
+  const abbeId = Object.hasOwn(ABBE_OPTIONS, abbeParam) ? abbeParam : ABBE_DEFAULT;
   const abbeMaterial = ABBE_OPTIONS[abbeId];
   const abbe = {
     nF: refractiveIndex(abbeMaterial.model, LAMBDA_F),

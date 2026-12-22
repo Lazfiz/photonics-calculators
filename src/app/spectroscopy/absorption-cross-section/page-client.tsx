@@ -33,7 +33,7 @@ export default function AbsorptionCrossSectionPage() {
     <>
       <div role="group" aria-label="Convert from" className="flex gap-2 mb-5 flex-wrap">
         {(["eps", "sigma"] as const).map((f) => (
-          <button key={f} onClick={() => setFrom(f)} className={`px-3 py-1 rounded text-sm ${from === f ? "bg-screen text-phosphor" : "bg-raised text-legend"}`}>
+          <button key={f} onClick={() => setFrom(f)} aria-pressed={from === f} className={`px-3 py-1 rounded text-sm ${from === f ? "bg-screen text-phosphor" : "bg-raised text-legend"}`}>
             {f === "eps" ? "ε → σ" : "σ → ε"}
           </button>
         ))}

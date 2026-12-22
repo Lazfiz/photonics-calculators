@@ -33,10 +33,10 @@ export default function ResponsivityPage() {
     <>
       <div className="mb-5 flex flex-wrap gap-2">
         {wavelengthPresets.map((preset) => (
-          <button key={`w-${preset}`} onClick={() => setWavelength(preset)} className={`rounded-full border px-3 py-1 text-sm transition ${wavelength === preset ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>{preset} nm</button>
+          <button key={`w-${preset}`} onClick={() => setWavelength(preset)} aria-pressed={wavelength === preset} className={`rounded-full border px-3 py-1 text-sm transition ${wavelength === preset ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>{preset} nm</button>
         ))}
         {qePresets.map((preset) => (
-          <button key={`q-${preset}`} onClick={() => setQuantumEfficiency(preset)} className={`rounded-full border px-3 py-1 text-sm transition ${quantumEfficiency === preset ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>QE {preset}</button>
+          <button key={`q-${preset}`} onClick={() => setQuantumEfficiency(preset)} aria-pressed={quantumEfficiency === preset} className={`rounded-full border px-3 py-1 text-sm transition ${quantumEfficiency === preset ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>QE {preset}</button>
         ))}
       </div>
 

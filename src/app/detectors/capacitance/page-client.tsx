@@ -49,7 +49,7 @@ export default function CapacitancePage() {
     <>
       <div role="group" aria-label="Doping profile" className="flex flex-wrap gap-2 mb-6">
         {PROFILES.map(p => (
-          <button key={p} onClick={() => setProfile(p)} className={`px-4 py-2 rounded text-sm font-medium ${profile === p ? "bg-screen text-phosphor" : "bg-raised text-legend hover:bg-legend-3/20"}`}>{LABELS[p]}</button>
+          <button key={p} onClick={() => setProfile(p)} aria-pressed={profile === p} className={`px-4 py-2 rounded text-sm font-medium ${profile === p ? "bg-screen text-phosphor" : "bg-raised text-legend hover:bg-legend-3/20"}`}>{LABELS[p]}</button>
         ))}
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">

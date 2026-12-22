@@ -35,7 +35,7 @@ export default function PhaseCorrectionPage() {
   const phi0 = clamp(phi0Raw, -Math.PI, Math.PI, 0.5);
   const phi2 = clamp(phi2Raw, -5, 5, 1);
   const noisePct = clamp(noiseRaw, 0, 5, 0.01);
-  const method: Method = methodRaw in METHODS ? (methodRaw as Method) : "mertz";
+  const method: Method = Object.hasOwn(METHODS, methodRaw) ? (methodRaw as Method) : "mertz";
 
   const { spectra, errors, phaseRms, shift, sig, trueFrame, estAligned, trueSpectrum } =
     phaseCorrectionDemo({ N, M, eps, phi0, phi2, noisePct, seed: 1 });

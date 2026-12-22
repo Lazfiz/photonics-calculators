@@ -113,7 +113,7 @@ export default function JonesCalculusPage() {
           <div className="flex flex-wrap gap-2 mb-3">
             {(Object.keys(INPUT_PRESETS) as InputPreset[]).map((k) => (
               <button key={k} onClick={() => setInputKey(k)}
-                className={`px-3 py-1 text-xs border rounded transition ${inputKey === k ? "border-phosphor-dim bg-screen/40 text-phosphor" : "border-legend-3/35 bg-raised hover:border-phosphor-dim"}`}>
+                aria-pressed={inputKey === k} className={`px-3 py-1 text-xs border rounded transition ${inputKey === k ? "border-phosphor-dim bg-screen/40 text-phosphor" : "border-legend-3/35 bg-raised hover:border-phosphor-dim"}`}>
                 {INPUT_PRESETS[k].label}
               </button>
             ))}
@@ -154,7 +154,7 @@ export default function JonesCalculusPage() {
                         }}
                         className="w-20 bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-sm text-legend" />
                     )}
-                    <button onClick={() => removeElement(slot)} className="text-legend hover:text-signal text-sm">✕</button>
+                    <button aria-label={`Remove element ${idx + 1}`} onClick={() => removeElement(slot)} className="text-legend hover:text-signal text-sm">✕</button>
                   </div>
                 );
               })}

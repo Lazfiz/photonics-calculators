@@ -45,7 +45,7 @@ export default function BlackbodyPage() {
           <button
             key={preset}
             onClick={() => setTemperature(preset)}
-            className={`rounded-full border px-3 py-1 text-sm transition ${T === preset ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}
+            aria-pressed={T === preset} className={`rounded-full border px-3 py-1 text-sm transition ${T === preset ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}
           >
             {preset} K
           </button>

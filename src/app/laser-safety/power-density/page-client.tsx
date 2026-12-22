@@ -63,8 +63,8 @@ export default function PowerDensityPage() {
               <ValidatedNumberInput label="1/e² Diameter (mm)" value={diameter} onChange={setDiameter} min={0.01} step="0.1" />
             </div>
             <div>
-              <label className="block text-sm text-legend-2 mb-1">Beam Profile</label>
-              <select value={beamProfile} onChange={e => setBeamProfile(e.target.value === "tophat" ? "tophat" : "gaussian")}
+              <label htmlFor="beam-profile" className="block text-sm text-legend-2 mb-1">Beam Profile</label>
+              <select id="beam-profile" value={beamProfile} onChange={e => setBeamProfile(e.target.value === "tophat" ? "tophat" : "gaussian")}
                 className="w-full bg-[#1a1a2e] border border-legend-3/35 rounded-lg p-2 text-legend">
                 <option value="gaussian">Gaussian</option>
                 <option value="tophat">Top-hat</option>

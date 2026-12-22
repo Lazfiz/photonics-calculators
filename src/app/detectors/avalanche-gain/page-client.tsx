@@ -45,7 +45,7 @@ export default function AvalancheGainPage() {
     <>
       <div role="group" aria-label="Ionization ratio preset" className="flex flex-wrap gap-2 mb-6">
         {APD_K_TABLE.map((m) => (
-          <button key={m.id} onClick={() => setIonizationRatio(m.k)} className={`px-4 py-2 rounded text-sm font-medium ${k === m.k ? "bg-screen text-phosphor" : "bg-raised text-legend hover:bg-legend-3/20"}`}>
+          <button key={m.id} onClick={() => setIonizationRatio(m.k)} aria-pressed={k === m.k} className={`px-4 py-2 rounded text-sm font-medium ${k === m.k ? "bg-screen text-phosphor" : "bg-raised text-legend hover:bg-legend-3/20"}`}>
             {m.label} (k = {m.k})
           </button>
         ))}

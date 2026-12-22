@@ -55,7 +55,7 @@ export default function RainAttenuationPage() {
       <div className="mb-5 flex flex-wrap gap-2">
         {ratePresets.map((p) => (
           <button key={p.label} onClick={() => setRainRate(p.rate)}
-            className={`rounded-full border px-3 py-1 text-sm transition ${rainRate === p.rate ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>
+            aria-pressed={rainRate === p.rate} className={`rounded-full border px-3 py-1 text-sm transition ${rainRate === p.rate ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`}>
             {p.label} ({p.rate} mm/h)
           </button>
         ))}

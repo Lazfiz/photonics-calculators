@@ -24,7 +24,7 @@ export default function SumFrequencyGenPage() {
   const [phaseRaw, setPhase] = useURLState("nrPhaseDeg", 0);
 
   const visNm = clamp(visRaw, 300, 1100, 532);
-  const presetKey = presetRaw in PRESETS ? presetRaw : "ch";
+  const presetKey = Object.hasOwn(PRESETS, presetRaw) ? presetRaw : "ch";
   const preset = PRESETS[presetKey];
   const lo = clamp(minRaw, IR_MIN, IR_MAX - 10, preset.range[0]); // leave room for a non-zero range when "to" ≤ "from"
   const hiIn = clamp(maxRaw, IR_MIN, IR_MAX, preset.range[1]);
@@ -65,7 +65,7 @@ export default function SumFrequencyGenPage() {
             id="sfg-preset"
             value={presetKey}
             onChange={(e) => {
-              const key = e.target.value in PRESETS ? e.target.value : "ch";
+              const key = Object.hasOwn(PRESETS, e.target.value) ? e.target.value : "ch";
               setPreset(key);
               setMin(PRESETS[key].range[0]);
               setMax(PRESETS[key].range[1]);

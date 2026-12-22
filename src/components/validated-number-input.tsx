@@ -2,6 +2,7 @@
 
 import { useId, useState, type ReactNode } from "react";
 
+import { useSettleInRange } from "@/hooks/use-url-state";
 import { clampToRange, isInRange, numberInputMode, parseNumberInput } from "@/lib/number-input";
 
 interface ValidatedNumberInputProps {
@@ -17,7 +18,7 @@ interface ValidatedNumberInputProps {
 /**
  * Number field that lets the user type freely. Valid in-range values reach `onChange` as they're
  * typed. Out-of-range values are held back and clamped on blur or Enter, and invalid text reverts
- * to the last valid value. `onChange` only ever receives finite, in-range numbers.
+ * to the last valid value. An out-of-range `value` from a link is clamped too. `onChange` only ever receives finite, in-range numbers.
  */
 export default function ValidatedNumberInput({
   label,
@@ -32,6 +33,7 @@ export default function ValidatedNumberInput({
   const [text, setText] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
   const warningId = useId();
+  useSettleInRange(value, onChange, min, max);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value;

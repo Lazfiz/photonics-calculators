@@ -107,11 +107,11 @@ export default function JonesChainPage() {
         {active.map(({ id: el, slot }, i) => (
           <div key={slot} className="flex items-center gap-2">
             <span className="text-legend-3 text-sm w-6">{i + 1}.</span>
-            <select value={el} onChange={e => setters[slot](e.target.value)}
+            <select aria-label={`Element ${i + 1}`} value={el} onChange={e => setters[slot](e.target.value)}
               className="flex-1 bg-module border border-legend-3/35 rounded px-3 py-2 text-legend text-sm">
               {Object.entries(JONES_CHAIN_ELEMENTS).map(([id, e]) => <option key={id} value={id}>{e.label}</option>)}
             </select>
-            <button onClick={() => removeElement(slot)} className="text-legend hover:text-signal text-sm px-2">✕</button>
+            <button aria-label={`Remove element ${i + 1}`} onClick={() => removeElement(slot)} className="text-legend hover:text-signal text-sm px-2">✕</button>
           </div>
         ))}
       </div>

@@ -96,7 +96,7 @@ export default function ScintillationPage() {
       <div role="group" aria-label="Turbulence presets" className="flex gap-2 mb-8">
         {presets.map((p) => (
           <button key={p.label} onClick={() => setCz(p.cn2)}
-            className={`px-3 py-1 text-xs rounded border transition ${cz === p.cn2 ? "bg-screen border-phosphor-dim" : "bg-raised border-legend-3/35 hover:border-phosphor-dim"}`}>
+            aria-pressed={cz === p.cn2} className={`px-3 py-1 text-xs rounded border transition ${cz === p.cn2 ? "bg-screen border-phosphor-dim" : "bg-raised border-legend-3/35 hover:border-phosphor-dim"}`}>
             {p.label} ({p.cn2.toExponential(1)})
           </button>
         ))}

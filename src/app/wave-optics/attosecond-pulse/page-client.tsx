@@ -27,7 +27,7 @@ export default function AttosecondPulsePage() {
   const lambda = clamp(wavelengthRaw, 200, 10000, 800) * 1e-9;
   const tau = clamp(durationRaw, 1, 1000, 5) * 1e-15;
   const intensityCm2 = clamp(intensityRaw, 1e12, 1e16, 2e14);
-  const gas: HhgGas = gasRaw in IONIZATION_ENERGY_EV ? (gasRaw as HhgGas) : "argon";
+  const gas: HhgGas = Object.hasOwn(IONIZATION_ENERGY_EV, gasRaw) ? (gasRaw as HhgGas) : "argon";
   const edge = clamp(edgeRaw, 0, 1e4, 20) * q;
 
   const ip = IONIZATION_ENERGY_EV[gas] * q;

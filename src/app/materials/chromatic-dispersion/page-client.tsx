@@ -27,7 +27,7 @@ const coefficient = (x: number) => String(Number(x.toPrecision(9)));
 
 /** n(λ) of every crystal set (and the selected glass), each over its own fit range in the chart window. */
 function compareSeries(selectedId: string) {
-  const ids = selectedId in MATERIALS ? Object.keys(MATERIALS) : [...Object.keys(MATERIALS), selectedId];
+  const ids = Object.hasOwn(MATERIALS, selectedId) ? Object.keys(MATERIALS) : [...Object.keys(MATERIALS), selectedId];
   return ids.map((id, i) => {
     const { model, name } = OPTIONS[id];
     const lo = Math.max(model.range[0] * 1e6, CHART_MIN_UM);
@@ -50,7 +50,7 @@ export default function ChromaticDispersionPage() {
   const [wavelengthRaw, setWavelength] = useURLState("wavelength", 1550); // nm
   const wavelength = clamp(wavelengthRaw, WAVELENGTH_MIN_NM, WAVELENGTH_MAX_NM, 1550);
   const [materialParam, setMaterial] = useURLState("material", DEFAULT_MATERIAL);
-  const materialId = materialParam in OPTIONS ? materialParam : DEFAULT_MATERIAL;
+  const materialId = Object.hasOwn(OPTIONS, materialParam) ? materialParam : DEFAULT_MATERIAL;
   const material = OPTIONS[materialId];
   const { model } = material;
 

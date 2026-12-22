@@ -63,7 +63,7 @@ export default function SpectralDeconvolutionPage() {
     <>
       <div role="group" aria-label="Model" className="flex gap-2 mb-5 flex-wrap">
         {MODES.map((m) => (
-          <button key={m} onClick={() => setMode(m)} className={`px-3 py-1 rounded text-sm ${mode === m ? "bg-screen text-phosphor" : "bg-raised text-legend"}`}>
+          <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m} className={`px-3 py-1 rounded text-sm ${mode === m ? "bg-screen text-phosphor" : "bg-raised text-legend"}`}>
             {modeLabel[m]}
           </button>
         ))}
@@ -122,7 +122,7 @@ function BandModel(props: {
     <>
       <div role="group" aria-label="Peak profile" className="flex gap-2 mb-5 flex-wrap">
         {PROFILES.map((p) => (
-          <button key={p} onClick={() => setProfile(p)} className={`px-3 py-1 rounded text-sm ${profile === p ? "bg-screen text-phosphor" : "bg-raised text-legend"}`}>
+          <button key={p} onClick={() => setProfile(p)} aria-pressed={profile === p} className={`px-3 py-1 rounded text-sm ${profile === p ? "bg-screen text-phosphor" : "bg-raised text-legend"}`}>
             {profileLabel[p]}
           </button>
         ))}
