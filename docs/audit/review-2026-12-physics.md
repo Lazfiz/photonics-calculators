@@ -42,14 +42,15 @@ the text of IEC 60825-1:2014 was not available.
 
 ## Result
 
-No result contradicts its cited source, so no formula, default or reference value changed. One question is open.
+No result contradicts its cited source, so no formula, default or reference value changed. One question about a safety limit
+was left; it has since been settled the cautious way (D1).
 
-### D1 (open): Class 1 and 3R above the Class 3B limit just below 1250 nm
+### D1 (cap applied): Class 1 and 3R above the Class 3B limit just below 1250 nm
 
-For a large apparent source, `classification` gives Class 1 and 3R limits that lie above the 0.5 W of Class 3B.
-The page checks 1 and 3R first, so a beam above the Class 3B limit can come out as Class 1 or 3R.
+For a large apparent source, `classification` gave Class 1 and 3R limits that lay above the 0.5 W of Class 3B.
+The page checks 1 and 3R first, so a beam above the Class 3B limit could come out as Class 1 or 3R.
 
-| λ | Apparent source α | Power | Page says | Class 1 / 3R / 3B limit |
+| λ | Apparent source α | Power | Page said | Class 1 / 3R / 3B limit then |
 |---|---|---|---|---|
 | 1240 nm | 100 mrad | 600 mW | Class 1 | 613 mW / 3.07 W / 0.5 W |
 | 1200 nm | 100 mrad | 600 mW | Class 3R | 585 mW / 2.92 W / 0.5 W |
@@ -57,11 +58,14 @@ The page checks 1 and 3R first, so a beam above the Class 3B limit can come out 
 
 - **Where.** Between about 1160 and 1250 nm. Class 3R exceeds 0.5 W from α ≈ 10 mrad up (1160 nm at 100 mrad, 1225 nm at
   10 mrad); Class 1 only near α = 100 mrad from 1200 nm. Small sources (α = 1.5 to 5 mrad) are not affected.
-- **Why it is open.** The limits follow the stated formulas. The code caps Classes 1, 1M and 3R at the Class 3B limit at
+- **Why it was open.** The limits followed the stated formulas. The code capped Classes 1, 1M and 3R at the Class 3B limit at
   1250–1400 nm only, after Schulmeister's 2017 white paper. Whether the standard also puts a beam above the Class 3B limit
   into Class 4 at shorter wavelengths needs the text of IEC 60825-1:2014 (4.3 and the notes to Tables 3 to 8).
-- **The cautious choice**, if the text can't be checked: apply the same cap at every wavelength. That changes results only in
-  the range above, and always towards the higher class.
+- **Fix (owner's decision).** Classes 1, 1M and 3R are now capped at the Class 3B limit at every wavelength, and the three
+  beams above are Class 4. In a comparison of 5 880 cases before and after, every change was towards the stricter side.
+  CW results change only in the range above. For a single emission (`ael-limits`, `ansi-iec-comparison`) the cap also lowers
+  Class 3R from about 795 nm at 100 mrad, and Class 1 (3 ms to 1 s) and 3R (5 µs to 9 s) above 0.1 mm at any source size.
+  The text of the standard is still unread (`docs/unverified-sources.md`).
 
 ## Differences that are not errors
 

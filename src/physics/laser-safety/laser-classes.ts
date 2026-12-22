@@ -13,15 +13,19 @@
  *   C₁ = 5.6×10³ t^0.25 J/m² up to T₁ = 10^(0.8(λ − 295)) × 10⁻¹⁵ s, then C₂ = 10^(0.2(λ − 295)) J/m²; at 315–400 nm C₁ to
  *   10 s, 10⁴ J/m² to 10³ s, then 10 W/m². (ICNIRP 2013's 1 nm steps, constant 10⁴ J/m² from 10 s and 1 → 3.5 mm
  *   aperture are exposure limits, not class limits.)
- * - 1250–1400 nm: instead of ICNIRP's anterior-segment limit, Classes 1, 1M and 3R are capped at the Class 3B AEL through
- *   the same 7 mm stop (Schulmeister 2017); for a point source the cap binds from 1310 nm. EN 60825-1:2014/A11:2021 (EU
- *   only) adds the skin limit through the corneal stop (1 mm to 0.35 s, 1.5 t^0.375 mm to 10 s, then 3.5 mm): 0.1 W from
+ * - Classes 1, 1M and 3R are capped at the Class 3B AEL, through its 7 mm stop, at every wavelength. Schulmeister 2017
+ *   states the cap for 1250–1400 nm, where it replaces ICNIRP's anterior-segment limit and binds from 1310 nm for a point
+ *   source. Elsewhere it is our cautious choice, as the text of IEC 60825-1:2014 (4.3) is unread: without it a beam above
+ *   the Class 3B AEL could come out as Class 1 or 3R. For CW it binds
+ *   at about 1160–1250 nm for sources of about 10 mrad and more; for a single emission also from 795 nm (3R, 100 mrad) and,
+ *   at any source size, above 0.1 mm for 5 µs – 9 s (docs/audit/review-2026-12-physics.md, D1).
+ * - 1250–1400 nm: EN 60825-1:2014/A11:2021 (EU only) adds the skin limit through the corneal stop (1 mm to 0.35 s, 1.5 t^0.375 mm to 10 s, then 3.5 mm): 0.1 W from
  *   0.35 s (Schulmeister 2022, §4: "the aperture diameter equals 1 mm for emission durations up to 0,35 seconds and then
  *   increases to 3,5 mm at emission durations of 10 seconds and above"; its table: 4.3×10⁻² t^0.25 J to 0.35 s, then
  *   0.1 W; not ICNIRP's 3.5 mm skin aperture at every duration). It is "added to the AEL tables for Class 1, 1M and
  *   Class 3R", one table and no factor for 3R, so 3R takes it 1× here. The A11 text itself is unread. Optional here.
  * - Class 2, 400–700 nm: the Class 1 AEL below 0.25 s, then C₆ × 1 mW (C₆ = C_E at 0.25 s), through 7 mm.
- * - Class 3R: 5 × Class 1 (5 × Class 2 at 400–700 nm); none below 302.5 nm. The 1250–1400 nm caps stay 1×.
+ * - Class 3R: 5 × Class 1 (5 × Class 2 at 400–700 nm); none below 302.5 nm. The caps (Class 3B, A11) stay 1×.
  * - Class 3B, through 7 mm (IEC 60825-1:2014 Table 8; the same as the 2001 edition's Table 4, as Schulmeister 2017 notes
  *   the 3B values didn't change): 180–302.5 nm 3.8×10⁻⁴ J to 0.25 s, then 1.5 mW; 302.5–315 nm 1.25×10⁻⁵ C₂ J, then
  *   5×10⁻⁵ C₂ W; 315–400 nm and 1400 nm – 1 mm 0.125 J, then 0.5 W; 400–1050 nm 0.03 C₄ J up to 0.06 C₄ s (C₄ = C_A),
@@ -151,13 +155,14 @@ function class3B(nm: number, ca: number): Ael {
 }
 
 function class1(lambda: number, nm: number, opts: ClassOptions): Ael[] {
-  if (nm < 400) return [ultravioletClass1(nm)];
+  const cap = class3B(nm, correctionCA(lambda));
+  if (nm < 400) return [ultravioletClass1(nm), cap];
   // AELs are measured through the stops: no actual-exposure rule (ICNIRP Table 5 note c is for exposure limits).
   const aels: Ael[] = eyeLimits(lambda, opts.alpha ?? 0).flatMap((l) =>
     l.kind === "anteriorSegment" ? [] : [{ ...l, kind: l.kind, apertures: averagedOnly(l.apertures) }],
   );
+  aels.push(cap);
   if (nm >= 1250 && nm < 1400) {
-    aels.push(class3B(nm, correctionCA(lambda)));
     const skin = opts.euA11 ? skinLimit(lambda) : null;
     if (skin) aels.push({ kind: "skinA11", pieces: skin.pieces, apertures: CORNEAL_APERTURE });
   }

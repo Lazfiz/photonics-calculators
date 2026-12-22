@@ -189,8 +189,10 @@ export default function ClassificationPage() {
           the corneal stop (1 → 3.5 mm) in the infrared, IEC&apos;s 1 mm stop in the UV. Class 2 is C₆ × 1 mW (visible
           only), Class 3R five times Class 1 or 2, Class 3B 0.5 W (less in the UV). Each beam is measured as the power
           inside the stop: naked eye 100 mm from the beam waist (Condition 3), telescope with a 50 mm stop at 2 m
-          (Condition 1). From 1250 to 1400 nm IEC caps Classes 1 and 3R at 0.5 W instead of ICNIRP&apos;s anterior-eye
-          limit; in the EU the amendment A11 also caps them at the skin limit, about 0.1 W, Class 3R too at 1× (as
+          (Condition 1). Classes 1, 1M and 3R never exceed the Class 3B limit here, so a beam above it is Class 4. IEC
+          states that cap for 1250–1400 nm (Schulmeister 2017), instead of ICNIRP&apos;s anterior-eye limit; at other
+          wavelengths it is our cautious choice, as we have not read the standard&apos;s text on it, and it matters for
+          large sources (about 10 mrad and more) at about 1160–1250 nm. At 1250–1400 nm in the EU the amendment A11 also caps them at the skin limit, about 0.1 W, Class 3R too at 1× (as
           Schulmeister&apos;s 2022 white paper reads A11; unverified: A11 text not read). Both classes are shown; the
           table and chart are IEC&apos;s.
         </p>

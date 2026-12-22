@@ -72,9 +72,39 @@ test("1250–1400 nm: the Class 3B cap and the EU A11 skin AEL", () => {
   const a11 = cwClassLimit("1", nm(1350), 0, { euA11: true });
   assertRel(a11.power, (1.1e4 * 5 * Math.pow(0.35, 0.25) * A1) / 0.35, 1e-9, "A11");
   assert.equal(a11.limiting, "skinA11");
-  // No anterior-segment limit of ICNIRP's in the class AELs; no cap below 1250 nm.
+  // No anterior-segment limit of ICNIRP's in the class AELs.
   assert.ok(classAels("1", nm(1300)).every((l) => (l.kind as string) !== "anteriorSegment"));
-  assert.ok(classAels("1", nm(1200)).every((l) => l.kind !== "class3B"));
+});
+
+// Class 3B AEL, IEC 60825-1:2014 Table 8 (the same as the 2001 edition's Table 4): 0.5 W from 0.25 s, 0.125 J below it at
+// 1400 nm – 1 mm. The cap on Classes 1 and 3R is Schulmeister 2017 for 1250–1400 nm; elsewhere our cautious choice
+// (docs/audit/review-2026-12-physics.md, D1).
+test("Classes 1 and 3R are capped at the Class 3B AEL at every wavelength", () => {
+  const large = { alpha: 100e-3 };
+  const beam = { d: 1e-3, phi: 1e-3 };
+  for (const l of [1200, 1240]) {
+    for (const cls of ["1", "3R"] as const) {
+      const limit = cwClassLimit(cls, nm(l), 0, large);
+      assertRel(limit.power, 0.5, 1e-12, `${l} nm, Class ${cls}`);
+      assert.equal(limit.limiting, "class3B");
+    }
+    // Uncapped, 600 mW came out as 3R at 1200 nm and as Class 1 at 1240 nm.
+    assert.equal(classifyCw(nm(l), 0.6, beam, large).laserClass, "4");
+    assert.equal(classifyCw(nm(l), 0.45, beam, large).laserClass, "1");
+  }
+  // Below 0.5 W the retinal limit still decides: 1064 nm, 100 mrad.
+  assert.equal(cwClassLimit("3R", nm(1064), 0, large).limiting, "retinalThermal");
+  // A single emission above 0.1 mm: 5.6×10³ t^0.25 J/m² over 11 mm would be 0.299 J at 0.1 s; Class 3B allows 0.125 J.
+  assertRel(aelEnergy("1", 500e-6, 0.1).energy, 0.125, 1e-12, "500 µm, 0.1 s");
+  // No wavelength, source size or duration puts Class 1 or 3R above Class 3B.
+  for (const l of [200, 305, 350, 532, 800, 905, 1064, 1160, 1249, 1310, 1550, 10600, 5e5]) {
+    for (const alpha of [1.5e-3, 15e-3, 100e-3]) {
+      for (const t of [1e-9, 1e-5, 1e-2, 0.25, 1, 10, 3e4]) {
+        const most = aelEnergy("3B", nm(l), t, { alpha }).energy * (1 + 1e-9);
+        for (const cls of ["1", "3R"] as const) assert.ok(!(aelEnergy(cls, nm(l), t, { alpha }).energy > most), `${cls}, ${l} nm, ${alpha}, ${t} s`);
+      }
+    }
+  }
 });
 
 test("Classes 2, 3R and 3B", () => {
