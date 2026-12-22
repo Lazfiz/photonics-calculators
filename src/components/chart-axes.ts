@@ -82,21 +82,15 @@ export function tickCount(px: number, spacing: number): number {
  */
 export function formatTick(v: number, ticks: readonly number[]): string {
   const step = ticks.length > 1 ? Math.abs(ticks[1] - ticks[0]) : NaN;
-  const linear = ticks.length < 3 || Math.abs(ticks[2] - ticks[1] - (ticks[1] - ticks[0])) <= 1e-9 * step;
-  if (!linear || !(step > 0)) {
-    if (Math.abs(v) >= 1e9) return v.toExponential(1);
-    if (Math.abs(v) >= 1e6) return (v / 1e6).toFixed(1) + "M";
-    if (Math.abs(v) >= 1e3) return (v / 1e3).toFixed(1) + "k";
-    if (Math.abs(v) < 0.01 && v !== 0) return v.toExponential(1);
-    return Number.isInteger(v) ? v.toString() : v.toFixed(2);
-  }
-  if (Math.abs(v) >= 1e9 && step >= 1e5) return v.toExponential(Math.max(1, Math.floor(Math.log10(Math.abs(v))) - Math.floor(Math.log10(step) + 1e-9)));
-  if (Math.abs(v) >= 1e6 && step >= 1e5) return (v / 1e6).toFixed(1) + "M";
-  if (Math.abs(v) >= 1e3 && step >= 100) return (v / 1e3).toFixed(1) + "k";
-  if (v === 0) return "0";
+  const linear = step > 0 && (ticks.length < 3 || Math.abs(ticks[2] - ticks[1] - (ticks[1] - ticks[0])) <= 1e-9 * step);
+  const size = Math.abs(v), coarsest = linear ? step : Infinity;
   const decade = (x: number) => Math.floor(Math.log10(x) + 1e-9);
-  if (step < 0.01) return v.toExponential(Math.max(0, decade(Math.abs(v)) - decade(step)));
-  return v.toFixed(Math.max(0, -decade(step)));
+  if (v === 0) return "0";
+  if (size >= 1e9 && coarsest >= 1e5) return v.toExponential(linear ? Math.max(1, decade(size) - decade(step)) : 1);
+  if (size >= 1e6 && coarsest >= 1e5) return (v / 1e6).toFixed(1) + "M";
+  if (size >= 1e3 && coarsest >= 100) return (v / 1e3).toFixed(1) + "k";
+  if (!linear) return size < 0.01 ? v.toExponential(1) : Number.isInteger(v) ? v.toString() : v.toFixed(2);
+  return step < 0.01 ? v.toExponential(Math.max(0, decade(size) - decade(step))) : v.toFixed(Math.max(0, -decade(step)));
 }
 
 /** Estimated rendered width of a label in px (≈ 0.6 em per character in the UI sans font; errs wide). */
