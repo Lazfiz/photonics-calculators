@@ -1,5 +1,5 @@
 import {
-  accelerationFactor, cc1246Obscuration, centreShift, solidIndex, wetIndex,
+  accelerationFactor, CC1246_COVERED, cc1246Obscuration, geometricTransmission, centreShift, solidIndex, wetIndex,
   type CoatingMaterial, type MixingLaw,
 } from "../../physics/thin-film/environmental-stability";
 import { defineSchema } from "../types";
@@ -85,6 +85,8 @@ export default defineSchema({
     const obscuration = cc1246Obscuration(si.level * 1e6);
     const af = accelerationFactor(si.ea, si.tUse + T0_CELSIUS, si.tTest + T0_CELSIUS, si.rhUse, si.rhTest, si.rhExp);
     const warnings: string[] = [];
+    const covered = obscuration > 1;
+    if (covered) warnings.push(CC1246_COVERED);
     for (const [name, m, sol] of [["H", H, solidH], ["L", L, solidL]] as const) {
       if (m.law === "bragg-pippard" && !Number.isFinite(sol)) {
         warnings.push(`${name} layer: the packing density p = ${m.p} is too low for a film index of ${m.n} under Bragg–Pippard (it needs n² < (1 + p)/(1 − p)), so there is no solid-column index and the moisture and shift results are blank. Raise p or use the linear law.`);
@@ -94,10 +96,11 @@ export default defineSchema({
       values: {
         shiftWet, shiftHot, shiftBoth, shiftBothPct: shiftBoth / lambda0,
         wetH: wetIndex(H.n, H.p, fill, H.law), wetL: wetIndex(L.n, L.p, fill, L.law), solidH, solidL,
-        obscuration, transmission: (1 - obscuration) ** surfaces,
+        obscuration, transmission: geometricTransmission(obscuration, surfaces),
         accelerationFactor: af, equivalentHours: af * si.testHours, equivalentYears: af * si.testHours,
       },
       warnings,
+      reasons: covered ? { transmission: CC1246_COVERED } : {},
     };
   },
   checks: [

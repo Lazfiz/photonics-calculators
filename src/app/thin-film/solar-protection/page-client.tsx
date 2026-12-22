@@ -58,7 +58,7 @@ export default function SolarProtectionPage() {
   const bareGlass = bareGlassTransmittance(nSub); // two uncoated faces, incoherent: 2n/(n² + 1)
 
   // Third-order zones of the IR stacks, g = λ₀/λ in 3 ± Δg, that reach the visible.
-  const thirdOrder = thirdOrderZones(irCentres, nH, nL)
+  const thirdOrder = thirdOrderZones(tooBig ? [] : irCentres, nH, nL)
     .map((z) => ({ from: z.from / NM, to: z.to / NM }))
     .filter((z) => z.to > 400 && z.from < 700);
 

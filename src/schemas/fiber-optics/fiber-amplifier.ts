@@ -45,9 +45,20 @@ export default defineSchema({
       sigmaAPump: si.sigmaAPump, sigmaEPump: si.sigmaEPump, sigmaASignal: si.sigmaASignal, sigmaESignal: si.sigmaESignal, tau: si.tau,
     });
     const warnings: string[] = [];
-    const absorbed = "The signal is fully absorbed: no finite gain or noise figure.";
-    if (!Number.isFinite(r.gainDb)) warnings.push(absorbed);
+    const absorbed = Number.isFinite(r.gainDb)
+      ? "The signal is absorbed so strongly that its noise figure overflows: none is given."
+      : "The signal is fully absorbed: no finite gain or noise figure.";
+    const lost = !Number.isFinite(r.gainDb) || !Number.isFinite(r.noiseFigureDb);
     if (r.gainDb > 25) warnings.push("ASE self-saturation is not modelled; the real gain is lower above about 20–25 dB.");
+    const noSaturation = "Both signal cross-sections are zero: the signal doesn't interact with the ions, so no saturation power exists.";
+    if (si.sigmaASignal + si.sigmaESignal === 0) warnings.push(noSaturation);
+    const reasons: Partial<Record<"gain" | "outputPower" | "noiseFigure" | "saturationPower", string>> = {};
+    if (lost) {
+      warnings.push(absorbed);
+      if (!Number.isFinite(r.gainDb)) reasons.gain = reasons.outputPower = absorbed;
+      reasons.noiseFigure = absorbed;
+    }
+    if (si.sigmaASignal + si.sigmaESignal === 0) reasons.saturationPower = noSaturation;
     return {
       values: {
         gain: r.gainDb,
@@ -62,7 +73,7 @@ export default defineSchema({
         n2Out: r.n2Out,
       },
       warnings,
-      reasons: Number.isFinite(r.gainDb) ? {} : { gain: absorbed, outputPower: absorbed, noiseFigure: absorbed },
+      reasons,
     };
   },
   checks: [

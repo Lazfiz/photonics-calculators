@@ -5,7 +5,7 @@ import ChartPanel from "../../../components/chart-panel";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import { idealSqnrDb, sinadWithQuantizationDb } from "../../../physics/detectors/noise";
-import { sndrSummary } from "../../../physics/detectors/sndr";
+import { ENOB_NEGATIVE, sndrSummary } from "../../../physics/detectors/sndr";
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 const fmtDb = (x: number) => (x === Infinity ? "∞" : x === -Infinity ? "−∞" : Number.isFinite(x) ? x.toFixed(2) : "—");
@@ -51,6 +51,7 @@ export default function SNDRPage() {
         <p className="text-legend">THD = <span className="text-legend font-mono">{fmtDb(thd)} dBc</span></p>
         <p className="text-legend">ENOB = (SINAD incl. quantisation − 1.76)/6.02 = <span className="text-legend font-mono">{Number.isFinite(enob) ? enob.toFixed(3) : "—"} bits</span></p>
         <p className="text-legend">Ideal {bits}-bit SQNR = 6.02·N + 1.76 = <span className="text-legend font-mono">{sqnr.toFixed(2)} dB</span></p>
+        {enob < 0 && <p className="text-sm text-signal mt-1" role="status">{ENOB_NEGATIVE}</p>}
         <p className="text-sm text-legend-3 mt-2">Powers are referred to the ADC input; SQNR assumes a full-scale sine and uniform quantisation error.</p>
       </div>
 

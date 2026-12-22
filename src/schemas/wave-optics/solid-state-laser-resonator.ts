@@ -1,5 +1,6 @@
 import { solidStateRodLaser } from "../../physics/wave-optics/laser-resonator";
 import { mirrorRadius } from "../../physics/wave-optics/two-mirror-resonator";
+import { pumpWavelengthWarning } from "../../physics/wave-optics/pump-wavelength";
 import { defineSchema } from "../types";
 
 const SOURCE =
@@ -70,6 +71,8 @@ export default defineSchema({
       reasons.spotOnCoupler = noMode;
     }
     if (op.clipped) warnings.push("TEM₀₀ spot (w) is larger than the rod radius: the mode is clipped and the aperture loss is not modelled.");
+    const pumpWarning = pumpWavelengthWarning(p.wavelength, p.pumpWavelength);
+    if (pumpWarning) warnings.push(pumpWarning);
     return {
       values: {
         g1g2: op.g1 * op.g2,

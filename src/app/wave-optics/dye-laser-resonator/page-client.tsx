@@ -4,6 +4,7 @@ import SimpleLineChart from "../../../components/simple-line-chart";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
+import { pumpWavelengthWarning } from "../../../physics/wave-optics/pump-wavelength";
 import { radiusAtDistance } from "../../../physics/wave-optics/gaussian-beam";
 import { mirrorRadius } from "../../../physics/wave-optics/two-mirror-resonator";
 import {
@@ -53,6 +54,7 @@ export default function DyeLaserResonatorPage() {
     lossPerPass: clamp(lossRaw, 0, 50, 1) / 100, // single pass, −ln(1 − f) of power
   });
   const { g1, g2, stability, mode, internal, tauEff, factor, pumpArea, modeArea, delta, pTh, g0l, iSat, pSat, pOut, slope } = op;
+  const pumpWarning = pumpWavelengthWarning(lambda, lambdaP);
   const statusTone = stability === "stable" ? "green" : stability === "marginal" ? "yellow" : "red";
 
   // Jet at the waist: triplets live τ_eff while the flow carries them across the pump spot and the mode.
@@ -147,6 +149,11 @@ export default function DyeLaserResonatorPage() {
         <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
           The cavity is {stability === "unstable" ? "unstable" : "on the stability boundary"}: there is no TEM₀₀ mode, so no waist,
           threshold or output.
+        </p>
+      )}
+      {pumpWarning && (
+        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
+          {pumpWarning}
         </p>
       )}
 

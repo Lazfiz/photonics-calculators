@@ -1,6 +1,6 @@
 import { eV } from "../../physics/constants";
 import {
-  imfpTpp2m, kineticEnergy, plasmonEnergy, samplingDepth, TPP2M_MATERIALS, type Tpp2mMaterial,
+  imfpTpp2m, TPP2M_FAILS, kineticEnergy, plasmonEnergy, samplingDepth, TPP2M_MATERIALS, type Tpp2mMaterial,
 } from "../../physics/spectroscopy/photoemission";
 import { defineSchema } from "../types";
 
@@ -65,6 +65,10 @@ export default defineSchema({
       reasons.imfp = belowFit;
       reasons.depth95 = belowFit;
       reasons.top1nm = belowFit;
+    }
+    else if (!Number.isFinite(lambda)) {
+      warnings.push(TPP2M_FAILS);
+      reasons.imfp = reasons.depth95 = reasons.top1nm = TPP2M_FAILS;
     }
     else if (hv - Eb > 2000) warnings.push("Above the 50–2000 eV fit range of TPP-2M: the mean free path is extrapolated.");
     return {

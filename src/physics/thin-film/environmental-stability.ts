@@ -151,6 +151,16 @@ export function cc1246Obscuration(level: number, xMin_um = 1, area = CC1246_AREA
   return ((s * h) / 3) * 1e-12 / area;
 }
 
+/** Shown when the CC1246 distribution of a level covers more than the whole surface (levels above about 1300 µm). */
+export const CC1246_COVERED =
+  "The particles of this cleanliness level would cover more than the whole surface: they overlap, so the obscured area is " +
+  "an overestimate and no transmission is given.";
+
+/** Geometric transmission (1 − obscuration)^surfaces of `surfaces` contaminated surfaces; NaN unless 0 ≤ obscuration ≤ 1. */
+export function geometricTransmission(obscuration: number, surfaces: number): number {
+  return obscuration >= 0 && obscuration <= 1 ? (1 - obscuration) ** surfaces : NaN;
+}
+
 /** Arrhenius–Peck acceleration factor; temperatures in K, humidities in % (same scale), Ea in eV. */
 export function accelerationFactor(eaEv: number, tUse: number, tTest: number, rhUse = 1, rhTest = 1, rhExponent = 0): number {
   if (!(tUse > 0 && tTest > 0 && rhUse > 0 && rhTest > 0)) return NaN;

@@ -39,6 +39,17 @@ export function edgeDesignWavelength(type: EdgeType, edge: number, nH: number, n
 }
 
 /**
+ * Number of stacks K that `staggeredDesignWavelengths` lists. It grows without limit as n_H → n_L, so check it before
+ * building the list. 0 where the list is empty.
+ */
+export function staggeredStackCount(bandShort: number, bandLong: number, nH: number, nL: number): number {
+  const dg = stopBandHalfWidth(nH, nL);
+  if (!(bandShort > 0 && bandLong > bandShort && dg > 0)) return 0;
+  if (bandShort * (1 + dg) >= bandLong * (1 - dg)) return 1;
+  return Math.max(2, Math.ceil(Math.log(bandLong / bandShort) / Math.log((1 + dg) / (1 - dg))));
+}
+
+/**
  * Design wavelengths (m) of the stacks in series whose zones together cover the band [λ_a, λ_b] (m):
  * K = ⌈ln(λ_b/λ_a) / ln((1 + Δg)/(1 − Δg))⌉ stacks, λ₀ in a geometric progression from λ_a(1 + Δg),
  * whose zone starts at λ_a, to λ_b(1 − Δg), whose zone ends at λ_b, so neighbouring zones overlap.
@@ -54,12 +65,12 @@ export function staggeredDesignWavelengths(
   nH: number,
   nL: number,
 ): number[] {
+  const K = staggeredStackCount(bandShort, bandLong, nH, nL);
+  if (K === 0) return [];
   const dg = stopBandHalfWidth(nH, nL);
-  if (!(bandShort > 0 && bandLong > bandShort && dg > 0)) return [];
   const first = bandShort * (1 + dg);
   const last = bandLong * (1 - dg);
-  if (first >= last) return [type === "long-pass" ? last : first];
-  const K = Math.max(2, Math.ceil(Math.log(bandLong / bandShort) / Math.log((1 + dg) / (1 - dg))));
+  if (K === 1) return [type === "long-pass" ? last : first];
   const centres = Array.from({ length: K }, (_, k) => first * (last / first) ** (k / (K - 1)));
   return type === "long-pass" ? centres.reverse() : centres;
 }
@@ -134,6 +145,10 @@ export function incoherentLosslessFaces(R1: number, R2: number): { R: number; T:
 
 /** Above this many periods in all (stacks × periods), `blockingFilterResponse` computes no spectrum statistics. */
 export const MAX_TOTAL_PERIODS = 400;
+/** Warning of the blocking-filter pages and schemas when `halfTransmissionEdge` finds no 50 % point. */
+export const NO_EDGE =
+  "The transmittance doesn't cross 50 % between the design wavelength of the first stack and the transmitted band " +
+  "(too few periods or too little index contrast), so no edge wavelength is given.";
 
 export interface BlockingFilterDesign {
   type: EdgeType;
@@ -155,7 +170,9 @@ export interface BlockingFilterDesign {
 export interface BlockingFilterResponse {
   bandsOk: boolean;
   indicesOk: boolean;
-  /** λ₀ of the stacks in series (m), incident side first. */
+  /** Number of stacks in series the blocked band needs. */
+  stacks: number;
+  /** λ₀ of the stacks in series (m), incident side first; empty if there are more than MAX_TOTAL_PERIODS stacks. */
   centres: number[];
   stack: Stack;
   /** Too many periods in all: no statistics. */
@@ -176,8 +193,9 @@ export function blockingFilterResponse(d: BlockingFilterDesign): BlockingFilterR
   const { type, nH, nL, nSub, nInc, blockFrom, blockTo, passFrom, passTo, periods } = d;
   const bandsOk = blockFrom > 0 && blockTo > blockFrom && passFrom > 0 && passTo > passFrom;
   const indicesOk = nH > nL && nL > 0 && nSub > 0 && nInc > 0;
-  const centres = bandsOk && indicesOk ? staggeredDesignWavelengths(type, blockFrom, blockTo, nH, nL) : [];
-  const tooBig = centres.length * periods > MAX_TOTAL_PERIODS;
+  const stacks = bandsOk && indicesOk ? staggeredStackCount(blockFrom, blockTo, nH, nL) : 0;
+  const centres = stacks > 0 && stacks <= MAX_TOTAL_PERIODS ? staggeredDesignWavelengths(type, blockFrom, blockTo, nH, nL) : [];
+  const tooBig = stacks * periods > MAX_TOTAL_PERIODS;
   const ready = centres.length > 0 && !tooBig;
   const overlap = type === "long-pass" ? passFrom < blockTo : passTo > blockFrom;
   const stack = { incident: nInc, layers: edgeFilterLayers(type, centres, nH, nL, periods), substrate: { n: nSub } };
@@ -192,5 +210,5 @@ export function blockingFilterResponse(d: BlockingFilterDesign): BlockingFilterR
       edge: halfTransmissionEdge(stack, type, centres[0]),
     };
   }
-  return { bandsOk, indicesOk, centres, stack, tooBig, overlap, results };
+  return { bandsOk, indicesOk, stacks, centres, stack, tooBig, overlap, results };
 }

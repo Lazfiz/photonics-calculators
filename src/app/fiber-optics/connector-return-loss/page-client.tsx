@@ -40,7 +40,7 @@ export default function ConnectorReturnLossPage() {
     ];
   }, [n1, n2, mfd, wavelength, angle, calc.rl]);
 
-  const fmtRl = (v: number) => (v === Infinity ? "∞ (no index step)" : Number.isFinite(v) ? `${v.toFixed(1)} dB` : "—");
+  const fmtRl = (v: number) => (v === Infinity ? (calc.rlFlat === Infinity ? "∞ (no index step)" : "∞ (too small)") : Number.isFinite(v) ? `${v.toFixed(1)} dB` : "—");
 
   return (
     <>

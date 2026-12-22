@@ -4,7 +4,7 @@ import ChartPanel from "../../../components/chart-panel";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import { dynamicRangeDb, pixelCapacitance } from "../../../physics/detectors/camera-snr";
-import { wellCapacitySummary } from "../../../physics/detectors/well-capacity";
+import { READ_NOISE_ABOVE_WELL, wellCapacitySummary } from "../../../physics/detectors/well-capacity";
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 const fix = (x: number, digits = 2) => (Number.isFinite(x) ? x.toFixed(digits) : "—");
@@ -50,6 +50,7 @@ export default function WellCapacityPage() {
         <p className="text-legend">Full well density = <span className="text-legend font-mono">{fix(wellDensity, 0)} e⁻/μm²</span></p>
         <p className="text-legend">Min detectable (SNR = 3, read + shot noise) = <span className="text-legend font-mono">{fix(minDetectable, 1)} e⁻</span></p>
         <p className="text-legend text-sm mt-1">DR = 20·log₁₀(N_well/σ_read), C = N_well·q/V_swing, S_min = (9 + √(81 + 36σ²))/2</p>
+        {usableBits < 0 && <p className="text-sm text-signal mt-1" role="status">{READ_NOISE_ABOVE_WELL}</p>}
       </div>
 
       <ChartPanel data={chartData} layout={{

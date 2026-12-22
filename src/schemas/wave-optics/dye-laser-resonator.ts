@@ -1,5 +1,6 @@
 import { dyeLaserCw } from "../../physics/wave-optics/laser-resonator";
 import { mirrorRadius } from "../../physics/wave-optics/two-mirror-resonator";
+import { pumpWavelengthWarning } from "../../physics/wave-optics/pump-wavelength";
 import { defineSchema } from "../types";
 
 const SOURCE =
@@ -75,6 +76,8 @@ export default defineSchema({
       reasons.outputPower = triplet;
       reasons.slopeEfficiency = triplet;
     }
+    const pumpWarning = pumpWavelengthWarning(p.wavelength, p.pumpWavelength);
+    if (pumpWarning) warnings.push(pumpWarning);
     return {
       values: {
         g1g2: op.g1 * op.g2,

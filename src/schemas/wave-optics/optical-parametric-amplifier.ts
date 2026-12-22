@@ -66,12 +66,10 @@ export default defineSchema({
     if (valid && Number.isFinite(fraction) && r.pumpDrawn > 0.1 * peakPower) {
       warnings.push(`The amplified signal and idler take ${(100 * fraction).toPrecision(3)} % of the pump power (more than 10 %): the pump depletes and the gain saturates below this value.`);
     }
-    if (valid && !Number.isFinite(r.gain)) {
+    if (valid && peakPower > 0 && !(Number.isFinite(r.gain) && Number.isFinite(fraction))) {
       const overflow = "The gain overflows: the pump would be depleted long before this.";
       warnings.push(overflow);
-      reasons.gain = overflow;
-      reasons.signalOut = overflow;
-      reasons.idlerOut = overflow;
+      if (!Number.isFinite(r.gain)) reasons.gain = reasons.signalOut = reasons.idlerOut = overflow;
       reasons.pumpFractionDrawn = overflow;
     }
     if (valid && gvm === 0) warnings.push("With zero group-velocity mismatch the bandwidth is set by group-velocity dispersion, which this model omits.");

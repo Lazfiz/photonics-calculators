@@ -41,6 +41,8 @@ export default defineSchema({
     const o = plateOrder(dn, thickness, wavelength);
     const warnings: string[] = [];
     if (!Number.isFinite(dn)) warnings.push("The wavelength is outside this crystal's Sellmeier data range: no indices.");
+    const none = "The birefringence is zero: this plate retards nothing at any thickness.";
+    if (dn === 0) warnings.push(none);
     const phase = 2 * Math.PI * o.waves;
     return {
       values: {
@@ -55,6 +57,7 @@ export default defineSchema({
         hwpThickness: plateThickness(dn, wavelength, 0.5),
       },
       warnings,
+      reasons: dn === 0 ? { qwpThickness: none, hwpThickness: none } : {},
     };
   },
   checks: [

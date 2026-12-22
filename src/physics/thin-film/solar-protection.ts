@@ -16,6 +16,7 @@ import {
   incoherentLosslessFaces,
   MAX_TOTAL_PERIODS,
   staggeredDesignWavelengths,
+  staggeredStackCount,
 } from "./edge-filter";
 import { stopBandHalfWidth } from "./quarter-wave-stack";
 import { stackResponse, type Stack } from "./transfer-matrix";
@@ -37,7 +38,10 @@ export interface SolarProtectionInput {
 
 export interface SolarProtectionDesign {
   valid: boolean;
-  /** Design wavelengths (m) of the stacks on the outer (long-pass) and inner (short-pass) faces. */
+  /** Number of stacks the outer (long-pass) and inner (short-pass) faces need. */
+  uvStacks: number;
+  irStacks: number;
+  /** Their design wavelengths (m); empty if a face needs more than MAX_TOTAL_PERIODS stacks. */
   uvCentres: number[];
   irCentres: number[];
   tooBig: boolean;
@@ -50,9 +54,11 @@ export interface SolarProtectionDesign {
 export function solarProtectionDesign(d: SolarProtectionInput): SolarProtectionDesign {
   const { nH, nL, nSub, uvFrom, uvTo, irFrom, irTo, uvPairs, irPairs } = d;
   const valid = nH > nL && nL > 0 && nSub > 0 && uvFrom > 0 && uvTo > uvFrom && irFrom > 0 && irTo > irFrom;
-  const uvCentres = valid ? staggeredDesignWavelengths("long-pass", uvFrom, uvTo, nH, nL) : [];
-  const irCentres = valid ? staggeredDesignWavelengths("short-pass", irFrom, irTo, nH, nL) : [];
-  const tooBig = uvCentres.length * uvPairs + irCentres.length * irPairs > MAX_TOTAL_PERIODS;
+  const uvStacks = valid ? staggeredStackCount(uvFrom, uvTo, nH, nL) : 0;
+  const irStacks = valid ? staggeredStackCount(irFrom, irTo, nH, nL) : 0;
+  const uvCentres = uvStacks > 0 && uvStacks <= MAX_TOTAL_PERIODS ? staggeredDesignWavelengths("long-pass", uvFrom, uvTo, nH, nL) : [];
+  const irCentres = irStacks > 0 && irStacks <= MAX_TOTAL_PERIODS ? staggeredDesignWavelengths("short-pass", irFrom, irTo, nH, nL) : [];
+  const tooBig = uvStacks * uvPairs + irStacks * irPairs > MAX_TOTAL_PERIODS;
   const ready = valid && uvCentres.length > 0 && irCentres.length > 0 && !tooBig;
   const face = (layers: Stack["layers"]): Stack => ({ incident: 1, layers, substrate: { n: nSub } });
   const outer = face(edgeFilterLayers("long-pass", uvCentres, nH, nL, uvPairs));
@@ -66,7 +72,7 @@ export function solarProtectionDesign(d: SolarProtectionInput): SolarProtectionD
     }
     return t;
   };
-  return { valid, uvCentres, irCentres, tooBig, ready, transmittance };
+  return { valid, uvStacks, irStacks, uvCentres, irCentres, tooBig, ready, transmittance };
 }
 
 /** Solar-weighted mean T over all of 280–4000 nm and the UV (280–400), visible (400–700) and near-IR (700–4000) parts. */
