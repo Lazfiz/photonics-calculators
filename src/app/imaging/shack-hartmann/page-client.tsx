@@ -144,7 +144,7 @@ export default function ShackHartmannPage() {
       )}
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-2">Formulas (textbook approximation)</h3>
+        <h2 className="text-lg font-semibold mb-2">Formulas (textbook approximation)</h2>
         <div className="space-y-2 text-legend text-sm">
           <p className="font-mono">Δx = f·∂W/∂x — local wavefront tilt moves the spot</p>
           <p className="font-mono">Spot: first zero ρ₀ = λf/d (square) or 1.22λf/d (circular); FWHM 0.886 or 1.029 λf/d</p>
@@ -157,7 +157,7 @@ export default function ShackHartmannPage() {
 
       <div className="grid gap-4 md:grid-cols-2 mb-6">
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-2">Lenslets over the pupil (mm)</h3>
+          <h2 className="text-lg font-semibold mb-2">Lenslets over the pupil (mm)</h2>
           {layoutChart.length > 0 ? (
             <ChartPanel bare data={layoutChart} layout={{ ...dark, xaxis: { title: "x (mm)", scaleanchor: "y" }, yaxis: { title: "y (mm)" } }} />
           ) : (
@@ -165,15 +165,15 @@ export default function ShackHartmannPage() {
           )}
         </div>
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-2">Spot size vs lenslet pitch</h3>
+          <h2 className="text-lg font-semibold mb-2">Spot size vs lenslet pitch</h2>
           <ChartPanel bare data={spotSizeChart} layout={{ ...dark, xaxis: { title: "Lenslet pitch (µm)" }, yaxis: { title: "µm", type: "log" } }} />
         </div>
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-2">Centroid noise vs photons</h3>
+          <h2 className="text-lg font-semibold mb-2">Centroid noise vs photons</h2>
           <ChartPanel bare data={centroidChart} layout={{ ...dark, xaxis: { title: "Photons per lenslet", type: "log" }, yaxis: { title: "µm / nm", type: "log" } }} />
         </div>
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-2">Dynamic range vs sensitivity</h3>
+          <h2 className="text-lg font-semibold mb-2">Dynamic range vs sensitivity</h2>
           <ChartPanel bare data={tradeoffChart} layout={{ ...dark, xaxis: { title: "Lenslet focal length (mm)" }, yaxis: { title: "mrad", type: "log" } }} />
         </div>
       </div>

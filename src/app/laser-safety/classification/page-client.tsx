@@ -6,6 +6,7 @@ import { AEL_LABELS, CLASS_TONES, fmtNum, fmtPower, fmtTime, segmentedLine } fro
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { axisDiameterAt } from "../../../physics/laser-safety/hazard-distance";
 import {
@@ -134,7 +135,7 @@ export default function ClassificationPage() {
               Within 4 % of a class limit: the standard&apos;s tables round to two figures, so check this power against them.
             </p>
           )}
-          <div className="overflow-x-auto mb-8">
+          <ScrollRegion label="Highest CW power by class" className="overflow-x-auto mb-8">
             <table className="w-full text-sm text-legend">
               <thead>
                 <tr className="border-b border-legend-3/35 text-legend-2 text-left">
@@ -161,7 +162,7 @@ export default function ClassificationPage() {
               Largest power of this beam within each class. 1M or 2M: within Class 1 or 2 for the naked eye but not
               through a telescope{c1Applies ? "" : " (not assessed here)"}, and within Class 3B for both.
             </p>
-          </div>
+          </ScrollRegion>
         </>
       ) : (
         <p className="text-signal mb-8">IEC 60825-1 covers 180 nm to 1 mm.</p>

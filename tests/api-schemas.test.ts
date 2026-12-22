@@ -177,7 +177,7 @@ test("API inputs: unknown, repeated, non-numeric and out-of-range values are rej
   assert.equal(solve("solve=eps"), "eps");
   assert.equal(solve("solve=E"), 'Solve for (solve) must be one of A, c, eps, not "E".');
   assert.match(String(solve("solve=A&solve=c")), /given 2 times/);
-  assert.match(String(solve("nope=1")), /Inputs: solve, concentration,/);
+  assert.match(String(solve("nope=1")), /Inputs: solve, sweep, concentration,/);
   const blackbody = schemas.find((s) => s.href === "/spectroscopy/blackbody")!;
   const swapped = parseInputs(blackbody, new URLSearchParams("bandFromNm=800&bandToNm=400"));
   assert.ok(!swapped.ok && /bandToNm must be larger/.test(swapped.error));
@@ -231,7 +231,7 @@ test("GET /api/v1/<category>/<slug>: 200 with units, tier and page URL; 400 and 
 
   const choice = await (await get("/api/v1/spectroscopy/lambert-beer-law?solve=c&absorbance=1", "192.0.2.10")).json();
   assert.deepEqual(choice.inputs.solve, { label: "Solve for", value: "c" });
-  assert.match(choice.pageUrl, /lambert-beer-law\?solve=c&concentration=/);
+  assert.match(choice.pageUrl, /lambert-beer-law\?solve=c&sweep=conc&concentration=/);
   assert.ok(Math.abs(choice.outputs.concentration.value / 2e-5 - 1) < 1e-12);
 
   const bad = await get("/api/v1/wave-optics/gaussian-beam?waist=0", "192.0.2.10");

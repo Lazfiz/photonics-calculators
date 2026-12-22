@@ -144,7 +144,7 @@ export default function PolarimetryPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">Poincaré Sphere</h3>
+          <h2 className="text-sm text-legend-2 mb-2">Poincaré Sphere</h2>
           <ChartPanel data={poincareData} layout={{
             paper_bgcolor: "transparent",
             font: { color: "#9ca3af" },
@@ -158,7 +158,7 @@ export default function PolarimetryPage() {
           }} />
         </div>
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">Analyzer Transmission</h3>
+          <h2 className="text-sm text-legend-2 mb-2">Analyzer Transmission</h2>
           {analyzerData ? (
             <ChartPanel data={analyzerData} layout={{
               paper_bgcolor: "transparent", plot_bgcolor: "transparent",
@@ -174,7 +174,7 @@ export default function PolarimetryPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-sm text-legend-2 mb-2">Stokes Vector</h3>
+        <h2 className="text-sm text-legend-2 mb-2">Stokes Vector</h2>
         <div className="grid grid-cols-4 gap-4 text-center">
           <div><p className="text-xs text-legend-3">S₀</p><p className="font-mono text-legend">{fix(s0, 3)}</p></div>
           <div><p className="text-xs text-legend-3">S₁</p><p className="font-mono text-legend">{fix(s1, 3)}</p></div>

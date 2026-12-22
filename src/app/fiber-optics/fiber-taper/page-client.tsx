@@ -183,7 +183,7 @@ export default function FiberTaperPage() {
       )}
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Taper Profile (Birks–Li)</h3>
+        <h2 className="text-lg font-semibold mb-3">Taper Profile (Birks–Li)</h2>
         <ChartPanel bare data={profileData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -195,7 +195,7 @@ export default function FiberTaperPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Adiabaticity: Taper Angle vs Love&apos;s Delineation Curve</h3>
+        <h2 className="text-lg font-semibold mb-3">Adiabaticity: Taper Angle vs Love&apos;s Delineation Curve</h2>
         <ChartPanel bare data={adiabaticData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -211,7 +211,7 @@ export default function FiberTaperPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">r_w = r₀ (1 + αx/L₀)^(−1/2α) → r₀ e^(−x/2L₀) (α = 0);  L_w = L₀ + αx;  z₀ = (1 − α)x/2</p>
           <p className="font-mono">Ω(r) = r (r/r₀)^(2α) / ((1 − α)L₀);  Ω_d = ρ(β₁ − β₂)/2π</p>

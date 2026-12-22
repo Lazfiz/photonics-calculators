@@ -3,6 +3,7 @@
 import ChartPanel from "../../../components/chart-panel";
 import { useURLState } from "../../../hooks/use-url-state";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { gaussianPassband, wdmPlanSummary } from "../../../physics/fiber-optics/wdm-channel-plan";
 
 export default function WDMCouplerCalculator() {
@@ -108,14 +109,14 @@ export default function WDMCouplerCalculator() {
             )}
             <div className="bg-module rounded-lg p-6 border border-seam">
               <h2 className="text-lg font-semibold mb-4">Channel Plan</h2>
-              <div className="space-y-2 max-h-48 overflow-y-auto">
+              <ScrollRegion label="Channel plan" className="space-y-2 max-h-48 overflow-y-auto">
                 {channels.map((ch, i) => (
                   <div key={i} className="flex justify-between text-sm">
                     <span className="text-legend-2">Ch {i + 1}:</span>
                     <span className="font-mono">{ch.toFixed(2)} nm</span>
                   </div>
                 ))}
-              </div>
+              </ScrollRegion>
             </div>
             <div className="bg-module rounded-lg p-6 border border-seam">
               <h2 className="text-lg font-semibold mb-4">Results</h2>

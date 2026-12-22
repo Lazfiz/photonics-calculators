@@ -7,6 +7,7 @@ import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import PulseTrainTable from "../../../components/pulse-train-table";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { effectiveDiameterAt } from "../../../physics/laser-safety/hazard-distance";
 import { lidarSafety } from "../../../physics/laser-safety/lidar-safety";
@@ -193,7 +194,7 @@ export default function LidarSafetyPage() {
                 {` ${fmtNum((scanAt(range).speed / prf) * 1e3)} mm`} between pulses
                 {binding ? `; a pass over the ${binding.pass.actual ? "beam's peak" : `${fmtNum(binding.pass.aperture * 1e3)} mm aperture`} lasts ${fmtTime(binding.pass.passDuration)}, ${binding.pass.passes.toLocaleString("en-US")} passes in ${fmtNum(T)} s` : ""}.
               </p>
-              <div className="overflow-x-auto mb-4">
+              <ScrollRegion label="Exposure limits" className="overflow-x-auto mb-4">
                 <table className="w-full text-sm text-left text-legend">
                   <thead className="text-legend-2 border-b border-seam">
                     <tr>
@@ -240,7 +241,7 @@ export default function LidarSafetyPage() {
                   T₂, the pulses whose 1/e² beam overlaps the 7 mm aperture. Max per pulse is the least of the three, but never
                   below the stationary beam&apos;s limit, which a scanned beam can&apos;t exceed.
                 </p>
-              </div>
+              </ScrollRegion>
             </>
           ) : (
             <>

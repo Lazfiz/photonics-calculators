@@ -106,7 +106,7 @@ export default function BirefringenceCalculator() {
       )}
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Model</h3>
+        <h2 className="text-lg font-semibold mb-3">Model</h2>
         <div className="text-sm text-legend space-y-2 font-mono">
           <p>B_geo = ε n₁ Δ² G(V), ε = 1 − b/a, Δ = (n₁ − n₂)/n₁</p>
           <p>G(V) = (W²/V⁴)[U² + (U² − W²)(J₀/J₁)² + UW²(J₀/J₁)³] at U, W of LP01</p>

@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import ChartPanel from "../../../components/chart-panel";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import {
   CWDM_CHANNELS, OH_BANDS, ohContentPpm, silicaLossDbPerKm,
@@ -116,7 +117,7 @@ export default function LowWaterPeakPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Attenuation Spectrum: Older vs Low-Water-Peak Fibre</h3>
+        <h2 className="text-lg font-semibold mb-3">Attenuation Spectrum: Older vs Low-Water-Peak Fibre</h2>
         <ChartPanel bare data={spectrumData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -131,7 +132,7 @@ export default function LowWaterPeakPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">OH Absorption Bands, 0.8–2.9 µm</h3>
+        <h2 className="text-lg font-semibold mb-3">OH Absorption Bands, 0.8–2.9 µm</h2>
         <ChartPanel bare data={ohBandData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -140,7 +141,7 @@ export default function LowWaterPeakPage() {
           legend: { x: 0.02, y: 0.98 },
           margin: { t: 20, r: 20, b: 50, l: 70 }, height: 340,
         }} />
-        <div className="overflow-x-auto mt-4">
+        <ScrollRegion label="OH absorption bands" className="overflow-x-auto mt-4">
           <table className="w-full text-sm">
             <thead>
               <tr className="text-legend-2 border-b border-seam">
@@ -165,7 +166,7 @@ export default function LowWaterPeakPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
         <p className="mt-2 text-sm text-legend-2">
           Peak OH excess of each band, scaled from the 1383 nm input by the OH content. Band positions and strengths from Humbach et al. (1996), Table 3; bands weaker than 1 dB/km per ppm are left out.
           Beyond about 2 µm the multiphonon absorption of silica itself dominates, so fibres do not transmit at the 2.72 µm fundamental.
@@ -173,7 +174,7 @@ export default function LowWaterPeakPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">CWDM Channel Span Loss (ITU-T G.694.2 grid, {length} km)</h3>
+        <h2 className="text-lg font-semibold mb-3">CWDM Channel Span Loss (ITU-T G.694.2 grid, {length} km)</h2>
         <ChartPanel bare data={cwdmData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -186,7 +187,7 @@ export default function LowWaterPeakPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">α = A/λ⁴ + α_IR + α_UV + Σ C_OH · S_i · f_i(λ),  C_OH = α_OH(1383)/62.7 dB/km per ppm, f_i(λ_i) = 1</p>
           <p>

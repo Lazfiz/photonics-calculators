@@ -3,6 +3,7 @@
 import ChartPanel from "../../../components/chart-panel";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import {
   MAGNETO_OPTIC, faradayRotation, fieldForRotation, lengthForRotation, verdetConstant, type MagnetoOpticId,
@@ -132,12 +133,12 @@ export default function MagnetoOpticPage() {
       )}
 
       <div className="bg-module rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-3">Verdet constant against wavelength</h3>
+        <h2 className="text-lg font-semibold mb-3">Verdet constant against wavelength</h2>
         <ChartPanel data={chart} layout={layout("Wavelength (nm)", "|V| (rad/(T·m))", true)} />
       </div>
 
-      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
-        <h3 className="text-lg font-semibold mb-3">Materials at {wavelength_nm} nm</h3>
+      <ScrollRegion label="Materials" className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
+        <h2 className="text-lg font-semibold mb-3">Materials at {wavelength_nm} nm</h2>
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-legend-2">
@@ -161,10 +162,10 @@ export default function MagnetoOpticPage() {
           </tbody>
         </table>
         <p className="text-xs text-legend-3 mt-2">Click a row to select the material.</p>
-      </div>
+      </ScrollRegion>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">θ = V B L</p>
           <p>

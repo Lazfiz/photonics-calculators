@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import ChartPanel from "../../../components/chart-panel";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import {
   dispersionParameter, dnDlambda, groupIndex, gvd, inRange, refractiveIndex, zeroDispersionWavelengths,
@@ -151,7 +152,7 @@ export default function ChromaticDispersionPage() {
 
       <div className="grid gap-4 lg:grid-cols-2 mb-8">
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-3">Phase and Group Index</h3>
+          <h2 className="text-lg font-semibold mb-3">Phase and Group Index</h2>
           <ChartPanel data={charts.index} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: "Wavelength (nm)", gridcolor: "#374151" },
@@ -161,7 +162,7 @@ export default function ChromaticDispersionPage() {
           }} />
         </div>
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-3">Material Dispersion D</h3>
+          <h2 className="text-lg font-semibold mb-3">Material Dispersion D</h2>
           <ChartPanel data={charts.dispersion} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: "Wavelength (nm)", gridcolor: "#374151" },
@@ -172,7 +173,7 @@ export default function ChromaticDispersionPage() {
       </div>
 
       <div className="bg-module rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Compare materials: n(λ)</h3>
+        <h2 className="text-lg font-semibold mb-3">Compare materials: n(λ)</h2>
         <ChartPanel data={compare} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
           xaxis: { title: "Wavelength (µm)", type: "log", gridcolor: "#374151" },
@@ -183,12 +184,12 @@ export default function ChromaticDispersionPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-2">Coefficients: {material.name}</h3>
+        <h2 className="text-lg font-semibold mb-2">Coefficients: {material.name}</h2>
         <p className="text-sm text-legend-2 mb-3">
           n² = A + Σ Bᵢλ²/(λ² − Cᵢ), λ in µm. Sets published with resonance wavelengths λᵢ (Cᵢ = λᵢ²) or in the pole form
           A′ + Σ Bᵢ′/(λ² − Cᵢ) are shown converted to this form.
         </p>
-        <div className="overflow-x-auto">
+        <ScrollRegion label="Sellmeier coefficients" className="overflow-x-auto">
           <table className="text-sm font-mono text-legend">
             <thead><tr className="text-legend-2"><th className="pr-6 text-left">i</th><th className="pr-6 text-left">Bᵢ</th><th className="pr-6 text-left">Cᵢ (µm²)</th><th className="text-left">√Cᵢ (µm)</th></tr></thead>
             <tbody>
@@ -203,11 +204,11 @@ export default function ChromaticDispersionPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">n² = A + Σ Bᵢλ²/(λ² − Cᵢ),   β₂ = λ³/(2πc²) · d²n/dλ²,   D = −(λ/c) · d²n/dλ²</p>
           <p>

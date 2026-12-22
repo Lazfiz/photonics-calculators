@@ -4,6 +4,7 @@ import ChartPanel from "../../../components/chart-panel";
 import ResultCard from "../../../components/result-card";
 import TransmissionBands from "../../../components/transmission-bands";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { CRYSTAL_SHEETS, DIAMOND_IR_SOURCE, DIAMOND_RANGE, diamondIndex } from "../../../physics/materials/crystal-properties";
 import { MATERIALS } from "../../../physics/materials/sellmeier-data";
@@ -74,7 +75,7 @@ export default function DiamondOpticsPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-3">Refractive index</h3>
+          <h2 className="text-lg font-semibold mb-3">Refractive index</h2>
           <ChartPanel data={chart} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: "Wavelength (µm)", type: "log", gridcolor: "#374151" },
@@ -82,8 +83,8 @@ export default function DiamondOpticsPage() {
             margin: { t: 20, r: 20, b: 50, l: 60 }, height: 320,
           }} />
         </div>
-        <div className="bg-module rounded-lg p-4 overflow-x-auto">
-          <h3 className="text-lg font-semibold mb-3">Properties</h3>
+        <ScrollRegion label="Properties" className="bg-module rounded-lg p-4 overflow-x-auto">
+          <h2 className="text-lg font-semibold mb-3">Properties</h2>
           <table className="w-full text-sm">
             <tbody>
               {properties.map(([k, v]) => (
@@ -92,17 +93,17 @@ export default function DiamondOpticsPage() {
             </tbody>
           </table>
           <p className="text-xs text-legend-3 mt-2">Crystran data sheet (type IIa); band gap from Clark, Dean &amp; Harris (1964).</p>
-        </div>
+        </ScrollRegion>
       </div>
 
       <div className="bg-module rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-3">Transmission bands</h3>
+        <h2 className="text-lg font-semibold mb-3">Transmission bands</h2>
         <TransmissionBands rows={bandRows} markerUm={wavelength / 1000} />
         <p className="text-xs text-legend-3 mt-2">Type IIa, Crystran: 0.3–2.5 µm and 7 to beyond 100 µm. Poorer samples may cut off at 350 nm.</p>
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">n² = 1 + 0.3306 λ²/(λ² − 0.175²) + 4.3356 λ²/(λ² − 0.106²)  (λ in µm, 226–644 nm),  T_max = 2n/(n² + 1)</p>
           <p>

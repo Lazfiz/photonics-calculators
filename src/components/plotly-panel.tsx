@@ -58,7 +58,7 @@ function exportButtons(title?: string) {
 export default function PlotlyPanel({ data, layout = {}, config = {}, title, className = "", bare = false }: PlotlyPanelProps) {
   return (
     <div className={chartBoxClass(className, bare)}>
-      {title ? <h3 className="mb-3 font-mono text-base font-bold text-legend">{title}</h3> : null}
+      {title ? <h2 className="mb-3 font-mono text-base font-bold text-legend">{title}</h2> : null}
       <PlotlyChart
         data={data as PlotParams["data"]}
         layout={{

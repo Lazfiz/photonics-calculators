@@ -2,6 +2,7 @@
 
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { nonlinearCoefficient } from "../../../physics/fiber-optics/fiber-nonlinear";
 import { KERR_MEDIA, kerrIndexChange, kerrValuesAt, piPhaseIntensity, type KerrMediumId } from "../../../physics/materials/kerr-index";
@@ -113,8 +114,8 @@ export default function NonlinearIndexPage() {
         <ResultCard label="Fibre SPM phase per watt" value={`${sig(gamma * L, 4)} rad/W`} subtext="γL, lossless length L" />
       </div>
 
-      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
-        <h3 className="text-lg font-semibold mb-3">Reference values</h3>
+      <ScrollRegion label="Reference values" className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
+        <h2 className="text-lg font-semibold mb-3">Reference values</h2>
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-legend-2">
@@ -139,10 +140,10 @@ export default function NonlinearIndexPage() {
           </tbody>
         </table>
         <p className="text-xs text-legend-3 mt-2">Click a row to select the medium; P_cr at each medium&apos;s own wavelength.</p>
-      </div>
+      </ScrollRegion>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">n = n₀ + n₂I,  φ = (2π/λ) n₂ I L,  γ = 2πn₂/(λA_eff)</p>
           <p>

@@ -116,7 +116,7 @@ export default function DispersionCompPage() {
         </p>
       )}
 
-      <h3 className="text-lg font-semibold mb-3">Span without compensation (at {channelWavelength} nm)</h3>
+      <h2 className="text-lg font-semibold mb-3">Span without compensation (at {channelWavelength} nm)</h2>
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
         <ResultCard label="Accumulated dispersion" value={`${fmt(calc.Dacc_psnm, 4)} ps/nm`} subtext="(D + S(λ − λ₀)) · L" />
         <ResultCard label="RMS broadening" value={`${fmt(calc.sigmaUnc_ps)} ps`} subtext={`σ_b = √(σ_D² + λ²|D_acc|/4πc), added to the optimum input pulse; 4Bσ_b = ${fmt(4 * bitRate * 1e-3 * calc.sigmaUnc_ps)}`} />
@@ -129,7 +129,7 @@ export default function DispersionCompPage() {
         <ResultCard label="Dispersion penalty" value={fmtPenalty(calc.penaltyUnc)} status={penaltyTone(calc.penaltyUnc)} />
       </div>
 
-      <h3 className="text-lg font-semibold mb-3">With DCF (dispersion nulled at λ₀ = {refWavelength} nm)</h3>
+      <h2 className="text-lg font-semibold mb-3">With DCF (dispersion nulled at λ₀ = {refWavelength} nm)</h2>
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
         <ResultCard label="DCF length" value={dcfValid ? `${fmt(calc.Lc_km)} km` : "—"} subtext="L_c = −D·L / D_DCF" />
         <ResultCard
@@ -150,7 +150,7 @@ export default function DispersionCompPage() {
       </div>
 
       <div className="bg-module rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Residual Dispersion after DCF vs Wavelength</h3>
+        <h2 className="text-lg font-semibold mb-3">Residual Dispersion after DCF vs Wavelength</h2>
         <ChartPanel data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           xaxis: { title: "Wavelength (nm)", gridcolor: "#374151", color: "#9ca3af" },
@@ -165,7 +165,7 @@ export default function DispersionCompPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">σ<sub>D</sub> = √((D<sub>acc</sub>σ<sub>λ</sub>)² + ½ (S<sub>acc</sub>σ<sub>λ</sub>²)²),   σ<sub>b</sub> = √(σ<sub>D</sub>² + λ²|D<sub>acc</sub>|/4πc),   δ = −5 log₁₀(1 − (4Bσ<sub>b</sub>)²) dB</p>
           <p className="font-mono">L<sub>c</sub> = −D·L / D<sub>DCF</sub>,   S<sub>res</sub> = S·L + S<sub>DCF</sub>·L<sub>c</sub>,   D<sub>acc</sub>(λ) = S<sub>res</sub>(λ − λ₀)</p>

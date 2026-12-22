@@ -94,7 +94,7 @@ export default function OPOCalculator() {
   return (
     <>
       <div className="bg-module rounded-lg p-4 mb-6 border border-seam">
-        <h3 className="text-legend font-semibold mb-2">Key Equations</h3>
+        <h2 className="text-legend font-semibold mb-2">Key Equations</h2>
         <p className="font-mono text-legend-2 text-sm leading-relaxed">
           ωₚ = ωₛ + ωᵢ &nbsp;|&nbsp; λᵢ = λₚ·λₛ / (λₛ − λₚ)<br />
           g² = 2ωₛωᵢ d_eff² Iₚ / (nₚnₛnᵢ ε₀ c³), &nbsp; Iₚ = P/(πw²)<br />
@@ -113,7 +113,7 @@ export default function OPOCalculator() {
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
         <div className="md:col-span-4">
           <div className="bg-module rounded-lg p-4 border border-seam">
-            <h3 className="text-legend font-semibold mb-4">Parameters</h3>
+            <h2 className="text-legend font-semibold mb-4">Parameters</h2>
 
             <ValidatedNumberInput label="Pump λ (nm)" value={pumpWavelength} onChange={setPumpWavelength} min={200} max={5000} />
             <ValidatedNumberInput label="Signal λ (nm)" value={signalWavelength} onChange={setSignalWavelength} min={201} max={20000} />
@@ -133,7 +133,7 @@ export default function OPOCalculator() {
             <ValidatedNumberInput label="Signal round-trip loss (%)" value={cavityLoss} onChange={setCavityLoss} min={0.01} max={99} step="0.5" />
           </div>
           <div className="bg-module rounded-lg p-4 mt-4 border border-seam text-sm text-legend">
-            <h3 className="text-legend font-semibold mb-2">BBO type I cut (e → o + o)</h3>
+            <h2 className="text-legend font-semibold mb-2">BBO type I cut (e → o + o)</h2>
             {Number.isFinite(cut.theta) ? (
               <>
                 <p>
@@ -152,7 +152,7 @@ export default function OPOCalculator() {
             </p>
           </div>
           <div className="bg-module rounded-lg p-4 mt-4 border border-seam text-sm text-legend">
-            <h3 className="text-legend font-semibold mb-2">PPLN type 0 (e → e + e), quasi-phase-matched</h3>
+            <h2 className="text-legend font-semibold mb-2">PPLN type 0 (e → e + e), quasi-phase-matched</h2>
             {Number.isFinite(ppln.nIdler) && Number.isFinite(pplnPeriod) ? (
               <>
                 <p>
@@ -180,7 +180,7 @@ export default function OPOCalculator() {
             </p>
           )}
           <div className="bg-module rounded-lg p-4 mb-6 border border-seam">
-            <h3 className="text-legend font-semibold mb-3">Results</h3>
+            <h2 className="text-legend font-semibold mb-3">Results</h2>
             <table className="w-full text-sm">
               <tbody>
                 {[

@@ -81,7 +81,7 @@ export default function ConfocalResolutionPage() {
           </div>
 
           <div className="bg-module border border-seam rounded-lg p-4 mb-6">
-            <h3 className="text-lg font-semibold mb-2">Formulas</h3>
+            <h2 className="text-lg font-semibold mb-2">Formulas</h2>
             <div className="text-sm text-legend space-y-1 font-mono">
               <p>Widefield: lateral 0.514 λ/NA, axial 0.886 λ/(n − √(n² − NA²))</p>
               <p>Confocal, pinhole → 0: lateral 0.37 λ/NA, axial 0.64 λ/(n − √(n² − NA²))</p>

@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import ChartPanel from "../../../components/chart-panel";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
+import { listFrom, toggledList } from "../../../lib/list-param";
 import {
   HENKE_E_MAX,
   HENKE_E_MIN,
@@ -54,8 +54,9 @@ export default function XRayOpticsPage() {
   const [rhoRaw, setRho] = useURLState("density", 0); // g/cm³; 0 = the preset
   const [energyRaw, setEnergy] = useURLState("energy", 10); // keV
   const [thickRaw, setThick] = useURLState("thickness", 100); // µm
-  const [selected, setSelected] = useState<XRayMaterialId[]>(["Be", "diamond", "Si", "Au"]);
-  const toggle = (k: XRayMaterialId) => setSelected((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]));
+  const [plotted, setPlotted] = useURLState("plotted", "Be,diamond,Si,Au");
+  const selected = listFrom(plotted, IDS);
+  const toggle = (k: XRayMaterialId) => setPlotted(toggledList(plotted, IDS, k));
 
   const id = IDS.find((k) => k === materialRaw) ?? "Be";
   const mat = XRAY_MATERIALS[id];
@@ -136,7 +137,7 @@ export default function XRayOpticsPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-3">Model</h3>
+        <h2 className="text-lg font-semibold mb-3">Model</h2>
         <div className="text-sm text-legend space-y-2 font-mono">
           <p>δ = (r_e λ²/2π) Σ n_q f₁,q,   β = (r_e λ²/2π) Σ n_q f₂,q + (λ/4π) Σ n_q σ_inc,q</p>
           <p>θ_c = √(2δ),   μ = 4πβ/λ,   T = exp(−μt)</p>

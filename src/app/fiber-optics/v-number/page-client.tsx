@@ -104,7 +104,7 @@ export default function VNumberCalculator() {
       </div>
 
       <div className="bg-module rounded-lg p-4 border border-seam">
-        <h3 className="text-lg font-semibold mb-3">V-Number vs Wavelength</h3>
+        <h2 className="text-lg font-semibold mb-3">V-Number vs Wavelength</h2>
         <ChartPanel bare data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           xaxis: { title: "Wavelength (nm)", gridcolor: "#374151", color: "#9ca3af" },

@@ -70,7 +70,7 @@ export default function SnowAttenuationPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-3">Specific attenuation at {wavelength} nm</h3>
+        <h2 className="text-lg font-semibold mb-3">Specific attenuation at {wavelength} nm</h2>
         <ChartPanel bare data={plotData} layout={{
           xaxis: { title: "Snowfall rate (mm/h water equiv.)", color: "#9ca3af", gridcolor: "#374151" },
           yaxis: { title: "γ (dB/km)", color: "#9ca3af", gridcolor: "#374151" },
@@ -80,7 +80,7 @@ export default function SnowAttenuationPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
-        <h3 className="text-lg font-semibold">Model</h3>
+        <h2 className="text-lg font-semibold">Model</h2>
         <p className="font-mono">γ = a·S^b [dB/km];  dry: a = 5.42×10⁻⁵ λ + 5.4958776, b = 1.38;  wet: a = 1.023×10⁻⁴ λ + 3.7855466, b = 0.72</p>
         <p>
           An empirical law from the TU Graz FSO group (Sheikh Muhammad et al., ICTON 2005; Awan, PhD thesis 2010, eq. 3.29),

@@ -126,7 +126,7 @@ export default function SlowLightPage() {
       )}
 
       <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
-        <h3 className="text-lg font-semibold">Model</h3>
+        <h2 className="text-lg font-semibold">Model</h2>
         <p className="font-mono">τ = n_g L/c,   v_g = c/n_g,   Δν = c/(λ − Δλ/2) − c/(λ + Δλ/2)</p>
         <p className="font-mono">τ_res(Δ) = (G/2)·γ(γ² − Δ²)/(γ² + Δ²)²,   τ_res(0) = G/Γ,   γ = Γ/2 = π·FWHM</p>
         <p>

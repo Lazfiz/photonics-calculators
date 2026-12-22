@@ -114,7 +114,7 @@ export default function PMDPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-3">DGD Distribution (Maxwellian)</h3>
+          <h2 className="text-lg font-semibold mb-3">DGD Distribution (Maxwellian)</h2>
           <ChartPanel data={distributionData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             xaxis: { title: "DGD (ps)", color: "#9ca3af", gridcolor: "#374151" },
@@ -124,7 +124,7 @@ export default function PMDPage() {
           }} />
         </div>
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-3">Mean DGD / Bit Period vs Distance</h3>
+          <h2 className="text-lg font-semibold mb-3">Mean DGD / Bit Period vs Distance</h2>
           <ChartPanel data={distanceData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             xaxis: { title: "Distance (km)", color: "#9ca3af", gridcolor: "#374151" },
@@ -136,7 +136,7 @@ export default function PMDPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">⟨Δτ⟩ = PMD·√L,   f(Δτ) = √(2/π) Δτ²/σ³ · exp(−Δτ²/2σ²),   σ = ⟨Δτ⟩√(π/8)</p>
           <p className="font-mono">P(DGD &gt; Δτ) = erfc(u/√2) + √(2/π) u e^(−u²/2),   u = Δτ/σ</p>

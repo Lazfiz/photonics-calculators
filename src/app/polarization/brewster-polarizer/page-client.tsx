@@ -104,11 +104,11 @@ export default function BrewsterPolarizerPage() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">Transmittance and polarization against the angle of incidence ({m} plates)</h3>
+          <h2 className="text-sm text-legend-2 mb-2">Transmittance and polarization against the angle of incidence ({m} plates)</h2>
           <ChartPanel data={angleChart} layout={layout("Angle of incidence (°)", "Fraction")} />
         </div>
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">Degree of polarization at θ<sub>B</sub> against the number of plates</h3>
+          <h2 className="text-sm text-legend-2 mb-2">Degree of polarization at θ<sub>B</sub> against the number of plates</h2>
           <ChartPanel data={platesChart} layout={layout("Plates m", "Degree of polarization")} />
         </div>
       </div>

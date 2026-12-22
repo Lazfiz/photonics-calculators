@@ -104,7 +104,7 @@ export default function FogAttenuationPage() {
       )}
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-3">Specific attenuation at {wavelength} nm</h3>
+        <h2 className="text-lg font-semibold mb-3">Specific attenuation at {wavelength} nm</h2>
         <ChartPanel bare data={plotData} layout={{
           xaxis: { title: "Visibility (km)", color: "#9ca3af", gridcolor: "#374151", type: "log" },
           yaxis: { title: "Attenuation (dB/km)", color: "#9ca3af", gridcolor: "#374151", type: "log" },
@@ -114,7 +114,7 @@ export default function FogAttenuationPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
-        <h3 className="text-lg font-semibold">Model</h3>
+        <h2 className="text-lg font-semibold">Model</h2>
         <p className="font-mono">Kim, Kruse: σ = σ_R(λ) + [3.912/V − σ_R(550 nm)] · (λ/550 nm)^(−q)</p>
         <p className="font-mono">Al Naboulsi: σ = (0.11478λ + 3.8367)/V (advection), (0.18126λ² + 0.13709λ + 3.7502)/V (radiation)</p>
         <p>

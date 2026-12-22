@@ -126,7 +126,7 @@ export default function FiberCharacterizationPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-3">V-number vs Wavelength</h3>
+          <h2 className="text-lg font-semibold mb-3">V-number vs Wavelength</h2>
           <ChartPanel bare data={vNumberData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             xaxis: { title: "λ (nm)", color: "#9ca3af", gridcolor: "#374151" },
@@ -136,7 +136,7 @@ export default function FiberCharacterizationPage() {
           }} />
         </div>
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-3">Mode Field Diameter vs Wavelength</h3>
+          <h2 className="text-lg font-semibold mb-3">Mode Field Diameter vs Wavelength</h2>
           <ChartPanel bare data={mfdData} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
             xaxis: { title: "λ (nm)", color: "#9ca3af", gridcolor: "#374151" },
@@ -148,7 +148,7 @@ export default function FiberCharacterizationPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">V = 2πa·NA/λ,  NA = √(n₁² − n₂²),  λc = 2πa·NA/2.405</p>
           <p className="font-mono">w/a = 0.65 + 1.619/V^1.5 + 2.879/V^6,  A_eff = πw²,  γ = 2πn₂/(λA_eff)</p>

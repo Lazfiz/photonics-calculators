@@ -128,14 +128,14 @@ export default function Reconstruction3DPage() {
 
           <div className="grid gap-6 md:grid-cols-2 mb-6">
             <div className="bg-module rounded-lg p-4">
-              <h3 className="text-sm font-semibold mb-2">Resolution vs NA</h3>
+              <h2 className="text-sm font-semibold mb-2">Resolution vs NA</h2>
               <ChartPanel data={resolutionVsNA} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
                 xaxis: { title: "NA", gridcolor: "#374151" }, yaxis: { title: "FWHM (nm)", gridcolor: "#374151" },
                 margin: { t: 30, r: 20, b: 50, l: 70 }, legend: { font: { size: 9 } },
               }} />
             </div>
             <div className="bg-module rounded-lg p-4">
-              <h3 className="text-sm font-semibold mb-2">Voxel Count vs Z-Step</h3>
+              <h2 className="text-sm font-semibold mb-2">Voxel Count vs Z-Step</h2>
               <ChartPanel data={samplingChart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
                 xaxis: { title: "Z-Step (µm)", type: "log", gridcolor: "#374151" }, yaxis: { title: "Voxels (Millions)", gridcolor: "#374151" },
                 margin: { t: 30, r: 20, b: 50, l: 70 },
@@ -144,7 +144,7 @@ export default function Reconstruction3DPage() {
           </div>
 
           <div className="bg-module rounded-lg p-4 mb-6">
-            <h3 className="text-sm font-semibold mb-2">Method Comparison</h3>
+            <h2 className="text-sm font-semibold mb-2">Method Comparison</h2>
             <ChartPanel data={methodCompare} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
               xaxis: { title: "Method" }, yaxis: { title: "FWHM (nm)", gridcolor: "#374151" },
               margin: { t: 30, r: 20, b: 50, l: 60 }, barmode: "group",
@@ -154,7 +154,7 @@ export default function Reconstruction3DPage() {
       )}
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-3">Key Formulas</h3>
+        <h2 className="text-lg font-semibold mb-3">Key Formulas</h2>
         <div className="space-y-2 text-sm text-legend font-mono">
           <p><span className="text-legend">Lateral (widefield, light sheet):</span> FWHM = 0.514 λ/NA</p>
           <p><span className="text-legend">Axial (widefield):</span> FWHM = 0.886 λ/(n − √(n² − NA²))</p>

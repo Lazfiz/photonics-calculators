@@ -2,6 +2,7 @@
 
 import ChartPanel from "../../../components/chart-panel";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { DEAD_TIME_MODELS, countLoss, measuredRate, parseDeadTimeModel } from "../../../physics/detectors/dead-time";
 import { spadDeadTimeSummary } from "../../../physics/detectors/spad-dead-time";
@@ -81,7 +82,7 @@ export default function SpadDeadTimePage() {
         )}
       </div>
 
-      <div className="bg-module border border-seam rounded-lg p-4 mb-6 overflow-x-auto">
+      <ScrollRegion label="Pile-up correction" className="bg-module border border-seam rounded-lg p-4 mb-6 overflow-x-auto">
         <h3 className="text-sm font-semibold mb-3">Pile-up Correction Table (τ = {deadTime} ns)</h3>
         <table className="text-sm text-legend w-full">
           <thead><tr className="text-legend-2 border-b border-legend-3/35">
@@ -101,7 +102,7 @@ export default function SpadDeadTimePage() {
             </tr>
           ))}</tbody>
         </table>
-      </div>
+      </ScrollRegion>
 
       <div className="grid gap-6 md:grid-cols-2">
         <div className="bg-module border border-seam rounded-lg p-4">

@@ -38,12 +38,12 @@ The same page states at 390 px: no number field shows a link's value outside its
 errors, no unnamed control. Six fields can still hold a value outside a limit that another field moved, as before.
 100 worked-example links and 200 other links inside the ranges open unchanged.
 
-## Left for the owner
+## The four open points, closed afterwards
 
-- **Headings.** 152 pages go from the page title (h1) to an h3, mostly the chart titles. This is best practice, not a WCAG
-  failure, and a fix touches the shared chart components.
-- **Wide tables on a phone.** On 28 pages axe asks for keyboard access to a table that scrolls sideways. Current Chrome and
-  Firefox give it by themselves; Safari may not (not tested). A `tabindex` would add a stop on every screen size.
-- **Same colour twice.** semiconductor-bandgap draws Ge and InGaAs in the same colour, so the two curves can't be told apart.
-- **Display choices not in the link.** x-ray-optics (materials plotted), polarizer-types (rows shown), apodization-comparison
-  (windows and dB range), lambert-beer-law (which variable is swept). No single result is lost.
+- **Headings.** The first headings below a page's title are now h2, the chart titles included, on every page.
+- **Wide tables on a phone.** `ScrollRegion` holds every table that can scroll sideways. While it scrolls it can be reached
+  with the keyboard and has a name; where the table fits, nothing is added, so a laptop gets no extra tab stop.
+- **Same colour twice.** Ge has its own colour on semiconductor-bandgap. Any selection of up to seven materials is distinct;
+  from eight on, the chart palette repeats a colour, as before.
+- **Display choices in the link.** x-ray-optics `plotted`, polarizer-types `types`, apodization-comparison `windows` and
+  `viewDb`, lambert-beer-law `sweep`. The API lists them as display only; its outputs are the same.

@@ -5,6 +5,7 @@ import ChartPanel from "../../../components/chart-panel";
 import ResultCard from "../../../components/result-card";
 import TransmissionBands from "../../../components/transmission-bands";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import {
   WINDOW_MATERIALS, fresnelLimitTransmission, hasFormula, surfaceReflectance, transmits, windowIndex, type WindowMaterialId,
@@ -100,7 +101,7 @@ export default function TransparencyRangePage() {
       </div>
 
       <div className="bg-module rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-3">{WINDOW_MATERIALS[material].name}: T_max and n across its bands</h3>
+        <h2 className="text-lg font-semibold mb-3">{WINDOW_MATERIALS[material].name}: T_max and n across its bands</h2>
         {chart.length ? (
           <ChartPanel data={chart} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
@@ -115,13 +116,13 @@ export default function TransparencyRangePage() {
       </div>
 
       <div className="bg-module rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-3">Transmission Bands</h3>
+        <h2 className="text-lg font-semibold mb-3">Transmission Bands</h2>
         <TransmissionBands markerUm={um}
           rows={rows.map((r) => ({ key: r.id, name: r.m.name.split(" (")[0], selected: r.id === material, bands: r.m.bands.map(([lo, hi]) => [lo * 1e6, hi * 1e6] as const) }))} />
       </div>
 
-      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
-        <h3 className="text-lg font-semibold mb-3">All materials at {um} µm</h3>
+      <ScrollRegion label="All materials" className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
+        <h2 className="text-lg font-semibold mb-3">All materials at {um} µm</h2>
         <table className="w-full text-sm">
           <thead className="text-legend-2 text-left">
             <tr><th className="py-1 pr-3">Material</th><th className="py-1 pr-3">Band</th><th className="py-1 pr-3">n</th><th className="py-1">T_max</th></tr>
@@ -139,10 +140,10 @@ export default function TransparencyRangePage() {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">R = ((n − 1)/(n + 1))²,  T_max = (1 − R)/(1 + R) = 2n/(n² + 1)</p>
           <p>

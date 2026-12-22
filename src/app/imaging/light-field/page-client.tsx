@@ -80,7 +80,7 @@ export default function LightFieldPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="space-y-2 text-legend text-sm">
           <p>
             A microlens array sits at the objective&apos;s image plane and the sensor one microlens focal length behind
@@ -103,7 +103,7 @@ export default function LightFieldPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Spatial–axial trade-off vs microlens pitch</h3>
+        <h2 className="text-lg font-semibold mb-2">Spatial–axial trade-off vs microlens pitch</h2>
         <ChartPanel bare data={chart} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#ccc" },
           xaxis: { title: "Microlens pitch W (µm)", gridcolor: "#333", type: "log" },

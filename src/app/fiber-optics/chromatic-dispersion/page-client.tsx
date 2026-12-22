@@ -134,7 +134,7 @@ export default function ChromaticDispersionPage() {
       </div>
 
       <div className="bg-module rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Dispersion vs Wavelength</h3>
+        <h2 className="text-lg font-semibold mb-3">Dispersion vs Wavelength</h2>
         <ChartPanel data={spectralData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           xaxis: { title: "Wavelength (nm)", gridcolor: "#374151", color: "#9ca3af" },
@@ -145,7 +145,7 @@ export default function ChromaticDispersionPage() {
       </div>
 
       <div className="bg-module rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Pulse Width & Penalty vs Length</h3>
+        <h2 className="text-lg font-semibold mb-3">Pulse Width & Penalty vs Length</h2>
         <ChartPanel data={lengthData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           xaxis: { title: "Length (km)", gridcolor: "#374151", color: "#9ca3af" },
@@ -157,7 +157,7 @@ export default function ChromaticDispersionPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Key Formulas</h3>
+        <h2 className="text-lg font-semibold mb-2">Key Formulas</h2>
         <div className="text-sm text-legend space-y-2 font-mono">
           <p>D(λ) = (S₀/4)(λ − λ₀⁴/λ³)  [ITU-T G.652; S₀ ≤ 0.092, 1300 ≤ λ₀ ≤ 1324 nm]</p>
           <p>β₂ = −λ²D/(2πc),  β₃ = (λ²/2πc)²(S + 2D/λ)</p>

@@ -110,12 +110,12 @@ export default function GiresTournoisPage() {
       </div>
 
       <div className="bg-module rounded-lg p-4 mb-8">
-        <h3 className="text-sm text-legend-2 mb-2">Phase & GDD vs Wavelength</h3>
+        <h2 className="text-sm text-legend-2 mb-2">Phase & GDD vs Wavelength</h2>
         <ChartPanel data={chartData} layout={layout1} />
       </div>
 
       <div className="bg-module rounded-lg p-4">
-        <h3 className="text-sm text-legend-2 mb-2">Group Delay</h3>
+        <h2 className="text-sm text-legend-2 mb-2">Group Delay</h2>
         <ChartPanel data={gdData} layout={layout2} />
       </div>
     </>

@@ -8,6 +8,7 @@ import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import LaserSafetySuiteLinks from "../../../components/laser-safety-suite-links";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import {
   averagedOnly, exposureLimit, eyeLimits, limitingAperture, limitMaxPower, T_MAX, T_MIN,
@@ -97,7 +98,7 @@ export default function MPEPage() {
             <ResultCard label="Max power, narrow beam" value={fmtPower(narrow.pMax)} subtext={`All of it inside the aperture; ${LIMIT_LABELS[narrow.limit.kind].toLowerCase()}`} />
           </div>
 
-          <div className="overflow-x-auto mb-6">
+          <ScrollRegion label="Exposure limits" className="overflow-x-auto mb-6">
             <table className="w-full text-sm text-left text-legend">
               <thead className="text-legend-2 border-b border-seam">
                 <tr>
@@ -125,7 +126,7 @@ export default function MPEPage() {
               exposure up to t (a limit can step down at a joint, e.g. at 10 s). Powers assume the beam fills the aperture; a beam under 1 mm (1/e) on the cornea below 0.35 s, or on the skin, is held to its peak instead (ICNIRP 2013 Table 5 note c). For a given beam size see{" "}
               <Link href="/laser-safety/exposure-duration" className={linkClass}>exposure duration</Link>.
             </p>
-          </div>
+          </ScrollRegion>
 
           <div className="bg-module rounded-lg p-4 mb-6">
             <ChartPanel

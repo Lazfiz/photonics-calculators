@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import ChartPanel from "../../../components/chart-panel";
 
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
+import { listFrom, toggledList } from "../../../lib/list-param";
 import { WINDOWS, lineShapeDb, windowSamples, type WindowName } from "../../../physics/spectroscopy/apodization-comparison";
 
 const colors: Record<WindowName, string> = {
@@ -19,16 +20,20 @@ const colors: Record<WindowName, string> = {
   kaiser: "#f472b6",
 };
 
+const NAMES = Object.keys(WINDOWS) as WindowName[];
+const DEFAULT_WINDOWS = "boxcar,hanning,blackman,blackman-harris,gaussian";
+
 export default function ApodizationComparisonPage() {
-  const [selected, setSelected] = useState<Set<WindowName>>(new Set(["boxcar", "hanning", "blackman", "blackman-harris", "gaussian"]));
+  const [windowsRaw, setWindows] = useURLState("windows", DEFAULT_WINDOWS);
+  // At least one window stays on the chart.
+  const shown = listFrom(windowsRaw, NAMES).length > 0 ? windowsRaw : DEFAULT_WINDOWS;
+  const selected = useMemo(() => listFrom(shown, NAMES), [shown]);
   const [nPoints, setNPoints] = useURLState("nPoints", 512, { min: 16, max: 2048 });
-  const [viewDb, setViewDb] = useState(-120);
+  const [viewDb, setViewDb] = useURLState("viewDb", -120, { min: -200, max: -10 });
 
   const toggle = (w: WindowName) => {
-    const s = new Set(selected);
-    if (s.has(w)) s.delete(w);
-    else s.add(w);
-    if (s.size > 0) setSelected(s);
+    const next = toggledList(shown, NAMES, w);
+    if (next) setWindows(next);
   };
 
   const chartData = useMemo(() => {
@@ -56,9 +61,9 @@ export default function ApodizationComparisonPage() {
       </div>
 
       <div className="flex flex-wrap gap-2 mb-8">
-        {(Object.keys(WINDOWS) as WindowName[]).map(w => (
-          <button key={w} onClick={() => toggle(w)} aria-pressed={selected.has(w)}
-            className={`px-3 py-1.5 rounded text-sm font-mono border ${selected.has(w) ? "border-phosphor-dim bg-phosphor/10 text-legend" : "border-legend-3/35 bg-module text-legend-2"}`}>
+        {NAMES.map(w => (
+          <button key={w} onClick={() => toggle(w)} aria-pressed={selected.includes(w)}
+            className={`px-3 py-1.5 rounded text-sm font-mono border ${selected.includes(w) ? "border-phosphor-dim bg-phosphor/10 text-legend" : "border-legend-3/35 bg-module text-legend-2"}`}>
             {WINDOWS[w].label} ({WINDOWS[w].sidelobeDb} dB, ENBW {WINDOWS[w].enbw.toFixed(2)})
           </button>
         ))}

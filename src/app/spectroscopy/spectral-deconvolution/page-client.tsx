@@ -3,6 +3,7 @@
 import SimpleLineChart from "../../../components/simple-line-chart";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { hc_eV_nm } from "../../../physics/constants";
 import {
@@ -176,7 +177,7 @@ function BandModel(props: {
       )}
 
       {validWindow && (
-        <div className="overflow-x-auto mb-6">
+        <ScrollRegion label="Fitted peaks" className="overflow-x-auto mb-6">
           <table className="w-full text-sm text-legend">
             <caption className="text-left text-legend-2 mb-2">Peaks: true values and the least-squares heights fitted to the simulated data (± 1 standard error)</caption>
             <thead>
@@ -201,11 +202,11 @@ function BandModel(props: {
             </tbody>
           </table>
           {!fit && <p className="mt-2 text-sm text-signal">The heights can&apos;t be separated: two peaks share a centre and width, or a peak has no samples under it.</p>}
-        </div>
+        </ScrollRegion>
       )}
 
       {validWindow && pairs.length > 0 && (
-        <div className="overflow-x-auto mb-6">
+        <ScrollRegion label="Neighbouring peaks" className="overflow-x-auto mb-6">
           <table className="w-full text-sm text-legend">
             <caption className="text-left text-legend-2 mb-2">Neighbouring peaks</caption>
             <thead>
@@ -224,7 +225,7 @@ function BandModel(props: {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       )}
 
       {series.length > 0 && <SimpleLineChart title="Band model and simulated spectrum" xLabel="x (the unit of the centres and widths)" yLabel="Intensity (a.u.)" series={series} />}

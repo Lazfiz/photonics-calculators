@@ -141,7 +141,7 @@ export default function OrthoscopicPage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">Transmission at 550 nm against stage rotation</h3>
+          <h2 className="text-sm text-legend-2 mb-2">Transmission at 550 nm against stage rotation</h2>
           <ChartPanel bare
             data={[
               { x: curve.stage, y: curve.T, type: "scatter", mode: "lines", name: "T(ρ)", line: { color: "#60a5fa", width: 2 } },
@@ -162,7 +162,7 @@ export default function OrthoscopicPage() {
         </div>
 
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-3">Michel-Lévy colours, crossed polars, section at 45°</h3>
+          <h2 className="text-sm text-legend-2 mb-3">Michel-Lévy colours, crossed polars, section at 45°</h2>
           <div className="relative pt-5">
             <div className="flex h-12 rounded overflow-hidden border border-legend-3/35" role="img" aria-label={`Interference colours for retardances from 0 to ${STRIP_MAX_NM} nm; the marker is at ${fix(R550 * 1e9, 0)} nm`}>
               {strip.map((c, i) => <div key={i} className="flex-1" style={{ backgroundColor: c }} />)}

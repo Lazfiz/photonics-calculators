@@ -92,7 +92,7 @@ export default function PointingLossPage() {
       <SimpleLineChart title={`Loss vs jitter at ${range} km`} xLabel="Jitter σ per axis (µrad)" yLabel="Loss (dB)" series={series} />
 
       <div className="bg-module border border-seam rounded-lg p-4 mt-6 text-sm text-legend space-y-2">
-        <h3 className="text-lg font-semibold">Model</h3>
+        <h2 className="text-lg font-semibold">Model</h2>
         <p className="font-mono">w(z) = w₀√(1 + (z/z_R)²),   z_R = πw₀²/λ,   η₀ = 1 − exp(−2a²/w²)</p>
         <p className="font-mono">⟨η⟩ = 1 − Q₁(b/σ_t, a/σ_t),   σ_t² = w²/4 + s²,   b = θ_b z,   s = σ_θ z</p>
         <p>

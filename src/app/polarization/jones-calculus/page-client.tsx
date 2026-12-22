@@ -17,6 +17,7 @@ import {
   type JonesMatrix,
 } from "../../../physics/polarization/jones";
 import { CONVENTION_NOTE, degOrDash, fix, stateLabel } from "../../../components/polarization-format";
+import ScrollRegion from "../../../components/scroll-region";
 import { ellipseAngles } from "../../../physics/polarization/stokes";
 
 type ElementType = JonesCalculusElementType;
@@ -186,7 +187,7 @@ export default function JonesCalculusPage() {
           </p>
           <p className="mb-4 text-xs text-legend-3">{CONVENTION_NOTE}</p>
 
-          <div className="overflow-x-auto">
+          <ScrollRegion label="State after each element" className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-legend-3/35">
@@ -212,7 +213,7 @@ export default function JonesCalculusPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollRegion>
         </div>
       </div>
     </>

@@ -1,4 +1,5 @@
 import { fmtEnergy, fmtNum, fmtPower, LIMIT_LABELS } from "./eye-limit-labels";
+import ScrollRegion from "./scroll-region";
 import type { TrainLimit } from "../physics/laser-safety/pulse-train";
 
 const fmtCount = (n: number) => (n >= 1e5 ? n.toExponential(2) : n.toLocaleString("en-US"));
@@ -34,7 +35,7 @@ export default function PulseTrainTable({
   const cell = (on: boolean) => `py-2 pr-4 ${on ? "font-semibold text-legend" : ""}`;
   // A limit that doesn't apply within the exposure (the photochemical one before 10 s) has no binding rule.
   return (
-    <div className="overflow-x-auto mb-4">
+    <ScrollRegion label="Exposure limits" className="overflow-x-auto mb-4">
       <table className="w-full text-sm text-left text-legend">
         <thead className="text-legend-2 border-b border-seam">
           <tr>
@@ -97,6 +98,6 @@ export default function PulseTrainTable({
         {w.note}{" "}Rule 3 applies to the retinal thermal limit only; &quot;—&quot; means the rule doesn&apos;t apply (rule 2
         needs two {w.plural}).
       </p>
-    </div>
+    </ScrollRegion>
   );
 }

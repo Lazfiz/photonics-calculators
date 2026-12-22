@@ -134,7 +134,7 @@ export default function MultiCoreFiberCalculator() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Crosstalk vs Core Pitch ({fiberLength} km, R_b = {bendRadius} mm)</h3>
+        <h2 className="text-lg font-semibold mb-3">Crosstalk vs Core Pitch ({fiberLength} km, R_b = {bendRadius} mm)</h2>
         <ChartPanel bare data={plotData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -146,7 +146,7 @@ export default function MultiCoreFiberCalculator() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">κ = (NA/(n₁a)) · (U²/V³) · K₀(WΛ/a) / K₁²(W)</p>
           <p className="font-mono">h̄ = 2κ²d · Re[1/√((1 + i dΔβ)² + (dβΛ/R_b)²)]  →  2κ²R_b/(βΛ) for Δβ = 0, d ≫ R_b/(βΛ)</p>

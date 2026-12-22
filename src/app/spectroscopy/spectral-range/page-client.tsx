@@ -135,11 +135,11 @@ export default function SpectralRangePage() {
           {charts && (
             <>
               <div className="bg-module rounded-lg p-4 mb-6">
-                <h3 className="text-lg font-semibold mb-3">Wavelength Across the Detector</h3>
+                <h2 className="text-lg font-semibold mb-3">Wavelength Across the Detector</h2>
                 <ChartPanel data={charts.across} layout={chartLayout("Position on detector (mm)", "Wavelength (nm)")} />
               </div>
               <div className="bg-module rounded-lg p-4 mb-6">
-                <h3 className="text-lg font-semibold mb-3">Spectral Range vs Groove Density</h3>
+                <h2 className="text-lg font-semibold mb-3">Spectral Range vs Groove Density</h2>
                 <ChartPanel data={charts.vsDensity} layout={chartLayout("Groove density (lines/mm)", "Spectral range (nm)")} />
               </div>
             </>
@@ -148,7 +148,7 @@ export default function SpectralRangePage() {
       )}
 
       <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
-        <h3 className="text-lg font-semibold">Model</h3>
+        <h2 className="text-lg font-semibold">Model</h2>
         <p className="font-mono">mλ_c = 2d·cos(D_v/2)·sin ψ,   α = ψ + D_v/2,   β₀ = ψ − D_v/2,   β(x) = β₀ + atan(x/f)</p>
         <p className="font-mono">δλ_slit = w·d·cos α/(m·f),   δλ_pixel = 2p·d·cos β₀/(m·f),   δλ_diff = λ/(mN)</p>
         <p>

@@ -98,7 +98,7 @@ export default function ThreePhotonMicroscopyPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Formulas (textbook approximation)</h3>
+        <h2 className="text-lg font-semibold mb-3">Formulas (textbook approximation)</h2>
         <div className="space-y-2 text-legend text-sm">
           <p className="font-mono">I ≈ exp(−2r²/w² − 2z²/w_z²), w = 2ω_xy, w_z = 2ω_z (Zipfel radii)</p>
           <p className="font-mono">FWHM of I^k = 2√(2 ln 2/k)·ω, so 3P = 2P × √(2/3)</p>

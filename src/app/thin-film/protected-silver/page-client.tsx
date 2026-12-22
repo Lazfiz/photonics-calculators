@@ -80,7 +80,7 @@ export default function ProtectedSilverPage() {
       )}
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-6">
-        <h3 className="text-sm font-semibold text-legend mb-2">Silver model</h3>
+        <h2 className="text-sm font-semibold text-legend mb-2">Silver model</h2>
         <p className="text-sm text-legend">
           Ag uses the n, k Yang et al. (2015) measured on template-stripped silver, which include the interband edge: R falls to about
           4 % near 310 nm and is under 80 % below about 350 nm, so silver is a poor UV mirror. The overcoat and adhesion layers are lossless with constant

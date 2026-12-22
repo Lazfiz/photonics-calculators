@@ -83,7 +83,7 @@ export default function CoatingStressPage() {
         </p>
       )}
 
-      <h3 className="text-lg font-semibold mb-3 text-legend">Curvature vs Number of Layers</h3>
+      <h2 className="text-lg font-semibold mb-3 text-legend">Curvature vs Number of Layers</h2>
       <ChartPanel data={layerData} layout={{
         paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#9ca3af" },
         xaxis: { title: "Number of layers", gridcolor: "#374151" },
@@ -93,7 +93,7 @@ export default function CoatingStressPage() {
         legend: { x: 0.02, y: 0.98 },
       }} />
 
-      <h3 className="text-lg font-semibold mb-3 mt-6 text-legend">Curvature vs Layer Thickness ({numLayers} layers)</h3>
+      <h2 className="text-lg font-semibold mb-3 mt-6 text-legend">Curvature vs Layer Thickness ({numLayers} layers)</h2>
       <ChartPanel data={thicknessData} layout={{
         paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#9ca3af" },
         xaxis: { title: "Layer thickness (nm)", gridcolor: "#374151" },
@@ -102,7 +102,7 @@ export default function CoatingStressPage() {
       }} />
 
       <div className="bg-module border border-seam rounded-lg p-4 mt-8">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">κ = 6 σ<sub>f</sub> d<sub>f</sub> N (1 − ν<sub>s</sub>) / (E<sub>s</sub> t<sub>s</sub>²)</p>
           <p>

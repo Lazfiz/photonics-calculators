@@ -3,6 +3,7 @@
 import SimpleLineChart from "../../../components/simple-line-chart";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { abs2 } from "../../../physics/complex";
 import {
@@ -90,8 +91,8 @@ export default function SumFrequencyGenPage() {
 
       <SimpleLineChart title="SFG intensity vs IR wavenumber" xLabel="IR wavenumber (cm⁻¹)" yLabel="|χ⁽²⁾|² (arb. units)" series={series} />
 
-      <div className="bg-module rounded-lg p-4 mt-6 mb-6 overflow-x-auto">
-        <h3 className="text-lg font-semibold mb-2">Resonances and where their peaks appear</h3>
+      <ScrollRegion label="Resonances and their peaks" className="bg-module rounded-lg p-4 mt-6 mb-6 overflow-x-auto">
+        <h2 className="text-lg font-semibold mb-2">Resonances and where their peaks appear</h2>
         <table className="w-full text-sm text-legend">
           <thead>
             <tr className="text-left text-legend-2">
@@ -126,7 +127,7 @@ export default function SumFrequencyGenPage() {
           (Tang et al. 2020). The nearest peak can belong to a neighbouring
           mode when lines overlap.
         </p>
-      </div>
+      </ScrollRegion>
 
       <div className="bg-module rounded-lg p-4 text-sm text-legend space-y-1">
         <p className="font-mono text-legend">1/λ_SFG = 1/λ_vis + ν̃_IR (ω_SFG = ω_vis + ω_IR)</p>

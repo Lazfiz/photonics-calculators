@@ -149,19 +149,19 @@ export default function PhotorefractivePage() {
 
       {angleChart.length > 0 && (
         <div className="bg-module rounded-lg p-4 mb-6">
-          <h3 className="text-lg font-semibold mb-3">Gain against crossing angle</h3>
+          <h2 className="text-lg font-semibold mb-3">Gain against crossing angle</h2>
           <ChartPanel data={angleChart} layout={{ ...layout("Full crossing angle 2θ outside (°)", "Γ (cm⁻¹)"), xaxis: { title: "Full crossing angle 2θ outside (°)", gridcolor: "#374151", type: "log" } }} />
         </div>
       )}
       {betaChart.length > 0 && (
         <div className="bg-module rounded-lg p-4 mb-6">
-          <h3 className="text-lg font-semibold mb-3">Gain against grating direction</h3>
+          <h2 className="text-lg font-semibold mb-3">Gain against grating direction</h2>
           <ChartPanel data={betaChart} layout={layout("Angle β between K and c (°)", "Γ (cm⁻¹)")} />
         </div>
       )}
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">E_sc = E_D / (1 + E_D/E_q),  Γ = 2π n³ r_eff E_sc / (λ cos θ)</p>
           <p>

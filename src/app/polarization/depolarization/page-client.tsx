@@ -129,7 +129,7 @@ export default function DepolarizationPage() {
         </div>
       )}
 
-      <h3 className="text-sm text-legend-2 mb-2">Input Stokes vector</h3>
+      <h2 className="text-sm text-legend-2 mb-2">Input Stokes vector</h2>
       <div role="group" aria-label="Input presets" className="flex flex-wrap gap-2 mb-3">
         {PRESETS.map((p) => (
           <button key={p.label} className={tab(p.S.every((v, i) => Math.abs(v - Sin[i]) < 1e-9))}
@@ -160,7 +160,7 @@ export default function DepolarizationPage() {
             )}
           </div>
           <div className="bg-module border border-seam rounded-lg p-4">
-            <h3 className="text-sm text-legend-2 mb-2">{spectral ? "Output DOP against plate thickness" : "Output DOP against d"}</h3>
+            <h2 className="text-sm text-legend-2 mb-2">{spectral ? "Output DOP against plate thickness" : "Output DOP against d"}</h2>
             <ChartPanel bare data={chart} layout={layout(spectral ? "Plate thickness (mm)" : "Depolarizer d")} />
             <p className="text-xs text-legend-3 mt-2">
               {spectral

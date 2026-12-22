@@ -164,7 +164,7 @@ export default function FiberBandwidthPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Bit-Rate Limit vs Distance</h3>
+        <h2 className="text-lg font-semibold mb-3">Bit-Rate Limit vs Distance</h2>
         <ChartPanel bare data={limitVsLength} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           xaxis: { title: "Distance (km)", type: "log", ...axis },
@@ -175,7 +175,7 @@ export default function FiberBandwidthPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Maximum Reach by Data Rate</h3>
+        <h2 className="text-lg font-semibold mb-3">Maximum Reach by Data Rate</h2>
         <ChartPanel bare data={reachData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           xaxis: { title: "Data Rate (Gb/s)", type: "category", ...axis },
@@ -187,7 +187,7 @@ export default function FiberBandwidthPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Key Formulas</h3>
+        <h2 className="text-lg font-semibold mb-2">Key Formulas</h2>
         <div className="text-sm text-legend space-y-2 font-mono">
           <p>D(λ) = (S₀/4)(λ − λ₀⁴/λ³)</p>
           <p>σ_CD² ≈ (|D|Lσ_λ)² + |β₂|L  [input pulse width chosen to minimise σ; β₃ also included]</p>

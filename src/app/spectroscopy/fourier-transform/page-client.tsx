@@ -77,7 +77,7 @@ export default function FourierTransformPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
-        <h3 className="text-lg font-semibold">Model</h3>
+        <h2 className="text-lg font-semibold">Model</h2>
         <p className="font-mono">X_k = Σ wₙxₙ e^(−2πikn/N),   amplitude = 2|X_k|/Σwₙ,   f_k = k·f_s/N</p>
         <p className="font-mono">noise floor (RMS) = 2σ√(Σwₙ²)/Σwₙ = {fmt(floor)}</p>
         <p>

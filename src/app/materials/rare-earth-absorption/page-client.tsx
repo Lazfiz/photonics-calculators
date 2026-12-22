@@ -2,6 +2,7 @@
 
 import SimpleLineChart from "../../../components/simple-line-chart";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { DOPANT_PRESETS, SILICA_DENSITY } from "../../../physics/fiber-optics/doped-fiber-gain";
 import { DOPANT_LINES, SIGMA_UNIT, dopantAbsorption, dopantLineAbsorption, type DopantLine } from "../../../physics/materials/dopant-absorption";
@@ -91,7 +92,7 @@ export default function RareEarthAbsorptionPage() {
         <SimpleLineChart bare title={`${ion.name}: transmission against path length`} xLabel="Path Length (m)" yLabel="Transmitted (%)" series={series} />
       </div>
 
-      <div className="bg-module border border-seam rounded-lg p-4 mb-8 overflow-x-auto">
+      <ScrollRegion label="Preset cross-sections" className="bg-module border border-seam rounded-lg p-4 mb-8 overflow-x-auto">
         <h2 className="text-lg font-semibold mb-3">Preset Cross-Sections</h2>
         <table className="w-full text-sm">
           <thead>
@@ -111,7 +112,7 @@ export default function RareEarthAbsorptionPage() {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
 
       <div className="bg-module border border-seam rounded-lg p-4">
         <h3 className="text-lg font-semibold mb-3">Model</h3>

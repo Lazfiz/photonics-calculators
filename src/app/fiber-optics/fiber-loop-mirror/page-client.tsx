@@ -76,7 +76,7 @@ export default function FiberLoopMirrorPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Formulas</h3>
+        <h2 className="text-lg font-semibold mb-3">Formulas</h2>
         <div className="text-sm text-legend space-y-2 font-mono">
           <p>Isotropic loop: R = 4k(1 − k)·τ, T = (1 − 2k)²·τ; k = ½ reflects everything</p>
           <p>PM section, axes exchanged between directions: Δφ = 2πBL/λ</p>

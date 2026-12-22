@@ -111,11 +111,11 @@ export default function PolymerPolarizerPage() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">Principal transmittances against film thickness (log₁₀)</h3>
+          <h2 className="text-sm text-legend-2 mb-2">Principal transmittances against film thickness (log₁₀)</h2>
           <ChartPanel bare data={thicknessChart} layout={layout("Thickness (µm)", "log₁₀ k")} />
         </div>
         <div className="bg-module border border-seam rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">Extinction against pass transmittance as the film thickens</h3>
+          <h2 className="text-sm text-legend-2 mb-2">Extinction against pass transmittance as the film thickens</h2>
           <ChartPanel bare data={tradeOff} layout={layout("k₁ (%)", "Extinction ratio (dB)")} />
         </div>
       </div>

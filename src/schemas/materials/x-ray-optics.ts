@@ -8,6 +8,9 @@ const CXRO = "Gullikson E. M., Center for X-Ray Optics (CXRO), 'Index of refract
   "transmission, and reflection at E = 50–30,000 eV, Z = 1–92. At. Data Nucl. Data Tables 54, 181, doi:10.1006/adnd.1993.1013; " +
   "n = 1 − δ − iβ, δ and β in the calculator's printed output, β including Compton scattering.";
 
+/** The materials the charts show at first. */
+const DEFAULT_PLOTTED = "Be,diamond,Si,Au";
+
 export default defineSchema({
   href: "/materials/x-ray-optics",
   choices: [
@@ -16,6 +19,15 @@ export default defineSchema({
       label: "Material",
       options: IDS.map((id) => ({ value: id, label: XRAY_MATERIALS[id].label })),
       default: "Be",
+    },
+    {
+      key: "plotted",
+      label: "Materials on the charts (display only; no effect on the outputs)",
+      options: [
+        { value: DEFAULT_PLOTTED, label: "Be, diamond, Si, Au" },
+        ...IDS.map((id) => ({ value: id, label: XRAY_MATERIALS[id].label })),
+      ],
+      default: DEFAULT_PLOTTED,
     },
   ],
   inputs: [

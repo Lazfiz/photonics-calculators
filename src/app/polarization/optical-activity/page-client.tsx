@@ -182,7 +182,7 @@ export default function OpticalActivityPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-sm text-legend-2 mb-2">Specific rotation against wavelength at 20 °C</h3>
+        <h2 className="text-sm text-legend-2 mb-2">Specific rotation against wavelength at 20 °C</h2>
         <ChartPanel bare data={chart} layout={layout} />
         <p className="text-xs text-legend-3 mt-2">
           {substance === "sucrose" ? `NIST SRM 17e ICUMSA curve over ${fix(SUC_LO, 1)}–${fix(SUC_HI, 1)} nm` : "Drude curve of the custom substance"}; the marker is the current wavelength.

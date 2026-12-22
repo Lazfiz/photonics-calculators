@@ -5,6 +5,7 @@ import ChartPanel from "../../../components/chart-panel";
 import { crystalNote } from "../../../components/crystal-select";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { CRYSTAL_IDS, UNIAXIAL_CRYSTALS, crystalIndices, crystalRange, type CrystalId } from "../../../physics/materials/uniaxial-data";
 
@@ -113,7 +114,7 @@ export default function BirefringentCrystalsPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-3">{shortName(crystal)}: nₒ and nₑ</h3>
+          <h2 className="text-lg font-semibold mb-3">{shortName(crystal)}: nₒ and nₑ</h2>
           <ChartPanel data={nChart} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: "Wavelength (nm)", gridcolor: "#374151" },
@@ -122,7 +123,7 @@ export default function BirefringentCrystalsPage() {
           }} />
         </div>
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-lg font-semibold mb-3">Birefringence Δn, all crystals</h3>
+          <h2 className="text-lg font-semibold mb-3">Birefringence Δn, all crystals</h2>
           <ChartPanel data={dnChart} layout={{
             paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: "Wavelength (nm)", gridcolor: "#374151" },
@@ -132,8 +133,8 @@ export default function BirefringentCrystalsPage() {
         </div>
       </div>
 
-      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
-        <h3 className="text-lg font-semibold mb-3">All crystals at {wavelength} nm</h3>
+      <ScrollRegion label="All crystals" className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
+        <h2 className="text-lg font-semibold mb-3">All crystals at {wavelength} nm</h2>
         <table className="w-full text-sm">
           <thead className="text-legend-2">
             <tr><th className="text-left pr-4">Crystal</th><th className="text-right pr-4">nₒ</th><th className="text-right pr-4">nₑ</th><th className="text-right pr-4">Δn</th><th className="text-right">Fit range (nm)</th></tr>
@@ -151,10 +152,10 @@ export default function BirefringentCrystalsPage() {
           </tbody>
         </table>
         <p className="text-xs text-legend-3 mt-2">&ldquo;—&rdquo;: the wavelength is outside that crystal&apos;s fit range.</p>
-      </div>
+      </ScrollRegion>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">Δn = nₑ − nₒ,  retardance = |Δn|·d/λ waves,  d(λ/2) = λ/(2|Δn|)</p>
           <p>

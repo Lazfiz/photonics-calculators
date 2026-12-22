@@ -73,7 +73,7 @@ export default function ConfocalPinholePage() {
           </div>
 
           <div className="bg-module border border-seam rounded-lg p-4 mb-6">
-            <h3 className="text-lg font-semibold mb-2">Model</h3>
+            <h2 className="text-lg font-semibold mb-2">Model</h2>
             <div className="text-sm text-legend space-y-1 font-mono">
               <p>1 AU = 1.22 λ/NA at the sample, × M at the pinhole</p>
               <p>Throughput = 1 − J₀²(v) − J₁²(v), v = 3.832 × pinhole (AU)</p>

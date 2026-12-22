@@ -6,6 +6,7 @@ import ChartPanel from "../../../components/chart-panel";
 import { finiteXY, fmtEnergy, fmtNum, LIMIT_LABELS } from "../../../components/eye-limit-labels";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { eyeSafeTrain, maxPulseEnergy, type PulseRule } from "../../../physics/laser-safety/pulse-train";
 
@@ -55,7 +56,7 @@ export default function EyeSafeWavelengthPage() {
       </div>
       {overlap ? <p className="text-signal mb-4">The pulses overlap (repetition rate × pulse width above 1), so only one pulse is evaluated.</p> : null}
 
-      <div className="overflow-x-auto mb-4">
+      <ScrollRegion label="Eye limits by laser" className="overflow-x-auto mb-4">
         <table className="w-full text-sm text-left text-legend">
           <thead className="text-legend-2 border-b border-seam">
             <tr>
@@ -80,7 +81,7 @@ export default function EyeSafeWavelengthPage() {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
 
       <p className="text-sm text-legend-2 mb-8">
         Why 1.4–2.6 µm is called &quot;eye-safe&quot;: up to 1400 nm the eye focuses the beam on the retina, so the

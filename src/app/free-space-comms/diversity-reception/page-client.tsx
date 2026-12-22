@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import ChartPanel from "../../../components/chart-panel";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import {
   diversityThreshold, fresnelZone, irradianceCorrelation, logIrradianceCorrelation, rytovVariance, scintillationIndex,
@@ -111,7 +112,7 @@ export default function DiversityReceptionPage() {
         <ResultCard label="Diversity gain" value={`${fmt(results.gain)} dB`} subtext="single margin − combiner margin" />
       </div>
 
-      <div className="bg-module border border-seam rounded-lg p-5 mb-6 overflow-x-auto">
+      <ScrollRegion label="Required margin by combiner" className="bg-module border border-seam rounded-lg p-5 mb-6 overflow-x-auto">
         <h2 className="text-lg font-semibold mb-4">Required margin by combiner (N = {n})</h2>
         <table className="w-full text-sm text-left">
           <thead className="text-legend-2"><tr><th className="py-1">Combiner</th><th>Margin (dB)</th><th>Gain (dB)</th></tr></thead>
@@ -123,7 +124,7 @@ export default function DiversityReceptionPage() {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <div className="bg-module border border-seam rounded-lg p-5">

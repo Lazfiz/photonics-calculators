@@ -118,7 +118,7 @@ export default function PolarizationControllerCalculator() {
       )}
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Model</h3>
+        <h2 className="text-lg font-semibold mb-3">Model</h2>
         <div className="text-sm text-legend space-y-2 font-mono">
           <p>B_bend = 0.133 (d/D)² (Ulrich et al. 1980)</p>
           <p>Γ = 2π² · 0.133 · N d²/(λD) per paddle (Lefèvre 1980)</p>

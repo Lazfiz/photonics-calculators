@@ -136,11 +136,11 @@ export default function WireGridPage() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">Against wavelength, from 1.1 p to 100 p (this grating)</h3>
+          <h2 className="text-sm text-legend-2 mb-2">Against wavelength, from 1.1 p to 100 p (this grating)</h2>
           <ChartPanel data={spectral} layout={layout("Wavelength (µm)", "Transmittance", "Extinction (dB)", true)} />
         </div>
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-sm text-legend-2 mb-2">Against the fill factor w/p (this wavelength)</h3>
+          <h2 className="text-sm text-legend-2 mb-2">Against the fill factor w/p (this wavelength)</h2>
           <ChartPanel data={fill} layout={layout("Fill factor w/p", "Extinction (dB)", "T ⟂ (%)", false, [0, 100])} />
         </div>
       </div>

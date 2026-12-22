@@ -92,7 +92,7 @@ export default function HyperspectralMicroscopyPage() {
 
       <div className="grid gap-6 md:grid-cols-2 mb-6">
         <div className="bg-module border border-seam rounded-lg p-4 space-y-2 text-sm">
-          <h3 className="text-lg font-semibold mb-1">Per band</h3>
+          <h2 className="text-lg font-semibold mb-1">Per band</h2>
           {[
             ["Signal per band and frame", fmt(signal, 0, " e⁻")],
             ["SNR, one frame", fmt(snrFrame, 1)],
@@ -107,7 +107,7 @@ export default function HyperspectralMicroscopyPage() {
           ))}
         </div>
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-sm font-semibold mb-2">SNR per band vs number of bands</h3>
+          <h2 className="text-sm font-semibold mb-2">SNR per band vs number of bands</h2>
           <ChartPanel data={snrChart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: "Spectral bands", gridcolor: "#374151" }, yaxis: { title: "SNR, frames summed", gridcolor: "#374151", type: "log" },
             margin: { t: 30, r: 20, b: 50, l: 60 }, showlegend: true,
@@ -116,7 +116,7 @@ export default function HyperspectralMicroscopyPage() {
       </div>
 
       <div className="bg-module rounded-lg p-4 mb-6">
-        <h3 className="text-sm font-semibold mb-2">Data cube size vs bands</h3>
+        <h2 className="text-sm font-semibold mb-2">Data cube size vs bands</h2>
         <ChartPanel data={sizeChart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
           xaxis: { title: "Spectral bands", gridcolor: "#374151" }, yaxis: { title: "Raw size (MiB)", gridcolor: "#374151" },
           margin: { t: 30, r: 20, b: 50, l: 70 }, showlegend: true,
@@ -124,7 +124,7 @@ export default function HyperspectralMicroscopyPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="space-y-1 text-sm text-legend font-mono">
           <p>V = N_x N_y N_λ bits N_frames / 8 bytes (1 MiB = 2²⁰ bytes), T = N_frames N_λ t</p>
           <p>Δλ = (λ_max − λ_min)/N_λ, S = Φ_λ Δλ t QE</p>

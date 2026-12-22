@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import ChartPanel from "../../../components/chart-panel";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import {
   LAMBDA_C, LAMBDA_D, LAMBDA_F, SCHOTT_DNDT_RANGE_C, SCHOTT_DNDT_RANGE_NM, abbeNumber, inRange, refractiveIndex, schottDeltaN, schottDnDt,
@@ -124,7 +125,7 @@ export default function OpticalGlassCatalogPage() {
   return (
     <>
       <div className="mb-6">
-        <h3 className="text-lg font-semibold mb-3">Select Glasses (click to toggle)</h3>
+        <h2 className="text-lg font-semibold mb-3">Select Glasses (click to toggle)</h2>
         <div role="group" aria-label="Glasses" className="flex flex-wrap gap-2">
           {GLASS_IDS.map((id) => (
             <button key={id} onClick={() => toggleGlass(id)} aria-pressed={selected.includes(id)}
@@ -140,8 +141,8 @@ export default function OpticalGlassCatalogPage() {
         <ChartPanel data={dispersionChart.data} layout={dispersionChart.layout} config={plotConfig} />
       </div>
 
-      <div className="overflow-x-auto mb-8">
-        <h3 className="text-lg font-semibold mb-3">SCHOTT Glass Properties</h3>
+      <ScrollRegion label="Glass properties" className="overflow-x-auto mb-8">
+        <h2 className="text-lg font-semibold mb-3">SCHOTT Glass Properties</h2>
         <table className="w-full text-sm">
           <thead><tr className="border-b border-legend-3/35 text-legend-2">
             <th className="py-2 px-3 text-left">Glass</th><th className="py-2 px-3">n<sub>d</sub></th><th className="py-2 px-3">V<sub>d</sub></th>
@@ -163,10 +164,10 @@ export default function OpticalGlassCatalogPage() {
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
 
       <section className="mb-8">
-        <h3 className="text-lg font-semibold mb-3">Abbe Number from the Dispersion Formula</h3>
+        <h2 className="text-lg font-semibold mb-3">Abbe Number from the Dispersion Formula</h2>
         <div className="grid gap-4 sm:grid-cols-2 mb-4">
           <div>
             <label htmlFor="abbe-material" className="block text-sm text-legend-2 mb-1">Material</label>
@@ -193,7 +194,7 @@ export default function OpticalGlassCatalogPage() {
       </section>
 
       <section className="mb-8">
-        <h3 className="text-lg font-semibold mb-3">Temperature Coefficient dn/dT (TIE-19)</h3>
+        <h2 className="text-lg font-semibold mb-3">Temperature Coefficient dn/dT (TIE-19)</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
           <div>
             <label htmlFor="thermal-glass" className="block text-sm text-legend-2 mb-1">Glass</label>
@@ -229,7 +230,7 @@ export default function OpticalGlassCatalogPage() {
       </section>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Data</h3>
+        <h2 className="text-lg font-semibold mb-2">Data</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">n²(λ) = 1 + Σ Bᵢλ²/(λ² − Cᵢ),   V<sub>d</sub> = (n<sub>d</sub> − 1)/(n<sub>F</sub> − n<sub>C</sub>)</p>
           <p className="font-mono">Δn<sub>abs</sub>(T) = (n² − 1)/(2n) · (D₀ΔT + D₁ΔT² + D₂ΔT³ + (E₀ΔT + E₁ΔT²)/(λ² − λ<sub>TK</sub>²)),   ΔT = T − 20 °C</p>

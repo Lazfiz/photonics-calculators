@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import ChartPanel from "../../../components/chart-panel";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import {
   LP11_CUTOFF_V, MIN_V, SMF28_EQUIVALENT, bendLossPerTurnDb, lp01Mode, lp11CutoffWavelength, modeFieldRadius, vNumber, type StepIndexFiber,
@@ -134,7 +135,7 @@ export default function BendInsensitivePage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Bend Loss vs Radius ({wavelength} nm)</h3>
+        <h2 className="text-lg font-semibold mb-3">Bend Loss vs Radius ({wavelength} nm)</h2>
         <ChartPanel bare data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           xaxis: { title: "Bend radius (mm)", color: "#9ca3af", gridcolor: "#374151" },
@@ -144,8 +145,8 @@ export default function BendInsensitivePage() {
         }} />
       </div>
 
-      <div className="bg-module border border-seam rounded-lg p-4 mb-8 overflow-x-auto">
-        <h3 className="text-lg font-semibold mb-3">Design vs ITU-T G.657 Macrobend Limits</h3>
+      <ScrollRegion label="Design against the G.657 macrobend limits" className="bg-module border border-seam rounded-lg p-4 mb-8 overflow-x-auto">
+        <h2 className="text-lg font-semibold mb-3">Design vs ITU-T G.657 Macrobend Limits</h2>
         <table className="w-full text-sm">
           <thead className="text-legend-2">
             <tr className="text-left">
@@ -174,10 +175,10 @@ export default function BendInsensitivePage() {
           Macrobend limits only. G.657 also limits the cable cutoff (≤ 1260 nm) and the MFD at 1310 nm. Commercial A2 and B3
           fibres keep an MFD of about 8.5–9 µm at 1310 nm, which a plain step profile cannot combine with B3 bend loss.
         </p>
-      </div>
+      </ScrollRegion>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">α = √π κ² exp(−2γ³R / 3β²) / (2 γ^(3/2) V² √R K₁²(W)),  loss/turn = 4.343 α · 2πR</p>
           <p>

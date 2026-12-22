@@ -3,6 +3,7 @@
 import ChartPanel from "../../../components/chart-panel";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
+import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { STRESS_OPTIC, stressForRetardance, type StressOpticId } from "../../../physics/materials/stress-optic";
 import { photoelasticRetardance } from "../../../physics/polarization/photoelasticity";
@@ -111,13 +112,13 @@ export default function PhotoelasticPage() {
       </div>
 
       <div className="bg-module rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-3">Retardance against stress</h3>
+        <h2 className="text-lg font-semibold mb-3">Retardance against stress</h2>
         {chart.length ? <ChartPanel data={chart} layout={layout("|σ₁ − σ₂| (MPa)", "|R| (nm)")} />
           : <p className="text-sm text-legend-2">C = 0: the retardance is zero at every stress.</p>}
       </div>
 
-      <div className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
-        <h3 className="text-lg font-semibold mb-3">Glasses at {sig(stress_MPa, 4)} MPa</h3>
+      <ScrollRegion label="Glasses" className="bg-module rounded-lg p-4 mb-6 overflow-x-auto">
+        <h2 className="text-lg font-semibold mb-3">Glasses at {sig(stress_MPa, 4)} MPa</h2>
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-legend-2">
@@ -137,10 +138,10 @@ export default function PhotoelasticPage() {
           </tbody>
         </table>
         <p className="text-xs text-legend-3 mt-2">Click a row to select the glass.</p>
-      </div>
+      </ScrollRegion>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">R = C d (σ₁ − σ₂),  Γ = 2πR/λ</p>
           <p>

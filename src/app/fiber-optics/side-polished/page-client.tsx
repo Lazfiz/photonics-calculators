@@ -117,7 +117,7 @@ export default function SidePolishedPage() {
       )}
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
-        <h3 className="text-lg font-semibold mb-3">Evanescent Power and Coupler Transfer vs Remaining Cladding</h3>
+        <h2 className="text-lg font-semibold mb-3">Evanescent Power and Coupler Transfer vs Remaining Cladding</h2>
         <ChartPanel bare data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
@@ -130,7 +130,7 @@ export default function SidePolishedPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-2">Model</h3>
+        <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
           <p className="font-mono">ψ(r) = J₀(U) K₀(Wr/a)/K₀(W) in the cladding;  η = ∫_(x &gt; a+d) ψ² dA / ∫ψ² dA</p>
           <p className="font-mono">κ(D) = (NA/(n₁a)) (U²/V³) K₀(WD/a)/K₁²(W),  D(z) = 2(a + d) + z²/R,  P₂ = sin²(∫κ dz)</p>

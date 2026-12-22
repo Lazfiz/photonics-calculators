@@ -82,7 +82,7 @@ export default function MuellerPolarimetryPage() {
     setAxis: (v: number) => void,
   ) => (
     <div className="bg-module border border-seam rounded-lg p-4">
-      <h3 className="text-sm text-legend-2 mb-3">{title}</h3>
+      <h2 className="text-sm text-legend-2 mb-3">{title}</h2>
       <select value={kind} onChange={e => setKind(e.target.value as ElementKind)} aria-label={`${title} type`} className="w-full bg-raised border border-legend-3/50 rounded px-3 py-2 text-legend mb-3">
         <option value="polarizer">Linear Polarizer</option>
         <option value="retarder">Retarder (QWP/HWP)</option>

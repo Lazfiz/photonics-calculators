@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import SimpleLineChart from "../../../components/simple-line-chart";
 import ResultCard from "../../../components/result-card";
 import InputSlider from "../../../components/input-slider";
@@ -47,7 +46,8 @@ export default function LambertBeerLawPage() {
   const [molarMassRaw, setMolarMass] = useURLState("molarMass", 500); // g/mol
   const [alphaRaw, setAlpha] = useURLState("alpha", 1); // Napierian, cm⁻¹
   const [thicknessRaw, setThickness] = useURLState("thickness", 10); // mm
-  const [plotVar, setPlotVar] = useState<"conc" | "path" | "epsilon">("conc");
+  const [sweepRaw, setPlotVar] = useURLState("sweep", "conc");
+  const plotVar = sweepRaw === "path" || sweepRaw === "epsilon" ? sweepRaw : "conc";
 
   const solve: Solve = (SOLVE as readonly string[]).includes(solveRaw) ? (solveRaw as Solve) : "A";
   const concentrationIn = clamp(concentrationRaw, 0, C_MAX, 1e-5);

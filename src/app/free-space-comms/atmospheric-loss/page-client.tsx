@@ -86,7 +86,7 @@ export default function AtmosphericLossPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 mb-6">
-        <h3 className="text-lg font-semibold mb-3">Spectral attenuation at V = {visibility} km</h3>
+        <h2 className="text-lg font-semibold mb-3">Spectral attenuation at V = {visibility} km</h2>
         <ChartPanel bare data={plotData} layout={{
           xaxis: { title: "Wavelength (nm)", color: "#9ca3af", gridcolor: "#374151" },
           yaxis: { title: "α (dB/km)", color: "#9ca3af", gridcolor: "#374151", type: "log" },
@@ -96,7 +96,7 @@ export default function AtmosphericLossPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
-        <h3 className="text-lg font-semibold">Model</h3>
+        <h2 className="text-lg font-semibold">Model</h2>
         <p className="font-mono">β(λ) = β_R(λ) + [3.912/V − β_R(550 nm)] · (λ/550 nm)^(−q),   α [dB/km] = 4.343 · β [km⁻¹]</p>
         <p>
           The visibility V (Koschmieder, 2 % contrast) fixes the total extinction at 550 nm. Rayleigh scattering of

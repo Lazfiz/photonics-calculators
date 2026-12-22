@@ -98,7 +98,7 @@ export default function DenoisingAlgorithmsPage() {
 
       <div className="grid gap-6 md:grid-cols-2 mb-6">
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-sm font-semibold mb-2">SNR gain on white Gaussian noise</h3>
+          <h2 className="text-sm font-semibold mb-2">SNR gain on white Gaussian noise</h2>
           <ChartPanel data={gainChart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: "Window side k (k × k pixels)", gridcolor: "#374151" },
             yaxis: { title: "SNR gain (dB)", gridcolor: "#374151" },
@@ -106,7 +106,7 @@ export default function DenoisingAlgorithmsPage() {
           }} />
         </div>
         <div className="bg-module rounded-lg p-4">
-          <h3 className="text-sm font-semibold mb-2">Transfer function along one axis</h3>
+          <h2 className="text-sm font-semibold mb-2">Transfer function along one axis</h2>
           <ChartPanel data={transferChart} layout={{ paper_bgcolor: "transparent", plot_bgcolor: "transparent", font: { color: "#9ca3af" },
             xaxis: { title: "Spatial frequency (cycles/pixel)", gridcolor: "#374151" },
             yaxis: { title: "H(f)", gridcolor: "#374151", range: [-0.35, 1.05] },
@@ -116,7 +116,7 @@ export default function DenoisingAlgorithmsPage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
-        <h3 className="text-lg font-semibold mb-3">Key Formulas</h3>
+        <h2 className="text-lg font-semibold mb-3">Key Formulas</h2>
         <div className="space-y-2 text-sm text-legend font-mono">
           <p><span className="text-legend">Linear filter:</span> σ_out² = σ²·Σw², Σw = 1 (white noise)</p>
           <p><span className="text-legend">Box k × k:</span> σ_out = σ/k, H(f) = sin(πkf) / (k·sin πf)</p>

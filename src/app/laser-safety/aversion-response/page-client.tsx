@@ -100,7 +100,7 @@ export default function AversionResponsePage() {
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-6">
-        <h3 className="text-lg font-semibold mb-3">Formulas</h3>
+        <h2 className="text-lg font-semibold mb-3">Formulas</h2>
         <div className="text-legend text-sm space-y-2 font-mono">
           <p>t<sub>aversion</sub> = 0.25 s (blink reflex, visible light only)</p>
           <p>H = 18 · t<sup>0.75</sup> J/m² (400–700 nm, 5 µs – 10 s; ICNIRP 2013 Table 5, C<sub>A</sub> = 1)</p>

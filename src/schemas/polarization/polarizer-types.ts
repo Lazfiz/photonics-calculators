@@ -33,6 +33,15 @@ export default defineSchema({
       ],
       default: "aligned",
     },
+    {
+      key: "types",
+      label: "Types shown in the comparison (display only; no effect on the outputs)",
+      options: [
+        { value: POLARIZER_IDS.join(","), label: "All types" },
+        ...POLARIZER_IDS.map((id) => ({ value: id, label: POLARIZERS[id].name })),
+      ],
+      default: POLARIZER_IDS.join(","),
+    },
   ],
   inputs: [
     { key: "inputPower", label: "Input power", unit: "mW", toSI: MW, siUnit: "W", default: 10, min: 0, max: 1e6 },
