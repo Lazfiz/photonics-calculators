@@ -1,0 +1,6585 @@
+// src/worker.ts
+import { parentPort, workerData } from "node:worker_threads";
+
+// ../../data/crystals/gallium-phosphide.json
+var gallium_phosphide_default = {
+  id: "gallium-phosphide",
+  name: "Gallium phosphide (GaP), 295 K",
+  kind: "crystal",
+  description: "Bulk GaP for the OP-GaP slab (Rutkauskas, Srivastava & Reid, Optica 7, 172 (2020); docs/plan-chi2-opgap.md). Index: Wei et al. 2018, Eq. (3) with Table 2, at 295 K (plan C3, room temperature), valid 0.7 to 12.5 \xB5m and 78 to 450 K. ASSUMPTIONS: (1) below 700 nm the same formula is extrapolated (model_range_nm reaches 450 nm, the paper's measured blue end; its poles are at 301.8 nm and 27.53 \xB5m); Parsons & Coleman's 1971 fit, which reaches the visible, is about 1 % higher at 450 nm (3.811 against 3.771). (2) A transparent crystal: no absorption is modelled, although GaP's indirect edge is near 549 nm (2.26 eV); Dean, Kaminsky & Zetterstrom 1967 is the source to use when absorption is added. (3) d_eff = d14 is plan assumption C1 (the cut and polarisation are not yet read from the paper; still an owner item). (4) n2 is the value the Rutkauskas paper itself quotes. Values read by Claude from the papers on 2026-11-22; the owner has not yet checked them. Bond 1965 (session 12's stand-in) is not used.",
+  index: {
+    type: "sellmeier",
+    temperature_K: 295,
+    a: [10.926, 70787e-8, 18594e-11],
+    terms: [
+      { b: [0.53718, 58035e-9, 19819e-11], c_um2: [0.0911014] },
+      { b: [1504, 0.25935, -23326e-8], c_um2: [758.048] }
+    ]
+  },
+  valid_range_nm: [700, 12500],
+  model_range_nm: [450, 12500],
+  d_eff_pm_per_V: 70.6,
+  n2_m2_per_W: 65e-19,
+  third_harmonic: true,
+  sources: [
+    { citation: 'J. Wei, J. M. Murray, J. O. Barnes, D. M. Krein, P. G. Schunemann and S. Guha, "Temperature dependent Sellmeier equation for the refractive index of GaP", Opt. Mater. Express 8(2), 485 (2018), Eq. (3) and Table 2', what_it_supports: "the index: n\xB2 = A(T) + B(T)/(\u03BB\xB2 \u2212 C) + D(T)/(\u03BB\xB2 \u2212 E), \u03BB in \xB5m, T in K, A = 10.926 + 7.0787e-4 T + 1.8594e-7 T\xB2, B = 0.53718 + 5.8035e-5 T + 1.9819e-7 T\xB2, C = 0.0911014, D = 1504 + 0.25935 T \u2212 0.00023326 T\xB2, E = 758.048; valid 0.7 to 12.5 \xB5m, 78 to 450 K. Read by Claude from the paper the owner supplied on 2026-11-22; not yet checked by the owner. Below 0.7 \xB5m the formula is an extrapolation (model_range_nm)", verified: false, checked_on: null, doi: "10.1364/OME.8.000485" },
+    { citation: "D. F. Parsons and P. D. Coleman, Appl. Opt. 10(7), 1683 (1971), as Eq. (1) of Wei et al. 2018: n\xB2 = 1 + \u03A3 K_i \u03BB\xB2/(\u03BB\xB2 \u2212 L_i\xB2), K = 1.39, 4.131, 2.57, 2.056, L = 0.172, 0.234, 0.345, 27.5 \xB5m", what_it_supports: "not used for the index: a sensitivity check of the extrapolation below 0.7 \xB5m (n(1.04 \xB5m) agrees with Wei to 3e-4; at 450 nm it is about 1 % higher)", verified: false, checked_on: null },
+    { citation: "L. A. Pomeranz et al., Proc. SPIE 9347, 93470K (2015)", what_it_supports: "d14 = 70.6 pm/V (from the abstract; the value Rutkauskas et al. 2020 quote as their ref. 9); d_eff = d14 is plan assumption C1, still open", verified: false, checked_on: null, doi: "10.1117/12.2080876" },
+    { citation: 'M. Rutkauskas, A. Srivastava and D. T. Reid, "Supercontinuum generation in orientation-patterned gallium phosphide", Optica 7, 172 (2020), p. 174 (docs/check-rutkauskas-2020.md row 16)', what_it_supports: "n2 = 6.5e-14 cm\xB2/W = 6.5e-18 m\xB2/W, the value the paper quotes; Liu et al., J. Opt. 12, 095201 (2010) report 7.0e-14 cm\xB2/W at 1040 nm (secondary, tentative; 7 % higher)", verified: false, checked_on: null, doi: "10.1364/OPTICA.385200" },
+    { citation: 'P. J. Dean, G. Kaminsky and R. B. Zetterstrom, "Intrinsic optical absorption of gallium phosphide between 2.33 and 3.12 eV", J. Appl. Phys. 38, 3551 (1967)', what_it_supports: "nothing yet: the record has no absorption (a transparent-crystal assumption); this is the source to read for GaP's absorption above the indirect edge near 549 nm when it is added", verified: false, checked_on: null }
+  ]
+};
+
+// ../../data/crystals/synthetic-chi2-crystal.json
+var synthetic_chi2_crystal_default = {
+  id: "synthetic-chi2-crystal",
+  name: "Synthetic \u03C7\u207D\xB2\u207E test crystal",
+  kind: "crystal",
+  description: "The generic \u03C7\u207D\xB2\u207E/\u03C7\u207D\xB3\u207E test crystal of session 11's energy test (packages/engine/test/chi2.test.ts): n = 3.1 and n_g = 3.4 at 1000 nm, \u03B22 = 4e-4 ps\xB2/m, \u03B23 = 1e-10 ps\xB3/m, d_eff = 30 pm/V, n2 = 1e-18 m\xB2/W. Round numbers for tests and the Bench's crystal-slab demo, not a material: no literature value.",
+  index: { type: "taylor", wavelength_nm: 1e3, n_phase: 3.1, n_group: 3.4, betas_ps_k_per_m: [4e-4, 1e-10] },
+  valid_range_nm: [400, 3e3],
+  d_eff_pm_per_V: 30,
+  n2_m2_per_W: 1e-18,
+  third_harmonic: true,
+  sources: [
+    { citation: "Session 11's synthetic test crystal (docs/session-11.md; packages/engine/test/chi2.test.ts)", what_it_supports: "every value: chosen round numbers for the \u03C7\u207D\xB2\u207E module's tests, not measured; the valid range is a choice (the Taylor polynomial is a test model)", verified: false, checked_on: null }
+  ]
+};
+
+// ../../data/materials/as2s3.json
+var as2s3_default = {
+  id: "as2s3",
+  name: "Arsenic trisulfide glass (As\u2082S\u2083)",
+  sellmeier: "as2s3",
+  n2_m2_per_W: 3e-18,
+  raman: { fR: 0.1, tau1_fs: 15.2, tau2_fs: 230.5 },
+  sources: [
+    { citation: "W. S. Rodney, I. H. Malitson and T. A. King, J. Opt. Soc. Am. 48, 633 (1958)", doi: "10.1364/JOSA.48.000633", what_it_supports: "Sellmeier formula, 0.57 to 11.8 \xB5m (as transcribed in photonics-calculators sellmeier-data.ts, with this DOI)", verified: false, checked_on: null },
+    { citation: "SPEC \xA74.5 (no citation given there; marked verify)", what_it_supports: "n2 \u2248 3e-18 m\xB2/W; Raman fR \u2248 0.1, \u03C41 = 15.2 fs, \u03C42 = 230.5 fs", verified: false, checked_on: null }
+  ]
+};
+
+// ../../data/materials/fused-silica.json
+var fused_silica_default = {
+  id: "fused-silica",
+  name: "Fused silica (SiO\u2082)",
+  sellmeier: "fusedSilica",
+  n2_m2_per_W: 26e-21,
+  raman: ["blowwood", "linagrawal", "hollenbeck"],
+  sources: [
+    { citation: "I. H. Malitson, J. Opt. Soc. Am. 55, 1205 (1965)", doi: "10.1364/JOSA.55.001205", what_it_supports: "Sellmeier formula, 0.21 to 6.7 \xB5m (as transcribed in photonics-calculators sellmeier-data.ts; SPEC \xA73.7 checks \u03B22, \u03B23 and the zero-dispersion wavelength)", verified: false, checked_on: null },
+    { citation: "G. P. Agrawal, Nonlinear Fiber Optics (Academic Press), the value used in photonics-calculators fiber-nonlinear.ts (SILICA_N2)", what_it_supports: "n2 = 2.6e-20 m\xB2/W", verified: false, checked_on: null },
+    { citation: "K. J. Blow and D. Wood, IEEE J. Quantum Electron. 25, 2665 (1989)", doi: "10.1109/3.40655", what_it_supports: "Raman response, single oscillator (SPEC \xA71.5)", verified: false, checked_on: null },
+    { citation: "Q. Lin and G. P. Agrawal, Opt. Lett. 31, 3086 (2006)", doi: "10.1364/OL.31.003086", what_it_supports: "Raman response with the boson peak (SPEC \xA71.5)", verified: false, checked_on: null },
+    { citation: "D. Hollenbeck and C. D. Cantrell, J. Opt. Soc. Am. B 19, 2886 (2002)", doi: "10.1364/JOSAB.19.002886", what_it_supports: "Raman response, 13 modes (SPEC \xA71.5; fR = 0.2 as in gnlse-python, SPEC \xA78 item 2)", verified: false, checked_on: null }
+  ]
+};
+
+// ../../data/materials/silicon.json
+var silicon_default = {
+  id: "silicon",
+  name: "Silicon (Si)",
+  sellmeier: "si",
+  n2_m2_per_W: 45e-19,
+  raman: { fR: 0.043, tau1_fs: 10.2, tau2_fs: 3030 },
+  sources: [
+    { citation: "C. D. Salzberg and J. J. Villa, J. Opt. Soc. Am. 47, 244 (1957); fit by B. Tatian, Appl. Opt. 23, 4477 (1984)", what_it_supports: "Sellmeier formula, 1.357 to 11.04 \xB5m (as transcribed in photonics-calculators sellmeier-data.ts)", verified: false, checked_on: null },
+    { citation: "SPEC \xA74.5 (no citation given there; marked verify)", what_it_supports: "n2 \u2248 4.5e-18 m\xB2/W at 1550 nm", verified: false, checked_on: null },
+    { citation: "Q. Lin, O. J. Painter and G. P. Agrawal, Opt. Express 15, 16604 (2007), as cited in SPEC \xA74.5", what_it_supports: "Raman fR = 0.043 (15.6 THz), \u03C41 = 10.2 fs, \u03C42 = 3.03 ps. Two-photon absorption and free carriers are not modelled (SPEC \xA76 session 7), so no silicon waveguide record ships yet", verified: false, checked_on: null }
+  ]
+};
+
+// ../../data/materials/zblan.json
+var zblan_default = {
+  id: "zblan",
+  name: "ZBLAN fluoride glass",
+  sellmeier: "zblan",
+  n2_m2_per_W: 21e-21,
+  raman: null,
+  sources: [
+    { citation: "F. Gan, J. Non-Cryst. Solids 184, 9 (1995)", doi: "10.1016/0022-3093(94)00592-3", what_it_supports: "Sellmeier formula, 0.365 to 3.5 \xB5m (as transcribed in photonics-calculators sellmeier-data.ts, with this DOI)", verified: false, checked_on: null },
+    { citation: "SPEC \xA74.5 (no citation given there; marked verify)", what_it_supports: "n2 = 2.1e-20 m\xB2/W", verified: false, checked_on: null },
+    { citation: "SPEC \xA74.5: fR \u2248 0.06 after Agger et al., J. Opt. Soc. Am. B 29, 635 (2012) (marked verify)", what_it_supports: "Raman not modelled: SPEC gives fR but not the response's time constants, so this record has no Raman term until they are read from the paper", verified: false, checked_on: null }
+  ]
+};
+
+// ../../data/fibres/corning-smf-28.json
+var corning_smf_28_default = {
+  id: "corning-smf-28",
+  name: "Corning SMF-28",
+  kind: "smf",
+  description: "Standard telecom single-mode fibre, as \u03B22 and \u03B23 about 1550 nm converted from datasheet D = 17 ps/(nm\xB7km) and slope 0.086 ps/(nm\xB2\xB7km). A step-index model with a silica-like core puts its zero dispersion 10 to 30 nm short of the datasheet (docs/session-3.md), so the datasheet expansion is used.",
+  dispersion: {
+    type: "taylor",
+    wavelength_nm: 1550,
+    betas_ps_k_per_m: [-0.0216826, 175586e-9],
+    valid_range_nm: [1260, 1625]
+  },
+  nonlinearity: { n2_m2_per_W: 26e-21, aeff_um2: 85 },
+  raman: "blowwood",
+  loss_dB_per_km: 0.2,
+  sources: [
+    { citation: "Corning SMF-28 optical fibre, product information sheet", what_it_supports: "D \u2248 17 ps/(nm\xB7km) and slope \u2248 0.086 ps/(nm\xB2\xB7km) at 1550 nm, zero dispersion 1310 to 1324 nm, loss \u2248 0.2 dB/km, effective area \u2248 85 \xB5m\xB2 (SPEC \xA74.5: verify)", verified: false, checked_on: null }
+  ]
+};
+
+// ../../data/fibres/dudley-2006-pcf.json
+var dudley_2006_pcf_default = {
+  id: "dudley-2006-pcf",
+  name: "Dudley 2006 PCF",
+  kind: "pcf",
+  description: "The photonic crystal fibre of Dudley, Genty & Coen (2006), Sec. V.A and Fig. 3: zero dispersion at 780 nm, pumped at 835 nm, with the paper's self-steepening time 0.56 fs. The benchmark and the default preset (SPEC \xA73.5).",
+  dispersion: {
+    type: "taylor",
+    wavelength_nm: 835,
+    betas_ps_k_per_m: [-0.01183, 81038e-9, -95205e-12, 20737e-14, -53943e-17, 13486e-19, -25495e-22, 30524e-25, -1714e-27],
+    valid_range_nm: [450, 1400]
+  },
+  nonlinearity: { gamma_per_W_m: 0.11, wavelength_nm: 835 },
+  raman: "blowwood",
+  shock_time_fs: 0.56,
+  loss_dB_per_km: 0,
+  sources: [
+    { citation: "J. M. Dudley, G. Genty and S. Coen, Rev. Mod. Phys. 78, 1135 (2006)", doi: "10.1103/RevModPhys.78.1135", what_it_supports: "\u03B22 \u2026 \u03B210 at 835 nm (p. 1148, Table I); \u03B3 = 0.11 /(W\xB7m) at 835 nm (p. 1147, Sec. V.A); no loss (p. 1144, after Eq. 2); fR = 0.18 and the Blow\u2013Wood form as an equivalent choice (p. 1144); \u03C4_shock = 0.56 fs (p. 1148, from its Eq. 3). Read by the owner: docs/check-dudley-2006.md", verified: true, checked_on: "2026-11-22" },
+    { citation: "K. J. Blow and D. Wood, IEEE J. Quantum Electron. 25, 2665 (1989)", doi: "10.1109/3.40655", what_it_supports: "the Raman response's \u03C41 = 12.2 fs and \u03C42 = 32 fs (the Blow\u2013Wood model; Dudley et al. 2006 name it but give no \u03C4 values)", verified: true, checked_on: "2026-11-22" },
+    { citation: "gnlse-python, examples/test_Dudley.py (WUST-FOG, arXiv:2110.00298)", url: "https://arxiv.org/abs/2110.00298", what_it_supports: "the coefficients as transcribed", verified: false, checked_on: null },
+    { citation: "Continuum session 3 (assumption)", what_it_supports: "valid_range_nm: the paper states no fit range; 450 to 1400 nm is the span of its Fig. 3 spectrum", verified: false, checked_on: null }
+  ]
+};
+
+// ../../data/fibres/generic-silica-pcf.json
+var generic_silica_pcf_default = {
+  id: "generic-silica-pcf",
+  name: "Generic silica PCF",
+  kind: "pcf",
+  description: "Silica photonic crystal fibre from the Saitoh\u2013Koshiba relations; set the pitch \u039B and the hole ratio d/\u039B (0.2 to 0.8). Defaults: \u039B = 1.6 \xB5m, d/\u039B = 0.6, zero dispersion near 808 nm.",
+  dispersion: { type: "pcf_saitoh_koshiba", pitch_um: 1.6, d_over_pitch: 0.6 },
+  nonlinearity: { n2_m2_per_W: 26e-21, aeff_um2: "from_model" },
+  raman: "blowwood",
+  loss_dB_per_km: 0,
+  sources: [
+    { citation: "K. Saitoh and M. Koshiba, Opt. Express 13, 267 (2005)", doi: "10.1364/OPEX.13.000267", what_it_supports: "effective index (V and W fits), valid for 0.2 \u2264 d/\u039B \u2264 0.8 and \u03BB/\u039B \u2264 2 (as transcribed in photonics-calculators photonic-crystal.ts)", verified: false, checked_on: null },
+    { citation: "M. D. Nielsen et al., mode-field radius of photonic crystal fibres (as transcribed in photonics-calculators photonic-crystal.ts)", what_it_supports: "effective area \u03C0w\xB2 from the mode-field radius", verified: false, checked_on: null }
+  ]
+};
+
+// ../../data/fibres/generic-step-index.json
+var generic_step_index_default = {
+  id: "generic-step-index",
+  name: "Generic step-index fibre",
+  kind: "smf",
+  description: "LP01 mode of a step-index fibre with a fused-silica cladding; set the core radius and the NA. The core index is the cladding's plus a constant \u0394n, so a doped core's extra material dispersion is not modelled.",
+  dispersion: { type: "step_index", core_radius_um: 4.1, na: 0.12, na_wavelength_nm: 1550, cladding: "fused-silica", valid_range_nm: [600, 2e3] },
+  nonlinearity: { n2_m2_per_W: 26e-21, aeff_um2: "from_model" },
+  raman: "blowwood",
+  loss_dB_per_km: 0,
+  sources: [
+    { citation: "LP01 eigenvalue equation, weak guidance (textbook; solved by photonics-calculators macro-bending-loss.ts lp01Mode)", what_it_supports: "n_eff(\u03BB) from V; effective area from the Petermann II radius", verified: false, checked_on: null },
+    { citation: "Continuum session 3 (assumption)", what_it_supports: "valid_range_nm 600 to 2000 nm: single-mode, weakly guiding, inside the silica Sellmeier range", verified: false, checked_on: null }
+  ]
+};
+
+// ../../data/fibres/hnlf-1550.json
+var hnlf_1550_default = {
+  id: "hnlf-1550",
+  name: "Highly nonlinear fibre (1550 nm)",
+  kind: "smf",
+  description: "A dispersion-flattened highly nonlinear fibre as a D(\u03BB) table: zero dispersion at 1550 nm, slope 0.02 ps/(nm\xB2\xB7km), \u03B3 = 10 /(W\xB7km). Typical values, not a specific product.",
+  dispersion: {
+    type: "d_table",
+    wavelength_nm: [1300, 1350, 1400, 1450, 1500, 1550, 1600, 1650, 1700, 1750, 1800],
+    d_ps_per_nm_km: [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+  },
+  nonlinearity: { gamma_per_W_m: 0.01, wavelength_nm: 1550 },
+  raman: "blowwood",
+  loss_dB_per_km: 1,
+  sources: [
+    { citation: "Highly nonlinear fibre, typical supplier datasheet values (SPEC \xA74.5)", what_it_supports: "D near zero at 1550 nm, slope \u2248 0.02 ps/(nm\xB2\xB7km), \u03B3 \u2248 10 /(W\xB7km), loss \u2248 1 dB/km (verify)", verified: false, checked_on: null }
+  ]
+};
+
+// ../../data/fibres/large-core-silica.json
+var large_core_silica_default = {
+  id: "large-core-silica",
+  name: "Large-core silica fibre (bulk estimate)",
+  kind: "bulk",
+  description: "A core so large that the mode sees bulk fused silica: n_eff = n(\u03BB) of the Malitson formula (SPEC \xA71.3, the first estimate for large cores), effective area 700 \xB5m\xB2.",
+  dispersion: { type: "sellmeier", material: "fused-silica" },
+  nonlinearity: { n2_m2_per_W: 26e-21, aeff_um2: 700 },
+  raman: "blowwood",
+  loss_dB_per_km: 0,
+  sources: [
+    { citation: "I. H. Malitson, J. Opt. Soc. Am. 55, 1205 (1965)", doi: "10.1364/JOSA.55.001205", what_it_supports: "the material dispersion (through data/materials/fused-silica.json)", verified: false, checked_on: null },
+    { citation: "Continuum session 3 (assumption)", what_it_supports: "effective area 700 \xB5m\xB2: an illustrative large-mode-area value", verified: false, checked_on: null }
+  ]
+};
+
+// ../../data/fibres/ideal-kerr-fibre.json
+var ideal_kerr_fibre_default = {
+  id: "ideal-kerr-fibre",
+  name: "Ideal soliton fibre (\u03B22 only)",
+  kind: "smf",
+  description: "A test fibre with \u03B22 = \u221220 ps\xB2/km, \u03B3 = 1.3 /(W\xB7km), no loss and no Raman (switch Raman on per run): the fibre of SPEC \xA73.1 to \xA73.3, where a 1 ps pulse has L_D = 50 m and the fundamental soliton's peak power is 15.385 W. Not a product.",
+  dispersion: { type: "taylor", wavelength_nm: 1550, betas_ps_k_per_m: [-0.02], valid_range_nm: [1e3, 2500] },
+  nonlinearity: { gamma_per_W_m: 13e-4 },
+  raman: null,
+  loss_dB_per_km: 0,
+  sources: [
+    { citation: "SPEC \xA73.1 (a normalised test case)", what_it_supports: "|\u03B22| = 20 ps\xB2/km and \u03B3 = 1.3 /(W\xB7km) are what \xA73.1's L_D = 50 m and P1 = 15.385 W at T0 = 1 ps imply; the wavelength (1550 nm) is a choice: the cases are wavelength-free", verified: false, checked_on: null }
+  ]
+};
+
+// ../../data/fibres/generic-zblan-step-index.json
+var generic_zblan_step_index_default = {
+  id: "generic-zblan-step-index",
+  name: "Generic ZBLAN step-index fibre",
+  kind: "zblan",
+  description: "LP01 mode of a step-index fibre with a ZBLAN cladding (Gan's Sellmeier formula); set the core radius and the NA. The defaults are illustrative, not a product's: SPEC \xA74.5 asks for a supplier's core and NA, still to be read.",
+  dispersion: { type: "step_index", core_radius_um: 4.5, na: 0.2, na_wavelength_nm: 2e3, cladding: "zblan", valid_range_nm: [1e3, 3500] },
+  nonlinearity: { n2_m2_per_W: 21e-21, aeff_um2: "from_model" },
+  raman: null,
+  loss_dB_per_km: 0,
+  sources: [
+    { citation: "LP01 eigenvalue equation, weak guidance (textbook; solved by photonics-calculators macro-bending-loss.ts lp01Mode)", what_it_supports: "n_eff(\u03BB) from V; effective area from the Petermann II radius", verified: false, checked_on: null },
+    { citation: "Continuum session 5 (assumption)", what_it_supports: "core radius 4.5 \xB5m, NA 0.2 at 2000 nm: illustrative defaults, not a product; valid_range_nm 1000 to 3500 nm, inside the Gan Sellmeier range", verified: false, checked_on: null },
+    { citation: "the ZBLAN material record", what_it_supports: "n2 = 2.1e-20 m\xB2/W (SPEC \xA74.5, verify); no Raman term (time constants not yet read)", verified: false, checked_on: null }
+  ]
+};
+
+// ../../data/references.json
+var references_default = {
+  description: "References of the presets (SPEC \xA75.3) and of SPEC \xA71.6. `citation` is as SPEC gives it; `doi` is set only where a source in this repository gives one (records, vendored data). scripts/crossref.mjs checks each on Crossref (by DOI, or by a bibliographic search) and writes data/verification/crossref.json; nothing here counts as checked until that file says so.",
+  references: [
+    { key: "dudley2006", family: "Dudley", citation: "J. M. Dudley, G. Genty and S. Coen, Rev. Mod. Phys. 78, 1135 (2006)", doi: "10.1103/RevModPhys.78.1135" },
+    { key: "ranka2000", family: "Ranka", citation: "J. K. Ranka, R. S. Windeler and A. J. Stentz, Opt. Lett. 25, 25 (2000)", doi: null },
+    { key: "mollenauer1980", family: "Mollenauer", citation: "L. F. Mollenauer, R. H. Stolen and J. P. Gordon, Phys. Rev. Lett. 45, 1095 (1980)", doi: null },
+    { key: "satsuma1974", family: "Satsuma", citation: "J. Satsuma and N. Yajima, Prog. Theor. Phys. Suppl. 55, 284 (1974)", doi: "10.1143/PTPS.55.284", note: "SPEC gives authors and year only; the journal, volume and page are the Crossref search's first candidate, picked by the owner's session on 2026-11-21" },
+    { key: "mitschke1986", family: "Mitschke", citation: "F. M. Mitschke and L. F. Mollenauer, Opt. Lett. 11, 659 (1986)", doi: null },
+    { key: "gordon1986", family: "Gordon", citation: "J. P. Gordon, Opt. Lett. 11, 662 (1986)", doi: null },
+    { key: "tai1986", family: "Tai", citation: "K. Tai, A. Hasegawa and A. Tomita, Phys. Rev. Lett. 56, 135 (1986)", doi: null },
+    { key: "akhmediev1995", family: "Akhmediev", citation: "N. Akhmediev and M. Karlsson, Phys. Rev. A 51, 2602 (1995)", doi: null },
+    { key: "husakou2001", family: "Husakou", citation: "A. V. Husakou and J. Herrmann, Phys. Rev. Lett. 87, 203901 (2001)", doi: null },
+    { key: "dudley2002", family: "Dudley", citation: "J. M. Dudley and S. Coen, Opt. Lett. 27, 1180 (2002)", doi: null },
+    { key: "tomlinson1985", family: "Tomlinson", citation: "W. J. Tomlinson, R. H. Stolen and A. M. Johnson, Opt. Lett. 10, 457 (1985)", doi: null },
+    { key: "heidt2011", family: "Heidt", citation: "A. M. Heidt et al., Opt. Express 19, 3775 (2011)", doi: null },
+    { key: "solli2007", family: "Solli", citation: "D. R. Solli et al., Nature 450, 1054 (2007)", doi: null },
+    { key: "dudley2008", family: "Dudley", citation: "J. M. Dudley, G. Genty and B. J. Eggleton, Opt. Express 16, 3644 (2008)", doi: null },
+    { key: "kibler2010", family: "Kibler", citation: "B. Kibler et al., Nat. Phys. 6, 790 (2010)", doi: null },
+    { key: "gorbach2007", family: "Gorbach", citation: "A. V. Gorbach and D. V. Skryabin, Nat. Photonics 1, 653 (2007)", doi: null },
+    { key: "petersen2014", family: "Petersen", citation: "C. R. Petersen et al., Nat. Photonics 8, 830 (2014)", doi: "10.1038/nphoton.2014.213" },
+    { key: "qin2009", family: "Qin", citation: "G. Qin et al., Appl. Phys. Lett. 95, 161103 (2009)", doi: "10.1063/1.3254214", note: "SPEC marked this citation as verify; Crossref has it as cited (an erratum is 10.1063/1.3386533)" },
+    { key: "halir2012", family: "Halir", citation: "R. Halir et al., Opt. Lett. 37, 1685 (2012)", doi: null, note: "SPEC marks this citation itself as verify" },
+    { key: "laegsgaard2007", family: "L\xE6gsgaard", citation: "J. L\xE6gsgaard, Opt. Express 15, 16110 (2007)", doi: null, note: "SPEC \xA71.6, frequency-dependent effective area" },
+    { key: "rutkauskas2020", family: "Rutkauskas", citation: "M. Rutkauskas, A. Srivastava and D. T. Reid, Optica 7, 172 (2020)", doi: "10.1364/OPTICA.385200", note: "the OP-GaP preset (docs/plan-chi2-opgap.md, docs/check-rutkauskas-2020.md)" },
+    { key: "wei2018", family: "Wei", citation: "J. Wei et al., Opt. Mater. Express 8, 485 (2018)", doi: "10.1364/OME.8.000485", note: "GaP's index in data/crystals/gallium-phosphide.json (the OP-GaP preset)" }
+  ]
+};
+
+// ../../data/verification/crossref.json
+var crossref_default = {
+  checked_on: "2026-11-21",
+  tool: "continuum-sim reference check (https://github.com/Lazfiz/continuum-sim)",
+  results: {
+    "ref:dudley2006": {
+      citation: "J. M. Dudley, G. Genty and S. Coen, Rev. Mod. Phys. 78, 1135 (2006)",
+      status: "match",
+      doi: "10.1103/RevModPhys.78.1135",
+      work: {
+        doi: "10.1103/revmodphys.78.1135",
+        title: "Supercontinuum generation in photonic crystal fiber",
+        container: "Reviews of Modern Physics",
+        volume: "78",
+        page: "1135-1184",
+        year: 2006,
+        authors: [
+          "Dudley",
+          "Genty",
+          "Coen"
+        ]
+      }
+    },
+    "ref:ranka2000": {
+      citation: "J. K. Ranka, R. S. Windeler and A. J. Stentz, Opt. Lett. 25, 25 (2000)",
+      status: "match",
+      doi: "10.1364/ol.25.000025",
+      via: "search",
+      work: {
+        doi: "10.1364/ol.25.000025",
+        title: "Visible continuum generation in air\u2013silica microstructure optical fibers with anomalous dispersion at 800 nm",
+        container: "Optics Letters",
+        volume: "25",
+        page: "25",
+        year: 2e3,
+        authors: [
+          "Ranka",
+          "Windeler",
+          "Stentz"
+        ]
+      }
+    },
+    "ref:mollenauer1980": {
+      citation: "L. F. Mollenauer, R. H. Stolen and J. P. Gordon, Phys. Rev. Lett. 45, 1095 (1980)",
+      status: "match",
+      doi: "10.1103/physrevlett.45.1095",
+      via: "search",
+      work: {
+        doi: "10.1103/physrevlett.45.1095",
+        title: "Experimental Observation of Picosecond Pulse Narrowing and Solitons in Optical Fibers",
+        container: "Physical Review Letters",
+        volume: "45",
+        page: "1095-1098",
+        year: 1980,
+        authors: [
+          "Mollenauer",
+          "Stolen",
+          "Gordon"
+        ]
+      }
+    },
+    "ref:satsuma1974": {
+      citation: "J. Satsuma and N. Yajima, Prog. Theor. Phys. Suppl. 55, 284 (1974)",
+      status: "match",
+      doi: "10.1143/PTPS.55.284",
+      work: {
+        doi: "10.1143/ptps.55.284",
+        title: "B. Initial Value Problems of One-Dimensional Self-Modulation of Nonlinear Waves in Dispersive Media",
+        container: "Progress of Theoretical Physics Supplement",
+        volume: "55",
+        page: "284-306",
+        year: 1974,
+        authors: [
+          "Satsuma",
+          "Yajima"
+        ]
+      }
+    },
+    "ref:mitschke1986": {
+      citation: "F. M. Mitschke and L. F. Mollenauer, Opt. Lett. 11, 659 (1986)",
+      status: "match",
+      doi: "10.1364/ol.11.000659",
+      via: "search",
+      work: {
+        doi: "10.1364/ol.11.000659",
+        title: "Discovery of the soliton self-frequency shift",
+        container: "Optics Letters",
+        volume: "11",
+        page: "659",
+        year: 1986,
+        authors: [
+          "Mitschke",
+          "Mollenauer"
+        ]
+      }
+    },
+    "ref:gordon1986": {
+      citation: "J. P. Gordon, Opt. Lett. 11, 662 (1986)",
+      status: "match",
+      doi: "10.1364/ol.11.000662",
+      via: "search",
+      work: {
+        doi: "10.1364/ol.11.000662",
+        title: "Theory of the soliton self-frequency shift",
+        container: "Optics Letters",
+        volume: "11",
+        page: "662",
+        year: 1986,
+        authors: [
+          "Gordon"
+        ]
+      }
+    },
+    "ref:tai1986": {
+      citation: "K. Tai, A. Hasegawa and A. Tomita, Phys. Rev. Lett. 56, 135 (1986)",
+      status: "match",
+      doi: "10.1103/physrevlett.56.135",
+      via: "search",
+      work: {
+        doi: "10.1103/physrevlett.56.135",
+        title: "Observation of modulational instability in optical fibers",
+        container: "Physical Review Letters",
+        volume: "56",
+        page: "135-138",
+        year: 1986,
+        authors: [
+          "Tai",
+          "Hasegawa",
+          "Tomita"
+        ]
+      }
+    },
+    "ref:akhmediev1995": {
+      citation: "N. Akhmediev and M. Karlsson, Phys. Rev. A 51, 2602 (1995)",
+      status: "match",
+      doi: "10.1103/physreva.51.2602",
+      via: "search",
+      work: {
+        doi: "10.1103/physreva.51.2602",
+        title: "Cherenkov radiation emitted by solitons in optical fibers",
+        container: "Physical Review A",
+        volume: "51",
+        page: "2602-2607",
+        year: 1995,
+        authors: [
+          "Akhmediev",
+          "Karlsson"
+        ]
+      }
+    },
+    "ref:husakou2001": {
+      citation: "A. V. Husakou and J. Herrmann, Phys. Rev. Lett. 87, 203901 (2001)",
+      status: "match",
+      doi: "10.1103/physrevlett.87.203901",
+      via: "search",
+      work: {
+        doi: "10.1103/physrevlett.87.203901",
+        title: "Supercontinuum Generation of Higher-Order Solitons by Fission in Photonic Crystal Fibers",
+        container: "Physical Review Letters",
+        volume: "87",
+        page: null,
+        year: 2001,
+        authors: [
+          "Husakou",
+          "Herrmann"
+        ]
+      }
+    },
+    "ref:dudley2002": {
+      citation: "J. M. Dudley and S. Coen, Opt. Lett. 27, 1180 (2002)",
+      status: "match",
+      doi: "10.1364/ol.27.001180",
+      via: "search",
+      work: {
+        doi: "10.1364/ol.27.001180",
+        title: "Coherence properties of supercontinuum spectra generated in photonic crystal and tapered optical fibers",
+        container: "Optics Letters",
+        volume: "27",
+        page: "1180",
+        year: 2002,
+        authors: [
+          "Dudley",
+          "Coen"
+        ]
+      }
+    },
+    "ref:tomlinson1985": {
+      citation: "W. J. Tomlinson, R. H. Stolen and A. M. Johnson, Opt. Lett. 10, 457 (1985)",
+      status: "match",
+      doi: "10.1364/ol.10.000457",
+      via: "search",
+      work: {
+        doi: "10.1364/ol.10.000457",
+        title: "Optical wave breaking of pulses in nonlinear optical fibers",
+        container: "Optics Letters",
+        volume: "10",
+        page: "457",
+        year: 1985,
+        authors: [
+          "Tomlinson",
+          "Stolen",
+          "Johnson"
+        ]
+      }
+    },
+    "ref:heidt2011": {
+      citation: "A. M. Heidt et al., Opt. Express 19, 3775 (2011)",
+      status: "match",
+      doi: "10.1364/oe.19.003775",
+      via: "search",
+      work: {
+        doi: "10.1364/oe.19.003775",
+        title: "Coherent octave spanning near-infrared and visible supercontinuum generation in all-normal dispersion photonic crystal fibers",
+        container: "Optics Express",
+        volume: "19",
+        page: "3775",
+        year: 2011,
+        authors: [
+          "Heidt",
+          "Hartung",
+          "Bosman",
+          "Krok"
+        ]
+      }
+    },
+    "ref:solli2007": {
+      citation: "D. R. Solli et al., Nature 450, 1054 (2007)",
+      status: "match",
+      doi: "10.1038/nature06402",
+      via: "search",
+      work: {
+        doi: "10.1038/nature06402",
+        title: "Optical rogue waves",
+        container: "Nature",
+        volume: "450",
+        page: "1054-1057",
+        year: 2007,
+        authors: [
+          "Solli",
+          "Ropers",
+          "Koonath",
+          "Jalali"
+        ]
+      }
+    },
+    "ref:dudley2008": {
+      citation: "J. M. Dudley, G. Genty and B. J. Eggleton, Opt. Express 16, 3644 (2008)",
+      status: "match",
+      doi: "10.1364/oe.16.003644",
+      via: "search",
+      work: {
+        doi: "10.1364/oe.16.003644",
+        title: "Harnessing and control of optical rogue waves in supercontinuum generation",
+        container: "Optics Express",
+        volume: "16",
+        page: "3644",
+        year: 2008,
+        authors: [
+          "Dudley",
+          "Genty",
+          "Eggleton"
+        ]
+      }
+    },
+    "ref:kibler2010": {
+      citation: "B. Kibler et al., Nat. Phys. 6, 790 (2010)",
+      status: "match",
+      doi: "10.1038/nphys1740",
+      via: "search",
+      work: {
+        doi: "10.1038/nphys1740",
+        title: "The Peregrine soliton in nonlinear fibre optics",
+        container: "Nature Physics",
+        volume: "6",
+        page: "790-795",
+        year: 2010,
+        authors: [
+          "Kibler",
+          "Fatome",
+          "Finot",
+          "Millot"
+        ]
+      }
+    },
+    "ref:gorbach2007": {
+      citation: "A. V. Gorbach and D. V. Skryabin, Nat. Photonics 1, 653 (2007)",
+      status: "match",
+      doi: "10.1038/nphoton.2007.202",
+      via: "search",
+      work: {
+        doi: "10.1038/nphoton.2007.202",
+        title: "Light trapping in gravity-like potentials and expansion of supercontinuum spectra in photonic-crystal fibres",
+        container: "Nature Photonics",
+        volume: "1",
+        page: "653-657",
+        year: 2007,
+        authors: [
+          "Gorbach",
+          "Skryabin"
+        ]
+      }
+    },
+    "ref:petersen2014": {
+      citation: "C. R. Petersen et al., Nat. Photonics 8, 830 (2014)",
+      status: "match",
+      doi: "10.1038/nphoton.2014.213",
+      work: {
+        doi: "10.1038/nphoton.2014.213",
+        title: "Mid-infrared supercontinuum covering the 1.4\u201313.3\u2005\u03BCm molecular fingerprint region using ultra-high NA chalcogenide step-index fibre",
+        container: "Nature Photonics",
+        volume: "8",
+        page: "830-834",
+        year: 2014,
+        authors: [
+          "Petersen",
+          "M\xF8ller",
+          "Kubat",
+          "Zhou"
+        ]
+      }
+    },
+    "ref:qin2009": {
+      citation: "G. Qin et al., Appl. Phys. Lett. 95, 161103 (2009)",
+      status: "match",
+      doi: "10.1063/1.3254214",
+      work: {
+        doi: "10.1063/1.3254214",
+        title: "Ultrabroadband supercontinuum generation from ultraviolet to 6.28\u2002\u03BCm in a fluoride fiber",
+        container: "Applied Physics Letters",
+        volume: "95",
+        page: null,
+        year: 2009,
+        authors: [
+          "Qin",
+          "Yan",
+          "Kito",
+          "Liao"
+        ]
+      }
+    },
+    "ref:halir2012": {
+      citation: "R. Halir et al., Opt. Lett. 37, 1685 (2012)",
+      status: "match",
+      doi: "10.1364/ol.37.001685",
+      via: "search",
+      work: {
+        doi: "10.1364/ol.37.001685",
+        title: "Ultrabroadband supercontinuum generation in a CMOS-compatible platform",
+        container: "Optics Letters",
+        volume: "37",
+        page: "1685",
+        year: 2012,
+        authors: [
+          "Halir",
+          "Okawachi",
+          "Levy",
+          "Foster"
+        ]
+      }
+    },
+    "ref:laegsgaard2007": {
+      citation: "J. L\xE6gsgaard, Opt. Express 15, 16110 (2007)",
+      status: "match",
+      doi: "10.1364/oe.15.016110",
+      via: "search",
+      work: {
+        doi: "10.1364/oe.15.016110",
+        title: "Mode profile dispersion in the generalised nonlinear Schr\xF6dinger equation",
+        container: "Optics Express",
+        volume: "15",
+        page: "16110",
+        year: 2007,
+        authors: [
+          "Laegsgaard"
+        ]
+      }
+    },
+    "fibres/dudley-2006-pcf#0": {
+      citation: "J. M. Dudley, G. Genty and S. Coen, Rev. Mod. Phys. 78, 1135 (2006), Fig. 3",
+      status: "match",
+      doi: "10.1103/RevModPhys.78.1135",
+      work: {
+        doi: "10.1103/revmodphys.78.1135",
+        title: "Supercontinuum generation in photonic crystal fiber",
+        container: "Reviews of Modern Physics",
+        volume: "78",
+        page: "1135-1184",
+        year: 2006,
+        authors: [
+          "Dudley",
+          "Genty",
+          "Coen"
+        ]
+      }
+    },
+    "fibres/generic-silica-pcf#0": {
+      citation: "K. Saitoh and M. Koshiba, Opt. Express 13, 267 (2005)",
+      status: "match",
+      doi: "10.1364/OPEX.13.000267",
+      work: {
+        doi: "10.1364/opex.13.000267",
+        title: "Empirical relations for simple design of photonic crystal fibers",
+        container: "Optics Express",
+        volume: "13",
+        page: "267",
+        year: 2005,
+        authors: [
+          "Saitoh",
+          "Koshiba"
+        ]
+      }
+    },
+    "fibres/large-core-silica#0": {
+      citation: "I. H. Malitson, J. Opt. Soc. Am. 55, 1205 (1965)",
+      status: "match",
+      doi: "10.1364/JOSA.55.001205",
+      work: {
+        doi: "10.1364/josa.55.001205",
+        title: "Interspecimen Comparison of the Refractive Index of Fused Silica*,\u2020",
+        container: "Journal of the Optical Society of America",
+        volume: "55",
+        page: "1205",
+        year: 1965,
+        authors: [
+          "Malitson"
+        ]
+      }
+    },
+    "materials/as2s3#0": {
+      citation: "W. S. Rodney, I. H. Malitson and T. A. King, J. Opt. Soc. Am. 48, 633 (1958)",
+      status: "match",
+      doi: "10.1364/JOSA.48.000633",
+      work: {
+        doi: "10.1364/josa.48.000633",
+        title: "Refractive Index of Arsenic Trisulfide",
+        container: "Journal of the Optical Society of America",
+        volume: "48",
+        page: "633",
+        year: 1958,
+        authors: [
+          "Rodney",
+          "Malitson",
+          "King"
+        ]
+      }
+    },
+    "materials/fused-silica#0": {
+      citation: "I. H. Malitson, J. Opt. Soc. Am. 55, 1205 (1965)",
+      status: "match",
+      doi: "10.1364/JOSA.55.001205",
+      work: {
+        doi: "10.1364/josa.55.001205",
+        title: "Interspecimen Comparison of the Refractive Index of Fused Silica*,\u2020",
+        container: "Journal of the Optical Society of America",
+        volume: "55",
+        page: "1205",
+        year: 1965,
+        authors: [
+          "Malitson"
+        ]
+      }
+    },
+    "materials/fused-silica#2": {
+      citation: "K. J. Blow and D. Wood, IEEE J. Quantum Electron. 25, 2665 (1989)",
+      status: "match",
+      doi: "10.1109/3.40655",
+      work: {
+        doi: "10.1109/3.40655",
+        title: "Theoretical description of transient stimulated Raman scattering in optical fibers",
+        container: "IEEE Journal of Quantum Electronics",
+        volume: "25",
+        page: "2665-2673",
+        year: 1989,
+        authors: [
+          "Blow",
+          "Wood"
+        ]
+      }
+    },
+    "materials/fused-silica#3": {
+      citation: "Q. Lin and G. P. Agrawal, Opt. Lett. 31, 3086 (2006)",
+      status: "match",
+      doi: "10.1364/OL.31.003086",
+      work: {
+        doi: "10.1364/ol.31.003086",
+        title: "Raman response function for silica fibers",
+        container: "Optics Letters",
+        volume: "31",
+        page: "3086",
+        year: 2006,
+        authors: [
+          "Lin",
+          "Agrawal"
+        ]
+      }
+    },
+    "materials/fused-silica#4": {
+      citation: "D. Hollenbeck and C. D. Cantrell, J. Opt. Soc. Am. B 19, 2886 (2002)",
+      status: "match",
+      doi: "10.1364/JOSAB.19.002886",
+      work: {
+        doi: "10.1364/josab.19.002886",
+        title: "Multiple-vibrational-mode model for fiber-optic Raman gain spectrum and response function",
+        container: "Journal of the Optical Society of America B",
+        volume: "19",
+        page: "2886",
+        year: 2002,
+        authors: [
+          "Hollenbeck",
+          "Cantrell"
+        ]
+      }
+    },
+    "materials/zblan#0": {
+      citation: "F. Gan, J. Non-Cryst. Solids 184, 9 (1995)",
+      status: "match",
+      doi: "10.1016/0022-3093(94)00592-3",
+      work: {
+        doi: "10.1016/0022-3093(94)00592-3",
+        title: "Optical properties of fluoride glasses: a review",
+        container: "Journal of Non-Crystalline Solids",
+        volume: "184",
+        page: "9-20",
+        year: 1995,
+        authors: [
+          "Gan"
+        ]
+      }
+    }
+  }
+};
+
+// ../../data/presets.ts
+var REFERENCES = references_default.references;
+var DUDLEY_REQUEST = {
+  fibre: { id: "dudley-2006-pcf", length_m: 0.15 },
+  pulse: { shape: "sech", wavelength_m: 835e-9, fwhm_s: 5e-14, peak_power_W: 1e4 },
+  numerics: { preset: "standard", frame: "centred", grid: { n: 8192, window_s: 125e-13 }, save_planes: 200 }
+};
+var SECH = 2 * Math.acosh(Math.SQRT2);
+var DEFAULT_PARAMS = [
+  { name: "Fibre: \u03B22 \u2026 \u03B210 at 835 nm, \u03B3 = 0.11 /(W\xB7m), no loss, Blow\u2013Wood Raman, \u03C4_shock = 0.56 fs", value: "Dudley et al. 2006: Table I (p. 1148), Sec. V.A (p. 1147), p. 1144, \u03C4_shock p. 1148 (its Eq. 3); \u03C41 = 12.2 fs, \u03C42 = 32 fs: Blow & Wood 1989", status: "verified", note: "read 2026-11-22; the paper's Fig. 3 itself used the measured Raman response and the full dispersion curve, which it calls equivalent" },
+  { name: "Pulse", value: "sech\xB2, 50 fs FWHM (T0 = 28.4 fs), 835 nm, 10 kW", status: "verified", note: "p. 1148 and the Fig. 3 caption; read 2026-11-22" },
+  { name: "Length", value: "15 cm", status: "verified", note: "p. 1147, Sec. V.A; read 2026-11-22" },
+  { name: "Grid", value: "2^13 points over 12.5 ps", status: "verified", note: "checked 2026-11-22: the paper states no grid for Fig. 3; this one is this project's (gnlse-python's test_Dudley.py uses it), smaller than the paper's general advice (p. 1145)" }
+];
+var DUDLEY_PARAMS = [
+  { name: "Fibre: \u03B22 \u2026 \u03B210 about 835 nm, \u03B3 = 0.11 /(W\xB7m), Blow\u2013Wood Raman, \u03C4_shock = 0.56 fs", value: "SPEC \xA73.5", status: "from-spec", note: "the fibre was read in Dudley et al. 2006 for the default preset (2026-11-22); this preset's use of it is SPEC's" },
+  { name: "Pulse", value: "sech\xB2, 50 fs FWHM, 835 nm, 10 kW", status: "from-spec" },
+  { name: "Length", value: "15 cm", status: "from-spec" },
+  { name: "Grid", value: "2^13 points over 12.5 ps", status: "from-spec" }
+];
+var ideal = (length_m, fwhm_s, peak_power_W, extra = {}, grid) => ({
+  fibre: { id: "ideal-kerr-fibre", length_m, ...extra },
+  pulse: { shape: "sech", wavelength_m: 155e-8, fwhm_s, peak_power_W },
+  numerics: { preset: "standard", frame: "centred", ...grid ? { grid } : {}, save_planes: 200 }
+});
+var Z0 = Math.PI / 2 * 50;
+var IDEAL_FIBRE = { name: "Fibre", value: "\u03B22 = \u221220 ps\xB2/km, \u03B3 = 1.3 /(W\xB7km), no loss (the ideal soliton fibre)", status: "from-spec", note: "what SPEC \xA73.1's L_D = 50 m and P1 = 15.385 W at T0 = 1 ps imply" };
+var IDEAL_WAVELENGTH = { name: "Wavelength", value: "1550 nm", status: "assumed", note: "the normalised cases have none; self-steepening (always on in a run) is then about 1/(\u03C90\xB7T0) \u2248 8e-4 at 1 ps, negligible" };
+var OPGAP_TOL = 1e-7;
+var opgap = (energy_J) => ({
+  fibre: { id: "gallium-phosphide", length_m: 1e-3, slab: { spot_radius_m: 25e-6, qpm_period_m: 27e-6, duty: 0.5 } },
+  pulse: { shape: "sech", wavelength_m: 104e-8, fwhm_s: 1e-13, energy_J },
+  numerics: { preset: "standard", frame: "auto", tol: OPGAP_TOL, save_planes: 100 }
+});
+var OPGAP_PARAMS = [
+  { name: "Crystal", value: "orientation-patterned GaP, 1 mm, 27 \xB5m QPM period", status: "from-spec", note: "docs/check-rutkauskas-2020.md rows 7 to 9, transcribed from the paper; not yet checked by the owner" },
+  { name: "Pulse energy", value: "32 nJ (3.2 W at 100 MHz); variant 16 nJ", status: "from-spec", note: "check rows 3 and 4" },
+  { name: "Pulse", value: "transform-limited sech\xB2, 100 fs FWHM, 1040 nm", status: "assumed", note: `plan C2: the paper's "around 100 fs", fully compressed; the sech\xB2 shape is the plan's choice` },
+  { name: "Spot and intensity", value: `25 \xB5m radius, A_eff = \u03C0w\xB2/2: 28.7 GW/cm\xB2 peak, against the paper's "around 20 GW/cm\xB2"`, status: "assumed", note: "plan C4: the effective-area formula is session 11's; the paper's own figure is the check, and it is 1.4 times lower" },
+  { name: "d_eff", value: "d14 = 70.6 pm/V (Pomeranz et al. 2015)", status: "assumed", note: "plan C1: the cut and polarisation are not yet read from the paper, so no orientation factor is applied; an owner item" },
+  { name: "n2", value: "6.5e-18 m\xB2/W", status: "from-spec", note: "the paper's own value (check row 16); Liu et al. 2010 give 7.0e-18 at 1040 nm" },
+  { name: "Index", value: "Wei et al. 2018, Eq. (3), at 295 K", status: "assumed", note: "plan C3, room temperature; the values were read by Claude from the paper and are not yet checked by the owner" },
+  { name: "Index below 700 nm", value: "Wei's formula extrapolated from 700 down to 450 nm", status: "assumed", note: "Wei's fit holds from 0.7 to 12.5 \xB5m; the second harmonic and the visible continuum lie below it. Parsons & Coleman 1971 are 1 % higher at 450 nm" },
+  { name: "Absorption", value: "none: a transparent crystal", status: "assumed", note: "GaP absorbs above its indirect edge near 549 nm; no absorption is modelled yet (Dean, Kaminsky & Zetterstrom 1967 is the source to read)" },
+  { name: "Duty cycle", value: "50 %", status: "assumed", note: "plan C5: the nominal grating" },
+  { name: "Grid and tolerance", value: "the slab grid chooser's (zero frequency to the third harmonic), tol 1e-7", status: "assumed", note: "plan C6: the paper gives no grid. Measured in session 13 (docs/session-13.md \xA73): N = 16384, \u0394t = 1.10 fs; tol 1e-7 is within 0.01 dB of tol 1e-8 above \u221240 dB, and its energy drift of 1.5e-4 shows amber in the trust panel" },
+  { name: "Raman, TPA", value: "none", status: "assumed", note: "plan C7: as in the paper's model" }
+];
+var PRESETS = [
+  {
+    id: "soliton-fission",
+    title: "Soliton fission supercontinuum",
+    references: ["dudley2006"],
+    shows: "everything; the default",
+    parameters: DEFAULT_PARAMS,
+    request: DUDLEY_REQUEST
+  },
+  {
+    id: "coherence",
+    title: "Coherence against pulse length",
+    references: ["dudley2002", "dudley2006"],
+    shows: "|g12| collapsing: 20 noise realisations at 50 fs stay coherent, at 150 fs they do not",
+    parameters: [
+      ...DUDLEY_PARAMS.filter((p) => p.name !== "Pulse"),
+      { name: "Pulses", value: "50 fs (N = 8.6) and 150 fs (N = 25.9), 10 kW", status: "from-spec", note: "SPEC \xA73.6" },
+      { name: "Noise", value: "one photon per mode, 20 realisations, seed 7", status: "from-spec", note: "SPEC \xA73.6" }
+    ],
+    request: DUDLEY_REQUEST,
+    ensemble: {
+      realisations: 20,
+      seed: 7,
+      label: "50 fs",
+      compare: { label: "150 fs", request: { ...DUDLEY_REQUEST, pulse: { ...DUDLEY_REQUEST.pulse, fwhm_s: 15e-14 } } }
+    }
+  },
+  {
+    id: "soliton-breathing",
+    title: "Higher-order soliton breathing",
+    references: ["satsuma1974"],
+    shows: "N = 2 and 3 periods: the pulse narrows, splits and returns at the soliton period",
+    parameters: [
+      IDEAL_FIBRE,
+      IDEAL_WAVELENGTH,
+      { name: "Pulse", value: "sech\xB2, T0 = 1 ps; N = 2: 61.538 W, N = 3: 138.46 W", status: "from-spec", note: "SPEC \xA73.2" },
+      { name: "Length", value: "1.5 z0 = 117.8 m", status: "from-spec", note: "SPEC \xA73.2" },
+      { name: "Grid", value: "4096 points over 40 ps", status: "from-spec", note: "SPEC \xA73.2" }
+    ],
+    label: "N = 2",
+    request: ideal(1.5 * Z0, SECH * 1e-12, 61.538, {}, { n: 4096, window_s: 4e-11 }),
+    variants: [{ label: "N = 3", request: ideal(1.5 * Z0, SECH * 1e-12, 138.46, {}, { n: 4096, window_s: 4e-11 }) }]
+  },
+  {
+    id: "soliton-self-frequency-shift",
+    title: "Soliton self-frequency shift",
+    references: ["mitschke1986", "gordon1986"],
+    shows: "the shift and the T0\u207B\u2074 law",
+    parameters: [
+      IDEAL_FIBRE,
+      IDEAL_WAVELENGTH,
+      { name: "Raman", value: "Blow\u2013Wood", status: "from-spec", note: "SPEC \xA73.3" },
+      { name: "Pulse", value: "fundamental soliton, T0 = 100 fs (1538 W)", status: "from-spec", note: "SPEC \xA73.3's 100 fs row; the power is P1 for this fibre" },
+      { name: "Length", value: "10 L_D = 5 m", status: "from-spec", note: "SPEC \xA73.3" }
+    ],
+    request: ideal(5, SECH * 1e-13, 0.02 / (13e-4 * 0.01), { raman: "blowwood" })
+  },
+  {
+    id: "soliton-trapping",
+    title: "Soliton trapping of dispersive waves",
+    references: ["gorbach2007"],
+    shows: "the blue edge dragged by the red soliton",
+    parameters: [
+      ...DUDLEY_PARAMS.filter((p) => p.name !== "Length" && p.name !== "Grid"),
+      { name: "Length", value: "50 cm", status: "assumed", note: 'SPEC says only "Dudley case, longer fibre"' },
+      { name: "Grid", value: "the grid chooser's", status: "assumed", note: "the paper's 12.5 ps window is too short for 50 cm" }
+    ],
+    request: { ...DUDLEY_REQUEST, fibre: { id: "dudley-2006-pcf", length_m: 0.5 }, numerics: { preset: "standard", frame: "auto", save_planes: 200 } }
+  },
+  {
+    id: "first-pcf-supercontinuum",
+    title: "The first PCF supercontinuum",
+    references: ["ranka2000"],
+    shows: "an octave from a Ti:sapphire oscillator",
+    parameters: [{ name: "Pulse and length", value: "100 fs, 790 nm, about 8 kW, 75 cm", status: "spec-verify" }, { name: "Fibre", value: "the paper's PCF", status: "missing" }],
+    request: null,
+    missing: "the fibre's dispersion and \u03B3 are not in the database"
+  },
+  {
+    id: "first-solitons",
+    title: "First solitons in fibre",
+    references: ["mollenauer1980"],
+    shows: "N = 1, 2, 3 by turning up the power",
+    parameters: [{ name: "Pulse and length", value: "7 ps, 1.55 \xB5m, 700 m", status: "spec-verify" }, { name: "Fibre", value: "the paper's fibre (\u03B22, Aeff)", status: "missing" }],
+    request: null,
+    missing: "the fibre's \u03B22 and \u03B3 are not given"
+  },
+  {
+    id: "modulation-instability",
+    title: "Modulation instability",
+    references: ["tai1986"],
+    shows: "sidebands growing from noise",
+    parameters: [{ name: "Pulse and length", value: "100 ps, 1319 nm, 7 W, 1 km", status: "spec-verify" }, { name: "Fibre", value: "the paper's fibre", status: "missing" }],
+    request: null,
+    missing: "the fibre's \u03B22 and \u03B3 are not given"
+  },
+  {
+    id: "dispersive-wave",
+    title: "Dispersive wave (Cherenkov radiation)",
+    references: ["akhmediev1995"],
+    shows: "phase matching",
+    parameters: [{ name: "Soliton and \u03B23", value: "not given", status: "missing" }],
+    request: null,
+    missing: "SPEC gives the experiment (a soliton with \u03B23) but no numbers"
+  },
+  {
+    id: "fission-explained",
+    title: "Soliton fission explained",
+    references: ["husakou2001"],
+    shows: "fission without Raman",
+    parameters: [{ name: "All parameters", value: "not given", status: "missing" }],
+    request: null,
+    missing: "SPEC marks every parameter verify and gives none"
+  },
+  {
+    id: "wave-breaking",
+    title: "Optical wave breaking",
+    references: ["tomlinson1985"],
+    shows: "flat-topped, coherent broadening",
+    parameters: [{ name: "Fibre and pulse", value: "normal dispersion; numbers not given", status: "missing" }],
+    request: null,
+    missing: "SPEC gives the regime but no numbers"
+  },
+  {
+    id: "all-normal-supercontinuum",
+    title: "All-normal-dispersion supercontinuum",
+    references: ["heidt2011"],
+    shows: "smooth, fully coherent octave",
+    parameters: [{ name: "Pulse", value: "1050 nm, 50 fs", status: "spec-verify" }, { name: "Fibre", value: "all-normal PCF (NL-1050-NEG-1)", status: "missing" }],
+    request: null,
+    missing: "the all-normal fibre needs its datasheet dispersion"
+  },
+  {
+    id: "rogue-waves",
+    title: "Optical rogue waves",
+    references: ["solli2007", "dudley2008"],
+    shows: "long-tailed shot statistics",
+    parameters: [{ name: "Pulse and length", value: "1060 nm, 5 ps, 100 W, 20 m", status: "spec-verify" }, { name: "Fibre", value: "the paper's fibre", status: "missing" }],
+    request: null,
+    missing: "the fibre is not in the database"
+  },
+  {
+    id: "peregrine-soliton",
+    title: "Peregrine soliton",
+    references: ["kibler2010"],
+    shows: "a breather",
+    parameters: [{ name: "Input", value: "modulated continuous wave at 1550 nm", status: "spec-verify" }, { name: "Fibre and modulation", value: "not given", status: "missing" }],
+    request: null,
+    missing: "a modulated continuous-wave input is not supported yet, and the numbers are not given"
+  },
+  {
+    id: "mid-infrared-chalcogenide",
+    title: "Mid-infrared in chalcogenide",
+    references: ["petersen2014"],
+    shows: "1.4 to 13.3 \xB5m",
+    parameters: [{ name: "Pulse and length", value: "6.3 \xB5m, 100 fs, 85 mm", status: "spec-verify" }, { name: "Fibre", value: "As\u2082Se\u2083 step-index, 16 \xB5m core, NA 1.0", status: "missing", note: "no As\u2082Se\u2083 Sellmeier data in the database" }],
+    request: null,
+    missing: "the As\u2082Se\u2083 glass and fibre records"
+  },
+  {
+    id: "zblan",
+    title: "ZBLAN",
+    references: ["qin2009"],
+    shows: "ultraviolet to 6 \xB5m",
+    parameters: [{ name: "Pulse and length", value: "1450 nm, 2 cm", status: "spec-verify" }, { name: "Fibre", value: "the paper's ZBLAN fibre (core, NA)", status: "missing" }],
+    request: null,
+    missing: "the fibre's core and NA"
+  },
+  {
+    id: "silicon-nitride-chip",
+    title: "Silicon nitride chip",
+    references: ["halir2012"],
+    shows: "an octave on a chip",
+    parameters: [{ name: "All parameters", value: "not given", status: "missing" }],
+    request: null,
+    missing: "the Si\u2083N\u2084 material and waveguide records"
+  },
+  {
+    id: "op-gap-supercontinuum",
+    title: "Supercontinuum in orientation-patterned GaP",
+    references: ["rutkauskas2020", "wei2018"],
+    shows: "\u03C7\u207D\xB2\u207E and \u03C7\u207D\xB3\u207E together: the second harmonic of a 1040 nm pump broadened from about 465 to 575 nm, the pump broadened by SPM to 950\u20131130 nm, and a weak idler above 7 \xB5m. Against the paper's Fig. 4 the shapes agree in part and the visible level does not (docs/session-13.md \xA74)",
+    parameters: OPGAP_PARAMS,
+    label: "32 nJ (3.2 W)",
+    request: opgap(32e-9),
+    variants: [{ label: "16 nJ (1.6 W)", request: opgap(16e-9) }]
+  }
+];
+function presetBadges(p) {
+  const label = { verified: "", "from-spec": "from SPEC, not yet checked against the paper", "spec-verify": "SPEC: verify", assumed: "assumption", missing: "missing" };
+  return p.parameters.filter((q2) => q2.status !== "verified").map((q2) => `${q2.name}: ${label[q2.status]}`);
+}
+function doiStatus(key) {
+  const ref = REFERENCES.find((r) => r.key === key);
+  const res = crossref_default.results[`ref:${key}`];
+  const checked = res?.status === "match";
+  return { doi: (checked ? res.doi : null) ?? ref?.doi ?? null, checked, checkedOn: checked ? crossref_default.checked_on : null, status: res?.status ?? "not checked" };
+}
+
+// ../../data/index.ts
+var MATERIAL_RECORDS = {
+  [fused_silica_default.id]: fused_silica_default,
+  [zblan_default.id]: zblan_default,
+  [as2s3_default.id]: as2s3_default,
+  [silicon_default.id]: silicon_default
+};
+var FIBRE_RECORDS = [
+  dudley_2006_pcf_default,
+  generic_silica_pcf_default,
+  corning_smf_28_default,
+  hnlf_1550_default,
+  generic_step_index_default,
+  large_core_silica_default,
+  generic_zblan_step_index_default,
+  ideal_kerr_fibre_default
+];
+var CRYSTAL_RECORDS = [gallium_phosphide_default, synthetic_chi2_crystal_default];
+
+// ../../packages/engine/src/fft.ts
+function isPowerOfTwo(n) {
+  return Number.isInteger(n) && n >= 1 && n <= 2 ** 30 && (n & n - 1) === 0;
+}
+var cache = /* @__PURE__ */ new Map();
+function createFft(n) {
+  let f = cache.get(n);
+  if (!f) {
+    f = build(n);
+    cache.set(n, f);
+  }
+  return f;
+}
+function bitReverse(i, bits) {
+  let r = 0;
+  for (let b = 0; b < bits; b++) r |= (i >> b & 1) << bits - 1 - b;
+  return r;
+}
+function build(n) {
+  if (!isPowerOfTwo(n)) throw new RangeError(`createFft: length must be a power of two, got ${n}`);
+  const bits = Math.round(Math.log2(n));
+  const first = n < 2 ? 1 : n === 2 ? 2 : bits % 2 === 1 ? 8 : 4;
+  const groups = n / first;
+  const base = new Uint32Array(groups);
+  for (let g = 0; g < groups; g++) base[g] = bitReverse(first * g, bits);
+  const q1 = n >> 2, q2 = n >> 1, q3 = 3 * (n >> 2), s8 = n >> 3;
+  const H = Math.SQRT1_2;
+  const stages = [];
+  for (let m = first; m >= 2 && 4 * m <= n; m *= 4) {
+    const tw = new Float64Array(6 * m);
+    for (let k = 0; k < m; k++) {
+      for (let p = 1; p <= 3; p++) {
+        const angle = 2 * Math.PI * p * k / (4 * m);
+        tw[6 * k + 2 * (p - 1)] = Math.cos(angle);
+        tw[6 * k + 2 * (p - 1) + 1] = -Math.sin(angle);
+      }
+    }
+    stages.push({ m, tw });
+  }
+  const firstStage = (sr, si, so, dr, di, d0) => {
+    if (first === 1) {
+      dr[d0] = sr[so];
+      di[d0] = si[so];
+    } else if (first === 2) {
+      const ar = sr[so], ai = si[so], br = sr[so + 1], bi = si[so + 1];
+      dr[d0] = ar + br;
+      di[d0] = ai + bi;
+      dr[d0 + 1] = ar - br;
+      di[d0 + 1] = ai - bi;
+    } else if (first === 4) {
+      for (let g = 0, o = d0; g < groups; g++, o += 4) {
+        const r = so + base[g];
+        const ar = sr[r], ai = si[r], br = sr[r + q2], bi = si[r + q2];
+        const cr = sr[r + q1], ci = si[r + q1], dr_ = sr[r + q3], di_ = si[r + q3];
+        const s0r = ar + br, s0i = ai + bi, d0r = ar - br, d0i = ai - bi;
+        const s1r = cr + dr_, s1i = ci + di_, d1r = cr - dr_, d1i = ci - di_;
+        dr[o] = s0r + s1r;
+        di[o] = s0i + s1i;
+        dr[o + 2] = s0r - s1r;
+        di[o + 2] = s0i - s1i;
+        dr[o + 1] = d0r + d1i;
+        di[o + 1] = d0i - d1r;
+        dr[o + 3] = d0r - d1i;
+        di[o + 3] = d0i + d1r;
+      }
+    } else {
+      for (let g = 0, o = d0; g < groups; g++, o += 8) {
+        const r = so + base[g];
+        const y0r = sr[r], y0i = si[r], y2r = sr[r + 2 * s8], y2i = si[r + 2 * s8];
+        const y4r = sr[r + 4 * s8], y4i = si[r + 4 * s8], y6r = sr[r + 6 * s8], y6i = si[r + 6 * s8];
+        let s0r = y0r + y4r, s0i = y0i + y4i, d0r = y0r - y4r, d0i = y0i - y4i;
+        let s1r = y2r + y6r, s1i = y2i + y6i, d1r = y2r - y6r, d1i = y2i - y6i;
+        const e0r = s0r + s1r, e0i = s0i + s1i, e1r = d0r + d1i, e1i = d0i - d1r;
+        const e2r = s0r - s1r, e2i = s0i - s1i, e3r = d0r - d1i, e3i = d0i + d1r;
+        const y1r = sr[r + s8], y1i = si[r + s8], y3r = sr[r + 3 * s8], y3i = si[r + 3 * s8];
+        const y5r = sr[r + 5 * s8], y5i = si[r + 5 * s8], y7r = sr[r + 7 * s8], y7i = si[r + 7 * s8];
+        s0r = y1r + y5r;
+        s0i = y1i + y5i;
+        d0r = y1r - y5r;
+        d0i = y1i - y5i;
+        s1r = y3r + y7r;
+        s1i = y3i + y7i;
+        d1r = y3r - y7r;
+        d1i = y3i - y7i;
+        const o0r = s0r + s1r, o0i = s0i + s1i, o1r = d0r + d1i, o1i = d0i - d1r;
+        const o2r = s0r - s1r, o2i = s0i - s1i, o3r = d0r - d1i, o3i = d0i + d1r;
+        const w1r = (o1r + o1i) * H, w1i = (o1i - o1r) * H;
+        const w2r = o2i, w2i = -o2r;
+        const w3r = (o3i - o3r) * H, w3i = -(o3r + o3i) * H;
+        dr[o] = e0r + o0r;
+        di[o] = e0i + o0i;
+        dr[o + 4] = e0r - o0r;
+        di[o + 4] = e0i - o0i;
+        dr[o + 1] = e1r + w1r;
+        di[o + 1] = e1i + w1i;
+        dr[o + 5] = e1r - w1r;
+        di[o + 5] = e1i - w1i;
+        dr[o + 2] = e2r + w2r;
+        di[o + 2] = e2i + w2i;
+        dr[o + 6] = e2r - w2r;
+        di[o + 6] = e2i - w2i;
+        dr[o + 3] = e3r + w3r;
+        di[o + 3] = e3i + w3i;
+        dr[o + 7] = e3r - w3r;
+        di[o + 7] = e3i - w3i;
+      }
+    }
+  };
+  const laterStages = (re, im, offset) => {
+    const end = offset + n;
+    for (let s = 0; s < stages.length; s++) {
+      const { m, tw } = stages[s];
+      const block = 4 * m;
+      for (let b0 = offset; b0 < end; b0 += block) {
+        for (let k = 0, t = 0; k < m; k++, t += 6) {
+          const i0 = b0 + k, i1 = i0 + m, i2 = i1 + m, i3 = i2 + m;
+          const w1r = tw[t], w1i = tw[t + 1], w2r = tw[t + 2], w2i = tw[t + 3], w3r = tw[t + 4], w3i = tw[t + 5];
+          const ar = re[i0], ai = im[i0];
+          let xr = re[i1], xi = im[i1];
+          const br = xr * w2r - xi * w2i, bi = xr * w2i + xi * w2r;
+          xr = re[i2];
+          xi = im[i2];
+          const cr = xr * w1r - xi * w1i, ci = xr * w1i + xi * w1r;
+          xr = re[i3];
+          xi = im[i3];
+          const dr = xr * w3r - xi * w3i, di = xr * w3i + xi * w3r;
+          const s0r = ar + br, s0i = ai + bi, d0r = ar - br, d0i = ai - bi;
+          const s1r = cr + dr, s1i = ci + di, d1r = cr - dr, d1i = ci - di;
+          re[i0] = s0r + s1r;
+          im[i0] = s0i + s1i;
+          re[i2] = s0r - s1r;
+          im[i2] = s0i - s1i;
+          re[i1] = d0r + d1i;
+          im[i1] = d0i - d1r;
+          re[i3] = d0r - d1i;
+          im[i3] = d0i + d1r;
+        }
+      }
+    }
+  };
+  const forwardTo = (sr, si, so, dr, di, d0) => {
+    if (sr === dr || si === di || sr === di || si === dr) throw new RangeError("Fft.forwardTo: source and destination must differ");
+    firstStage(sr, si, so, dr, di, d0);
+    laterStages(dr, di, d0);
+  };
+  const scale = 1 / n;
+  const scaleRow = (re, im, offset) => {
+    for (let i = offset, end = offset + n; i < end; i++) {
+      re[i] *= scale;
+      im[i] *= scale;
+    }
+  };
+  const scratchRe = new Float64Array(n), scratchIm = new Float64Array(n);
+  const forward = (re, im, offset = 0) => {
+    if (n === 1) return;
+    firstStage(re, im, offset, scratchRe, scratchIm, 0);
+    laterStages(scratchRe, scratchIm, 0);
+    re.set(scratchRe, offset);
+    im.set(scratchIm, offset);
+  };
+  return {
+    n,
+    forward,
+    inverse: (re, im, offset = 0) => {
+      forward(im, re, offset);
+      scaleRow(re, im, offset);
+    },
+    forwardTo,
+    inverseTo: (sr, si, so, dr, di, d0) => {
+      forwardTo(si, sr, so, di, dr, d0);
+      scaleRow(dr, di, d0);
+    }
+  };
+}
+
+// ../../packages/engine/src/grid.ts
+var C_NM_PS = 299792.458;
+function omegaFromWavelengthNm(wavelengthNm) {
+  return 2 * Math.PI * C_NM_PS / wavelengthNm;
+}
+function createGrid(options) {
+  const { n, windowPs, wavelengthNm } = options;
+  if (!(Number.isInteger(n) && n >= 2 && (n & n - 1) === 0)) throw new RangeError(`grid: n must be a power of two \u2265 2, got ${n}`);
+  if (!(windowPs > 0 && Number.isFinite(windowPs))) throw new RangeError(`grid: windowPs must be positive, got ${windowPs}`);
+  if (!(wavelengthNm > 0 && Number.isFinite(wavelengthNm))) throw new RangeError(`grid: wavelengthNm must be positive`);
+  const refNm = options.refWavelengthNm ?? wavelengthNm;
+  if (!(refNm > 0 && Number.isFinite(refNm))) throw new RangeError(`grid: refWavelengthNm must be positive`);
+  const dt = windowPs / n;
+  const omega0 = omegaFromWavelengthNm(wavelengthNm);
+  const omegaRef = refNm === wavelengthNm ? omega0 : omegaFromWavelengthNm(refNm);
+  return createGridFromOmega(n, windowPs, omega0, omegaRef, dt);
+}
+function createGridFromOmega(n, windowPs, omega0, omegaRef, dt = windowPs / n) {
+  const t = new Float64Array(n), v = new Float64Array(n), omega = new Float64Array(n), w = new Float64Array(n);
+  const half = n >> 1;
+  const inv = 1 / (n * dt);
+  const shift = omegaRef - omega0;
+  for (let i = 0; i < n; i++) {
+    t[i] = (i - half) * dt;
+    const k = i < half ? i : i - n;
+    v[i] = 2 * Math.PI * (k * inv);
+    omega[i] = v[i] + shift;
+    w[i] = v[i] + omegaRef;
+  }
+  return { n, window: windowPs, dt, omega0, omegaRef, t, v, omega, w };
+}
+function lowestOmega(grid) {
+  return grid.omegaRef + grid.v[grid.n >> 1];
+}
+
+// ../../packages/engine/src/dispersion.ts
+function taylorDispersion(grid, betas) {
+  const coef = betas.map((b, i) => b / factorial(i + 2));
+  const d = new Float64Array(grid.n);
+  for (let k = 0; k < grid.n; k++) {
+    const x = grid.omega[k];
+    let acc = 0;
+    for (let j = coef.length - 1; j >= 0; j--) acc = acc * x + coef[j];
+    d[k] = acc * x * x;
+  }
+  return d;
+}
+function factorial(k) {
+  let f = 1;
+  for (let i = 2; i <= k; i++) f *= i;
+  return f;
+}
+function linearOperator(dispersion, alphaPerM = 0) {
+  if (!(alphaPerM >= 0 && Number.isFinite(alphaPerM))) throw new RangeError(`linearOperator: alpha must be \u2265 0`);
+  return { re: new Float64Array(dispersion.length).fill(-alphaPerM / 2), im: Float64Array.from(dispersion) };
+}
+
+// ../../packages/engine/src/field.ts
+function createBatch(n, rows = 1) {
+  if (!(Number.isInteger(rows) && rows >= 1)) throw new RangeError(`batch: rows must be a positive integer, got ${rows}`);
+  return { n, rows, re: new Float64Array(n * rows), im: new Float64Array(n * rows) };
+}
+
+// ../../packages/engine/src/nonlinear.ts
+function kerrGamma(grid, gamma0, shock = false, shockTimePs = null) {
+  if (!Number.isFinite(gamma0)) throw new RangeError("kerrGamma: gamma must be finite");
+  if (shockTimePs !== null && !(shockTimePs > 0 && Number.isFinite(shockTimePs))) throw new RangeError("kerrGamma: the shock time must be positive");
+  const g = new Float64Array(grid.n);
+  if (shock && shockTimePs !== null) for (let k = 0; k < grid.n; k++) g[k] = gamma0 * (1 + grid.omega[k] * shockTimePs);
+  else for (let k = 0; k < grid.n; k++) g[k] = shock ? gamma0 * (1 + grid.omega[k] / grid.omega0) : gamma0;
+  return g;
+}
+function shiftedPhotonWeights(grid, shockTimePs) {
+  const w = new Float64Array(grid.n), inv = 1 / shockTimePs;
+  for (let k = 0; k < grid.n; k++) {
+    const d = inv + grid.omega[k];
+    w[k] = Math.abs(d) > 1e-9 * inv ? 1 / d : 0;
+  }
+  return w;
+}
+function padSpectrum(srcRe, srcIm, off, n, dstRe, dstIm) {
+  const half = n >> 1, m = 2 * n;
+  dstRe.fill(0);
+  dstIm.fill(0);
+  for (let k = 0; k < half; k++) {
+    dstRe[k] = srcRe[off + k];
+    dstIm[k] = srcIm[off + k];
+  }
+  for (let k = half; k < n; k++) {
+    dstRe[m - n + k] = srcRe[off + k];
+    dstIm[m - n + k] = srcIm[off + k];
+  }
+}
+var GnlseRhs = class {
+  n;
+  /** Length of the evaluation grid: N, or 2N with dealiasing. */
+  m;
+  fft;
+  gamma;
+  fR;
+  hRe;
+  hIm;
+  dealias;
+  tr;
+  ti;
+  sr;
+  si;
+  ur;
+  ui;
+  p;
+  // Real transforms of length m through complex ones of length m/2 (the Raman convolution).
+  half;
+  twRe;
+  twIm;
+  hhRe;
+  hhIm;
+  zr;
+  zi;
+  yr;
+  yi;
+  constructor(spec) {
+    this.n = spec.gamma.length;
+    this.dealias = spec.dealias;
+    this.m = spec.dealias ? 2 * this.n : this.n;
+    this.fft = createFft(this.m);
+    this.gamma = spec.gamma;
+    this.fR = spec.raman?.fR ?? 0;
+    this.hRe = spec.raman && this.fR !== 0 ? spec.raman.re : null;
+    this.hIm = spec.raman && this.fR !== 0 ? spec.raman.im : null;
+    if (this.hRe && this.hRe.length !== this.m) throw new RangeError(`GnlseRhs: h\u0303R has ${this.hRe.length} points, the evaluation grid ${this.m}`);
+    const m = this.m;
+    this.tr = new Float64Array(m);
+    this.ti = new Float64Array(m);
+    this.sr = new Float64Array(m);
+    this.si = new Float64Array(m);
+    this.ur = new Float64Array(m);
+    this.ui = new Float64Array(m);
+    this.p = new Float64Array(m);
+    const mh = m >> 1;
+    this.half = this.hRe && mh >= 2 ? createFft(mh) : null;
+    this.twRe = new Float64Array(mh);
+    this.twIm = new Float64Array(mh);
+    for (let k = 0; k < mh; k++) {
+      const a = 2 * Math.PI * k / m;
+      this.twRe[k] = Math.cos(a);
+      this.twIm[k] = Math.sin(a);
+    }
+    this.hhRe = new Float64Array(mh + 1);
+    this.hhIm = new Float64Array(mh + 1);
+    if (this.hRe && this.hIm) {
+      for (let k = 0; k <= mh; k++) {
+        this.hhRe[k] = this.hRe[k] / 2;
+        this.hhIm[k] = this.hIm[k] / 2;
+      }
+    }
+    this.zr = new Float64Array(mh);
+    this.zi = new Float64Array(mh);
+    this.yr = new Float64Array(mh);
+    this.yi = new Float64Array(mh);
+  }
+  /**
+   * p ← (1 − fR)·p + fR·(hR ∗ p) for the real p = |A|², with real transforms of length m computed by complex ones of
+   * length M = m/2 on z_j = p_{2j} + i·p_{2j+1}:
+   *   Zs = ifft_M(z);  A = Zs_k, B = conj(Zs_{M−k}):  P̃_k = ifft_m(p)_k = ½[(A + B)/2 − i·e^{iθ_k}(A − B)/2],  k = 0 … M
+   *   Q_k = h̃R_k·P̃_k;  Y_k = (Q_k + conj Q_{M−k}) + i·e^{−iθ_k}(Q_k − conj Q_{M−k}),  k < M,  θ_k = 2πk/m
+   *   fft_M(Y)_j = q_{2j} + i·q_{2j+1},  q = fft_m(Q) = hR ∗ p
+   * The same quantity as the two complex transforms of length m, half the work.
+   */
+  raman() {
+    const { m, fft, fR, hRe, hIm, sr, si, ur, ui, p } = this;
+    if (!hRe || !hIm) return;
+    const half = this.half;
+    if (!half) {
+      ui.fill(0);
+      fft.inverseTo(p, ui, 0, sr, si, 0);
+      for (let k = 0; k < m; k++) {
+        const a = sr[k], b = si[k], c2 = hRe[k], d = hIm[k];
+        sr[k] = a * c2 - b * d;
+        si[k] = a * d + b * c2;
+      }
+      fft.forwardTo(sr, si, 0, ur, ui, 0);
+    } else {
+      const { twRe, twIm, hhRe, hhIm, zr, zi, yr, yi } = this;
+      const mh = m >> 1;
+      for (let j = 0; j < mh; j++) {
+        yr[j] = p[2 * j];
+        yi[j] = p[2 * j + 1];
+      }
+      half.inverseTo(yr, yi, 0, zr, zi, 0);
+      for (let k = 0; k <= mh; k++) {
+        const kk = k === 0 || k === mh ? 0 : mh - k;
+        const ar = k < mh ? zr[k] : zr[0], ai = k < mh ? zi[k] : zi[0];
+        const br = zr[kk], bi = -zi[kk];
+        const er = (ar + br) * 0.5, ei = (ai + bi) * 0.5;
+        const dr = (ar - br) * 0.5, di = (ai - bi) * 0.5;
+        const c2 = k < mh ? twRe[k] : -1, s = k < mh ? twIm[k] : 0;
+        const pr = er + (s * dr + c2 * di), pi = ei + (s * di - c2 * dr);
+        sr[k] = pr * hhRe[k] - pi * hhIm[k];
+        si[k] = pr * hhIm[k] + pi * hhRe[k];
+      }
+      for (let k = 0; k < mh; k++) {
+        const qr = sr[k], qi = si[k], cr = sr[mh - k], ci = -si[mh - k];
+        const dr = qr - cr, di = qi - ci;
+        const c2 = twRe[k], s = twIm[k];
+        yr[k] = qr + cr + (s * dr - c2 * di);
+        yi[k] = qi + ci + (s * di + c2 * dr);
+      }
+      half.forwardTo(yr, yi, 0, zr, zi, 0);
+      for (let j = 0; j < mh; j++) {
+        ur[2 * j] = zr[j];
+        ur[2 * j + 1] = zi[j];
+      }
+    }
+    const fK = 1 - fR;
+    for (let j = 0; j < m; j++) p[j] = fK * p[j] + fR * ur[j];
+  }
+  evaluate(inRe, inIm, outRe, outIm, rows, scale) {
+    const { n, m, fft, gamma, tr, ti, sr, si, p } = this;
+    for (let r = 0; r < rows; r++) {
+      const off = r * n;
+      if (this.dealias) {
+        padSpectrum(inRe, inIm, off, n, sr, si);
+        fft.forwardTo(sr, si, 0, tr, ti, 0);
+      } else {
+        fft.forwardTo(inRe, inIm, off, tr, ti, 0);
+      }
+      for (let j = 0; j < m; j++) p[j] = tr[j] * tr[j] + ti[j] * ti[j];
+      this.raman();
+      for (let j = 0; j < m; j++) {
+        tr[j] *= p[j];
+        ti[j] *= p[j];
+      }
+      fft.inverseTo(tr, ti, 0, sr, si, 0);
+      if (m === n) {
+        for (let k = 0; k < n; k++) {
+          const g = gamma[k] * scale;
+          outRe[off + k] = -g * si[k];
+          outIm[off + k] = g * sr[k];
+        }
+      } else {
+        const half = n >> 1;
+        for (let k = 0; k < n; k++) {
+          const q2 = k < half ? k : m - n + k;
+          const g = gamma[k] * scale;
+          outRe[off + k] = -g * si[q2];
+          outIm[off + k] = g * sr[q2];
+        }
+      }
+    }
+  }
+};
+
+// ../../vendor/pc/src/physics/constants.ts
+var c = 299792458;
+var h = 662607015e-42;
+var q = 1602176634e-28;
+var k_B = 1380649e-29;
+var N_A = 602214076e15;
+var hbar = h / (2 * Math.PI);
+var R_gas = N_A * k_B;
+var F_faraday = N_A * q;
+var sigma_SB = 2 * Math.PI ** 5 * k_B ** 4 / (15 * h ** 3 * c ** 2);
+var c1_radiation = 2 * Math.PI * h * c ** 2;
+var c2_radiation = h * c / k_B;
+var WIEN_X = 4.965114231744276;
+var b_Wien = c2_radiation / WIEN_X;
+var hc_eV_nm = h * c / q * 1e9;
+var k_B_eV = k_B / q;
+var ATM = 101325;
+var TORR = ATM / 760;
+
+// ../../vendor/pc/src/physics/materials/sellmeier.ts
+function fromResonanceWavelengths(A, B, lambdas_um, range_um) {
+  return { A, B, C: lambdas_um.map((l) => l * l), range: [range_um[0] * 1e-6, range_um[1] * 1e-6] };
+}
+function fromPoleForm(Aprime, Bprime, C, range_um, K2 = 0) {
+  const B = Bprime.map((b, i) => b / C[i]);
+  const model = { A: Aprime - B.reduce((s, b) => s + b, 0), B, C, range: [range_um[0] * 1e-6, range_um[1] * 1e-6] };
+  return K2 === 0 ? model : { ...model, K: K2 };
+}
+function fromSquaredForm(A, B, C, range_um) {
+  return { A, B, C, range: [range_um[0] * 1e-6, range_um[1] * 1e-6] };
+}
+function terms(model, x) {
+  const x2 = x * x;
+  const K2 = model.K ?? 0;
+  let f = model.A + K2 * x2;
+  let f1 = 2 * K2 * x;
+  let f2 = 2 * K2;
+  for (let i = 0; i < model.B.length; i++) {
+    const B = model.B[i];
+    const C = model.C[i];
+    const d = x2 - C;
+    f += B * x2 / d;
+    f1 -= 2 * B * C * x / (d * d);
+    f2 += 2 * B * C * (3 * x2 + C) / (d * d * d);
+  }
+  return { f, f1, f2 };
+}
+function refractiveIndex(model, lambda) {
+  if (!(lambda > 0)) return NaN;
+  const { f } = terms(model, lambda * 1e6);
+  return f > 0 ? Math.sqrt(f) : NaN;
+}
+function d2nDlambda2(model, lambda) {
+  const n = refractiveIndex(model, lambda);
+  const { f1, f2 } = terms(model, lambda * 1e6);
+  const n1 = f1 / (2 * n);
+  return (f2 / 2 - n1 * n1) / n * 1e12;
+}
+function dispersionParameter(model, lambda) {
+  return -lambda / c * d2nDlambda2(model, lambda);
+}
+
+// ../../vendor/pc/src/physics/materials/sellmeier-data.ts
+var MATERIALS = {
+  fusedSilica: {
+    name: "Fused silica (SiO\u2082)",
+    model: fromResonanceWavelengths(1, [0.6961663, 0.4079426, 0.8974794], [0.0684043, 0.1162414, 9.896161], [0.21, 6.7]),
+    reference: "I. H. Malitson, J. Opt. Soc. Am. 55, 1205 (1965)",
+    temperature_C: 20
+  },
+  caf2: {
+    name: "Calcium fluoride (CaF\u2082)",
+    model: fromResonanceWavelengths(1, [0.5675888, 0.4710914, 3.8484723], [0.050263605, 0.1003909, 34.64904], [0.23, 9.7]),
+    reference: "I. H. Malitson, Appl. Opt. 2, 1103 (1963)",
+    temperature_C: 24
+  },
+  baf2: {
+    name: "Barium fluoride (BaF\u2082)",
+    model: fromResonanceWavelengths(1, [0.643356, 0.506762, 3.8261], [0.057789, 0.10968, 46.3864], [0.2652, 10.346]),
+    reference: "I. H. Malitson, J. Opt. Soc. Am. 54, 628 (1964)",
+    temperature_C: 25
+  },
+  mgf2: {
+    name: "Magnesium fluoride (MgF\u2082, ordinary)",
+    model: fromResonanceWavelengths(1, [0.48755108, 0.39875031, 2.3120353], [0.04338408, 0.09461442, 23.793604], [0.2, 7]),
+    reference: "M. J. Dodge, Appl. Opt. 23, 1980 (1984)",
+    temperature_C: 19
+  },
+  nacl: {
+    name: "Sodium chloride (NaCl)",
+    model: fromResonanceWavelengths(
+      1.00055,
+      [0.198, 0.48398, 0.38696, 0.25998, 0.08796, 3.17064, 0.30038],
+      [0.05, 0.1, 0.128, 0.158, 40.5, 60.98, 120.34],
+      [0.2, 30]
+    ),
+    reference: "H. H. Li, J. Phys. Chem. Ref. Data 5, 329 (1976)",
+    temperature_C: 24
+  },
+  lif: {
+    name: "Lithium fluoride (LiF)",
+    model: fromResonanceWavelengths(1, [0.92549, 6.96747], [0.07376, 32.79], [0.1, 11]),
+    reference: "H. H. Li, J. Phys. Chem. Ref. Data 5, 329 (1976), doi:10.1063/1.555536",
+    temperature_C: 24
+  },
+  kbr: {
+    name: "Potassium bromide (KBr)",
+    model: fromResonanceWavelengths(
+      1.39408,
+      [0.79221, 0.01981, 0.15587, 0.17673, 2.06217],
+      [0.146, 0.173, 0.187, 60.61, 87.72],
+      [0.2, 42]
+    ),
+    reference: "H. H. Li, J. Phys. Chem. Ref. Data 5, 329 (1976), doi:10.1063/1.555536",
+    temperature_C: 24
+  },
+  csi: {
+    name: "Caesium iodide (CsI)",
+    model: fromResonanceWavelengths(
+      1.27587,
+      [0.68689, 0.2609, 0.06256, 0.06527, 0.14991, 0.51818, 0.01918, 3.38229],
+      [0.13, 0.147, 0.163, 0.177, 0.185, 0.206, 0.218, 161.29],
+      [0.25, 67]
+    ),
+    reference: "H. H. Li, J. Phys. Chem. Ref. Data 5, 329 (1976), doi:10.1063/1.555536",
+    temperature_C: 24
+  },
+  krs5: {
+    // Table III, 25 °C; fitted to their measurements from 0.5770 to 39.38 µm (Table I residuals ≤ 2e-4).
+    name: "Thallium bromide iodide (KRS-5)",
+    model: fromSquaredForm(
+      1,
+      [1.8293958, 1.6675593, 1.1210424, 0.04513366, 12.380234],
+      [0.0225, 0.0625, 0.1225, 0.2025, 27089.737],
+      [0.577, 39.38]
+    ),
+    reference: "W. S. Rodney, I. H. Malitson, J. Opt. Soc. Am. 46, 956 (1956), doi:10.1364/JOSA.46.000956",
+    temperature_C: 25
+  },
+  as2s3: {
+    name: "Arsenic trisulfide glass (As\u2082S\u2083)",
+    model: fromSquaredForm(
+      1,
+      [1.8983678, 1.9222979, 0.8765134, 0.1188704, 0.9569903],
+      [0.0225, 0.0625, 0.1225, 0.2025, 750],
+      [0.57, 11.8]
+    ),
+    reference: "W. S. Rodney, I. H. Malitson, T. A. King, J. Opt. Soc. Am. 48, 633 (1958), doi:10.1364/JOSA.48.000633",
+    temperature_C: 25
+  },
+  zblan: {
+    name: "ZBLAN fluoride glass",
+    model: fromResonanceWavelengths(1, [1.22514, 1.52898], [0.08969, 21.3825], [0.365, 3.5]),
+    reference: "F. Gan, J. Non-Cryst. Solids 184, 9 (1995), doi:10.1016/0022-3093(94)00592-3",
+    temperature_C: null
+  },
+  amtir1: {
+    name: "AMTIR-1 chalcogenide glass (Ge\u2083\u2083As\u2081\u2082Se\u2085\u2085)",
+    model: fromSquaredForm(1, [4.80213322, 0.503764838, 1.02792518], [0.054171865, 0.25030573, 1488.91047], [1, 14]),
+    reference: "Amorphous Materials Inc., AMTIR-1 data sheet (2024-11-21), Sellmeier fit of M3-MSI data",
+    temperature_C: 22
+  },
+  ge: {
+    name: "Germanium (Ge)",
+    model: fromSquaredForm(1, [0.4886331, 14.5142535, 91224e-7], [1.393959, 0.1626427, 752.19], [2, 14]),
+    reference: "J. H. Burnett et al., Proc. SPIE 9974, 99740X (2016)",
+    temperature_C: 22
+  },
+  si: {
+    name: "Silicon (Si)",
+    model: fromResonanceWavelengths(1, [10.6684293, 0.0030434748, 1.54133408], [0.301516485, 1.13475115, 1104], [1.357, 11.04]),
+    reference: "C. D. Salzberg, J. J. Villa, J. Opt. Soc. Am. 47, 244 (1957); fit by B. Tatian, Appl. Opt. 23, 4477 (1984)",
+    temperature_C: 26
+  },
+  znse: {
+    name: "Zinc selenide (ZnSe, CVD)",
+    model: fromResonanceWavelengths(1, [4.45813734, 0.467216334, 2.8956629], [0.200859853, 0.391371166, 47.1362108], [0.54, 18.2]),
+    reference: "J. Connolly et al., Proc. SPIE 181, 141 (1979); fit by B. Tatian, Appl. Opt. 23, 4477 (1984)",
+    temperature_C: 23
+  },
+  zns: {
+    name: "Zinc sulfide (ZnS, cubic CVD)",
+    // Published as n² = 8.393 + 0.14383/(λ² − 0.2421²) + 4430.99/(λ² − 36.71²).
+    model: fromPoleForm(8.393, [0.14383, 4430.99], [0.2421 ** 2, 36.71 ** 2], [0.405, 13]),
+    reference: "M. Debenham, Appl. Opt. 23, 2238 (1984)",
+    temperature_C: 20
+  },
+  diamond: {
+    name: "Diamond (C)",
+    // Peter measured 226–644 nm; the formula is not defined past that.
+    model: fromResonanceWavelengths(1, [0.3306, 4.3356], [0.175, 0.106], [0.226, 0.644]),
+    reference: "F. Peter, Z. Phys. 15, 358 (1923), doi:10.1007/BF01330487",
+    temperature_C: null
+  }
+};
+var SCHOTT_REFERENCE = "SCHOTT optical glass catalog (Zemax AGF 2017-01-20)";
+function schott(name2, B, C, range_um, nd, vd, density, thermal) {
+  return { name: name2, model: fromSquaredForm(1, B, C, range_um), reference: SCHOTT_REFERENCE, temperature_C: 20, nd, vd, density, thermal };
+}
+var SCHOTT_GLASSES = {
+  "N-BK7": schott(
+    "N-BK7",
+    [1.03961212, 0.231792344, 1.01046945],
+    [0.00600069867, 0.0200179144, 103.560653],
+    [0.3, 2.5],
+    1.5168,
+    64.17,
+    2510,
+    [186e-8, 131e-10, -137e-13, 434e-9, 627e-12, 0.17]
+  ),
+  "N-FK5": schott(
+    "N-FK5",
+    [0.844309338, 0.344147824, 0.910790213],
+    [0.00475111955, 0.0149814849, 97.8600293],
+    [0.26, 2.5],
+    1.48749,
+    70.41,
+    2450,
+    [-724e-8, 158e-10, -951e-14, 351e-9, 461e-12, 0.156]
+  ),
+  "N-BAK4": schott(
+    "N-BAK4",
+    [1.28834642, 0.132817724, 0.945395373],
+    [0.00779980626, 0.0315631177, 105.965875],
+    [0.334, 2.5],
+    1.56883,
+    55.98,
+    3046,
+    [306e-8, 144e-10, -223e-13, 546e-9, 605e-12, 0.189]
+  ),
+  "N-SK16": schott(
+    "N-SK16",
+    [1.34317774, 0.241144399, 0.994317969],
+    [0.00704687339, 0.0229005, 92.7508526],
+    [0.31, 2.5],
+    1.62041,
+    60.32,
+    3580,
+    [-237e-10, 132e-10, -129e-13, 409e-9, 517e-12, 0.17]
+  ),
+  "N-LAK9": schott(
+    "N-LAK9",
+    [1.46231905, 0.344399589, 1.15508372],
+    [0.00724270156, 0.0243353131, 85.4686868],
+    [0.3, 2.5],
+    1.691,
+    54.71,
+    3510,
+    [211e-8, 111e-10, 182e-14, 474e-9, -347e-12, 0.146]
+  ),
+  LLF1: schott(
+    "LLF1",
+    [1.21640125, 0.13366454, 0.883399468],
+    [0.00857807248, 0.0420143003, 107.59306],
+    [0.31, 2.5],
+    1.54814,
+    45.75,
+    2940,
+    [325e-9, 174e-10, -612e-13, 653e-9, 258e-12, 0.233]
+  ),
+  F2: schott(
+    "F2",
+    [1.34533359, 0.209073176, 0.937357162],
+    [0.00997743871, 0.0470450767, 111.886764],
+    [0.32, 2.5],
+    1.62004,
+    36.37,
+    3599,
+    [151e-8, 156e-10, -278e-13, 934e-9, 104e-11, 0.25]
+  ),
+  "N-LASF9": schott(
+    "N-LASF9",
+    [2.00029547, 0.298926886, 1.80691843],
+    [0.0121426017, 0.0538736236, 156.530829],
+    [0.365, 2.5],
+    1.85025,
+    32.17,
+    4410,
+    [105e-8, 102e-10, -238e-13, 919e-9, 118e-11, 0.257]
+  ),
+  "N-SF11": schott(
+    "N-SF11",
+    [1.73759695, 0.313747346, 1.89878101],
+    [0.013188707, 0.0623068142, 155.23629],
+    [0.37, 2.5],
+    1.78472,
+    25.68,
+    3224,
+    [-356e-8, 92e-10, -21e-12, 965e-9, 144e-11, 0.294]
+  ),
+  "N-SF6": schott(
+    "N-SF6",
+    [1.77931763, 0.338149866, 2.08734474],
+    [0.0133714182, 0.0617533621, 174.01759],
+    [0.37, 2.5],
+    1.80518,
+    25.36,
+    3369,
+    [-493e-8, 702e-11, -24e-12, 984e-9, 154e-11, 0.29]
+  )
+};
+
+// ../../vendor/pc/src/physics/fiber-optics/photonic-crystal.ts
+var V_FIT = [
+  [[0.54808, 5.00401, -10.43248, 8.22992], [5, 7, 9]],
+  [[0.71041, 9.73491, 47.41496, -437.50962], [1.8, 7.32, 22.8]],
+  [[0.16904, 1.85765, 18.96849, -42.4318], [1.7, 10, 14]],
+  [[-1.52736, 1.06745, 1.93229, 3.89], [-0.84, 1.02, 13.4]]
+];
+var W_FIT = [
+  [[-0.0973, -16.70566, 67.13845, -50.25518], [7, 9, 10]],
+  [[0.53193, 6.70858, 52.04855, -540.66947], [1.49, 6.58, 24.8]],
+  [[0.24876, 2.72423, 13.28649, -36.80372], [3.85, 10, 15]],
+  [[5.29801, 0.05142, -5.18302, 2.7641], [-2, 0.41, 6]]
+];
+var V_CUTOFF = 2.405;
+var FIT_D_OVER_PITCH = [0.2, 0.8];
+var FIT_MAX_LAMBDA_OVER_PITCH = 2;
+var NIELSEN_V_RANGE = [0.5, 5];
+var nielsenSpotSize = (vPcf) => 0.7078 * vPcf ** -0.2 + 0.2997 * vPcf ** -1.5 + 37e-4 * vPcf ** -6;
+var inDRange = (r) => r >= FIT_D_OVER_PITCH[0] * (1 - 1e-9) && r <= FIT_D_OVER_PITCH[1] * (1 + 1e-9);
+var physicalVW = (V, W) => W > 0 && W < V;
+function coefficients(fit, dOverPitch) {
+  const r = dOverPitch;
+  const A = fit.map(([x, e]) => x[0] + x[1] * r ** e[0] + x[2] * r ** e[1] + x[3] * r ** e[2]);
+  return [A[0], A[1], A[2], A[3]];
+}
+function sigmoid(fit, lambdaOverPitch, dOverPitch) {
+  if (!(dOverPitch > 0 && dOverPitch < 1) || !(lambdaOverPitch > 0)) return NaN;
+  const [A1, A2, A3, A4] = coefficients(fit, dOverPitch);
+  return A1 + A2 / (1 + A3 * Math.exp(Math.min(A4 * lambdaOverPitch, 700)));
+}
+function saitohKoshibaV(lambdaOverPitch, dOverPitch) {
+  return sigmoid(V_FIT, lambdaOverPitch, dOverPitch);
+}
+function saitohKoshibaW(lambdaOverPitch, dOverPitch) {
+  return sigmoid(W_FIT, lambdaOverPitch, dOverPitch);
+}
+function shortWavelengthV(dOverPitch) {
+  if (!(dOverPitch > 0 && dOverPitch < 1)) return NaN;
+  const [A1, A2, A3] = coefficients(V_FIT, dOverPitch);
+  return A1 + A2 / (1 + A3);
+}
+function isEndlesslySingleMode(dOverPitch) {
+  return shortWavelengthV(dOverPitch) < V_CUTOFF;
+}
+function cutoffWavelength(pitch, dOverPitch) {
+  if (!(pitch > 0) || !inDRange(dOverPitch)) return NaN;
+  if (isEndlesslySingleMode(dOverPitch)) return 0;
+  let lo = 1e-9;
+  let hi = 50;
+  if (saitohKoshibaV(hi, dOverPitch) > V_CUTOFF) return NaN;
+  for (let i = 0; i < 80; i++) {
+    const mid = (lo + hi) / 2;
+    if (saitohKoshibaV(mid, dOverPitch) > V_CUTOFF) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2 * pitch;
+}
+var SILICA = MATERIALS.fusedSilica.model;
+function effectiveIndex(pitch, holeDiameter, lambda) {
+  if (!(pitch > 0) || !(lambda > 0)) return NaN;
+  const r = holeDiameter / pitch;
+  if (!inDRange(r)) return NaN;
+  const V = saitohKoshibaV(lambda / pitch, r);
+  const W = saitohKoshibaW(lambda / pitch, r);
+  if (!physicalVW(V, W)) return NaN;
+  const nco = refractiveIndex(SILICA, lambda);
+  const ka = 2 * Math.PI * pitch / (Math.sqrt(3) * lambda);
+  const n2 = nco * nco - (V * V - W * W) / (ka * ka);
+  return n2 > 0 ? Math.sqrt(n2) : NaN;
+}
+function pcfDispersion(pitch, holeDiameter, lambda) {
+  const h2 = lambda / 500;
+  const nm3 = effectiveIndex(pitch, holeDiameter, lambda - h2);
+  const n0 = effectiveIndex(pitch, holeDiameter, lambda);
+  const np = effectiveIndex(pitch, holeDiameter, lambda + h2);
+  return -lambda / c * ((np - 2 * n0 + nm3) / (h2 * h2));
+}
+function pcfMode(pitch, holeDiameter, lambda) {
+  const r = holeDiameter / pitch;
+  const x = lambda / pitch;
+  const aEff = pitch / Math.sqrt(3);
+  const dOk = inDRange(r);
+  const V = dOk ? saitohKoshibaV(x, r) : NaN;
+  const W = dOk ? saitohKoshibaW(x, r) : NaN;
+  const U = Math.sqrt(Math.max(V * V - W * W, 0));
+  const nCore = refractiveIndex(SILICA, lambda);
+  const ka = 2 * Math.PI * aEff / lambda;
+  const fsm2 = nCore * nCore - (V / ka) ** 2;
+  const ok = dOk && physicalVW(V, W);
+  const nFsm = ok && fsm2 >= 1 ? Math.sqrt(fsm2) : NaN;
+  const nEff = effectiveIndex(pitch, holeDiameter, lambda);
+  const vPcf = Math.sqrt(3) * W;
+  const w = !ok || vPcf < NIELSEN_V_RANGE[0] ? NaN : pitch * nielsenSpotSize(vPcf);
+  const dispersion = pcfDispersion(pitch, holeDiameter, lambda);
+  const materialDispersion = dispersionParameter(SILICA, lambda);
+  return {
+    dOverPitch: r,
+    lambdaOverPitch: x,
+    aEff,
+    V,
+    W,
+    U,
+    nCore,
+    nFsm,
+    nEff,
+    na: Number.isFinite(nFsm) ? V / ka : NaN,
+    singleMode: V < V_CUTOFF,
+    endlesslySingleMode: dOk && isEndlesslySingleMode(r),
+    cutoffWavelength: cutoffWavelength(pitch, r),
+    vPcf,
+    mfd: 2 * w,
+    effectiveArea: Math.PI * w * w,
+    dispersion,
+    materialDispersion,
+    waveguideDispersion: dispersion - materialDispersion,
+    inFitRange: dOk && x > 0 && x <= FIT_MAX_LAMBDA_OVER_PITCH * (1 + 1e-9),
+    physical: ok
+  };
+}
+
+// ../../vendor/pc/src/physics/math.ts
+var SQRT_PI = Math.sqrt(Math.PI);
+var GAUSSIAN_FWHM_PER_SIGMA = 2 * Math.sqrt(2 * Math.LN2);
+var LN_FACTORIAL_TABLE = [0];
+for (let k = 1; k <= 256; k++) LN_FACTORIAL_TABLE.push(LN_FACTORIAL_TABLE[k - 1] + Math.log(k));
+function besselJ(n, x) {
+  if (!Number.isInteger(n) || n < 0 || !Number.isFinite(x)) return NaN;
+  if (x === 0) return n === 0 ? 1 : 0;
+  const N = 2 * Math.ceil(Math.abs(x) + n) + 64;
+  let sum = 0;
+  for (let k = 0; k < N; k++) {
+    const t = 2 * Math.PI * k / N;
+    sum += Math.cos(n * t - x * Math.sin(t));
+  }
+  return sum / N;
+}
+function besselKScaled(nu, x) {
+  if (!Number.isFinite(nu) || Number.isNaN(x) || x < 0) return NaN;
+  if (x === 0) return Infinity;
+  if (x === Infinity) return 0;
+  const h2 = Math.min(0.05, 0.5 / Math.sqrt(x));
+  let sum = 0.5;
+  for (let k = 1; k < 2e4; k++) {
+    const t = k * h2;
+    const ch = Math.cosh(t);
+    const term = Math.exp(-x * (ch - 1)) * Math.cosh(nu * t);
+    sum += term;
+    if (term <= 1e-17 * sum && x * ch > 1 + Math.abs(nu)) break;
+  }
+  return h2 * sum;
+}
+
+// ../../vendor/pc/src/physics/fiber-optics/macro-bending-loss.ts
+var LP11_CUTOFF_V = 2.404825557695773;
+var MIN_V = 0.5;
+var SQRT_PI2 = Math.sqrt(Math.PI);
+var validFiber = ({ a, n1, NA }) => a > 0 && n1 >= 1 && NA > 0 && NA < n1 && Number.isFinite(a * n1 * NA);
+function vNumber(f, lambda) {
+  return validFiber(f) && lambda > 0 && Number.isFinite(lambda) ? 2 * Math.PI * f.a * f.NA / lambda : NaN;
+}
+function lp01Mode(V) {
+  if (!(V >= MIN_V) || !Number.isFinite(V)) return { V, U: NaN, W: NaN };
+  const residual = (u) => {
+    const w = Math.sqrt(Math.max(V * V - u * u, 0));
+    const ratio = w === 0 ? 0 : w * besselKScaled(1, w) / besselKScaled(0, w);
+    return u * besselJ(1, u) - besselJ(0, u) * ratio;
+  };
+  let a = 0;
+  let fa = residual(a);
+  let b = Math.min(V, LP11_CUTOFF_V);
+  let fb = residual(b);
+  let U = b;
+  let side = 0;
+  for (let i = 0; i < 100; i++) {
+    const next = (a * fb - b * fa) / (fb - fa);
+    const done2 = Math.abs(next - U) <= 1e-14 * next;
+    U = next;
+    if (done2) break;
+    const fU = residual(U);
+    if (fU === 0) break;
+    if (fU * fb > 0) {
+      b = U;
+      fb = fU;
+      if (side === -1) fa /= 2;
+      side = -1;
+    } else {
+      a = U;
+      fa = fU;
+      if (side === 1) fb /= 2;
+      side = 1;
+    }
+  }
+  return { V, U, W: Math.sqrt(V * V - U * U) };
+}
+var DB_PER_E_FOLD = 10 / Math.LN10;
+
+// ../../vendor/pc/src/physics/fiber-optics/step-index-modes.ts
+var modeFor = (f, lambda, mode) => {
+  const m = mode ?? lp01Mode(vNumber(f, lambda));
+  return Number.isFinite(m.U) && m.V === vNumber(f, lambda) ? m : null;
+};
+function petermannIIRadius(f, lambda, mode) {
+  const m = modeFor(f, lambda, mode);
+  if (!m) return NaN;
+  return Math.SQRT2 * f.a * besselKScaled(1, m.W) / (m.U * besselKScaled(0, m.W));
+}
+
+// ../../packages/engine/src/fibre-dispersion.ts
+var C_M_PS = C_NM_PS * 1e-9;
+var nmToOmega = (nm3) => 2 * Math.PI * C_NM_PS / nm3;
+var omegaToNm = (w) => 2 * Math.PI * C_NM_PS / w;
+function d1(f, x, h2) {
+  return (f(x + 3 * h2) - 9 * f(x + 2 * h2) + 45 * f(x + h2) - 45 * f(x - h2) + 9 * f(x - 2 * h2) - f(x - 3 * h2)) / (60 * h2);
+}
+function d2(f, x, h2) {
+  return (2 * f(x + 3 * h2) - 27 * f(x + 2 * h2) + 270 * f(x + h2) - 490 * f(x) + 270 * f(x - h2) - 27 * f(x - 2 * h2) + 2 * f(x - 3 * h2)) / (180 * h2 * h2);
+}
+function firstDerivative(beta, omega) {
+  return d1(beta, omega, omega / 2e3);
+}
+function curveFromBeta(beta, omega0, validOmega) {
+  const h2 = (w) => w / 2e3;
+  const b0 = beta(omega0);
+  const b10 = d1(beta, omega0, h2(omega0));
+  if (!Number.isFinite(b0) || !Number.isFinite(b10)) throw new RangeError("dispersion: the model is not defined at the pump wavelength");
+  return {
+    omega0,
+    validOmega,
+    relativeBeta: (w) => beta(w) - b0 - b10 * (w - omega0),
+    relativeBeta1: (w) => d1(beta, w, h2(w)) - b10,
+    beta2: (w) => d2(beta, w, h2(w))
+  };
+}
+function betaFromIndex(n) {
+  return (w) => n(omegaToNm(w) * 1e-9) * w / C_M_PS;
+}
+function taylorCurve(betas, omega0, validOmega = [0, Infinity]) {
+  const fact = (k) => {
+    let f = 1;
+    for (let i = 2; i <= k; i++) f *= i;
+    return f;
+  };
+  const c2 = betas.map((b, i) => b / fact(i + 2));
+  const d0 = (x) => {
+    let acc = 0;
+    for (let j = c2.length - 1; j >= 0; j--) acc = acc * x + c2[j];
+    return acc * x * x;
+  };
+  const poly = (x, deriv) => {
+    let s = 0;
+    for (let j = 0; j < c2.length; j++) {
+      const p = j + 2;
+      if (p < deriv) continue;
+      let coef = c2[j];
+      for (let q2 = 0; q2 < deriv; q2++) coef *= p - q2;
+      s += coef * x ** (p - deriv);
+    }
+    return s;
+  };
+  return {
+    omega0,
+    validOmega,
+    definedEverywhere: true,
+    relativeBeta: (w) => d0(w - omega0),
+    relativeBetaAtOffset: d0,
+    relativeBeta1: (w) => poly(w - omega0, 1),
+    beta2: (w) => poly(w - omega0, 2)
+  };
+}
+function sellmeierCurve(model, omega0) {
+  const valid = [nmToOmega(model.range[1] * 1e9), nmToOmega(model.range[0] * 1e9)];
+  return curveFromBeta(betaFromIndex((l) => refractiveIndex(model, l)), omega0, valid);
+}
+function stepIndexIndex(p) {
+  const n2a = refractiveIndex(p.cladding, p.naWavelength);
+  const dn = Math.sqrt(n2a * n2a + p.na * p.na) - n2a;
+  return (l) => {
+    const n2 = refractiveIndex(p.cladding, l), n1 = n2 + dn;
+    const na = Math.sqrt(n1 * n1 - n2 * n2);
+    const V = 2 * Math.PI * p.coreRadius * na / l;
+    const m = lp01Mode(V);
+    if (!Number.isFinite(m.W)) return NaN;
+    const b = m.W * m.W / (V * V);
+    return Math.sqrt(n2 * n2 + b * (n1 * n1 - n2 * n2));
+  };
+}
+function stepIndexEffectiveArea(p, lambdaM) {
+  const n2 = refractiveIndex(p.cladding, lambdaM);
+  const n2a = refractiveIndex(p.cladding, p.naWavelength);
+  const n1 = n2 + Math.sqrt(n2a * n2a + p.na * p.na) - n2a;
+  const w = petermannIIRadius({ a: p.coreRadius, n1, NA: Math.sqrt(n1 * n1 - n2 * n2) }, lambdaM);
+  return Math.PI * w * w;
+}
+function stepIndexCurve(p, omega0, validNm) {
+  const range = validNm ?? [p.cladding.range[0] * 1e9, p.cladding.range[1] * 1e9];
+  return curveFromBeta(betaFromIndex(stepIndexIndex(p)), omega0, [nmToOmega(range[1]), nmToOmega(range[0])]);
+}
+function pcfCurve(pitch, dOverPitch, omega0) {
+  const hole = pitch * dOverPitch;
+  const hiNm = Math.min(2 * pitch * 1e9, 6700), loNm = 210;
+  return curveFromBeta(betaFromIndex((l) => effectiveIndex(pitch, hole, l)), omega0, [nmToOmega(hiNm), nmToOmega(loNm)]);
+}
+function pcfIndex(pitch, dOverPitch) {
+  return (l) => effectiveIndex(pitch, pitch * dOverPitch, l);
+}
+function pcfEffectiveArea(pitch, dOverPitch, lambdaM) {
+  return pcfMode(pitch, pitch * dOverPitch, lambdaM).effectiveArea;
+}
+function cubicSpline(xs, ys) {
+  const n = xs.length;
+  if (n < 3 || ys.length !== n) throw new RangeError("spline: need at least three points");
+  for (let i = 1; i < n; i++) if (!(xs[i] > xs[i - 1])) throw new RangeError("spline: abscissae must increase");
+  const m = new Float64Array(n);
+  const a = new Float64Array(n), b = new Float64Array(n), c2 = new Float64Array(n), r = new Float64Array(n);
+  b[0] = 1;
+  b[n - 1] = 1;
+  for (let i = 1; i < n - 1; i++) {
+    const h0 = xs[i] - xs[i - 1], h1 = xs[i + 1] - xs[i];
+    a[i] = h0 / 6;
+    b[i] = (h0 + h1) / 3;
+    c2[i] = h1 / 6;
+    r[i] = (ys[i + 1] - ys[i]) / h1 - (ys[i] - ys[i - 1]) / h0;
+  }
+  for (let i = 1; i < n; i++) {
+    const w = a[i] / b[i - 1];
+    b[i] -= w * c2[i - 1];
+    r[i] -= w * r[i - 1];
+  }
+  m[n - 1] = r[n - 1] / b[n - 1];
+  for (let i = n - 2; i >= 0; i--) m[i] = (r[i] - c2[i] * m[i + 1]) / b[i];
+  const seg = (x) => {
+    let lo = 0, hi = n - 1;
+    if (x <= xs[0]) return 0;
+    if (x >= xs[n - 1]) return n - 2;
+    while (hi - lo > 1) {
+      const mid = lo + hi >> 1;
+      if (xs[mid] > x) hi = mid;
+      else lo = mid;
+    }
+    return lo;
+  };
+  const evalAt = (x) => {
+    const i = seg(x), h2 = xs[i + 1] - xs[i];
+    const A = (xs[i + 1] - x) / h2, B = (x - xs[i]) / h2;
+    const y = A * ys[i] + B * ys[i + 1] + ((A ** 3 - A) * m[i] + (B ** 3 - B) * m[i + 1]) * h2 * h2 / 6;
+    const dy = (ys[i + 1] - ys[i]) / h2 + ((1 - 3 * A * A) * m[i] + (3 * B * B - 1) * m[i + 1]) * h2 / 6;
+    const d2y = A * m[i] + B * m[i + 1];
+    return { y, dy, d2y };
+  };
+  return { evalAt, knots: xs };
+}
+function neffTableCurve(wavelengthNm, neff, omega0) {
+  const pts = wavelengthNm.map((l, i) => [nmToOmega(l), neff[i]]).sort((p, q2) => p[0] - q2[0]);
+  const s = cubicSpline(pts.map((p) => p[0]), pts.map((p) => p[1]));
+  const valid = [pts[0][0], pts[pts.length - 1][0]];
+  const beta = (w) => s.evalAt(w).y * w / C_M_PS;
+  return curveFromBeta(beta, omega0, valid);
+}
+function dTableCurve(wavelengthNm, dPsPerNmKm, omega0) {
+  const pts = wavelengthNm.map((l, i) => [nmToOmega(l), -(l * l) * dPsPerNmKm[i] * 1e-3 / (2 * Math.PI * C_NM_PS)]).sort((p, q2) => p[0] - q2[0]);
+  const xs = pts.map((p) => p[0]);
+  const s = cubicSpline(xs, pts.map((p) => p[1]));
+  const valid = [xs[0], xs[xs.length - 1]];
+  const GX = [-0.906179845938664, -0.5384693101056831, 0, 0.5384693101056831, 0.906179845938664];
+  const GW = [0.2369268850561891, 0.4786286704993665, 0.5688888888888889, 0.4786286704993665, 0.2369268850561891];
+  const integrate = (w, g) => {
+    if (w === omega0) return 0;
+    const lo = Math.min(w, omega0), hi = Math.max(w, omega0);
+    const cuts = [lo, ...xs.filter((x) => x > lo && x < hi), hi];
+    let sum = 0;
+    for (let i = 0; i + 1 < cuts.length; i++) {
+      const a = cuts[i], b = cuts[i + 1], half = (b - a) / 2, mid = (a + b) / 2;
+      for (let q2 = 0; q2 < 5; q2++) sum += GW[q2] * half * g(mid + half * GX[q2]);
+    }
+    return w > omega0 ? sum : -sum;
+  };
+  const b2 = (x) => s.evalAt(x).y;
+  return {
+    omega0,
+    validOmega: valid,
+    beta2: b2,
+    relativeBeta1: (w) => integrate(w, b2),
+    relativeBeta: (w) => integrate(w, (x) => (w - x) * b2(x))
+    // ∫∫β2 = ∫ (ω − ω′) β2(ω′) dω′
+  };
+}
+function dispersionOnGrid(grid, curve) {
+  const out = new Float64Array(grid.n);
+  if (curve.relativeBetaAtOffset && curve.omega0 === grid.omega0) {
+    for (let k = 0; k < grid.n; k++) out[k] = curve.relativeBetaAtOffset(grid.omega[k]);
+    return out;
+  }
+  const c2 = continued(curve);
+  for (let k = 0; k < grid.n; k++) out[k] = c2.relativeBeta(grid.w[k]);
+  return out;
+}
+function continued(curve) {
+  if (curve.definedEverywhere) return curve;
+  const [lo, hi] = curve.validOmega;
+  const edge = (e) => ({ e, d: curve.relativeBeta(e), s: curve.relativeBeta1(e), b2: curve.beta2(e) });
+  let eLo = null, eHi = null;
+  const pick = (w) => w < lo ? eLo ??= edge(lo) : eHi ??= edge(hi);
+  const inside = (w) => w >= lo && w <= hi;
+  return {
+    omega0: curve.omega0,
+    validOmega: [-Infinity, Infinity],
+    relativeBeta: (w) => {
+      if (inside(w)) return curve.relativeBeta(w);
+      const x = pick(w), dw = w - x.e;
+      return x.d + x.s * dw + x.b2 * dw * dw / 2;
+    },
+    relativeBeta1: (w) => {
+      if (inside(w)) return curve.relativeBeta1(w);
+      const x = pick(w);
+      return x.s + x.b2 * (w - x.e);
+    },
+    beta2: (w) => inside(w) ? curve.beta2(w) : pick(w).b2
+  };
+}
+function dispersionParameterPsNmKm(curve, lambdaNm) {
+  return -2 * Math.PI * C_NM_PS / (lambdaNm * lambdaNm) * curve.beta2(nmToOmega(lambdaNm)) * 1e3;
+}
+function zeroDispersionWavelengthsNm(curve, steps = 2e3) {
+  const [lo, hi] = curve.validOmega;
+  const top = Number.isFinite(hi) ? hi : 4 * curve.omega0;
+  const bottom = Math.max(lo, 0.05 * curve.omega0);
+  const out = [];
+  let a = bottom, fa = curve.beta2(a);
+  for (let i = 1; i <= steps; i++) {
+    const b = bottom + (top - bottom) * i / steps, fb = curve.beta2(b);
+    if (Number.isFinite(fa) && Number.isFinite(fb) && fa * fb < 0) {
+      let x0 = a, x1 = b, f0 = fa;
+      for (let k = 0; k < 100 && x1 - x0 > 1e-12 * x1; k++) {
+        const m = (x0 + x1) / 2, fm = curve.beta2(m);
+        if (f0 * fm <= 0) x1 = m;
+        else {
+          x0 = m;
+          f0 = fm;
+        }
+      }
+      out.push(omegaToNm((x0 + x1) / 2));
+    }
+    a = b;
+    fa = fb;
+  }
+  return out.sort((p, q2) => p - q2);
+}
+function phaseMatchedNm(curve, gammaPs2) {
+  const [lo, hi] = curve.validOmega;
+  const top = Number.isFinite(hi) ? hi : 4 * curve.omega0, bottom = Math.max(lo, 0.05 * curve.omega0);
+  const f = (w) => curve.relativeBeta(w) - gammaPs2;
+  const out = [];
+  const scan = (from, to) => {
+    const steps = 4e3;
+    let a = from, fa = f(a);
+    for (let i = 1; i <= steps; i++) {
+      const b = from + (to - from) * i / steps, fb = f(b);
+      if (Number.isFinite(fa) && Number.isFinite(fb) && fa * fb < 0) {
+        let x0 = a, x1 = b, f0 = fa;
+        for (let k = 0; k < 100 && Math.abs(x1 - x0) > 1e-12 * Math.abs(x1); k++) {
+          const m = (x0 + x1) / 2, fm = f(m);
+          if (f0 * fm <= 0) x1 = m;
+          else {
+            x0 = m;
+            f0 = fm;
+          }
+        }
+        out.push(omegaToNm((x0 + x1) / 2));
+        return;
+      }
+      a = b;
+      fa = fb;
+    }
+  };
+  scan(curve.omega0 * 1.0005, top);
+  scan(curve.omega0 * 0.9995, bottom);
+  return out;
+}
+function taylorFit(curve, rangeNm, order = 10, samples = 400) {
+  const wa = nmToOmega(rangeNm[1]), wb = nmToOmega(rangeNm[0]);
+  const s = Math.max(Math.abs(wa - curve.omega0), Math.abs(wb - curve.omega0));
+  const cols = order - 1;
+  const A = [], y = [];
+  for (let i = 0; i < samples; i++) {
+    const w = wa + (wb - wa) * i / (samples - 1);
+    const x = (w - curve.omega0) / s;
+    A.push(Array.from({ length: cols }, (_, j) => x ** (j + 2)));
+    y.push(curve.relativeBeta(w));
+  }
+  const m = A.length;
+  for (let j = 0; j < cols; j++) {
+    let norm = 0;
+    for (let i = j; i < m; i++) norm += A[i][j] ** 2;
+    norm = Math.sqrt(norm);
+    const alpha = A[j][j] > 0 ? -norm : norm;
+    const v = new Float64Array(m);
+    v[j] = A[j][j] - alpha;
+    for (let i = j + 1; i < m; i++) v[i] = A[i][j];
+    let vv = 0;
+    for (let i = j; i < m; i++) vv += v[i] * v[i];
+    if (vv === 0) continue;
+    for (let k = j; k < cols; k++) {
+      let d3 = 0;
+      for (let i = j; i < m; i++) d3 += v[i] * A[i][k];
+      const f2 = 2 * d3 / vv;
+      for (let i = j; i < m; i++) A[i][k] -= f2 * v[i];
+    }
+    let d = 0;
+    for (let i = j; i < m; i++) d += v[i] * y[i];
+    const f = 2 * d / vv;
+    for (let i = j; i < m; i++) y[i] -= f * v[i];
+  }
+  const c2 = new Array(cols).fill(0);
+  for (let j = cols - 1; j >= 0; j--) {
+    let r = y[j];
+    for (let k = j + 1; k < cols; k++) r -= A[j][k] * c2[k];
+    c2[j] = r / A[j][j];
+  }
+  return c2.map((cj, j) => {
+    const k = j + 2;
+    let fact = 1;
+    for (let i = 2; i <= k; i++) fact *= i;
+    return cj * fact / s ** k;
+  });
+}
+
+// ../../packages/engine/src/chi2.ts
+var C_M_S = 299792458;
+var EPS0 = 88541878128e-22;
+function gratingWalls(g, length) {
+  const duty = g.duty ?? 0.5;
+  if (!(g.period > 0 && Number.isFinite(g.period))) throw new RangeError("grating: the period must be positive");
+  if (!(duty > 0 && duty < 1)) throw new RangeError("grating: the duty cycle must be between 0 and 1");
+  const out = [];
+  for (let j = 0; ; j++) {
+    const a = (j + duty) * g.period, b = (j + 1) * g.period;
+    if (a < length * (1 - 1e-12)) out.push(a);
+    else break;
+    if (b < length * (1 - 1e-12)) out.push(b);
+    else break;
+  }
+  return Float64Array.from(out);
+}
+function padSpectrumTo(srcRe, srcIm, off, n, m, dstRe, dstIm) {
+  const half = n >> 1;
+  dstRe.fill(0);
+  dstIm.fill(0);
+  for (let k = 0; k < half; k++) {
+    dstRe[k] = srcRe[off + k];
+    dstIm[k] = srcIm[off + k];
+  }
+  for (let k = half; k < n; k++) {
+    dstRe[m - n + k] = srcRe[off + k];
+    dstIm[m - n + k] = srcIm[off + k];
+  }
+}
+function chi2Carrier(grid, pad) {
+  const m = pad * grid.n, dt = grid.dt / pad;
+  const re = new Float64Array(m), im = new Float64Array(m);
+  for (let j = 0; j < m; j++) {
+    const ph = -grid.omegaRef * (j - m / 2) * dt;
+    re[j] = Math.cos(ph);
+    im[j] = Math.sin(ph);
+  }
+  return { re, im };
+}
+var Chi2Rhs = class {
+  n;
+  m;
+  fft;
+  gamma;
+  sigma;
+  thg;
+  cRe;
+  cIm;
+  ar;
+  ai;
+  xr;
+  xi;
+  yr;
+  yi;
+  sr;
+  si;
+  ur;
+  ui;
+  /** The sign s of the QPM domain the step is in (±1). */
+  sign = 1;
+  constructor(gamma, chi2) {
+    this.n = gamma.length;
+    if (chi2.sigma.length !== this.n) throw new RangeError("Chi2Rhs: \u03C3 must have N values");
+    if (![1, 2, 4].includes(chi2.pad)) throw new RangeError("Chi2Rhs: pad must be 1, 2 or 4");
+    this.m = chi2.pad * this.n;
+    if (chi2.carrierRe.length !== this.m || chi2.carrierIm.length !== this.m) throw new RangeError("Chi2Rhs: the carrier must have pad\xB7N samples");
+    this.fft = createFft(this.m);
+    this.gamma = gamma;
+    this.sigma = chi2.sigma;
+    this.thg = chi2.thg;
+    this.cRe = chi2.carrierRe;
+    this.cIm = chi2.carrierIm;
+    const b = () => new Float64Array(this.m);
+    this.ar = b();
+    this.ai = b();
+    this.xr = b();
+    this.xi = b();
+    this.yr = b();
+    this.yi = b();
+    this.sr = b();
+    this.si = b();
+    this.ur = b();
+    this.ui = b();
+  }
+  setSign(s) {
+    this.sign = s;
+  }
+  evaluate(inRe, inIm, outRe, outIm, rows, scale) {
+    const { n, m, fft, gamma, sigma, thg, cRe, cIm, ar, ai, xr, xi, yr, yi, sr, si, ur, ui } = this;
+    const third = 1 / 3;
+    for (let r = 0; r < rows; r++) {
+      const off = r * n;
+      if (m === n) {
+        fft.forwardTo(inRe, inIm, off, ar, ai, 0);
+      } else {
+        padSpectrumTo(inRe, inIm, off, n, m, sr, si);
+        fft.forwardTo(sr, si, 0, ar, ai, 0);
+      }
+      for (let j = 0; j < m; j++) {
+        const a = ar[j], b = ai[j], p = a * a + b * b;
+        const qr = a * a - b * b, qi = 2 * a * b;
+        const c2 = cRe[j], d = cIm[j];
+        let x = a * p, y = b * p;
+        if (thg) {
+          const tr = qr * a - qi * b, ti = qr * b + qi * a;
+          const er = c2 * c2 - d * d, ei = 2 * c2 * d;
+          x += third * (tr * er - ti * ei);
+          y += third * (tr * ei + ti * er);
+          const ur_ = a * qr + b * qi, ui_ = b * qr - a * qi;
+          x += ur_ * er + ui_ * ei;
+          y += ui_ * er - ur_ * ei;
+        }
+        xr[j] = x;
+        xi[j] = y;
+        yr[j] = 0.5 * (qr * c2 - qi * d) + p * c2;
+        yi[j] = 0.5 * (qr * d + qi * c2) - p * d;
+      }
+      fft.inverseTo(xr, xi, 0, sr, si, 0);
+      fft.inverseTo(yr, yi, 0, ur, ui, 0);
+      const half = n >> 1, sgn = this.sign;
+      for (let k = 0; k < n; k++) {
+        const q2 = m === n || k < half ? k : m - n + k;
+        const g = gamma[k] * scale, s = sigma[k] * scale * sgn;
+        outRe[off + k] = -(g * si[q2] + s * ui[q2]);
+        outIm[off + k] = g * sr[q2] + s * ur[q2];
+      }
+    }
+  }
+};
+function chi2Kappa(n0, aeff) {
+  return Math.sqrt(2 / (n0 * C_M_S * EPS0 * aeff));
+}
+function createChi2Model(grid, medium, options = {}) {
+  const { n0, aeff, dEff, n2 } = medium;
+  if (!(n0 > 0 && Number.isFinite(n0))) throw new RangeError("chi2: n0 must be positive");
+  if (!(aeff > 0 && Number.isFinite(aeff))) throw new RangeError("chi2: the effective area must be positive");
+  if (!Number.isFinite(dEff) || !(n2 >= 0 && Number.isFinite(n2))) throw new RangeError("chi2: d_eff must be finite and n2 \u2265 0");
+  const thg = medium.thg ?? true;
+  const pad = options.pad ?? (thg ? 4 : 2);
+  if (pad < (thg ? 4 : 2)) throw new RangeError(`chi2: pad ${pad} lets products alias into the band; use ${thg ? 4 : 2} (SPEC \xA71.11)`);
+  const n = grid.n;
+  if (lowestOmega(grid) > 0) {
+    throw new RangeError(`chi2: the grid must reach zero frequency (lowest bin ${lowestOmega(grid).toFixed(1)} rad/ps): difference frequencies land there; widen the band (smaller dt) or move \u03C9_ref down`);
+  }
+  let disp;
+  if (medium.dispersionFull) {
+    if (medium.dispersionFull.length !== n) throw new RangeError("chi2: dispersionFull must have N values");
+    disp = Float64Array.from(medium.dispersionFull);
+  } else if (medium.beta) {
+    let lo = Infinity, hi = 0;
+    for (let k = 0; k < n; k++) if (grid.w[k] > 0) {
+      lo = Math.min(lo, grid.w[k]);
+      hi = Math.max(hi, grid.w[k]);
+    }
+    const valid = medium.validOmega ?? [lo, hi];
+    const curve = continued(curveFromBeta(medium.beta, grid.omega0, valid));
+    const b0 = medium.beta(grid.omega0), b1 = firstDerivative(medium.beta, grid.omega0);
+    const offset = b0 - b1 * grid.omega0;
+    disp = new Float64Array(n);
+    for (let k = 0; k < n; k++) disp[k] = curve.relativeBeta(grid.w[k]) + offset;
+  } else {
+    throw new RangeError("chi2: give beta or dispersionFull");
+  }
+  const lre = new Float64Array(n);
+  if (medium.alpha) for (let k = 0; k < n; k++) {
+    const a = grid.w[k] > 0 ? medium.alpha(grid.w[k]) : 0;
+    lre[k] = -a / 2;
+  }
+  const kappa = chi2Kappa(n0, aeff);
+  const gamma = new Float64Array(n), sigma = new Float64Array(n);
+  for (let k = 0; k < n; k++) {
+    const w = grid.w[k];
+    if (!(w > 0)) continue;
+    gamma[k] = n2 * w / (C_M_PS * aeff);
+    sigma[k] = w * dEff * kappa / (n0 * C_M_PS);
+  }
+  const carrier = chi2Carrier(grid, pad);
+  return {
+    n,
+    grid,
+    linear: { re: lre, im: disp },
+    nonlinear: { gamma, raman: null, dealias: false, chi2: { sigma, thg, pad, carrierRe: carrier.re, carrierIm: carrier.im } },
+    shock: false,
+    // the conserved quantity is the energy
+    conserved: "chi2-energy",
+    grating: medium.grating ?? null,
+    spectralAbsorber: null,
+    temporalAbsorber: null
+  };
+}
+
+// ../../packages/engine/src/kernel.ts
+var TsStepCore = class {
+  n;
+  rows;
+  rhsEvals = 0;
+  size;
+  linRe;
+  linIm;
+  rhs;
+  fft;
+  afRe;
+  afIm;
+  naRe;
+  naIm;
+  a4Re;
+  a4Im;
+  n5Re;
+  n5Im;
+  aiRe;
+  aiIm;
+  k1Re;
+  k1Im;
+  k2Re;
+  k2Im;
+  k3Re;
+  k3Im;
+  k4Re;
+  k4Im;
+  tRe;
+  tIm;
+  eRe;
+  eIm;
+  hCache = NaN;
+  weights = [];
+  constructor(model, rows) {
+    const n = model.n;
+    this.n = n;
+    this.rows = rows;
+    this.size = n * rows;
+    this.linRe = model.linear.re;
+    this.linIm = model.linear.im;
+    this.rhs = makeRhs(model.nonlinear);
+    this.fft = createFft(n);
+    const buf = () => new Float64Array(this.size);
+    this.afRe = buf();
+    this.afIm = buf();
+    this.naRe = buf();
+    this.naIm = buf();
+    this.a4Re = buf();
+    this.a4Im = buf();
+    this.n5Re = buf();
+    this.n5Im = buf();
+    this.aiRe = buf();
+    this.aiIm = buf();
+    this.k1Re = buf();
+    this.k1Im = buf();
+    this.k2Re = buf();
+    this.k2Im = buf();
+    this.k3Re = buf();
+    this.k3Im = buf();
+    this.k4Re = buf();
+    this.k4Im = buf();
+    this.tRe = buf();
+    this.tIm = buf();
+    this.eRe = new Float64Array(n);
+    this.eIm = new Float64Array(n);
+  }
+  load(re, im) {
+    this.afRe.set(re);
+    this.afIm.set(im);
+    this.rhs.evaluate(this.afRe, this.afIm, this.naRe, this.naIm, this.rows, 1);
+    this.rhsEvals++;
+  }
+  view() {
+    return { n: this.n, rows: this.rows, re: this.afRe, im: this.afIm };
+  }
+  attempt(h2) {
+    const { n, rows, size, eRe, eIm, afRe, afIm, naRe, naIm, aiRe, aiIm, k1Re, k1Im, k2Re, k2Im, k3Re, k3Im, k4Re, k4Im, tRe, tIm, a4Re, a4Im, n5Re, n5Im } = this;
+    if (h2 !== this.hCache) {
+      const { linRe, linIm } = this;
+      for (let k = 0; k < n; k++) {
+        const lr = linRe[k];
+        const mag = lr === 0 ? 1 : Math.exp(lr * h2 / 2);
+        const ph = linIm[k] * h2 / 2;
+        eRe[k] = mag * Math.cos(ph);
+        eIm[k] = mag * Math.sin(ph);
+      }
+      this.hCache = h2;
+    }
+    for (let r = 0, i = 0; r < rows; r++) {
+      for (let k = 0; k < n; k++, i++) {
+        const er = eRe[k], ei = eIm[k];
+        const ar = afRe[i], ai = afIm[i];
+        const xr = er * ar - ei * ai, xi = er * ai + ei * ar;
+        aiRe[i] = xr;
+        aiIm[i] = xi;
+        const nr = h2 * naRe[i], ni = h2 * naIm[i];
+        const yr = er * nr - ei * ni, yi = er * ni + ei * nr;
+        k1Re[i] = yr;
+        k1Im[i] = yi;
+        tRe[i] = xr + yr / 2;
+        tIm[i] = xi + yi / 2;
+      }
+    }
+    this.rhs.evaluate(tRe, tIm, k2Re, k2Im, rows, h2);
+    for (let i = 0; i < size; i++) {
+      tRe[i] = aiRe[i] + k2Re[i] / 2;
+      tIm[i] = aiIm[i] + k2Im[i] / 2;
+    }
+    this.rhs.evaluate(tRe, tIm, k3Re, k3Im, rows, h2);
+    for (let r = 0, i = 0; r < rows; r++) {
+      for (let k = 0; k < n; k++, i++) {
+        const er = eRe[k], ei = eIm[k];
+        const xr = aiRe[i] + k3Re[i], xi = aiIm[i] + k3Im[i];
+        tRe[i] = er * xr - ei * xi;
+        tIm[i] = er * xi + ei * xr;
+      }
+    }
+    this.rhs.evaluate(tRe, tIm, k4Re, k4Im, rows, h2);
+    for (let r = 0, i = 0; r < rows; r++) {
+      for (let k = 0; k < n; k++, i++) {
+        const er = eRe[k], ei = eIm[k];
+        const xr = aiRe[i] + k1Re[i] / 6 + (k2Re[i] + k3Re[i]) / 3;
+        const xi = aiIm[i] + k1Im[i] / 6 + (k2Im[i] + k3Im[i]) / 3;
+        a4Re[i] = er * xr - ei * xi + k4Re[i] / 6;
+        a4Im[i] = er * xi + ei * xr + k4Im[i] / 6;
+      }
+    }
+    this.rhs.evaluate(a4Re, a4Im, n5Re, n5Im, rows, 1);
+    this.rhsEvals += 4;
+    let err = 0;
+    for (let r = 0, i = 0; r < rows; r++) {
+      let dd = 0, aa = 0;
+      for (let k = 0; k < n; k++, i++) {
+        const dr = k4Re[i] - h2 * n5Re[i], di = k4Im[i] - h2 * n5Im[i];
+        dd += dr * dr + di * di;
+        aa += a4Re[i] * a4Re[i] + a4Im[i] * a4Im[i];
+      }
+      const e = aa > 0 ? Math.sqrt(dd) / Math.sqrt(aa) : dd > 0 ? Infinity : 0;
+      if (!(e <= err)) err = e;
+    }
+    return err / 10;
+  }
+  accept() {
+    let s = this.afRe;
+    this.afRe = this.a4Re;
+    this.a4Re = s;
+    s = this.afIm;
+    this.afIm = this.a4Im;
+    this.a4Im = s;
+    s = this.naRe;
+    this.naRe = this.n5Re;
+    this.n5Re = s;
+    s = this.naIm;
+    this.naIm = this.n5Im;
+    this.n5Im = s;
+  }
+  applyTimeMask(mask) {
+    const { n, rows, fft, afRe, afIm, tRe, tIm } = this;
+    for (let r = 0; r < rows; r++) {
+      const off = r * n;
+      fft.forwardTo(afRe, afIm, off, tRe, tIm, 0);
+      for (let j = 0; j < n; j++) {
+        tRe[j] *= mask[j];
+        tIm[j] *= mask[j];
+      }
+      fft.inverseTo(tRe, tIm, 0, afRe, afIm, off);
+    }
+    this.rhs.evaluate(afRe, afIm, this.naRe, this.naIm, rows, 1);
+    this.rhsEvals++;
+  }
+  setChi2Sign(s) {
+    if (!this.rhs.setSign) throw new Error("setChi2Sign: not a \u03C7\u207D\xB2\u207E model");
+    this.rhs.setSign(s);
+    this.rhs.evaluate(this.afRe, this.afIm, this.naRe, this.naIm, this.rows, 1);
+    this.rhsEvals++;
+  }
+  addWeights(w) {
+    if (w.length !== this.n) throw new RangeError("addWeights: expected N values");
+    this.weights.push(w);
+    return this.weights.length - 1;
+  }
+  weightedSums(out) {
+    const { n, rows, afRe, afIm, weights } = this;
+    const c2 = weights.length;
+    for (let r = 0; r < rows; r++) {
+      for (let q2 = 0; q2 < c2; q2++) {
+        const w = weights[q2];
+        let s = 0;
+        for (let k = 0, i = r * n; k < n; k++, i++) s += w[k] * (afRe[i] * afRe[i] + afIm[i] * afIm[i]);
+        out[r * c2 + q2] = s;
+      }
+    }
+  }
+  dispose() {
+  }
+};
+function makeRhs(spec) {
+  if (spec.chi2) {
+    if (spec.raman) throw new RangeError("\u03C7\u207D\xB2\u207E models have no Raman response (SPEC \xA71.11)");
+    return new Chi2Rhs(spec.gamma, spec.chi2);
+  }
+  return new GnlseRhs(spec);
+}
+var tsKernel = {
+  name: "typescript",
+  fft: createFft,
+  rhs: makeRhs,
+  stepper: (model, rows) => new TsStepCore(model, rows)
+};
+
+// ../../packages/engine/src/stepper.ts
+function logMean(a, b) {
+  if (a > 0 && b > 0) {
+    const q2 = a / b;
+    if (Math.abs(q2 - 1) > 1e-6) return (a - b) / Math.log(q2);
+  }
+  return (a + b) / 2;
+}
+function savePlanes(length, nsave) {
+  const z = new Float64Array(nsave + 1);
+  const step = length / nsave;
+  for (let i = 0; i <= nsave; i++) z[i] = i * step;
+  z[nsave] = length;
+  return z;
+}
+var QPM_STEPS_PER_PERIOD = 16;
+function propagate(model, input, options) {
+  const { n, grid } = model;
+  if (input.n !== n) throw new RangeError(`propagate: field length ${input.n} differs from the model's ${n}`);
+  const length = options.length;
+  if (!(length > 0 && Number.isFinite(length))) throw new RangeError("propagate: length must be positive");
+  const tol = options.tol ?? 1e-6;
+  const nsave = options.nsave ?? 100;
+  const fixed = options.fixedSteps;
+  if (fixed !== void 0 && !(Number.isInteger(fixed) && fixed >= 1)) throw new RangeError("propagate: fixedSteps must be a positive integer");
+  if (!(Number.isInteger(nsave) && nsave >= 1)) throw new RangeError("propagate: nsave must be a positive integer");
+  if (!(tol > 0)) throw new RangeError("propagate: tol must be positive");
+  const maxSteps = options.maxSteps ?? 1e6;
+  const rows = input.rows;
+  const kernel3 = options.kernel ?? tsKernel;
+  const a0Re = input.re.slice(), a0Im = input.im.slice();
+  const fft = createFft(n);
+  for (let r = 0; r < rows; r++) fft.inverse(a0Re, a0Im, r * n);
+  const aeff = model.aeff ?? null;
+  if (aeff) for (let i = 0; i < rows * n; i++) {
+    a0Re[i] *= aeff.scale[i % n];
+    a0Im[i] *= aeff.scale[i % n];
+  }
+  const back = aeff ? { n, rows, re: new Float64Array(rows * n), im: new Float64Array(rows * n) } : null;
+  const toA = (b) => {
+    if (!aeff || !back) return b;
+    for (let i = 0; i < rows * n; i++) {
+      const s = aeff.scale[i % n];
+      back.re[i] = b.re[i] / s;
+      back.im[i] = b.im[i] / s;
+    }
+    return back;
+  };
+  const core = kernel3.stepper(model, rows);
+  try {
+    core.load(a0Re, a0Im);
+    const grating = model.grating ?? null;
+    if (grating && !core.setChi2Sign) throw new Error(`propagate: the ${kernel3.name} kernel cannot run a QPM grating`);
+    const walls = grating ? gratingWalls(grating, length) : new Float64Array(0);
+    let iwall = 0;
+    const ndt = n * grid.dt;
+    const wE = new Float64Array(n);
+    for (let k = 0; k < n; k++) wE[k] = aeff ? ndt / (aeff.scale[k] * aeff.scale[k]) : ndt;
+    const wP = new Float64Array(n);
+    const shifted = !aeff && model.shiftedPhotons ? model.shiftedPhotons : null;
+    for (let k = 0; k < n; k++) wP[k] = aeff ? aeff.weights[k] : shifted ? shifted[k] : 1 / grid.w[k];
+    const photons = model.shock;
+    const conservedW = photons ? wP : wE;
+    let lossy = false;
+    const lossC = new Float64Array(n), absE = new Float64Array(n);
+    for (let k = 0; k < n; k++) {
+      const a = -2 * model.linear.re[k];
+      if (a !== 0) lossy = true;
+      lossC[k] = a * conservedW[k];
+      absE[k] = (model.spectralAbsorber ? model.spectralAbsorber[k] : 0) * wE[k];
+    }
+    const iE = core.addWeights(wE), iC = core.addWeights(conservedW);
+    const iL = lossy ? core.addWeights(lossC) : -1, iA = lossy ? core.addWeights(absE) : -1;
+    const nw = lossy ? 4 : 2;
+    const sums = new Float64Array(rows * nw), prev = new Float64Array(rows * nw);
+    core.weightedSums(sums);
+    const energyIn = new Float64Array(rows), cIn = new Float64Array(rows);
+    for (let r = 0; r < rows; r++) {
+      energyIn[r] = sums[r * nw + iE];
+      cIn[r] = sums[r * nw + iC];
+    }
+    const removed = new Float64Array(rows), absorbedE = new Float64Array(rows);
+    prev.set(sums);
+    const mask = model.temporalAbsorber ? new Float64Array(n) : null;
+    let maskH = NaN;
+    let hMax = Infinity;
+    if (model.temporalAbsorber) {
+      for (const k of model.temporalAbsorber) if (k > 0) hMax = Math.min(hMax, 1 / k);
+    }
+    if (grating) hMax = Math.min(hMax, grating.period / QPM_STEPS_PER_PERIOD);
+    const zs = savePlanes(length, nsave);
+    const planes = options.keepPlanes ? [] : void 0;
+    const emit = (index, z2) => {
+      if (!options.onPlane && !planes) return;
+      const view2 = toA(core.view());
+      options.onPlane?.(index, z2, view2);
+      planes?.push({ n, rows, re: view2.re.slice(), im: view2.im.slice() });
+    };
+    emit(0, 0);
+    let steps = 0, rejected = 0, maxError = 0;
+    let z = 0, isave = 1;
+    let hProp = fixed !== void 0 ? length / fixed : options.h0 ?? length / 2e3;
+    while (isave <= nsave) {
+      if (steps + rejected >= maxSteps) throw new Error(`propagate: gave up after ${maxSteps} steps at z = ${z} m`);
+      if (hProp > hMax && fixed === void 0) hProp = hMax;
+      const gap = (iwall < walls.length && walls[iwall] < zs[isave] ? walls[iwall] : zs[isave]) - z;
+      const h2 = hProp >= gap * (1 - 1e-9) ? gap : hProp;
+      if (!(h2 > 0) || h2 < 1e-15 * length) throw new Error(`propagate: step size underflow (h = ${h2}) at z = ${z} m`);
+      const err = core.attempt(h2);
+      if (fixed !== void 0 || err <= tol) {
+        core.accept();
+        z += h2;
+        steps++;
+        if (err > maxError || Number.isNaN(err)) maxError = err;
+        if (lossy || mask) {
+          core.weightedSums(sums);
+          if (lossy) {
+            for (let r = 0; r < rows; r++) {
+              removed[r] += h2 * logMean(prev[r * nw + iL], sums[r * nw + iL]);
+              absorbedE[r] += h2 * logMean(prev[r * nw + iA], sums[r * nw + iA]);
+            }
+          }
+          if (mask && model.temporalAbsorber) {
+            if (h2 !== maskH) {
+              for (let j = 0; j < n; j++) mask[j] = Math.exp(-model.temporalAbsorber[j] * h2 / 2);
+              maskH = h2;
+            }
+            core.applyTimeMask(mask);
+            prev.set(sums);
+            core.weightedSums(sums);
+            for (let r = 0; r < rows; r++) {
+              removed[r] += prev[r * nw + iC] - sums[r * nw + iC];
+              absorbedE[r] += prev[r * nw + iE] - sums[r * nw + iE];
+            }
+          }
+          prev.set(sums);
+        }
+        if (iwall < walls.length && Math.abs(z - walls[iwall]) <= 1e-12 * length) {
+          z = walls[iwall];
+          iwall++;
+          core.setChi2Sign(iwall % 2 === 1 ? -1 : 1);
+        }
+        options.onStep?.(z, steps);
+        if (Math.abs(z - zs[isave]) <= 1e-12 * length) {
+          z = zs[isave];
+          emit(isave, z);
+          isave++;
+        }
+      } else {
+        rejected++;
+      }
+      if (fixed === void 0) {
+        const fac = Number.isFinite(err) ? 0.9 * (tol / Math.max(err, 1e-300)) ** 0.25 : 0;
+        const hNew = h2 * Math.min(2, Math.max(0.5, fac));
+        hProp = err > tol || h2 === hProp ? hNew : Math.max(hProp, hNew);
+      }
+      if (!Number.isFinite(err) && fixed !== void 0) throw new Error(`propagate: the field is not finite at z = ${z} m`);
+    }
+    core.weightedSums(sums);
+    const view = toA(core.view());
+    const output = { n, rows, re: view.re.slice(), im: view.im.slice() };
+    const cOut = new Float64Array(rows), energyOut = new Float64Array(rows), drift = new Float64Array(rows);
+    const absorbedFraction = new Float64Array(rows);
+    for (let r = 0; r < rows; r++) {
+      cOut[r] = sums[r * nw + iC];
+      energyOut[r] = sums[r * nw + iE];
+      drift[r] = cIn[r] > 0 ? Math.abs(cOut[r] + removed[r] - cIn[r]) / cIn[r] : 0;
+      absorbedFraction[r] = energyIn[r] > 0 ? absorbedE[r] / energyIn[r] : 0;
+    }
+    return {
+      z: zs,
+      output,
+      ...planes ? { planes } : {},
+      steps,
+      rejected,
+      rhsEvals: core.rhsEvals,
+      maxError,
+      conservation: {
+        quantity: photons ? shifted ? "shifted-photons" : "photons" : "energy",
+        ...model.conserved === "chi2-energy" ? { chi2: true } : {},
+        input: cIn,
+        output: cOut,
+        removed,
+        drift,
+        energyIn,
+        energyOut,
+        absorbedFraction
+      },
+      kernel: kernel3.name
+    };
+  } finally {
+    core.dispose();
+  }
+}
+
+// ../../packages/engine/src/raman.ts
+var BW_TAU1 = 0.0122;
+var BW_TAU2 = 0.032;
+var LA_TAUB = 0.096;
+var LA_FB = 0.21;
+var HC_POS = [56.25, 100, 231.25, 362.5, 463, 497, 611.5, 691.67, 793.67, 835.5, 930, 1080, 1215];
+var HC_AMP = [1, 11.4, 36.67, 67.67, 74, 4.5, 6.8, 4.6, 4.2, 4.5, 2.7, 3.1, 3];
+var HC_GAU = [52.1, 110.42, 175, 162.5, 135.33, 24.5, 41.5, 155, 59.5, 64.3, 150, 91, 160];
+var HC_LOR = [17.37, 38.81, 58.33, 54.17, 45.11, 8.17, 13.83, 51.67, 19.83, 21.43, 50, 30.33, 53.33];
+function ramanFraction(model) {
+  if (typeof model !== "string") return model.fR;
+  return model === "blowwood" ? 0.18 : model === "linagrawal" ? 0.245 : 0.2;
+}
+function oscillator(t, tau1, tau2) {
+  return (tau1 * tau1 + tau2 * tau2) / (tau1 * tau2 * tau2) * Math.exp(-t / tau2) * Math.sin(t / tau1);
+}
+function hollenbeckRaw(t) {
+  const c2 = C_NM_PS * 1e-7;
+  let h2 = 0;
+  for (let i = 0; i < HC_POS.length; i++) {
+    const w = 2 * Math.PI * c2 * HC_POS[i], G = Math.PI * c2 * HC_GAU[i], g = Math.PI * c2 * HC_LOR[i];
+    h2 += HC_AMP[i] * Math.exp(-g * t) * Math.exp(-((G * t) ** 2) / 4) * Math.sin(w * t);
+  }
+  return h2;
+}
+function ramanResponse(model, t) {
+  const h2 = new Float64Array(t.length);
+  if (typeof model !== "string") {
+    for (let j = 0; j < t.length; j++) h2[j] = oscillator(t[j], model.tau1, model.tau2);
+  } else if (model === "blowwood") {
+    for (let j = 0; j < t.length; j++) h2[j] = oscillator(t[j], BW_TAU1, BW_TAU2);
+  } else if (model === "linagrawal") {
+    for (let j = 0; j < t.length; j++) {
+      const ha = oscillator(t[j], BW_TAU1, BW_TAU2);
+      const hb = (2 * LA_TAUB - t[j]) / (LA_TAUB * LA_TAUB) * Math.exp(-t[j] / LA_TAUB);
+      h2[j] = (1 - LA_FB) * ha + LA_FB * hb;
+    }
+  } else {
+    let s = 0;
+    for (let j = 0; j < t.length; j++) s += h2[j] = hollenbeckRaw(t[j]);
+    const dt = t[1] - t[0];
+    for (let j = 0; j < t.length; j++) h2[j] /= s * dt;
+  }
+  return h2;
+}
+function ramanSpectrumOn(model, n, dt, sampling = "sampled") {
+  if (sampling === "analytic") {
+    const re2 = new Float64Array(n), im2 = new Float64Array(n);
+    const half = n >> 1;
+    for (let k = 0; k < n; k++) {
+      const v = 2 * Math.PI * (k < half ? k : k - n) / (n * dt);
+      [re2[k], im2[k]] = ramanTransform(model, v);
+    }
+    return { fR: ramanFraction(model), re: re2, im: im2 };
+  }
+  const t = new Float64Array(n);
+  for (let j = 0; j < n; j++) t[j] = j * dt;
+  const re = ramanResponse(model, t);
+  const im = new Float64Array(n);
+  createFft(n).inverse(re, im);
+  const s = dt * n;
+  for (let k = 0; k < n; k++) {
+    re[k] *= s;
+    im[k] *= s;
+  }
+  return { fR: ramanFraction(model), re, im };
+}
+function oscillatorTransform(omega, tau1, tau2) {
+  const a = 1 / tau2, b = 1 / tau1, amp = (tau1 * tau1 + tau2 * tau2) / (tau1 * tau2 * tau2);
+  const dr = a * a - omega * omega + b * b, di = -2 * a * omega;
+  const den = dr * dr + di * di;
+  return [amp * b * dr / den, -amp * b * di / den];
+}
+function ramanTransform(model, omega) {
+  if (typeof model !== "string") return oscillatorTransform(omega, model.tau1, model.tau2);
+  if (model === "blowwood") return oscillatorTransform(omega, BW_TAU1, BW_TAU2);
+  if (model === "linagrawal") {
+    const [ar, ai] = oscillatorTransform(omega, BW_TAU1, BW_TAU2);
+    const cr = 1 / LA_TAUB, ci = -omega;
+    const cc = cr * cr + ci * ci;
+    const invr = cr / cc, invi = -ci / cc;
+    const inv2r = invr * invr - invi * invi, inv2i = 2 * invr * invi;
+    const br = 2 / LA_TAUB * invr - inv2r / (LA_TAUB * LA_TAUB);
+    const bi = 2 / LA_TAUB * invi - inv2i / (LA_TAUB * LA_TAUB);
+    return [(1 - LA_FB) * ar + LA_FB * br, (1 - LA_FB) * ai + LA_FB * bi];
+  }
+  const { t, h: h2, dt } = hollenbeckFine();
+  let re = 0, im = 0;
+  for (let j = 0; j < t.length; j++) {
+    re += h2[j] * Math.cos(omega * t[j]);
+    im += h2[j] * Math.sin(omega * t[j]);
+  }
+  return [re * dt, im * dt];
+}
+var hcFine;
+function hollenbeckFine() {
+  if (!hcFine) {
+    const dt = 1e-4, n = 3e4;
+    const t = new Float64Array(n);
+    for (let j = 0; j < n; j++) t[j] = j * dt;
+    hcFine = { t, h: ramanResponse("hollenbeck", t), dt };
+  }
+  return hcFine;
+}
+function ramanTR(model) {
+  const fR = ramanFraction(model);
+  if (typeof model !== "string") return fR * 2 * model.tau1 ** 2 * model.tau2 / (model.tau1 ** 2 + model.tau2 ** 2);
+  const bw = 2 * BW_TAU1 ** 2 * BW_TAU2 / (BW_TAU1 ** 2 + BW_TAU2 ** 2);
+  if (model === "blowwood") return fR * bw;
+  if (model === "linagrawal") return fR * (1 - LA_FB) * bw;
+  const { t, h: h2, dt } = hollenbeckFine();
+  let s = 0;
+  for (let j = 0; j < t.length; j++) s += t[j] * h2[j];
+  return fR * s * dt;
+}
+function ramanShiftRates(model, t0, beta2) {
+  const fR = ramanFraction(model);
+  const gordon2 = -8 * ramanTR(model) * Math.abs(beta2) / (15 * t0 ** 4) / (2 * Math.PI);
+  const m = 4e3, top = 60 / t0, h2 = top / m;
+  let s = 0;
+  for (let i = 1; i <= m; i++) {
+    const w = i * h2;
+    const x = Math.PI * w * t0;
+    const f = w * ramanTransform(model, w)[1] * (x * x) / Math.sinh(x / 2) ** 2;
+    s += (i === m ? 1 : i % 2 === 1 ? 4 : 2) * f;
+  }
+  const integral = -Math.abs(beta2) * fR / (2 * Math.PI * t0) * (s * h2 / 3) / (2 * Math.PI);
+  return { gordon: gordon2, integral };
+}
+
+// ../../packages/engine/src/model.ts
+function absorberProfile(x) {
+  if (x < 0.85) return 0;
+  const s = Math.sin(Math.PI * (Math.min(x, 1) - 0.85) / 0.3);
+  return s * s;
+}
+function absorberRate(length, dB = 60) {
+  return dB * Math.LN10 / 10 / (length / 10);
+}
+function spectralAbsorber(grid, alphaMax) {
+  const a = new Float64Array(grid.n);
+  const vNyq = Math.PI / grid.dt;
+  for (let k = 0; k < grid.n; k++) a[k] = alphaMax * absorberProfile(Math.abs(grid.v[k]) / vNyq);
+  return a;
+}
+function temporalAbsorber(grid, kappaMax) {
+  const a = new Float64Array(grid.n);
+  for (let j = 0; j < grid.n; j++) a[j] = kappaMax * absorberProfile(Math.abs(grid.t[j]) / (grid.window / 2));
+  return a;
+}
+function createModel(grid, fibre, numerics = {}) {
+  return buildModel(grid, taylorDispersion(grid, fibre.betas), fibre, numerics);
+}
+function createModelFromCurve(grid, curve, fibre, numerics = {}) {
+  return buildModel(grid, dispersionOnGrid(grid, curve), fibre, numerics);
+}
+function buildModel(grid, dispersion, fibre, numerics = {}) {
+  const shock = fibre.shock ?? false;
+  const tau = shock ? fibre.shockTime ?? null : null;
+  if (tau !== null && fibre.aeff) throw new RangeError("createModel: a fixed shock time cannot be combined with frequency-dependent Aeff (SPEC \xA71.6 sets \u03B3\u0304(\u03C9) itself)");
+  const dealias = numerics.dealias ?? false;
+  const linear = linearOperator(dispersion, fibre.alpha ?? 0);
+  const raman = fibre.raman ? ramanSpectrumOn(fibre.raman, dealias ? 2 * grid.n : grid.n, dealias ? grid.dt / 2 : grid.dt, numerics.ramanSampling ?? "sampled") : null;
+  let spectral = null, temporal = null;
+  const ab = numerics.absorber;
+  if (ab) {
+    if (!(ab.length > 0)) throw new RangeError("createModel: absorber.length must be positive");
+    const rate = absorberRate(ab.length, ab.dB ?? 60);
+    if (ab.spectral ?? true) {
+      spectral = spectralAbsorber(grid, rate);
+      for (let k = 0; k < grid.n; k++) linear.re[k] -= spectral[k] / 2;
+    }
+    if (ab.temporal ?? true) temporal = temporalAbsorber(grid, rate);
+  }
+  return {
+    n: grid.n,
+    grid,
+    linear,
+    nonlinear: { gamma: fibre.aeff ? fibre.aeff.gammaBar : kerrGamma(grid, fibre.gamma, shock, tau), raman, dealias },
+    // γ̄ ∝ ω carries self-steepening, and the conserved quantity is the §1.6 invariant (a photon number).
+    shock: shock || !!fibre.aeff,
+    // a fixed τ_shock: the conserved quantity is the shifted photon number (SPEC §1.4)
+    shiftedPhotons: tau !== null ? shiftedPhotonWeights(grid, tau) : null,
+    aeff: fibre.aeff ? { scale: fibre.aeff.scale, weights: fibre.aeff.weights } : null,
+    spectralAbsorber: spectral,
+    temporalAbsorber: temporal
+  };
+}
+
+// ../../packages/engine/src/pulses.ts
+var SECH_FWHM_FACTOR = 2 * Math.log(1 + Math.SQRT2);
+var GAUSS_FWHM_FACTOR = 2 * Math.sqrt(Math.LN2);
+function fieldFromProfile(grid, profile, options = {}) {
+  const out = createBatch(grid.n, 1);
+  const shift = (options.omegaCentre ?? grid.omega0) - grid.omegaRef;
+  const delay = options.delayPs ?? 0;
+  for (let i = 0; i < grid.n; i++) {
+    const t = grid.t[i];
+    const a = profile(t - delay);
+    if (shift === 0) {
+      out.re[i] = a;
+    } else {
+      out.re[i] = a * Math.cos(shift * t);
+      out.im[i] = -a * Math.sin(shift * t);
+    }
+  }
+  return out;
+}
+function sechPulseT0(grid, peakPowerW, t0Ps, options = {}) {
+  const amp = Math.sqrt(peakPowerW);
+  return fieldFromProfile(grid, (t) => amp / Math.cosh(t / t0Ps), options);
+}
+function sechPulse(grid, peakPowerW, fwhmPs, options = {}) {
+  return sechPulseT0(grid, peakPowerW, fwhmPs / SECH_FWHM_FACTOR, options);
+}
+
+// ../../packages/engine/src/diagnostics.ts
+function energy(grid, spectrum, row2 = 0) {
+  let s = 0;
+  for (let k = 0, i = row2 * spectrum.n; k < spectrum.n; k++, i++) s += spectrum.re[i] ** 2 + spectrum.im[i] ** 2;
+  return grid.n * grid.dt * s;
+}
+function powerSpectrum(spectrum, row2 = 0) {
+  const out = new Float64Array(spectrum.n);
+  for (let k = 0, i = row2 * spectrum.n; k < spectrum.n; k++, i++) out[k] = spectrum.re[i] ** 2 + spectrum.im[i] ** 2;
+  return out;
+}
+function spectrumDb(grid, spectrum, row2 = 0) {
+  const idx = [];
+  for (let k = 0; k < grid.n; k++) if (grid.w[k] > 0) idx.push(k);
+  idx.sort((a, b) => grid.w[b] - grid.w[a]);
+  const lambdaNm = new Float64Array(idx.length), s = new Float64Array(idx.length);
+  let peak = 0;
+  for (let i = 0; i < idx.length; i++) {
+    const k = idx[i], j = row2 * spectrum.n + k;
+    const lam = 2 * Math.PI * C_NM_PS / grid.w[k];
+    lambdaNm[i] = lam;
+    s[i] = (spectrum.re[j] ** 2 + spectrum.im[j] ** 2) / (lam * lam);
+    if (s[i] > peak) peak = s[i];
+  }
+  const db2 = new Float64Array(idx.length);
+  for (let i = 0; i < idx.length; i++) db2[i] = 10 * Math.log10(s[i] / peak + 1e-300);
+  return { lambdaNm, db: db2 };
+}
+function spectralEdges(grid, spectrum, levelDb, row2 = 0) {
+  const { lambdaNm, db: db2 } = spectrumDb(grid, spectrum, row2);
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < db2.length; i++) {
+    if (db2[i] >= levelDb) {
+      if (lambdaNm[i] < lo) lo = lambdaNm[i];
+      if (lambdaNm[i] > hi) hi = lambdaNm[i];
+    }
+  }
+  return [lo, hi];
+}
+function smoothedSpectrum(grid, spectrum, lambdaNm, resolutionTHz = 2, row2 = 0) {
+  const n = grid.n, half = n >> 1;
+  const s = new Float64Array(n), v = new Float64Array(n);
+  const w2 = grid.window * grid.window;
+  for (let i = 0; i < n; i++) {
+    const k = (i + half) % n, j = row2 * spectrum.n + k;
+    v[i] = grid.v[k];
+    s[i] = (spectrum.re[j] ** 2 + spectrum.im[j] ** 2) * w2;
+  }
+  const dv = v[1] - v[0];
+  const sig2 = resolutionTHz / 2.355 * 2 * Math.PI / dv;
+  const r = Math.floor(4 * sig2);
+  const ker = new Float64Array(2 * r + 1);
+  let ks = 0;
+  for (let q2 = -r; q2 <= r; q2++) ks += ker[q2 + r] = Math.exp(-0.5 * (q2 / sig2) ** 2);
+  const sm = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    let acc = 0;
+    const q0 = Math.max(-r, i - (n - 1)), q1 = Math.min(r, i);
+    for (let q2 = q0; q2 <= q1; q2++) acc += s[i - q2] * ker[q2 + r];
+    sm[i] = acc / ks;
+  }
+  const out = new Float64Array(lambdaNm.length);
+  for (let i = 0; i < lambdaNm.length; i++) {
+    const x = 2 * Math.PI * C_NM_PS / lambdaNm[i] - grid.omegaRef;
+    let y;
+    if (x <= v[0]) y = sm[0];
+    else if (x >= v[n - 1]) y = sm[n - 1];
+    else {
+      const f = (x - v[0]) / dv;
+      const a = Math.min(n - 2, Math.floor(f));
+      const t = f - a;
+      y = sm[a] * (1 - t) + sm[a + 1] * t;
+    }
+    out[i] = y / (lambdaNm[i] * lambdaNm[i]);
+  }
+  return out;
+}
+function comparisonAxisNm() {
+  const out = new Float64Array(861);
+  for (let i = 0; i < out.length; i++) out[i] = 480 + i;
+  return out;
+}
+function compareSmoothed(a, b, floorDb = -40) {
+  let pb = 0;
+  for (const x of b) if (x > pb) pb = x;
+  let max2 = 0, ss = 0, cnt = 0;
+  for (let i = 0; i < b.length; i++) {
+    const db2 = 10 * Math.log10(b[i] / pb);
+    if (!(db2 > floorDb)) continue;
+    const d = 10 * Math.log10(a[i] / pb) - db2;
+    max2 = Math.max(max2, Math.abs(d));
+    ss += d * d;
+    cnt++;
+  }
+  return { maxAbsDb: max2, rmsDb: Math.sqrt(ss / Math.max(cnt, 1)), points: cnt };
+}
+function findPulses(grid, spectrum, pumpOmega, o = {}, row2 = 0) {
+  const n = grid.n, off = row2 * n;
+  const fft = createFft(n);
+  const ar = spectrum.re.slice(off, off + n), ai = spectrum.im.slice(off, off + n);
+  fft.forward(ar, ai);
+  const p = new Float64Array(n);
+  let top = 0;
+  for (let j = 0; j < n; j++) {
+    p[j] = ar[j] * ar[j] + ai[j] * ai[j];
+    if (p[j] > top) top = p[j];
+  }
+  const sep = o.separationPs ?? 0.3, minP = (o.minFraction ?? 0.1) * top, out = [];
+  const taken = [];
+  const order = Array.from({ length: n }, (_, j) => j).sort((a, b) => p[b] - p[a]);
+  const gr = new Float64Array(n), gi = new Float64Array(n);
+  for (const j of order) {
+    if (out.length >= (o.max ?? 5) || p[j] < minP) break;
+    if (taken.some((k) => Math.abs(grid.t[k] - grid.t[j]) < sep)) continue;
+    taken.push(j);
+    let lo = j, hi = j;
+    while (lo > 0 && p[lo - 1] >= p[j] / 2) lo--;
+    while (hi < n - 1 && p[hi + 1] >= p[j] / 2) hi++;
+    for (let i = 0; i < n; i++) {
+      const g = Math.exp(-(((grid.t[i] - grid.t[j]) / 0.15) ** 8));
+      gr[i] = ar[i] * g;
+      gi[i] = ai[i] * g;
+    }
+    fft.inverse(gr, gi);
+    let sw = 0, s = 0;
+    for (let k = 0; k < n; k++) {
+      const w = grid.w[k];
+      if (!(w > 0 && w < pumpOmega)) continue;
+      const v = gr[k] * gr[k] + gi[k] * gi[k];
+      sw += v * w;
+      s += v;
+    }
+    out.push({ delayPs: grid.t[j], peakW: p[j], fwhmFs: (hi - lo + 1) * grid.dt * 1e3, centreNm: s > 0 ? 2 * Math.PI * C_NM_PS / (sw / s) : NaN });
+  }
+  return out;
+}
+
+// ../../packages/engine/src/noise.ts
+var HBAR = 1054571817e-43;
+function mulberry32(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = state + 1831565813 >>> 0;
+    let z = state;
+    z = Math.imul(z ^ z >>> 15, z | 1);
+    z ^= z + Math.imul(z ^ z >>> 7, z | 61);
+    return ((z ^ z >>> 14) >>> 0) / 4294967296;
+  };
+}
+function gaussian(rng) {
+  const u = 1 - rng();
+  const v = rng();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+function shotNoiseRow(grid, model, rng, out, row2) {
+  const off = row2 * grid.n;
+  for (let k = 0; k < grid.n; k++) {
+    const w = grid.w[k];
+    const e = w > 0 ? HBAR * w * 1e24 / grid.window : 0;
+    if (model === "one-photon") {
+      const amp = Math.sqrt(e);
+      const ph = 2 * Math.PI * rng();
+      out.re[off + k] = amp * Math.cos(ph);
+      out.im[off + k] = amp * Math.sin(ph);
+    } else {
+      const s = Math.sqrt(e / 4);
+      out.re[off + k] = s * gaussian(rng);
+      out.im[off + k] = s * gaussian(rng);
+    }
+  }
+}
+function noisyInputs(grid, pulse, options) {
+  if (pulse.n !== grid.n || pulse.rows !== 1) throw new RangeError("noisyInputs: the pulse must be one row on the grid");
+  const m = options.realisations ?? 1;
+  if (!(Number.isInteger(m) && m >= 1)) throw new RangeError("noisyInputs: realisations must be a positive integer");
+  const model = options.model === void 0 ? "one-photon" : options.model;
+  const sigma = options.peakPowerJitter ?? 0;
+  if (!(sigma >= 0)) throw new RangeError("noisyInputs: peakPowerJitter must be \u2265 0");
+  const n = grid.n;
+  const out = createBatch(n, m);
+  const noise = createBatch(n, 1);
+  const fft = createFft(n);
+  for (let i = 0; i < m; i++) {
+    const rng = mulberry32(options.seed + i);
+    const scale = sigma > 0 ? Math.sqrt(Math.max(0, 1 + sigma * gaussian(rng))) : 1;
+    const off = i * n;
+    for (let j = 0; j < n; j++) {
+      out.re[off + j] = scale * pulse.re[j];
+      out.im[off + j] = scale * pulse.im[j];
+    }
+    if (model) {
+      shotNoiseRow(grid, model, rng, noise, 0);
+      fft.forward(noise.re, noise.im);
+      for (let j = 0; j < n; j++) {
+        out.re[off + j] += noise.re[j];
+        out.im[off + j] += noise.im[j];
+      }
+    }
+  }
+  return out;
+}
+
+// ../../packages/engine/src/trust.ts
+var RANK = { green: 0, amber: 1, red: 2 };
+function grade(value, green, amber) {
+  if (!(value === value)) return "red";
+  return value < green ? "green" : value < amber ? "amber" : "red";
+}
+function timeEdgeFraction(time, fraction = 0.1) {
+  const n = time.n, out = new Float64Array(time.rows);
+  const lo = Math.floor(fraction / 2 * n), hi = n - lo;
+  for (let r = 0; r < time.rows; r++) {
+    let edge = 0, all = 0;
+    for (let j = 0, i = r * n; j < n; j++, i++) {
+      const p = time.re[i] ** 2 + time.im[i] ** 2;
+      all += p;
+      if (j < lo || j >= hi) edge += p;
+    }
+    out[r] = all > 0 ? edge / all : 0;
+  }
+  return out;
+}
+function frequencyEdgeDb(spectrum, fraction = 0.05) {
+  const n = spectrum.n, half = n >> 1, out = new Float64Array(spectrum.rows);
+  const band = Math.max(1, Math.floor(fraction / 2 * n));
+  for (let r = 0; r < spectrum.rows; r++) {
+    let peak = 0, edge = 0;
+    for (let k = 0, i = r * n; k < n; k++, i++) {
+      const p = spectrum.re[i] ** 2 + spectrum.im[i] ** 2;
+      if (p > peak) peak = p;
+      const fromEdge = k < half ? half - 1 - k : k - half;
+      if (fromEdge < band && p > edge) edge = p;
+    }
+    out[r] = peak > 0 ? 10 * Math.log10(edge / peak + 1e-300) : -Infinity;
+  }
+  return out;
+}
+function levelOutsideRangeDb(grid, spectrum, range) {
+  const n = spectrum.n, out = new Float64Array(spectrum.rows);
+  for (let r = 0; r < spectrum.rows; r++) {
+    let peak = 0, outside = 0;
+    for (let k = 0, i = r * n; k < n; k++, i++) {
+      if (!(grid.w[k] > 0)) continue;
+      const lam = 2 * Math.PI * C_NM_PS / grid.w[k];
+      const s = (spectrum.re[i] ** 2 + spectrum.im[i] ** 2) / (lam * lam);
+      if (s > peak) peak = s;
+      if ((lam < range[0] || lam > range[1]) && s > outside) outside = s;
+    }
+    out[r] = peak > 0 ? 10 * Math.log10(outside / peak + 1e-300) : -Infinity;
+  }
+  return out;
+}
+var max = (a) => a.reduce((m, x) => x > m || x !== x ? x : m, -Infinity);
+function trustReport(grid, result, options = {}) {
+  const out = result.output;
+  const time = { n: out.n, rows: out.rows, re: out.re.slice(), im: out.im.slice() };
+  const fft = createFft(out.n);
+  for (let r = 0; r < out.rows; r++) fft.forward(time.re, time.im, r * out.n);
+  const c2 = result.conservation;
+  const drift = max(c2.drift);
+  const tEdge = max(timeEdgeFraction(time));
+  const fEdge = max(frequencyEdgeDb(out));
+  const absorbed = max(c2.absorbedFraction);
+  const attempts = result.steps + result.rejected;
+  const rej = attempts > 0 ? result.rejected / attempts : 0;
+  const quantity = c2.quantity === "photons" ? "photon number" : c2.quantity === "shifted-photons" ? "shifted photon number \u03A3|\xC3|\xB2/(1/\u03C4_shock + \u03A9), the invariant for a fixed \u03C4_shock (SPEC \xA71.4)" : "energy";
+  const checks = [
+    {
+      id: "photon-drift",
+      label: c2.chi2 ? "Energy drift (loss accounted)" : c2.quantity === "shifted-photons" ? "Shifted photon-number drift (loss accounted)" : "Photon-number drift (loss accounted)",
+      value: drift,
+      flag: grade(drift, 1e-4, 0.01),
+      detail: `relative drift of the ${quantity}${c2.chi2 ? " (conserved by the \u03C7\u207D\xB2\u207E/\u03C7\u207D\xB3\u207E envelope equation, SPEC \xA71.11)" : c2.quantity === "energy" ? " (conserved without self-steepening)" : ""}`
+    },
+    {
+      id: "time-edge",
+      label: "Energy in outer 10 % of the time window",
+      value: tEdge,
+      flag: grade(tEdge, 1e-5, 1e-3),
+      detail: "fraction of the output energy within 5 % of either end of the window"
+    },
+    {
+      id: "frequency-edge",
+      label: "Power in outer 5 % of frequency bins vs peak",
+      value: fEdge,
+      flag: grade(fEdge, -60, -40),
+      detail: "largest bin within 2.5 % of either end of the frequency axis, dB below the largest bin"
+    },
+    {
+      id: "absorbed",
+      label: "Energy removed by the absorbing window",
+      value: absorbed,
+      flag: grade(absorbed, 1e-4, 0.01),
+      detail: "fraction of the input energy absorbed at the grid edges"
+    }
+  ];
+  if (options.validRangeNm) {
+    const lvl = max(levelOutsideRangeDb(grid, out, options.validRangeNm));
+    const flag = lvl > -20 ? "red" : lvl > -40 ? "amber" : "green";
+    checks.push({
+      id: "dispersion-range",
+      label: "Dispersion model used outside its validity range",
+      value: lvl,
+      flag,
+      detail: `highest level outside ${options.validRangeNm[0]} to ${options.validRangeNm[1]} nm, dB of the peak (reaches it above \u221240 dB)`
+    });
+  } else {
+    checks.push({
+      id: "dispersion-range",
+      label: "Dispersion model used outside its validity range",
+      value: -Infinity,
+      flag: "green",
+      detail: "no validity range given for the dispersion model"
+    });
+  }
+  checks.push({
+    id: "rejected-steps",
+    label: "Rejected steps",
+    value: rej,
+    flag: grade(rej, 0.05, 0.3),
+    detail: `${result.rejected} of ${attempts} attempted steps`
+  });
+  const worst = checks.reduce((w, ch) => RANK[ch.flag] > RANK[w] ? ch.flag : w, "green");
+  return { checks, worst };
+}
+
+// ../../packages/engine/src/fibre-record.ts
+var isNum = (x) => typeof x === "number" && Number.isFinite(x);
+var isPos = (x) => isNum(x) && x > 0;
+var isRange = (x) => Array.isArray(x) && x.length === 2 && isPos(x[0]) && isPos(x[1]) && x[0] < x[1];
+var isNumArray = (x, min = 1) => Array.isArray(x) && x.length >= min && x.every(isNum);
+var isObj = (x) => typeof x === "object" && x !== null && !Array.isArray(x);
+var KINDS = ["pcf", "smf", "zblan", "chalcogenide", "waveguide", "bulk"];
+var RAMAN_NAMES = ["blowwood", "linagrawal", "hollenbeck"];
+function validateSources(x, errors) {
+  if (!Array.isArray(x) || x.length === 0) {
+    errors.push("sources: at least one source");
+    return;
+  }
+  x.forEach((s, i) => {
+    if (!isObj(s)) {
+      errors.push(`sources[${i}]: not an object`);
+      return;
+    }
+    if (typeof s.citation !== "string" || !s.citation) errors.push(`sources[${i}].citation: required`);
+    if (typeof s.what_it_supports !== "string" || !s.what_it_supports) errors.push(`sources[${i}].what_it_supports: required`);
+    if (typeof s.verified !== "boolean") errors.push(`sources[${i}].verified: boolean required`);
+    if (!(s.checked_on === null || typeof s.checked_on === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.checked_on))) errors.push(`sources[${i}].checked_on: null or YYYY-MM-DD`);
+    if (s.verified === true && s.checked_on === null) errors.push(`sources[${i}]: verified sources need checked_on`);
+    if (s.doi !== void 0 && !(typeof s.doi === "string" && /^10\.\d{4,9}\/\S+$/.test(s.doi))) errors.push(`sources[${i}].doi: not a DOI`);
+    if (s.url !== void 0 && !(typeof s.url === "string" && /^https:\/\//.test(s.url))) errors.push(`sources[${i}].url: https URL`);
+  });
+}
+function validateRaman(x, errors, path, list = false) {
+  if (x === null) return;
+  if (typeof x === "string") {
+    if (!RAMAN_NAMES.includes(x)) errors.push(`${path}: unknown model ${x}`);
+    return;
+  }
+  if (list && Array.isArray(x)) {
+    x.forEach((m, i) => validateRaman(m, errors, `${path}[${i}]`));
+    return;
+  }
+  if (isObj(x) && isPos(x.fR) && x.fR < 1 && isPos(x.tau1_fs) && isPos(x.tau2_fs)) return;
+  errors.push(`${path}: a silica model name, { fR, tau1_fs, tau2_fs }, or null`);
+}
+function validateFibreRecord(x, materials = {}) {
+  const e = [];
+  if (!isObj(x)) return ["record: not an object"];
+  if (typeof x.id !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(x.id)) e.push("id: lower-case letters, digits and hyphens");
+  if (typeof x.name !== "string" || !x.name) e.push("name: required");
+  if (typeof x.kind !== "string" || !KINDS.includes(x.kind)) e.push(`kind: one of ${KINDS.join(", ")}`);
+  const d = x.dispersion;
+  if (!isObj(d)) e.push("dispersion: required");
+  else {
+    if (d.valid_range_nm !== void 0 && !isRange(d.valid_range_nm)) e.push("dispersion.valid_range_nm: [low, high] nm");
+    switch (d.type) {
+      case "taylor":
+        if (!isPos(d.wavelength_nm)) e.push("dispersion.wavelength_nm: positive");
+        if (!isNumArray(d.betas_ps_k_per_m)) e.push("dispersion.betas_ps_k_per_m: [\u03B22, \u03B23, \u2026]");
+        if (!isRange(d.valid_range_nm)) e.push("dispersion.valid_range_nm: required for a Taylor polynomial (SPEC \xA71.3)");
+        break;
+      case "sellmeier":
+        if (typeof d.material !== "string" || !(d.material in materials)) e.push(`dispersion.material: a known material (${Object.keys(materials).join(", ")})`);
+        break;
+      case "step_index":
+        if (!isPos(d.core_radius_um)) e.push("dispersion.core_radius_um: positive");
+        if (!(isPos(d.na) && d.na < 1)) e.push("dispersion.na: 0 < NA < 1");
+        if (!isPos(d.na_wavelength_nm)) e.push("dispersion.na_wavelength_nm: positive");
+        if (typeof d.cladding !== "string" || !(d.cladding in materials)) e.push("dispersion.cladding: a known material");
+        break;
+      case "pcf_saitoh_koshiba":
+        if (!isPos(d.pitch_um)) e.push("dispersion.pitch_um: positive");
+        if (!(isNum(d.d_over_pitch) && d.d_over_pitch >= 0.2 && d.d_over_pitch <= 0.8)) e.push("dispersion.d_over_pitch: 0.2 to 0.8 (the fits' range)");
+        break;
+      case "neff_table":
+      case "d_table": {
+        const ys = d.type === "neff_table" ? d.n_eff : d.d_ps_per_nm_km;
+        if (!isNumArray(d.wavelength_nm, 4) || !d.wavelength_nm.every((v) => v > 0)) e.push("dispersion.wavelength_nm: at least 4 positive values");
+        else if (!isNumArray(ys) || ys.length !== d.wavelength_nm.length) e.push(`dispersion.${d.type === "neff_table" ? "n_eff" : "d_ps_per_nm_km"}: one value per wavelength`);
+        else if (new Set(d.wavelength_nm).size !== d.wavelength_nm.length) e.push("dispersion.wavelength_nm: distinct values");
+        break;
+      }
+      default:
+        e.push("dispersion.type: taylor, sellmeier, step_index, pcf_saitoh_koshiba, neff_table or d_table");
+    }
+  }
+  const nl = x.nonlinearity;
+  if (!isObj(nl)) e.push("nonlinearity: required");
+  else if ("gamma_per_W_m" in nl) {
+    if (!isNum(nl.gamma_per_W_m) || nl.gamma_per_W_m < 0) e.push("nonlinearity.gamma_per_W_m: \u2265 0");
+  } else if ("n2_m2_per_W" in nl) {
+    if (!isPos(nl.n2_m2_per_W)) e.push("nonlinearity.n2_m2_per_W: positive");
+    if (!(isPos(nl.aeff_um2) || nl.aeff_um2 === "from_model" && isObj(d) && (d.type === "step_index" || d.type === "pcf_saitoh_koshiba"))) {
+      e.push('nonlinearity.aeff_um2: positive, or "from_model" for step-index and PCF dispersion');
+    }
+  } else e.push("nonlinearity: { gamma_per_W_m } or { n2_m2_per_W, aeff_um2 }");
+  validateRaman(x.raman, e, "raman");
+  if (x.shock_time_fs !== void 0 && !(isNum(x.shock_time_fs) && x.shock_time_fs > 0 && x.shock_time_fs < 100)) e.push("shock_time_fs: positive, fs (absent: 1/\u03C90)");
+  if (!isNum(x.loss_dB_per_km) || x.loss_dB_per_km < 0) e.push("loss_dB_per_km: \u2265 0");
+  validateSources(x.sources, e);
+  return e;
+}
+function fsToPs(fs) {
+  const t = String(fs);
+  return /e/i.test(t) ? fs * 1e-3 : Number(`${t}e-3`);
+}
+function isVerified(r) {
+  return r.sources.every((s) => s.verified);
+}
+function sellmeierOf(id, materials) {
+  const m = materials[id];
+  if (!m) throw new RangeError(`unknown material ${id}`);
+  return MATERIALS[m.sellmeier].model;
+}
+function rangeOf(c2) {
+  const nm3 = (w) => 2 * Math.PI * C_NM_PS / w;
+  return [nm3(c2.validOmega[1]), Number.isFinite(c2.validOmega[0]) && c2.validOmega[0] > 0 ? nm3(c2.validOmega[0]) : Infinity];
+}
+function resolveFibre(record, materials, pumpNm) {
+  const errors = validateFibreRecord(record, materials);
+  if (errors.length) throw new RangeError(`fibre ${record.id}: ${errors.join("; ")}`);
+  const w0 = omegaFromWavelengthNm(pumpNm);
+  const d = record.dispersion;
+  let curve;
+  let aeffModel = null;
+  let neffModel = null;
+  switch (d.type) {
+    case "taylor": {
+      const ref = taylorCurve(
+        d.betas_ps_k_per_m,
+        omegaFromWavelengthNm(d.wavelength_nm),
+        [omegaFromWavelengthNm(d.valid_range_nm[1]), omegaFromWavelengthNm(d.valid_range_nm[0])]
+      );
+      if (Math.abs(d.wavelength_nm - pumpNm) < 1e-9) curve = { ...ref, omega0: w0 };
+      else {
+        const b0 = ref.relativeBeta(w0), b1 = ref.relativeBeta1(w0);
+        curve = {
+          omega0: w0,
+          validOmega: ref.validOmega,
+          definedEverywhere: true,
+          relativeBeta: (w) => ref.relativeBeta(w) - b0 - b1 * (w - w0),
+          relativeBeta1: (w) => ref.relativeBeta1(w) - b1,
+          beta2: ref.beta2
+        };
+      }
+      break;
+    }
+    case "sellmeier":
+      curve = sellmeierCurve(sellmeierOf(d.material, materials), w0);
+      break;
+    case "step_index": {
+      const siParams = { coreRadius: d.core_radius_um * 1e-6, na: d.na, naWavelength: d.na_wavelength_nm * 1e-9, cladding: sellmeierOf(d.cladding, materials) };
+      curve = stepIndexCurve(siParams, w0, d.valid_range_nm);
+      const p = siParams;
+      aeffModel = (l) => stepIndexEffectiveArea(p, l);
+      neffModel = stepIndexIndex(p);
+      break;
+    }
+    case "pcf_saitoh_koshiba": {
+      curve = pcfCurve(d.pitch_um * 1e-6, d.d_over_pitch, w0);
+      aeffModel = (l) => pcfEffectiveArea(d.pitch_um * 1e-6, d.d_over_pitch, l);
+      neffModel = pcfIndex(d.pitch_um * 1e-6, d.d_over_pitch);
+      break;
+    }
+    case "neff_table":
+      curve = neffTableCurve(d.wavelength_nm, d.n_eff, w0);
+      break;
+    case "d_table":
+      curve = dTableCurve(d.wavelength_nm, d.d_ps_per_nm_km, w0);
+      break;
+  }
+  let range = rangeOf(curve);
+  if (d.valid_range_nm && d.type !== "taylor") {
+    range = [Math.max(range[0], d.valid_range_nm[0]), Math.min(range[1], d.valid_range_nm[1])];
+    curve = { ...curve, validOmega: [omegaFromWavelengthNm(range[1]), omegaFromWavelengthNm(range[0])] };
+  }
+  const nl = record.nonlinearity;
+  let gamma;
+  if ("gamma_per_W_m" in nl) gamma = nl.gamma_per_W_m;
+  else {
+    const aeff = nl.aeff_um2 === "from_model" ? aeffModel(pumpNm * 1e-9) : nl.aeff_um2 * 1e-12;
+    gamma = nl.n2_m2_per_W * omegaFromWavelengthNm(pumpNm) * 1e12 / (C_NM_PS * 1e-9 * 1e12 * aeff);
+  }
+  if (!(gamma >= 0 && Number.isFinite(gamma))) throw new RangeError(`fibre ${record.id}: \u03B3 is not defined at ${pumpNm} nm`);
+  const r = record.raman;
+  const raman = r === null ? null : typeof r === "string" ? r : { kind: "oscillator", fR: r.fR, tau1: r.tau1_fs * 1e-3, tau2: r.tau2_fs * 1e-3 };
+  const mode = "n2_m2_per_W" in nl && nl.aeff_um2 === "from_model" && aeffModel && neffModel ? { neff: neffModel, aeff: aeffModel, n2: nl.n2_m2_per_W, validNm: range } : null;
+  return {
+    record,
+    curve,
+    gamma,
+    raman,
+    shockTimePs: record.shock_time_fs !== void 0 ? fsToPs(record.shock_time_fs) : null,
+    alphaPerM: record.loss_dB_per_km * Math.LN10 / 10 / 1e3,
+    validRangeNm: range,
+    verified: isVerified(record),
+    mode
+  };
+}
+
+// ../../packages/engine/src/grid-chooser.ts
+var nm = (w) => 2 * Math.PI * C_NM_PS / w;
+var fmtNm = (w) => nm(w) >= 5e3 ? `${(nm(w) / 1e3).toPrecision(3)} \xB5m` : `${nm(w).toFixed(0)} nm`;
+var signed = (x) => x < 0 ? `\u2212${(-x).toFixed(2)}` : `+${x.toFixed(2)}`;
+var imCache = /* @__PURE__ */ new Map();
+function imTable(model) {
+  const key = typeof model === "string" ? model : `${model.fR}/${model.tau1}/${model.tau2}`;
+  let t = imCache.get(key);
+  if (!t) {
+    t = new Float64Array(6001);
+    for (let j = 0; j < t.length; j++) t[j] = ramanTransform(model, j * 0.5)[1];
+    imCache.set(key, t);
+  }
+  return t;
+}
+function shiftRate(model, ts, beta2) {
+  const im = imTable(model);
+  const top = Math.min(60 / ts, 2999), m = 400, h2 = top / m;
+  let s = 0;
+  for (let i = 1; i <= m; i++) {
+    const w = i * h2, x = Math.PI * w * ts;
+    const f = w * im[Math.min(6e3, Math.round(w / 0.5))] * (x * x) / Math.sinh(x / 2) ** 2;
+    s += (i === m ? 1 : i % 2 === 1 ? 4 : 2) * f;
+  }
+  return -Math.abs(beta2) * ramanFraction(model) / (2 * Math.PI * ts) * (s * h2 / 3);
+}
+function chooseGrid(input) {
+  const preset = input.preset ?? "standard";
+  const frame = input.frame ?? "centred";
+  const c2 = continued(input.curve);
+  const w0 = c2.omega0;
+  const { t0Ps: t0, peakPowerW: p0, shape } = input.pulse;
+  const L = input.lengthM, gamma = input.gamma;
+  const b2 = c2.beta2(w0);
+  const ld = t0 * t0 / Math.abs(b2), lnl = 1 / (gamma * p0);
+  const N = Math.sqrt(ld / lnl);
+  const fwhm = t0 * (shape === "sech" ? 1.7627 : 1.6651);
+  const reasons = [], warnings = [];
+  const half60 = shape === "sech" ? 2 * Math.acosh(1e3) / (Math.PI * t0) : Math.sqrt(Math.log(1e6)) / t0;
+  let lo = w0 - half60, hi = w0 + half60;
+  let lfiss = Infinity, redSol = null, dw = null, trapped = null;
+  let delayFrom = 0;
+  if (b2 < 0 && N >= 1.5 && gamma > 0) {
+    lfiss = ld / N;
+    const ps = p0 * (2 * N - 1) ** 2 / (N * N), ts0 = t0 / (2 * N - 1), es = 2 * ps * ts0;
+    let w = w0, ts = ts0;
+    if (input.raman && L > lfiss) {
+      const steps = 400, dz = (L - lfiss) / steps;
+      for (let i = 0; i < steps; i++) {
+        const b2w = c2.beta2(w);
+        if (!(b2w < 0)) break;
+        ts = 2 * Math.abs(b2w) / (gamma * es);
+        w += shiftRate(input.raman, ts, b2w) * dz;
+      }
+      ts = 2 * Math.abs(Math.min(c2.beta2(w), -1e-12)) / (gamma * es);
+    }
+    redSol = w;
+    const solHalf = 2 * Math.acosh(1e3) / (Math.PI * ts);
+    lo = Math.min(lo, w - solHalf);
+    const pm = phaseMatchedNm(input.curve, gamma * ps / 2);
+    const blueMatch = pm.length && 2 * Math.PI * C_NM_PS / pm[0] > w0 ? 2 * Math.PI * C_NM_PS / pm[0] : null;
+    dw = blueMatch;
+    const target = c2.relativeBeta1(w);
+    let a = w0, fa = c2.relativeBeta1(a) - target;
+    for (let x = w0 + 2; x < 4 * w0; x += 2) {
+      const fx = c2.relativeBeta1(x) - target;
+      if (fa * fx <= 0 && x > w0 + 2) {
+        let x0 = a, x1 = x, f0 = fa;
+        for (let k = 0; k < 60; k++) {
+          const m = (x0 + x1) / 2, fm = c2.relativeBeta1(m) - target;
+          if (f0 * fm <= 0) x1 = m;
+          else {
+            x0 = m;
+            f0 = fm;
+          }
+        }
+        trapped = (x0 + x1) / 2;
+        break;
+      }
+      a = x;
+      fa = fx;
+    }
+    hi = Math.max(hi, (blueMatch ?? w0) + solHalf, (trapped ?? w0) + solHalf);
+    delayFrom = Math.min(lfiss, L);
+    reasons.push(`Soliton fission: N = ${N.toFixed(2)}, L_fiss = ${(lfiss * 100).toFixed(2)} cm; the first soliton (${(ps / 1e3).toFixed(1)} kW, ${(ts0 * 1e3).toFixed(2)} fs) is predicted to shift by Raman to ${fmtNm(w)}.`);
+    if (blueMatch) reasons.push(`Dispersive wave phase-matched at ${fmtNm(blueMatch)}${trapped ? `; light group-velocity-matched to the red soliton at ${fmtNm(trapped)}` : ""}.`);
+  } else if (b2 < 0 && gamma > 0) {
+    let w = w0;
+    if (input.raman) {
+      const steps = 200, dz = L / steps;
+      for (let i = 0; i < steps; i++) {
+        const b2w = c2.beta2(w);
+        if (!(b2w < 0)) break;
+        w += shiftRate(input.raman, t0, b2w) * dz;
+      }
+    }
+    redSol = w;
+    lo = Math.min(lo, w - half60);
+    reasons.push(`Soliton (N = ${N.toFixed(2)}): the input spectrum to \u221260 dB${w < w0 - 1e-6 ? `, Raman-shifted to ${fmtNm(w)}` : ""}.`);
+  } else {
+    const phi = gamma * p0 * L;
+    const kRaw = Math.min(1 + 0.86 * phi, Math.max(1, 2 * N));
+    const k = Math.min(kRaw, 12);
+    lo = w0 - k * half60;
+    hi = w0 + k * half60;
+    reasons.push(`Normal dispersion at the pump: self-phase modulation broadens by about ${k.toFixed(1)} input widths (wave breaking limits it to about 2N).`);
+    if (kRaw > k) warnings.push("The pump sits close to a zero of dispersion: the band prediction is capped at 12 input widths; check the frequency-edge flag after the run.");
+  }
+  if (b2 < 0 && gamma > 0 && N > 16) {
+    const wMI = Math.sqrt(2 * gamma * p0 / Math.abs(b2));
+    if (3 * wMI > w0 - lo || 3 * wMI > hi - w0) {
+      lo = Math.min(lo, w0 - 3 * wMI);
+      hi = Math.max(hi, w0 + 3 * wMI);
+      reasons.push(`Modulation instability: sidebands at \xB1${(wMI / (2 * Math.PI)).toFixed(2)} THz, band held to three times that.`);
+    }
+  }
+  lo = Math.max(lo, 0.05 * w0);
+  reasons.push(`Predicted band ${fmtNm(hi)} to ${fmtNm(lo)} (\u221260 dB edges).`);
+  let dMin = 0, dMax = 0;
+  for (let i = 0; i <= 200; i++) {
+    const w = lo + (hi - lo) * i / 200;
+    const d = c2.relativeBeta1(w) * (L - delayFrom);
+    dMin = Math.min(dMin, d);
+    dMax = Math.max(dMax, d);
+  }
+  const pad = 10 * fwhm;
+  let frameBeta1 = 0, windowMin;
+  if (frame === "centred") {
+    windowMin = 2 * Math.max(-dMin, dMax) + pad;
+    reasons.push(`Window centred on the pump (rule 4): delays ${signed(dMin)} to ${signed(dMax)} ps over the fibre, plus ten pulse widths.`);
+  } else {
+    const centre = (dMin + dMax) / 2;
+    frameBeta1 = -centre / L;
+    windowMin = dMax - dMin + pad;
+    reasons.push(`Frame moved to centre the delays (rule 4): ${signed(dMin)} to ${signed(dMax)} ps, plus ten pulse widths.`);
+  }
+  const tau1 = 0.0122;
+  const dtRaman = input.raman ? tau1 / 4 : Infinity;
+  const dtPositive = Math.PI / w0 * 1.0001;
+  let omegaRef = w0, dealias = false, dtMax, dtMin;
+  const side = Math.max(w0 - lo, hi - w0);
+  if (Math.PI / side >= dtPositive) {
+    dtMax = Math.min(Math.PI / side, dtRaman);
+    dtMin = dtPositive;
+    reasons.push(`Grid centred on the pump: the band fits with \u0394t between ${(dtMin * 1e3).toFixed(3)} fs (no negative frequency, rule 1) and ${(dtMax * 1e3).toFixed(3)} fs.`);
+  } else {
+    omegaRef = (lo + hi) / 2;
+    dtMax = Math.min(2 * Math.PI / (hi - lo), dtRaman);
+    dtMin = Math.PI / omegaRef * 1.0001;
+    dealias = true;
+    reasons.push(`The band does not fit a grid centred on the pump with every bin at positive frequency: \u03C9_ref moved to ${fmtNm(omegaRef)}, exact dealiasing on (session 2, docs/session-2.md \xA74).`);
+  }
+  if (dtMin > dtMax) {
+    warnings.push(`\u0394t = ${(dtMin * 1e3).toFixed(3)} fs is longer than \u03C41/4 = ${(dtMax * 1e3).toFixed(2)} fs (SPEC \xA72.4 rule 5): with the grid centred on the pump, a shorter step would reach zero frequency (rule 1). The Raman response is sampled more coarsely than rule 5 asks.`);
+  } else if (dtRaman < Infinity && dtMax === dtRaman) reasons.push(`\u0394t \u2264 \u03C41/4 = ${(dtRaman * 1e3).toFixed(2)} fs for the Raman response (rule 5).`);
+  let n = 2 ** Math.ceil(Math.log2(windowMin / dtMax));
+  if (preset === "standard") n = Math.max(n, 8192);
+  if (preset === "accurate") n = Math.max(n, 8192) * 2;
+  n = Math.max(n, 1024);
+  let windowPs = Math.max(windowMin, n * (preset === "accurate" ? dtMin / 2 : dtMin));
+  if (preset === "accurate" && !dealias && windowPs / n < dtMin) {
+    omegaRef = Math.max(omegaRef, Math.PI / (windowPs / n) * 1.05);
+    dealias = true;
+  }
+  if (preset === "preview" && n > 4096) {
+    warnings.push(`Preview grid: 4096 points where ${n} are needed; the absorbing window hides what leaves it (SPEC \xA72.5).`);
+    n = 4096;
+    windowPs = Math.max(windowMin, 4096 * dtMin);
+  }
+  const N_MAX = 2 ** 18;
+  if (n > N_MAX) {
+    warnings.push(`The request needs ${n} points; capped at ${N_MAX} (the browser's limit). Shorten the fibre or the pulse, or expect walk-off through the window edges.`);
+    n = N_MAX;
+    windowPs = Math.min(windowPs, n * dtMax);
+  }
+  const bin = 2 * Math.PI / windowPs;
+  omegaRef = w0 + Math.round((omegaRef - w0) / bin) * bin;
+  if (preset === "accurate" && omegaRef !== w0) dealias = true;
+  const dt = windowPs / n;
+  if (omegaRef - Math.PI / dt <= 0) warnings.push("The grid reaches zero frequency (SPEC \xA72.4 rule 1).");
+  const spanLo = omegaRef - Math.PI / dt, spanHi = omegaRef + Math.PI / dt;
+  reasons.push(`N = ${n}, T_w = ${windowPs.toFixed(2)} ps, \u0394t = ${(dt * 1e3).toFixed(3)} fs: the grid spans ${fmtNm(spanHi)} to ${spanLo > 0 ? fmtNm(spanLo) : "zero frequency"}.`);
+  const tol = preset === "accurate" ? 1e-8 : 1e-6;
+  if (preset === "accurate") reasons.push("Accurate: half the time step, tol 1e-8, exact dealiasing, closed-form Raman response (docs/session-2.md \xA74).");
+  if (preset === "preview") reasons.push("Preview: absorbing window on (SPEC \xA72.5).");
+  return {
+    n,
+    windowPs,
+    dtFs: dt * 1e3,
+    omegaRef,
+    refWavelengthNm: nm(omegaRef),
+    frameBeta1,
+    dealias: dealias || preset === "accurate",
+    absorber: preset === "preview",
+    ramanSampling: preset === "accurate" ? "analytic" : "sampled",
+    tol,
+    preset,
+    bandNm: [nm(hi), nm(lo)],
+    predictions: { solitonOrder: N, fissionLengthM: lfiss, redSolitonNm: redSol === null ? null : nm(redSol), dispersiveWaveNm: dw === null ? null : nm(dw), trappedBlueNm: trapped === null ? null : nm(trapped) },
+    reasons,
+    warnings
+  };
+}
+function chooseSlabGrid(input) {
+  const preset = input.preset ?? "standard";
+  const frame = input.frame ?? "centred";
+  const c2 = input.curve, w0 = c2.omega0, L = input.lengthM;
+  const { t0Ps: t0, shape } = input.pulse;
+  const fwhm = t0 * (shape === "sech" ? 1.7627 : 1.6651);
+  const half60 = shape === "sech" ? 2 * Math.acosh(1e3) / (Math.PI * t0) : Math.sqrt(Math.log(1e6)) / t0;
+  const order = input.thg ? 3 : 2;
+  const top = order * (w0 + half60);
+  const reasons = [], warnings = [];
+  reasons.push(`Crystal slab (\u03C7\u207D\xB2\u207E, SPEC \xA71.11): the grid runs from zero frequency (difference frequencies) to the ${input.thg ? "third" : "second"} harmonic of the input spectrum's \u221260 dB edge, ${fmtNm(top)}.`);
+  const vLo = Math.max(c2.validOmega[0], 1e-6), vHi = Math.min(c2.validOmega[1], top);
+  let dMin = 0, dMax = 0;
+  if (vHi > vLo) {
+    for (let i = 0; i <= 200; i++) {
+      const d = c2.relativeBeta1(vLo + (vHi - vLo) * i / 200) * L;
+      dMin = Math.min(dMin, d);
+      dMax = Math.max(dMax, d);
+    }
+  }
+  const pad = 10 * fwhm;
+  let frameBeta1 = 0, windowMin;
+  if (frame === "centred") {
+    windowMin = 2 * Math.max(-dMin, dMax) + pad;
+    reasons.push(`Window centred on the pump: delays ${signed(dMin)} to ${signed(dMax)} ps over the slab (${fmtNm(vHi)} to ${fmtNm(vLo)}, where the index holds), plus ten pulse widths.`);
+  } else {
+    const centre = (dMin + dMax) / 2;
+    frameBeta1 = -centre / L;
+    windowMin = dMax - dMin + pad;
+    reasons.push(`Frame moved to centre the delays: ${signed(dMin)} to ${signed(dMax)} ps over the slab (${fmtNm(vHi)} to ${fmtNm(vLo)}), plus ten pulse widths.`);
+  }
+  let dt = 2 * Math.PI / top;
+  if (preset === "accurate") dt /= 2;
+  let n = Math.max(1024, 2 ** Math.ceil(Math.log2(windowMin / dt)));
+  if (preset === "accurate") n *= 2;
+  if (preset === "preview" && n > 4096) {
+    warnings.push(`Preview grid: 4096 points where ${n} are needed; light that walks off leaves through the window's edges.`);
+    n = 4096;
+  }
+  const N_MAX = 2 ** 18;
+  if (n > N_MAX) {
+    warnings.push(`The request needs ${n} points; capped at ${N_MAX} (the browser's limit). Shorten the slab or the pulse.`);
+    n = N_MAX;
+  }
+  const windowPs = n * dt;
+  const bin = 2 * Math.PI / windowPs;
+  const omegaRef = w0 + Math.floor((Math.PI / dt - w0) / bin) * bin;
+  const spanHi = omegaRef + Math.PI / dt;
+  reasons.push(`N = ${n}, T_w = ${windowPs.toFixed(2)} ps, \u0394t = ${(dt * 1e3).toFixed(3)} fs: the grid spans zero frequency to ${fmtNm(spanHi)}, \u03C9_ref at ${fmtNm(omegaRef)}.`);
+  const tol = preset === "accurate" ? 1e-8 : 1e-6;
+  if (preset === "accurate") reasons.push("Accurate: half the time step, twice the points, tol 1e-8.");
+  return {
+    n,
+    windowPs,
+    dtFs: dt * 1e3,
+    omegaRef,
+    refWavelengthNm: nm(omegaRef),
+    frameBeta1,
+    dealias: false,
+    absorber: false,
+    ramanSampling: "sampled",
+    tol,
+    preset,
+    bandNm: [nm(top), Math.max(nm(2 * half60), 12e3)],
+    predictions: { solitonOrder: 0, fissionLengthM: Infinity, redSolitonNm: null, dispersiveWaveNm: null, trappedBlueNm: null },
+    reasons,
+    warnings
+  };
+}
+
+// ../../packages/engine/src/crystal-record.ts
+var isNum2 = (x) => typeof x === "number" && Number.isFinite(x);
+var isPos2 = (x) => isNum2(x) && x > 0;
+var isObj2 = (x) => typeof x === "object" && x !== null && !Array.isArray(x);
+function validateCrystalRecord(x) {
+  const e = [];
+  if (!isObj2(x)) return ["record: not an object"];
+  if (typeof x.id !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(x.id)) e.push("id: lower-case letters, digits and hyphens");
+  if (typeof x.name !== "string" || !x.name) e.push("name: required");
+  if (x.kind !== "crystal") e.push("kind: crystal");
+  const vr = x.valid_range_nm;
+  const rangeOk = Array.isArray(vr) && vr.length === 2 && isPos2(vr[0]) && isPos2(vr[1]) && vr[0] < vr[1];
+  if (!rangeOk) e.push("valid_range_nm: [low, high] nm");
+  const mr = x.model_range_nm;
+  const modelOk = mr === void 0 || Array.isArray(mr) && mr.length === 2 && isPos2(mr[0]) && isPos2(mr[1]) && mr[0] < mr[1];
+  if (!modelOk) e.push("model_range_nm: [low, high] nm");
+  else if (mr !== void 0 && rangeOk && (mr[0] > vr[0] || mr[1] < vr[1])) e.push("model_range_nm: must contain valid_range_nm");
+  const span = mr !== void 0 && modelOk ? mr : rangeOk ? vr : null;
+  const d = x.index;
+  if (!isObj2(d)) e.push("index: required");
+  else if (d.type === "taylor") {
+    if (!isPos2(d.wavelength_nm)) e.push("index.wavelength_nm: positive");
+    if (!(isNum2(d.n_phase) && d.n_phase >= 1)) e.push("index.n_phase: at least 1");
+    if (!(isNum2(d.n_group) && d.n_group >= 1)) e.push("index.n_group: at least 1");
+    if (!(Array.isArray(d.betas_ps_k_per_m) && d.betas_ps_k_per_m.every(isNum2))) e.push("index.betas_ps_k_per_m: [\u03B22, \u03B23, \u2026] (may be empty)");
+  } else if (d.type === "n_table") {
+    const w = d.wavelength_nm, n = d.n;
+    if (!(Array.isArray(w) && w.length >= 4 && w.every(isPos2))) e.push("index.wavelength_nm: at least 4 positive values");
+    else if (!(Array.isArray(n) && n.length === w.length && n.every((v) => isNum2(v) && v >= 1))) e.push("index.n: one value (\u2265 1) per wavelength");
+    else if (new Set(w).size !== w.length) e.push("index.wavelength_nm: distinct values");
+    else if (span && (span[0] < Math.min(...w) || span[1] > Math.max(...w))) e.push("valid_range_nm and model_range_nm: within the table's wavelengths");
+  } else if (d.type === "sellmeier") {
+    const poly = (c2) => Array.isArray(c2) && c2.length >= 1 && c2.every(isNum2);
+    const terms2 = d.terms;
+    if (!isPos2(d.temperature_K)) e.push("index.temperature_K: positive");
+    if (!poly(d.a)) e.push("index.a: [a0, a1, \u2026] (polynomial in T)");
+    if (!(Array.isArray(terms2) && terms2.length >= 1 && terms2.every((t) => isObj2(t) && poly(t.b) && poly(t.c_um2)))) {
+      e.push("index.terms: at least one { b, c_um2 } (polynomials in T)");
+    } else if (isPos2(d.temperature_K) && poly(d.a) && span) {
+      const n2 = sellmeierN2(d);
+      const T = d.temperature_K;
+      const [l2lo, l2hi] = [(span[0] / 1e3) ** 2, (span[1] / 1e3) ** 2];
+      for (const t of terms2) {
+        const c2 = polyAt(t.c_um2, T);
+        if (c2 >= l2lo && c2 <= l2hi) e.push(`index.terms: a pole at ${(Math.sqrt(Math.max(c2, 0)) * 1e3).toFixed(1)} nm inside the index's range`);
+      }
+      for (let k = 0; k <= 200; k++) {
+        const l = span[0] * (span[1] / span[0]) ** (k / 200);
+        if (!(n2(l / 1e3) > 1)) {
+          e.push(`index: n\xB2 \u2264 1 at ${l.toFixed(0)} nm`);
+          break;
+        }
+      }
+    }
+  } else e.push("index.type: taylor, n_table or sellmeier");
+  if (!(isNum2(x.d_eff_pm_per_V) && x.d_eff_pm_per_V >= 0)) e.push("d_eff_pm_per_V: \u2265 0");
+  if (!(isNum2(x.n2_m2_per_W) && x.n2_m2_per_W >= 0)) e.push("n2_m2_per_W: \u2265 0");
+  if (x.third_harmonic !== void 0 && typeof x.third_harmonic !== "boolean") e.push("third_harmonic: true or false");
+  if (!Array.isArray(x.sources) || x.sources.length === 0) e.push("sources: at least one source");
+  else x.sources.forEach((s, i) => {
+    if (!isObj2(s)) {
+      e.push(`sources[${i}]: not an object`);
+      return;
+    }
+    if (typeof s.citation !== "string" || !s.citation) e.push(`sources[${i}].citation: required`);
+    if (typeof s.what_it_supports !== "string" || !s.what_it_supports) e.push(`sources[${i}].what_it_supports: required`);
+    if (typeof s.verified !== "boolean") e.push(`sources[${i}].verified: boolean required`);
+    if (!(s.checked_on === null || typeof s.checked_on === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.checked_on))) e.push(`sources[${i}].checked_on: null or YYYY-MM-DD`);
+    if (s.verified === true && s.checked_on === null) e.push(`sources[${i}]: verified sources need checked_on`);
+    if (s.doi !== void 0 && !(typeof s.doi === "string" && /^10\.\d{4,9}\/\S+$/.test(s.doi))) e.push(`sources[${i}].doi: not a DOI`);
+  });
+  return e;
+}
+var polyAt = (c2, T) => c2.reduceRight((acc, v) => acc * T + v, 0);
+function sellmeierN2(d) {
+  const T = d.temperature_K, A = polyAt(d.a, T);
+  const terms2 = d.terms.map((t) => [polyAt(t.b, T), polyAt(t.c_um2, T)]);
+  return (l) => {
+    const l2 = l * l;
+    let n2 = A;
+    for (const [b, c2] of terms2) n2 += b / (l2 - c2);
+    return n2;
+  };
+}
+function crystalBeta(rec) {
+  const d = rec.index;
+  if (d.type === "taylor") {
+    const wr = omegaFromWavelengthNm(d.wavelength_nm);
+    const fact = (k) => {
+      let f = 1;
+      for (let i = 2; i <= k; i++) f *= i;
+      return f;
+    };
+    const c2 = d.betas_ps_k_per_m.map((b, i) => b / fact(i + 2));
+    return (w) => {
+      const x = w - wr;
+      let acc = 0;
+      for (let j = c2.length - 1; j >= 0; j--) acc = acc * x + c2[j];
+      return d.n_phase * wr / C_M_PS + d.n_group / C_M_PS * x + acc * x * x;
+    };
+  }
+  if (d.type === "sellmeier") {
+    const n2 = sellmeierN2(d);
+    return (w) => Math.sqrt(n2(2 * Math.PI * C_NM_PS / w / 1e3)) * w / C_M_PS;
+  }
+  const pts = d.wavelength_nm.map((l, i) => [2 * Math.PI * C_NM_PS / l, d.n[i]]).sort((p, q2) => p[0] - q2[0]);
+  const s = cubicSpline(pts.map((p) => p[0]), pts.map((p) => p[1]));
+  return (w) => s.evalAt(w).y * w / C_M_PS;
+}
+function resolveCrystal(record, pumpNm) {
+  const errors = validateCrystalRecord(record);
+  if (errors.length) throw new RangeError(`crystal ${record.id}: ${errors.join("; ")}`);
+  const w0 = omegaFromWavelengthNm(pumpNm);
+  const beta = crystalBeta(record);
+  const [lo, hi] = record.valid_range_nm;
+  const [mlo, mhi] = record.model_range_nm ?? record.valid_range_nm;
+  const curve = curveFromBeta(beta, w0, [omegaFromWavelengthNm(mhi), omegaFromWavelengthNm(mlo)]);
+  return {
+    record,
+    beta,
+    curve,
+    n0: beta(w0) * C_M_PS / w0,
+    dEff: record.d_eff_pm_per_V * 1e-12,
+    n2: record.n2_m2_per_W,
+    thg: record.third_harmonic ?? true,
+    validRangeNm: [lo, hi],
+    modelRangeNm: [mlo, mhi],
+    verified: isVerified(record),
+    raman: null,
+    shockTimePs: null,
+    alphaPerM: 0,
+    mode: null
+  };
+}
+
+// ../../packages/engine/src/sha256.ts
+var K = new Uint32Array([
+  1116352408,
+  1899447441,
+  3049323471,
+  3921009573,
+  961987163,
+  1508970993,
+  2453635748,
+  2870763221,
+  3624381080,
+  310598401,
+  607225278,
+  1426881987,
+  1925078388,
+  2162078206,
+  2614888103,
+  3248222580,
+  3835390401,
+  4022224774,
+  264347078,
+  604807628,
+  770255983,
+  1249150122,
+  1555081692,
+  1996064986,
+  2554220882,
+  2821834349,
+  2952996808,
+  3210313671,
+  3336571891,
+  3584528711,
+  113926993,
+  338241895,
+  666307205,
+  773529912,
+  1294757372,
+  1396182291,
+  1695183700,
+  1986661051,
+  2177026350,
+  2456956037,
+  2730485921,
+  2820302411,
+  3259730800,
+  3345764771,
+  3516065817,
+  3600352804,
+  4094571909,
+  275423344,
+  430227734,
+  506948616,
+  659060556,
+  883997877,
+  958139571,
+  1322822218,
+  1537002063,
+  1747873779,
+  1955562222,
+  2024104815,
+  2227730452,
+  2361852424,
+  2428436474,
+  2756734187,
+  3204031479,
+  3329325298
+]);
+function sha256Hex(data) {
+  const h2 = new Uint32Array([1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225]);
+  const len = data.length;
+  const total = Math.ceil((len + 9) / 64) * 64;
+  const buf = new Uint8Array(total);
+  buf.set(data);
+  buf[len] = 128;
+  const view = new DataView(buf.buffer);
+  view.setUint32(total - 8, Math.floor(len / 536870912), false);
+  view.setUint32(total - 4, len * 8 >>> 0, false);
+  const w = new Uint32Array(64);
+  for (let off = 0; off < total; off += 64) {
+    for (let i = 0; i < 16; i++) w[i] = view.getUint32(off + 4 * i, false);
+    for (let i = 16; i < 64; i++) {
+      const a2 = w[i - 15], b2 = w[i - 2];
+      const s0 = (a2 >>> 7 | a2 << 25) ^ (a2 >>> 18 | a2 << 14) ^ a2 >>> 3;
+      const s1 = (b2 >>> 17 | b2 << 15) ^ (b2 >>> 19 | b2 << 13) ^ b2 >>> 10;
+      w[i] = w[i - 16] + s0 + w[i - 7] + s1 >>> 0;
+    }
+    let [a, b, c2, d, e, f, g, hh] = h2;
+    for (let i = 0; i < 64; i++) {
+      const S1 = (e >>> 6 | e << 26) ^ (e >>> 11 | e << 21) ^ (e >>> 25 | e << 7);
+      const ch = e & f ^ ~e & g;
+      const t1 = hh + S1 + ch + K[i] + w[i] >>> 0;
+      const S0 = (a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10);
+      const maj = a & b ^ a & c2 ^ b & c2;
+      const t2 = S0 + maj >>> 0;
+      hh = g;
+      g = f;
+      f = e;
+      e = d + t1 >>> 0;
+      d = c2;
+      c2 = b;
+      b = a;
+      a = t1 + t2 >>> 0;
+    }
+    h2[0] = h2[0] + a >>> 0;
+    h2[1] = h2[1] + b >>> 0;
+    h2[2] = h2[2] + c2 >>> 0;
+    h2[3] = h2[3] + d >>> 0;
+    h2[4] = h2[4] + e >>> 0;
+    h2[5] = h2[5] + f >>> 0;
+    h2[6] = h2[6] + g >>> 0;
+    h2[7] = h2[7] + hh >>> 0;
+  }
+  return Array.from(h2, (x) => x.toString(16).padStart(8, "0")).join("");
+}
+function sha256Float64(...arrays) {
+  const n = arrays.reduce((s, a) => s + a.length, 0);
+  const bytes = new Uint8Array(8 * n);
+  const view = new DataView(bytes.buffer);
+  let off = 0;
+  for (const a of arrays) for (let i = 0; i < a.length; i++, off += 8) view.setFloat64(off, a[i], true);
+  return sha256Hex(bytes);
+}
+
+// ../../packages/engine/src/aeff.ts
+function aeffTerms(grid, mode, pumpNm) {
+  const at = (nm3) => {
+    const l = Math.min(Math.max(nm3, mode.validNm[0]), Number.isFinite(mode.validNm[1]) ? mode.validNm[1] : nm3) * 1e-9;
+    return { n: mode.neff(l), a: mode.aeff(l) };
+  };
+  const p = at(pumpNm);
+  if (!(p.n > 0 && p.a > 0)) throw new RangeError("aeffTerms: the mode is not defined at the pump");
+  const cMs = C_NM_PS * 1e-9 * 1e12;
+  const n = grid.n, gammaBar = new Float64Array(n), scale = new Float64Array(n), weights = new Float64Array(n);
+  const a0q = Math.pow(p.a, 0.75);
+  for (let k = 0; k < n; k++) {
+    const w = grid.w[k];
+    if (!(w > 0)) {
+      gammaBar[k] = 0;
+      scale[k] = 1;
+      weights[k] = 0;
+      continue;
+    }
+    let m = at(2 * Math.PI * C_NM_PS / w);
+    if (!(m.n > 0 && m.a > 0)) m = p;
+    const aq = Math.pow(m.a, 0.25);
+    gammaBar[k] = mode.n2 * p.n * w * 1e12 / (cMs * m.n * aq * a0q);
+    scale[k] = Math.pow(p.a / m.a, 0.25);
+    weights[k] = m.n * aq / w;
+  }
+  return { gammaBar, scale, weights, n0: p.n, aeff0Um2: p.a * 1e12 };
+}
+
+// ../../packages/engine/src/request.ts
+var REQUEST_VERSION = 1;
+var isNum3 = (x) => typeof x === "number" && Number.isFinite(x);
+var isObj3 = (x) => typeof x === "object" && x !== null && !Array.isArray(x);
+function normalizeRequest(x) {
+  const e = [];
+  if (!isObj3(x)) throw new RangeError("request: not an object");
+  if (x.version !== void 0 && x.version !== REQUEST_VERSION) e.push(`version: ${REQUEST_VERSION}`);
+  const f = isObj3(x.fibre) ? x.fibre : {};
+  const p = isObj3(x.pulse) ? x.pulse : {};
+  const n = isObj3(x.numerics) ? x.numerics : {};
+  if (typeof f.id !== "string" || !f.id) e.push("fibre.id: required");
+  if (!(isNum3(f.length_m) && f.length_m > 0 && f.length_m <= 1e5)) e.push("fibre.length_m: 0 to 100 km");
+  let params;
+  if (f.params !== void 0) {
+    if (!isObj3(f.params)) e.push("fibre.params: object");
+    else {
+      params = {};
+      for (const k of ["pitch_um", "d_over_pitch", "core_radius_um", "na"]) {
+        const v = f.params[k];
+        if (v === void 0) continue;
+        if (!(isNum3(v) && v > 0)) e.push(`fibre.params.${k}: positive`);
+        else params[k] = v;
+      }
+      if (Object.keys(params).length === 0) params = void 0;
+    }
+  }
+  if (f.raman !== void 0 && !["blowwood", "linagrawal", "hollenbeck", "none"].includes(f.raman)) e.push("fibre.raman: blowwood, linagrawal, hollenbeck or none");
+  if (f.aeff_dispersion !== void 0 && typeof f.aeff_dispersion !== "boolean") e.push("fibre.aeff_dispersion: true or false");
+  if (f.shock_time_fs !== void 0 && f.shock_time_fs !== null && !(isNum3(f.shock_time_fs) && f.shock_time_fs > 0 && f.shock_time_fs < 100)) e.push("fibre.shock_time_fs: positive, fs, or null for 1/\u03C90");
+  let slab;
+  if (f.slab !== void 0) {
+    const sl = f.slab;
+    if (!isObj3(sl)) e.push("fibre.slab: { spot_radius_m, qpm_period_m?, duty? }");
+    else {
+      const ok0 = e.length;
+      if (!(isNum3(sl.spot_radius_m) && sl.spot_radius_m >= 1e-6 && sl.spot_radius_m <= 0.01)) e.push("fibre.slab.spot_radius_m: 1 \xB5m to 10 mm");
+      if (sl.qpm_period_m !== void 0 && !(isNum3(sl.qpm_period_m) && sl.qpm_period_m >= 1e-7 && sl.qpm_period_m <= 0.01)) e.push("fibre.slab.qpm_period_m: 100 nm to 10 mm");
+      if (sl.duty !== void 0 && !(isNum3(sl.duty) && sl.duty > 0 && sl.duty < 1)) e.push("fibre.slab.duty: between 0 and 1");
+      if (sl.duty !== void 0 && sl.qpm_period_m === void 0) e.push("fibre.slab.duty: needs qpm_period_m");
+      if (e.length === ok0) {
+        slab = {
+          spot_radius_m: sl.spot_radius_m,
+          ...sl.qpm_period_m !== void 0 ? { qpm_period_m: sl.qpm_period_m } : {},
+          ...sl.duty !== void 0 ? { duty: sl.duty } : {}
+        };
+      }
+    }
+  }
+  if (p.shape !== "sech" && p.shape !== "gaussian") e.push("pulse.shape: sech or gaussian");
+  if (!(isNum3(p.wavelength_m) && p.wavelength_m > 1e-7 && p.wavelength_m < 2e-5)) e.push("pulse.wavelength_m: 100 nm to 20 \xB5m");
+  if (!(isNum3(p.fwhm_s) && p.fwhm_s > 1e-15 && p.fwhm_s < 1e-9)) e.push("pulse.fwhm_s: 1 fs to 1 ns");
+  const hasP = p.peak_power_W !== void 0, hasE = p.energy_J !== void 0;
+  if (hasP === hasE) e.push("pulse: exactly one of peak_power_W and energy_J");
+  if (hasP && !(isNum3(p.peak_power_W) && p.peak_power_W > 0)) e.push("pulse.peak_power_W: positive");
+  if (hasE && !(isNum3(p.energy_J) && p.energy_J > 0)) e.push("pulse.energy_J: positive");
+  if (p.chirp !== void 0 && !(isNum3(p.chirp) && Math.abs(p.chirp) <= 1e3)) e.push("pulse.chirp: |C| \u2264 1000");
+  const preset = n.preset ?? "standard";
+  if (!["preview", "standard", "accurate"].includes(preset)) e.push("numerics.preset: preview, standard or accurate");
+  const frame = n.frame ?? "centred";
+  if (frame !== "centred" && frame !== "auto") e.push("numerics.frame: centred or auto");
+  let grid;
+  if (n.grid !== void 0) {
+    const g = n.grid;
+    if (!isObj3(g) || !(isNum3(g.n) && Number.isInteger(g.n) && g.n >= 256 && g.n <= 2 ** 18 && (g.n & g.n - 1) === 0) || !(isNum3(g.window_s) && g.window_s > 0)) e.push("numerics.grid: { n: power of two 256 to 2^18, window_s > 0 }");
+    else grid = { n: g.n, window_s: g.window_s };
+  }
+  if (n.tol !== void 0 && !(isNum3(n.tol) && n.tol > 0 && (preset === "preview" || n.tol <= 1e-6))) e.push("numerics.tol: positive, at most 1e-6 unless preview (SPEC \xA72.2)");
+  const save = n.save_planes ?? 200;
+  if (!(isNum3(save) && Number.isInteger(save) && save >= 1 && save <= 2e3)) e.push("numerics.save_planes: 1 to 2000");
+  let noise;
+  if (x.noise !== void 0 && x.noise !== null) {
+    const z = x.noise;
+    if (!isObj3(z) || z.model !== "one-photon" && z.model !== "half-photon" || !(isNum3(z.seed) && Number.isInteger(z.seed) && z.seed >= 0)) e.push("noise: { model: one-photon or half-photon, seed: integer \u2265 0 }");
+    else noise = { model: z.model, seed: z.seed };
+  }
+  if (e.length) throw new RangeError(`request: ${e.join("; ")}`);
+  return {
+    version: REQUEST_VERSION,
+    fibre: {
+      id: f.id,
+      length_m: f.length_m,
+      ...params ? { params } : {},
+      ...f.raman ? { raman: f.raman } : {},
+      // Only `true` is kept, so every request without it keeps its canonical form (and permalink and hash).
+      ...f.aeff_dispersion === true ? { aeff_dispersion: true } : {},
+      // Kept only when given, likewise.
+      ...f.shock_time_fs !== void 0 ? { shock_time_fs: f.shock_time_fs } : {},
+      ...slab ? { slab } : {}
+    },
+    pulse: {
+      shape: p.shape,
+      wavelength_m: p.wavelength_m,
+      fwhm_s: p.fwhm_s,
+      ...hasP ? { peak_power_W: p.peak_power_W } : { energy_J: p.energy_J },
+      ...p.chirp ? { chirp: p.chirp } : {}
+    },
+    numerics: { preset, frame, ...grid ? { grid } : {}, ...n.tol !== void 0 ? { tol: n.tol } : {}, save_planes: save },
+    ...noise ? { noise } : {}
+  };
+}
+function canonicalJson(x) {
+  if (Array.isArray(x)) return `[${x.map(canonicalJson).join(",")}]`;
+  if (isObj3(x)) return `{${Object.keys(x).sort().map((k) => `${JSON.stringify(k)}:${canonicalJson(x[k])}`).join(",")}}`;
+  return JSON.stringify(x);
+}
+var B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+function utf8Encode(text) {
+  const out = [];
+  for (const ch of text) {
+    const c2 = ch.codePointAt(0);
+    if (c2 < 128) out.push(c2);
+    else if (c2 < 2048) out.push(192 | c2 >> 6, 128 | c2 & 63);
+    else if (c2 < 65536) out.push(224 | c2 >> 12, 128 | c2 >> 6 & 63, 128 | c2 & 63);
+    else out.push(240 | c2 >> 18, 128 | c2 >> 12 & 63, 128 | c2 >> 6 & 63, 128 | c2 & 63);
+  }
+  return Uint8Array.from(out);
+}
+function utf8Decode(bytes) {
+  let s = "";
+  for (let i = 0; i < bytes.length; ) {
+    const b = bytes[i];
+    let c2, len;
+    if (b < 128) {
+      c2 = b;
+      len = 1;
+    } else if (b >= 240) {
+      c2 = b & 7;
+      len = 4;
+    } else if (b >= 224) {
+      c2 = b & 15;
+      len = 3;
+    } else {
+      c2 = b & 31;
+      len = 2;
+    }
+    for (let k = 1; k < len; k++) c2 = c2 << 6 | bytes[i + k] & 63;
+    s += String.fromCodePoint(c2);
+    i += len;
+  }
+  return s;
+}
+function toBase64Url(text) {
+  const bytes = utf8Encode(text);
+  let out = "";
+  for (let i = 0; i < bytes.length; i += 3) {
+    const b = bytes[i] << 16 | (bytes[i + 1] ?? 0) << 8 | (bytes[i + 2] ?? 0);
+    const chars = i + 2 < bytes.length ? 4 : i + 1 < bytes.length ? 3 : 2;
+    for (let c2 = 0; c2 < chars; c2++) out += B64[b >> 18 - 6 * c2 & 63];
+  }
+  return out;
+}
+function fromBase64Url(s) {
+  const bytes = [];
+  let acc = 0, bits = 0;
+  for (const ch of s) {
+    const v = B64.indexOf(ch);
+    if (v < 0) throw new RangeError("request: not base64url");
+    acc = acc << 6 | v;
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      bytes.push(acc >> bits & 255);
+    }
+  }
+  return utf8Decode(new Uint8Array(bytes));
+}
+function encodeRequest(r) {
+  return toBase64Url(canonicalJson(normalizeRequest(r)));
+}
+function decodeRequest(s) {
+  return normalizeRequest(JSON.parse(fromBase64Url(s)));
+}
+function analyseScales(fibre, r) {
+  const p = r.pulse;
+  const f = p.shape === "sech" ? SECH_FWHM_FACTOR : GAUSS_FWHM_FACTOR;
+  const t0 = p.fwhm_s * 1e12 / f;
+  const norm = p.shape === "sech" ? 2 * t0 : Math.sqrt(Math.PI) * t0;
+  const p0 = p.peak_power_W ?? p.energy_J * 1e12 / norm;
+  const b2 = fibre.curve.beta2(fibre.curve.omega0), g = fibre.gamma;
+  const ld = t0 * t0 / Math.abs(b2), lnl = 1 / (g * p0);
+  const N = Math.sqrt(ld / lnl);
+  const soliton = b2 < 0;
+  const ps = soliton && N >= 1 ? p0 * (2 * N - 1) ** 2 / (N * N) : null;
+  const ts = soliton && N >= 1 ? t0 / (2 * N - 1) * 1e3 : null;
+  const dwList = ps ? phaseMatchedNm(fibre.curve, g * ps / 2) : [];
+  const dw = dwList.length ? dwList[0] : null;
+  const wMI = soliton ? Math.sqrt(2 * g * p0 / Math.abs(b2)) : null;
+  const L = r.fibre.length_m;
+  let regime;
+  if (!soliton) regime = `Normal dispersion: self-phase modulation and wave breaking give smooth, coherent broadening (N = ${N.toFixed(1)}).`;
+  else if (N < 1.5) regime = `A fundamental soliton (N = ${N.toFixed(2)}): it keeps its shape${fibre.raman ? " and drifts to the red by the Raman effect" : ""}.`;
+  else if (N <= 16) regime = `Soliton fission (N = ${N.toFixed(1)}): the pulse compresses, splits after L_fiss = ${(ld / N * 100).toPrecision(2)} cm into solitons that shift to the red, and sheds dispersive waves to the blue.${L < ld / N ? " The fibre ends before fission." : ""}`;
+  else regime = `Noise-driven modulation instability (N = ${N.toFixed(0)} > 16): the spectrum broadens from noise and is not coherent shot to shot.`;
+  return {
+    t0Ps: t0,
+    peakPowerW: p0,
+    energyPJ: p0 * norm,
+    beta2: b2,
+    gamma: g,
+    soliton,
+    N,
+    ldM: ld,
+    lnlM: lnl,
+    lfissM: ld / N,
+    firstSolitonPeakW: ps,
+    firstSolitonT0Fs: ts,
+    dispersiveWaveNm: dw,
+    miFrequencyTHz: wMI === null ? null : wMI / (2 * Math.PI),
+    miGainPerM: soliton ? 2 * g * p0 : null,
+    regime
+  };
+}
+function applyParams(record, r) {
+  const prm = r.fibre.params;
+  let out = record;
+  if (prm) {
+    const d = { ...record.dispersion };
+    if (d.type === "pcf_saitoh_koshiba") {
+      if (prm.pitch_um) d.pitch_um = prm.pitch_um;
+      if (prm.d_over_pitch) d.d_over_pitch = prm.d_over_pitch;
+    }
+    if (d.type === "step_index") {
+      if (prm.core_radius_um) d.core_radius_um = prm.core_radius_um;
+      if (prm.na) d.na = prm.na;
+    }
+    out = { ...record, dispersion: d };
+  }
+  if (r.fibre.raman) out = { ...out, raman: r.fibre.raman === "none" ? null : r.fibre.raman };
+  return out;
+}
+var MAX_DOMAIN_WALLS = 1e5;
+function setupRequest(request, records) {
+  const r = normalizeRequest(request);
+  const crystal = records.crystals?.find((c2) => c2.id === r.fibre.id);
+  if (crystal) return setupSlab(r, crystal);
+  const rec = records.fibres.find((f) => f.id === r.fibre.id);
+  if (!rec) throw new RangeError(`request: unknown fibre ${r.fibre.id}`);
+  if (r.fibre.slab) throw new RangeError(`request: fibre.slab is for crystal records; ${rec.id} is a fibre`);
+  const pumpNm = r.pulse.wavelength_m * 1e9;
+  const fibre = resolveFibre(applyParams(rec, r), records.materials, pumpNm);
+  const scales = analyseScales(fibre, r);
+  const choice2 = chooseGrid({
+    curve: fibre.curve,
+    gamma: fibre.gamma,
+    raman: fibre.raman,
+    lengthM: r.fibre.length_m,
+    preset: r.numerics.preset,
+    frame: r.numerics.frame,
+    pulse: { shape: r.pulse.shape, t0Ps: scales.t0Ps, peakPowerW: scales.peakPowerW }
+  });
+  const w0 = omegaFromWavelengthNm(pumpNm);
+  let grid, frameBeta1 = choice2.frameBeta1;
+  const explicit = !!r.numerics.grid;
+  if (r.numerics.grid) {
+    grid = createGridFromOmega(r.numerics.grid.n, r.numerics.grid.window_s * 1e12, w0, w0);
+    frameBeta1 = 0;
+  } else {
+    grid = createGridFromOmega(choice2.n, choice2.windowPs, w0, choice2.omegaRef);
+  }
+  const disp = dispersionOnGrid(grid, fibre.curve);
+  if (frameBeta1 !== 0) for (let k = 0; k < grid.n; k++) disp[k] += frameBeta1 * grid.omega[k];
+  const absorber = !explicit && choice2.absorber ? { length: r.fibre.length_m } : null;
+  if (r.fibre.aeff_dispersion && !fibre.mode) throw new RangeError(`request: fibre.aeff_dispersion needs a step-index or PCF record with n2 and Aeff "from_model"; ${rec.id} has none`);
+  const aeff = r.fibre.aeff_dispersion && fibre.mode ? aeffTerms(grid, fibre.mode, pumpNm) : null;
+  const st = r.fibre.shock_time_fs;
+  const shockTime = st === null ? null : st !== void 0 ? fsToPs(st) : fibre.shockTimePs;
+  if (aeff && shockTime !== null) throw new RangeError(`request: fibre.aeff_dispersion sets self-steepening through the mode's \u03B3\u0304(\u03C9) (SPEC \xA71.6) and cannot be combined with a fixed shock time${st === void 0 ? ` (${rec.id} has shock_time_fs; pass fibre.shock_time_fs: null to use \xA71.6)` : ""}`);
+  const model = buildModel(grid, disp, { gamma: fibre.gamma, shock: true, shockTime, raman: fibre.raman, alpha: fibre.alphaPerM, aeff }, {
+    dealias: explicit ? r.numerics.preset === "accurate" : choice2.dealias,
+    absorber,
+    ramanSampling: r.numerics.preset === "accurate" ? "analytic" : "sampled"
+  });
+  const t0 = scales.t0Ps, amp = Math.sqrt(scales.peakPowerW), C = r.pulse.chirp ?? 0;
+  const shift = w0 - grid.omegaRef;
+  const pulse = createBatch(grid.n, 1);
+  for (let j = 0; j < grid.n; j++) {
+    const t = grid.t[j];
+    const env = r.pulse.shape === "sech" ? amp / Math.cosh(t / t0) : amp * Math.exp(-(t * t) / (2 * t0 * t0));
+    const ph = -(C * t * t) / (2 * t0 * t0) - shift * t;
+    pulse.re[j] = env * Math.cos(ph);
+    pulse.im[j] = env * Math.sin(ph);
+  }
+  const input = r.noise ? noisyInputs(grid, pulse, { model: r.noise.model, seed: r.noise.seed, realisations: 1 }) : pulse;
+  const tol = r.numerics.tol ?? (r.numerics.preset === "accurate" ? 1e-8 : 1e-6);
+  return { request: r, fibre, slab: null, scales, choice: choice2, explicitGrid: explicit, grid, model, input, tol };
+}
+function inputPulse(r, grid, scales) {
+  const t0 = scales.t0Ps, amp = Math.sqrt(scales.peakPowerW), C = r.pulse.chirp ?? 0;
+  const shift = omegaFromWavelengthNm(r.pulse.wavelength_m * 1e9) - grid.omegaRef;
+  const pulse = createBatch(grid.n, 1);
+  for (let j = 0; j < grid.n; j++) {
+    const t = grid.t[j];
+    const env = r.pulse.shape === "sech" ? amp / Math.cosh(t / t0) : amp * Math.exp(-(t * t) / (2 * t0 * t0));
+    const ph = -(C * t * t) / (2 * t0 * t0) - shift * t;
+    pulse.re[j] = env * Math.cos(ph);
+    pulse.im[j] = env * Math.sin(ph);
+  }
+  return r.noise ? noisyInputs(grid, pulse, { model: r.noise.model, seed: r.noise.seed, realisations: 1 }) : pulse;
+}
+function slabRegime(s, r, scales) {
+  const w0 = s.curve.omega0, L = r.fibre.length_m;
+  const dk = s.beta(2 * w0) - 2 * s.beta(w0);
+  const lc = Math.PI / Math.abs(dk);
+  const iGW = scales.peakPowerW / s.aeff / 1e13;
+  const period = s.slab.qpm_period_m;
+  const qpm = period ? `the ${(period * 1e6).toPrecision(3)} \xB5m grating (${Math.round(2 * L / period)} domain walls) matches it at order m = ${(dk * period / (2 * Math.PI)).toFixed(2)}` : "no grating (a uniform crystal)";
+  return `Crystal slab, ${(L * 1e3).toPrecision(3)} mm: peak intensity ${iGW.toPrecision(3)} GW/cm\xB2 (A_eff = \u03C0w\xB2/2). Second harmonic: \u0394k = ${(dk / 1e3).toPrecision(3)} /mm, coherence length ${(lc * 1e6).toPrecision(3)} \xB5m; ${qpm}. Kerr: L_NL = ${(scales.lnlM * 1e3).toPrecision(3)} mm.`;
+}
+function analyseSlab(request, rec) {
+  const r = normalizeRequest(request);
+  const f = r.fibre;
+  if (!f.slab) throw new RangeError(`request: ${rec.id} is a crystal: give fibre.slab { spot_radius_m, qpm_period_m?, duty? }`);
+  const fibreOnly = ["params", "raman", "aeff_dispersion", "shock_time_fs"].filter((k) => f[k] !== void 0);
+  if (fibreOnly.length) throw new RangeError(`request: ${fibreOnly.map((k) => `fibre.${k}`).join(", ")} ${fibreOnly.length > 1 ? "are fibre options" : "is a fibre option"}; ${rec.id} is a crystal`);
+  const period = f.slab.qpm_period_m;
+  if (period && 2 * f.length_m / period > MAX_DOMAIN_WALLS) {
+    throw new RangeError(`request: fibre.slab: ${Math.round(2 * f.length_m / period)} domain walls (2L/\u039B); at most ${MAX_DOMAIN_WALLS}`);
+  }
+  const pumpNm = r.pulse.wavelength_m * 1e9;
+  const w0 = omegaFromWavelengthNm(pumpNm);
+  const crystal = resolveCrystal(rec, pumpNm);
+  const aeff = Math.PI * f.slab.spot_radius_m ** 2 / 2;
+  const slab = { ...crystal, aeff, gamma: crystal.n2 * w0 / (C_M_PS * aeff), slab: f.slab };
+  const scales0 = analyseScales(slab, r);
+  const scales = { ...scales0, regime: slabRegime(slab, r, scales0) };
+  const choice2 = chooseSlabGrid({
+    curve: crystal.curve,
+    lengthM: f.length_m,
+    thg: crystal.thg,
+    preset: r.numerics.preset,
+    frame: r.numerics.frame,
+    pulse: { shape: r.pulse.shape, t0Ps: scales.t0Ps }
+  });
+  return { slab, scales, choice: choice2 };
+}
+function setupSlab(r, rec) {
+  const { slab, scales, choice: choice2 } = analyseSlab(r, rec);
+  const crystal = slab, f = r.fibre, period = f.slab.qpm_period_m, w0 = crystal.curve.omega0, aeff = slab.aeff;
+  let grid, frameBeta1 = choice2.frameBeta1;
+  const explicit = !!r.numerics.grid;
+  if (r.numerics.grid) {
+    const n = r.numerics.grid.n, windowPs = r.numerics.grid.window_s * 1e12, dt = windowPs / n, bin = 2 * Math.PI / windowPs;
+    const order = crystal.thg ? 3 : 2;
+    if (2 * Math.PI / dt < order * w0) {
+      throw new RangeError(`request: numerics.grid: \u0394t = ${(dt * 1e3).toFixed(3)} fs is too coarse for a crystal slab: the grid must run from zero frequency to beyond the ${crystal.thg ? "third" : "second"} harmonic (\u0394t < ${(2 * Math.PI / (order * w0) * 1e3).toFixed(3)} fs)`);
+    }
+    grid = createGridFromOmega(n, windowPs, w0, w0 + Math.floor((Math.PI / dt - w0) / bin) * bin);
+    frameBeta1 = 0;
+  } else {
+    grid = createGridFromOmega(choice2.n, choice2.windowPs, w0, choice2.omegaRef);
+  }
+  const model = createChi2Model(grid, {
+    beta: crystal.beta,
+    validOmega: crystal.curve.validOmega,
+    n0: crystal.n0,
+    aeff,
+    dEff: crystal.dEff,
+    n2: crystal.n2,
+    thg: crystal.thg,
+    grating: period ? { period, duty: f.slab.duty ?? 0.5 } : null
+  });
+  if (frameBeta1 !== 0) for (let k = 0; k < grid.n; k++) model.linear.im[k] += frameBeta1 * grid.w[k];
+  const input = inputPulse(r, grid, scales);
+  const tol = r.numerics.tol ?? (r.numerics.preset === "accurate" ? 1e-8 : 1e-6);
+  return { request: r, fibre: slab, slab, scales, choice: choice2, explicitGrid: explicit, grid, model, input, tol };
+}
+
+// ../../packages/engine/src/spectrogram.ts
+function gateSigma(fwhmPs) {
+  return fwhmPs / (2 * Math.sqrt(Math.LN2));
+}
+function chooseWindow(dtPs, gateFwhmPs) {
+  const need = 12 * gateSigma(gateFwhmPs) / dtPs;
+  return 2 ** Math.max(4, Math.ceil(Math.log2(need)));
+}
+function maxGateFwhm(n, dtPs) {
+  const m = 2 ** Math.floor(Math.log2(n));
+  if (m < 16) return 0;
+  const fwhm = m * dtPs * 2 * Math.sqrt(Math.LN2) / 12;
+  return chooseWindow(dtPs, fwhm) <= m ? fwhm : fwhm * (1 - 1e-12);
+}
+function spectrogram(grid, re, im, o) {
+  const n = grid.n, dt = grid.dt;
+  const m = o.window ?? chooseWindow(dt, o.gateFwhmPs);
+  if (m > n) throw new RangeError("spectrogram: the window is longer than the grid");
+  const sigma = gateSigma(o.gateFwhmPs);
+  const norm = 1 / Math.sqrt(Math.sqrt(Math.PI) * sigma);
+  const fft = createFft(m);
+  const wr = new Float64Array(m), wi = new Float64Array(m), sr = new Float64Array(m), si = new Float64Array(m);
+  const nt = o.delaysPs.length;
+  const values = new Float64Array(nt * m);
+  const half = m >> 1;
+  const scale = dt * m;
+  for (let i = 0; i < nt; i++) {
+    const T = o.delaysPs[i];
+    const centre = Math.round((T - grid.t[0]) / dt);
+    for (let q2 = 0; q2 < m; q2++) {
+      const j = ((centre - half + q2) % n + n) % n;
+      let tj = grid.t[j] - T;
+      tj -= grid.window * Math.round(tj / grid.window);
+      const g = norm * Math.exp(-(tj * tj) / (2 * sigma * sigma));
+      wr[q2] = re[j] * g;
+      wi[q2] = im[j] * g;
+    }
+    fft.inverseTo(wr, wi, 0, sr, si, 0);
+    const off = i * m;
+    for (let k = 0; k < m; k++) {
+      const kk = (k + half) % m;
+      values[off + k] = scale * scale * (sr[kk] * sr[kk] + si[kk] * si[kk]);
+    }
+  }
+  const offsets = new Float64Array(m);
+  for (let k = 0; k < m; k++) offsets[k] = 2 * Math.PI * (k - half) / (m * dt);
+  return { m, offsets, values, sigmaPs: sigma };
+}
+
+// ../../packages/engine/src/ensemble.ts
+var CoherenceAccumulator = class {
+  n;
+  count = 0;
+  sumRe;
+  sumIm;
+  sumPower;
+  constructor(n) {
+    this.n = n;
+    this.sumRe = new Float64Array(n);
+    this.sumIm = new Float64Array(n);
+    this.sumPower = new Float64Array(n);
+  }
+  /** Add one realisation's spectrum Ã (row `row` of a batch, or the arrays themselves). */
+  add(re, im, row2 = 0) {
+    const off = row2 * this.n;
+    for (let k = 0; k < this.n; k++) {
+      const a = re[off + k], b = im[off + k];
+      this.sumRe[k] += a;
+      this.sumIm[k] += b;
+      this.sumPower[k] += a * a + b * b;
+    }
+    this.count++;
+  }
+  /** |g12| per bin (0 where there is no power), and the mean power ⟨|Ã|²⟩. Needs at least two realisations. */
+  result() {
+    const m = this.count;
+    if (m < 2) throw new RangeError("coherence: at least two realisations");
+    const g12 = new Float64Array(this.n), meanPower = new Float64Array(this.n);
+    for (let k = 0; k < this.n; k++) {
+      const p = this.sumPower[k];
+      meanPower[k] = p / m;
+      if (!(p > 0)) continue;
+      const cross = this.sumRe[k] * this.sumRe[k] + this.sumIm[k] * this.sumIm[k] - p;
+      g12[k] = Math.abs(cross) / ((m - 1) * p);
+    }
+    return { g12, meanPower };
+  }
+};
+function coherenceFloor(m) {
+  if (!(m >= 2)) throw new RangeError("coherenceFloor: M \u2265 2");
+  return { rms: 1 / Math.sqrt(m * (m - 1)), mean: 2 / (Math.E * (m - 1)) };
+}
+function summariseCoherence(grid, g12, meanPower, realisations, levelDb = -40) {
+  const c2 = 2 * Math.PI * C_NM_PS;
+  let num2 = 0, den = 0, peak = 0;
+  const perNm = new Float64Array(grid.n);
+  for (let k = 0; k < grid.n; k++) {
+    const w = grid.w[k];
+    if (!(w > 0)) continue;
+    num2 += g12[k] * meanPower[k];
+    den += meanPower[k];
+    perNm[k] = meanPower[k] * w * w;
+    if (perNm[k] > peak) peak = perNm[k];
+  }
+  const floor = peak * 10 ** (levelDb / 10);
+  const inside = [];
+  let lo = Infinity, hi = -Infinity;
+  for (let k = 0; k < grid.n; k++) {
+    if (!(grid.w[k] > 0) || !(perNm[k] >= floor) || !(peak > 0)) continue;
+    inside.push(g12[k]);
+    const nm3 = c2 / grid.w[k];
+    if (nm3 < lo) lo = nm3;
+    if (nm3 > hi) hi = nm3;
+  }
+  inside.sort((a, b) => a - b);
+  const mid = inside.length >> 1;
+  const median = inside.length === 0 ? NaN : inside.length % 2 ? inside[mid] : (inside[mid - 1] + inside[mid]) / 2;
+  return { weightedMean: den > 0 ? num2 / den : NaN, median, spanNm: [lo, hi], bins: inside.length, floor: coherenceFloor(realisations), realisations };
+}
+
+// ../../vendor/pc/src/physics/random.ts
+function createRng(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = state + 1831565813 >>> 0;
+    let z = state;
+    z = Math.imul(z ^ z >>> 15, z | 1);
+    z ^= z + Math.imul(z ^ z >>> 7, z | 61);
+    return ((z ^ z >>> 14) >>> 0) / 4294967296;
+  };
+}
+function gaussian2(rng) {
+  const u = 1 - rng();
+  const v = rng();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+// ../../packages/engine/src/validation.ts
+var B2 = -0.02;
+var GAMMA = 13e-4;
+var row = (name2, value, unit, expected, pass) => ({ name: name2, value, unit, expected, pass });
+var near = (x, want, tol) => Math.abs(x - want) <= tol;
+function done(id, section, title, rows, t0) {
+  return { id, section, title, rows, pass: rows.every((r) => r.pass), seconds: (Date.now() - t0) / 1e3 };
+}
+function toTimeRow(grid, s) {
+  const re = s.re.slice(0, grid.n), im = s.im.slice(0, grid.n);
+  createFft(grid.n).forward(re, im);
+  return { re, im };
+}
+var fundamental = {
+  id: "3.1",
+  section: "\xA73.1",
+  title: "Fundamental soliton",
+  estimateSeconds: 0.2,
+  run(kernel3) {
+    const t = Date.now();
+    const t0 = 1, p1 = Math.abs(B2) / (GAMMA * t0 * t0), ld = t0 * t0 / Math.abs(B2), z0 = Math.PI / 2 * ld;
+    const grid = createGrid({ n: 1024, windowPs: 40, wavelengthNm: 1550 });
+    const model = createModel(grid, { betas: [B2], gamma: GAMMA });
+    const input = sechPulseT0(grid, p1, t0);
+    const err = (s) => {
+      const a = toTimeRow(grid, s), ph = z0 / (2 * ld);
+      let e2 = 0;
+      for (let i = 0; i < grid.n; i++) {
+        const ex = Math.sqrt(p1) / Math.cosh(grid.t[i] / t0);
+        e2 = Math.max(e2, Math.hypot(a.re[i] - ex * Math.cos(ph), a.im[i] - ex * Math.sin(ph)));
+      }
+      return e2 / Math.sqrt(p1);
+    };
+    const errs = [25, 50, 100].map((steps) => err(propagate(model, input, { length: z0, fixedSteps: steps, nsave: 1, kernel: kernel3 }).output));
+    const o1 = Math.log2(errs[0] / errs[1]), o2 = Math.log2(errs[1] / errs[2]);
+    const r = propagate(model, input, { length: z0, tol: 1e-6, nsave: 1, keepPlanes: true, kernel: kernel3 });
+    const drift = Math.abs(energy(grid, r.output) / energy(grid, r.planes[0]) - 1);
+    const e = err(r.output);
+    return done("3.1", "\xA73.1", "Fundamental soliton", [
+      row("order, 25 \u2192 50 fixed steps", o1, "", "3.9 to 4.1", o1 >= 3.9 && o1 <= 4.1),
+      row("order, 50 \u2192 100 fixed steps", o2, "", "3.9 to 4.1", o2 >= 3.9 && o2 <= 4.1),
+      row("adaptive (tol 1e-6): error at z0", e, "of \u221AP1", "below 2e-5", e < 2e-5),
+      row("adaptive: energy drift", drift, "", "below 1e-6", drift < 1e-6)
+    ], t);
+  }
+};
+function higherOrder(order, kernel3) {
+  const t0 = 1, ld = t0 * t0 / Math.abs(B2), z0 = Math.PI / 2 * ld;
+  const grid = createGrid({ n: 4096, windowPs: 40, wavelengthNm: 1550 });
+  const model = createModel(grid, { betas: [B2], gamma: GAMMA });
+  const p0 = order * order * Math.abs(B2) / (GAMMA * t0 * t0);
+  const n = grid.n, fft = createFft(n);
+  const re = new Float64Array(n), im = new Float64Array(n), mod0 = new Float64Array(n);
+  const zs = [], peak = [], dist = [];
+  propagate(model, sechPulseT0(grid, p0, t0), {
+    length: 1.5 * z0,
+    tol: 1e-9,
+    nsave: 1200,
+    kernel: kernel3,
+    onPlane: (index, z, s) => {
+      re.set(s.re.subarray(0, n));
+      im.set(s.im.subarray(0, n));
+      fft.forward(re, im);
+      let pk = 0, d = 0;
+      for (let i = 0; i < n; i++) {
+        const m = Math.hypot(re[i], im[i]);
+        if (index === 0) mod0[i] = m;
+        pk = Math.max(pk, m * m);
+        d = Math.max(d, Math.abs(m - mod0[i]));
+      }
+      zs.push(z);
+      peak.push(pk / p0);
+      dist.push(d / Math.sqrt(p0));
+    }
+  });
+  let iRet = -1, iPk = 0;
+  for (let i = 0; i < zs.length; i++) {
+    if (zs[i] > 0.5 * z0 && (iRet < 0 || dist[i] < dist[iRet])) iRet = i;
+    if (zs[i] <= z0 / 2 && peak[i] > peak[iPk]) iPk = i;
+  }
+  return { returnZ: zs[iRet] / z0, returnError: dist[iRet], peak: peak[iPk], peakZ: zs[iPk] / z0 };
+}
+var solitons = {
+  id: "3.2",
+  section: "\xA73.2",
+  title: "Higher-order solitons (N = 2 and 3)",
+  estimateSeconds: 3,
+  run(kernel3) {
+    const t = Date.now();
+    const a = higherOrder(2, kernel3), b = higherOrder(3, kernel3);
+    return done("3.2", "\xA73.2", "Higher-order solitons (N = 2 and 3)", [
+      row("N = 2: highest peak", a.peak, "P0", "4.000 \xB1 0.001", near(a.peak, 4, 1e-3)),
+      row("N = 2: returns to its input shape at", a.returnZ, "z0", "1 \xB1 0.2 %", near(a.returnZ, 1, 2e-3)),
+      row("N = 2: shape error there", a.returnError, "of \u221AP0", "below 1e-6", a.returnError < 1e-6),
+      row("N = 3: highest peak", b.peak, "P0", "6.193 \xB1 0.5 %", near(b.peak / 6.193, 1, 5e-3)),
+      row("N = 3: at", b.peakZ, "z0", "0.2375 \xB1 0.5 %", near(b.peakZ / 0.2375, 1, 5e-3)),
+      row("N = 3: returns at", b.returnZ, "z0", "1 \xB1 0.2 %", near(b.returnZ, 1, 2e-3)),
+      row("N = 3: shape error there", b.returnError, "of \u221AP0", "below 1e-6", b.returnError < 1e-6)
+    ], t);
+  }
+};
+var gordon = {
+  id: "3.3",
+  section: "\xA73.3",
+  title: "Raman self-frequency shift against Gordon's formula",
+  estimateSeconds: 1.5,
+  run(kernel3) {
+    const t = Date.now();
+    const rows = [];
+    for (const [t0, n] of [[0.05, 1024], [0.1, 2048], [0.2, 4096], [0.4, 8192]]) {
+      const grid = createGrid({ n, windowPs: 50 * t0, wavelengthNm: 1550 });
+      const model = createModel(grid, { betas: [B2], gamma: GAMMA, raman: "blowwood" });
+      const p1 = Math.abs(B2) / (GAMMA * t0 * t0), ld = t0 * t0 / Math.abs(B2);
+      const zs = [], nu = [];
+      propagate(model, sechPulseT0(grid, p1, t0), {
+        length: 10 * ld,
+        tol: 1e-8,
+        nsave: 100,
+        kernel: kernel3,
+        onPlane: (_i, z, s) => {
+          let sw = 0, ss = 0;
+          for (let k = 0; k < n; k++) {
+            const p = s.re[k] ** 2 + s.im[k] ** 2;
+            sw += p * grid.v[k];
+            ss += p;
+          }
+          if (z >= 2 * ld - 1e-12 * ld) {
+            zs.push(z);
+            nu.push(sw / ss / (2 * Math.PI));
+          }
+        }
+      });
+      const mz = zs.reduce((a, b) => a + b) / zs.length, mn = nu.reduce((a, b) => a + b) / nu.length;
+      let sxy = 0, sxx = 0;
+      for (let i = 0; i < zs.length; i++) {
+        sxy += (zs[i] - mz) * (nu[i] - mn);
+        sxx += (zs[i] - mz) ** 2;
+      }
+      const slope = sxy / sxx, { gordon: g, integral } = ramanShiftRates("blowwood", t0, B2);
+      rows.push(row(`T0 = ${t0 * 1e3} fs: simulated / overlap integral`, slope / integral, "", "1 \xB1 0.01", near(slope / integral, 1, 0.01)));
+      if (t0 >= 0.2) rows.push(row(`T0 = ${t0 * 1e3} fs: simulated / Gordon`, slope / g, "", "1 \xB1 0.02", near(slope / g, 1, 0.02)));
+    }
+    return done("3.3", "\xA73.3", "Raman self-frequency shift against Gordon's formula", rows, t);
+  }
+};
+var mi = {
+  id: "3.4",
+  section: "\xA73.4",
+  title: "Modulation instability gain",
+  estimateSeconds: 0.3,
+  run(kernel3) {
+    const t = Date.now();
+    const P0 = 10;
+    const grid = createGrid({ n: 2048, windowPs: 400, wavelengthNm: 1550 });
+    const model = createModel(grid, { betas: [B2], gamma: GAMMA });
+    const rng = createRng(1), a0 = createBatch(grid.n);
+    for (let i = 0; i < grid.n; i++) {
+      a0.re[i] = Math.sqrt(P0) * (1 + 1e-6 * gaussian2(rng));
+      a0.im[i] = Math.sqrt(P0) * 1e-6 * gaussian2(rng);
+    }
+    const spectra = [], zs = [];
+    propagate(model, a0, { length: 500, tol: 1e-10, nsave: 50, kernel: kernel3, onPlane: (i, z, s) => {
+      if (i === 30 || i === 50) {
+        spectra.push(powerSpectrum(s));
+        zs.push(z);
+      }
+    } });
+    const [s1, s2] = spectra, n = grid.n, vc = Math.sqrt(4 * GAMMA * P0 / Math.abs(B2)), gmax = 2 * GAMMA * P0;
+    let best = 0, kBest = 0, sq = 0, count = 0;
+    for (let k = 1; k < n / 2; k++) {
+      const g = Math.log((s2[k] + s2[n - k]) / (s1[k] + s1[n - k])) / (zs[1] - zs[0]);
+      if (g > best) {
+        best = g;
+        kBest = k;
+      }
+      const v = grid.v[k], theory = v < vc ? Math.abs(B2) * v * Math.sqrt(vc * vc - v * v) : 0;
+      if (theory > 0.5 * gmax) {
+        const rel = (g - theory) / theory;
+        sq += rel * rel;
+        count++;
+      }
+    }
+    const nu = grid.v[kBest] / (2 * Math.PI) * 1e3, nuTheory = vc / Math.SQRT2 / (2 * Math.PI) * 1e3, bin = 1e3 / grid.window;
+    const rms = Math.sqrt(sq / count);
+    return done("3.4", "\xA73.4", "Modulation instability gain", [
+      row("peak gain", best, "/m", `${gmax.toFixed(5)} \xB1 0.1 %`, near(best / gmax, 1, 1e-3)),
+      row("its frequency", nu, "GHz", `${nuTheory.toFixed(2)} \xB1 one bin (${bin} GHz)`, Math.abs(nu - nuTheory) <= bin),
+      row("rms deviation from g(\u03A9) where g > g_max/2", rms, "", "below 1 %", rms < 0.01)
+    ], t);
+  }
+};
+var DUDLEY_BETAS = [-0.01183, 81038e-9, -95205e-12, 20737e-14, -53943e-17, 13486e-19, -25495e-22, 30524e-25, -1714e-27];
+var DUDLEY_SHOCK_TIME = 56e-5;
+var dudley = {
+  id: "3.5",
+  section: "\xA73.5",
+  title: "The Dudley benchmark",
+  estimateSeconds: 4,
+  run(kernel3) {
+    const t = Date.now();
+    const grid = createGrid({ n: 8192, windowPs: 12.5, wavelengthNm: 835 });
+    const model = createModel(grid, { betas: DUDLEY_BETAS, gamma: 0.11, shock: true, shockTime: DUDLEY_SHOCK_TIME, raman: "blowwood" });
+    const nsave = 150, peak = new Float64Array(nsave + 1), fft = createFft(grid.n);
+    const tr = new Float64Array(grid.n), ti = new Float64Array(grid.n);
+    const r = propagate(model, sechPulse(grid, 1e4, 0.05), {
+      length: 0.15,
+      tol: 1e-6,
+      nsave,
+      kernel: kernel3,
+      onPlane: (i, _z, s) => {
+        fft.forwardTo(s.re, s.im, 0, tr, ti, 0);
+        let m = 0;
+        for (let j = 0; j < grid.n; j++) m = Math.max(m, tr[j] * tr[j] + ti[j] * ti[j]);
+        peak[i] = m;
+      }
+    });
+    let iPk = 0;
+    for (let i = 1; i < peak.length; i++) if (peak[i] > peak[iPk]) iPk = i;
+    const e = (lvl) => spectralEdges(grid, r.output, lvl);
+    const [b20, r20] = e(-20), [b30, r30] = e(-30), [b40, r40] = e(-40);
+    const sol = findPulses(grid, r.output, grid.omega0, { max: 1 })[0];
+    const c2 = r.conservation;
+    const eo = c2.energyOut[0] / c2.energyIn[0];
+    return done("3.5", "\xA73.5", "The Dudley benchmark", [
+      row("steps", r.steps, "", "2731 \xB1 15 %", r.steps >= 2731 * 0.85 && r.steps <= 2731 * 1.15),
+      row("highest peak power", peak[iPk] / 1e3, "kW", "32 to 34", peak[iPk] >= 32e3 && peak[iPk] <= 34e3),
+      row("its position", r.z[iPk] * 100, "cm", "0.65 to 0.80", r.z[iPk] * 100 >= 0.65 && r.z[iPk] * 100 <= 0.8),
+      row("\u221220 dB edges: blue", b20, "nm", "517.7 \xB1 2", near(b20, 517.7, 2)),
+      row("\u221220 dB edges: red", r20, "nm", "1210.8 \xB1 2", near(r20, 1210.8, 2)),
+      row("\u221230 dB edges: blue", b30, "nm", "513.4 \xB1 2", near(b30, 513.4, 2)),
+      row("\u221230 dB edges: red", r30, "nm", "1236.0 \xB1 2", near(r30, 1236, 2)),
+      row("\u221240 dB edges: blue", b40, "nm", "509.6 \xB1 3", near(b40, 509.6, 3)),
+      row("\u221240 dB edges: red", r40, "nm", "1262.6 \xB1 3", near(r40, 1262.6, 3)),
+      row("energy out / in", eo, "", "0.8904 \xB1 0.0005", near(eo, 0.8904, 5e-4)),
+      row("shifted photon-number drift (\xA71.4)", c2.drift[0], "", "below 2e-4", c2.drift[0] < 2e-4),
+      row("strongest soliton: centre", sol.centreNm, "nm", "1147.0 \xB1 1.5", near(sol.centreNm, 1147, 1.5)),
+      row("strongest soliton: delay", sol.delayPs, "ps", "2.88 \xB1 0.03", near(sol.delayPs, 2.88, 0.03)),
+      row("strongest soliton: peak", sol.peakW / 1e3, "kW", "3.7 \xB1 0.2", near(sol.peakW / 1e3, 3.7, 0.2))
+    ], t);
+  }
+};
+var silica = {
+  id: "3.7",
+  section: "\xA73.7",
+  title: "Material dispersion of fused silica",
+  estimateSeconds: 1,
+  run(kernel3) {
+    const t = Date.now();
+    const glass = MATERIALS.fusedSilica.model;
+    const rows = [];
+    for (const [nm3, v] of [[800, 36.16], [1030, 18.97], [1550, -27.95], [2e3, -100.61]]) {
+      const c2 = sellmeierCurve(glass, omegaFromWavelengthNm(nm3));
+      const b2 = c2.beta2(c2.omega0) * 1e3;
+      rows.push(row(`\u03B22 at ${nm3} nm`, b2, "fs\xB2/mm", `${v} \xB1 0.05`, near(b2, v, 0.05)));
+    }
+    const zdw = zeroDispersionWavelengthsNm(sellmeierCurve(glass, omegaFromWavelengthNm(1550)));
+    rows.push(row("zero-dispersion wavelength", zdw[0] ?? NaN, "nm", "1272.8 \xB1 0.2", zdw.length === 1 && near(zdw[0], 1272.8, 0.2)));
+    rows.push(row("n at 1550 nm", refractiveIndex(glass, 155e-8), "", "1.44402 \xB1 5e-6", near(refractiveIndex(glass, 155e-8), 1.44402, 5e-6)));
+    const d = dispersionParameterPsNmKm(sellmeierCurve(glass, omegaFromWavelengthNm(1550)), 1550);
+    rows.push(row("D at 1550 nm", d, "ps/(nm\xB7km)", "21.91 \xB1 0.01", near(d, 21.91, 0.01)));
+    const w0 = omegaFromWavelengthNm(835), full = sellmeierCurve(glass, w0), range = [600, 1150];
+    const taylor = taylorCurve(taylorFit(full, range, 10), w0);
+    const grid = createGrid({ n: 4096, windowPs: 5, wavelengthNm: 835 });
+    const tt0 = 0.05 / 1.7627, ld = tt0 * tt0 / full.beta2(w0), p0 = 25 / (0.02 * ld);
+    const run = (curve) => propagate(
+      createModelFromCurve(grid, curve, { gamma: 0.02, shock: true, raman: "blowwood" }, { dealias: true }),
+      sechPulse(grid, p0, 0.05),
+      { length: 3 * ld, tol: 1e-7, nsave: 1, kernel: kernel3 }
+    ).output;
+    const lam = comparisonAxisNm();
+    const inRange = (arr) => arr.map((v, i) => lam[i] >= range[0] && lam[i] <= range[1] ? v : 0);
+    const cmp = compareSmoothed(inRange(smoothedSpectrum(grid, run(taylor), lam)), inRange(smoothedSpectrum(grid, run(full), lam)));
+    rows.push(row("Taylor fit against the full curve: largest spectral difference in the fit range", cmp.maxAbsDb, "dB", "below 0.01", cmp.maxAbsDb < 0.01));
+    return done("3.7", "\xA73.7", "Material dispersion of fused silica", rows, t);
+  }
+};
+var VALIDATION_CASES = [fundamental, solitons, gordon, mi, dudley, silica];
+
+// ../../packages/engine/src/resample.ts
+function spectrumAxis(grid, loNm, hiNm, columns) {
+  const n = grid.n, half = n >> 1;
+  const order = new Int32Array(n);
+  for (let i = 0; i < n; i++) order[i] = (i + half) % n;
+  const w = (i) => grid.w[order[i]];
+  const wMin = Math.max(w(0), 1e-9), wMax = w(n - 1);
+  const lo = Math.max(loNm, 2 * Math.PI * C_NM_PS / wMax), hi = Math.min(hiNm, 2 * Math.PI * C_NM_PS / wMin);
+  const lambdaNm = new Float32Array(columns), first = new Int32Array(columns), last = new Int32Array(columns);
+  const k = new Int32Array(columns), t = new Float32Array(columns);
+  const dl = (hi - lo) / columns;
+  const bw = w(1) - w(0);
+  const idx = (om) => (om - w(0)) / bw;
+  for (let c2 = 0; c2 < columns; c2++) {
+    const lc = lo + (c2 + 0.5) * dl;
+    lambdaNm[c2] = lc;
+    const wHi = 2 * Math.PI * C_NM_PS / (lc - dl / 2), wLo = 2 * Math.PI * C_NM_PS / (lc + dl / 2);
+    first[c2] = Math.max(0, Math.ceil(idx(wLo)));
+    last[c2] = Math.min(n - 1, Math.floor(idx(wHi)));
+    const f = idx(2 * Math.PI * C_NM_PS / lc);
+    k[c2] = Math.max(0, Math.min(n - 2, Math.floor(f)));
+    t[c2] = Math.max(0, Math.min(1, f - k[c2]));
+  }
+  return { lambdaNm, first, last, k, t, order };
+}
+function resampleSpectrum(axis, re, im, out) {
+  const p = (i) => {
+    const j = axis.order[i];
+    return re[j] * re[j] + im[j] * im[j];
+  };
+  for (let c2 = 0; c2 < out.length; c2++) {
+    let v;
+    if (axis.last[c2] >= axis.first[c2]) {
+      let s = 0;
+      for (let i = axis.first[c2]; i <= axis.last[c2]; i++) s += p(i);
+      v = s / (axis.last[c2] - axis.first[c2] + 1);
+    } else {
+      v = p(axis.k[c2]) * (1 - axis.t[c2]) + p(axis.k[c2] + 1) * axis.t[c2];
+    }
+    const l = axis.lambdaNm[c2];
+    out[c2] = v / (l * l);
+  }
+}
+var FIBRE_DISPLAY_NM = [250, 5e3];
+var SLAB_DISPLAY_NM = [340, 12e3];
+function displayRangeNm(bandNm, validRangeNm, limitsNm = FIBRE_DISPLAY_NM) {
+  const lo = Math.max(limitsNm[0], bandNm[0] * 0.9), hi = Math.min(limitsNm[1], bandNm[1] * 1.08);
+  void validRangeNm;
+  return [Math.floor(lo / 10) * 10, Math.ceil(hi / 10) * 10];
+}
+function resampleWeighted(axis, values, weights, out) {
+  for (let c2 = 0; c2 < out.length; c2++) {
+    if (axis.last[c2] >= axis.first[c2]) {
+      let s = 0, w = 0;
+      for (let i = axis.first[c2]; i <= axis.last[c2]; i++) {
+        const j = axis.order[i];
+        s += values[j] * weights[j];
+        w += weights[j];
+      }
+      out[c2] = w > 0 ? s / w : 0;
+    } else {
+      const a = axis.order[axis.k[c2]], b = axis.order[axis.k[c2] + 1];
+      out[c2] = values[a] * (1 - axis.t[c2]) + values[b] * axis.t[c2];
+    }
+  }
+}
+
+// src/run.ts
+import { readFileSync as readFileSync2 } from "node:fs";
+
+// ../../packages/kernel-wasm/pkg/continuum_kernel.js
+var Chi2RhsPlan = class {
+  __destroy_into_raw() {
+    const ptr = this.__wbg_ptr;
+    this.__wbg_ptr = 0;
+    Chi2RhsPlanFinalization.unregister(this);
+    return ptr;
+  }
+  free() {
+    const ptr = this.__destroy_into_raw();
+    wasm.__wbg_chi2rhsplan_free(ptr, 0);
+  }
+  /**
+   * @param {Float64Array} in_re
+   * @param {Float64Array} in_im
+   * @param {Float64Array} out_re
+   * @param {Float64Array} out_im
+   * @param {number} rows
+   * @param {number} scale
+   */
+  evaluate(in_re, in_im, out_re, out_im, rows, scale) {
+    const ptr0 = passArrayF64ToWasm0(in_re, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ptr1 = passArrayF64ToWasm0(in_im, wasm.__wbindgen_malloc);
+    const len1 = WASM_VECTOR_LEN;
+    var ptr2 = passArrayF64ToWasm0(out_re, wasm.__wbindgen_malloc);
+    var len2 = WASM_VECTOR_LEN;
+    var ptr3 = passArrayF64ToWasm0(out_im, wasm.__wbindgen_malloc);
+    var len3 = WASM_VECTOR_LEN;
+    wasm.chi2rhsplan_evaluate(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, out_re, ptr3, len3, out_im, rows, scale);
+  }
+  /**
+   * @param {Float64Array} gamma
+   * @param {Float64Array} sigma
+   * @param {boolean} thg
+   * @param {number} pad
+   * @param {Float64Array} c_re
+   * @param {Float64Array} c_im
+   */
+  constructor(gamma, sigma, thg, pad, c_re, c_im) {
+    const ptr0 = passArrayF64ToWasm0(gamma, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ptr1 = passArrayF64ToWasm0(sigma, wasm.__wbindgen_malloc);
+    const len1 = WASM_VECTOR_LEN;
+    const ptr2 = passArrayF64ToWasm0(c_re, wasm.__wbindgen_malloc);
+    const len2 = WASM_VECTOR_LEN;
+    const ptr3 = passArrayF64ToWasm0(c_im, wasm.__wbindgen_malloc);
+    const len3 = WASM_VECTOR_LEN;
+    const ret = wasm.chi2rhsplan_new(ptr0, len0, ptr1, len1, thg, pad, ptr2, len2, ptr3, len3);
+    this.__wbg_ptr = ret;
+    Chi2RhsPlanFinalization.register(this, this.__wbg_ptr, this);
+    return this;
+  }
+  /**
+   * @param {number} s
+   */
+  set_sign(s) {
+    wasm.chi2rhsplan_set_sign(this.__wbg_ptr, s);
+  }
+};
+if (Symbol.dispose) Chi2RhsPlan.prototype[Symbol.dispose] = Chi2RhsPlan.prototype.free;
+var FftPlan = class {
+  __destroy_into_raw() {
+    const ptr = this.__wbg_ptr;
+    this.__wbg_ptr = 0;
+    FftPlanFinalization.unregister(this);
+    return ptr;
+  }
+  free() {
+    const ptr = this.__destroy_into_raw();
+    wasm.__wbg_fftplan_free(ptr, 0);
+  }
+  /**
+   * Run `reps` forward-inverse pairs on an internal row (for speed measurements without copies). Returns a checksum.
+   * @param {number} reps
+   * @returns {number}
+   */
+  bench(reps) {
+    const ret = wasm.fftplan_bench(this.__wbg_ptr, reps);
+    return ret;
+  }
+  /**
+   * @param {Float64Array} re
+   * @param {Float64Array} im
+   */
+  forward(re, im) {
+    var ptr0 = passArrayF64ToWasm0(re, wasm.__wbindgen_malloc);
+    var len0 = WASM_VECTOR_LEN;
+    var ptr1 = passArrayF64ToWasm0(im, wasm.__wbindgen_malloc);
+    var len1 = WASM_VECTOR_LEN;
+    wasm.fftplan_forward(this.__wbg_ptr, ptr0, len0, re, ptr1, len1, im);
+  }
+  /**
+   * @param {Float64Array} re
+   * @param {Float64Array} im
+   */
+  inverse(re, im) {
+    var ptr0 = passArrayF64ToWasm0(re, wasm.__wbindgen_malloc);
+    var len0 = WASM_VECTOR_LEN;
+    var ptr1 = passArrayF64ToWasm0(im, wasm.__wbindgen_malloc);
+    var len1 = WASM_VECTOR_LEN;
+    wasm.fftplan_inverse(this.__wbg_ptr, ptr0, len0, re, ptr1, len1, im);
+  }
+  /**
+   * @param {number} n
+   */
+  constructor(n) {
+    const ret = wasm.fftplan_new(n);
+    this.__wbg_ptr = ret;
+    FftPlanFinalization.register(this, this.__wbg_ptr, this);
+    return this;
+  }
+};
+if (Symbol.dispose) FftPlan.prototype[Symbol.dispose] = FftPlan.prototype.free;
+var RhsPlan = class {
+  __destroy_into_raw() {
+    const ptr = this.__wbg_ptr;
+    this.__wbg_ptr = 0;
+    RhsPlanFinalization.unregister(this);
+    return ptr;
+  }
+  free() {
+    const ptr = this.__destroy_into_raw();
+    wasm.__wbg_rhsplan_free(ptr, 0);
+  }
+  /**
+   * @param {Float64Array} in_re
+   * @param {Float64Array} in_im
+   * @param {Float64Array} out_re
+   * @param {Float64Array} out_im
+   * @param {number} rows
+   * @param {number} scale
+   */
+  evaluate(in_re, in_im, out_re, out_im, rows, scale) {
+    const ptr0 = passArrayF64ToWasm0(in_re, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ptr1 = passArrayF64ToWasm0(in_im, wasm.__wbindgen_malloc);
+    const len1 = WASM_VECTOR_LEN;
+    var ptr2 = passArrayF64ToWasm0(out_re, wasm.__wbindgen_malloc);
+    var len2 = WASM_VECTOR_LEN;
+    var ptr3 = passArrayF64ToWasm0(out_im, wasm.__wbindgen_malloc);
+    var len3 = WASM_VECTOR_LEN;
+    wasm.rhsplan_evaluate(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, out_re, ptr3, len3, out_im, rows, scale);
+  }
+  /**
+   * `h_re`/`h_im` empty for the Kerr term alone; otherwise one value per point of the evaluation grid (2N with
+   * `dealias`).
+   * @param {Float64Array} gamma
+   * @param {number} fr
+   * @param {Float64Array} h_re
+   * @param {Float64Array} h_im
+   * @param {boolean} dealias
+   */
+  constructor(gamma, fr, h_re, h_im, dealias) {
+    const ptr0 = passArrayF64ToWasm0(gamma, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ptr1 = passArrayF64ToWasm0(h_re, wasm.__wbindgen_malloc);
+    const len1 = WASM_VECTOR_LEN;
+    const ptr2 = passArrayF64ToWasm0(h_im, wasm.__wbindgen_malloc);
+    const len2 = WASM_VECTOR_LEN;
+    const ret = wasm.rhsplan_new(ptr0, len0, fr, ptr1, len1, ptr2, len2, dealias);
+    this.__wbg_ptr = ret;
+    RhsPlanFinalization.register(this, this.__wbg_ptr, this);
+    return this;
+  }
+};
+if (Symbol.dispose) RhsPlan.prototype[Symbol.dispose] = RhsPlan.prototype.free;
+var StepCore = class _StepCore {
+  static __wrap(ptr) {
+    const obj = Object.create(_StepCore.prototype);
+    obj.__wbg_ptr = ptr;
+    StepCoreFinalization.register(obj, obj.__wbg_ptr, obj);
+    return obj;
+  }
+  __destroy_into_raw() {
+    const ptr = this.__wbg_ptr;
+    this.__wbg_ptr = 0;
+    StepCoreFinalization.unregister(this);
+    return ptr;
+  }
+  free() {
+    const ptr = this.__destroy_into_raw();
+    wasm.__wbg_stepcore_free(ptr, 0);
+  }
+  accept() {
+    wasm.stepcore_accept(this.__wbg_ptr);
+  }
+  /**
+   * @param {Float64Array} w
+   * @returns {number}
+   */
+  add_weights(w) {
+    const ptr0 = passArrayF64ToWasm0(w, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.stepcore_add_weights(this.__wbg_ptr, ptr0, len0);
+    return ret >>> 0;
+  }
+  /**
+   * @param {Float64Array} mask
+   */
+  apply_time_mask(mask) {
+    const ptr0 = passArrayF64ToWasm0(mask, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    wasm.stepcore_apply_time_mask(this.__wbg_ptr, ptr0, len0);
+  }
+  /**
+   * @param {number} h
+   * @returns {number}
+   */
+  attempt(h2) {
+    const ret = wasm.stepcore_attempt(this.__wbg_ptr, h2);
+    return ret;
+  }
+  /**
+   * @param {Float64Array} re
+   * @param {Float64Array} im
+   */
+  load(re, im) {
+    const ptr0 = passArrayF64ToWasm0(re, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ptr1 = passArrayF64ToWasm0(im, wasm.__wbindgen_malloc);
+    const len1 = WASM_VECTOR_LEN;
+    wasm.stepcore_load(this.__wbg_ptr, ptr0, len0, ptr1, len1);
+  }
+  /**
+   * @param {number} rows
+   * @param {Float64Array} lin_re
+   * @param {Float64Array} lin_im
+   * @param {Float64Array} gamma
+   * @param {number} fr
+   * @param {Float64Array} h_re
+   * @param {Float64Array} h_im
+   * @param {boolean} dealias
+   */
+  constructor(rows, lin_re, lin_im, gamma, fr, h_re, h_im, dealias) {
+    const ptr0 = passArrayF64ToWasm0(lin_re, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ptr1 = passArrayF64ToWasm0(lin_im, wasm.__wbindgen_malloc);
+    const len1 = WASM_VECTOR_LEN;
+    const ptr2 = passArrayF64ToWasm0(gamma, wasm.__wbindgen_malloc);
+    const len2 = WASM_VECTOR_LEN;
+    const ptr3 = passArrayF64ToWasm0(h_re, wasm.__wbindgen_malloc);
+    const len3 = WASM_VECTOR_LEN;
+    const ptr4 = passArrayF64ToWasm0(h_im, wasm.__wbindgen_malloc);
+    const len4 = WASM_VECTOR_LEN;
+    const ret = wasm.stepcore_new(rows, ptr0, len0, ptr1, len1, ptr2, len2, fr, ptr3, len3, ptr4, len4, dealias);
+    this.__wbg_ptr = ret;
+    StepCoreFinalization.register(this, this.__wbg_ptr, this);
+    return this;
+  }
+  /**
+   * A step core for the χ⁽²⁾ envelope equation (SPEC §1.11): σ per bin, the third harmonic on or off, the padding
+   * factor (1, 2 or 4) and the carrier e^{−iω_ref T} on the padded grid.
+   * @param {number} rows
+   * @param {Float64Array} lin_re
+   * @param {Float64Array} lin_im
+   * @param {Float64Array} gamma
+   * @param {Float64Array} sigma
+   * @param {boolean} thg
+   * @param {number} pad
+   * @param {Float64Array} c_re
+   * @param {Float64Array} c_im
+   * @returns {StepCore}
+   */
+  static new_chi2(rows, lin_re, lin_im, gamma, sigma, thg, pad, c_re, c_im) {
+    const ptr0 = passArrayF64ToWasm0(lin_re, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ptr1 = passArrayF64ToWasm0(lin_im, wasm.__wbindgen_malloc);
+    const len1 = WASM_VECTOR_LEN;
+    const ptr2 = passArrayF64ToWasm0(gamma, wasm.__wbindgen_malloc);
+    const len2 = WASM_VECTOR_LEN;
+    const ptr3 = passArrayF64ToWasm0(sigma, wasm.__wbindgen_malloc);
+    const len3 = WASM_VECTOR_LEN;
+    const ptr4 = passArrayF64ToWasm0(c_re, wasm.__wbindgen_malloc);
+    const len4 = WASM_VECTOR_LEN;
+    const ptr5 = passArrayF64ToWasm0(c_im, wasm.__wbindgen_malloc);
+    const len5 = WASM_VECTOR_LEN;
+    const ret = wasm.stepcore_new_chi2(rows, ptr0, len0, ptr1, len1, ptr2, len2, ptr3, len3, thg, pad, ptr4, len4, ptr5, len5);
+    return _StepCore.__wrap(ret);
+  }
+  /**
+   * Copy the current state out.
+   * @param {Float64Array} re
+   * @param {Float64Array} im
+   */
+  read(re, im) {
+    var ptr0 = passArrayF64ToWasm0(re, wasm.__wbindgen_malloc);
+    var len0 = WASM_VECTOR_LEN;
+    var ptr1 = passArrayF64ToWasm0(im, wasm.__wbindgen_malloc);
+    var len1 = WASM_VECTOR_LEN;
+    wasm.stepcore_read(this.__wbg_ptr, ptr0, len0, re, ptr1, len1, im);
+  }
+  /**
+   * @returns {number}
+   */
+  rhs_evals() {
+    const ret = wasm.stepcore_rhs_evals(this.__wbg_ptr);
+    return ret >>> 0;
+  }
+  /**
+   * The sign of the QPM domain, then N̂ of the current state again.
+   * @param {number} s
+   */
+  set_chi2_sign(s) {
+    wasm.stepcore_set_chi2_sign(this.__wbg_ptr, s);
+  }
+  /**
+   * @param {Float64Array} out
+   */
+  weighted_sums(out) {
+    var ptr0 = passArrayF64ToWasm0(out, wasm.__wbindgen_malloc);
+    var len0 = WASM_VECTOR_LEN;
+    wasm.stepcore_weighted_sums(this.__wbg_ptr, ptr0, len0, out);
+  }
+};
+if (Symbol.dispose) StepCore.prototype[Symbol.dispose] = StepCore.prototype.free;
+function __wbg_get_imports() {
+  const import0 = {
+    __proto__: null,
+    __wbg___wbindgen_copy_to_typed_array_88899a52af046901: function(arg0, arg1, arg2) {
+      new Uint8Array(arg2.buffer, arg2.byteOffset, arg2.byteLength).set(getArrayU8FromWasm0(arg0, arg1));
+    },
+    __wbg___wbindgen_throw_41e9ee4f547fc59a: function(arg0, arg1) {
+      throw new Error(getStringFromWasm0(arg0, arg1));
+    },
+    __wbindgen_init_externref_table: function() {
+      const table = wasm.__wbindgen_externrefs;
+      const offset = table.grow(4);
+      table.set(0, void 0);
+      table.set(offset + 0, void 0);
+      table.set(offset + 1, null);
+      table.set(offset + 2, true);
+      table.set(offset + 3, false);
+    }
+  };
+  return {
+    __proto__: null,
+    "./continuum_kernel_bg.js": import0
+  };
+}
+var Chi2RhsPlanFinalization = typeof FinalizationRegistry === "undefined" ? { register: () => {
+}, unregister: () => {
+} } : new FinalizationRegistry((ptr) => wasm.__wbg_chi2rhsplan_free(ptr, 1));
+var FftPlanFinalization = typeof FinalizationRegistry === "undefined" ? { register: () => {
+}, unregister: () => {
+} } : new FinalizationRegistry((ptr) => wasm.__wbg_fftplan_free(ptr, 1));
+var RhsPlanFinalization = typeof FinalizationRegistry === "undefined" ? { register: () => {
+}, unregister: () => {
+} } : new FinalizationRegistry((ptr) => wasm.__wbg_rhsplan_free(ptr, 1));
+var StepCoreFinalization = typeof FinalizationRegistry === "undefined" ? { register: () => {
+}, unregister: () => {
+} } : new FinalizationRegistry((ptr) => wasm.__wbg_stepcore_free(ptr, 1));
+function getArrayU8FromWasm0(ptr, len) {
+  ptr = ptr >>> 0;
+  return getUint8ArrayMemory0().subarray(ptr / 1, ptr / 1 + len);
+}
+var cachedFloat64ArrayMemory0 = null;
+function getFloat64ArrayMemory0() {
+  if (cachedFloat64ArrayMemory0 === null || cachedFloat64ArrayMemory0.byteLength === 0) {
+    cachedFloat64ArrayMemory0 = new Float64Array(wasm.memory.buffer);
+  }
+  return cachedFloat64ArrayMemory0;
+}
+function getStringFromWasm0(ptr, len) {
+  return decodeText(ptr >>> 0, len);
+}
+var cachedUint8ArrayMemory0 = null;
+function getUint8ArrayMemory0() {
+  if (cachedUint8ArrayMemory0 === null || cachedUint8ArrayMemory0.byteLength === 0) {
+    cachedUint8ArrayMemory0 = new Uint8Array(wasm.memory.buffer);
+  }
+  return cachedUint8ArrayMemory0;
+}
+function passArrayF64ToWasm0(arg, malloc) {
+  const ptr = malloc(arg.length * 8, 8) >>> 0;
+  getFloat64ArrayMemory0().set(arg, ptr / 8);
+  WASM_VECTOR_LEN = arg.length;
+  return ptr;
+}
+var cachedTextDecoder = new TextDecoder("utf-8", { ignoreBOM: true, fatal: true });
+cachedTextDecoder.decode();
+var MAX_SAFARI_DECODE_BYTES = 2146435072;
+var numBytesDecoded = 0;
+function decodeText(ptr, len) {
+  numBytesDecoded += len;
+  if (numBytesDecoded >= MAX_SAFARI_DECODE_BYTES) {
+    cachedTextDecoder = new TextDecoder("utf-8", { ignoreBOM: true, fatal: true });
+    cachedTextDecoder.decode();
+    numBytesDecoded = len;
+  }
+  return cachedTextDecoder.decode(getUint8ArrayMemory0().subarray(ptr, ptr + len));
+}
+var WASM_VECTOR_LEN = 0;
+var wasmModule;
+var wasmInstance;
+var wasm;
+function __wbg_finalize_init(instance, module) {
+  wasmInstance = instance;
+  wasm = instance.exports;
+  wasmModule = module;
+  cachedFloat64ArrayMemory0 = null;
+  cachedUint8ArrayMemory0 = null;
+  wasm.__wbindgen_start();
+  return wasm;
+}
+function initSync(module) {
+  if (wasm !== void 0) return wasm;
+  if (module !== void 0) {
+    if (Object.getPrototypeOf(module) === Object.prototype) {
+      ({ module } = module);
+    } else {
+      console.warn("using deprecated parameters for `initSync()`; pass a single object instead");
+    }
+  }
+  const imports = __wbg_get_imports();
+  if (!(module instanceof WebAssembly.Module)) {
+    module = new WebAssembly.Module(module);
+  }
+  const instance = new WebAssembly.Instance(module, imports);
+  return __wbg_finalize_init(instance, module);
+}
+
+// ../../packages/kernel-wasm/src/index.ts
+var EMPTY = new Float64Array(0);
+function wasmFft(n) {
+  const plan = new FftPlan(n);
+  const re = new Float64Array(n), im = new Float64Array(n);
+  const run = (inverse, sr, si, so, dr, di, d0) => {
+    re.set(sr.subarray(so, so + n));
+    im.set(si.subarray(so, so + n));
+    if (inverse) plan.inverse(re, im);
+    else plan.forward(re, im);
+    dr.set(re, d0);
+    di.set(im, d0);
+  };
+  return {
+    n,
+    forward: (r, i, o = 0) => run(false, r, i, o, r, i, o),
+    inverse: (r, i, o = 0) => run(true, r, i, o, r, i, o),
+    forwardTo: (sr, si, so, dr, di, d0) => run(false, sr, si, so, dr, di, d0),
+    inverseTo: (sr, si, so, dr, di, d0) => run(true, sr, si, so, dr, di, d0)
+  };
+}
+function ramanArgs(spec) {
+  const r = spec.raman;
+  return r && r.fR !== 0 ? [r.fR, r.re, r.im] : [0, EMPTY, EMPTY];
+}
+function wasmRhs(spec) {
+  const n = spec.gamma.length;
+  if (spec.chi2) {
+    if (spec.raman) throw new RangeError("\u03C7\u207D\xB2\u207E models have no Raman response (SPEC \xA71.11)");
+    const c2 = spec.chi2;
+    const plan2 = new Chi2RhsPlan(spec.gamma, c2.sigma, c2.thg, c2.pad, c2.carrierRe, c2.carrierIm);
+    return {
+      n,
+      setSign: (s) => plan2.set_sign(s),
+      evaluate(inRe, inIm, outRe, outIm, rows, scale) {
+        const size = n * rows;
+        plan2.evaluate(inRe.subarray(0, size), inIm.subarray(0, size), outRe.subarray(0, size), outIm.subarray(0, size), rows, scale);
+      }
+    };
+  }
+  const plan = new RhsPlan(spec.gamma, ...ramanArgs(spec), spec.dealias);
+  return {
+    n,
+    evaluate(inRe, inIm, outRe, outIm, rows, scale) {
+      const size = n * rows;
+      const oRe = outRe.subarray(0, size), oIm = outIm.subarray(0, size);
+      plan.evaluate(inRe.subarray(0, size), inIm.subarray(0, size), oRe, oIm, rows, scale);
+    }
+  };
+}
+var WasmCore = class {
+  n;
+  rows;
+  core;
+  re;
+  im;
+  viewFresh = false;
+  constructor(model, rows) {
+    this.n = model.n;
+    this.rows = rows;
+    const nl = model.nonlinear;
+    if (nl.chi2) {
+      if (nl.raman) throw new RangeError("\u03C7\u207D\xB2\u207E models have no Raman response (SPEC \xA71.11)");
+      const c2 = nl.chi2;
+      this.core = StepCore.new_chi2(rows, model.linear.re, model.linear.im, nl.gamma, c2.sigma, c2.thg, c2.pad, c2.carrierRe, c2.carrierIm);
+    } else {
+      this.core = new StepCore(rows, model.linear.re, model.linear.im, nl.gamma, ...ramanArgs(nl), nl.dealias);
+    }
+    this.re = new Float64Array(this.n * rows);
+    this.im = new Float64Array(this.n * rows);
+  }
+  get c() {
+    if (!this.core) throw new Error("WasmCore: used after dispose()");
+    return this.core;
+  }
+  get rhsEvals() {
+    return this.c.rhs_evals();
+  }
+  load(re, im) {
+    this.c.load(re, im);
+    this.viewFresh = false;
+  }
+  view() {
+    if (!this.viewFresh) {
+      this.c.read(this.re, this.im);
+      this.viewFresh = true;
+    }
+    return { n: this.n, rows: this.rows, re: this.re, im: this.im };
+  }
+  attempt(h2) {
+    return this.c.attempt(h2);
+  }
+  accept() {
+    this.c.accept();
+    this.viewFresh = false;
+  }
+  applyTimeMask(mask) {
+    this.c.apply_time_mask(mask);
+    this.viewFresh = false;
+  }
+  addWeights(w) {
+    return this.c.add_weights(w);
+  }
+  setChi2Sign(s) {
+    this.c.set_chi2_sign(s);
+    this.viewFresh = false;
+  }
+  weightedSums(out) {
+    this.c.weighted_sums(out);
+  }
+  dispose() {
+    this.core?.free();
+    this.core = null;
+  }
+};
+function makeKernel() {
+  return {
+    name: "wasm",
+    fft: wasmFft,
+    rhs: wasmRhs,
+    stepper: (model, rows) => new WasmCore(model, rows)
+  };
+}
+function loadWasmKernelSync(source) {
+  initSync({ module: source });
+  return makeKernel();
+}
+
+// ../../packages/kernel-wasm/src/node.ts
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+var WASM_PATH = fileURLToPath(new URL("../pkg/continuum_kernel_bg.wasm", import.meta.url));
+var kernel;
+function nodeWasmKernel() {
+  kernel ??= loadWasmKernelSync(readFileSync(WASM_PATH));
+  return kernel;
+}
+
+// src/limits.ts
+var LIMITS = {
+  /** Grid points N (SPEC §4.3). */
+  maxPoints: 2 ** 15,
+  /** Accepted steps of one run (SPEC §4.3: 2·10⁵). */
+  maxSteps: 2e5,
+  /** Realisations of one ensemble (SPEC §4.3). */
+  maxRealisations: 64,
+  /** Wall time of one call, s (SPEC §4.3). */
+  timeoutSeconds: 60,
+  /** Values of one sweep (SPEC §4.3). */
+  sweepValues: 16,
+  /** Points of run_simulation's output spectrum (SPEC §4.3). */
+  spectrumPoints: 512,
+  /** get_run_data: points of a spectrum, a time trace or a map row, and the cells of a map (planes × points). */
+  dataPoints: 4096,
+  mapCells: 2 ** 17,
+  /** get_run_data's spectrogram: delays × wavelengths. */
+  spectrogramCells: 2 ** 16,
+  /** The sum of the case estimates of one get_validation_report call, s (inside the 60 s of a call). */
+  validationSeconds: 50
+};
+var APP_URL = typeof process !== "undefined" && process.env.CONTINUUM_APP_URL || "https://continuum.photonicscalculators.com";
+var REPO_URL = "https://github.com/Lazfiz/continuum-sim";
+function permalink(request, view = "evolution") {
+  return `${APP_URL}/?view=${view}&r=${encodeRequest(request)}`;
+}
+var InputError = class extends Error {
+};
+var Refusal = class extends Error {
+  constructor(reason, link) {
+    super(`Refused: ${reason} These are the hosted endpoint's limits (SPEC \xA74.3: N \u2264 2^15, ${LIMITS.maxSteps.toExponential(0)} steps, ${LIMITS.maxRealisations} realisations, ${LIMITS.timeoutSeconds} s per call).` + (link ? ` The permalink opens the same run in the browser app, which runs it on your machine without these limits: ${link}` : ""));
+    this.reason = reason;
+    this.link = link;
+  }
+  reason;
+  link;
+};
+function num(args2, key, spec = {}) {
+  const raw = args2[key];
+  if (raw === void 0 || raw === null) {
+    if (spec.default !== void 0) return spec.default;
+    throw new InputError(`${key} is required.`);
+  }
+  if (typeof raw !== "number" || !Number.isFinite(raw)) throw new InputError(`${key} must be a finite number.`);
+  if (spec.integer && !Number.isInteger(raw)) throw new InputError(`${key} must be an integer.`);
+  if (raw < (spec.min ?? -Infinity) || raw > (spec.max ?? Infinity)) {
+    throw new InputError(`${key} must be between ${spec.min ?? "\u2212\u221E"} and ${spec.max ?? "\u221E"} (got ${raw}).`);
+  }
+  return raw;
+}
+function str(args2, key, def) {
+  const raw = args2[key];
+  if (raw === void 0 || raw === null) {
+    if (def !== void 0) return def;
+    throw new InputError(`${key} is required.`);
+  }
+  if (typeof raw !== "string" || !raw) throw new InputError(`${key} must be a non-empty string.`);
+  return raw;
+}
+function choice(args2, key, options, def) {
+  const v = str(args2, key, def);
+  if (!options.includes(v)) throw new InputError(`${key} must be one of ${options.join(", ")} (got "${v}").`);
+  return v;
+}
+var sig = (x, digits = 6) => Number.isFinite(x) && x !== 0 ? Number(x.toPrecision(digits)) : x;
+
+// src/run.ts
+var RECORDS = { fibres: FIBRE_RECORDS, materials: MATERIAL_RECORDS, crystals: CRYSTAL_RECORDS };
+var kernel2 = null;
+var wasmFile = null;
+function useWasmFile(path) {
+  wasmFile = path;
+  kernel2 = null;
+}
+function getKernel() {
+  if (kernel2) return kernel2;
+  try {
+    kernel2 = wasmFile ? loadWasmKernelSync(readFileSync2(wasmFile)) : nodeWasmKernel();
+  } catch {
+    kernel2 = tsKernel;
+  }
+  return kernel2;
+}
+function readRequest(raw) {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) throw new InputError("request must be an object (SPEC \xA71.1; get_preset gives complete ones).");
+  let r;
+  try {
+    r = normalizeRequest(raw);
+  } catch (e) {
+    throw new InputError(e instanceof Error ? e.message : String(e));
+  }
+  if (!FIBRE_RECORDS.some((f) => f.id === r.fibre.id) && !CRYSTAL_RECORDS.some((c2) => c2.id === r.fibre.id)) {
+    throw new InputError(`request: unknown fibre "${r.fibre.id}"; list_fibres gives the ids (fibres and crystals).`);
+  }
+  return r;
+}
+function setupFor(r) {
+  return asInput(() => setupRequest(r, RECORDS));
+}
+function asInput(f) {
+  try {
+    return f();
+  } catch (e) {
+    throw e instanceof InputError ? e : new InputError(e instanceof Error ? e.message : String(e));
+  }
+}
+var Deadline = class extends Error {
+};
+function checkGrid(setup, view = "evolution") {
+  if (setup.grid.n > LIMITS.maxPoints) {
+    throw new Refusal(`the grid this run needs has N = ${setup.grid.n} points (the limit is ${LIMITS.maxPoints}).`, permalink(setup.request, view));
+  }
+}
+function runSetup(setup, o = {}) {
+  checkGrid(setup, o.view);
+  const k = getKernel();
+  const maxSteps = Math.min(o.maxSteps ?? LIMITS.maxSteps, LIMITS.maxSteps);
+  const t0 = Date.now();
+  let result;
+  try {
+    result = propagate(setup.model, setup.input, {
+      length: setup.request.fibre.length_m,
+      tol: setup.tol,
+      nsave: o.nsave ?? setup.request.numerics.save_planes,
+      kernel: k,
+      maxSteps,
+      keepPlanes: o.keepPlanes,
+      onPlane: o.onPlane,
+      onStep: o.deadline === void 0 ? void 0 : () => {
+        if (Date.now() > o.deadline) throw new Deadline();
+      }
+    });
+  } catch (e) {
+    const link = permalink(setup.request, o.view);
+    if (e instanceof Deadline) throw new Refusal(`the run did not finish within the ${LIMITS.timeoutSeconds} s a call may use.`, link);
+    if (e instanceof Error && /step size underflow/.test(e.message)) throw new InputError(`the run cannot meet numerics.tol ${setup.tol} (${e.message}); ask for a larger tol (the presets use 1e-6, or 1e-8 for accurate).`);
+    if (e instanceof Error && /gave up after/.test(e.message)) throw new Refusal(`the run needs more than ${maxSteps === LIMITS.maxSteps ? LIMITS.maxSteps.toExponential(0) : maxSteps} steps.`, link);
+    throw e;
+  }
+  return {
+    request: setup.request,
+    setup,
+    result,
+    outputHash: sha256Float64(result.output.re, result.output.im),
+    trust: trustReport(setup.grid, result, { validRangeNm: setup.fibre.validRangeNm }),
+    seconds: (Date.now() - t0) / 1e3,
+    kernel: k.name
+  };
+}
+function trustOut(t) {
+  return { worst: t.worst, checks: t.checks.map((c2) => ({ id: c2.id, label: c2.label, flag: c2.flag, value: sig(c2.value, 3), detail: c2.detail })) };
+}
+var deadlineFromNow = (seconds = LIMITS.timeoutSeconds) => Date.now() + seconds * 1e3;
+
+// src/tools.ts
+var fail = (error) => ({ ok: false, error });
+function guarded(fn) {
+  return async (args2, ctx) => {
+    try {
+      return { ok: true, data: await fn(args2, ctx) };
+    } catch (err) {
+      if (err instanceof InputError || err instanceof Refusal) return fail(err.message);
+      throw err;
+    }
+  };
+}
+var requestOf = (args2) => {
+  try {
+    return readRequest(args2.request);
+  } catch {
+    return null;
+  }
+};
+var REQUEST_SCHEMA = {
+  type: "object",
+  description: `A simulation request in SI units (SPEC \xA71.1), as get_preset returns: {fibre: {id, length_m, params?, raman?, aeff_dispersion?, slab?}, pulse: {shape: "sech"|"gaussian", wavelength_m, fwhm_s, peak_power_W | energy_J, chirp?}, numerics: {preset: "preview"|"standard"|"accurate", frame: "centred"|"auto", grid?: {n, window_s}, tol?, save_planes}, noise?: {model: "one-photon"|"half-photon", seed}}. Missing numerics take their defaults. A crystal slab (SPEC \xA71.11): fibre.id names a crystal from list_fibres and fibre.slab is {spot_radius_m (the 1/e\xB2 radius; A_eff = \u03C0w\xB2/2), qpm_period_m? (the QPM grating's period; none: a uniform crystal), duty? (0 to 1, default 0.5)}; params, raman, aeff_dispersion and shock_time_fs are for fibres only.`
+};
+var nm2 = (w) => 2 * Math.PI * C_NM_PS / w;
+var db = (v, ref) => v > 0 && ref > 0 ? sig(10 * Math.log10(v / ref), 4) : -300;
+function spectrumOut(grid, spec, range, points) {
+  const axis = spectrumAxis(grid, range[0], range[1], points);
+  const out = new Float32Array(points);
+  resampleSpectrum(axis, spec.re, spec.im, out);
+  let peak = 0;
+  for (const v of out) peak = Math.max(peak, v);
+  return { wavelength_nm: Array.from(axis.lambdaNm, (x) => sig(x, 6)), level_db: Array.from(out, (v) => db(v, peak)) };
+}
+var displayOf = (setup) => displayRangeNm(setup.choice.bandNm, setup.fibre.validRangeNm, setup.slab ? SLAB_DISPLAY_NM : void 0);
+var rangeOf2 = (run) => displayOf(run.setup);
+function metricsOf(run, planePeaks) {
+  const { grid } = run.setup, out = run.result.output, c2 = run.result.conservation;
+  let iPk = 0;
+  for (let i = 1; i < planePeaks.length; i++) if (planePeaks[i] > planePeaks[iPk]) iPk = i;
+  const edges = (lvl) => spectralEdges(grid, out, lvl).map((x) => sig(x, 6));
+  return {
+    edges_nm: { "-20dB": edges(-20), "-30dB": edges(-30), "-40dB": edges(-40) },
+    highest_peak_power_W: sig(planePeaks[iPk], 6),
+    at_z_m: sig(run.result.z[iPk], 6),
+    solitons: findPulses(grid, out, grid.omega0).map((p) => ({ centre_nm: sig(p.centreNm, 7), delay_ps: sig(p.delayPs, 6), peak_W: sig(p.peakW, 5), fwhm_fs: sig(p.fwhmFs, 4) })),
+    energy_out_over_in: sig(c2.energyOut[0] / c2.energyIn[0], 7),
+    conserved_quantity: c2.quantity,
+    [c2.quantity === "photons" ? "photon_number_out_over_in" : c2.quantity === "shifted-photons" ? "shifted_photon_number_out_over_in" : "energy_balance_out_over_in"]: sig(c2.output[0] / c2.input[0], 7),
+    removed_by_loss_and_absorbers: sig(c2.removed[0] / c2.input[0], 3),
+    conservation_drift: sig(c2.drift[0], 3),
+    absorbed_fraction: sig(c2.absorbedFraction[0], 3),
+    steps: run.result.steps,
+    rejected_steps: run.result.rejected
+  };
+}
+function runWithPeaks(setup, deadline, extra) {
+  const n = setup.grid.n, fft = createFft(n), tr = new Float64Array(n), ti = new Float64Array(n);
+  const peaks = new Float64Array(setup.request.numerics.save_planes + 1);
+  const run = runSetup(setup, {
+    deadline,
+    onPlane: (i, z, s) => {
+      fft.forwardTo(s.re, s.im, 0, tr, ti, 0);
+      let m = 0;
+      for (let j = 0; j < n; j++) m = Math.max(m, tr[j] * tr[j] + ti[j] * ti[j]);
+      peaks[i] = m;
+      extra?.(i, z, s);
+    }
+  });
+  return { run, peaks };
+}
+var runIdOf = (r) => `run1.${encodeRequest(r)}`;
+function requestOfRunId(id) {
+  if (typeof id !== "string" || !id.startsWith("run1.")) throw new InputError('run_id must be a run_id returned by run_simulation ("run1.\u2026").');
+  try {
+    return readRequest(decodeRequest(id.slice(5)));
+  } catch (e) {
+    throw new InputError(`run_id is not readable: ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
+var listFibres = {
+  name: "list_fibres",
+  title: "List the fibres",
+  description: "Lists the fibre records of the database (SPEC \xA74.5): id, name, kind, dispersion model, nonlinearity, Raman model, loss, and whether every source is verified (records with unverified sources carry a badge in the app); then the crystals for crystal slabs (SPEC \xA71.11: index model, d_eff, n2, validity range). get_fibre gives one in full.",
+  inputSchema: { type: "object", properties: {} },
+  annotations: { readOnlyHint: true, openWorldHint: false },
+  inline: true,
+  call: guarded(() => ({
+    fibres: FIBRE_RECORDS.map((f) => ({
+      id: f.id,
+      name: f.name,
+      kind: f.kind,
+      description: f.description,
+      dispersion: f.dispersion.type,
+      valid_range_nm: f.dispersion.valid_range_nm ?? null,
+      nonlinearity: f.nonlinearity,
+      raman: f.raman,
+      loss_dB_per_km: f.loss_dB_per_km,
+      sources_verified: f.sources.every((s) => s.verified),
+      sources: f.sources.length
+    })),
+    crystals: CRYSTAL_RECORDS.map((c2) => ({
+      id: c2.id,
+      name: c2.name,
+      kind: c2.kind,
+      description: c2.description,
+      index: c2.index.type,
+      valid_range_nm: c2.valid_range_nm,
+      d_eff_pm_per_V: c2.d_eff_pm_per_V,
+      n2_m2_per_W: c2.n2_m2_per_W,
+      third_harmonic: c2.third_harmonic ?? true,
+      sources_verified: c2.sources.every((s) => s.verified),
+      sources: c2.sources.length,
+      use: "as fibre.id with fibre.slab {spot_radius_m, qpm_period_m?, duty?}"
+    }))
+  }))
+};
+function crystalOut(id, pumpArg) {
+  const rec = CRYSTAL_RECORDS.find((c3) => c3.id === id);
+  const pump = pumpArg ?? (rec.index.type === "taylor" ? rec.index.wavelength_nm : (rec.valid_range_nm[0] + rec.valid_range_nm[1]) / 2);
+  const f = asInput(() => resolveCrystal(rec, pump));
+  const [lo, hi] = f.validRangeNm, c2 = continued(f.curve), samples = 48;
+  const curve = Array.from({ length: samples }, (_, i) => {
+    const l = lo + (hi - lo) * i / (samples - 1), w = omegaFromWavelengthNm(l), h2 = 1e-3 * w;
+    return {
+      wavelength_nm: sig(l, 6),
+      n: sig(f.beta(w) * C_M_PS / w, 7),
+      n_group: sig((f.beta(w + h2) - f.beta(w - h2)) / (2 * h2) * C_M_PS, 7),
+      beta2_ps2_per_km: sig(c2.beta2(w) * 1e3, 6),
+      D_ps_per_nm_km: sig(dispersionParameterPsNmKm(c2, l), 6)
+    };
+  });
+  const checks = crossref_default.results;
+  return {
+    id: rec.id,
+    name: rec.name,
+    kind: rec.kind,
+    description: rec.description,
+    pump_nm: pump,
+    index: rec.index.type,
+    n_at_pump: sig(f.n0, 7),
+    d_eff_pm_per_V: rec.d_eff_pm_per_V,
+    n2_m2_per_W: rec.n2_m2_per_W,
+    third_harmonic: f.thg,
+    valid_range_nm: f.validRangeNm,
+    zero_dispersion_nm: zeroDispersionWavelengthsNm(f.curve).map((x) => sig(x, 6)),
+    dispersion_curve: curve,
+    note: "A crystal is run as a slab: the request's fibre.slab gives the spot radius (A_eff = \u03C0w\xB2/2) and the QPM grating (SPEC \xA71.11).",
+    sources: rec.sources.map((s, i) => ({ ...s, doi_check: s.doi ? checks[`crystals/${rec.id}#${i}`]?.status ?? "not checked" : null })),
+    sources_verified: f.verified
+  };
+}
+var getFibre = {
+  name: "get_fibre",
+  title: "A fibre, resolved at a wavelength",
+  description: "A fibre record resolved at a pump wavelength: its dispersion curve (\u03B22 and D sampled over the model's valid range), the zero-dispersion wavelengths, \u03B3 (or n2 and the effective area, also against wavelength for mode models), the Raman model, the loss, the validity range and the sources with their verification state (and the DOI check of data/verification/crossref.json).",
+  inputSchema: {
+    type: "object",
+    properties: {
+      id: { type: "string", description: "A fibre id from list_fibres." },
+      wavelength_m: { type: "number", description: "Pump wavelength, m (default: the record's reference wavelength, or 1550 nm)." },
+      params: { type: "object", description: "Geometry overrides for model records: pitch_um, d_over_pitch (PCF); core_radius_um, na (step-index)." }
+    },
+    required: ["id"]
+  },
+  annotations: { readOnlyHint: true, openWorldHint: false },
+  inline: true,
+  call: guarded((args2) => {
+    const id = str(args2, "id");
+    if (CRYSTAL_RECORDS.some((c3) => c3.id === id)) {
+      return crystalOut(id, args2.wavelength_m === void 0 ? void 0 : num(args2, "wavelength_m", { min: 2e-7, max: 2e-5 }) * 1e9);
+    }
+    const rec = FIBRE_RECORDS.find((f2) => f2.id === id);
+    if (!rec) throw new InputError(`unknown fibre "${id}"; list_fibres gives the ids.`);
+    const d = rec.dispersion;
+    const pump = num(args2, "wavelength_m", { min: 2e-7, max: 2e-5, default: (d.type === "taylor" ? d.wavelength_nm : 1550) * 1e-9 }) * 1e9;
+    const f = asInput(() => {
+      const req = normalizeRequest({ ...DUDLEY_REQUEST, fibre: { id, length_m: 1, ...args2.params ? { params: args2.params } : {} }, pulse: { ...DUDLEY_REQUEST.pulse, wavelength_m: pump * 1e-9 } });
+      return resolveFibre(applyParams(rec, req), RECORDS.materials, pump);
+    });
+    const lo = Math.max(250, f.validRangeNm[0]), hi = Math.min(1e4, Number.isFinite(f.validRangeNm[1]) ? f.validRangeNm[1] : 3 * pump);
+    const c2 = continued(f.curve), samples = 48;
+    const curve = Array.from({ length: samples }, (_, i) => {
+      const l = lo + (hi - lo) * i / (samples - 1), w = omegaFromWavelengthNm(l);
+      return {
+        wavelength_nm: sig(l, 6),
+        beta2_ps2_per_km: sig(c2.beta2(w) * 1e3, 6),
+        D_ps_per_nm_km: sig(dispersionParameterPsNmKm(c2, l), 6),
+        ...f.mode ? { aeff_um2: sig(f.mode.aeff(l * 1e-9) * 1e12, 5), n_eff: sig(f.mode.neff(l * 1e-9), 7) } : {}
+      };
+    });
+    const checks = crossref_default.results;
+    return {
+      id: rec.id,
+      name: rec.name,
+      kind: rec.kind,
+      description: rec.description,
+      pump_nm: pump,
+      gamma_per_W_m: sig(f.gamma, 6),
+      nonlinearity: rec.nonlinearity,
+      raman: f.raman,
+      loss_dB_per_km: rec.loss_dB_per_km,
+      // self-steepening: the record's fixed τ_shock (SPEC §1.4), else 1/ω0 at this pump
+      shock_time_fs: f.shockTimePs !== null ? sig(f.shockTimePs * 1e3, 6) : sig(1e3 / omegaFromWavelengthNm(pump), 6),
+      shock_time_source: f.shockTimePs !== null ? "the record (fixed)" : "1/\u03C90",
+      valid_range_nm: f.validRangeNm.map((x) => Number.isFinite(x) ? sig(x, 6) : null),
+      zero_dispersion_nm: zeroDispersionWavelengthsNm(f.curve).map((x) => sig(x, 6)),
+      frequency_dependent_aeff_available: !!f.mode,
+      dispersion_curve: curve,
+      sources: rec.sources.map((s, i) => ({ ...s, doi_check: s.doi ? checks[`fibres/${rec.id}#${i}`]?.status ?? "not checked" : null })),
+      sources_verified: f.verified
+    };
+  })
+};
+var presetOut = (p, full) => {
+  const refs = p.references.map((k) => {
+    const r = REFERENCES.find((x) => x.key === k), d = doiStatus(k);
+    return { citation: r.citation, doi: d.doi, doi_checked: d.checked, doi_check: d.status };
+  });
+  const view = p.ensemble ? "ensemble" : "evolution";
+  const req = p.request ? normalizeRequest(p.request) : null;
+  return {
+    id: p.id,
+    title: p.title,
+    shows: p.shows,
+    references: refs,
+    runnable: !!p.request,
+    unverified_parameters: presetBadges(p).length,
+    ...p.missing ? { missing: p.missing } : {},
+    ...full ? {
+      parameters: p.parameters,
+      request: req,
+      permalink: req ? permalink(req, view) : null,
+      variants: (p.variants ?? []).map((v) => ({ label: v.label, request: normalizeRequest(v.request), permalink: permalink(normalizeRequest(v.request)) })),
+      ...p.ensemble ? {
+        ensemble: {
+          realisations: p.ensemble.realisations,
+          seed: p.ensemble.seed,
+          label: p.ensemble.label,
+          compare: p.ensemble.compare ? { label: p.ensemble.compare.label, request: normalizeRequest(p.ensemble.compare.request) } : null,
+          note: "run_ensemble runs one of the pair; call it once per request."
+        }
+      } : {}
+    } : {}
+  };
+};
+var listPresets = {
+  name: "list_presets",
+  title: "List the classic experiments",
+  description: "The presets of SPEC \xA75.3: what each shows, its references with the DOI's state, whether it can run, and how many of its parameters are not yet read from the paper (each is a badge in the app). get_preset gives one with its full request.",
+  inputSchema: { type: "object", properties: {} },
+  annotations: { readOnlyHint: true, openWorldHint: false },
+  inline: true,
+  call: guarded(() => ({ presets: PRESETS.map((p) => presetOut(p, false)) }))
+};
+var getPreset = {
+  name: "get_preset",
+  title: "A classic experiment, with its request",
+  description: "One preset of SPEC \xA75.3: its parameters, each with where its value comes from (verified, from-spec, spec-verify, assumed, missing), its references, the full request to pass to run_simulation (null if a parameter is missing), variants, and for the coherence preset the ensemble pair for run_ensemble.",
+  inputSchema: { type: "object", properties: { id: { type: "string", description: "A preset id from list_presets." } }, required: ["id"] },
+  annotations: { readOnlyHint: true, openWorldHint: false },
+  inline: true,
+  call: guarded((args2) => {
+    const id = str(args2, "id");
+    const p = PRESETS.find((x) => x.id === id);
+    if (!p) throw new InputError(`unknown preset "${id}"; list_presets gives the ids.`);
+    return presetOut(p, true);
+  })
+};
+var analyseScalesTool = {
+  name: "analyse_scales",
+  title: "Analytic scales of a request",
+  description: "Instant, without running: the soliton order N, L_D, L_NL, the fission length, the first soliton's peak and width, the phase-matched dispersive-wave wavelength, the modulation-instability frequency and gain, the regime in words, and the grid the chooser would use (with its reasons) (SPEC \xA71.9, \xA72.4).",
+  inputSchema: { type: "object", properties: { request: REQUEST_SCHEMA }, required: ["request"] },
+  annotations: { readOnlyHint: true, openWorldHint: false },
+  inline: true,
+  call: guarded((args2) => {
+    const r = readRequest(args2.request);
+    const crystal = CRYSTAL_RECORDS.find((c2) => c2.id === r.fibre.id);
+    let fibre, s, choice2;
+    if (crystal) {
+      try {
+        ({ slab: fibre, scales: s, choice: choice2 } = analyseSlab(r, crystal));
+      } catch (e) {
+        throw new InputError(e instanceof Error ? e.message : String(e));
+      }
+    } else {
+      if (r.fibre.slab) throw new InputError(`request: fibre.slab is for crystal records; ${r.fibre.id} is a fibre`);
+      const rec = FIBRE_RECORDS.find((f2) => f2.id === r.fibre.id);
+      const f = asInput(() => resolveFibre(applyParams(rec, r), RECORDS.materials, r.pulse.wavelength_m * 1e9));
+      fibre = f;
+      s = asInput(() => analyseScales(f, r));
+      choice2 = chooseGrid({
+        curve: f.curve,
+        gamma: f.gamma,
+        raman: f.raman,
+        lengthM: r.fibre.length_m,
+        preset: r.numerics.preset,
+        frame: r.numerics.frame,
+        pulse: { shape: r.pulse.shape, t0Ps: s.t0Ps, peakPowerW: s.peakPowerW }
+      });
+    }
+    return {
+      request: r,
+      scales: {
+        N: sig(s.N, 5),
+        T0_ps: sig(s.t0Ps, 6),
+        peak_power_W: sig(s.peakPowerW, 6),
+        energy_pJ: sig(s.energyPJ, 6),
+        beta2_ps2_per_m: sig(s.beta2, 6),
+        gamma_per_W_m: sig(s.gamma, 6),
+        L_D_m: sig(s.ldM, 5),
+        L_NL_m: sig(s.lnlM, 5),
+        L_fiss_m: sig(s.lfissM, 5),
+        first_soliton_peak_W: s.firstSolitonPeakW === null ? null : sig(s.firstSolitonPeakW, 5),
+        first_soliton_T0_fs: s.firstSolitonT0Fs === null ? null : sig(s.firstSolitonT0Fs, 5),
+        dispersive_wave_nm: s.dispersiveWaveNm === null ? null : sig(s.dispersiveWaveNm, 6),
+        mi_frequency_THz: s.miFrequencyTHz === null ? null : sig(s.miFrequencyTHz, 5),
+        mi_gain_per_m: s.miGainPerM === null ? null : sig(s.miGainPerM, 5),
+        zero_dispersion_nm: zeroDispersionWavelengthsNm(fibre.curve).map((x) => sig(x, 6)),
+        regime: s.regime
+      },
+      suggested_grid: {
+        n: choice2.n,
+        window_ps: sig(choice2.windowPs, 6),
+        dt_fs: sig(choice2.dtFs, 5),
+        band_nm: choice2.bandNm.map((x) => sig(x, 5)),
+        reasons: choice2.reasons,
+        explicit_grid_in_request: r.numerics.grid ?? null,
+        within_limits: (r.numerics.grid?.n ?? choice2.n) <= LIMITS.maxPoints
+      },
+      permalink: permalink(r, "bench")
+    };
+  })
+};
+var runSimulation = {
+  name: "run_simulation",
+  title: "Run a simulation",
+  description: `Propagates a request with the engine (the app's WASM kernel) and returns the summary metrics (\u221220, \u221230 and \u221240 dB edges, the strongest pulses with their centre wavelengths, energy and conservation checks, steps), the output spectrum on at most 512 points, the trust flags (read them: amber or red means a number may not mean what it seems), a permalink that opens the same run in the app, the SHA-256 of the output field (bit-reproducible on this server; the app's hash for the same request differs, because the browser's JavaScript engine rounds sin, exp and pow differently in the last bit) and a run_id for get_run_data. Limits: N \u2264 ${LIMITS.maxPoints}, ${LIMITS.maxSteps.toExponential(0)} steps, ${LIMITS.timeoutSeconds} s; over them the request is refused with the permalink.`,
+  inputSchema: { type: "object", properties: { request: REQUEST_SCHEMA, spectrum_points: { type: "integer", minimum: 16, maximum: LIMITS.spectrumPoints, description: "Points of the output spectrum (default 512)." } }, required: ["request"] },
+  annotations: { readOnlyHint: true, openWorldHint: false },
+  requestOf,
+  call: guarded((args2) => {
+    const r = readRequest(args2.request);
+    const points = num(args2, "spectrum_points", { min: 16, max: LIMITS.spectrumPoints, integer: true, default: LIMITS.spectrumPoints });
+    const { run, peaks } = runWithPeaks(setupFor(r), deadlineFromNow());
+    const { grid } = run.setup;
+    return {
+      request: run.request,
+      kernel: run.kernel,
+      seconds: sig(run.seconds, 3),
+      grid: { n: grid.n, window_ps: sig(grid.window, 6), dt_fs: sig(grid.dt * 1e3, 5), chosen_by: run.setup.explicitGrid ? "request" : "grid chooser" },
+      metrics: metricsOf(run, peaks),
+      output_spectrum: { unit: "dB of its peak, per unit wavelength", ...spectrumOut(grid, run.result.output, rangeOf2(run), points) },
+      trust: trustOut(run.trust),
+      permalink: permalink(run.request),
+      output_hash: run.outputHash,
+      run_id: runIdOf(run.request)
+    };
+  })
+};
+var getRunData = {
+  name: "get_run_data",
+  title: "Data of a run",
+  description: `Data of a run from run_simulation, at a chosen resolution: the spectrum or the time trace at a distance z, the evolution map (spectrum or power against distance), or the spectrogram at z (SPEC \xA71.9, gate FWHM default 50 fs). The run is recomputed from its run_id (deterministic: output_hash is checked) and its trust flags come with the data. Limits: ${LIMITS.dataPoints} points, ${LIMITS.mapCells} map cells, ${LIMITS.spectrogramCells} spectrogram cells, and those of run_simulation.`,
+  inputSchema: {
+    type: "object",
+    properties: {
+      run_id: { type: "string" },
+      kind: { type: "string", enum: ["spectrum", "time", "evolution", "spectrogram"] },
+      axis: { type: "string", enum: ["wavelength", "time"], description: "evolution only: the map against wavelength (default) or delay." },
+      z_m: { type: "number", description: "Distance, m (default: the output). The nearest save plane is used." },
+      points: { type: "integer", minimum: 16, maximum: LIMITS.dataPoints, description: "Points along wavelength or delay (default 512)." },
+      planes: { type: "integer", minimum: 2, maximum: 2001, description: "evolution: rows (save planes, evenly picked; default all)." },
+      gate_fs: { type: "number", minimum: 5, maximum: 1e3, description: "spectrogram: gate FWHM, fs (default 50)." },
+      delays: { type: "integer", minimum: 16, maximum: 512, description: "spectrogram: delays (default 256)." }
+    },
+    required: ["run_id", "kind"]
+  },
+  annotations: { readOnlyHint: true, openWorldHint: false },
+  requestOf: (args2) => {
+    try {
+      return requestOfRunId(args2.run_id);
+    } catch {
+      return null;
+    }
+  },
+  call: guarded((args2) => {
+    const r = requestOfRunId(args2.run_id);
+    const kind = choice(args2, "kind", ["spectrum", "time", "evolution", "spectrogram"]);
+    const points = num(args2, "points", { min: 16, max: LIMITS.dataPoints, integer: true, default: 512 });
+    const setup = setupFor(r);
+    checkGrid(setup);
+    const planesInRun = r.numerics.save_planes + 1;
+    const zAt = num(args2, "z_m", { min: 0, max: r.fibre.length_m, default: r.fibre.length_m });
+    const pick = Math.round(zAt / r.fibre.length_m * (planesInRun - 1));
+    const range = displayOf(setup), grid = setup.grid, n = grid.n;
+    const fft = createFft(n);
+    let captured = null, zPicked = 0;
+    const rows = [], zs = [];
+    let mapRows = [];
+    if (kind === "evolution") {
+      const want = num(args2, "planes", { min: 2, max: 2001, integer: true, default: planesInRun });
+      const k = Math.min(want, planesInRun);
+      if (k * points > LIMITS.mapCells) throw new Refusal(`the map would have ${k * points} cells (the limit is ${LIMITS.mapCells}); ask for fewer planes or points.`, permalink(r));
+      mapRows = Array.from({ length: k }, (_, i) => Math.round(i * (planesInRun - 1) / (k - 1)));
+    }
+    let sgWindow = 0, gate = 0, nd = 0;
+    const keep = [];
+    if (kind === "spectrogram") {
+      gate = num(args2, "gate_fs", { min: 5, max: 1e3, default: 50 }) * 1e-3;
+      nd = num(args2, "delays", { min: 16, max: 512, integer: true, default: 256 });
+      sgWindow = chooseWindow(grid.dt, gate);
+      if (sgWindow > n) {
+        throw new InputError(`gate_fs ${sig(gate * 1e3, 4)} needs a ${sgWindow}-sample window (\xB16\u03C3 of the gate), longer than this run's grid (${n} samples over ${sig(grid.window, 4)} ps); this grid allows a gate of at most ${Math.floor(maxGateFwhm(n, grid.dt) * 1e4) / 10} fs, or run with a wider time window.`);
+      }
+      const half = sgWindow >> 1;
+      for (let k = sgWindow - 1; k >= 0; k--) {
+        const w = grid.omegaRef + 2 * Math.PI * (k - half) / (sgWindow * grid.dt), l = w > 0 ? nm2(w) : Infinity;
+        if (l >= range[0] && l <= range[1]) keep.push(k);
+      }
+      if (nd * keep.length > LIMITS.spectrogramCells) throw new Refusal(`the spectrogram would have ${nd * keep.length} cells (the limit is ${LIMITS.spectrogramCells}); ask for a narrower gate or fewer delays.`, permalink(r, "spectrogram"));
+    }
+    const axisW = spectrumAxis(grid, range[0], range[1], points);
+    const timeAxis2 = (() => {
+      const a = new Float64Array(points);
+      for (let c2 = 0; c2 < points; c2++) a[c2] = -grid.window / 2 + (c2 + 0.5) * grid.window / points;
+      return a;
+    })();
+    const tr = new Float64Array(n), ti = new Float64Array(n), col = new Float32Array(points);
+    const timeRow = (s2) => {
+      fft.forwardTo(s2.re, s2.im, 0, tr, ti, 0);
+      const out = new Array(points).fill(0);
+      for (let c2 = 0; c2 < points; c2++) {
+        const a = Math.floor(c2 * n / points), b = Math.max(a + 1, Math.floor((c2 + 1) * n / points));
+        let m = 0;
+        for (let j = a; j < b; j++) m = Math.max(m, tr[j] * tr[j] + ti[j] * ti[j]);
+        out[c2] = m;
+      }
+      return out;
+    };
+    const run = runSetup(setup, {
+      deadline: deadlineFromNow(),
+      onPlane: (i, z, s2) => {
+        if (i === pick && kind !== "evolution") {
+          captured = { n, rows: 1, re: s2.re.slice(0, n), im: s2.im.slice(0, n) };
+          zPicked = z;
+        }
+        if (kind === "evolution" && mapRows.includes(i)) {
+          if ((args2.axis ?? "wavelength") === "time") rows.push(timeRow(s2));
+          else {
+            resampleSpectrum(axisW, s2.re, s2.im, col);
+            rows.push(Array.from(col));
+          }
+          zs.push(z);
+        }
+      }
+    });
+    const head = { run_id: args2.run_id, kind, output_hash: run.outputHash, kernel: run.kernel, trust: trustOut(run.trust), permalink: permalink(r, kind === "spectrogram" ? "spectrogram" : "evolution") };
+    if (kind === "evolution") {
+      let peak = 0;
+      for (const row2 of rows) for (const v of row2) peak = Math.max(peak, v);
+      const time = args2.axis === "time";
+      return {
+        ...head,
+        axis: time ? "time" : "wavelength",
+        z_m: zs.map((z) => sig(z, 6)),
+        ...time ? { delay_ps: Array.from(timeAxis2, (x) => sig(x, 6)), unit: "dB of the map's peak power" } : { wavelength_nm: Array.from(axisW.lambdaNm, (x) => sig(x, 6)), unit: "dB of the map's peak spectral density per unit wavelength" },
+        level_db: rows.map((row2) => row2.map((v) => db(v, peak)))
+      };
+    }
+    const s = captured;
+    if (!s) throw new Error("get_run_data: the plane was not reached");
+    if (kind === "spectrum") return { ...head, z_m: sig(zPicked, 6), unit: "dB of its peak, per unit wavelength", ...spectrumOut(grid, s, range, points) };
+    if (kind === "time") return { ...head, z_m: sig(zPicked, 6), unit: "W (peak in each column)", delay_ps: Array.from(timeAxis2, (x) => sig(x, 6)), power_W: timeRow(s).map((v) => sig(v, 5)) };
+    fft.forwardTo(s.re, s.im, 0, tr, ti, 0);
+    let lo = n, hi = -1;
+    let pmax = 0;
+    for (let j = 0; j < n; j++) pmax = Math.max(pmax, tr[j] * tr[j] + ti[j] * ti[j]);
+    for (let j = 0; j < n; j++) if (tr[j] * tr[j] + ti[j] * ti[j] > pmax * 1e-5) {
+      lo = Math.min(lo, j);
+      hi = Math.max(hi, j);
+    }
+    const t0 = Math.max(grid.t[0], grid.t[lo] - 0.2), t1 = Math.min(grid.t[n - 1], grid.t[hi] + 0.2);
+    const delays = Float64Array.from({ length: nd }, (_, i) => t0 + (i + 0.5) * (t1 - t0) / nd);
+    const sg = spectrogram(grid, tr, ti, { gateFwhmPs: gate, delaysPs: delays, window: sgWindow });
+    let smax = 0;
+    for (const v of sg.values) smax = Math.max(smax, v);
+    return {
+      ...head,
+      z_m: sig(zPicked, 6),
+      gate_fwhm_fs: gate * 1e3,
+      delay_ps: Array.from(delays, (x) => sig(x, 6)),
+      wavelength_nm: keep.map((k) => sig(nm2(grid.omegaRef + sg.offsets[k]), 6)),
+      unit: "dB of the spectrogram's peak (per unit frequency); rows are delays, columns wavelengths",
+      level_db: Array.from({ length: nd }, (_, i) => keep.map((k) => db(sg.values[i * sg.m + k], smax)))
+    };
+  })
+};
+var runEnsemble = {
+  name: "run_ensemble",
+  title: "Run an ensemble of noise realisations",
+  description: `Runs a request M times, realisation i with one photon per mode (or half a photon, Wigner) of noise from seed + i, each on its own (computed as the app's Ensemble screen computes them for the same seed, with one save plane each; the results agree to rounding, but the SHA-256 differs between this server and a browser, whose JavaScript engines round the setup's functions differently). Returns |g12|(\u03BB) on at most 512 points, its spectrally weighted mean and the median above \u221240 dB, the estimator's floor for M (what incoherent light would read), the spread of the shot spectra (mean, lowest and highest level per wavelength), the trust flags of every realisation, and the ensemble's SHA-256. Limits: M \u2264 ${LIMITS.maxRealisations} and ${LIMITS.timeoutSeconds} s per call, estimated from the first realisation; over them it is refused with the app's link.`,
+  inputSchema: {
+    type: "object",
+    properties: {
+      request: REQUEST_SCHEMA,
+      realisations: { type: "integer", minimum: 2, description: `M (default 20, as SPEC \xA73.6); at most ${LIMITS.maxRealisations}.` },
+      seed: { type: "integer", minimum: 0, description: "Seed of realisation 0 (default: the request's noise.seed, else 7)." },
+      noise: { type: "string", enum: ["one-photon", "half-photon"], description: "Default: the request's noise.model, else one-photon." },
+      points: { type: "integer", minimum: 16, maximum: LIMITS.spectrumPoints }
+    },
+    required: ["request"]
+  },
+  annotations: { readOnlyHint: true, openWorldHint: false },
+  requestOf,
+  call: guarded((args2) => {
+    const { noise: requestNoise, ...base } = readRequest(args2.request);
+    const m = num(args2, "realisations", { min: 2, integer: true, default: 20 });
+    if (m > LIMITS.maxRealisations) throw new Refusal(`${m} realisations asked; the limit is ${LIMITS.maxRealisations}.`, permalink(base, "ensemble"));
+    const seed = num(args2, "seed", { min: 0, max: 2 ** 31, integer: true, default: requestNoise?.seed ?? 7 });
+    const model = choice(args2, "noise", ["one-photon", "half-photon"], requestNoise?.model ?? "one-photon");
+    const points = num(args2, "points", { min: 16, max: LIMITS.spectrumPoints, integer: true, default: LIMITS.spectrumPoints });
+    const deadline = deadlineFromNow();
+    const link = permalink(base, "ensemble");
+    const t0 = Date.now();
+    let acc = null, grid = null, range = [0, 0];
+    let shots = [];
+    const flags = [], steps = [];
+    let axis = null;
+    for (let i = 0; i < m; i++) {
+      const r = normalizeRequest({ ...base, noise: { model, seed: seed + i } });
+      const setup = setupFor(r);
+      if (i === 0) {
+        checkGrid(setup, "ensemble");
+        grid = setup.grid;
+        acc = new CoherenceAccumulator(grid.n);
+        range = displayOf(setup);
+        axis = spectrumAxis(grid, range[0], range[1], points);
+      }
+      const run = runSetup(setup, { deadline, view: "ensemble", nsave: 1 });
+      if (i === 0) {
+        const projected = (Date.now() - t0) / 1e3 * m;
+        if (projected > LIMITS.timeoutSeconds) {
+          throw new Refusal(`${m} realisations would take about ${Math.round(projected)} s here (one took ${run.seconds.toFixed(1)} s); the limit is ${LIMITS.timeoutSeconds} s per call. Ask for fewer realisations, or run them in the app's Ensemble screen.`, link);
+        }
+      }
+      acc.add(run.result.output.re, run.result.output.im);
+      const sp = new Float32Array(points);
+      resampleSpectrum(axis, run.result.output.re, run.result.output.im, sp);
+      shots.push(sp);
+      flags.push(run.trust.worst);
+      steps.push(run.result.steps);
+    }
+    const { g12, meanPower } = acc.result();
+    const s = summariseCoherence(grid, g12, meanPower, m);
+    const g = new Float32Array(points);
+    resampleWeighted(axis, g12, meanPower, g);
+    let peak = 0;
+    const mean = new Float64Array(points);
+    for (const sp of shots) for (let c2 = 0; c2 < points; c2++) mean[c2] += sp[c2] / m;
+    for (const v of mean) peak = Math.max(peak, v);
+    const lowest = Array.from({ length: points }, (_, c2) => db(Math.min(...shots.map((sp) => sp[c2])), peak));
+    const highest = Array.from({ length: points }, (_, c2) => db(Math.max(...shots.map((sp) => sp[c2])), peak));
+    let sq = 0, cnt = 0;
+    for (let c2 = 0; c2 < points; c2++) {
+      if (!(mean[c2] > peak * 1e-4)) continue;
+      for (const sp of shots) {
+        const d = 10 * Math.log10(Math.max(sp[c2], 1e-300) / mean[c2]);
+        sq += d * d;
+        cnt++;
+      }
+    }
+    shots = [];
+    const worst = flags.includes("red") ? "red" : flags.includes("amber") ? "amber" : "green";
+    return {
+      request: base,
+      realisations: m,
+      seed,
+      noise: model,
+      kernel: getKernel().name,
+      seconds: sig((Date.now() - t0) / 1e3, 3),
+      steps: { min: Math.min(...steps), max: Math.max(...steps) },
+      coherence: {
+        weighted_mean: sig(s.weightedMean, 5),
+        median_above_minus40dB: sig(s.median, 5),
+        span_minus40dB_nm: s.spanNm.map((x) => sig(x, 6)),
+        floor_for_M: { mean: sig(coherenceFloor(m).mean, 4), rms: sig(coherenceFloor(m).rms, 4), note: "what fully incoherent light reads with this M (SPEC \xA71.8)" },
+        wavelength_nm: Array.from(axis.lambdaNm, (x) => sig(x, 6)),
+        g12: Array.from(g, (v) => sig(v, 4))
+      },
+      shot_spread: { unit: "dB of the mean spectrum's peak, per unit wavelength", mean_db: Array.from(mean, (v) => db(v, peak)), lowest_db: lowest, highest_db: highest, rms_about_mean_db: cnt ? sig(Math.sqrt(sq / cnt), 4) : null },
+      trust: { worst, per_realisation: flags },
+      ensemble_hash: sha256Float64(acc.sumRe, acc.sumIm),
+      permalink: link
+    };
+  })
+};
+var PARAMS = [
+  "pulse.peak_power_W",
+  "pulse.energy_J",
+  "pulse.fwhm_s",
+  "pulse.wavelength_m",
+  "pulse.chirp",
+  "fibre.length_m",
+  "fibre.params.pitch_um",
+  "fibre.params.d_over_pitch",
+  "fibre.params.core_radius_um",
+  "fibre.params.na",
+  "fibre.slab.spot_radius_m",
+  "fibre.slab.qpm_period_m",
+  "fibre.slab.duty"
+];
+var METRICS = [
+  "blue_edge_-20dB_nm",
+  "red_edge_-20dB_nm",
+  "bandwidth_-20dB_nm",
+  "blue_edge_-40dB_nm",
+  "red_edge_-40dB_nm",
+  "bandwidth_-40dB_nm",
+  "soliton_centre_nm",
+  "soliton_peak_W",
+  "highest_peak_power_W",
+  "energy_out_over_in",
+  "conservation_drift",
+  "steps"
+];
+function withParam(r, path, v) {
+  const x = JSON.parse(JSON.stringify(r));
+  const [a, b, c2] = path.split(".");
+  if (c2) x[a][b] = { ...x[a][b], [c2]: v };
+  else x[a][b] = v;
+  if (path === "pulse.peak_power_W") delete x.pulse.energy_J;
+  if (path === "pulse.energy_J") delete x.pulse.peak_power_W;
+  return readRequest(x);
+}
+var sweepTool = {
+  name: "sweep",
+  title: "Sweep one parameter",
+  description: `A table of one metric against one parameter, at most ${LIMITS.sweepValues} values, each run as run_simulation would (its own grid from the chooser unless the request fixes one), with its trust flag and permalink. The time is estimated from the first value and refused over ${LIMITS.timeoutSeconds} s.`,
+  inputSchema: {
+    type: "object",
+    properties: {
+      request: REQUEST_SCHEMA,
+      parameter: { type: "string", enum: PARAMS },
+      values: { type: "array", items: { type: "number" }, minItems: 1, description: `In the parameter's SI unit; at most ${LIMITS.sweepValues}.` },
+      metric: { type: "string", enum: METRICS }
+    },
+    required: ["request", "parameter", "values", "metric"]
+  },
+  annotations: { readOnlyHint: true, openWorldHint: false },
+  requestOf,
+  call: guarded((args2) => {
+    const base = readRequest(args2.request);
+    const parameter = choice(args2, "parameter", PARAMS);
+    const metric = choice(args2, "metric", METRICS);
+    const values = args2.values;
+    if (!Array.isArray(values) || values.length < 1 || !values.every((v) => typeof v === "number" && Number.isFinite(v))) {
+      throw new InputError("values must be a non-empty array of finite numbers.");
+    }
+    if (values.length > LIMITS.sweepValues) throw new Refusal(`${values.length} values asked; the limit is ${LIMITS.sweepValues}.`, permalink(base, "bench"));
+    const reqs = values.map((v) => withParam(base, parameter, v));
+    const deadline = deadlineFromNow(), t0 = Date.now();
+    const rows = reqs.map((r, i) => {
+      const { run, peaks } = runWithPeaks(setupFor(r), deadline);
+      if (i === 0 && (Date.now() - t0) / 1e3 * reqs.length > LIMITS.timeoutSeconds) {
+        throw new Refusal(`${reqs.length} runs would take about ${Math.round((Date.now() - t0) / 1e3 * reqs.length)} s here (the first took ${run.seconds.toFixed(1)} s). Ask for fewer values.`, permalink(r, "bench"));
+      }
+      const m = metricsOf(run, peaks);
+      const e20 = m.edges_nm["-20dB"], e40 = m.edges_nm["-40dB"];
+      const value = {
+        "blue_edge_-20dB_nm": e20[0],
+        "red_edge_-20dB_nm": e20[1],
+        "bandwidth_-20dB_nm": sig(e20[1] - e20[0], 6),
+        "blue_edge_-40dB_nm": e40[0],
+        "red_edge_-40dB_nm": e40[1],
+        "bandwidth_-40dB_nm": sig(e40[1] - e40[0], 6),
+        soliton_centre_nm: m.solitons[0]?.centre_nm ?? null,
+        soliton_peak_W: m.solitons[0]?.peak_W ?? null,
+        highest_peak_power_W: m.highest_peak_power_W,
+        energy_out_over_in: m.energy_out_over_in,
+        conservation_drift: m.conservation_drift,
+        steps: m.steps
+      };
+      return { [parameter]: values[i], [metric]: value[metric], trust: run.trust.worst, grid_n: run.setup.grid.n, permalink: permalink(r) };
+    });
+    return { request: base, parameter, metric, kernel: getKernel().name, seconds: sig((Date.now() - t0) / 1e3, 3), table: rows };
+  })
+};
+var validationTool = {
+  name: "get_validation_report",
+  title: "The validation report",
+  description: `Runs the validation cases of SPEC \xA73 on this server's build (the code the app runs) and reports each row: the measured value, the SPEC's expectation, pass or fail. \xA73.6 (coherence, 40 realisations) does not fit a call; its entry says so and the app's report runs it. Pass \`cases\` to run some (ids "3.1" \u2026 "3.7").`,
+  inputSchema: { type: "object", properties: { cases: { type: "array", items: { type: "string" }, description: "Case ids; default all." } } },
+  annotations: { readOnlyHint: true, openWorldHint: false },
+  call: guarded((args2) => {
+    const ids = args2.cases === void 0 ? null : args2.cases;
+    if (ids !== null && (!Array.isArray(ids) || !ids.every((x) => typeof x === "string"))) throw new InputError("cases must be an array of case ids.");
+    const known = [...VALIDATION_CASES.map((c2) => c2.id), "3.6"];
+    for (const id of ids ?? []) if (!known.includes(id)) throw new InputError(`unknown case "${id}"; the cases are ${known.join(", ")}.`);
+    const pick = VALIDATION_CASES.filter((c2) => !ids || ids.includes(c2.id));
+    const budget = pick.reduce((a, c2) => a + c2.estimateSeconds, 0);
+    if (budget > LIMITS.validationSeconds) throw new Refusal(`these cases are estimated at ${budget} s (the limit for one call is ${LIMITS.validationSeconds} s); ask for fewer.`, `${APP_URL}/?report=validation`);
+    const k = getKernel(), t0 = Date.now();
+    const results = pick.map((c2) => {
+      const r = c2.run(k);
+      return { id: r.id, section: r.section, title: r.title, pass: r.pass, seconds: sig(r.seconds, 3), rows: r.rows.map((x) => ({ ...x, value: sig(x.value, 7) })) };
+    });
+    const coherence = !ids || ids.includes("3.6") ? [{ id: "3.6", section: "\xA73.6", title: "Coherence (50 fs against 150 fs, 20 realisations each)", pass: null, skipped: `40 realisations do not fit the ${LIMITS.timeoutSeconds} s of a call; the app's validation report runs them in the browser: ${APP_URL}/?report=validation` }] : [];
+    return {
+      kernel: k.name,
+      seconds: sig((Date.now() - t0) / 1e3, 3),
+      all_pass: results.every((r) => r.pass),
+      cases: [...results, ...coherence]
+    };
+  })
+};
+var EMAIL = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/;
+var ReportLimiter = class {
+  hits = /* @__PURE__ */ new Map();
+  allow(key, now = Date.now()) {
+    const recent = (this.hits.get(key) ?? []).filter((t) => now - t < 3600 * 1e3);
+    const ok = recent.length < 5;
+    if (ok) recent.push(now);
+    this.hits.set(key, recent);
+    return ok;
+  }
+};
+var reportLimiter = new ReportLimiter();
+var reportTool = {
+  name: "report_problem",
+  title: "Report a problem",
+  description: "Sends the maintainer a report about a result that looks wrong: one that disagrees with a published value, an independent calculation or another tool, a unit, a limit, or a missing caveat. Say what you expected, why (a source or your calculation) and what the tool gave; include the arguments or the permalink. Don't include personal data; contact is optional and only used to reply.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      tool: { type: "string", description: 'The tool whose result is in question, or "general".' },
+      message: { type: "string", minLength: 10, maxLength: 4e3, description: "What is wrong and why you think so." },
+      arguments: { type: "object", description: "The arguments of the call that shows the problem." },
+      permalink: { type: "string", description: `A permalink from a result (${APP_URL}/?view=\u2026&r=\u2026).` },
+      contact: { type: "string", maxLength: 200, description: "Optional e-mail address for a reply." }
+    },
+    required: ["tool", "message"]
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+  inline: true,
+  async call(args2, ctx) {
+    const names = ["general", ...tools.map((t) => t.name)];
+    if (typeof args2.tool !== "string" || !names.includes(args2.tool)) return fail(`tool must be one of ${names.join(", ")}.`);
+    const message = typeof args2.message === "string" ? args2.message.trim() : "";
+    if (message.length < 10 || message.length > 4e3) return fail("message must be 10 to 4000 characters.");
+    const argText = args2.arguments === void 0 ? "" : JSON.stringify(args2.arguments);
+    if (argText.length > 4e3) return fail("arguments are too long (4000 characters of JSON at most).");
+    const link = typeof args2.permalink === "string" ? args2.permalink.trim() : "";
+    if (link && !link.startsWith(`${APP_URL}/`)) return fail(`permalink must be a link to ${APP_URL}.`);
+    if (link.length > 4e3) return fail("permalink is too long.");
+    const contact = typeof args2.contact === "string" ? args2.contact.trim() : "";
+    if (contact && (contact.length > 200 || !EMAIL.test(contact))) return fail("contact must be an e-mail address (or left out).");
+    if (!ctx.sendReport) {
+      return fail(`Reports can't be sent from this deployment. Please open an issue at ${REPO_URL}/issues with the message, the arguments and the permalink.`);
+    }
+    if (!reportLimiter.allow(ctx.ip)) return fail("Too many reports from this address; please try again in an hour.");
+    const sent = await ctx.sendReport({ tool: args2.tool, message, arguments: argText, permalink: link, contact });
+    if (!sent.ok) return fail(`The report couldn't be sent just now. Please try again later or open an issue at ${REPO_URL}/issues.`);
+    return { ok: true, data: { sent: true, note: "Thank you; the report was sent to the maintainer." } };
+  }
+};
+var tools = [
+  listFibres,
+  getFibre,
+  listPresets,
+  getPreset,
+  analyseScalesTool,
+  runSimulation,
+  getRunData,
+  runEnsemble,
+  sweepTool,
+  validationTool,
+  reportTool
+];
+var DUDLEY = normalizeRequest(DUDLEY_REQUEST);
+
+// src/worker.ts
+var { name, args, wasmFile: wasmFile2 } = workerData;
+if (wasmFile2) useWasmFile(wasmFile2);
+var tool = tools.find((t) => t.name === name);
+(async () => {
+  if (!tool) throw new Error(`no tool ${name}`);
+  return tool.call(args, { ip: "worker" });
+})().then(
+  (result) => parentPort.postMessage({ result }),
+  (err) => parentPort.postMessage({ error: err instanceof Error ? err.stack ?? err.message : String(err) })
+);

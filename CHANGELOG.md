@@ -9,6 +9,9 @@ Changes that alter a number or a statement on the site. Code-only changes are in
   at `/lattice/mcp` (twelve tools: band structures, gap maps, isofrequency contours, slab transmission, the
   low-contrast spatial filter, validation cases, `report_problem`). Its problem reports reach the same inbox as the
   site's, marked "Lattice MCP".
+- **Continuum** (supercontinuum generation): the simulator's MCP server is served at `/continuum/mcp` (eleven tools:
+  fibres and presets, scale analysis, single runs, coherence ensembles, sweeps, validation cases, `report_problem`),
+  and its home-page card says so. Its problem reports are marked "Continuum MCP".
 
 ### Changed
 - **Adaptive optics** (`/imaging/adaptive-optics`): the fitting-error coefficient for piston + tip-tilt mirror segments
