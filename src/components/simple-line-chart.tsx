@@ -6,7 +6,7 @@ import { useElementWidth } from "@/hooks/use-element-width";
 import ChartLegend from "./chart-legend";
 import { ChartActions, ChartHover, type HoverSeries, type PlotBox } from "./chart-hover";
 import { SCOPE, SERIES, seriesColors } from "./chart-colors";
-import { TICK_FONT, formatTick, formatValue, labelStride, labelWidth, niceTicks, plotValue, splitAtGaps, tickCount } from "./chart-axes";
+import { TICK_FONT, flatRange, formatTick, formatValue, labelStride, labelWidth, niceTicks, plotValue, splitAtGaps, tickCount } from "./chart-axes";
 
 /** A point; `y: null` is a gap, where the line breaks. */
 type Point = { x: number; y: number | null };
@@ -26,13 +26,11 @@ const DEFAULT_WIDTH = 900;
 // Rounded to 0.01 px: Node (prerender) and Chrome can differ by 1 ulp, a hydration mismatch at full precision.
 const px = (v: number) => Math.round(v * 100) / 100;
 
-/** [min, max] of an axis in plotted units (log10 on a log axis); a single value gets ±half a decade or ±10 %. */
+/** [min, max] of an axis in plotted units (log10 on a log axis); a single value or a flat line gets ±half a decade or ±10 %. */
 function extent(values: number[], scale: AxisScale): [number, number] {
-  const s = values.map((v) => (scale === "log" ? Math.log10(v) : v));
-  const lo = Math.min(...s), hi = Math.max(...s);
-  if (hi > lo) return [lo, hi];
-  const d = scale === "log" ? 0.5 : Math.abs(lo) * 0.1 || 1;
-  return [lo - d, hi + d];
+  const log = scale === "log";
+  const [lo, hi] = flatRange(Math.min(...values), Math.max(...values), log);
+  return log ? [Math.log10(lo), Math.log10(hi)] : [lo, hi];
 }
 
 /**

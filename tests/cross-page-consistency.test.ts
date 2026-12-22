@@ -28,6 +28,11 @@ const QUARTZ = { wavelength: 589 };
 
 /** [quantity, relative tolerance, members] */
 const SETS: readonly (readonly [string, number, readonly Member[]])[] = [
+  // The Raman gain is 1/λ-scaled on one page and an input rounded to three digits on the other.
+  ["SRS threshold, 80 km of SMF at 1550 nm", 1e-3, [
+    ["/fiber-optics/srs-threshold", { fiberLength: 80 }, "thresholdCopolarized"],
+    ["/fiber-optics/nonlinear-effects", {}, (si) => 10 ** (si.srsThreshold / 10) * 1e-3], // dBm
+  ]],
   ["Airy FWHM, NA 0.95, 550 nm", 1e-9, [
     ["/imaging/airy-disk", { na: 0.95 }, "fwhm"],
     ["/imaging/psf-calculator", { na: 0.95, refractiveIndex: 1 }, "lateralFwhm"],

@@ -15,7 +15,7 @@ export default defineSchema({
     { key: "fiberLength", label: "Fibre length", unit: "km", toSI: 1e3, siUnit: "m", default: 10, min: 0.001, max: 10000 },
     { key: "effectiveArea", label: "Effective area A_eff", unit: "µm²", toSI: 1e-12, siUnit: "m²", default: 80, min: 1, max: 1000 },
     { key: "loss", label: "Attenuation", unit: "dB/km", toSI: 1, siUnit: "dB/km", default: 0.2, min: 0, max: 10 },
-    { key: "ramanGain", label: "Peak Raman gain g_R at the pump wavelength", unit: "m/W", toSI: 1, siUnit: "m/W", default: 6.5e-14, min: 1e-15, max: 1e-12 },
+    { key: "ramanGain", label: "Peak Raman gain g_R at the pump wavelength", unit: "m/W", toSI: 1, siUnit: "m/W", default: 6.45e-14, min: 1e-15, max: 1e-12 },
     { key: "ramanShift", label: "Raman shift", unit: "THz", toSI: 1e12, siUnit: "Hz", default: 13.2, min: 0, max: 200 },
   ],
   outputs: [
@@ -40,12 +40,12 @@ export default defineSchema({
   },
   checks: [
     {
-      // Defaults: α = 0.2 dB/km = 4.60517e-5 /m, L = 10 km: L_eff = (1 − e^(−αL))/α = 8013.65944 m; A_eff = 80 µm², g_R = 6.5e-14 m/W;
+      // Default span with g_R = 6.5e-14: α = 0.2 dB/km = 4.60517e-5 /m, L = 10 km: L_eff = (1 − e^(−αL))/α = 8013.65944 m; A_eff = 80 µm², g_R = 6.5e-14 m/W;
       // P_th = 16 K A_eff/(g_R L_eff): K = 1: 2.45734272 W, K = 2: 4.91468544 W.
       // Stokes: 1/λ_s = 1/1550 nm − 13.2 THz/c ⇒ λ_s = 1663.53138 nm; g_R(1550 nm) = 1e-13·(1 µm/1550 nm) = 6.4516129e-14 m/W.
       source: SMITH,
       basis: "computed",
-      inputs: {},
+      inputs: { ramanGain: 6.5e-14 },
       expect: {
         effectiveLength: 8.013659443958735, thresholdCopolarized: 2.457342719642666, thresholdStandard: 4.914685439285332,
         stokesWavelength: 1663.5313820207748, ramanGainAtPump: 6.451612903225806e-14,

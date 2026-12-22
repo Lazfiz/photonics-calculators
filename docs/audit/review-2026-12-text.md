@@ -92,5 +92,5 @@ Everything else agrees, or differs for a reason the page gives:
   would touch most page-clients.
 - interference-conditions writes the path difference 2nd, which can be read as "second". Standard notation.
 - srs-threshold's default Raman gain could follow the 1/λ rule (6.45 × 10⁻¹⁴ at 1550 nm). That moves the default
-  result by 0.75 %, so it is left to the owner.
+  result by 0.75 %, so it is left to the owner. (Approved and changed in `review-2026-12-browser.md`.)
 - The A11 limit stays unverified until someone reads EN 60825-1:2014/A11:2021.

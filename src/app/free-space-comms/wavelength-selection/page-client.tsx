@@ -79,9 +79,9 @@ export default function WavelengthSelectionPage() {
         </div>
         <div className="bg-module border border-seam rounded-lg p-4">
           <ChartPanel bare data={plotData} layout={{
-            polar: { radialaxis: { visible: true, range: [0, 100], color: "#9ca3af", gridcolor: "#374151" } },
+            polar: { bgcolor: "transparent", radialaxis: { visible: true, range: [0, 100], color: "#9ca3af", gridcolor: "#374151" } },
             paper_bgcolor: "transparent", plot_bgcolor: "transparent",
-            margin: { t: 30, r: 20, b: 20, l: 20 }, font: { color: "#9ca3af", size: 10 },
+            margin: { t: 30, r: 65, b: 20, l: 65 }, font: { color: "#9ca3af", size: 10 },
             legend: { x: 0.5, y: -0.1, orientation: "h", font: { size: 10 } },
             showlegend: true,
           }} />

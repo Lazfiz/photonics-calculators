@@ -109,7 +109,7 @@ export default function FiberTaperPage() {
           label="Waist Diameter"
           value={fmtDia(2 * calc.shape.waistRadius * 1e6)}
 
-          subtext={`taper ratio r₀/r_w = ${fmt(1 / calc.ratio, 3)}; core Ø there ${fmt(calc.coreWaist_um, 2, " µm")}`}
+          subtext={`taper ratio r₀/r_w = ${1 / calc.ratio < 1e5 ? fmt(1 / calc.ratio, 3) : (1 / calc.ratio).toExponential(2)}; core Ø there ${fmt(calc.coreWaist_um, 2, " µm")}`}
         />
         <ResultCard
           label="Taper Lengths"

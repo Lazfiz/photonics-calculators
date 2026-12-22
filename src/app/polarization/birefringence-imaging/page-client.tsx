@@ -215,7 +215,7 @@ export default function BirefringenceImagingPage() {
         <ValidatedNumberInput label="Plate thickness d (mm)" value={dIn} onChange={setThick} min={0.1} max={100} step="0.5" />
         <ValidatedNumberInput label="Stress-optic coefficient C (TPa⁻¹)" value={CIn} onChange={setC} min={0.01} max={100} step="0.01" />
       </div>
-      <p className="text-xs text-legend-3 mb-4">C = {C_NBK7_TPA} TPa⁻¹ is N-BK7 (Schott). The image uses the polarizer, analyzer, wavelength and compensator above; the field spans ±4a.</p>
+      <p className="text-xs text-legend-3 mb-4">C = {C_NBK7_TPA} TPa⁻¹ is N-BK7 (Schott). The image uses the polarizer, analyzer, wavelength and compensator above; the field spans ±4a, {Number((8e3 * a).toPrecision(4))} mm across. The pattern scales with the hole, so a changes only this width.</p>
       <div className="mb-4"><Toggle label="Light" value={white ? "white" : "mono"} options={[["mono", `Monochromatic, ${fix(lambda_nm, 0)} nm`], ["white", "White (D65)"]]} onChange={setLight} /></div>
       <div className="bg-module border border-seam rounded-lg p-4">
         <RgbaCanvas rgba={image.rgba} size={image.N} stale={deferred !== stressParams}

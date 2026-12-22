@@ -100,7 +100,7 @@ export default function AttenuationPage() {
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
           xaxis: { title: "Wavelength (nm)", gridcolor: "#374151" },
-          yaxis: { title: "Attenuation (dB/km)", gridcolor: "#374151", type: "log", range: [-3, Math.log10(yTop)] },
+          yaxis: { title: "Attenuation (dB/km)", gridcolor: "#374151", type: "log", range: [1e-3, yTop] },
           legend: { x: 0.55, y: 0.98 },
           margin: { t: 20, r: 30, b: 50, l: 70 }, height: 380,
         }} />

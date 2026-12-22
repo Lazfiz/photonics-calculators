@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -7,7 +9,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import SimpleChart from "../src/components/simple-chart";
 import SimpleLineChart from "../src/components/simple-line-chart";
 import {
-  chartCsv, fileStem, formatTick, formatValue, labelStride, niceTicks, plotlyCsv, plotValue, splitAtGaps, tickCount, xCategories,
+  chartCsv, fileStem, flatRange, formatTick, formatValue, labelStride, niceTicks, plotlyCsv, plotValue, splitAtGaps, tickCount, xCategories,
 } from "../src/components/chart-axes";
 import ChartPlaceholder from "../src/components/chart-placeholder";
 import { hoverRows } from "../src/components/chart-hover";
@@ -51,6 +53,43 @@ test("formatTick: neighbouring labels differ", () => {
   assert.deepEqual(label(0, 0.003), ["0", "5e-4", "1.0e-3", "1.5e-3", "2.0e-3", "2.5e-3", "3.0e-3"]);
   const log = niceTicks(1, 1e6, 6, true); // > 4 decades: decades only
   assert.deepEqual(log.map((v) => formatTick(v, log)), ["1", "10", "100", "1.0k", "10.0k", "100.0k", "1.0M"]);
+});
+
+// Browser run over all pages, 2026-12: 30 decades at phone width printed their labels on top of each other, a value of
+// 1e31 read "9.999999999999999e+24M", and a flat line had no ticks or ticks such as "4.257999496094732e-2".
+test("wide log axes, huge values and flat lines keep short, separate tick labels", () => {
+  const exponents = (min: number, max: number, count: number) => niceTicks(min, max, count, true).map((v) => Math.round(Math.log10(v)));
+  assert.deepEqual(exponents(1e-30, 1, 4), [-28, -24, -20, -16, -12, -8, -4, 0]);
+  assert.ok(niceTicks(1e-300, 1, 3, true).length <= 7);
+  const wide = niceTicks(1, 1e31, 6, true);
+  assert.deepEqual(wide.map((v) => formatTick(v, wide)).slice(-2), ["1.0e+27", "1.0e+30"]);
+  const huge = niceTicks(0, 1.2e31, 6, false);
+  assert.ok(huge.map((v) => formatTick(v, huge)).every((s) => s.length <= 7), huge.map((v) => formatTick(v, huge)).join(" "));
+  const near = niceTicks(5e9, 5.004e9, 6, false); // the digits the step needs
+  assert.equal(new Set(near.map((v) => formatTick(v, near))).size, near.length);
+
+  assert.deepEqual(flatRange(0, 5, false), [0, 5]);
+  assert.deepEqual(flatRange(0, 0, false), [-1, 1]);
+  assert.deepEqual(flatRange(10, 10, true).map((v) => +v.toFixed(3)), [3.162, 31.623]);
+  const [lo, hi] = flatRange(4.257999496094732e-2, 4.257999496094734e-2, false);
+  const flat = niceTicks(lo, hi, 6, false).map((v, _, t) => formatTick(v, t));
+  assert.ok(flat.length > 1 && flat.every((s) => s.length <= 7), flat.join(" "));
+  const html = renderToStaticMarkup(createElement(SimpleLineChart, {
+    title: "Reflectance", xLabel: "Wavelength (nm)", yLabel: "R (%)",
+    series: [{ name: "R", color: "#60a5fa", points: [400, 500, 600].map((x, i) => ({ x, y: 4.25799949609473 + i * 1e-15 })) }],
+  }));
+  assert.doesNotMatch(html, /4\.2579994/);
+});
+
+// SimpleChart's `range` is in data units on a log axis too. Attenuation passed Plotly's exponents (−3 …), so its axis
+// ran down to 1e-300 and the spectrum was a flat line at the top.
+test("no page gives a log axis a range of exponents", () => {
+  const files = readdirSync("src/app", { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith("page-client.tsx"));
+  assert.ok(files.length > 400);
+  for (const f of files) {
+    const s = readFileSync(join("src/app", f), "utf8");
+    assert.doesNotMatch(s, /range: \[[^\]]*Math\.log10/, f);
+  }
 });
 
 // Bar charts with category labels (Mueller Stokes S₀–S₃, IR materials, crystals) rendered nothing: x went through

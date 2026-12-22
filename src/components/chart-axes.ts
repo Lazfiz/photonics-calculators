@@ -24,17 +24,19 @@ export function dashArray(dash?: string): string | undefined {
 /**
  * Axis ticks over [min, max]. Linear: about `count` ticks at a step of 1, 2, 5 or 10 × 10^k (the first
  * not below (max − min)/count), each computed as k·step so rounding doesn't accumulate. Log: the decades,
- * plus 2× and 5× when the axis spans at most min(4, count − 2) decades (a narrow axis keeps the decades only).
+ * plus 2× and 5× when the axis spans at most min(4, count − 2) decades (a narrow axis keeps the decades only), or
+ * every 2nd, 3rd … decade when there are more than 2·count of them.
  */
 export function niceTicks(min: number, max: number, count: number, log: boolean): number[] {
   if (log) {
     const lo = Math.ceil(Math.log10(Math.max(min, LOG_FLOOR)));
     const hi = Math.floor(Math.log10(Math.max(max, LOG_FLOOR)));
     const minors = hi - lo <= Math.min(4, count - 2);
+    const every = Math.max(1, Math.ceil((hi - lo + 1) / (2 * count)));
     const ticks: number[] = [];
     // From the decade below lo, so a range starting mid-decade (180 → 20 000) still gets its 200 and 500.
     for (let p = lo - 1; p <= hi; p++) {
-      if (p >= lo) ticks.push(Math.pow(10, p));
+      if (p >= lo && p % every === 0) ticks.push(Math.pow(10, p));
       if (minors) { ticks.push(2 * Math.pow(10, p)); ticks.push(5 * Math.pow(10, p)); }
     }
     return ticks.filter(t => t >= min * 0.9 && t <= max * 1.1);
@@ -54,6 +56,18 @@ export function niceTicks(min: number, max: number, count: number, log: boolean)
 }
 
 /**
+ * [min, max] of a value axis. A flat line (its spread is rounding noise) gets ±10 % of its value, ±1 around 0 or, on a log
+ * axis, half a decade each way, so its ticks don't spell out that noise.
+ */
+export function flatRange(min: number, max: number, log: boolean): [number, number] {
+  const size = Math.max(Math.abs(min), Math.abs(max));
+  if (max - min > 1e-9 * size) return [min, max];
+  if (log) return [min / Math.sqrt(10), max * Math.sqrt(10)];
+  const mid = (min + max) / 2, d = 0.1 * size || 1;
+  return [mid - d, mid + d];
+}
+
+/**
  * How many ticks an axis of `px` pixels holds: one per `spacing` px, 3 to 8. With the default spacings a 620 px
  * desktop plot gets the 6 ticks the charts always had, and a 250 px phone plot 3.
  */
@@ -68,19 +82,15 @@ export function tickCount(px: number, spacing: number): number {
  */
 export function formatTick(v: number, ticks: readonly number[]): string {
   const step = ticks.length > 1 ? Math.abs(ticks[1] - ticks[0]) : NaN;
-  const linear = ticks.length < 3 || Math.abs(ticks[2] - ticks[1] - (ticks[1] - ticks[0])) <= 1e-9 * step;
-  if (!linear || !(step > 0)) {
-    if (Math.abs(v) >= 1e6) return (v / 1e6).toFixed(1) + "M";
-    if (Math.abs(v) >= 1e3) return (v / 1e3).toFixed(1) + "k";
-    if (Math.abs(v) < 0.01 && v !== 0) return v.toExponential(1);
-    return Number.isInteger(v) ? v.toString() : v.toFixed(2);
-  }
-  if (Math.abs(v) >= 1e6 && step >= 1e5) return (v / 1e6).toFixed(1) + "M";
-  if (Math.abs(v) >= 1e3 && step >= 100) return (v / 1e3).toFixed(1) + "k";
-  if (v === 0) return "0";
+  const linear = step > 0 && (ticks.length < 3 || Math.abs(ticks[2] - ticks[1] - (ticks[1] - ticks[0])) <= 1e-9 * step);
+  const size = Math.abs(v), coarsest = linear ? step : Infinity;
   const decade = (x: number) => Math.floor(Math.log10(x) + 1e-9);
-  if (step < 0.01) return v.toExponential(Math.max(0, decade(Math.abs(v)) - decade(step)));
-  return v.toFixed(Math.max(0, -decade(step)));
+  if (v === 0) return "0";
+  if (size >= 1e9 && coarsest >= 1e5) return v.toExponential(linear ? Math.max(1, decade(size) - decade(step)) : 1);
+  if (size >= 1e6 && coarsest >= 1e5) return (v / 1e6).toFixed(1) + "M";
+  if (size >= 1e3 && coarsest >= 100) return (v / 1e3).toFixed(1) + "k";
+  if (!linear) return size < 0.01 ? v.toExponential(1) : Number.isInteger(v) ? v.toString() : v.toFixed(2);
+  return step < 0.01 ? v.toExponential(Math.max(0, decade(size) - decade(step))) : v.toFixed(Math.max(0, -decade(step)));
 }
 
 /** Estimated rendered width of a label in px (≈ 0.6 em per character in the UI sans font; errs wide). */

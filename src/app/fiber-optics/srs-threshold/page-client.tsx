@@ -19,7 +19,7 @@ export default function SRSThresholdPage() {
   const [fiberLength, setFiberLength] = useURLState("fiberLength", 10); // km
   const [effectiveArea, setEffectiveArea] = useURLState("effectiveArea", 80); // μm²
   const [loss, setLoss] = useURLState("loss", 0.2); // dB/km
-  const [ramanGain, setRamanGain] = useURLState("ramanGain", 6.5e-14); // m/W
+  const [ramanGain, setRamanGain] = useURLState("ramanGain", 6.45e-14); // m/W
   const [ramanShift, setRamanShift] = useURLState("ramanShift", 13.2); // THz
 
   const results = useMemo(() => {

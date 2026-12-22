@@ -40,7 +40,7 @@ function Toggle<T extends string>({ label, value, options, onChange }: { label: 
   );
 }
 
-const PAD = { left: 56, right: 12, top: 12, bottom: 42 };
+const PAD = { left: 70, right: 12, top: 12, bottom: 42 };
 
 /** A plot frame of the container's width and the given height; x and y map [0, 1] fractions to pixels. */
 function useFrame(height: number) {

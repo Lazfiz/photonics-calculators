@@ -6,7 +6,7 @@ import { useElementWidth } from "@/hooks/use-element-width";
 import ChartLegend, { type LegendItem } from "./chart-legend";
 import { ChartActions, ChartHover, type HoverSeries } from "./chart-hover";
 import {
-  LOG_FLOOR, PALETTE, TICK_FONT, dashArray, formatTick, formatValue, labelStride, labelWidth, niceTicks, plotValue, splitAtGaps,
+  LOG_FLOOR, PALETTE, TICK_FONT, dashArray, flatRange, formatTick, formatValue, labelStride, labelWidth, niceTicks, plotValue, splitAtGaps,
   tickCount, xCategories,
 } from "./chart-axes";
 // Shared Plotly wrapper to prevent double-bundling
@@ -140,6 +140,9 @@ function ChartBody({ data, layout, w, title }: { data: Trace[]; layout: Record<s
   const barIndices = data.flatMap((t, i) => (t.type === "bar" ? [i] : []));
   if (!yLog && allY1.length > 0 && barIndices.some((i) => !onY2[i])) { yMin = Math.min(yMin, 0); yMax = Math.max(yMax, 0); }
   if (!y2Log && allY2.length > 0 && barIndices.some((i) => onY2[i])) { y2Min = Math.min(y2Min, 0); y2Max = Math.max(y2Max, 0); }
+
+  [yMin, yMax] = flatRange(yMin, yMax, yLog);
+  [y2Min, y2Max] = flatRange(y2Min, y2Max, y2Log);
 
   const xRange = xaxis?.range as number[] | undefined;
   const yRange = yaxis?.range as number[] | undefined;
