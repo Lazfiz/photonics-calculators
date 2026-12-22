@@ -6,11 +6,15 @@ Changes that alter a number or a statement on the site. Code-only changes are in
 
 ### Added
 - **Lattice** (photonic crystals): a card on the home page links to the Lattice simulator, and its MCP server is served
-  at `/lattice/mcp` (twelve tools: band structures, gap maps, isofrequency contours, slab transmission, the
-  low-contrast spatial filter, validation cases, `report_problem`). Its problem reports reach the same inbox as the
-  site's, marked "Lattice MCP".
+  at `/lattice/mcp` (thirteen tools: band structures, gap maps, cavity and waveguide modes, isofrequency contours, slab
+  transmission, the low-contrast spatial filter, validation cases, `report_problem`). Its problem reports reach the same
+  inbox as the site's, marked "Lattice MCP".
 
 ### Changed
+- **Lattice's MCP server** (`/lattice/mcp`): rebuilt from lattice-sim `d7d1075`. New tool `defect_modes` (a changed rod or
+  row in a photonic crystal, TM). `bands` and `gap_map` now test each gap over the whole Brillouin zone, not only on the
+  path between its corners, so a gap that closes off the path is no longer listed as complete. TE bands converge faster
+  with the plane-wave order, so their last digits change. `slab_transmission` takes TE.
 - **Adaptive optics** (`/imaging/adaptive-optics`): the fitting-error coefficient for piston + tip-tilt mirror segments
   is now κ = 0.18 (was 0.134). 0.134 was Noll's Δ₃ for a circular segment; the other two coefficients (continuous 0.28,
   piston-only 1.26) are for square cells, and 0.18 is the square-segment value printed beside them (C. Max, UCSC AY289

@@ -48,8 +48,8 @@ test("Lattice MCP: Node runtime with 60 s; initialize and tools/list round trip;
   assert.equal(init.result.serverInfo.name, "lattice");
   assert.equal(init.result.protocolVersion, "2025-06-18");
   const names = ((await rpc("tools/list")).result.tools as { name: string }[]).map((t) => t.name);
-  assert.equal(names.length, 12);
-  for (const name of ["bands", "gap_map", "slab_transmission", "get_validation_report", "report_problem"]) assert.ok(names.includes(name), name);
+  assert.equal(names.length, 13);
+  for (const name of ["bands", "gap_map", "defect_modes", "slab_transmission", "get_validation_report", "report_problem"]) assert.ok(names.includes(name), name);
   assert.equal((await GET(new Request(URL_LATTICE))).status, 405);
   assert.equal((await OPTIONS(new Request(URL_LATTICE, { method: "OPTIONS" }))).status, 204);
 });
@@ -81,6 +81,21 @@ test("Lattice MCP: slab_transmission takes cut GK on hexagonal rows (lattice-sim
   const spectrum = (result.structuredContent.spectra as { T: number[]; pwe_forbidden_a_over_lambda: number[][] }[])[0];
   assert.ok(spectrum.T.every((t) => t < 1e-3), JSON.stringify(spectrum.T));
   assert.deepEqual(spectrum.pwe_forbidden_a_over_lambda, [[0.37, 0.42]]);
+});
+
+test("Lattice MCP: defect_modes finds the missing-rod mode, and refuses a waveguide over 7 cells", async () => {
+  // The same calls and values as lattice-sim's apps/mcp/test/tools.test.ts: one monopole at 0.3757 in the TM gap of
+  // rods of epsilon 12, r = 0.2 a.
+  const crystal = { lattice: "square", radius_over_a: 0.2, eps_in: 12, eps_out: 1 };
+  const result = await call("defect_modes", { ...crystal, cells: 5 });
+  assert.notEqual(result.isError, true, result.content[0].text);
+  const modes = result.structuredContent.modes as { omega_a_over_lambda: number; angular_order: number }[];
+  assert.equal(modes.length, 1);
+  assert.ok(Math.abs(modes[0].omega_a_over_lambda - 0.3757) < 2e-4, String(modes[0].omega_a_over_lambda));
+  assert.equal(modes[0].angular_order, 0);
+  const over = await call("defect_modes", { ...crystal, defect: "waveguide", cells: 9 });
+  assert.equal(over.isError, true);
+  assert.match(over.content[0].text, /^Refused: .*at most 7 for a waveguide/);
 });
 
 /** Runs `fn` with the Resend env set and `fetch` replaced; returns the bodies posted to it. */

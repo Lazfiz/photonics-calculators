@@ -1,13 +1,13 @@
 import { createRequire as __latticeRequire } from 'node:module'; const require = __latticeRequire(import.meta.url);
 
-// apps/mcp/src/worker.ts
+// src/worker.ts
 import { existsSync, readFileSync } from "node:fs";
 import { parentPort, workerData } from "node:worker_threads";
 
-// packages/engine/src/version.ts
+// ../../packages/engine/src/version.ts
 var ENGINE_VERSION = "0.1.0";
 
-// packages/engine/src/kernel/tridiagonal.ts
+// ../../packages/engine/src/kernel/tridiagonal.ts
 function pythag(a, b) {
   const absa = Math.abs(a);
   const absb = Math.abs(b);
@@ -125,7 +125,7 @@ function bisectLowest(d, e, n, count) {
   return out;
 }
 
-// packages/engine/src/kernel/eig-herm.ts
+// ../../packages/engine/src/kernel/eig-herm.ts
 function reduce(re, im, n) {
   if (re.length < n * n || im.length < n * n) throw new RangeError(`matrix smaller than ${n} \xD7 ${n}`);
   const ar = new Float64Array(n * n);
@@ -277,7 +277,7 @@ function eigHerm(re, im, n) {
   return { values, vectorsRe, vectorsIm };
 }
 
-// packages/engine/src/kernel/eig-sym.ts
+// ../../packages/engine/src/kernel/eig-sym.ts
 function lowerCopy(a, n) {
   if (a.length < n * n) throw new RangeError(`matrix of length ${a.length} is smaller than ${n} \xD7 ${n}`);
   const w = new Float64Array(n * n);
@@ -428,7 +428,7 @@ function eigSym(a, n) {
   return { values: d, vectors };
 }
 
-// vendor/continuum/packages/engine/src/fft.ts
+// ../../vendor/continuum/packages/engine/src/fft.ts
 function isPowerOfTwo(n) {
   return Number.isInteger(n) && n >= 1 && n <= 2 ** 30 && (n & n - 1) === 0;
 }
@@ -450,9 +450,9 @@ function build(n) {
   if (!isPowerOfTwo(n)) throw new RangeError(`createFft: length must be a power of two, got ${n}`);
   const bits = Math.round(Math.log2(n));
   const radix2First = bits % 2 === 1;
-  const groups = n < 2 ? 0 : radix2First ? n / 2 : n / 4;
-  const base = new Uint32Array(groups);
-  for (let g = 0; g < groups; g++) base[g] = bitReverse(radix2First ? 2 * g : 4 * g, bits);
+  const groups2 = n < 2 ? 0 : radix2First ? n / 2 : n / 4;
+  const base = new Uint32Array(groups2);
+  for (let g = 0; g < groups2; g++) base[g] = bitReverse(radix2First ? 2 * g : 4 * g, bits);
   const q1 = n >> 2, q2 = n >> 1, q3 = 3 * (n >> 2);
   const stages = [];
   for (let m = radix2First ? 2 : 4; 4 * m <= n; m *= 4) {
@@ -468,7 +468,7 @@ function build(n) {
   }
   const firstStage = (sr, si, so, dr, di, d0) => {
     if (radix2First) {
-      for (let g = 0, o = d0; g < groups; g++, o += 2) {
+      for (let g = 0, o = d0; g < groups2; g++, o += 2) {
         const a = so + base[g], b = a + q2;
         const ar = sr[a], ai = si[a], br = sr[b], bi = si[b];
         dr[o] = ar + br;
@@ -478,7 +478,7 @@ function build(n) {
       }
       return;
     }
-    for (let g = 0, o = d0; g < groups; g++, o += 4) {
+    for (let g = 0, o = d0; g < groups2; g++, o += 4) {
       const r = so + base[g];
       const ar = sr[r], ai = si[r], br = sr[r + q2], bi = si[r + q2];
       const cr = sr[r + q1], ci = si[r + q1], dr_ = sr[r + q3], di_ = si[r + q3];
@@ -566,7 +566,7 @@ function build(n) {
   };
 }
 
-// packages/engine/src/kernel/fft2.ts
+// ../../packages/engine/src/kernel/fft2.ts
 function fft2(re, im, rows, cols, inverse = false) {
   if (re.length < rows * cols || im.length < rows * cols) throw new RangeError(`fft2: arrays smaller than ${rows} \xD7 ${cols}`);
   const fr = createFft(cols);
@@ -592,7 +592,7 @@ function fft2(re, im, rows, cols, inverse = false) {
   }
 }
 
-// packages/engine/src/kernel/cmat.ts
+// ../../packages/engine/src/kernel/cmat.ts
 function cmul(ar, ai, br, bi, n, m, p) {
   const cr = new Float64Array(n * p);
   const ci = new Float64Array(n * p);
@@ -689,7 +689,7 @@ function csolve(aRe, aIm, bRe, bIm, n, p) {
   return { re: xr, im: xi };
 }
 
-// packages/engine/src/kernel/star.ts
+// ../../packages/engine/src/kernel/star.ts
 function hcat(x, y, n) {
   const re = new Float64Array(2 * n * n);
   const im = new Float64Array(2 * n * n);
@@ -745,7 +745,7 @@ function starProduct(a, b) {
   return { n, s11, s12: { n, ...s12p }, s21: { n, ...s21p }, s22 };
 }
 
-// packages/engine/src/kernel/ts-kernel.ts
+// ../../packages/engine/src/kernel/ts-kernel.ts
 var tsKernel = Object.freeze({
   name: "ts",
   eigvalsSym,
@@ -756,7 +756,7 @@ var tsKernel = Object.freeze({
   fft2
 });
 
-// packages/engine/src/kernel/select.ts
+// ../../packages/engine/src/kernel/select.ts
 var current = tsKernel;
 function getKernel() {
   return current;
@@ -862,7 +862,7 @@ async function selectKernel(loaders) {
   return { kernel: tsKernel, rejected };
 }
 
-// packages/engine/src/lattice.ts
+// ../../packages/engine/src/lattice.ts
 function lattice(kind) {
   let a1;
   let a2;
@@ -923,7 +923,7 @@ function zonePath(kind, nPerSegment = 20) {
   return { k, distance, ticks };
 }
 
-// packages/engine/src/linalg.ts
+// ../../packages/engine/src/linalg.ts
 function invertSpd(a, n) {
   const L = new Float64Array(n * n);
   for (let j = 0; j < n; j++) {
@@ -965,7 +965,7 @@ function invertSpd(a, n) {
   return out;
 }
 
-// packages/engine/src/fourier.ts
+// ../../packages/engine/src/fourier.ts
 var J1_POINTS = 512;
 var TAU_SIN = Float64Array.from({ length: J1_POINTS }, (_, j) => Math.sin(2 * Math.PI * j / J1_POINTS));
 var TAU = Float64Array.from({ length: J1_POINTS }, (_, j) => 2 * Math.PI * j / J1_POINTS);
@@ -982,6 +982,7 @@ function cylinderCoefficient(lat, radius, vIn, vOut, gx, gy) {
   const g = Math.hypot(gx, gy);
   if (g < 1e-12) return vOut + (vIn - vOut) * f;
   const x = g * radius;
+  if (x < 1e-12) return (vIn - vOut) * f;
   return (vIn - vOut) * f * 2 * besselJ1(x) / x;
 }
 function differenceTable(lat, M, radius, vIn, vOut) {
@@ -1029,10 +1030,157 @@ function inverseEpsilon(c2, M) {
       eta[j * n + i] = v;
     }
   }
-  return { lattice: lat, M, n, gx, gy, epsilon, eta };
+  return { cylinders: c2, lattice: lat, M, n, gx, gy, epsilon, eta };
+}
+var NORMAL_GRID = 256;
+function normalField(lat, S) {
+  const rows = S / 2 + 1;
+  const c2 = new Float64Array(rows * S);
+  const s2 = new Float64Array(rows * S);
+  const x = new Float64Array(9);
+  const y = new Float64Array(9);
+  const d = new Float64Array(9);
+  const wrap = (i) => 2 * i >= S ? i / S - 1 : i / S;
+  for (let i = 0; i < rows; i++) {
+    const u = wrap(i);
+    for (let j = 0; j < S; j++) {
+      const v = wrap(j);
+      let dmin = Infinity;
+      for (let e = 0; e < 9; e++) {
+        const p = u + Math.floor(e / 3) - 1;
+        const q2 = v + e % 3 - 1;
+        x[e] = p * lat.a1[0] + q2 * lat.a2[0];
+        y[e] = p * lat.a1[1] + q2 * lat.a2[1];
+        d[e] = x[e] * x[e] + y[e] * y[e];
+        if (d[e] < dmin) dmin = d[e];
+      }
+      if (dmin < 1e-12) continue;
+      let count = 0;
+      let c3 = 0;
+      let s = 0;
+      for (let e = 0; e < 9; e++) {
+        if (d[e] >= dmin * (1 + 1e-9) + 1e-12) continue;
+        count++;
+        c3 += (x[e] * x[e] - y[e] * y[e]) / d[e];
+        s += 2 * x[e] * y[e] / d[e];
+      }
+      c2[i * S + j] = 0.5 * c3 / count;
+      s2[i * S + j] = 0.5 * s / count;
+    }
+  }
+  return [c2, s2];
+}
+function sampledTable(g, S, M) {
+  const side = 4 * M + 1;
+  const h2 = 2 * M;
+  const cos = Float64Array.from({ length: S }, (_, i) => Math.cos(2 * Math.PI * i / S));
+  const sin = Float64Array.from({ length: S }, (_, i) => Math.sin(2 * Math.PI * i / S));
+  const out = new Float64Array(side * side);
+  const cRow = new Float64Array(S / 2 + 1);
+  const sRow = new Float64Array(S / 2 + 1);
+  for (let dn = 0; dn <= h2; dn++) {
+    for (let i = 0; i <= S / 2; i++) {
+      let c2 = 0;
+      let s = 0;
+      for (let j = 0; j < S; j++) {
+        const p = dn * j % S;
+        c2 += g[i * S + j] * cos[p];
+        s += g[i * S + j] * sin[p];
+      }
+      const weight = (i === 0 || 2 * i === S ? 1 : 2) / (S * S);
+      cRow[i] = c2 * weight;
+      sRow[i] = s * weight;
+    }
+    for (let dm = -h2; dm <= h2; dm++) {
+      let v = 0;
+      for (let i = 0; i <= S / 2; i++) {
+        const p = Math.abs(dm) * i % S;
+        v += cRow[i] * cos[p] - (dm < 0 ? -1 : 1) * sRow[i] * sin[p];
+      }
+      out[(dm + h2) * side + (dn + h2)] = v;
+      out[(h2 - dm) * side + (h2 - dn)] = v;
+    }
+  }
+  return out;
+}
+function symmetricProduct(delta, p, n) {
+  const prod = new Float64Array(n * n);
+  for (let i = 0; 2 * i < n; i++) {
+    const row = prod.subarray(i * n, (i + 1) * n);
+    for (let k = 0; k < n; k++) {
+      const f = delta[i * n + k];
+      const base = k * n;
+      for (let j = 0; j < n; j++) row[j] += f * p[base + j];
+    }
+    const mirror = (n - 1 - i) * n;
+    if (mirror !== i * n) for (let j = 0; j < n; j++) prod[mirror + n - 1 - j] = row[j];
+  }
+  const out = new Float64Array(n * n);
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j <= i; j++) {
+      const v = 0.5 * (prod[i * n + j] + prod[j * n + i]);
+      out[i * n + j] = v;
+      out[j * n + i] = v;
+    }
+  }
+  return out;
+}
+function invertBlocks(a, b, d, n) {
+  const c2 = (n - 1) / 2;
+  const xx = new Float64Array(n * n);
+  const yy = new Float64Array(n * n);
+  const xy = new Float64Array(n * n);
+  for (const sign of [1, -1]) {
+    const m = sign > 0 ? c2 + 1 : c2;
+    if (m === 0) continue;
+    const scale = (i) => i === c2 ? Math.SQRT1_2 : 1;
+    const full = new Float64Array(4 * m * m);
+    const put = (block2, row, col) => {
+      for (let i = 0; i < m; i++) {
+        for (let j = 0; j < m; j++) {
+          full[(row + i) * 2 * m + col + j] = scale(i) * scale(j) * (block2[i * n + j] + sign * block2[i * n + n - 1 - j]);
+        }
+      }
+    };
+    put(a, 0, 0);
+    put(b, 0, m);
+    put(b, m, 0);
+    put(d, m, m);
+    const inv = invertSpd(full, 2 * m);
+    const add2 = (out, row, col) => {
+      for (let i = 0; i < m; i++) {
+        for (let j = 0; j < m; j++) {
+          const v = 0.25 * (inv[(row + i) * 2 * m + col + j] + inv[(col + j) * 2 * m + row + i]) / (scale(i) * scale(j));
+          const w = (i === c2 ? 0.5 : 1) * (j === c2 ? 0.5 : 1);
+          out[i * n + j] += w * v;
+          out[i * n + n - 1 - j] += sign * w * v;
+          out[(n - 1 - i) * n + j] += sign * w * v;
+          out[(n - 1 - i) * n + n - 1 - j] += w * v;
+        }
+      }
+    };
+    add2(xx, 0, 0);
+    add2(yy, m, m);
+    add2(xy, 0, m);
+  }
+  return { xx, yy, xy };
+}
+var teCache = /* @__PURE__ */ new WeakMap();
+function teMatrices(eps) {
+  const cached = teCache.get(eps);
+  if (cached) return cached;
+  const { cylinders: c2, lattice: lat, M, n, epsilon } = eps;
+  if (4 * M >= NORMAL_GRID) throw new RangeError(`M must be below ${NORMAL_GRID / 4} for TE, got ${M}`);
+  const inverse = invertSpd(toeplitzFromTable(differenceTable(lat, M, c2.radius, 1 / c2.epsIn, 1 / c2.epsOut), M), n);
+  const delta = epsilon.map((v, i) => v - inverse[i]);
+  const [cos, sin] = normalField(lat, NORMAL_GRID).map((g) => symmetricProduct(delta, toeplitzFromTable(sampledTable(g, NORMAL_GRID, M), M), n));
+  const mean = epsilon.map((v, i) => 0.5 * (v + inverse[i]));
+  const te = invertBlocks(mean.map((v, i) => v - cos[i]), sin.map((v) => -v), mean.map((v, i) => v + cos[i]), n);
+  teCache.set(eps, te);
+  return te;
 }
 
-// packages/engine/src/gaps.ts
+// ../../packages/engine/src/gaps.ts
 function findGaps(bands, options = {}) {
   const nk = bands.length;
   if (nk === 0) return [];
@@ -1072,7 +1220,35 @@ function completeGaps(te, tm) {
   return out.sort((x, y) => x.bottom - y.bottom);
 }
 
-// packages/engine/src/pwe2d.ts
+// ../../packages/engine/src/pwe2d.ts
+function fieldCoefficients(eps, k, pol, values, vectors, j) {
+  const N = eps.n;
+  const c2 = new Float64Array(N);
+  if (pol !== "TM") {
+    for (let i = 0; i < N; i++) c2[i] = vectors[i * N + j];
+    return c2;
+  }
+  const mag = Float64Array.from({ length: N }, (_, i) => Math.hypot(k[0] + eps.gx[i], k[1] + eps.gy[i]));
+  let zero = -1;
+  for (let i = 0; i < N; i++) {
+    if (mag[i] > 1e-12) c2[i] = vectors[i * N + j] / mag[i];
+    else zero = i;
+  }
+  if (zero >= 0) {
+    const lambda = values[j];
+    let scale = 0;
+    for (let i = 0; i < N; i++) scale = Math.max(scale, Math.abs(values[i]));
+    if (Math.abs(lambda) <= 1e-12 * Math.max(scale, 1)) {
+      c2.fill(0);
+      c2[zero] = 1;
+    } else {
+      let s = 0;
+      for (let g = 0; g < N; g++) if (g !== zero) s += eps.eta[zero * N + g] * mag[g] * vectors[g * N + j];
+      c2[zero] = s / lambda;
+    }
+  }
+  return c2;
+}
 function operatorMatrix(eps, k, pol) {
   const { n, gx, gy, eta } = eps;
   const kx = new Float64Array(n);
@@ -1090,9 +1266,14 @@ function operatorMatrix(eps, k, pol) {
       for (let j = 0; j < n; j++) h2[r + j] = mi * eta[r + j] * mag[j];
     }
   } else if (pol === "TE") {
+    const { xx, yy, xy } = teMatrices(eps);
     for (let i = 0; i < n; i++) {
-      const r = i * n;
-      for (let j = 0; j < n; j++) h2[r + j] = (kx[i] * kx[j] + ky[i] * ky[j]) * eta[r + j];
+      for (let j = 0; j <= i; j++) {
+        const [ij, ji] = [i * n + j, j * n + i];
+        const v = ky[i] * xx[ij] * ky[j] + kx[i] * yy[ij] * kx[j] - ky[i] * xy[ij] * kx[j] - kx[i] * xy[ji] * ky[j];
+        h2[ij] = v;
+        h2[ji] = v;
+      }
     }
   } else {
     throw new RangeError(`unknown polarisation ${String(pol)}`);
@@ -1215,7 +1396,7 @@ function bandStructure(request, kernel = getKernel()) {
   };
 }
 
-// packages/engine/src/pwe1d.ts
+// ../../packages/engine/src/pwe1d.ts
 function epsilonCoefficients1D(layers, M) {
   const period = layers.reduce((s, l) => s + l.thickness, 0);
   if (!(period > 0) || layers.some((l) => !(l.n > 0) || !(l.thickness >= 0))) {
@@ -1283,7 +1464,7 @@ function bands1D(layers, ks, M = 40, nBands = 4, kernel = getKernel()) {
   return out;
 }
 
-// packages/engine/src/tmm1d.ts
+// ../../packages/engine/src/tmm1d.ts
 function response1D(stack, wavelength) {
   if (!(wavelength > 0 && stack.incident > 0 && stack.exit > 0)) throw new RangeError("need \u03BB > 0 and positive media indices");
   let m11r = 1, m11i = 0, m12r = 0, m12i = 0, m21r = 0, m21i = 0, m22r = 1, m22i = 0;
@@ -1325,7 +1506,7 @@ function quarterWaveCell(nH, nL, lambda0) {
   return [{ n: nH, thickness: lambda0 / (4 * nH) }, { n: nL, thickness: lambda0 / (4 * nL) }];
 }
 
-// packages/engine/src/rcwa.ts
+// ../../packages/engine/src/rcwa.ts
 function gratingCoefficients(segments, epsIn, epsOut, M) {
   const size = 4 * M + 1;
   const re = new Float64Array(size);
@@ -1352,7 +1533,8 @@ function rodRowLayers(radius, epsRod, epsBg, M, slices = 16, center = 0.5) {
     const half2 = Math.sqrt(Math.max(radius * radius - zc * zc, 0));
     const segments = half2 > 0 ? [{ center, width: 2 * half2 }] : [];
     const { re, im } = gratingCoefficients(segments, epsRod, epsBg, M);
-    out.push({ key: `w${(2 * half2).toPrecision(17)}c${center}e${epsRod}/${epsBg}d${1 / slices}`, thickness: 1 / slices, re, im });
+    const inv = gratingCoefficients(segments, 1 / epsRod, 1 / epsBg, M);
+    out.push({ key: `w${(2 * half2).toPrecision(17)}c${center}e${epsRod}/${epsBg}d${1 / slices}`, thickness: 1 / slices, re, im, inv });
   }
   return out;
 }
@@ -1404,9 +1586,11 @@ function harmonics(M, omega, thetaRad, nRef) {
   const kx = new Float64Array(n);
   const kzRe = new Float64Array(n);
   const kzIm = new Float64Array(n);
+  const tiny = 1e-12 * (k0 * nRef) ** 2;
   for (let i = 0; i < n; i++) {
     kx[i] = k0 * nRef * Math.sin(thetaRad) + 2 * Math.PI * (i - M);
-    const q2 = (k0 * nRef) ** 2 - kx[i] * kx[i];
+    let q2 = (k0 * nRef) ** 2 - kx[i] * kx[i];
+    if (Math.abs(q2) < tiny) q2 = -tiny;
     if (q2 >= 0) kzRe[i] = Math.sqrt(q2);
     else kzIm[i] = Math.sqrt(-q2);
   }
@@ -1457,6 +1641,9 @@ function layerSMatrix(layer, h2, kernel = getKernel()) {
     invqIm[i] = -qIm[i] / d;
   }
   const viVg = diagMul(invqRe, invqIm, whKz, n);
+  return symmetricLayerS(wh, viVg, qRe, qIm, layer.thickness, n);
+}
+function symmetricLayerS(wh, viVg, qRe, qIm, thickness, n) {
   const Aa = { re: wh.re.slice(), im: wh.im.slice() };
   const Ba = { re: wh.re.slice(), im: wh.im.slice() };
   for (let k = 0; k < n * n; k++) {
@@ -1468,9 +1655,9 @@ function layerSMatrix(layer, h2, kernel = getKernel()) {
   const xRe = new Float64Array(n);
   const xIm = new Float64Array(n);
   for (let i = 0; i < n; i++) {
-    const mag = Math.exp(-qIm[i] * layer.thickness);
-    xRe[i] = mag * Math.cos(qRe[i] * layer.thickness);
-    xIm[i] = mag * Math.sin(qRe[i] * layer.thickness);
+    const mag = Math.exp(-qIm[i] * thickness);
+    xRe[i] = mag * Math.cos(qRe[i] * thickness);
+    xIm[i] = mag * Math.sin(qRe[i] * thickness);
   }
   const XBa = diagMul(xRe, xIm, Ba, n);
   const XAa = diagMul(xRe, xIm, Aa, n);
@@ -1488,6 +1675,163 @@ function layerSMatrix(layer, h2, kernel = getKernel()) {
   const s12 = { n, ...block(sol2, n, 1, 2) };
   return { n, s11, s12, s21: s12, s22: s11 };
 }
+function toeplitz(re, im, M) {
+  const n = 2 * M + 1;
+  const t = zeros(n);
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      t.re[i * n + j] = re[i - j + 2 * M];
+      t.im[i * n + j] = im[i - j + 2 * M];
+    }
+  }
+  return t;
+}
+function herm(a, n) {
+  const o = zeros(n);
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      o.re[i * n + j] = a.re[j * n + i];
+      o.im[i * n + j] = -a.im[j * n + i];
+    }
+  }
+  return o;
+}
+function hermitize(a, n) {
+  const o = zeros(n);
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      o.re[i * n + j] = 0.5 * (a.re[i * n + j] + a.re[j * n + i]);
+      o.im[i * n + j] = 0.5 * (a.im[i * n + j] - a.im[j * n + i]);
+    }
+  }
+  return o;
+}
+function cholesky(p, n) {
+  const l = zeros(n);
+  for (let j = 0; j < n; j++) {
+    let d = p.re[j * n + j];
+    for (let k = 0; k < j; k++) d -= l.re[j * n + k] ** 2 + l.im[j * n + k] ** 2;
+    if (!(d > 0)) throw new RangeError("[[1/\u03B5]] is not positive definite");
+    const ljj = Math.sqrt(d);
+    l.re[j * n + j] = ljj;
+    for (let i = j + 1; i < n; i++) {
+      let sr = p.re[i * n + j];
+      let si = p.im[i * n + j];
+      for (let k = 0; k < j; k++) {
+        const ar = l.re[i * n + k];
+        const ai = l.im[i * n + k];
+        const br = l.re[j * n + k];
+        const bi = -l.im[j * n + k];
+        sr -= ar * br - ai * bi;
+        si -= ar * bi + ai * br;
+      }
+      l.re[i * n + j] = sr / ljj;
+      l.im[i * n + j] = si / ljj;
+    }
+  }
+  return l;
+}
+function lowerSolve(l, b, n, cols = n) {
+  const x = { re: b.re.slice(), im: b.im.slice() };
+  for (let c2 = 0; c2 < cols; c2++) {
+    for (let i = 0; i < n; i++) {
+      let sr = x.re[i * cols + c2];
+      let si = x.im[i * cols + c2];
+      for (let k = 0; k < i; k++) {
+        const ar = l.re[i * n + k];
+        const ai = l.im[i * n + k];
+        const br = x.re[k * cols + c2];
+        const bi = x.im[k * cols + c2];
+        sr -= ar * br - ai * bi;
+        si -= ar * bi + ai * br;
+      }
+      const d = l.re[i * n + i];
+      x.re[i * cols + c2] = sr / d;
+      x.im[i * cols + c2] = si / d;
+    }
+  }
+  return x;
+}
+function upperHSolve(l, b, n, cols = n) {
+  const x = { re: b.re.slice(), im: b.im.slice() };
+  for (let c2 = 0; c2 < cols; c2++) {
+    for (let i = n - 1; i >= 0; i--) {
+      let sr = x.re[i * cols + c2];
+      let si = x.im[i * cols + c2];
+      for (let k = i + 1; k < n; k++) {
+        const ar = l.re[k * n + i];
+        const ai = -l.im[k * n + i];
+        const br = x.re[k * cols + c2];
+        const bi = x.im[k * cols + c2];
+        sr -= ar * br - ai * bi;
+        si -= ar * bi + ai * br;
+      }
+      const d = l.re[i * n + i];
+      x.re[i * cols + c2] = sr / d;
+      x.im[i * cols + c2] = si / d;
+    }
+  }
+  return x;
+}
+function layerModesTE(layer, h2, epsRef, kernel = getKernel()) {
+  if (!layer.inv) throw new RangeError("a TE layer needs the Fourier coefficients of 1/\u03B5 (layer.inv)");
+  const { M, n, k0, kx, kzRe, kzIm } = h2;
+  const E = toeplitz(layer.re, layer.im, M);
+  const P = toeplitz(layer.inv.re, layer.inv.im, M);
+  const I = zeros(n);
+  for (let i = 0; i < n; i++) I.re[i * n + i] = 1;
+  const Einv = csolve(E.re, E.im, I.re, I.im, n, n);
+  const B = zeros(n);
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      B.re[i * n + j] = -kx[i] * Einv.re[i * n + j] * kx[j];
+      B.im[i * n + j] = -kx[i] * Einv.im[i * n + j] * kx[j];
+    }
+    B.re[i * n + i] += k0 * k0;
+  }
+  const L = cholesky(hermitize(P, n), n);
+  const X2 = lowerSolve(L, hermitize(B, n), n);
+  const Cm = hermitize(herm(lowerSolve(L, herm(X2, n), n), n), n);
+  const eig = kernel.eigHerm(Cm.re, Cm.im, n);
+  const qRe = new Float64Array(n);
+  const qIm = new Float64Array(n);
+  const tiny = 1e-12 * k0 * k0;
+  for (let i = 0; i < n; i++) {
+    let q2 = eig.values[i];
+    if (Math.abs(q2) < tiny) q2 = q2 >= 0 ? tiny : -tiny;
+    if (q2 >= 0) qRe[i] = Math.sqrt(q2);
+    else qIm[i] = Math.sqrt(-q2);
+  }
+  const Y = { re: eig.vectorsRe, im: eig.vectorsIm };
+  const Yh = herm(Y, n);
+  const w = upperHSolve(L, Y, n);
+  const winv = mul2(Yh, herm(L, n), n);
+  const linvKz = lowerSolve(L, I, n);
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      const ar = linvKz.re[i * n + j];
+      const ai = linvKz.im[i * n + j];
+      linvKz.re[i * n + j] = (ar * kzRe[j] - ai * kzIm[j]) / epsRef;
+      linvKz.im[i * n + j] = (ar * kzIm[j] + ai * kzRe[j]) / epsRef;
+    }
+  }
+  const invqRe = new Float64Array(n);
+  const invqIm = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const d = qRe[i] * qRe[i] + qIm[i] * qIm[i];
+    invqRe[i] = qRe[i] / d;
+    invqIm[i] = -qIm[i] / d;
+  }
+  const viVg = diagMul(invqRe, invqIm, mul2(Yh, linvKz, n), n);
+  return { w, winv, viVg, qRe, qIm };
+}
+function layerSMatrixTE(layer, h2, epsRef, kernel = getKernel()) {
+  const m = layerModesTE(layer, h2, epsRef, kernel);
+  return symmetricLayerS(m.winv, m.viVg, m.qRe, m.qIm, layer.thickness, h2.n);
+}
+function layerS(layer, h2, nRef, kernel, pol) {
+  return pol === "TE" ? layerSMatrixTE(layer, h2, nRef * nRef, kernel) : layerSMatrix(layer, h2, kernel);
+}
 function starPower(s, count, kernel = getKernel()) {
   if (!(Number.isInteger(count) && count >= 1)) throw new RangeError(`count must be a positive integer, got ${count}`);
   let result = null;
@@ -1500,14 +1844,14 @@ function starPower(s, count, kernel = getKernel()) {
   }
   return result;
 }
-function slabPoint(row, rows, M, omega, thetaRad = 0, nRef = 1, kernel = getKernel()) {
+function slabPoint(row, rows, M, omega, thetaRad = 0, nRef = 1, kernel = getKernel(), pol = "TM") {
   const h2 = harmonics(M, omega, thetaRad, nRef);
   const cache3 = /* @__PURE__ */ new Map();
   let rowS = null;
   for (const layer of row) {
     let s = cache3.get(layer.key);
     if (!s) {
-      s = layerSMatrix(layer, h2, kernel);
+      s = pol === "TE" ? layerS(layer, h2, nRef, kernel, pol) : layerSMatrix(layer, h2, kernel);
       cache3.set(layer.key, s);
     }
     rowS = rowS ? kernel.starProduct(rowS, s) : s;
@@ -1559,7 +1903,8 @@ function staggeredPlanes(radius, epsRod, epsBg, M, rows, slices, h2, period) {
     const flush = () => {
       if (!run) return;
       const { re, im } = gratingCoefficients(run.segments, epsRod, epsBg, M);
-      out.push({ key: `hex|${last}|e${epsRod}/${epsBg}|d${run.d.toPrecision(17)}`, thickness: run.d, re, im });
+      const inv = gratingCoefficients(run.segments, 1 / epsRod, 1 / epsBg, M);
+      out.push({ key: `hex|${last}|e${epsRod}/${epsBg}|d${run.d.toPrecision(17)}`, thickness: run.d, re, im, inv });
     };
     for (const { j: j2, u, d } of slicesOf) {
       const segments = segmentsAt(j2, u);
@@ -1606,7 +1951,7 @@ function staggeredPlanes(radius, epsRod, epsBg, M, rows, slices, h2, period) {
   }
   return { parts, layers, starts, thickness: rows * h2 + 2 * e, rows: centres, period };
 }
-function layoutPoint(parts, M, omega, thetaRad = 0, nRef = 1, kernel = getKernel()) {
+function layoutPoint(parts, M, omega, thetaRad = 0, nRef = 1, kernel = getKernel(), pol = "TM") {
   const h2 = harmonics(M, omega, thetaRad, nRef);
   const cache3 = /* @__PURE__ */ new Map();
   let total = null;
@@ -1615,7 +1960,7 @@ function layoutPoint(parts, M, omega, thetaRad = 0, nRef = 1, kernel = getKernel
     for (const layer of part.layers) {
       let s = cache3.get(layer.key);
       if (!s) {
-        s = layerSMatrix(layer, h2, kernel);
+        s = pol === "TE" ? layerS(layer, h2, nRef, kernel, pol) : layerSMatrix(layer, h2, kernel);
         cache3.set(layer.key, s);
       }
       unit = unit ? kernel.starProduct(unit, s) : s;
@@ -1625,12 +1970,12 @@ function layoutPoint(parts, M, omega, thetaRad = 0, nRef = 1, kernel = getKernel
   }
   return pointOf(total, h2, omega);
 }
-function hexPoint(layout, M, omega, thetaRad = 0, nRef = 1, kernel = getKernel()) {
-  if (layout.period === 1) return layoutPoint(layout.parts, M, omega, thetaRad, nRef, kernel);
-  return { ...layoutPoint(layout.parts, M, omega * layout.period, thetaRad, nRef, kernel), omega };
+function hexPoint(layout, M, omega, thetaRad = 0, nRef = 1, kernel = getKernel(), pol = "TM") {
+  if (layout.period === 1) return layoutPoint(layout.parts, M, omega, thetaRad, nRef, kernel, pol);
+  return { ...layoutPoint(layout.parts, M, omega * layout.period, thetaRad, nRef, kernel, pol), omega };
 }
 
-// packages/engine/src/isofreq.ts
+// ../../packages/engine/src/isofreq.ts
 var SQ2 = Math.SQRT1_2;
 var U = [SQ2, SQ2];
 var V = [SQ2, -SQ2];
@@ -1871,7 +2216,7 @@ function traceContour(kx, ky, values, level2) {
   return segs;
 }
 
-// packages/engine/src/hash.ts
+// ../../packages/engine/src/hash.ts
 function canonicalJson(value) {
   if (value === null || value === void 0) return "null";
   if (typeof value === "number") return Number.isFinite(value) ? JSON.stringify(value) : JSON.stringify(String(value));
@@ -2007,7 +2352,7 @@ function base64urlEncode(text) {
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-// packages/engine/src/trust.ts
+// ../../packages/engine/src/trust.ts
 function level(value, green, amber) {
   if (!Number.isFinite(value)) return "red";
   return value < green ? "green" : value < amber ? "amber" : "red";
@@ -2151,6 +2496,30 @@ function obliquityRow(kxOverK) {
     detail: "steepest wave on the angular grid; the paraxial equation assumes |k\u2093| \u226A k: green below 0.2, amber below 0.4"
   };
 }
+function resonanceRangeRow(band, Kmax) {
+  if (band[1] <= Kmax) return null;
+  const whole = band[0] > Kmax;
+  return {
+    id: "par-res",
+    label: whole ? "Resonance beyond the paraxial range" : "Resonance partly beyond the paraxial range",
+    value: band[0],
+    display: `K ${band[0].toFixed(3)}${band[1] > band[0] ? `\u2013${band[1].toFixed(3)}` : ""} > ${Kmax.toFixed(3)}`,
+    level: whole ? "red" : "amber",
+    detail: `the resonance |Q\u2225 \u2212 1|/2 ${whole ? "lies" : "partly lies"} beyond the angular grid, which stops where |k\u2093|/k = 0.35 (K = ${Kmax.toFixed(3)}): the paraxial model does not hold there, and ${whole ? "the curve shows no dip" : "part of the rejected band is not on the curve"} (SPEC \xA72.7)`
+  };
+}
+function beamBandRow(band, Kgrid) {
+  if (band[1] <= Kgrid) return null;
+  const whole = band[0] >= Kgrid;
+  return {
+    id: "beam-band",
+    label: whole ? "Rejected band beyond the beam's grid" : "Rejected band partly beyond the beam's grid",
+    value: band[0],
+    display: `K ${band[0].toFixed(3)}\u2013${band[1].toFixed(3)} > ${Kgrid.toFixed(3)}`,
+    level: "amber",
+    detail: whole ? `the beam's spectrum is sampled for |K| \u2264 ${Kgrid.toFixed(3)} and the rejected band lies beyond it: the energy in the band before and after is not computed (no value, not zero)` : `the beam's spectrum is sampled for |K| \u2264 ${Kgrid.toFixed(3)}: the energy in the band before and after covers only its part up to there`
+  };
+}
 function modalEnergyRow(err) {
   return {
     id: "par-energy",
@@ -2182,8 +2551,8 @@ function paraxialConvergenceRow(diff) {
   };
 }
 
-// packages/engine/src/state.ts
-var VIEWS = ["crystal", "bands", "gapmap", "isofreq", "slab", "filter"];
+// ../../packages/engine/src/state.ts
+var VIEWS = ["crystal", "bands", "gapmap", "isofreq", "slab", "filter", "defect"];
 var SWEEP_PARAMS = ["dPerpUm", "dnRel", "N", "chirpSpan"];
 var DEFAULT_STATE = {
   v: 1,
@@ -2212,6 +2581,7 @@ var DEFAULT_STATE = {
     sweep: { param: "dnRel", values: [5e-4, 1e-3, 15e-4, 2e-3, 3e-3, 5e-3] }
   }
 };
+var DEFAULT_DEFECT = { type: "cavity", radius: 0, size: 7 };
 var LIMITS = {
   radius: [0, 0.5],
   eps: [1, 30],
@@ -2275,8 +2645,13 @@ function normaliseState(raw) {
   if (gmTo < gmFrom) [gmFrom, gmTo] = [gmTo, gmFrom];
   if (gmTo === gmFrom) gmTo = Math.min(gmRange[1], gmFrom + (gmParam === "radius" ? 0.05 : 1));
   const dNull = (x) => x === null || x === void 0 ? null : clamp(x, LIMITS.dNm, 100);
+  const dH0 = dNull(st.dHNm);
+  const dL0 = dNull(st.dLNm);
+  const zeroPeriod = dH0 === 0 && dL0 === 0;
   const fl = obj(r.filter);
   const fd = d.filter;
+  const de = r.defect === void 0 ? null : obj(r.defect);
+  const size = de ? clamp(de.size, [5, 11], DEFAULT_DEFECT.size, true) : 0;
   const vx = fl.voxel === null || fl.voxel === void 0 ? null : obj(fl.voxel);
   const bm = obj(fl.beam);
   const sw = obj(fl.sweep);
@@ -2290,8 +2665,8 @@ function normaliseState(raw) {
       nH: clamp(st.nH, LIMITS.nStack, d.stack.nH),
       nL: clamp(st.nL, LIMITS.nStack, d.stack.nL),
       lambda0Nm: clamp(st.lambda0Nm, LIMITS.lambda0Nm, d.stack.lambda0Nm),
-      dHNm: dNull(st.dHNm),
-      dLNm: dNull(st.dLNm),
+      dHNm: zeroPeriod ? null : dH0,
+      dLNm: zeroPeriod ? null : dL0,
       periods: clamp(st.periods, LIMITS.periods, d.stack.periods, true),
       incident: clamp(st.incident, LIMITS.nStack, d.stack.incident),
       exit: clamp(st.exit, LIMITS.nStack, d.stack.exit)
@@ -2320,8 +2695,10 @@ function normaliseState(raw) {
       points: clamp(sl.points, LIMITS.points, d.slab.points, true),
       harmonics: clamp(sl.harmonics, LIMITS.harmonics, d.slab.harmonics, true),
       slices: clamp(sl.slices, LIMITS.slices, d.slab.slices, true),
-      ...sl.cut === "GK" && s.lattice === "hex" ? { cut: "GK" } : {}
+      ...sl.cut === "GK" && s.lattice === "hex" ? { cut: "GK" } : {},
+      ...sl.pol === "TE" ? { pol: "TE" } : {}
     },
+    ...de ? { defect: { type: pick(de.type, ["cavity", "guide"], DEFAULT_DEFECT.type), radius: clamp(de.radius, LIMITS.radius, DEFAULT_DEFECT.radius), size: size % 2 === 1 ? size : size - 1 } } : {},
     filter: {
       n0: clamp(fl.n0, LIMITS.n0, fd.n0),
       lambdaNm: clamp(fl.lambdaNm, LIMITS.lambdaNm, fd.lambdaNm),
@@ -2351,7 +2728,7 @@ function stateQuery(state) {
   return enc === encodeState(DEFAULT_STATE) ? "" : `s=${enc}`;
 }
 
-// packages/engine/src/solve.ts
+// ../../packages/engine/src/solve.ts
 function assertStructure(s) {
   const problem = structureProblem(s);
   if (problem) throw new RangeError(problem);
@@ -2431,33 +2808,44 @@ function bandsReach(rows, nBands, omega) {
     if (col.some((v) => Math.abs(v - omega) <= 2e-3)) return true;
     if (Math.min(...col) <= omega && Math.max(...col) >= omega) return true;
   }
+  if (Math.min(...rows.map((r) => r[nBands - 1])) <= omega) return true;
   return false;
 }
 function projectedAllowedGK(eps, kpar, omega, pol = "TM", nk = 25, nBands = 6, kernel = getKernel()) {
+  return bandsReach(projectedScanGK(eps, kpar, pol, nk, nBands, kernel), nBands, omega);
+}
+function projectedScanGK(eps, kpar, pol = "TM", nk = 25, nBands = 6, kernel = getKernel()) {
   const period = 2 * Math.PI / Math.sqrt(3);
   let kf = (kpar % period + period) % period;
   kf = Math.min(kf, period - kf);
   const rows = [];
   for (let j = 0; j < nk; j++) rows.push(Array.from(frequenciesAt(eps, [2 * Math.PI * j / (nk - 1), kf], pol, nBands, kernel)));
-  return bandsReach(rows, nBands, omega);
+  return rows;
 }
 function slabCut(state) {
   return state.structure.lattice === "hex" && state.slab.cut === "GK" ? "GK" : "GM";
 }
+function slabPol(state) {
+  return state.slab.pol === "TE" ? "TE" : "TM";
+}
 function slabSettings(state) {
   const sl = state.slab;
-  if (sl.cut === void 0 || sl.cut === "GK" && slabCut(state) === "GK") return sl;
-  const { cut: _cut, ...rest } = sl;
-  return rest;
+  const cutOk = sl.cut === void 0 || sl.cut === "GK" && slabCut(state) === "GK";
+  const polOk = sl.pol === void 0 || sl.pol === "TE";
+  if (cutOk && polOk) return sl;
+  const { cut, pol, ...rest } = sl;
+  return { ...rest, ...cutOk && cut !== void 0 ? { cut } : {}, ...polOk && pol !== void 0 ? { pol } : {} };
 }
 var linspace = (a, b, n) => Array.from({ length: n }, (_, i) => n === 1 ? a : a + (b - a) * i / (n - 1));
 var OVERLAY_M = 5;
 var OVERLAY_POINTS = 57;
 var OVERLAY_GK_STEPS = 25;
-function projectedForbidden(s, sl, theta, kernel, eps, onPoint, cut = "GM") {
+var overlayBands = (pol) => pol === "TE" ? 12 : 6;
+function projectedForbidden(s, sl, theta, kernel, eps, onPoint, cut = "GM", pol = "TM") {
   const grid = linspace(sl.omegaMin, sl.omegaMax, OVERLAY_POINTS);
+  const nb = overlayBands(pol);
   const allowed = grid.map((w, i) => {
-    const a = s.lattice === "hex" ? cut === "GK" ? projectedAllowedGK(eps, 2 * Math.PI * w * sl.nRef * Math.sin(theta), w, "TM", OVERLAY_GK_STEPS, 6, kernel) : projectedAllowed(eps, 2 * Math.PI * w * sl.nRef * Math.sin(theta), w, "TM", 17, 6, kernel, 2 * Math.PI / Math.sqrt(3)) : projectedAllowed(eps, 2 * Math.PI * w * sl.nRef * Math.sin(theta), w, "TM", 17, 6, kernel);
+    const a = s.lattice === "hex" ? cut === "GK" ? projectedAllowedGK(eps, 2 * Math.PI * w * sl.nRef * Math.sin(theta), w, pol, OVERLAY_GK_STEPS, nb, kernel) : projectedAllowed(eps, 2 * Math.PI * w * sl.nRef * Math.sin(theta), w, pol, 17, nb, kernel, 2 * Math.PI / Math.sqrt(3)) : projectedAllowed(eps, 2 * Math.PI * w * sl.nRef * Math.sin(theta), w, pol, 17, nb, kernel);
     onPoint?.(i + 1, grid.length);
     return a;
   });
@@ -2478,10 +2866,10 @@ function slabSolver(state, kernel) {
   const sl = state.slab;
   if (s.lattice === "hex") {
     const layout = hexSlabLayout(s.radius, s.epsIn, s.epsOut, sl.harmonics, sl.rows, sl.slices, slabCut(state));
-    return (w, theta) => hexPoint(layout, sl.harmonics, w, theta, sl.nRef, kernel);
+    return (w, theta) => hexPoint(layout, sl.harmonics, w, theta, sl.nRef, kernel, slabPol(state));
   }
   const row = rodRowLayers(s.radius, s.epsIn, s.epsOut, sl.harmonics, sl.slices);
-  return (w, theta) => slabPoint(row, sl.rows, sl.harmonics, w, theta, sl.nRef, kernel);
+  return (w, theta) => slabPoint(row, sl.rows, sl.harmonics, w, theta, sl.nRef, kernel, slabPol(state));
 }
 function solveSlab(state, opts = {}) {
   const kernel = opts.kernel ?? getKernel();
@@ -2504,7 +2892,8 @@ function solveSlab(state, opts = {}) {
     kernel,
     inverseEpsilon(s, OVERLAY_M),
     (done, total) => opts.onProgress?.({ phase: "overlay", done, total }),
-    slabCut(state)
+    slabCut(state),
+    slabPol(state)
   );
   const overlayM = OVERLAY_M;
   return withHash({
@@ -2519,7 +2908,687 @@ function solveSlab(state, opts = {}) {
   });
 }
 
-// packages/engine/src/gapmap.ts
+// ../../packages/engine/src/zone.ts
+function wedgeInterior(kind, nk = 21) {
+  const { order, points } = SYMMETRY_POINTS[kind];
+  const [A, B, C] = order.slice(0, 3).map((l) => points[l]);
+  const side = (P, Q, k) => Math.abs((Q[0] - P[0]) * (k[1] - P[1]) - (Q[1] - P[1]) * (k[0] - P[0])) / Math.hypot(Q[0] - P[0], Q[1] - P[1]);
+  return [...isofreqGrid(kind, nk).wedge.values()].filter((k) => Math.min(side(A, B, k), side(B, C, k), side(C, A, k)) > 1e-6);
+}
+function zoneGaps(eps, pol, gaps, kernel = getKernel(), nk = 21, locate = eps) {
+  if (gaps.length === 0) return [];
+  const kind = eps.lattice.kind;
+  const nBands = Math.max(...gaps.map((g) => g.betweenBands[1]));
+  const cache3 = /* @__PURE__ */ new Map();
+  const at = (k) => {
+    const w = wedgeKey(kind, k);
+    let f = cache3.get(w.key);
+    if (!f) cache3.set(w.key, f = frequenciesAt(locate, w.k, pol, nBands, kernel));
+    return f;
+  };
+  const grid = wedgeInterior(kind, nk);
+  const step0 = 2 * Math.PI / (nk - 1);
+  const extremum = (j, sign, edge) => {
+    let start = grid[0];
+    for (const k2 of grid) if (sign * (at(k2)[j] - at(start)[j]) > 0) start = k2;
+    let c2 = start;
+    let fc = at(c2)[j];
+    for (let h2 = step0 / 2; h2 > step0 / 40; h2 /= 2) {
+      for (let moved = true; moved; ) {
+        moved = false;
+        for (const [dx, dy] of [[h2, 0], [-h2, 0], [0, h2], [0, -h2]]) {
+          const k2 = [c2[0] + dx, c2[1] + dy];
+          const f = at(k2)[j];
+          if (sign * (f - fc) > 1e-9) {
+            c2 = k2;
+            fc = f;
+            moved = true;
+          }
+        }
+      }
+    }
+    const k = wedgeKey(kind, c2).k;
+    const value = locate === eps ? fc : frequenciesAt(eps, k, pol, nBands, kernel)[j];
+    return sign * (value - edge) > 1e-9 ? { value, k } : { value: edge, k: null };
+  };
+  return gaps.map((g) => {
+    const lo = extremum(g.betweenBands[0] - 1, 1, g.bottom);
+    const hi = extremum(g.betweenBands[1] - 1, -1, g.top);
+    const holds = hi.value - lo.value > 1e-3 * hi.value;
+    return {
+      betweenBands: g.betweenBands,
+      pathBottom: g.bottom,
+      pathTop: g.top,
+      bottom: lo.value,
+      top: hi.value,
+      gapMidgap: 2 * (hi.value - lo.value) / (hi.value + lo.value),
+      bottomK: lo.k,
+      topK: hi.k,
+      holds
+    };
+  });
+}
+var LOCATE_M = 7;
+function zoneCheck(s, M, gaps, kernel = getKernel()) {
+  const eps = inverseEpsilon(s, M);
+  const locate = M > LOCATE_M ? inverseEpsilon(s, LOCATE_M) : eps;
+  const TM = zoneGaps(eps, "TM", gaps.TM ?? [], kernel, 21, locate);
+  const TE = zoneGaps(eps, "TE", gaps.TE ?? [], kernel, 21, locate);
+  const open = (z) => z.filter((g) => g.holds).map((g) => ({ ...g, bottomAt: 0, topAt: 0 }));
+  return { TM, TE, complete: completeGaps(open(TE), open(TM)) };
+}
+var NARROW = 0.03;
+function zoneGapMap(state, columns, kernel = getKernel(), onColumn = () => {
+}) {
+  const g = state.gapmap;
+  return columns.map((c2, i) => {
+    const s = g.param === "radius" ? { ...state.structure, radius: c2.value } : { ...state.structure, epsIn: c2.value };
+    const narrow = (gaps) => gaps.filter((x) => x.gapMidgap < NARROW);
+    const checked = zoneCheck(s, g.M, { TM: narrow(c2.TM), TE: narrow(c2.TE) }, kernel);
+    const merge2 = (all, z) => all.map((x) => z.find((y) => y.betweenBands[0] === x.betweenBands[0]) ?? { betweenBands: x.betweenBands, pathBottom: x.bottom, pathTop: x.top, bottom: x.bottom, top: x.top, gapMidgap: x.gapMidgap, bottomK: null, topK: null, holds: true });
+    const TM = merge2(c2.TM, checked.TM);
+    const TE = merge2(c2.TE, checked.TE);
+    const open = (z) => z.filter((x) => x.holds).map((x) => ({ ...x, bottomAt: 0, topAt: 0 }));
+    const out = { TM, TE, complete: completeGaps(open(TE), open(TM)) };
+    onColumn(out, i);
+    return out;
+  });
+}
+function zoneRow(z) {
+  const label = "Gaps over the whole zone";
+  if (!z) return { id: "zone", label, value: null, display: "checking\u2026", level: "info", detail: "the diagram samples 61 points on the zone's edge; the band edges are searched between and inside them next" };
+  const all = [...z.TM, ...z.TE];
+  const closed = all.filter((g) => !g.holds).length;
+  return {
+    id: "zone",
+    label,
+    value: closed,
+    display: all.length === 0 ? "no gaps" : closed ? `${closed} of ${all.length} close` : `all ${all.length} hold`,
+    level: closed ? "amber" : "green",
+    detail: closed ? "between the diagram's 61 points, or inside the zone, the bands on each side come within 0.1 % of each other: these gaps are not counted" : "the band edges were also searched between the diagram's 61 points and inside the zone"
+  };
+}
+
+// ../../packages/engine/src/defect.ts
+var TAU2 = 2 * Math.PI;
+function gaussLegendre(n) {
+  const x = [];
+  const w = [];
+  for (let i = 1; i <= n; i++) {
+    let z = Math.cos(Math.PI * (i - 0.25) / (n + 0.5));
+    let dp = 0;
+    for (let it = 0; it < 100; it++) {
+      let p0 = 1;
+      let p1 = z;
+      for (let k = 2; k <= n; k++) [p0, p1] = [p1, ((2 * k - 1) * z * p1 - (k - 1) * p0) / k];
+      dp = n * (z * p1 - p0) / (z * z - 1);
+      const dz = p1 / dp;
+      z -= dz;
+      if (Math.abs(dz) < 1e-15) break;
+    }
+    x.push(z);
+    w.push(2 / ((1 - z * z) * dp * dp));
+  }
+  return { x, w };
+}
+function defectRegion(s, rd, degree = Math.max(s.radius, rd) > 0.3 ? 13 : 9) {
+  const [r0, r1] = [Math.min(s.radius, rd), Math.max(s.radius, rd)];
+  const step = s.epsIn - s.epsOut;
+  if (r1 - r0 < 1e-9 || step === 0) return null;
+  const NR = r1 > 0.3 ? 20 : 12;
+  const NT = r1 > 0.3 ? 48 : 24;
+  const gl = gaussLegendre(NR);
+  const n = NR * NT;
+  const x = new Float64Array(n);
+  const y = new Float64Array(n);
+  const w = new Float64Array(n);
+  for (let i = 0; i < NR; i++) {
+    const rho = r0 + (r1 - r0) * (gl.x[i] + 1) / 2;
+    for (let j = 0; j < NT; j++) {
+      const t = Math.PI * (j + 0.5) / NT;
+      x[i * NT + j] = rho * Math.cos(t);
+      y[i * NT + j] = rho * Math.sin(t);
+      w[i * NT + j] = gl.w[i] * (r1 - r0) * 0.5 * rho * Math.PI / NT;
+    }
+  }
+  const values = [];
+  const even = [];
+  const mirror = [];
+  for (let d = 0; d <= degree; d++) {
+    for (let p = 0; p <= d; p++) {
+      const f = Float64Array.from({ length: n }, (_, q2) => (x[q2] / r1) ** (d - p) * (y[q2] / r1) ** p);
+      const norm0 = Math.sqrt(2 * f.reduce((a, v, q2) => a + v * v * w[q2], 0));
+      for (let pass = 0; pass < 2; pass++) {
+        values.forEach((g, m) => {
+          if (even[m] !== (d % 2 === 0)) return;
+          let c2 = 0;
+          for (let q2 = 0; q2 < n; q2++) c2 += 2 * w[q2] * f[q2] * g[q2];
+          for (let q2 = 0; q2 < n; q2++) f[q2] -= c2 * g[q2];
+        });
+      }
+      const norm = Math.sqrt(2 * f.reduce((a, v, q2) => a + v * v * w[q2], 0));
+      if (norm < 1e-7 * norm0) continue;
+      for (let q2 = 0; q2 < n; q2++) f[q2] /= norm;
+      values.push(f);
+      even.push(d % 2 === 0);
+      mirror.push(p % 2 === 0);
+    }
+  }
+  const sign = (rd > s.radius ? 1 : -1) * Math.sign(step);
+  return { sign, delta: Math.abs(step), x, y, w, values, even, mirror };
+}
+function blochSet(eps, k, nBands, kernel) {
+  const N = eps.n;
+  const { values, vectors } = kernel.eigSym(operatorMatrix(eps, k, "TM"), N);
+  const lambda = new Float64Array(nBands);
+  const coeff = new Float64Array(nBands * N);
+  const area = eps.lattice.area;
+  for (let a = 0; a < nBands; a++) {
+    const c2 = fieldCoefficients(eps, k, "TM", values, vectors, a);
+    let s = 0;
+    for (let g = 0; g < N; g++) s += ((k[0] + eps.gx[g]) ** 2 + (k[1] + eps.gy[g]) ** 2) * c2[g] * c2[g];
+    const l = Math.max(values[a], 0);
+    let energy = s / l;
+    if (l < 1e-9) {
+      energy = 0;
+      for (let g = 0; g < N; g++) if (c2[g] !== 0) for (let h2 = 0; h2 < N; h2++) energy += c2[g] * eps.epsilon[g * N + h2] * c2[h2];
+    }
+    const f = 1 / Math.sqrt(energy * area);
+    for (let g = 0; g < N; g++) coeff[a * N + g] = c2[g] * f;
+    lambda[a] = l;
+  }
+  return { k, lambda, coeff };
+}
+function overlaps(eps, set, region) {
+  const N = eps.n;
+  const nb = set.lambda.length;
+  const r = region.values.length;
+  const nq = region.x.length;
+  const P = new Float64Array(N * r);
+  const c2 = new Float64Array(nq);
+  const s = new Float64Array(nq);
+  for (let g = 0; g < N; g++) {
+    const qx = set.k[0] + eps.gx[g];
+    const qy = set.k[1] + eps.gy[g];
+    for (let q2 = 0; q2 < nq; q2++) {
+      const ph = qx * region.x[q2] + qy * region.y[q2];
+      c2[q2] = 2 * region.w[q2] * Math.cos(ph);
+      s[q2] = 2 * region.w[q2] * Math.sin(ph);
+    }
+    for (let m = 0; m < r; m++) {
+      const f = region.values[m];
+      const t = region.even[m] ? c2 : s;
+      let v = 0;
+      for (let q2 = 0; q2 < nq; q2++) v += t[q2] * f[q2];
+      P[g * r + m] = v;
+    }
+  }
+  const root = Math.sqrt(region.delta);
+  const V2 = new Float64Array(nb * r);
+  for (let a = 0; a < nb; a++) {
+    for (let g = 0; g < N; g++) {
+      const e = set.coeff[a * N + g] * root;
+      if (e === 0) continue;
+      for (let m = 0; m < r; m++) V2[a * r + m] += e * P[g * r + m];
+    }
+  }
+  return V2;
+}
+function modesInGap(lambda, V2, r, cells, sign, from, to, kernel, mid = 0.5 * (from + to)) {
+  const n = lambda.length;
+  let [lo, hi] = [from, to];
+  for (const l of lambda) {
+    if (l > lo && l <= mid) lo = l;
+    else if (l < hi && l > mid) hi = l;
+  }
+  const matrix = (l) => {
+    const S = new Float64Array(r * r);
+    const weight = (a) => a < n ? l / (lambda[a] - l) / cells : 0;
+    for (let a = 0; a < n; a += 4) {
+      const [w0, w1, w2, w3] = [weight(a), weight(a + 1), weight(a + 2), weight(a + 3)];
+      const [p0, p1, p2, p3] = [a * r, Math.min(a + 1, n - 1) * r, Math.min(a + 2, n - 1) * r, Math.min(a + 3, n - 1) * r];
+      for (let i = 0; i < r; i++) {
+        const [v0, v1, v2, v3] = [w0 * V2[p0 + i], w1 * V2[p1 + i], w2 * V2[p2 + i], w3 * V2[p3 + i]];
+        const o = i * r;
+        for (let j = 0; j <= i; j++) S[o + j] += v0 * V2[p0 + j] + v1 * V2[p1 + j] + v2 * V2[p2 + j] + v3 * V2[p3 + j];
+      }
+    }
+    return S;
+  };
+  const memo = /* @__PURE__ */ new Map();
+  const values = (l) => {
+    let v = memo.get(l);
+    if (!v) memo.set(l, v = kernel.eigvalsSym(matrix(l), r));
+    return v;
+  };
+  const above = (l) => values(l).reduce((c2, v) => c2 + (v > sign ? 1 : 0), 0);
+  const pad = 1e-6 * (hi - lo);
+  const [a0, b0] = [lo + pad, hi - pad];
+  const [nLo, nHi] = [above(a0), above(b0)];
+  const out = [];
+  for (let c2 = nLo + 1; c2 <= nHi; c2++) {
+    const i = r - c2;
+    let [a, b] = [a0, b0];
+    let [fa, fb] = [values(a)[i] - sign, values(b)[i] - sign];
+    for (let it = 0, side = 0; it < 60 && b - a > 1e-13 * hi; it++) {
+      let m = (a * fb - b * fa) / (fb - fa);
+      if (!(m > a && m < b) || it % 8 === 7) m = 0.5 * (a + b);
+      const f = values(m)[i] - sign;
+      if (Math.abs(f) < 1e-13) {
+        a = b = m;
+      } else if (f < 0) {
+        a = m;
+        fa = f;
+        if (side === -1) fb /= 2;
+        side = -1;
+      } else {
+        b = m;
+        fb = f;
+        if (side === 1) fa /= 2;
+        side = 1;
+      }
+    }
+    const l = 0.5 * (a + b);
+    const e = kernel.eigSym(matrix(l), r);
+    out.push({ lambda: l, y: Float64Array.from({ length: r }, (_, m) => e.vectors[m * r + i]) });
+  }
+  return out;
+}
+var omegaOf = (lambda) => Math.sqrt(Math.max(lambda, 0)) / TAU2;
+var lambdaOf = (omega) => (TAU2 * omega) ** 2;
+function mesh(eps, L, corner) {
+  const { b1, b2 } = eps.lattice;
+  const out = [];
+  const o = corner ? 1 : 0;
+  for (let i = 0; i < L; i++) {
+    for (let j = 0; j < L; j++) {
+      const p = 2 * (i - (L - 1) / 2) - o;
+      const q2 = 2 * (j - (L - 1) / 2) - o;
+      const neg = (t) => -t < -L ? -t + 2 * L : -t >= L ? -t - 2 * L : -t;
+      const key = (a, b) => a * 1e3 + b;
+      const other = key(neg(p), neg(q2));
+      if (other > key(p, q2)) continue;
+      out.push({ k: [(p * b1[0] + q2 * b2[0]) / (2 * L), (p * b1[1] + q2 * b2[1]) / (2 * L)], pair: other !== key(p, q2) });
+    }
+  }
+  return out;
+}
+function expansion(eps, points, region, nBands, kernel, tick, known) {
+  const r = region.values.length;
+  const sets = [];
+  const V2 = new Float64Array(points.length * nBands * r);
+  const lambda = new Float64Array(points.length * nBands);
+  points.forEach((p, i) => {
+    const set = known?.[i] ?? blochSet(eps, p.k, nBands, kernel);
+    sets.push(set);
+    lambda.set(set.lambda, i * nBands);
+    const v = overlaps(eps, set, region);
+    if (p.pair) for (let q2 = 0; q2 < v.length; q2++) v[q2] *= Math.SQRT2;
+    V2.set(v, i * nBands * r);
+    tick();
+  });
+  return { sets, V: V2, lambda, weight: points.map((p) => p.pair ? Math.SQRT2 : 1) };
+}
+function parityBlock(V2, region, even) {
+  const r = region.values.length;
+  const index = region.even.flatMap((e, m) => e === even ? [m] : []);
+  const n = V2.length / r;
+  const out = new Float64Array(n * index.length);
+  for (let a = 0; a < n; a++) index.forEach((m, j) => {
+    out[a * index.length + j] = V2[a * r + m];
+  });
+  return { V: out, index };
+}
+function cavityLevels(x, region, cells, lo, hi, kernel) {
+  return [true, false].flatMap((even) => {
+    const b = parityBlock(x.V, region, even);
+    return modesInGap(x.lambda, b.V, b.index.length, cells, region.sign, lambdaOf(lo), lambdaOf(hi), kernel).map((l) => ({ ...l, even, V: b.V }));
+  }).sort((p, q2) => p.lambda - q2.lambda);
+}
+function groups(levels) {
+  const out = [];
+  for (const l of levels) {
+    const g = out[out.length - 1];
+    if (g && Math.abs(l.lambda - g[0].lambda) < 2e-6 * l.lambda) g.push(l);
+    else out.push([l]);
+  }
+  return out;
+}
+function synthesise(eps, terms, half2, n) {
+  const { a1, a2 } = eps.lattice;
+  const det = a1[0] * a2[1] - a1[1] * a2[0];
+  const side = 2 * eps.M + 1;
+  const re = new Float64Array(n * n);
+  const im = new Float64Array(n * n);
+  const S = new Float64Array(n * n);
+  const T = new Float64Array(n * n);
+  const X2 = Float64Array.from({ length: n }, (_, i) => -half2 + (i + 0.5) * 2 * half2 / n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const [px, py] = [X2[i], -X2[j]];
+    S[j * n + i] = (px * a2[1] - py * a2[0]) / det;
+    T[j * n + i] = (a1[0] * py - a1[1] * px) / det;
+  }
+  const Q = 48;
+  const cr = new Float64Array(Q);
+  const ci = new Float64Array(Q);
+  for (let q2 = 0; q2 < Q; q2++) {
+    cr[q2] = Math.cos(TAU2 * q2 / Q);
+    ci[q2] = Math.sin(TAU2 * q2 / Q);
+  }
+  const ur = new Float64Array(Q * Q);
+  const ui = new Float64Array(Q * Q);
+  for (const { k, coeff } of terms) {
+    const Ar = new Float64Array(side * Q);
+    const Ai = new Float64Array(side * Q);
+    for (let m = 0; m < side; m++) for (let g = 0; g < side; g++) {
+      const c2 = coeff[m * side + g];
+      if (c2 !== 0) for (let q2 = 0; q2 < Q; q2++) {
+        const p = ((g - eps.M) * q2 % Q + Q) % Q;
+        Ar[m * Q + q2] += c2 * cr[p];
+        Ai[m * Q + q2] += c2 * ci[p];
+      }
+    }
+    ur.fill(0);
+    ui.fill(0);
+    for (let m = 0; m < side; m++) for (let qs = 0; qs < Q; qs++) {
+      const p = ((m - eps.M) * qs % Q + Q) % Q;
+      for (let qt = 0; qt < Q; qt++) {
+        ur[qt * Q + qs] += Ar[m * Q + qt] * cr[p] - Ai[m * Q + qt] * ci[p];
+        ui[qt * Q + qs] += Ar[m * Q + qt] * ci[p] + Ai[m * Q + qt] * cr[p];
+      }
+    }
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const o = j * n + i;
+      const s = (S[o] - Math.floor(S[o])) * Q;
+      const t = (T[o] - Math.floor(T[o])) * Q;
+      const [s0, t0] = [Math.floor(s) % Q, Math.floor(t) % Q];
+      const [s1, t1] = [(s0 + 1) % Q, (t0 + 1) % Q];
+      const [fs, ft] = [s - Math.floor(s), t - Math.floor(t)];
+      const mix = (u) => (1 - ft) * ((1 - fs) * u[t0 * Q + s0] + fs * u[t0 * Q + s1]) + ft * ((1 - fs) * u[t1 * Q + s0] + fs * u[t1 * Q + s1]);
+      const [a, b] = [mix(ur), mix(ui)];
+      const ph = k[0] * X2[i] - k[1] * X2[j];
+      const [c0, s0b] = [Math.cos(ph), Math.sin(ph)];
+      re[o] += a * c0 - b * s0b;
+      im[o] += a * s0b + b * c0;
+    }
+  }
+  return { re, im };
+}
+function planeWaves(eps, x, V2, y, lambda) {
+  const r = y.length;
+  const N = eps.n;
+  return x.sets.map((set, i) => {
+    const nb = set.lambda.length;
+    const f = x.weight[i];
+    const coeff = new Float64Array(N);
+    for (let a = 0; a < nb; a++) {
+      let v = 0;
+      for (let m = 0; m < r; m++) v += V2[(i * nb + a) * r + m] * y[m];
+      const c2 = f * v / (set.lambda[a] - lambda);
+      for (let g = 0; g < N; g++) coeff[g] += c2 * set.coeff[a * N + g];
+    }
+    return { k: set.k, coeff };
+  });
+}
+function epsilonAt(s, d, x, y) {
+  const h2 = s.lattice === "square" ? 1 : Math.sqrt(3) / 2;
+  const row0 = Math.round(y / h2);
+  for (let row = row0 - 1; row <= row0 + 1; row++) {
+    const off = s.lattice === "square" ? 0 : row / 2;
+    const col = Math.round(x - off);
+    const changed = row === 0 && (d.type === "guide" || col === 0);
+    if (Math.hypot(x - off - col, y - row * h2) < (changed ? d.radius : s.radius)) return s.epsIn;
+  }
+  return s.epsOut;
+}
+function angularOrder(re, half2, n) {
+  const power = new Float64Array(7);
+  for (const rho of [0.3, 0.45, 0.6, 0.75]) {
+    const NP = 72;
+    const e = Array.from({ length: NP }, (_, p) => {
+      const t = TAU2 * p / NP;
+      const i = Math.min(n - 1, Math.max(0, Math.floor((rho * Math.cos(t) + half2) / (2 * half2) * n)));
+      const j = Math.min(n - 1, Math.max(0, Math.floor((half2 - rho * Math.sin(t)) / (2 * half2) * n)));
+      return re[j * n + i];
+    });
+    for (let m = 0; m < power.length; m++) {
+      let c2 = 0;
+      let s = 0;
+      e.forEach((v, p) => {
+        c2 += v * Math.cos(TAU2 * m * p / NP);
+        s += v * Math.sin(TAU2 * m * p / NP);
+      });
+      power[m] += (m === 0 ? 0.5 : 1) * (c2 * c2 + s * s) * rho;
+    }
+  }
+  return power.indexOf(Math.max(...power));
+}
+function normalised(re, im, half2, n) {
+  let max = 0;
+  for (let i = 0; i < re.length; i++) max = Math.max(max, Math.hypot(re[i], im ? im[i] : 0));
+  const f = max > 0 ? 1 / max : 1;
+  return { half: half2, n, re: Float32Array.from(re, (v) => v * f), im: im ? Float32Array.from(im, (v) => v * f) : new Float32Array(re.length) };
+}
+function widestTmGap(eps, kernel = getKernel()) {
+  const path = zonePath(eps.lattice.kind, 20);
+  const gaps = findGaps(path.k.map((k) => frequenciesAt(eps, k, "TM", 8, kernel)));
+  const open = zoneGaps(eps, "TM", gaps, kernel).filter((g) => g.holds).sort((a, b) => b.gapMidgap - a.gapMidgap);
+  return open.length ? { bottom: open[0].bottom, top: open[0].top, betweenBands: open[0].betweenBands } : null;
+}
+function cavityModes(eps, s, d, region, x0, x1, gap, kernel, samples) {
+  const L = d.size;
+  const cavity = [];
+  const [centre, corner] = [x0, x1].map((x) => ({ g: groups(cavityLevels(x, region, L * L, gap.bottom, gap.top, kernel)) }));
+  const flat = (g) => g.flatMap((q2) => q2.map((l) => omegaOf(l.lambda)));
+  const [wc, wk] = [flat(centre.g), flat(corner.g)];
+  const [pc, pk] = s.lattice === "square" ? [0.5, 0.5] : [0.25, 0.75];
+  let at = 0;
+  for (const g of centre.g) {
+    const l = g[0];
+    const partner = wk.length === wc.length ? wk.slice(at, at + g.length).reduce((q2, v) => q2 + v, 0) / g.length : null;
+    at += g.length;
+    const omegaCentre = omegaOf(l.lambda);
+    const half2 = Math.min(L, 7) / 2;
+    const n = samples * Math.min(L, 7);
+    const f = synthesise(eps, planeWaves(eps, x0, l.V, l.y, l.lambda), half2, n);
+    const e = l.even ? f.re : f.im;
+    let sum = 0;
+    let near2 = 0;
+    let peak = 0;
+    const da = (2 * half2 / n) ** 2;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const x = -half2 + (i + 0.5) * 2 * half2 / n;
+      const y = half2 - (j + 0.5) * 2 * half2 / n;
+      const u = epsilonAt(s, d, x, y) * e[j * n + i] ** 2;
+      sum += u * da;
+      if (Math.hypot(x, y) < 1) near2 += u * da;
+      peak = Math.max(peak, u);
+    }
+    cavity.push({
+      omega: partner === null ? omegaCentre : pc * omegaCentre + pk * partner,
+      omegaCentre,
+      omegaCorner: partner,
+      degeneracy: g.length,
+      order: angularOrder(e, half2, n),
+      localisation: near2 / sum,
+      modeArea: sum / peak,
+      field: normalised(e, null, half2, n)
+    });
+  }
+  if (s.lattice === "hex") mergeDoublets(cavity);
+  return { modes: cavity, levels: { centre: wc, corner: wk } };
+}
+function solveDefect(state, opts = {}) {
+  const kernel = opts.kernel ?? getKernel();
+  const s = state.structure;
+  const d = state.defect ?? DEFAULT_DEFECT;
+  const problem = structureProblem(s);
+  if (problem) throw new RangeError(problem);
+  const M = Math.min(state.M, 7);
+  const eps = inverseEpsilon(s, M);
+  const nBands = eps.n;
+  const gap = widestTmGap(eps, kernel);
+  const region = defectRegion(s, d.radius);
+  const cavity = [];
+  let levels = { centre: [], corner: [] };
+  let guide = [];
+  let guideField = null;
+  const trust = [fillFactorRow(s)];
+  if (gap && region && d.type === "cavity") {
+    const L = d.size;
+    const meshes = [mesh(eps, L, false), mesh(eps, L, true)];
+    const total = meshes[0].length + meshes[1].length;
+    let done = 0;
+    const tick = () => opts.onProgress?.({ done: ++done, total });
+    const x = meshes.map((m) => expansion(eps, m, region, nBands, kernel, tick));
+    const found = cavityModes(eps, s, d, region, x[0], x[1], gap, kernel, 32);
+    cavity.push(...found.modes);
+    levels = found.levels;
+    trust.push(imagesRow(cavity.map((m) => m.omegaCorner === null ? NaN : (m.omegaCorner - m.omegaCentre) / (2 * m.omega)), L));
+    const wc = levels.centre;
+    if (wc.length && M > 4) {
+      const less = inverseEpsilon(s, M - 2);
+      const w = cavityLevels(expansion(less, mesh(less, L, false), region, less.n, kernel, () => {
+      }), region, L * L, gap.bottom, gap.top, kernel).map((l) => omegaOf(l.lambda));
+      trust.push(basisRow(w.length === wc.length ? Math.max(...w.map((v, i) => Math.abs(v / wc[i] - 1))) : NaN, M));
+    }
+  } else if (gap && d.type === "guide") {
+    const nk = 26;
+    const L = d.size;
+    guide = [];
+    let best = null;
+    let before = [];
+    let used = 0;
+    for (let i = 0; i < nk; i++) {
+      const kx = i / (2 * (nk - 1));
+      const { b1, b2 } = eps.lattice;
+      const kOf = (t) => [kx * b1[0] + t * b2[0], kx * b1[1] + t * b2[1]];
+      const scan = Array.from({ length: s.lattice === "square" ? 13 : 24 }, (_, j) => frequenciesAt(eps, kOf(j / 24), "TM", 8, kernel));
+      const bands = Array.from({ length: 7 }, (_, b) => [Math.min(...scan.map((r) => r[b])), Math.max(...scan.map((r) => r[b]))]);
+      const omega = [];
+      let branch = [];
+      if (region) {
+        const pts = Array.from({ length: L }, (_, j) => ({ k: kOf((j - (L - 1) / 2) / L), pair: false }));
+        const x = expansion(eps, pts, region, nBands, kernel, () => {
+        });
+        const list2 = [];
+        for (const [lo, hi] of openRanges(bands, gap.bottom, gap.top)) list2.push(...modesInGap(x.lambda, x.V, region.values.length, L, region.sign, lambdaOf(lo), lambdaOf(hi), kernel, lambdaOf(0.5 * (gap.bottom + gap.top))));
+        list2.sort((p, q2) => p.lambda - q2.lambda);
+        branch = linkBranches(before, list2.map((l) => l.y), region.mirror).map((b) => b ?? ++used);
+        before = list2.map((l, j) => ({ y: l.y, branch: branch[j] }));
+        for (const l of list2) {
+          const w = omegaOf(l.lambda);
+          omega.push(w);
+          const score = Math.abs(w - 0.5 * (gap.bottom + gap.top));
+          if (w > gap.bottom && w < gap.top && (!best || score < best.score)) best = { score, k: kx, omega: w, x, l };
+        }
+      }
+      guide.push({ k: kx, omega, branch, bands });
+      opts.onProgress?.({ done: i + 1, total: nk, point: guide[i] });
+    }
+    if (best && region) {
+      const half2 = 3.5;
+      const n = 224;
+      const f = synthesise(eps, planeWaves(eps, best.x, best.x.V, best.l.y, best.l.lambda), half2, n);
+      const again = (e, offset) => {
+        const { b1, b2 } = e.lattice;
+        const pts = Array.from({ length: L }, (_, j) => {
+          const t = (j - (L - 1) / 2 + offset) / L;
+          return { k: [best.k * b1[0] + t * b2[0], best.k * b1[1] + t * b2[1]], pair: false };
+        });
+        const x = expansion(e, pts, region, e.n, kernel, () => {
+        });
+        const ws = modesInGap(x.lambda, x.V, region.values.length, L, region.sign, lambdaOf(gap.bottom), lambdaOf(gap.top), kernel).map((l) => omegaOf(l.lambda));
+        return ws.length ? Math.min(...ws.map((v) => Math.abs(v / best.omega - 1))) : NaN;
+      };
+      trust.push(imagesRow([again(eps, 0.5) / 2], L));
+      if (M > 4) trust.push(basisRow(again(inverseEpsilon(s, M - 2), 0), M));
+      guideField = { k: best.k, omega: best.omega, groupIndex: groupIndexOf(guide, best.k, best.omega), field: normalised(f.re, f.im, half2, n) };
+    } else if (region) {
+      trust.push(imagesRow([], L));
+    }
+  }
+  const body = {
+    kind: "defect",
+    request: { structure: s, M, defect: d },
+    engineVersion: ENGINE_VERSION,
+    kernel: kernel.name,
+    gap,
+    cavity,
+    levels,
+    guide,
+    guideField,
+    trust
+  };
+  return { ...body, hash: hashOf({ ...body, cavity: cavity.map(({ field: _f, ...m }) => m), guideField: guideField ? { ...guideField, field: null } : null }) };
+}
+function mergeDoublets(modes) {
+  for (let i = 0; i + 1 < modes.length; i++) {
+    const [a, b] = [modes[i], modes[i + 1]];
+    if (a.order === 0 || a.order === 3 || a.order !== b.order || a.degeneracy + b.degeneracy !== 2 || b.omega - a.omega > 15e-4 * a.omega) continue;
+    const corner = a.omegaCorner !== null && b.omegaCorner !== null ? 0.5 * (a.omegaCorner + b.omegaCorner) : null;
+    modes.splice(i, 2, { ...a, omega: 0.5 * (a.omega + b.omega), omegaCentre: 0.5 * (a.omegaCentre + b.omegaCentre), omegaCorner: corner, degeneracy: 2 });
+  }
+}
+function openRanges(bands, bottom, top) {
+  const mid = 0.5 * (bottom + top);
+  const below = Math.max(0, ...bands.filter((b) => b[1] < mid).map((b) => b[1]));
+  const above = Math.min(...bands.filter((b) => b[0] > mid).map((b) => b[0]));
+  return Number.isFinite(above) && above > below ? [[below, above]] : [];
+}
+function linkBranches(before, now, mirror) {
+  const parity = (y) => {
+    const e = y.reduce((s, v, m) => s + (mirror[m] ? v * v : 0), 0) / y.reduce((s, v) => s + v * v, 0);
+    return e > 0.9 ? 1 : e < 0.1 ? -1 : 0;
+  };
+  const [pa, pb] = [before.map((b) => parity(b.y)), now.map(parity)];
+  const pairs = before.flatMap((b, i) => now.map((y, j) => ({ i, j, o: pa[i] !== 0 && pa[i] === pb[j] ? Math.abs(y.reduce((s, v, m) => s + v * b.y[m], 0)) : 0 }))).filter((p) => p.o >= 0.8).sort((p, q2) => q2.o - p.o);
+  const kept = [];
+  for (const p of pairs) {
+    if (kept.every((q2) => q2.i !== p.i && q2.j !== p.j && (pa[q2.i] !== pa[p.i] || q2.i < p.i === q2.j < p.j))) kept.push(p);
+  }
+  return now.map((_, j) => {
+    const p = kept.find((q2) => q2.j === j);
+    return p ? before[p.i].branch : null;
+  });
+}
+function groupIndexOf(guide, k, omega) {
+  const i = guide.findIndex((g) => g.k === k);
+  const own = guide[i].branch[guide[i].omega.indexOf(omega)];
+  const on = (g) => g?.omega[g.branch.indexOf(own)] ?? NaN;
+  const [a, b] = [on(guide[i - 1]), on(guide[i + 1])];
+  const dk = guide[1].k - guide[0].k;
+  const slope = Number.isFinite(a) && Number.isFinite(b) ? (b - a) / (2 * dk) : Number.isFinite(b) ? (b - omega) / dk : (omega - a) / dk;
+  return Number.isFinite(slope) ? 1 / Math.abs(slope) : null;
+}
+function imagesRow(shifts, L) {
+  if (!shifts.length) {
+    return { id: "defect-images", label: "Neighbouring copies", value: null, display: "no mode", level: "info", detail: "not applicable: no mode was found in the gap, so there is no frequency for the copies to shift" };
+  }
+  const v = Math.max(...shifts.map(Math.abs));
+  const ok = Number.isFinite(v);
+  return {
+    id: "defect-images",
+    label: "Neighbouring copies",
+    value: ok ? v : null,
+    display: ok ? v.toExponential(1) : "not paired",
+    level: ok ? level(v, 5e-3, 0.02) : "amber",
+    detail: `the defect repeats every ${L} cells; this is how far the copies pull the frequency either way${shifts.length > 1 || ok ? ". Green below 5e-3, amber below 2e-2: use more cells" : ": a mode sits at the edge of the gap, use more cells"}`
+  };
+}
+function basisRow(v, M) {
+  const ok = Number.isFinite(v);
+  return {
+    id: "defect-basis",
+    label: `Plane waves, M = ${M - 2} against ${M}`,
+    value: ok ? v : null,
+    display: ok ? v.toExponential(1) : "a mode differs",
+    level: ok ? level(v, 5e-3, 0.02) : "amber",
+    detail: "relative change of the frequency with fewer plane waves; what is still missing is smaller. Green below 5e-3, amber below 2e-2"
+  };
+}
+
+// ../../packages/engine/src/gapmap.ts
 function gapMapValues(g) {
   return Array.from({ length: g.count }, (_, i) => g.count === 1 ? g.from : g.from + (g.to - g.from) * i / (g.count - 1));
 }
@@ -2550,7 +3619,7 @@ function solveGapMap(state, opts = {}) {
   return { ...body, hash: hashOf(body) };
 }
 
-// vendor/pc/src/physics/constants.ts
+// ../../vendor/pc/src/physics/constants.ts
 var c = 299792458;
 var h = 662607015e-42;
 var q = 1602176634e-28;
@@ -2569,20 +3638,20 @@ var k_B_eV = k_B / q;
 var ATM = 101325;
 var TORR = ATM / 760;
 
-// vendor/pc/src/physics/math.ts
+// ../../vendor/pc/src/physics/math.ts
 var SQRT_PI = Math.sqrt(Math.PI);
 var GAUSSIAN_FWHM_PER_SIGMA = 2 * Math.sqrt(2 * Math.LN2);
 var DB_PER_E_FOLD = 10 / Math.LN10;
 var LN_FACTORIAL_TABLE = [0];
 for (let k = 1; k <= 256; k++) LN_FACTORIAL_TABLE.push(LN_FACTORIAL_TABLE[k - 1] + Math.log(k));
 
-// vendor/pc/src/physics/thin-film/quarter-wave-stack.ts
+// ../../vendor/pc/src/physics/thin-film/quarter-wave-stack.ts
 function stopBandHalfWidth(nH, nL) {
   if (!(nH > 0 && nL > 0)) return NaN;
   return 2 / Math.PI * Math.asin(Math.abs(nH - nL) / (nH + nL));
 }
 
-// vendor/pc/src/physics/thin-film/photonic-crystal.ts
+// ../../vendor/pc/src/physics/thin-film/photonic-crystal.ts
 function bilayerBlochCos(nH, dH, nL, dL, lambda) {
   if (!(nH > 0 && nL > 0 && dH >= 0 && dL >= 0 && lambda > 0)) return NaN;
   const dhPhase = 2 * Math.PI * nH * dH / lambda;
@@ -2593,7 +3662,7 @@ function quarterWaveGapMidgap(nH, nL) {
   return 2 * stopBandHalfWidth(nH, nL);
 }
 
-// vendor/pc/src/physics/random.ts
+// ../../vendor/pc/src/physics/random.ts
 function createRng(seed) {
   let state = seed >>> 0;
   return () => {
@@ -2610,7 +3679,7 @@ function gaussian(rng2) {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 }
 
-// packages/engine/src/dft.ts
+// ../../packages/engine/src/dft.ts
 var chirps = /* @__PURE__ */ new Map();
 function bluesteinPlan(n) {
   let p = chirps.get(n);
@@ -2685,7 +3754,7 @@ function fftshift(re, im, inverse = false) {
   }
 }
 
-// packages/engine/src/paraxial.ts
+// ../../packages/engine/src/paraxial.ts
 var constantQ = (Q) => () => Q;
 var linearChirp = (Q0, Q1, Zend) => (Z) => Q0 + (Q1 - Q0) * Z / Zend;
 function propagateModal(K2, f, qpar, Zend, opts = {}, onStep) {
@@ -2823,7 +3892,7 @@ function threshold(betas, P, level2) {
   return null;
 }
 var landauZenerBeta = (P) => 2 * Math.PI / -Math.log(1 - P);
-function normalised(g, dParUm, dnRel) {
+function normalised2(g, dParUm, dnRel) {
   const k = 2 * Math.PI * g.n0 / g.lambdaUm;
   const qp = 2 * Math.PI / g.dPerpUm;
   const ql = 2 * Math.PI / dParUm;
@@ -2831,10 +3900,13 @@ function normalised(g, dParUm, dnRel) {
 }
 var dParFromQ = (g, Q) => 2 * g.n0 * g.dPerpUm ** 2 / (g.lambdaUm * Q);
 var qFromDPar = (g, dParUm) => 2 * g.n0 * g.dPerpUm ** 2 / (g.lambdaUm * dParUm);
-var couplingF = (g, dnRel) => normalised(g, 1, dnRel).f;
+var couplingF = (g, dnRel) => normalised2(g, 1, dnRel).f;
 function filterAngles(g, Q) {
-  const s = g.lambdaUm / g.n0 * (Q - 1) / (2 * g.dPerpUm);
-  return { internalDeg: Math.asin(s) * 180 / Math.PI, externalDeg: Math.asin(g.n0 * s) * 180 / Math.PI };
+  const s = g.lambdaUm / g.n0 * Math.abs(Q - 1) / (2 * g.dPerpUm);
+  return {
+    internalDeg: s <= 1 ? Math.asin(s) * 180 / Math.PI : null,
+    externalDeg: g.n0 * s <= 1 ? Math.asin(g.n0 * s) * 180 / Math.PI : null
+  };
 }
 function angleFromK(g, K2, external = true) {
   const k = 2 * Math.PI * g.n0 / g.lambdaUm;
@@ -2886,42 +3958,161 @@ function resonanceT(f, Q, N, opts = {}) {
   const Kres = (Q - 1) / 2;
   return propagateModal([Kres], f, constantQ(Q), N * 2 * Math.PI / Q, opts).T[0];
 }
-function fitCoupling(Q, series, fMin = 5e-3, fMax = 0.5) {
-  if (series.length === 0) throw new RangeError("fit_coupling needs at least one (N, T) pair");
-  const cost = (f2) => series.reduce((s, p) => s + (resonanceT(f2, Q, p.N, { dZ: 0.05 }) - p.T) ** 2, 0);
-  const grid = Array.from({ length: 81 }, (_, i) => fMin * (fMax / fMin) ** (i / 80));
-  let best = 0;
-  const costs = grid.map(cost);
-  costs.forEach((c3, i) => {
-    if (c3 < costs[best]) best = i;
-  });
-  let a = grid[Math.max(0, best - 1)];
-  let b = grid[Math.min(grid.length - 1, best + 1)];
-  const g = (Math.sqrt(5) - 1) / 2;
-  let c2 = b - g * (b - a);
-  let d = a + g * (b - a);
-  let fc = cost(c2);
-  let fd = cost(d);
-  for (let i = 0; i < 60 && b - a > 1e-10 * b; i++) {
-    if (fc < fd) {
-      b = d;
-      d = c2;
-      fd = fc;
-      c2 = b - g * (b - a);
-      fc = cost(c2);
-    } else {
-      a = c2;
-      c2 = d;
-      fc = fd;
-      d = a + g * (b - a);
-      fd = cost(d);
+function resonanceSeriesT(f, Q, Ns, opts = {}) {
+  const nl = opts.nl ?? 3;
+  const n = 2 * nl + 1;
+  const Kres = (Q - 1) / 2;
+  const Zp = 2 * Math.PI / Q;
+  const m = Math.max(1, Math.round(Zp / (opts.dZ ?? 0.05)));
+  const dZ = Zp / m;
+  const lam = new Float64Array(n);
+  const U2 = new Float64Array(n * n);
+  for (let j = 0; j < n; j++) {
+    lam[j] = 2 * Math.cos((j + 1) * Math.PI / (n + 1));
+    for (let i = 0; i < n; i++) U2[i * n + j] = Math.sqrt(2 / (n + 1)) * Math.sin((i + 1) * (j + 1) * Math.PI / (n + 1));
+  }
+  const hr = new Float64Array(n);
+  const hi = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const D = (Kres + i - nl) ** 2;
+    hr[i] = Math.cos(-D * dZ / 2);
+    hi[i] = Math.sin(-D * dZ / 2);
+  }
+  const Mr = new Float64Array(n * n);
+  const Mi = new Float64Array(n * n);
+  for (let c2 = 0; c2 < n; c2++) Mr[c2 * n + c2] = 1;
+  const Pr = new Float64Array(n * n);
+  const Pi = new Float64Array(n * n);
+  const tr = new Float64Array(n);
+  const ti = new Float64Array(n);
+  let cr = new Float64Array(n);
+  let ci = new Float64Array(n);
+  const ec = new Float64Array(n);
+  const es = new Float64Array(n);
+  for (let s = 0; s < m; s++) {
+    const theta = 2 * f * Math.cos(Q * (s + 0.5) * dZ) * dZ;
+    for (let j = 0; j < n; j++) {
+      ec[j] = Math.cos(theta * lam[j]);
+      es[j] = Math.sin(theta * lam[j]);
+    }
+    for (let a = 0; a < n; a++) {
+      for (let b = a; b < n; b++) {
+        let sr = 0;
+        let si = 0;
+        for (let j = 0; j < n; j++) {
+          const w = U2[a * n + j] * U2[b * n + j];
+          sr += w * ec[j];
+          si += w * es[j];
+        }
+        Pr[a * n + b] = Pr[b * n + a] = sr;
+        Pi[a * n + b] = Pi[b * n + a] = si;
+      }
+    }
+    for (let c2 = 0; c2 < n; c2++) {
+      for (let i = 0; i < n; i++) {
+        const xr = Mr[i * n + c2];
+        const xi = Mi[i * n + c2];
+        tr[i] = xr * hr[i] - xi * hi[i];
+        ti[i] = xr * hi[i] + xi * hr[i];
+      }
+      for (let a = 0; a < n; a++) {
+        let sr = 0;
+        let si = 0;
+        for (let b = 0; b < n; b++) {
+          sr += Pr[a * n + b] * tr[b] - Pi[a * n + b] * ti[b];
+          si += Pr[a * n + b] * ti[b] + Pi[a * n + b] * tr[b];
+        }
+        Mr[a * n + c2] = sr * hr[a] - si * hi[a];
+        Mi[a * n + c2] = sr * hi[a] + si * hr[a];
+      }
     }
   }
+  const want = /* @__PURE__ */ new Map();
+  for (const N of Ns) want.set(N, NaN);
+  const Nmax = Math.max(...Ns);
+  let vr = new Float64Array(n);
+  let vi = new Float64Array(n);
+  vr[nl] = 1;
+  for (let N = 1; N <= Nmax; N++) {
+    for (let a = 0; a < n; a++) {
+      let sr = 0;
+      let si = 0;
+      for (let b = 0; b < n; b++) {
+        sr += Mr[a * n + b] * vr[b] - Mi[a * n + b] * vi[b];
+        si += Mr[a * n + b] * vi[b] + Mi[a * n + b] * vr[b];
+      }
+      cr[a] = sr;
+      ci[a] = si;
+    }
+    [vr, cr] = [cr, vr];
+    [vi, ci] = [ci, vi];
+    if (want.has(N)) want.set(N, vr[nl] * vr[nl] + vi[nl] * vi[nl]);
+  }
+  return Ns.map((N) => want.get(N));
+}
+var FIT_SCAN = { pointsPerWell: 8, wells: 12, maxWork: 15e6 };
+function fitScanPlan(Q, Ns, fMin = 5e-3, fMax = 0.5) {
+  const Nmax = Math.max(...Ns);
+  const df = Q / (4 * Nmax * FIT_SCAN.pointsPerWell);
+  const points = Math.ceil((fMax - fMin) / df) + 1;
+  const m = Math.max(1, Math.round(2 * Math.PI / Q / 0.05));
+  const work = points * (m + Nmax / 8);
+  const ok = work <= FIT_SCAN.maxWork;
+  const reason = ok ? "" : `with periods up to ${Nmax} at Q\u2225 = ${Q.toPrecision(3)} the least-squares wells are about ${(Q / (4 * Nmax)).toPrecision(2)} wide in f, and resolving them over f in [${fMin}, ${fMax}] needs ${points} scan points, too many to run here; a coarser scan can return a side minimum far from the true f. Fit the points with fewer periods (the first dips), or a narrower range of f.`;
+  return { points, work, ok, reason };
+}
+function fitCoupling(Q, series, fMin = 5e-3, fMax = 0.5) {
+  if (series.length === 0) throw new RangeError("fit_coupling needs at least one (N, T) pair");
+  const Ns = series.map((p) => p.N);
+  const plan = fitScanPlan(Q, Ns, fMin, fMax);
+  if (!plan.ok) throw new RangeError(`fit_coupling: ${plan.reason}`);
+  const cost = (f2) => series.reduce((s, p) => s + (resonanceT(f2, Q, p.N, { dZ: 0.05 }) - p.T) ** 2, 0);
+  const scanCost = (f2) => resonanceSeriesT(f2, Q, Ns, { dZ: 0.05 }).reduce((s, T, i) => s + (T - series[i].T) ** 2, 0);
+  const logGrid = Array.from({ length: 81 }, (_, i) => fMin * (fMax / fMin) ** (i / 80));
+  const lin = Array.from({ length: plan.points }, (_, i) => fMin + (fMax - fMin) * i / (plan.points - 1));
+  const grid = [.../* @__PURE__ */ new Set([...logGrid, ...lin])].sort((x, y) => x - y);
+  const costs = grid.map(scanCost);
+  const wells = grid.map((_, i) => i).filter((i) => (i === 0 || costs[i] <= costs[i - 1]) && (i === grid.length - 1 || costs[i] <= costs[i + 1])).sort((x, y) => costs[x] - costs[y]).slice(0, FIT_SCAN.wells);
+  const refine = (fn, a2, b2) => {
+    const g = (Math.sqrt(5) - 1) / 2;
+    let c2 = b2 - g * (b2 - a2);
+    let d = a2 + g * (b2 - a2);
+    let fc = fn(c2);
+    let fd = fn(d);
+    for (let i = 0; i < 60 && b2 - a2 > 1e-10 * b2; i++) {
+      if (fc < fd) {
+        b2 = d;
+        d = c2;
+        fd = fc;
+        c2 = b2 - g * (b2 - a2);
+        fc = fn(c2);
+      } else {
+        a2 = c2;
+        c2 = d;
+        fc = fd;
+        d = a2 + g * (b2 - a2);
+        fd = fn(d);
+      }
+    }
+    return [a2, b2];
+  };
+  const bracket = (i) => [grid[Math.max(0, i - 1)], grid[Math.min(grid.length - 1, i + 1)]];
+  let best = wells[0];
+  let bestCost = Infinity;
+  for (const i of wells) {
+    const [a2, b2] = refine(scanCost, ...bracket(i));
+    const c2 = scanCost(0.5 * (a2 + b2));
+    if (c2 < bestCost) {
+      bestCost = c2;
+      best = i;
+    }
+  }
+  const [a, b] = refine(cost, ...bracket(best));
   const f = 0.5 * (a + b);
   return { f, rms: Math.sqrt(cost(f) / series.length), nFullTransfer: Q / (4 * f) };
 }
 
-// packages/engine/src/beam.ts
+// ../../packages/engine/src/beam.ts
 function spectrumOf(re, im) {
   const r = re.slice();
   const i = im.slice();
@@ -3004,23 +4195,43 @@ function filterSpectrum(beam, f, qpar, Zend, opts = {}, onStep) {
   }
   return { re, im, modal: m };
 }
-function gradient(re, im, h2) {
-  const n = re.length;
-  const gr = new Float64Array(n);
-  const gi = new Float64Array(n);
-  for (let i = 1; i < n - 1; i++) {
-    gr[i] = (re[i + 1] - re[i - 1]) / (2 * h2);
-    gi[i] = (im[i + 1] - im[i - 1]) / (2 * h2);
-  }
-  gr[0] = (re[1] - re[0]) / h2;
-  gi[0] = (im[1] - im[0]) / h2;
-  gr[n - 1] = (re[n - 1] - re[n - 2]) / h2;
-  gi[n - 1] = (im[n - 1] - im[n - 2]) / h2;
-  return { re: gr, im: gi };
-}
-function secondMoments(re, im, K2, zMin = -400, zMax = 400, nZ = 81) {
+function varianceX(re, im, K2, Z, fr, fi) {
   const n = K2.length;
+  const m = Math.floor(n / 2);
+  for (let k = 0; k < n; k++) {
+    const ph = -K2[k] * K2[k] * Z - 2 * Math.PI * (k * m % n) / n;
+    const c3 = Math.cos(ph);
+    const sn = Math.sin(ph);
+    fr[k] = re[k] * c3 - im[k] * sn;
+    fi[k] = re[k] * sn + im[k] * c3;
+  }
+  dft(fr, fi, true);
   const dK = K2[1] - K2[0];
+  const L = 2 * Math.PI / dK;
+  const dX = L / n;
+  let w = 0, cr = 0, ci = 0;
+  for (let j = 0; j < n; j++) {
+    const p = fr[j] * fr[j] + fi[j] * fi[j];
+    const t = 2 * Math.PI * (j - m) / n;
+    w += p;
+    cr += p * Math.cos(t);
+    ci += p * Math.sin(t);
+  }
+  const c2 = Math.atan2(ci, cr) / (2 * Math.PI) * L;
+  let d1 = 0, d2 = 0;
+  for (let j = 0; j < n; j++) {
+    const p = fr[j] * fr[j] + fi[j] * fi[j];
+    let d = (j - m) * dX - c2;
+    d -= L * Math.floor(d / L + 0.5);
+    d1 += p * d;
+    d2 += p * d * d;
+  }
+  d1 /= w;
+  return d2 / w - d1 * d1;
+}
+var WAIST_SEARCH = { halfWidth: 400, points: 81, maxWindows: 400 };
+function secondMoments(re, im, K2, zHint = 0) {
+  const n = K2.length;
   let norm = 0;
   let k1 = 0;
   for (let i = 0; i < n; i++) {
@@ -3032,37 +4243,39 @@ function secondMoments(re, im, K2, zMin = -400, zMax = 400, nZ = 81) {
   let k2 = 0;
   for (let i = 0; i < n; i++) k2 += (K2[i] - Kc) ** 2 * (re[i] * re[i] + im[i] * im[i]);
   const sK = Math.sqrt(k2 / norm);
-  let best = { sX: Infinity, Z: 0 };
-  const zr = new Float64Array(n);
-  const zi = new Float64Array(n);
-  for (let s = 0; s < nZ; s++) {
-    const Z = nZ === 1 ? zMin : zMin + (zMax - zMin) * s / (nZ - 1);
-    for (let i = 0; i < n; i++) {
-      const ph = -K2[i] * K2[i] * Z;
-      const c2 = Math.cos(ph);
-      const sn = Math.sin(ph);
-      zr[i] = re[i] * c2 - im[i] * sn;
-      zi[i] = re[i] * sn + im[i] * c2;
-    }
-    const d = gradient(zr, zi, dK);
-    let x2 = 0;
-    let x1 = 0;
-    for (let i = 0; i < n; i++) {
-      x2 += d.re[i] * d.re[i] + d.im[i] * d.im[i];
-      x1 += zi[i] * d.re[i] - zr[i] * d.im[i];
-    }
-    x2 /= norm;
-    x1 /= norm;
-    const sX = Math.sqrt(Math.max(x2 - x1 * x1, 0));
-    if (sX < best.sX) best = { sX, Z };
+  const fr = new Float64Array(n);
+  const fi = new Float64Array(n);
+  const v = (Z) => varianceX(re, im, K2, Z, fr, fi);
+  const { halfWidth: H, points: nZ, maxWindows } = WAIST_SEARCH;
+  const h2 = 2 * H / (nZ - 1);
+  let centre = zHint;
+  let best = { v: Infinity, Z: zHint };
+  let vals = [];
+  let at = 0;
+  for (let it = 0; it < maxWindows; it++) {
+    vals = Array.from({ length: nZ }, (_, s) => v(centre - H + h2 * s));
+    at = 0;
+    for (let s = 1; s < nZ; s++) if (vals[s] < vals[at]) at = s;
+    best = { v: vals[at], Z: centre - H + h2 * at };
+    if (at > 0 && at < nZ - 1) break;
+    centre = best.Z;
   }
-  return { sigmaK: sK, sigmaX: best.sX, zWaist: best.Z, M2: 2 * sK * best.sX };
+  if (at > 0 && at < nZ - 1) {
+    const den = vals[at - 1] - 2 * vals[at] + vals[at + 1];
+    if (den > 0) {
+      const Z = best.Z + 0.5 * h2 * (vals[at - 1] - vals[at + 1]) / den;
+      const vz = v(Z);
+      if (vz < best.v) best = { v: vz, Z };
+    }
+  }
+  const sX = Math.sqrt(Math.max(best.v, 0));
+  return { sigmaK: sK, sigmaX: sX, zWaist: best.Z, M2: 2 * sK * sX };
 }
 var masked = (re, im, m) => ({
   re: re.map((v, i) => m(i) ? v : 0),
   im: im.map((v, i) => m(i) ? v : 0)
 });
-function cleaningMetrics(beam, out, aperture = 0.5, band = [0.05, 0.185]) {
+function cleaningMetrics(beam, out, aperture = 0.5, band = [0.05, 0.185], zEnd2 = 0) {
   const { K: K2 } = beam;
   const ap = (i) => Math.abs(K2[i]) < aperture;
   const inBand = (i) => Math.abs(K2[i]) > band[0] && Math.abs(K2[i]) < band[1];
@@ -3081,7 +4294,7 @@ function cleaningMetrics(beam, out, aperture = 0.5, band = [0.05, 0.185]) {
   const sOut = masked(out.re, out.im, ap);
   const sClean = masked(beam.cleanRe, beam.cleanIm, ap);
   const before = secondMoments(sIn.re, sIn.im, K2);
-  const after = secondMoments(sOut.re, sOut.im, K2);
+  const after = secondMoments(sOut.re, sOut.im, K2, -zEnd2);
   const clean = secondMoments(sClean.re, sClean.im, K2);
   return {
     energyKeptInAperture: pkept / pin,
@@ -3095,7 +4308,7 @@ function cleaningMetrics(beam, out, aperture = 0.5, band = [0.05, 0.185]) {
   };
 }
 
-// packages/engine/src/filter-rcwa.ts
+// ../../packages/engine/src/filter-rcwa.ts
 function harmonicLayer(c2, dn, n0, M, thickness, key) {
   const size = 4 * M + 1;
   const re = new Float64Array(size);
@@ -3116,7 +4329,7 @@ function harmonicCrystalLayers(s, M = 8, slicesPerPeriod = 16) {
     });
     return { period: period2, repeats: s.N };
   }
-  const nrm = normalised(s, 1, dn);
+  const nrm = normalised2(s, 1, dn);
   const Ze = zEnd(s);
   const lengthD = Ze * 2 * nrm.k / (nrm.qPerp * nrm.qPerp) / s.dPerpUm;
   const nSlices = Math.max(slicesPerPeriod, Math.round(s.N * slicesPerPeriod));
@@ -3144,7 +4357,7 @@ function rcwaFilterT0(s, thetasRad, M = 8, slicesPerPeriod = 16, kernel = getKer
   return { T0, T, R };
 }
 
-// packages/engine/src/filter-solve.ts
+// ../../packages/engine/src/filter-solve.ts
 function filterSpecOf(s) {
   const fl = s.filter;
   const dn = fl.voxel ? voxelDn(fl.voxel.dnPeak, fl.n0, fl.voxel.dutyX, fl.voxel.dutyZ).dnRel : fl.dnRel;
@@ -3154,6 +4367,12 @@ function kMaxFor(s) {
   const edge = Math.max(Math.abs(s.Q0 - 1), Math.abs(s.Q1 - 1)) / 2;
   const kq = 2 * Math.PI * s.n0 / s.lambdaUm / (2 * Math.PI / s.dPerpUm);
   return Math.min(Math.max(0.3, 1.5 * edge + 0.1), 0.35 * kq);
+}
+function resonanceBandK(s) {
+  const a = Math.abs(s.Q0 - 1) / 2;
+  const b = Math.abs(s.Q1 - 1) / 2;
+  if ((s.Q0 - 1) * (s.Q1 - 1) < 0) return [0, Math.max(a, b)];
+  return [Math.min(a, b), Math.max(a, b)];
 }
 var intDeg = (s, k) => angleFromK(s, k, false);
 function refineDip(s, tr, opts = {}) {
@@ -3195,6 +4414,7 @@ function refineDip(s, tr, opts = {}) {
 function transferSummary(s, tr) {
   const pos = tr.K.map((k, i) => [k, tr.T[i]]).filter(([k]) => k >= 0);
   const dip = pos.reduce((a, b) => b[1] < a[1] ? b : a);
+  const atEdge = dip === pos[pos.length - 1] && pos.length > 1;
   const aI = filterAngles(s, s.Q0);
   const aE = filterAngles(s, s.Q1);
   return {
@@ -3205,6 +4425,7 @@ function transferSummary(s, tr) {
     dipInternalDeg: intDeg(s, dip[0]),
     dipExternalDeg: angleFromK(s, dip[0], true),
     dipT: dip[1],
+    ...atEdge ? { dipAtEdge: true } : {},
     TOnAxis: tr.TOnAxis,
     predicted: { internalDeg: [aI.internalDeg, aE.internalDeg], externalDeg: [aI.externalDeg, aE.externalDeg] },
     halfTBandsExtDeg: tr.halfTBandsExtDeg,
@@ -3222,8 +4443,13 @@ function solveFilter(state, opts = {}) {
   const beam = noisyBeam({ sigmaX: b.sigmaX, noiseRms: b.noiseRms, noiseWidth: b.noiseWidth, seed: b.seed });
   const Ze = zEnd(s);
   const out = filterSpectrum(beam, tr.f, linearChirp(s.Q0, s.Q1, Ze), Ze, {}, (fraction) => opts.onProgress?.({ phase: "beam", fraction }));
-  const bandK = [Math.min(s.Q0, s.Q1) / 2 - 0.5, Math.max(s.Q0, s.Q1) / 2 - 0.5].map(Math.abs).sort((x, y) => x - y);
-  const metrics = cleaningMetrics(beam, out, b.aperture, bandK[1] > bandK[0] + 1e-9 ? bandK : [Math.max(0, bandK[0] - 0.02), bandK[0] + 0.02]);
+  const ends = [Math.min(s.Q0, s.Q1) / 2 - 0.5, Math.max(s.Q0, s.Q1) / 2 - 0.5].map(Math.abs).sort((x, y) => x - y);
+  const crossing = (s.Q0 - 1) * (s.Q1 - 1) < 0;
+  const resonance = crossing ? [0, ends[1]] : ends;
+  const bandK = resonance[1] > resonance[0] + 1e-9 ? resonance : [Math.max(0, resonance[0] - 0.02), resonance[0] + 0.02];
+  const metrics = cleaningMetrics(beam, out, b.aperture, bandK, Ze);
+  const Kgrid = Math.max(...beam.K.map(Math.abs));
+  const bandRow = beamBandRow(bandK, Kgrid);
   const qp = 2 * Math.PI / s.dPerpUm;
   const apMask = (re, im) => ({
     re: re.map((v, i) => Math.abs(beam.K[i]) < b.aperture ? v : 0),
@@ -3264,17 +4490,21 @@ function solveFilter(state, opts = {}) {
       angleDeg: ki.map((i) => angleFromK(s, beam.K[i], true)),
       farBefore: ki.map((i) => p2(beam.specRe, beam.specIm, i)),
       farAfter: ki.map((i) => p2(out.re, out.im, i)),
-      bandK
+      bandK,
+      ...bandRow ? { bandOffGrid: bandK[0] >= Kgrid ? "whole" : "part" } : {}
     },
     trust: [
       couplingRow(tr.f),
       obliquityRow(Kmax * (2 * Math.PI / s.dPerpUm) / (2 * Math.PI * s.n0 / s.lambdaUm)),
+      ...nonNull(resonanceRangeRow(resonanceBandK(s), Kmax)),
+      ...nonNull(bandRow),
       modalEnergyRow(Math.max(tr.energyError, out.modal.energyError)),
       paraxialConvergenceRow(null)
     ]
   };
   return { ...result, hash: hashOf(result) };
 }
+var nonNull = (x) => x === null ? [] : [x];
 function filterSweep(state, param, values, onRow) {
   const base = filterSpecOf(state);
   return values.slice(0, 16).map((v, i) => {
@@ -3301,10 +4531,10 @@ function filterFit(state, series) {
   return { ...fit, dnRel: fit.f / couplingF(s, 1) };
 }
 
-// packages/engine/src/validation-data.ts
-var VALIDATION_DATA = { "convergence": { "reference": { "TM_b1": 0.2747065704339872, "TM_b2": 0.5488375551550362, "TE_b2": 0.4614167998310336, "TE_b1": 0.5488493838763122 }, "rows": { "M5": { "TM_b1": 0.27474077399429997, "TM_b2": 0.5492358352159673, "TE_b2": 0.4607257225713044, "TE_b1": 0.5492469443222723 }, "M7": { "TM_b1": 0.27471870758984557, "TM_b2": 0.5489825675781639, "TE_b2": 0.4609733307007028, "TE_b1": 0.5489931646049757 }, "M10": { "TM_b1": 0.2747108931945537, "TM_b2": 0.5488825403956622, "TE_b2": 0.4611673062896883, "TE_b1": 0.5488936272366506 } } }, "limits": { "thetaDeg": [0, 0.125, 0.25, 0.37500000000000006, 0.5, 0.625, 0.7500000000000001, 0.875, 1, 1.125, 1.25, 1.375, 1.5000000000000002, 1.625, 1.75, 1.8749999999999998, 2, 2.125, 2.25, 2.375, 2.5, 2.625, 2.75, 2.875, 3.0000000000000004, 3.125, 3.25, 3.375, 3.5, 3.6250000000000004, 3.7499999999999996, 3.875, 4, 4.125, 4.25, 4.375, 4.5, 4.625, 4.75, 4.875, 5], "rows": [{ "dnRel": 1e-3, "f": 0.025776880573212643, "rcwa": [1, 0.998, 0.9935, 0.9903, 0.9912, 0.9957, 0.9997, 0.9982, 0.9895, 0.9785, 0.9737, 0.9808, 0.9949, 0.998, 0.9661, 0.883, 0.7544, 0.6126, 0.5056, 0.4747, 0.5335, 0.6595, 0.8059, 0.9245, 0.9879, 0.999, 0.9824, 0.966, 0.9654, 0.9786, 0.9936, 1, 0.9963, 0.9891, 0.986, 0.9893, 0.9958, 0.9998, 0.9988, 0.9949, 0.9923], "paraxial": [1, 0.9981, 0.9939, 0.9906, 0.991, 0.995, 0.9993, 0.999, 0.9919, 0.9811, 0.974, 0.9776, 0.9905, 0.9996, 0.9824, 0.9192, 0.8071, 0.6682, 0.5441, 0.4789, 0.498, 0.5951, 0.7345, 0.8687, 0.9606, 0.9979, 0.994, 0.9752, 0.9641, 0.9689, 0.9835, 0.9963, 0.9999, 0.995, 0.9883, 0.9862, 0.9901, 0.9962, 0.9998, 0.9989, 0.9952] }, { "dnRel": 2e-3, "f": 0.051553761146425285, "rcwa": [0.9989, 0.9921, 0.9764, 0.9637, 0.9643, 0.9787, 0.9956, 0.9972, 0.9729, 0.9314, 0.8993, 0.9029, 0.9438, 0.9878, 0.9758, 0.8525, 0.609, 0.3114, 0.0755, 5e-3, 0.1349, 0.4085, 0.709, 0.9234, 0.9993, 0.9636, 0.892, 0.8556, 0.8794, 0.9386, 0.9879, 0.9989, 0.9771, 0.9509, 0.9453, 0.9634, 0.9882, 0.9999, 0.9925, 0.9769, 0.9688], "paraxial": [0.998, 0.9919, 0.978, 0.9658, 0.9644, 0.9762, 0.9929, 0.9982, 0.9802, 0.9427, 0.906, 0.896, 0.9254, 0.9756, 0.9926, 0.9134, 0.7115, 0.4277, 0.1578, 0.0106, 0.0521, 0.2659, 0.5624, 0.8263, 0.9746, 0.9942, 0.9354, 0.8729, 0.8587, 0.8974, 0.956, 0.9948, 0.9961, 0.9717, 0.9488, 0.9472, 0.9663, 0.9896, 1, 0.9928, 0.9779] }, { "dnRel": 5e-3, "f": 0.12888440286606323, "rcwa": [0.844, 0.8723, 0.931, 0.9631, 0.9279, 0.8468, 0.7926, 0.8131, 0.89, 0.9721, 0.9806, 0.818, 0.5596, 0.3923, 0.3237, 0.2919, 0.2966, 0.3461, 0.3994, 0.3999, 0.3599, 0.2909, 0.2102, 0.1728, 0.2284, 0.3942, 0.6348, 0.866, 0.9906, 0.9679, 0.84, 0.707, 0.6662, 0.7444, 0.8821, 0.9835, 0.9888, 0.9145, 0.8337, 0.8157, 0.8725], "paraxial": [0.8436, 0.8717, 0.9349, 0.9733, 0.9387, 0.8572, 0.7952, 0.7954, 0.8689, 0.9696, 0.9597, 0.7804, 0.593, 0.4857, 0.3875, 0.3078, 0.2989, 0.3486, 0.3946, 0.4076, 0.3935, 0.3378, 0.2552, 0.1904, 0.1883, 0.2856, 0.4829, 0.7252, 0.9216, 0.9991, 0.9415, 0.8057, 0.6918, 0.6765, 0.7665, 0.8988, 0.9884, 0.9872, 0.9142, 0.8364, 0.8168] }, { "dnRel": 0.01, "f": 0.25776880573212646, "rcwa": [0.6621, 0.6534, 0.6872, 0.7524, 0.7349, 0.7125, 0.7632, 0.7533, 0.7363, 0.9014, 0.7252, 0.1149, 0.1407, 0.6098, 0.6238, 0.4323, 0.3167, 0.2573, 0.2962, 0.2473, 0.0746, 43e-4, 0.0153, 0.0504, 0.1628, 0.3061, 0.5127, 0.7432, 0.9049, 0.9928, 0.9397, 0.7568, 0.5377, 0.3709, 0.3458, 0.4881, 0.7293, 0.9357, 0.988, 0.8727, 0.6981], "paraxial": [0.6322, 0.6672, 0.7216, 0.7278, 0.7357, 0.7556, 0.7097, 0.6702, 0.8197, 0.8358, 0.3022, 0.0277, 0.5059, 0.7806, 0.6154, 0.471, 0.3625, 0.323, 0.3288, 0.2055, 0.0511, 0.0117, 59e-4, 0.0236, 0.0936, 0.1972, 0.3769, 0.587, 0.7834, 0.9491, 0.9943, 0.9083, 0.7307, 0.5149, 0.3644, 0.3602, 0.5096, 0.7391, 0.9259, 0.9767, 0.8965] }, { "dnRel": 0.02, "f": 0.5155376114642529 }, { "dnRel": 0.05, "f": 1.2888440286606322 }, { "dnRel": 0.1, "f": 2.5776880573212644 }, { "dnRel": 0.2, "f": 5.155376114642529 }] }, "noisySeed1": { "energyKeptInAperture": 0.7996316257582936, "energyInBandBefore": 0.04331505561270586, "energyInBandAfter": 0.004506935414011695, "M2In": 1.9822795733556944, "M2Out": 1.8726934422024182, "M2CleanGaussian": 0.9900828355203224 }, "supercollimation": { "eps12.1_bulkSi_r0.25": { "omega": 0.19070912294331535, "sOverGM": 0.8198255845668433 }, "eps12.1_bulkSi_r0.3": { "omega": 0.18802782012062805, "sOverGM": 0.7512982800577814 }, "eps12.1_bulkSi_r0.35": { "omega": 0.19097014608944057, "sOverGM": 0.6957105641764847 }, "eps8.4_slab_effective_r0.25": { "omega": 0.23043555488828968, "sOverGM": 0.8331781830216733 }, "eps8.4_slab_effective_r0.3": { "omega": 0.227635693139667, "sOverGM": 0.7688229148754588 }, "eps8.4_slab_effective_r0.35": { "omega": 0.23105482615909675, "sOverGM": 0.7162875135118283 } } };
+// ../../packages/engine/src/validation-data.ts
+var VALIDATION_DATA = { "convergence": { "reference": { "TM_b1": 0.2747065704339872, "TM_b2": 0.5488375551550362, "TE_b2": 0.46168110547351504, "TE_b1": 0.5488555872912552 }, "rows": { "M5": { "TM_b1": 0.27474077399429997, "TM_b2": 0.5492358352159673, "TE_b2": 0.46182611028773396, "TE_b1": 0.5494135955631999 }, "M7": { "TM_b1": 0.27471870758984557, "TM_b2": 0.5489825675781639, "TE_b2": 0.46172781290147624, "TE_b1": 0.5490266325010715 }, "M10": { "TM_b1": 0.2747108931945537, "TM_b2": 0.5488825403956622, "TE_b2": 0.4616965727034948, "TE_b1": 0.5489106683117893 } } }, "limits": { "thetaDeg": [0, 0.125, 0.25, 0.37500000000000006, 0.5, 0.625, 0.7500000000000001, 0.875, 1, 1.125, 1.25, 1.375, 1.5000000000000002, 1.625, 1.75, 1.8749999999999998, 2, 2.125, 2.25, 2.375, 2.5, 2.625, 2.75, 2.875, 3.0000000000000004, 3.125, 3.25, 3.375, 3.5, 3.6250000000000004, 3.7499999999999996, 3.875, 4, 4.125, 4.25, 4.375, 4.5, 4.625, 4.75, 4.875, 5], "rows": [{ "dnRel": 1e-3, "f": 0.025776880573212643, "rcwa": [1, 0.998, 0.9935, 0.9903, 0.9912, 0.9957, 0.9997, 0.9982, 0.9895, 0.9785, 0.9737, 0.9808, 0.9949, 0.998, 0.9661, 0.883, 0.7544, 0.6126, 0.5056, 0.4747, 0.5335, 0.6595, 0.8059, 0.9245, 0.9879, 0.999, 0.9824, 0.966, 0.9654, 0.9786, 0.9936, 1, 0.9963, 0.9891, 0.986, 0.9893, 0.9958, 0.9998, 0.9988, 0.9949, 0.9923], "paraxial": [1, 0.9981, 0.9939, 0.9906, 0.991, 0.995, 0.9993, 0.999, 0.9919, 0.9811, 0.974, 0.9776, 0.9905, 0.9996, 0.9824, 0.9192, 0.8071, 0.6682, 0.5441, 0.4789, 0.498, 0.5951, 0.7345, 0.8687, 0.9606, 0.9979, 0.994, 0.9752, 0.9641, 0.9689, 0.9835, 0.9963, 0.9999, 0.995, 0.9883, 0.9862, 0.9901, 0.9962, 0.9998, 0.9989, 0.9952] }, { "dnRel": 2e-3, "f": 0.051553761146425285, "rcwa": [0.9989, 0.9921, 0.9764, 0.9637, 0.9643, 0.9787, 0.9956, 0.9972, 0.9729, 0.9314, 0.8993, 0.9029, 0.9438, 0.9878, 0.9758, 0.8525, 0.609, 0.3114, 0.0755, 5e-3, 0.1349, 0.4085, 0.709, 0.9234, 0.9993, 0.9636, 0.892, 0.8556, 0.8794, 0.9386, 0.9879, 0.9989, 0.9771, 0.9509, 0.9453, 0.9634, 0.9882, 0.9999, 0.9925, 0.9769, 0.9688], "paraxial": [0.998, 0.9919, 0.978, 0.9658, 0.9644, 0.9762, 0.9929, 0.9982, 0.9802, 0.9427, 0.906, 0.896, 0.9254, 0.9756, 0.9926, 0.9134, 0.7115, 0.4277, 0.1578, 0.0106, 0.0521, 0.2659, 0.5624, 0.8263, 0.9746, 0.9942, 0.9354, 0.8729, 0.8587, 0.8974, 0.956, 0.9948, 0.9961, 0.9717, 0.9488, 0.9472, 0.9663, 0.9896, 1, 0.9928, 0.9779] }, { "dnRel": 5e-3, "f": 0.12888440286606323, "rcwa": [0.844, 0.8723, 0.931, 0.9631, 0.9279, 0.8468, 0.7926, 0.8131, 0.89, 0.9721, 0.9806, 0.818, 0.5596, 0.3923, 0.3237, 0.2919, 0.2966, 0.3461, 0.3994, 0.3999, 0.3599, 0.2909, 0.2102, 0.1728, 0.2284, 0.3942, 0.6348, 0.866, 0.9906, 0.9679, 0.84, 0.707, 0.6662, 0.7444, 0.8821, 0.9835, 0.9888, 0.9145, 0.8337, 0.8157, 0.8725], "paraxial": [0.8436, 0.8717, 0.9349, 0.9733, 0.9387, 0.8572, 0.7952, 0.7954, 0.8689, 0.9696, 0.9597, 0.7804, 0.593, 0.4857, 0.3875, 0.3078, 0.2989, 0.3486, 0.3946, 0.4076, 0.3935, 0.3378, 0.2552, 0.1904, 0.1883, 0.2856, 0.4829, 0.7252, 0.9216, 0.9991, 0.9415, 0.8057, 0.6918, 0.6765, 0.7665, 0.8988, 0.9884, 0.9872, 0.9142, 0.8364, 0.8168] }, { "dnRel": 0.01, "f": 0.25776880573212646, "rcwa": [0.6621, 0.6534, 0.6872, 0.7524, 0.7349, 0.7125, 0.7632, 0.7533, 0.7363, 0.9014, 0.7252, 0.1149, 0.1407, 0.6098, 0.6238, 0.4323, 0.3167, 0.2573, 0.2962, 0.2473, 0.0746, 43e-4, 0.0153, 0.0504, 0.1628, 0.3061, 0.5127, 0.7432, 0.9049, 0.9928, 0.9397, 0.7568, 0.5377, 0.3709, 0.3458, 0.4881, 0.7293, 0.9357, 0.988, 0.8727, 0.6981], "paraxial": [0.6322, 0.6672, 0.7216, 0.7278, 0.7357, 0.7556, 0.7097, 0.6702, 0.8197, 0.8358, 0.3022, 0.0277, 0.5059, 0.7806, 0.6154, 0.471, 0.3625, 0.323, 0.3288, 0.2055, 0.0511, 0.0117, 59e-4, 0.0236, 0.0936, 0.1972, 0.3769, 0.587, 0.7834, 0.9491, 0.9943, 0.9083, 0.7307, 0.5149, 0.3644, 0.3602, 0.5096, 0.7391, 0.9259, 0.9767, 0.8965] }, { "dnRel": 0.02, "f": 0.5155376114642529 }, { "dnRel": 0.05, "f": 1.2888440286606322 }, { "dnRel": 0.1, "f": 2.5776880573212644 }, { "dnRel": 0.2, "f": 5.155376114642529 }] }, "noisySeed1": { "energyKeptInAperture": 0.7996316257582936, "energyInBandBefore": 0.04331505561270586, "energyInBandAfter": 0.004506935414011695, "M2In": 2.003779506441124, "M2Out": 2.082393008047533, "M2CleanGaussian": 1.0000000000000215 }, "supercollimation": { "eps12.1_bulkSi_r0.25": { "omega": 0.19039548771963766, "sOverGM": 0.8175813124080544 }, "eps12.1_bulkSi_r0.3": { "omega": 0.18784904733479252, "sOverGM": 0.7496221436184332 }, "eps12.1_bulkSi_r0.35": { "omega": 0.1908713820868001, "sOverGM": 0.69437958552259 }, "eps8.4_slab_effective_r0.25": { "omega": 0.23005530086436277, "sOverGM": 0.8308272413438968 }, "eps8.4_slab_effective_r0.3": { "omega": 0.2273835417846553, "sOverGM": 0.7669230395810793 }, "eps8.4_slab_effective_r0.35": { "omega": 0.2308829628678461, "sOverGM": 0.7146733584649609 } } };
 
-// packages/engine/src/validation.ts
+// ../../packages/engine/src/validation.ts
 var fmt = (x, digits = 6) => {
   if (!Number.isFinite(x)) return String(x);
   const a = Math.abs(x);
@@ -3358,7 +4588,7 @@ var rodsGap = {
 var convergence = {
   id: "3.2",
   section: "\xA73.2",
-  title: "Plane-wave convergence with the inverse-\u03B5 rule",
+  title: "Plane-wave convergence of the TM and TE band edges",
   estimateSeconds: 0.2,
   usesKernel: true,
   run(kernel) {
@@ -3370,10 +4600,10 @@ var convergence = {
       for (const [key, pol, k, j] of edges) {
         const got = frequenciesAt(eps, k, pol, 4, kernel)[j];
         const want = row[key];
-        out.push(rel(`M = ${M}, ${key.replace("_b", " band ")}: inverse-rule column`, got, want, 1e-8));
+        out.push(rel(`M = ${M}, ${key.replace("_b", " band ")}: \xA72.2 column`, got, want, 1e-8));
         if (M === 7) {
           const ref = VALIDATION_DATA.convergence.reference[key];
-          out.push(atMost(`M = 7, ${key.replace("_b", " band ")}: error against M = 20`, Math.abs(got - ref) / ref, pol === "TM" ? 3e-4 : 1e-3));
+          out.push(atMost(`M = 7, ${key.replace("_b", " band ")}: error against M = 20`, Math.abs(got - ref) / ref, pol === "TM" ? 3e-4 : 5e-4));
         }
       }
     }
@@ -3399,8 +4629,8 @@ var hexHoles = {
     const tm23 = tm.find((x) => x.betweenBands[0] === 2);
     const complete = completeGaps(te, tm);
     return [
-      near("r = 0.48: TE gap bottom", te12?.bottom ?? NaN, 0.36058, 5e-4),
-      near("r = 0.48: TE gap top", te12?.top ?? NaN, 0.52438, 5e-4),
+      near("r = 0.48: TE gap bottom", te12?.bottom ?? NaN, 0.36314, 5e-4),
+      near("r = 0.48: TE gap top", te12?.top ?? NaN, 0.53028, 5e-4),
       near("r = 0.48: TM gap bottom (bands 2\u20133)", tm23?.bottom ?? NaN, 0.42977, 5e-4),
       near("r = 0.48: TM gap top", tm23?.top ?? NaN, 0.52006, 5e-4),
       near("r = 0.48: complete gap/midgap (%)", 100 * (complete[0]?.gapMidgap ?? NaN), 19, 0.1),
@@ -3578,7 +4808,7 @@ var glass = {
     const geo = { n0: 1.515, lambdaUm: 0.633, dPerpUm: 3 };
     const out = [];
     for (const [Q, want] of [[1.2, 0.8], [1.6, 2.39], [2, 3.99]]) {
-      out.push(near(`internal angle, Q\u2225 = ${Q} (\xB0)`, filterAngles(geo, Q).internalDeg, want, 0.01));
+      out.push(near(`internal angle, Q\u2225 = ${Q} (\xB0)`, filterAngles(geo, Q).internalDeg ?? NaN, want, 0.01));
     }
     const T = Array.from({ length: 30 }, (_, j) => resonanceT(0.05, 1.6, j + 1));
     const iMin = T.indexOf(Math.min(...T));
@@ -3620,7 +4850,7 @@ var noisy = {
     const modal = propagateModal(noisyBeam().K, 0.022, linearChirp(0.61, 0.92, 500), 500);
     const metrics = (seed) => {
       const beam = noisyBeam({ seed });
-      return cleaningMetrics(beam, filteredBy(modal, beam));
+      return cleaningMetrics(beam, filteredBy(modal, beam), 0.5, [0.05, 0.185], 500);
     };
     const m1 = metrics(1);
     record("seed 1 metrics", [m1.energyKeptInAperture, m1.energyInBandBefore, m1.energyInBandAfter, m1.M2In, m1.M2Out, m1.M2CleanGaussian]);
@@ -3652,7 +4882,7 @@ var limits = {
     for (const row of VALIDATION_DATA.limits.rows.slice(0, 4)) {
       const s = { n0: 1.515, lambdaUm: 0.633, dPerpUm: 3, dnRel: row.dnRel, N: 8, Q0: 1.6, Q1: 1.6 };
       const r = rcwaFilterT0(s, th, 8, 16, kernel);
-      const nrm = normalised(s, dParFromQ(s, 1.6), s.dnRel);
+      const nrm = normalised2(s, dParFromQ(s, 1.6), s.dnRel);
       const K2 = th.map((x) => nrm.k * Math.sin(x) / nrm.qPerp);
       const p = propagateModal(K2, nrm.f, constantQ(nrm.Qpar), 8 * 2 * Math.PI / nrm.Qpar, { nl: 4, dZ: 0.02 });
       record(`RCWA T0, \u0394n = ${row.dnRel}`, r.T0);
@@ -3664,7 +4894,7 @@ var limits = {
     }
     const levels = VALIDATION_DATA.limits.rows.map((row) => {
       const s = { n0: 1.515, lambdaUm: 0.633, dPerpUm: 3 };
-      return couplingRow(normalised(s, dParFromQ(s, 1.6), row.dnRel).f).level;
+      return couplingRow(normalised2(s, dParFromQ(s, 1.6), row.dnRel).f).level;
     });
     out.push(same("validity flags of the eight rows", levels.join(", "), "green, green, amber, amber, amber, red, red, red"));
     return out;
@@ -3744,7 +4974,7 @@ function runValidation(ids, kernel = getKernel(), onCase) {
   };
 }
 
-// vendor/pc/src/physics/materials/sellmeier.ts
+// ../../vendor/pc/src/physics/materials/sellmeier.ts
 function fromResonanceWavelengths(A, B, lambdas_um, range_um) {
   return { A, B, C: lambdas_um.map((l) => l * l), range: [range_um[0] * 1e-6, range_um[1] * 1e-6] };
 }
@@ -3757,7 +4987,7 @@ function fromSquaredForm(A, B, C, range_um) {
   return { A, B, C, range: [range_um[0] * 1e-6, range_um[1] * 1e-6] };
 }
 
-// vendor/pc/src/physics/materials/sellmeier-data.ts
+// ../../vendor/pc/src/physics/materials/sellmeier-data.ts
 var MATERIALS = {
   fusedSilica: {
     name: "Fused silica (SiO\u2082)",
@@ -3998,7 +5228,7 @@ var SCHOTT_GLASSES = {
   )
 };
 
-// packages/engine/src/records.ts
+// ../../packages/engine/src/records.ts
 var DOI = /^10\.\d{4,9}\/\S+$/;
 function validateRecord(r) {
   const e = [];
@@ -4048,10 +5278,13 @@ function merge(base, patch) {
 }
 function presetState(p, from = DEFAULT_STATE) {
   const mode = p.state.mode ?? (p.screen === "filter" ? from.mode : "2d");
-  return normaliseState(merge({ ...from, mode }, { ...p.state, view: p.screen === "crystal" && mode === "1d" ? "crystal" : p.screen }));
+  const base = { ...from, mode };
+  const defaults = DEFAULT_STATE;
+  for (const [k, v] of Object.entries(p.state)) if (v && typeof v === "object" && !Array.isArray(v) && k in defaults) base[k] = defaults[k];
+  return normaliseState(merge(base, { ...p.state, view: p.screen === "crystal" && mode === "1d" ? "crystal" : p.screen }));
 }
 
-// packages/kernel-wasm/pkg/lattice_kernel.js
+// ../../packages/kernel-wasm/pkg/lattice_kernel.js
 function eig_herm(re, im, n) {
   const ptr0 = passArrayF64ToWasm0(re, wasm.__wbindgen_malloc);
   const len0 = WASM_VECTOR_LEN;
@@ -4230,7 +5463,7 @@ function initSync(module) {
   return __wbg_finalize_init(instance, module);
 }
 
-// packages/kernel-wasm/src/index.ts
+// ../../packages/kernel-wasm/src/index.ts
 function pack(s) {
   const nn = s.n * s.n;
   const out = new Float64Array(8 * nn);
@@ -4269,7 +5502,7 @@ function wasmKernelFromBytes(bytes) {
   return wasmKernel;
 }
 
-// apps/mcp/src/limits.ts
+// src/limits.ts
 var LIMITS2 = {
   /** N = (2M+1)² plane waves: M ≤ 15. */
   planeWaves: 961,
@@ -4280,6 +5513,8 @@ var LIMITS2 = {
   gapMapPlaneWaves: 441,
   /** The isofrequency tool solves the 231-point wedge and the Γ–M curvature: N ≤ 441 (M ≤ 10). */
   isofrequencyPlaneWaves: 441,
+  /** Cells between the copies of a changed row in defect_modes: a waveguide in large holes takes over half a minute (owner, 2026-12-22). */
+  waveguideCells: 7,
   /** 2M + 1 RCWA harmonics. */
   rcwaHarmonics: 41,
   rcwaRows: 32,
@@ -4351,13 +5586,15 @@ var round = (x, digits) => Number.isFinite(x) ? Number(x.toFixed(digits)) : x;
 var sig = (x, digits = 4) => Number.isFinite(x) && x !== 0 ? Number(x.toPrecision(digits)) : x;
 var roundT = (x) => Math.abs(x) < 1e-3 ? sig(x, 4) : round(x, 4);
 
-// data/presets/index.json
+// ../../data/presets/index.json
 var presets_default = {
   note: "The presets of SPEC \xA75.3, in the order shown. Written with the records; scripts/crossref.ts updates the sources.",
   presets: [
     "square-rods-tm-gap",
     "hex-holes-complete-gap",
     "hex-holes-te-gap",
+    "missing-rod-cavity",
+    "missing-row-waveguide",
     "quarter-wave-bragg",
     "eight-rows",
     "self-collimation-rods",
@@ -4369,7 +5606,7 @@ var presets_default = {
   ]
 };
 
-// data/presets/square-rods-tm-gap.json
+// ../../data/presets/square-rods-tm-gap.json
 var square_rods_tm_gap_default = {
   id: "square-rods-tm-gap",
   name: "Square rods, TM gap",
@@ -4433,7 +5670,7 @@ var square_rods_tm_gap_default = {
   published: "0.32 to 0.44 c/a (the owner's note); computed 0.3224 to 0.4425, 31.4 %"
 };
 
-// data/presets/hex-holes-complete-gap.json
+// ../../data/presets/hex-holes-complete-gap.json
 var hex_holes_complete_gap_default = {
   id: "hex-holes-complete-gap",
   name: "Triangular holes, complete gap",
@@ -4496,7 +5733,7 @@ var hex_holes_complete_gap_default = {
   published: "computed 0.4298 to 0.5201 (19.0 %) at M = 8"
 };
 
-// data/presets/hex-holes-te-gap.json
+// ../../data/presets/hex-holes-te-gap.json
 var hex_holes_te_gap_default = {
   id: "hex-holes-te-gap",
   name: "Triangular holes, TE gap",
@@ -4545,10 +5782,146 @@ var hex_holes_te_gap_default = {
       note: "A book: Crossref may hold a DOI for it (the script searches by title and reports candidates); none is recorded until one is checked."
     }
   ],
-  published: "computed 0.1990 to 0.2644 (28.2 %) at M = 8"
+  published: "computed 0.1990 to 0.2657 (28.7 %) at M = 8"
 };
 
-// data/presets/quarter-wave-bragg.json
+// ../../data/presets/missing-rod-cavity.json
+var missing_rod_cavity_default = {
+  id: "missing-rod-cavity",
+  name: "One rod missing: a cavity",
+  kind: "preset",
+  available: true,
+  screen: "defect",
+  state: {
+    structure: {
+      lattice: "square",
+      radius: 0.2,
+      epsIn: 12,
+      epsOut: 1
+    },
+    M: 7,
+    defect: {
+      type: "cavity",
+      radius: 0,
+      size: 7
+    }
+  },
+  look_at: "Light trapped where a rod is missing. Then slide the rod's radius: thinner rods trap a round mode, thicker ones a pair with two lobes.",
+  parameters: [
+    {
+      name: "lattice",
+      value: "square, a",
+      verified: true,
+      note: "SPEC \xA71.11"
+    },
+    {
+      name: "r/a",
+      value: "0.2",
+      verified: true,
+      note: "SPEC \xA71.11"
+    },
+    {
+      name: "\u03B5 (rods)",
+      value: "12",
+      verified: true,
+      note: "SPEC \xA71.11"
+    },
+    {
+      name: "the paper's own crystal and mode frequencies",
+      value: "not yet read",
+      verified: false,
+      note: "The paper could not be opened when this was written: the crystal here is this site's example, and the computed values stand on their own"
+    }
+  ],
+  sources: [
+    {
+      citation: "P. R. Villeneuve, S. Fan, J. D. Joannopoulos, Microcavities in photonic crystals: mode symmetry, tunability, and coupling efficiency, Phys. Rev. B 54, 7837 (1996)",
+      doi: null,
+      url: null,
+      isbn: null,
+      what_it_supports: "tuning a cavity by the radius of one rod, and the symmetry of its modes",
+      verified: false,
+      checked_on: null,
+      expect: {
+        title: "Microcavities in photonic crystals: Mode symmetry, tunability, and coupling efficiency",
+        year: 1996,
+        first_author: "Villeneuve"
+      },
+      note: "The DOI is left out until scripts/crossref.ts has checked it (Crossref could not be reached when this was written)."
+    }
+  ],
+  published: "computed 0.3757 (7 \xD7 7 cells); MPB 1.11 on 5 \xD7 5 cells: 0.3746 to 0.3769 across the supercell's zone"
+};
+
+// ../../data/presets/missing-row-waveguide.json
+var missing_row_waveguide_default = {
+  id: "missing-row-waveguide",
+  name: "One row missing: a waveguide",
+  kind: "preset",
+  available: true,
+  screen: "defect",
+  state: {
+    structure: {
+      lattice: "square",
+      radius: 0.18,
+      epsIn: 11.56,
+      epsOut: 1
+    },
+    M: 7,
+    defect: {
+      type: "guide",
+      radius: 0,
+      size: 7
+    }
+  },
+  look_at: "The bright curve crosses the gap: light at those frequencies runs along the missing row and cannot leave it.",
+  parameters: [
+    {
+      name: "lattice",
+      value: "square, a",
+      verified: true,
+      note: "SPEC \xA71.11"
+    },
+    {
+      name: "r/a",
+      value: "0.18",
+      verified: true,
+      note: "SPEC \xA71.11"
+    },
+    {
+      name: "\u03B5 (rods)",
+      value: "11.56",
+      verified: true,
+      note: "SPEC \xA71.11"
+    },
+    {
+      name: "the paper's own crystal and the guided mode's range",
+      value: "not yet read",
+      verified: false,
+      note: "The paper could not be opened when this was written: the crystal here is this site's example, and the computed values stand on their own"
+    }
+  ],
+  sources: [
+    {
+      citation: "A. Mekis, J. C. Chen, I. Kurland, S. Fan, P. R. Villeneuve, J. D. Joannopoulos, High transmission through sharp bends in photonic crystal waveguides, Phys. Rev. Lett. 77, 3787 (1996)",
+      doi: null,
+      url: null,
+      isbn: null,
+      what_it_supports: "a missing row of rods as a waveguide",
+      verified: false,
+      checked_on: null,
+      expect: {
+        title: "High Transmission through Sharp Bends in Photonic Crystal Waveguides",
+        year: 1996,
+        first_author: "Mekis"
+      },
+      note: "The DOI is left out until scripts/crossref.ts has checked it (Crossref could not be reached when this was written)."
+    }
+  ],
+  published: "computed: one guided mode from 0.312, inside the gap 0.303 to 0.445"
+};
+
+// ../../data/presets/quarter-wave-bragg.json
 var quarter_wave_bragg_default = {
   id: "quarter-wave-bragg",
   name: "Quarter-wave Bragg mirror",
@@ -4603,7 +5976,7 @@ var quarter_wave_bragg_default = {
   published: "first gap/midgap (4/\u03C0) asin(0.85/3.75) = 0.291131; T(20 periods, midgap) = 3.87e-8"
 };
 
-// data/presets/eight-rows.json
+// ../../data/presets/eight-rows.json
 var eight_rows_default = {
   id: "eight-rows",
   name: "Eight rows of rods",
@@ -4679,7 +6052,7 @@ var eight_rows_default = {
   published: "this document, SPEC \xA73.5: T < 1e-2 from 0.280 to 0.442"
 };
 
-// data/presets/self-collimation-rods.json
+// ../../data/presets/self-collimation-rods.json
 var self_collimation_rods_default = {
   id: "self-collimation-rods",
   name: "Self-collimation in rods",
@@ -4736,7 +6109,7 @@ var self_collimation_rods_default = {
   published: "computed \u03C9_sc = 0.2986 at s/|\u0393M| = 0.728 (M = 10)"
 };
 
-// data/presets/supercollimation-si-slab.json
+// ../../data/presets/supercollimation-si-slab.json
 var supercollimation_si_slab_default = {
   id: "supercollimation-si-slab",
   name: "Supercollimation in a silicon slab (2D proxy)",
@@ -4803,10 +6176,10 @@ var supercollimation_si_slab_default = {
       }
     }
   ],
-  published: "a/\u03BB \u2248 0.233 (verify); 2D proxy \u03C9_sc = 0.2276 at r = 0.30, \u03B5 = 8.4"
+  published: "a/\u03BB \u2248 0.233 (verify); 2D proxy \u03C9_sc = 0.2274 at r = 0.30, \u03B5 = 8.4"
 };
 
-// data/presets/chirped-filter-normalised.json
+// ../../data/presets/chirped-filter-normalised.json
 var chirped_filter_normalised_default = {
   id: "chirped-filter-normalised",
   name: "Chirped filter, normalised",
@@ -4874,7 +6247,7 @@ var chirped_filter_normalised_default = {
   published: "dip at K = 0.04; \u03B2 \u2248 1.24"
 };
 
-// data/presets/glass-633.json
+// ../../data/presets/glass-633.json
 var glass_633_default = {
   id: "glass-633",
   name: "Filters in glass, 633 nm",
@@ -4947,7 +6320,7 @@ var glass_633_default = {
   published: "predicted 0.8 / 2.4 / 4.0\xB0, measured 1.08 / 3.2 / 5.5\xB0; deepest dip at 8 periods, revival at 14"
 };
 
-// data/presets/glass-970.json
+// ../../data/presets/glass-970.json
 var glass_970_default = {
   id: "glass-970",
   name: "Filter at 970 nm, M\xB2 47 \u2192 28",
@@ -5020,7 +6393,7 @@ var glass_970_default = {
   published: "rejected band 1.5\xB0 to 2.5\xB0; M\xB2 from 47 to 28"
 };
 
-// data/presets/paraxial-fails.json
+// ../../data/presets/paraxial-fails.json
 var paraxial_fails_default = {
   id: "paraxial-fails",
   name: "Low-contrast crystal where paraxial fails",
@@ -5092,7 +6465,7 @@ var paraxial_fails_default = {
   published: "this document, SPEC \xA73.10"
 };
 
-// apps/mcp/src/presets.ts
+// src/presets.ts
 var RECORDS = {
   "square-rods-tm-gap": square_rods_tm_gap_default,
   "hex-holes-complete-gap": hex_holes_complete_gap_default,
@@ -5101,6 +6474,8 @@ var RECORDS = {
   "eight-rows": eight_rows_default,
   "self-collimation-rods": self_collimation_rods_default,
   "supercollimation-si-slab": supercollimation_si_slab_default,
+  "missing-rod-cavity": missing_rod_cavity_default,
+  "missing-row-waveguide": missing_row_waveguide_default,
   "chirped-filter-normalised": chirped_filter_normalised_default,
   "glass-633": glass_633_default,
   "glass-970": glass_970_default,
@@ -5119,7 +6494,7 @@ function presets() {
   return cache2;
 }
 
-// apps/mcp/src/tools.ts
+// src/tools.ts
 var fail = (error) => ({ ok: false, error });
 function guarded(fn) {
   return async (args2, ctx) => {
@@ -5177,20 +6552,22 @@ function orderOf(args2, dflt, maxN, state, what = "this tool") {
   if (N > maxN) throw new Refusal(`plane_wave_order ${M} means N = ${N} plane waves; ${what} takes at most ${maxN}.`, permalink(state(Math.min(M, 15))));
   return M;
 }
-function gapsOut(gaps, labels) {
-  return gaps.map((g) => ({
+function gapsOut(gaps, labels, zone) {
+  return gaps.map((g, i) => ({
     bands: g.betweenBands,
     bottom_a_over_lambda: round(g.bottom, 5),
     top_a_over_lambda: round(g.top, 5),
     gap_midgap_percent: round(100 * g.gapMidgap, 2),
     bottom_at: labels(g.bottomAt),
-    top_at: labels(g.topAt)
+    top_at: labels(g.topAt),
+    ...zone ? { open_over_whole_zone: zone[i].holds, whole_zone_bottom_a_over_lambda: round(zone[i].bottom, 5), whole_zone_top_a_over_lambda: round(zone[i].top, 5) } : {}
   }));
 }
+var ZONE_M = { bands: 10, gapMap: 5 };
 var bandsTool = {
   name: "bands",
   title: "Photonic band structure (2D plane-wave expansion)",
-  description: "Band frequencies a/\u03BB of a 2D photonic crystal of circular rods or holes (square or triangular lattice), TM (E along the rods) and/or TE (H along the rods), by plane-wave expansion with the inverse-\u03B5 rule. Default: the standard path (\u0393\u2013X\u2013M\u2013\u0393 or \u0393\u2013M\u2013K\u2013\u0393, 61 points); or your own k_points. Returns up to 8 bands at up to 121 k-points, the gaps (gap/midgap, the k-points where the edges sit), complete gaps on the path, the trust flags and a permalink.",
+  description: "Band frequencies a/\u03BB of a 2D photonic crystal of circular rods or holes (square or triangular lattice), TM (E along the rods) and/or TE (H along the rods), by plane-wave expansion with Li's factorisation rules. Default: the standard path (\u0393\u2013X\u2013M\u2013\u0393 or \u0393\u2013M\u2013K\u2013\u0393, 61 points); or your own k_points. Returns up to 8 bands at up to 121 k-points, the gaps (gap/midgap, the k-points where the edges sit), complete gaps on the path, the trust flags and a permalink.",
   inputSchema: {
     type: "object",
     properties: {
@@ -5269,12 +6646,15 @@ var bandsTool = {
     let convergence2 = pweConvergenceRow(null, null, M);
     if (checkConv) {
       const more = inverseEpsilon(structure, M + 3);
+      const nCheck = Math.max(3, nBandsRaw);
       for (const pol of pols) {
-        const row = pweConvergenceRow(bandEdges(bands[pol]), bandEdges(ks.map((k) => Array.from(frequenciesAt(more, k, pol, nBandsRaw, kernel)))), M);
+        const base = nCheck === nBandsRaw ? bands[pol] : ks.map((k) => Array.from(frequenciesAt(eps, k, pol, nCheck, kernel)));
+        const row = pweConvergenceRow(bandEdges(base), bandEdges(ks.map((k) => Array.from(frequenciesAt(more, k, pol, nCheck, kernel)))), M);
         if (convergence2.value === null || (row.value ?? 0) > convergence2.value) convergence2 = row;
       }
     }
-    const complete = bands.TM && bands.TE ? completeGaps(gaps.TE, gaps.TM) : [];
+    const zone = !kRaw && M <= ZONE_M.bands ? zoneCheck(structure, M, gaps, kernel) : null;
+    const complete = bands.TM && bands.TE ? zone?.complete ?? completeGaps(gaps.TE, gaps.TM) : [];
     return envelope("bands", {
       lattice: structure.lattice,
       radius_over_a: structure.radius,
@@ -5293,10 +6673,10 @@ var bandsTool = {
         ...distance ? { distance_2pi_over_a: round(distance[i] / TWO_PI, 6) } : {}
       })),
       bands_a_over_lambda: Object.fromEntries(Object.entries(bands).map(([p, rows]) => [p, rows.map((r) => r.map((w) => round(w, 5)))])),
-      gaps: Object.fromEntries(Object.entries(gaps).map(([p, g]) => [p, gapsOut(g, labels)])),
+      gaps: Object.fromEntries(Object.entries(gaps).map(([p, g]) => [p, gapsOut(g, labels, zone ? zone[p] : null)])),
       complete_gaps: complete.map((g) => ({ bottom_a_over_lambda: round(g.bottom, 5), top_a_over_lambda: round(g.top, 5), gap_midgap_percent: round(100 * g.gapMidgap, 2) })),
-      note: kRaw ? "Gaps are taken over the given k-points only; a gap of the crystal needs the whole zone boundary." : "Gaps are taken over the standard path (SPEC \xA71.1); edges narrower than 1e-3 relative are degeneracies, not gaps."
-    }, [fillFactorRow(structure), gammaZeroRow(gammaWorst), gapRuleRow(hidden), convergence2], state);
+      note: kRaw ? "Gaps are taken over the given k-points only; a gap of the crystal needs the whole zone boundary." : "Gaps are taken over the standard path (SPEC \xA71.1); edges narrower than 1e-3 relative are degeneracies, not gaps. " + (zone ? "The band edges were then searched over the whole zone: a gap with open_over_whole_zone false exists only on the sampled path, and complete_gaps leaves it out." : `The search over the whole zone runs up to plane_wave_order ${ZONE_M.bands}: narrow gaps here may close off the sampled points.`)
+    }, [fillFactorRow(structure), gammaZeroRow(gammaWorst), gapRuleRow(hidden), ...zone ? [zoneRow(zone)] : [], convergence2], state);
   })
 };
 var gapMapTool = {
@@ -5330,6 +6710,8 @@ var gapMapTool = {
     const M = orderOf(args2, 5, LIMITS2.gapMapPlaneWaves, (m) => stateFrom({ ...state, gapmap: { ...state.gapmap, M: Math.min(m, 10) } }), "gap_map");
     const s = stateFrom({ ...state, gapmap: { ...state.gapmap, count, M } });
     const r = solveGapMap(s);
+    const zone = M <= ZONE_M.gapMap ? zoneGapMap(s, r.columns) : null;
+    const columns = zone ? zone.map((z, i) => ({ value: r.columns[i].value, TM: z.TM.filter((x) => x.holds), TE: z.TE.filter((x) => x.holds), complete: z.complete })) : r.columns;
     const g = (x) => ({
       ...x.betweenBands ? { bands: x.betweenBands } : {},
       bottom_a_over_lambda: round(x.bottom, 5),
@@ -5347,7 +6729,8 @@ var gapMapTool = {
       eps_out: s.structure.epsOut
     }, {
       plane_waves: (2 * M + 1) ** 2,
-      columns: r.columns.map((c2) => ({ [param]: round(c2.value, 6), TM: c2.TM.map(g), TE: c2.TE.map(g), complete: c2.complete.map(g) }))
+      note: zone ? "Gaps are read on the standard path; those under 3 % were then searched over the whole zone, and the ones that close there are left out." : `Gaps are read on the standard path only (the search over the whole zone runs up to plane_wave_order ${ZONE_M.gapMap}): narrow gaps, under about 1 %, may not be real.`,
+      columns: columns.map((c2) => ({ [param]: round(c2.value, 6), TM: c2.TM.map(g), TE: c2.TE.map(g), complete: c2.complete.map(g) }))
     }, [], s);
   })
 };
@@ -5362,6 +6745,68 @@ function gapMapState(args2) {
     param,
     state: stateFrom({ view: "gapmap", structure, gapmap: { param: param === "radius_over_a" ? "radius" : "epsIn", from, to, count: 32, M: 5 } })
   };
+}
+var defectTool = {
+  name: "defect_modes",
+  title: "Cavity and waveguide modes (TM)",
+  description: "The light trapped by one changed rod (a cavity) or guided by one changed row of rods (a waveguide) in a 2D photonic crystal, TM (E along the rods), inside the crystal's widest TM gap. defect_radius_over_a 0 removes the rod or the row. A cavity returns each mode's frequency a/\u03BB, degeneracy, angular order (0 monopole, 1 dipole, 2 quadrupole), mode area and the energy within one a; a waveguide returns \u03C9(k) along the row, the curve (branch) each frequency belongs to, and the group index in the middle of the gap. The crystal is periodic in 2D: no out-of-plane loss, so no Q.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      ...STRUCTURE_PROPS,
+      defect: { type: "string", enum: ["cavity", "waveguide"], default: "cavity" },
+      defect_radius_over_a: { type: "number", minimum: 0, maximum: 0.5, default: 0, description: "Radius of the changed rod or row; 0 removes it." },
+      cells: { type: "integer", enum: [5, 7, 9, 11], default: 7, description: "Cells between the periodic copies of the defect; a waveguide takes at most 7. A call may use 60 s: a cavity takes 2 to 15 s, a waveguide in large holes 20 to 30 s, and more on a busy server." }
+    },
+    required: ["radius_over_a", "eps_in", "eps_out"]
+  },
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  stateOf(args2) {
+    try {
+      return defectState(args2);
+    } catch {
+      return null;
+    }
+  },
+  call: guarded((args2) => {
+    const state = defectState(args2);
+    const d = state.defect;
+    if (d.type === "guide" && d.size > LIMITS2.waveguideCells) {
+      throw new Refusal(`a waveguide with ${d.size} cells between its copies; defect_modes takes at most ${LIMITS2.waveguideCells} for a waveguide.`, permalink(state));
+    }
+    const r = solveDefect(state);
+    return envelope("defect_modes", {
+      lattice: state.structure.lattice,
+      radius_over_a: state.structure.radius,
+      eps_in: state.structure.epsIn,
+      eps_out: state.structure.epsOut,
+      defect: d.type === "guide" ? "waveguide" : "cavity",
+      defect_radius_over_a: d.radius,
+      cells: d.size
+    }, {
+      gap: r.gap ? { bands: r.gap.betweenBands, bottom_a_over_lambda: round(r.gap.bottom, 5), top_a_over_lambda: round(r.gap.top, 5) } : null,
+      ...d.type === "cavity" ? {
+        modes: r.cavity.map((m) => ({
+          omega_a_over_lambda: round(m.omega, 5),
+          degeneracy: m.degeneracy,
+          angular_order: m.order,
+          energy_within_one_a: round(m.localisation, 3),
+          mode_area_a2: round(m.modeArea, 3)
+        }))
+      } : {
+        guided: r.guide.map((g) => ({ k_2pi_over_a: round(g.k, 3), omega_a_over_lambda: g.omega.map((w) => round(w, 5)), branch: g.branch })),
+        mid_gap: r.guideField ? { k_2pi_over_a: round(r.guideField.k, 3), omega_a_over_lambda: round(r.guideField.omega, 5), group_index: r.guideField.groupIndex === null ? null : round(r.guideField.groupIndex, 2) } : null
+      },
+      note: !r.gap ? "This crystal has no TM gap, so nothing is trapped or guided." : d.radius === state.structure.radius ? "The defect has the crystal's own radius: nothing is changed." : "Frequencies are for the infinite 2D crystal: the coupling between periodic copies is averaged out for a cavity."
+    }, r.trust, state);
+  })
+};
+function defectState(args2) {
+  const structure = structureOf(args2);
+  const size = num(args2, "cells", { min: 5, max: 11, integer: true, default: 7 });
+  if (size % 2 === 0) throw new InputError("cells must be 5, 7, 9 or 11.");
+  const type = choice(args2, "defect", ["cavity", "waveguide"], "cavity") === "waveguide" ? "guide" : "cavity";
+  return stateFrom({ view: "defect", structure, defect: { type, radius: num(args2, "defect_radius_over_a", { min: 0, max: 0.5, default: 0 }), size } });
 }
 var isofrequencyTool = {
   name: "isofrequency",
@@ -5440,13 +6885,14 @@ function isoState(args2, M) {
 }
 var slabTool = {
   name: "slab_transmission",
-  title: "Transmission of a finite slab of rods (RCWA, TM)",
-  description: "T(\u03C9) of N rows of rods or holes of the square or hexagonal lattice, TM, by RCWA with S-matrices, at one or several angles of incidence (T(\u03C9, \u03B8)); at most 256 points in all. Returns T and R per frequency, max |R + T \u2212 1|, and the PWE-forbidden ranges of \u03C9 at the same k_x (the projected-band overlay, M = 5: a guide, not a measurement).",
+  title: "Transmission of a finite slab of rods (RCWA, TM or TE)",
+  description: "T(\u03C9) of N rows of rods or holes of the square or hexagonal lattice, TM (E along the rods) or TE (H along the rods), by RCWA with S-matrices, at one or several angles of incidence (T(\u03C9, \u03B8)); at most 256 points in all. Returns T and R per frequency, max |R + T \u2212 1|, and the PWE-forbidden ranges of \u03C9 at the same k_x (the projected-band overlay, M = 5: a guide, not a measurement).",
   inputSchema: {
     type: "object",
     properties: {
       ...STRUCTURE_PROPS,
       lattice: { type: "string", enum: ["square", "hex"], default: "square", description: "Rows of the square lattice, or (v1.1) of the hexagonal lattice cut along a1: rows \u221A3/2 a apart, alternately shifted by a/2, so that normal incidence is along \u0393\u2013M (or along \u0393\u2013K: see cut)." },
+      polarisation: { type: "string", enum: ["TM", "TE"], default: "TM", description: "TM: E along the rods (version 1). TE: H along the rods (session 11), with Li's factorisation rules; the projected-band overlay is then the TE bands (12 bands counted)." },
       cut: { type: "string", enum: ["GM", "GK"], default: "GM", description: "Hexagonal rows only (v1.2): GM, the rows along a1 above; GK, the face perpendicular to a1 (period \u221A3 a; each row is two planes of rods a/2 apart, a thick in all, and slices_per_row counts per plane), normal incidence along \u0393\u2013K, with the projected bands scanned along \u0393\u2013K\u2013M. Ignored for square rows." },
       rows: { type: "integer", minimum: 1, maximum: LIMITS2.rcwaRows, default: 8 },
       angles_rad: { type: "array", items: { type: "number", minimum: 0, maximum: 1.4835 }, default: [0], description: "Angles of incidence (radians) in the medium of index n_ref." },
@@ -5491,6 +6937,7 @@ var slabTool = {
       eps_in: state.structure.epsIn,
       eps_out: state.structure.epsOut,
       ...sl.cut ? { cut: sl.cut } : {},
+      ...sl.pol ? { polarisation: sl.pol } : {},
       rows,
       angles_rad: angles,
       n_ref: sl.nRef,
@@ -5525,6 +6972,7 @@ function slabState(args2) {
   if (!(omegaMax > omegaMin)) throw new InputError("omega_max_a_over_lambda must be greater than omega_min_a_over_lambda.");
   const nRef = num(args2, "n_ref", { min: 1, max: 4, default: 1 });
   const cut = choice(args2, "cut", ["GM", "GK"], "GM");
+  const pol = choice(args2, "polarisation", ["TM", "TE"], "TM");
   return {
     angles,
     state: stateFrom({
@@ -5540,7 +6988,8 @@ function slabState(args2) {
         points: args2.omega_points ?? 141,
         harmonics: args2.harmonics_order ?? 12,
         slices: args2.slices_per_row ?? 16,
-        ...cut === "GK" ? { cut } : {}
+        ...cut === "GK" ? { cut } : {},
+        ...pol === "TE" ? { pol } : {}
       }
     })
   };
@@ -5633,15 +7082,17 @@ var filterTool = {
       beta: sig(tr.beta, 4),
       length_m: sig(tr.lengthUm * 1e-6, 4),
       period_par_m: sm.dParUm.map((d) => sig(d * 1e-6, 5)),
-      predicted_angle_inside_deg: sm.predicted.internalDeg.map((a) => round(a, 2)),
-      predicted_angle_outside_deg: sm.predicted.externalDeg.map((a) => round(a, 2)),
-      dip: {
+      predicted_angle_inside_deg: sm.predicted.internalDeg.map((a) => a === null ? null : round(a, 2)),
+      predicted_angle_outside_deg: sm.predicted.externalDeg.map((a) => a === null ? null : round(a, 2)),
+      ...sm.predicted.externalDeg.includes(null) || sm.predicted.internalDeg.includes(null) ? { predicted_angle_note: "null: no such angle, |Q\u2225 \u2212 1| \u03BB/(2 n0 d\u22A5) puts it beyond total internal reflection outside the glass (or beyond grazing inside)." } : {},
+      dip: sm.dipAtEdge ? null : {
         angle_inside_deg: round(dip.internalDeg, 2),
         angle_outside_deg: round(dip.externalDeg, 2),
         T0: roundT(dip.T),
         K: round(dip.K, 5),
         note: "The minimum of T0 for K \u2265 0, refined between grid points (golden section on the same model)."
       },
+      ...sm.dipAtEdge ? { dip_note: "No dip on the angular grid: T0 is smallest at its edge, where |k\u2093|/k reaches 0.35; the resonance lies beyond the paraxial range (see the trust rows)." } : {},
       T0_on_axis: roundT(sm.TOnAxis),
       half_T_bands_inside_deg: bandsDeg(sm.halfTBandsIntDeg),
       half_T_bands_outside_deg: bandsDeg(sm.halfTBandsExtDeg),
@@ -5653,9 +7104,16 @@ var filterTool = {
         angle_outside_deg: half2.map((i) => round(tr.externalDeg[i], 3)),
         T0: half2.map((i) => roundT(tr.T[i]))
       }
-    }, [flag, obliquityRow(Kmax * TWO_PI / spec.dPerpUm / (TWO_PI * spec.n0 / spec.lambdaUm)), modalEnergyRow(tr.energyError), paraxialConvergenceRow(null)], state);
+    }, [
+      flag,
+      obliquityRow(Kmax * TWO_PI / spec.dPerpUm / (TWO_PI * spec.n0 / spec.lambdaUm)),
+      ...nonNullRow(resonanceRangeRow(resonanceBandK(spec), Kmax)),
+      modalEnergyRow(tr.energyError),
+      paraxialConvergenceRow(null)
+    ], state);
   })
 };
+var nonNullRow = (r) => r === null ? [] : [r];
 var cleanBeamTool = {
   name: "clean_beam",
   title: "Clean a noisy beam with a filter: energies and M\xB2",
@@ -5692,6 +7150,7 @@ var cleanBeamTool = {
     const state = stateFrom({ ...f0.state, filter: { ...f0.state.filter, beam } });
     const r = solveFilter(state);
     const m = r.beam.metrics;
+    const offGrid = r.beam.bandOffGrid === "whole";
     return envelope("clean_beam", {
       ...f0.request,
       beam_sigma_m: sig(sigmaX / qPerp, 5),
@@ -5702,9 +7161,10 @@ var cleanBeamTool = {
     }, {
       rejected_band_K: r.beam.bandK.map((k) => round(k, 4)),
       energy_kept_in_aperture: round(m.energyKeptInAperture, 4),
-      energy_in_band_before: sig(m.energyInBandBefore, 4),
-      energy_in_band_after: sig(m.energyInBandAfter, 4),
-      band_energy_ratio: sig(m.energyInBandBefore / m.energyInBandAfter, 4),
+      // the band beyond the beam's K grid (bug review 2026-12-18, F4): no values, and the trust row "beam-band" says why
+      energy_in_band_before: offGrid ? null : sig(m.energyInBandBefore, 4),
+      energy_in_band_after: offGrid ? null : sig(m.energyInBandAfter, 4),
+      band_energy_ratio: offGrid || !(m.energyInBandAfter > 0) ? null : sig(m.energyInBandBefore / m.energyInBandAfter, 4),
       M2_before: round(m.M2In, 3),
       M2_after: round(m.M2Out, 3),
       M2_clean_gaussian_check: round(m.M2CleanGaussian, 3),
@@ -5748,6 +7208,8 @@ var fitTool = {
       if (N > LIMITS2.periods) throw new Refusal(`series[${i}] has ${N} periods, over the limit of ${LIMITS2.periods}.`, permalink(state));
       return { N, T: num(o, "transmission", { min: 0, max: 1 }) };
     });
+    const plan = fitScanPlan(0.5 * (state.filter.Q0 + state.filter.Q1), series.map((p) => p.N));
+    if (!plan.ok) throw new Refusal(`fit_coupling: ${plan.reason}`, permalink(state));
     const fit = filterFit(state, series);
     const flag = couplingRow(fit.f);
     const { n0, wavelength_m, period_perp_m, Q_par } = request;
@@ -5757,7 +7219,7 @@ var fitTool = {
       rms_residual: sig(fit.rms, 3),
       periods_full_transfer: round(fit.nFullTransfer, 2),
       validity: flag.level,
-      note: "f is fitted on [0.005, 0.5] (log scan, then golden section). dn_rel = f / (k\xB2/2q\u22A5\xB2)."
+      note: "f is fitted on [0.005, 0.5]: a scan fine enough to resolve every well of the least-squares cost (step Q\u2225/(32\xB7N_max)), then golden section. dn_rel = f / (k\xB2/2q\u22A5\xB2)."
     }, [flag], stateFrom({ ...state, filter: { ...state.filter, dnRel: fit.dnRel } }));
   })
 };
@@ -5790,7 +7252,13 @@ var sweepTool = {
     const values = raw.map((v, i) => num({ [`values[${i}]`]: v }, `values[${i}]`, m.spec));
     const { state, request } = filterOf(args2, { sweep: { param: m.param, values: values.slice(0, LIMITS2.sweepValues).map((v) => v * m.scale) } });
     if (values.length > LIMITS2.sweepValues) throw new Refusal(`${values.length} values is over the limit of ${LIMITS2.sweepValues}.`, permalink(state));
-    const rows = filterSweep(state, m.param, values.map((v) => v * m.scale));
+    if (m.param === "chirpSpan") {
+      const mid = 0.5 * (state.filter.Q0 + state.filter.Q1);
+      const bad = values.find((v) => mid - v / 2 < 0.05 || mid + v / 2 > 20);
+      if (bad !== void 0) throw new InputError(`chirp_span ${bad} about the mean Q\u2225 ${mid.toPrecision(4)} gives Q\u2225 outside 0.05 to 20.`);
+    }
+    const dParGiven = args2.period_par_m !== void 0 || args2.period_par_end_m !== void 0;
+    const rows = m.param === "dPerpUm" && dParGiven ? values.map((v) => filterSweep(filterOf({ ...args2, period_perp_m: v }).state, m.param, [v * m.scale])[0]) : filterSweep(state, m.param, values.map((v) => v * m.scale));
     return envelope("sweep", { ...request, parameter: key, values }, {
       rows: rows.map((r, i) => ({
         [key]: values[i],
@@ -5834,6 +7302,10 @@ function toolRequestFor(p) {
           ...s.slab.cut ? { cut: s.slab.cut } : {}
         }
       };
+    case "defect": {
+      const d = s.defect ?? DEFAULT_DEFECT;
+      return { tool: "defect_modes", arguments: { ...crystalArgs(s), defect: d.type === "guide" ? "waveguide" : "cavity", defect_radius_over_a: d.radius, cells: d.size } };
+    }
     case "filter": {
       const f = s.filter;
       return {
@@ -6002,6 +7474,7 @@ var tools = [
   getPresetTool,
   bandsTool,
   gapMapTool,
+  defectTool,
   isofrequencyTool,
   slabTool,
   filterTool,
@@ -6012,7 +7485,7 @@ var tools = [
   reportTool
 ];
 
-// apps/mcp/src/worker.ts
+// src/worker.ts
 var { name, args } = workerData;
 var tool = tools.find((t) => t.name === name);
 var WASM_CANDIDATES = [
