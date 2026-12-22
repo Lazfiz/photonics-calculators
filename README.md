@@ -50,6 +50,10 @@ Almost every calculator (410 of 411 on `main`; the live site gets them with each
   the prebuilt bundle in `vendor/lattice-mcp/`, built by lattice-sim's `apps/mcp/build.mjs` at the commit named in
   its `MANIFEST.json`. To update it, rebuild there and replace the directory (lattice-sim `docs/mcp-route.md`);
   `tests/lattice-mcp.test.ts` checks the files against the manifest.
+- Continuum's MCP server (supercontinuum generation; built in the separate continuum-sim repository):
+  `https://photonicscalculators.com/continuum/mcp`. The same arrangement: route `src/app/continuum/mcp/route.ts`,
+  prebuilt bundle `vendor/continuum-mcp/` (continuum-sim `docs/mcp-route.md`), checked by
+  `tests/continuum-mcp.test.ts`.
 
 ## Run locally
 

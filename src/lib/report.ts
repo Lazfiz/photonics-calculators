@@ -81,11 +81,14 @@ export function parseReport(raw: string, knownHref: (href: string) => boolean): 
 
 /**
  * Where a report came from: the page's form, an AI agent through the MCP server's `report_problem`, or an agent
- * through Lattice's MCP server at /lattice/mcp (lattice-sim, owner decision A4).
+ * through the simulators' MCP servers at /lattice/mcp (lattice-sim) and /continuum/mcp (continuum-sim), owner
+ * decision A4 in each.
  */
-export type ReportSource = "form" | "mcp" | "lattice-mcp";
+export type ReportSource = "form" | "mcp" | "lattice-mcp" | "continuum-mcp";
 
-const SUBJECT_TAG: Record<ReportSource, string> = { form: "", mcp: " (MCP)", "lattice-mcp": " (Lattice MCP)" };
+const SUBJECT_TAG: Record<ReportSource, string> = {
+  form: "", mcp: " (MCP)", "lattice-mcp": " (Lattice MCP)", "continuum-mcp": " (Continuum MCP)",
+};
 
 /** The plain-text email for one report. `origin` is the site that served the form. */
 export function reportEmail(report: Report, origin: string, sha: string | undefined, source: ReportSource = "form") {
