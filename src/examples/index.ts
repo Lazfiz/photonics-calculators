@@ -189,6 +189,36 @@ import detectivity from "./detectors/detectivity";
 import ingaasParameters from "./detectors/ingaas-parameters";
 import excessNoise from "./detectors/excess-noise";
 import singlePhotonCountingModule from "./detectors/single-photon-counting-module";
+import coherentRaman from "./imaging/coherent-raman";
+import photoacoustic from "./imaging/photoacoustic";
+import shackHartmann from "./imaging/shack-hartmann";
+import spinningDisk from "./imaging/spinning-disk";
+import stitching from "./imaging/stitching";
+import speckleImaging from "./imaging/speckle-imaging";
+import polarimetry from "./polarization/polarimetry";
+import doubleRefraction from "./polarization/double-refraction";
+import jonesChain from "./polarization/jones-chain";
+import retarderTypes from "./polarization/retarder-types";
+import microscopePolarizer from "./polarization/microscope-polarizer";
+import twoPhotonAbsorption from "./materials/two-photon-absorption";
+import magnetoOptic from "./materials/magneto-optic";
+import thermalConductivityOptics from "./materials/thermal-conductivity-optics";
+import rareEarthAbsorption from "./materials/rare-earth-absorption";
+import photoelastic from "./materials/photoelastic";
+import fiberAmplifier from "./fiber-optics/fiber-amplifier";
+import fiberCharacterization from "./fiber-optics/fiber-characterization";
+import polarizationController from "./fiber-optics/polarization-controller";
+import fiberBundle from "./fiber-optics/fiber-bundle";
+import pumpCombiner from "./fiber-optics/pump-combiner";
+import backgroundNoise from "./free-space-comms/background-noise";
+import opticalAntenna from "./free-space-comms/optical-antenna";
+import quantumKeyDistribution from "./free-space-comms/quantum-key-distribution";
+import beamWander from "./free-space-comms/beam-wander";
+import timeResolved from "./spectroscopy/time-resolved";
+import stokesShift from "./spectroscopy/stokes-shift";
+import electronSpectroscopy from "./spectroscopy/electron-spectroscopy";
+import microwaveSpectroscopy from "./spectroscopy/microwave-spectroscopy";
+import concMirror from "./spectroscopy/conc-mirror";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -238,6 +268,13 @@ export const examples: readonly WorkedExample[] = [
   peakPower, greenLaserPointer, interlockDesign, enclosureClass, extendedSource,
   bandpassFilter, dielectricStack, stressMeasurement, partialReflector, thermalEvaporation,
   wellCapacity, detectivity, ingaasParameters, excessNoise, singlePhotonCountingModule,
+  // Batch 11: four to six more in each of the six categories that then had the least cover for their size.
+  coherentRaman, photoacoustic, shackHartmann, spinningDisk, stitching, speckleImaging,
+  polarimetry, doubleRefraction, jonesChain, retarderTypes, microscopePolarizer,
+  twoPhotonAbsorption, magnetoOptic, thermalConductivityOptics, rareEarthAbsorption, photoelastic,
+  fiberAmplifier, fiberCharacterization, polarizationController, fiberBundle, pumpCombiner,
+  backgroundNoise, opticalAntenna, quantumKeyDistribution, beamWander,
+  timeResolved, stokesShift, electronSpectroscopy, microwaveSpectroscopy, concMirror,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
