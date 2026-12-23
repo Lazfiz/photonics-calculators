@@ -149,6 +149,11 @@ import rainAttenuation from "./free-space-comms/rain-attenuation";
 import ber from "./free-space-comms/ber";
 import pointAhead from "./free-space-comms/point-ahead";
 import lasercomLink from "./free-space-comms/lasercom-link";
+import linearModeAvalanche from "./detectors/linear-mode-avalanche";
+import photonCounting from "./detectors/photon-counting";
+import resetNoise from "./detectors/reset-noise";
+import capacitance from "./detectors/capacitance";
+import emGain from "./detectors/em-gain";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -189,6 +194,7 @@ export const examples: readonly WorkedExample[] = [
   glansPrism, waveplateOrder, polarizingBeamsplitter, wireGrid, degreePolarization,
   fabryPerotFilter, notchFilter, edgeFilter, enhancedAluminum, dualBandAr,
   atmosphericLoss, rainAttenuation, ber, pointAhead, lasercomLink,
+  linearModeAvalanche, photonCounting, resetNoise, capacitance, emGain,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
