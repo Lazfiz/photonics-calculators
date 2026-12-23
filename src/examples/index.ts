@@ -144,6 +144,11 @@ import notchFilter from "./thin-film/notch-filter";
 import edgeFilter from "./thin-film/edge-filter";
 import enhancedAluminum from "./thin-film/enhanced-aluminum";
 import dualBandAr from "./thin-film/dual-band-ar";
+import atmosphericLoss from "./free-space-comms/atmospheric-loss";
+import rainAttenuation from "./free-space-comms/rain-attenuation";
+import ber from "./free-space-comms/ber";
+import pointAhead from "./free-space-comms/point-ahead";
+import lasercomLink from "./free-space-comms/lasercom-link";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -183,6 +188,7 @@ export const examples: readonly WorkedExample[] = [
   ringCavity, modeLockedLaser, soliton, modeMatching, spatialFilter,
   glansPrism, waveplateOrder, polarizingBeamsplitter, wireGrid, degreePolarization,
   fabryPerotFilter, notchFilter, edgeFilter, enhancedAluminum, dualBandAr,
+  atmosphericLoss, rainAttenuation, ber, pointAhead, lasercomLink,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
