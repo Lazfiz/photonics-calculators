@@ -139,6 +139,11 @@ import waveplateOrder from "./polarization/waveplate-order";
 import polarizingBeamsplitter from "./polarization/polarizing-beamsplitter";
 import wireGrid from "./polarization/wire-grid";
 import degreePolarization from "./polarization/degree-polarization";
+import fabryPerotFilter from "./thin-film/fabry-perot-filter";
+import notchFilter from "./thin-film/notch-filter";
+import edgeFilter from "./thin-film/edge-filter";
+import enhancedAluminum from "./thin-film/enhanced-aluminum";
+import dualBandAr from "./thin-film/dual-band-ar";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -177,6 +182,7 @@ export const examples: readonly WorkedExample[] = [
   // Batch 9: five more in each of the six categories that then had the least cover for their size.
   ringCavity, modeLockedLaser, soliton, modeMatching, spatialFilter,
   glansPrism, waveplateOrder, polarizingBeamsplitter, wireGrid, degreePolarization,
+  fabryPerotFilter, notchFilter, edgeFilter, enhancedAluminum, dualBandAr,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
