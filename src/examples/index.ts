@@ -210,6 +210,10 @@ import fiberCharacterization from "./fiber-optics/fiber-characterization";
 import polarizationController from "./fiber-optics/polarization-controller";
 import fiberBundle from "./fiber-optics/fiber-bundle";
 import pumpCombiner from "./fiber-optics/pump-combiner";
+import backgroundNoise from "./free-space-comms/background-noise";
+import opticalAntenna from "./free-space-comms/optical-antenna";
+import quantumKeyDistribution from "./free-space-comms/quantum-key-distribution";
+import beamWander from "./free-space-comms/beam-wander";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -264,6 +268,7 @@ export const examples: readonly WorkedExample[] = [
   polarimetry, doubleRefraction, jonesChain, retarderTypes, microscopePolarizer,
   twoPhotonAbsorption, magnetoOptic, thermalConductivityOptics, rareEarthAbsorption, photoelastic,
   fiberAmplifier, fiberCharacterization, polarizationController, fiberBundle, pumpCombiner,
+  backgroundNoise, opticalAntenna, quantumKeyDistribution, beamWander,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
