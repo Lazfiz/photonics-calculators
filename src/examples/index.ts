@@ -124,6 +124,11 @@ import dielectricHighReflector from "./thin-film/dielectric-high-reflector";
 import beamsplitter from "./thin-film/beamsplitter";
 import narrowBandpass from "./thin-film/narrow-bandpass";
 import coatingStress from "./thin-film/coating-stress";
+import powerDensity from "./laser-safety/power-density";
+import diffuseReflection from "./laser-safety/diffuse-reflection";
+import pulsedMpe from "./laser-safety/pulsed-mpe";
+import skinMpe from "./laser-safety/skin-mpe";
+import ultrafastLaserSafety from "./laser-safety/ultrafast-laser-safety";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -158,6 +163,7 @@ export const examples: readonly WorkedExample[] = [
   attenuation, spliceLoss, sbsThreshold, macroBendingLoss, polarizationModeDispersion,
   wavenumberConverter, dispersiveElement, cavityRingDown, filterOpticalDensity, fluorescenceLifetime,
   doubleLayerAr, dielectricHighReflector, beamsplitter, narrowBandpass, coatingStress,
+  powerDensity, diffuseReflection, pulsedMpe, skinMpe, ultrafastLaserSafety,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
