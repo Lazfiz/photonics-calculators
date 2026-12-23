@@ -195,6 +195,11 @@ import shackHartmann from "./imaging/shack-hartmann";
 import spinningDisk from "./imaging/spinning-disk";
 import stitching from "./imaging/stitching";
 import speckleImaging from "./imaging/speckle-imaging";
+import polarimetry from "./polarization/polarimetry";
+import doubleRefraction from "./polarization/double-refraction";
+import jonesChain from "./polarization/jones-chain";
+import retarderTypes from "./polarization/retarder-types";
+import microscopePolarizer from "./polarization/microscope-polarizer";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -246,6 +251,7 @@ export const examples: readonly WorkedExample[] = [
   wellCapacity, detectivity, ingaasParameters, excessNoise, singlePhotonCountingModule,
   // Batch 11: four to six more in each of the six categories that then had the least cover for their size.
   coherentRaman, photoacoustic, shackHartmann, spinningDisk, stitching, speckleImaging,
+  polarimetry, doubleRefraction, jonesChain, retarderTypes, microscopePolarizer,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
