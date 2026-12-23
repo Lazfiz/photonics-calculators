@@ -109,6 +109,11 @@ import darkCurrent from "./detectors/dark-current";
 import lockinAmplifier from "./detectors/lockin-amplifier";
 import pmt from "./detectors/pmt";
 import thermalNoise from "./detectors/thermal-noise";
+import attenuation from "./fiber-optics/attenuation";
+import spliceLoss from "./fiber-optics/splice-loss";
+import sbsThreshold from "./fiber-optics/sbs-threshold";
+import macroBendingLoss from "./fiber-optics/macro-bending-loss";
+import polarizationModeDispersion from "./fiber-optics/polarization-mode-dispersion";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -140,6 +145,7 @@ export const examples: readonly WorkedExample[] = [
   // Batch 8: the six categories with the least cover for their size, the pages needed first in each.
   magnification, signalToNoise, mtf, psfCalculator, imageDistance,
   photodiodeTiaNoise, darkCurrent, lockinAmplifier, pmt, thermalNoise,
+  attenuation, spliceLoss, sbsThreshold, macroBendingLoss, polarizationModeDispersion,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
