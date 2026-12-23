@@ -159,6 +159,36 @@ import lightSheet from "./imaging/light-sheet";
 import telecentricity from "./imaging/telecentricity";
 import confocalResolution from "./imaging/confocal-resolution";
 import palmStorm from "./imaging/palm-storm";
+import fiberDelayLine from "./fiber-optics/fiber-delay-line";
+import fiberGyroscope from "./fiber-optics/fiber-gyroscope";
+import polarizationMaintaining from "./fiber-optics/polarization-maintaining";
+import otdrAnalysis from "./fiber-optics/otdr-analysis";
+import srsThreshold from "./fiber-optics/srs-threshold";
+import infraredSpectroscopy from "./spectroscopy/infrared-spectroscopy";
+import spectralLineBroadening from "./spectroscopy/spectral-line-broadening";
+import dualCombSpectroscopy from "./spectroscopy/dual-comb-spectroscopy";
+import fluorescenceQuantumYield from "./spectroscopy/fluorescence-quantum-yield";
+import spectralRange from "./spectroscopy/spectral-range";
+import sumFrequency from "./wave-optics/sum-frequency";
+import differenceFrequency from "./wave-optics/difference-frequency";
+import slowLight from "./wave-optics/slow-light";
+import qSwitchedLaser from "./wave-optics/q-switched-laser";
+import opticalFrequencyComb from "./wave-optics/optical-frequency-comb";
+import peakPower from "./laser-safety/peak-power";
+import greenLaserPointer from "./laser-safety/green-laser-pointer";
+import interlockDesign from "./laser-safety/interlock-design";
+import enclosureClass from "./laser-safety/enclosure-class";
+import extendedSource from "./laser-safety/extended-source";
+import bandpassFilter from "./thin-film/bandpass-filter";
+import dielectricStack from "./thin-film/dielectric-stack";
+import stressMeasurement from "./thin-film/stress-measurement";
+import partialReflector from "./thin-film/partial-reflector";
+import thermalEvaporation from "./thin-film/thermal-evaporation";
+import wellCapacity from "./detectors/well-capacity";
+import detectivity from "./detectors/detectivity";
+import ingaasParameters from "./detectors/ingaas-parameters";
+import excessNoise from "./detectors/excess-noise";
+import singlePhotonCountingModule from "./detectors/single-photon-counting-module";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -201,6 +231,13 @@ export const examples: readonly WorkedExample[] = [
   atmosphericLoss, rainAttenuation, ber, pointAhead, lasercomLink,
   linearModeAvalanche, photonCounting, resetNoise, capacitance, emGain,
   pixelFov, lightSheet, telecentricity, confocalResolution, palmStorm,
+  // Batch 10: five more in each of the six categories that then had the least cover for their size.
+  fiberDelayLine, fiberGyroscope, polarizationMaintaining, otdrAnalysis, srsThreshold,
+  infraredSpectroscopy, spectralLineBroadening, dualCombSpectroscopy, fluorescenceQuantumYield, spectralRange,
+  sumFrequency, differenceFrequency, slowLight, qSwitchedLaser, opticalFrequencyComb,
+  peakPower, greenLaserPointer, interlockDesign, enclosureClass, extendedSource,
+  bandpassFilter, dielectricStack, stressMeasurement, partialReflector, thermalEvaporation,
+  wellCapacity, detectivity, ingaasParameters, excessNoise, singlePhotonCountingModule,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
