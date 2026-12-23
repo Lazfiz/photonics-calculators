@@ -174,6 +174,11 @@ import differenceFrequency from "./wave-optics/difference-frequency";
 import slowLight from "./wave-optics/slow-light";
 import qSwitchedLaser from "./wave-optics/q-switched-laser";
 import opticalFrequencyComb from "./wave-optics/optical-frequency-comb";
+import peakPower from "./laser-safety/peak-power";
+import greenLaserPointer from "./laser-safety/green-laser-pointer";
+import interlockDesign from "./laser-safety/interlock-design";
+import enclosureClass from "./laser-safety/enclosure-class";
+import extendedSource from "./laser-safety/extended-source";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -220,6 +225,7 @@ export const examples: readonly WorkedExample[] = [
   fiberDelayLine, fiberGyroscope, polarizationMaintaining, otdrAnalysis, srsThreshold,
   infraredSpectroscopy, spectralLineBroadening, dualCombSpectroscopy, fluorescenceQuantumYield, spectralRange,
   sumFrequency, differenceFrequency, slowLight, qSwitchedLaser, opticalFrequencyComb,
+  peakPower, greenLaserPointer, interlockDesign, enclosureClass, extendedSource,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
