@@ -134,6 +134,11 @@ import modeLockedLaser from "./wave-optics/mode-locked-laser";
 import soliton from "./wave-optics/soliton";
 import modeMatching from "./wave-optics/mode-matching";
 import spatialFilter from "./wave-optics/spatial-filter";
+import glansPrism from "./polarization/glans-prism";
+import waveplateOrder from "./polarization/waveplate-order";
+import polarizingBeamsplitter from "./polarization/polarizing-beamsplitter";
+import wireGrid from "./polarization/wire-grid";
+import degreePolarization from "./polarization/degree-polarization";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -171,6 +176,7 @@ export const examples: readonly WorkedExample[] = [
   powerDensity, diffuseReflection, pulsedMpe, skinMpe, ultrafastLaserSafety,
   // Batch 9: five more in each of the six categories that then had the least cover for their size.
   ringCavity, modeLockedLaser, soliton, modeMatching, spatialFilter,
+  glansPrism, waveplateOrder, polarizingBeamsplitter, wireGrid, degreePolarization,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
