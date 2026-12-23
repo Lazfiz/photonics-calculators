@@ -388,3 +388,54 @@ test("mixing wavelengths: 792 nm with 1584 nm gives 528 nm; 1.06 µm and 1.55 µ
   // C. Bao et al., CLEO 2021, SM3A.6. Both inputs are rounded to 10 nm, which moves the result by 0.1 µm.
   near(run("/wave-optics/difference-frequency", { lambdaPump: 1060, lambdaSignal: 1550 }).idlerWavelength / 1e3, 3.3, 0.1, "µm");
 });
+
+test("Raman shifts: 1576 cm⁻¹ is 887 nm with 1031.2 nm; 535 and 853 nm are 105 and 7070 cm⁻¹ from 532 nm", () => {
+  // L. Shi et al., J. Phys. Chem. B 122, 9218 (2018), doi 10.1021/acs.jpcb.8b07037. The pump is rounded to 1 nm.
+  near(run("/imaging/coherent-raman", { pumpWl: 887, wavenumber: 1576 }).stokesWavelength, 1031.2, 0.7, "nm");
+  // R. C. Wiens et al., Space Sci. Rev. 217, 4 (2021), doi 10.1007/s11214-020-00777-5. Whole nanometres, rounded shifts.
+  const shift = (lineWavelength: number) => run("/spectroscopy/raman-shift", { laserWavelength: 532, lineWavelength }).lineShift;
+  near(shift(535), 105, 1, "535 nm, /cm");
+  near(shift(853), 7070, 6, "853 nm, /cm");
+});
+
+test("Doppler width: Libbrecht & Libbrecht, Am. J. Phys. 74, 1055 (2006), rubidium at 300 K, Ω₀/2π = 0.31 GHz", () => {
+  // Ω₀ is the half width at 1/e, the page gives the full width at half maximum: 2 √(ln 2) times that.
+  const { gaussianFwhm } = run("/spectroscopy/spectral-line-broadening", { centerWl: 780, temperature: 300, molecularMass: 85.47 });
+  near((gaussianFwhm * 29.9792458) / (2 * Math.sqrt(Math.LN2)), 0.31, 0.005, "GHz");
+});
+
+test("two-photon absorption: Beyer et al., Phys. Rev. E 71, 056603 (2005), 3.5 cm/GW at 276 GW/cm² in LiNbO₃", () => {
+  // βId for the three samples. The band gap only has to lie between one and two photons of 388 nm.
+  for (const [thickness, printed] of [[1, 96], [0.5, 48], [0.07, 7]]) {
+    const r = run("/materials/two-photon-absorption", {
+      material: "custom", wavelength: 388, lambdaRef: 388, beta: 3.5, bandGap: 4, intensity: 276, thickness,
+    });
+    near((r.alpha2 * thickness) / 10, printed, 0.7, `${thickness} mm`);
+    near(100 / r.transmission - 1, printed, 0.7, `${thickness} mm, from the transmission`);
+  }
+});
+
+test("Gaussian beam divergence: Arbabi et al., Opt. Express 23, 33310 (2015), 4.8 µm, waist 240 µm: 0.36° half angle", () => {
+  const { tem00Divergence } = run("/wave-optics/m2-factor", { wavelength: 4800, w0: 0.24, theta: 13 });
+  near((tem00Divergence / 2e3) * (180 / Math.PI), 0.36, 0.005, "degrees");
+});
+
+test("slow light: Poon et al., Opt. Lett. 31, 456 (2006), 12 rings of 60 µm radius, slowed 22.9 to 29.2 times: 110 to 140 ps", () => {
+  const delay = (nGroup: number) =>
+    run("/wave-optics/slow-light", { nGroup, structureLength: 12 * 2 * 0.06, wavelength: 1551.16, bandwidth: 0.13 });
+  near(delay(22.9).groupDelay * 1e3, 110, 0.5, "ps");
+  near(delay(29.2).groupDelay * 1e3, 140, 0.5, "ps");
+  // Printed as 17 GHz; 0.13 nm is 16.2 GHz.
+  near(delay(22.9).signalBandwidth, 17, 1, "GHz");
+});
+
+test("fluorescence: Durrell et al., J. Am. Chem. Soc. 134, 14201 (2012), 1.6 ns at 1.7e8 /s is a yield of 0.27", () => {
+  near(run("/spectroscopy/fluorescence-lifetime", { tau: 1.6, tauRad: 1e9 / 1.7e8, frac1: 1 }).quantumYield, 0.27, 0.005, "yield");
+});
+
+test("focus: Zhang et al. 2012, 532 nm at NA 0.63 is 0.43 µm wide; Liang & Yang 2022, NA 0.95 is 0.65 µm deep", () => {
+  // J. Biomed. Opt. 17, 020501 (2012), 0.51 λ/NA.
+  near(run("/imaging/psf-calculator", { wavelength: 532, na: 0.63 }).lateralFwhm / 1e3, 0.43, 0.005, "width, µm");
+  // Opt. Express 30, 20321 (2022), eq. 4: 465 nm, a 50x objective and 6.5 µm pixels.
+  near(run("/imaging/dof", { na: 0.95, wavelength: 465, magnification: 50, pixelSize: 6.5 }).total, 0.65, 0.005, "depth, µm");
+});
