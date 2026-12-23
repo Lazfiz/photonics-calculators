@@ -169,6 +169,11 @@ import spectralLineBroadening from "./spectroscopy/spectral-line-broadening";
 import dualCombSpectroscopy from "./spectroscopy/dual-comb-spectroscopy";
 import fluorescenceQuantumYield from "./spectroscopy/fluorescence-quantum-yield";
 import spectralRange from "./spectroscopy/spectral-range";
+import sumFrequency from "./wave-optics/sum-frequency";
+import differenceFrequency from "./wave-optics/difference-frequency";
+import slowLight from "./wave-optics/slow-light";
+import qSwitchedLaser from "./wave-optics/q-switched-laser";
+import opticalFrequencyComb from "./wave-optics/optical-frequency-comb";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -214,6 +219,7 @@ export const examples: readonly WorkedExample[] = [
   // Batch 10: five more in each of the six categories that then had the least cover for their size.
   fiberDelayLine, fiberGyroscope, polarizationMaintaining, otdrAnalysis, srsThreshold,
   infraredSpectroscopy, spectralLineBroadening, dualCombSpectroscopy, fluorescenceQuantumYield, spectralRange,
+  sumFrequency, differenceFrequency, slowLight, qSwitchedLaser, opticalFrequencyComb,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
