@@ -48,8 +48,8 @@ test("Lattice MCP: Node runtime with 60 s; initialize and tools/list round trip;
   assert.equal(init.result.serverInfo.name, "lattice");
   assert.equal(init.result.protocolVersion, "2025-06-18");
   const names = ((await rpc("tools/list")).result.tools as { name: string }[]).map((t) => t.name);
-  assert.equal(names.length, 13);
-  for (const name of ["bands", "gap_map", "defect_modes", "slab_transmission", "get_validation_report", "report_problem"]) assert.ok(names.includes(name), name);
+  assert.equal(names.length, 15);
+  for (const name of ["bands", "gap_map", "design_crystal", "sheet_bands", "defect_modes", "slab_transmission", "get_validation_report", "report_problem"]) assert.ok(names.includes(name), name);
   assert.equal((await GET(new Request(URL_LATTICE))).status, 405);
   assert.equal((await OPTIONS(new Request(URL_LATTICE, { method: "OPTIONS" }))).status, 204);
 });
@@ -83,7 +83,7 @@ test("Lattice MCP: slab_transmission takes cut GK on hexagonal rows (lattice-sim
   assert.deepEqual(spectrum.pwe_forbidden_a_over_lambda, [[0.37, 0.42]]);
 });
 
-test("Lattice MCP: defect_modes finds the missing-rod mode, and refuses a waveguide over 7 cells", async () => {
+test("Lattice MCP: defect_modes finds the missing-rod mode and the missing-row mode, and refuses a waveguide over 7 cells", async () => {
   // The same calls and values as lattice-sim's apps/mcp/test/tools.test.ts: one monopole at 0.3757 in the TM gap of
   // rods of epsilon 12, r = 0.2 a.
   const crystal = { lattice: "square", radius_over_a: 0.2, eps_in: 12, eps_out: 1 };
@@ -93,6 +93,13 @@ test("Lattice MCP: defect_modes finds the missing-rod mode, and refuses a wavegu
   assert.equal(modes.length, 1);
   assert.ok(Math.abs(modes[0].omega_a_over_lambda - 0.3757) < 2e-4, String(modes[0].omega_a_over_lambda));
   assert.equal(modes[0].angular_order, 0);
+  // A missing row in rods of epsilon 11.56, r = 0.18 a: the guided mode starts at 0.312 (Mekis et al., Phys. Rev. Lett.
+  // 77, 3787 (1996), as quoted by the missing-row-waveguide preset). One solve gave 0.3114, the mean of two gives 0.3119.
+  const guide = await call("defect_modes", { ...crystal, radius_over_a: 0.18, eps_in: 11.56, defect: "waveguide", cells: 7 });
+  assert.notEqual(guide.isError, true, guide.content[0].text);
+  const start = (guide.structuredContent.guided as { omega_a_over_lambda: number[] }[])[0].omega_a_over_lambda;
+  assert.equal(start.length, 1);
+  assert.ok(Math.abs(start[0] - 0.312) < 2e-4, String(start[0]));
   const over = await call("defect_modes", { ...crystal, defect: "waveguide", cells: 9 });
   assert.equal(over.isError, true);
   assert.match(over.content[0].text, /^Refused: .*at most 7 for a waveguide/);
