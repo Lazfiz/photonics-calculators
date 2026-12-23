@@ -129,6 +129,36 @@ import diffuseReflection from "./laser-safety/diffuse-reflection";
 import pulsedMpe from "./laser-safety/pulsed-mpe";
 import skinMpe from "./laser-safety/skin-mpe";
 import ultrafastLaserSafety from "./laser-safety/ultrafast-laser-safety";
+import ringCavity from "./wave-optics/ring-cavity";
+import modeLockedLaser from "./wave-optics/mode-locked-laser";
+import soliton from "./wave-optics/soliton";
+import modeMatching from "./wave-optics/mode-matching";
+import spatialFilter from "./wave-optics/spatial-filter";
+import glansPrism from "./polarization/glans-prism";
+import waveplateOrder from "./polarization/waveplate-order";
+import polarizingBeamsplitter from "./polarization/polarizing-beamsplitter";
+import wireGrid from "./polarization/wire-grid";
+import degreePolarization from "./polarization/degree-polarization";
+import fabryPerotFilter from "./thin-film/fabry-perot-filter";
+import notchFilter from "./thin-film/notch-filter";
+import edgeFilter from "./thin-film/edge-filter";
+import enhancedAluminum from "./thin-film/enhanced-aluminum";
+import dualBandAr from "./thin-film/dual-band-ar";
+import atmosphericLoss from "./free-space-comms/atmospheric-loss";
+import rainAttenuation from "./free-space-comms/rain-attenuation";
+import ber from "./free-space-comms/ber";
+import pointAhead from "./free-space-comms/point-ahead";
+import lasercomLink from "./free-space-comms/lasercom-link";
+import linearModeAvalanche from "./detectors/linear-mode-avalanche";
+import photonCounting from "./detectors/photon-counting";
+import resetNoise from "./detectors/reset-noise";
+import capacitance from "./detectors/capacitance";
+import emGain from "./detectors/em-gain";
+import pixelFov from "./imaging/pixel-fov";
+import lightSheet from "./imaging/light-sheet";
+import telecentricity from "./imaging/telecentricity";
+import confocalResolution from "./imaging/confocal-resolution";
+import palmStorm from "./imaging/palm-storm";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -164,6 +194,13 @@ export const examples: readonly WorkedExample[] = [
   wavenumberConverter, dispersiveElement, cavityRingDown, filterOpticalDensity, fluorescenceLifetime,
   doubleLayerAr, dielectricHighReflector, beamsplitter, narrowBandpass, coatingStress,
   powerDensity, diffuseReflection, pulsedMpe, skinMpe, ultrafastLaserSafety,
+  // Batch 9: five more in each of the six categories that then had the least cover for their size.
+  ringCavity, modeLockedLaser, soliton, modeMatching, spatialFilter,
+  glansPrism, waveplateOrder, polarizingBeamsplitter, wireGrid, degreePolarization,
+  fabryPerotFilter, notchFilter, edgeFilter, enhancedAluminum, dualBandAr,
+  atmosphericLoss, rainAttenuation, ber, pointAhead, lasercomLink,
+  linearModeAvalanche, photonCounting, resetNoise, capacitance, emGain,
+  pixelFov, lightSheet, telecentricity, confocalResolution, palmStorm,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
