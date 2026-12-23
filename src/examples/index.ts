@@ -99,6 +99,11 @@ import amplifierNoise from "./detectors/amplifier-noise";
 import colorCenters from "./materials/color-centers";
 import cavityDumped from "./wave-optics/cavity-dumped";
 import circularDichroism from "./polarization/circular-dichroism";
+import magnification from "./imaging/magnification";
+import signalToNoise from "./imaging/signal-to-noise";
+import mtf from "./imaging/mtf";
+import psfCalculator from "./imaging/psf-calculator";
+import imageDistance from "./imaging/image-distance";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -127,6 +132,8 @@ export const examples: readonly WorkedExample[] = [
   absorptionDepth, afterpulsing, crystalProperties, besselBeam, birefringenceImaging, apertureAveraging,
   aversionResponse, connectorReturnLoss, angleShift, sensorCmos, apodizationComparison, amplifierNoise, colorCenters,
   cavityDumped, circularDichroism,
+  // Batch 8: the six categories with the least cover for their size, the pages needed first in each.
+  magnification, signalToNoise, mtf, psfCalculator, imageDistance,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
