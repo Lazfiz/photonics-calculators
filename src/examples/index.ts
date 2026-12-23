@@ -231,6 +231,12 @@ import opticalWaveguide from "./wave-optics/optical-waveguide";
 import fourWaveMixing from "./wave-optics/four-wave-mixing";
 import opticalParametricAmplifier from "./wave-optics/optical-parametric-amplifier";
 import diodeLaserResonator from "./wave-optics/diode-laser-resonator";
+import interferenceConditions from "./thin-film/interference-conditions";
+import uvBlocking from "./thin-film/uv-blocking";
+import wavelengthSeparation from "./thin-film/wavelength-separation";
+import sputteringDeposition from "./thin-film/sputtering-deposition";
+import solarProtection from "./thin-film/solar-protection";
+import ellipsometryMeasurement from "./thin-film/ellipsometry-measurement";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -290,6 +296,7 @@ export const examples: readonly WorkedExample[] = [
   // Batch 12: six more in each of the five categories that then had the least cover for their size.
   bandwidth, spad, siliconPhotodiode, electronMultiplying, avalancheGain, modulationTransfer,
   chirpedPulse, kerrLens, opticalWaveguide, fourWaveMixing, opticalParametricAmplifier, diodeLaserResonator,
+  interferenceConditions, uvBlocking, wavelengthSeparation, sputteringDeposition, solarProtection, ellipsometryMeasurement,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
