@@ -219,6 +219,12 @@ import stokesShift from "./spectroscopy/stokes-shift";
 import electronSpectroscopy from "./spectroscopy/electron-spectroscopy";
 import microwaveSpectroscopy from "./spectroscopy/microwave-spectroscopy";
 import concMirror from "./spectroscopy/conc-mirror";
+import bandwidth from "./detectors/bandwidth";
+import spad from "./detectors/spad";
+import siliconPhotodiode from "./detectors/silicon-photodiode";
+import electronMultiplying from "./detectors/electron-multiplying";
+import avalancheGain from "./detectors/avalanche-gain";
+import modulationTransfer from "./detectors/modulation-transfer";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -275,6 +281,8 @@ export const examples: readonly WorkedExample[] = [
   fiberAmplifier, fiberCharacterization, polarizationController, fiberBundle, pumpCombiner,
   backgroundNoise, opticalAntenna, quantumKeyDistribution, beamWander,
   timeResolved, stokesShift, electronSpectroscopy, microwaveSpectroscopy, concMirror,
+  // Batch 12: six more in each of the five categories that then had the least cover for their size.
+  bandwidth, spad, siliconPhotodiode, electronMultiplying, avalancheGain, modulationTransfer,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
