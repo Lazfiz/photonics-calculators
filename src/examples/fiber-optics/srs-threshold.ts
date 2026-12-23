@@ -1,3 +1,4 @@
+import { c as c0 } from "../../physics/constants";
 import { defineExample } from "../types";
 
 export default defineExample({
@@ -20,11 +21,12 @@ export default defineExample({
   },
   check(c) {
     const exponent = (9.35e-14 * c.out("thresholdCopolarized") * c.out("effectiveLength") * 1e3) / 240e-12;
-    const stokes = 1e7 / (1e7 / 1070 - 13.2e12 / 29979245800);
+    const shift = 13.2e12 / (100 * c0); // cm⁻¹
+    const stokes = 1e7 / (1e7 / 1070 - shift);
     return {
       text:
         `At the lower threshold the Raman gain is e^${c.value(exponent, "")}, about ${c.value(Math.exp(exponent), "", 1)}: noise photons grow into real power. The shift of ` +
-        `13.2 THz is ${c.value(13.2e12 / 29979245800, "cm⁻¹")}, which puts the new light at ${c.value(stokes, "nm", 4)}.`,
+        `13.2 THz is ${c.value(shift, "cm⁻¹")}, which puts the new light at ${c.value(stokes, "nm", 4)}.`,
       pass: Math.abs(exponent - 16) < 0.01 && Math.abs(stokes / c.out("stokesWavelength") - 1) < 1e-6 && c.out("thresholdCopolarized") > 1500,
     };
   },

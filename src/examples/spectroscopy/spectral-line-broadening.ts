@@ -1,4 +1,4 @@
-import { k_B, m_u } from "../../physics/constants";
+import { c as c0, k_B, m_u } from "../../physics/constants";
 import { defineExample } from "../types";
 
 export default defineExample({
@@ -10,7 +10,7 @@ export default defineExample({
   inputs: { mode: "gas", centerWl: 780, temperature: 300, molecularMass: 85.47, pressure: 0, naturalWidth: 0.0002 },
   results: ["gaussianFwhm", "lorentzianFwhm", "voigtFwhm"],
   steps(c) {
-    const MHz = (key: string) => c.value(c.out(key) * 29979.2458, "MHz");
+    const MHz = (key: string) => c.value((c.out(key) * 100 * c0) / 1e6, "MHz");
     return [
       `The thermal motion of the atoms spreads the line to ${c.output("gaussianFwhm")}, or ${MHz("gaussianFwhm")}, at half maximum.`,
       `The natural width is ${c.value(c.out("gaussianFwhm") / c.out("lorentzianFwhm"), "", 2)} times smaller. Together they give ${MHz("voigtFwhm")}: the atoms' motion decides.`,
@@ -21,7 +21,7 @@ export default defineExample({
   check(c) {
     const sigma = Math.sqrt((k_B * 300) / (85.47 * m_u));
     const halfWidth = (sigma * Math.SQRT2) / 780e-9 / 1e9;
-    const page = (c.out("gaussianFwhm") * 29.9792458) / (2 * Math.sqrt(Math.LN2));
+    const page = (c.out("gaussianFwhm") * 100 * c0 / 1e9) / (2 * Math.sqrt(Math.LN2));
     return {
       text:
         `The paper prints 0.31 GHz, counted from the centre to 1/e. The page's width converts to ${c.value(page, "GHz")}. The atoms' speed says the same: ` +

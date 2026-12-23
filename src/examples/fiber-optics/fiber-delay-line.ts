@@ -1,3 +1,4 @@
+import { c as c0 } from "../../physics/constants";
 import { defineExample } from "../types";
 
 export default defineExample({
@@ -15,7 +16,7 @@ export default defineExample({
         "still partly in step when they meet, and the beat note comes out too narrow.",
       `Each further pass adds the same delay: after eight passes it is ${c.value((8 * c.out("delay")) / 1e6, "ms")}, which resolves ` +
         `${c.value((c.out("fsr") * 1e3) / 8, "kHz")}.`,
-      `A drift of 1 °C changes the delay by ${c.output("thermalDelay")}. That is ${c.value((c.out("thermalDelay") * 1e-12 * 299792458) / 1.55e-6, "", 2)} ` +
+      `A drift of 1 °C changes the delay by ${c.output("thermalDelay")}. That is ${c.value((c.out("thermalDelay") * 1e-12 * c0) / 1.55e-6, "", 2)} ` +
         "optical periods, so the spool should be shielded from air currents.",
     ];
   },

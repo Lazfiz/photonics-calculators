@@ -1,4 +1,4 @@
-import { k_B, q } from "../../physics/constants";
+import { hc_eV_nm, k_B, q } from "../../physics/constants";
 import { defineExample } from "../types";
 
 export default defineExample({
@@ -20,7 +20,7 @@ export default defineExample({
     ];
   },
   check(c) {
-    const R = (0.8 * 1550) / 1239.84;
+    const R = (0.8 * 1550) / hc_eV_nm;
     const noise = Math.sqrt(2 * q * 1e-9 + (4 * k_B * 293) / 1e6);
     const nep = noise / R;
     return {

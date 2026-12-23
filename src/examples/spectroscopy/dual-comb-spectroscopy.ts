@@ -1,3 +1,4 @@
+import { c as c0 } from "../../physics/constants";
 import { defineExample } from "../types";
 
 export default defineExample({
@@ -18,7 +19,7 @@ export default defineExample({
     ];
   },
   check(c) {
-    const span = 299792.458 / 1535 - 299792.458 / 1567;
+    const span = (c0 / 1535e-9 - c0 / 1567e-9) / 1e12;
     const electrical = 180 * (21984.2 - 21981.5);
     return {
       text:

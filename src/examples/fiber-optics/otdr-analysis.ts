@@ -1,3 +1,4 @@
+import { c as c0 } from "../../physics/constants";
 import { defineExample } from "../types";
 
 export default defineExample({
@@ -22,7 +23,7 @@ export default defineExample({
     const back = 0.1 * 10 ** (c.out("backscatterPulse") / 10);
     const noise = (0.5e-12 * Math.sqrt(1 / 2e-6)) / Math.sqrt(16384);
     const range = 5 * Math.log10(back / noise);
-    const wait = (16384 * 2 * 80e3 * 1.4682) / 299792458;
+    const wait = (16384 * 2 * 80e3 * 1.4682) / c0;
     return {
       text:
         `The 100 mW pulse returns ${c.value(back * 1e9, "nW")}; the receiver noise after averaging is ${c.value(noise * 1e12, "pW")}. Halved in dB for the round trip, ` +
