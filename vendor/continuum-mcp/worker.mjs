@@ -3874,6 +3874,22 @@ function chooseGrid(input) {
     n = N_MAX;
     windowPs = Math.min(windowPs, n * dtMax);
   }
+  if (preset === "preview" && frame === "auto") {
+    let first = Infinity, last = -Infinity;
+    const at = (w, z) => {
+      const d = c2.relativeBeta1(w) * z;
+      first = Math.min(first, d);
+      last = Math.max(last, d);
+    };
+    for (let i = -20; i <= 20; i++) at(w0 + 0.7 * half60 * (i / 20), L);
+    if (redSol !== null) at(redSol, L - delayFrom);
+    const room = (0.85 * windowPs - pad) / 2, centre = -frameBeta1 * L;
+    const kept = last - first <= 2 * room ? Math.max(last - room, Math.min(first + room, centre)) : (first + last) / 2;
+    if (Math.abs(kept - centre) > 1e-9 * windowPs) {
+      frameBeta1 = -kept / L;
+      reasons.push(`Preview: the frame moved by ${signed(kept - centre)} ps more, so that the absorbing window (SPEC \xA72.5) does not take the pulse itself.`);
+    }
+  }
   const bin = 2 * Math.PI / windowPs;
   omegaRef = w0 + Math.round((omegaRef - w0) / bin) * bin;
   if (preset === "accurate" && omegaRef !== w0) dealias = true;

@@ -129,6 +129,18 @@ test("Continuum MCP: analyse_scales says beforehand what run_simulation refuses,
   assert.notEqual((await call("run_simulation", { request: request(0.5) })).isError, true);
 });
 
+test("Continuum MCP: near zero dispersion Preview keeps the pulse out of its absorbing window", async () => {
+  // All light lags the pump there: the moved frame put the pump at the window's edge, where the absorber took it.
+  const { structuredContent, isError, content } = await call("run_simulation", { request: {
+    fibre: { id: "generic-step-index", length_m: 63.6 },
+    pulse: { shape: "sech", wavelength_m: 1300e-9, fwhm_s: 77e-15, energy_J: 2e-12 },
+    numerics: { preset: "preview", frame: "auto", save_planes: 2 },
+  } });
+  assert.notEqual(isError, true, content[0].text);
+  const metrics = structuredContent.metrics as { absorbed_fraction: number };
+  assert.ok(metrics.absorbed_fraction < 1e-3, `absorbed ${metrics.absorbed_fraction}`);
+});
+
 test("Continuum MCP: validation cases of its SPEC §3 pass in the vendored build", async () => {
   const report = await call("get_validation_report", { cases: ["3.1", "3.7"] });
   assert.notEqual(report.isError, true, report.content[0].text);
