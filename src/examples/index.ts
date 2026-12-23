@@ -159,6 +159,11 @@ import lightSheet from "./imaging/light-sheet";
 import telecentricity from "./imaging/telecentricity";
 import confocalResolution from "./imaging/confocal-resolution";
 import palmStorm from "./imaging/palm-storm";
+import fiberDelayLine from "./fiber-optics/fiber-delay-line";
+import fiberGyroscope from "./fiber-optics/fiber-gyroscope";
+import polarizationMaintaining from "./fiber-optics/polarization-maintaining";
+import otdrAnalysis from "./fiber-optics/otdr-analysis";
+import srsThreshold from "./fiber-optics/srs-threshold";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -201,6 +206,8 @@ export const examples: readonly WorkedExample[] = [
   atmosphericLoss, rainAttenuation, ber, pointAhead, lasercomLink,
   linearModeAvalanche, photonCounting, resetNoise, capacitance, emGain,
   pixelFov, lightSheet, telecentricity, confocalResolution, palmStorm,
+  // Batch 10: five more in each of the six categories that then had the least cover for their size.
+  fiberDelayLine, fiberGyroscope, polarizationMaintaining, otdrAnalysis, srsThreshold,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
