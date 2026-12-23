@@ -243,6 +243,12 @@ import superResolution from "./imaging/super-resolution";
 import hyperspectralMicroscopy from "./imaging/hyperspectral-microscopy";
 import illumination from "./imaging/illumination";
 import frap from "./imaging/frap";
+import beamExpander from "./laser-safety/beam-expander";
+import diodeLaserSafety from "./laser-safety/diode-laser-safety";
+import fiberLaserSafety from "./laser-safety/fiber-laser-safety";
+import exposureDuration from "./laser-safety/exposure-duration";
+import industrialLaserSafety from "./laser-safety/industrial-laser-safety";
+import lidarSafety from "./laser-safety/lidar-safety";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -304,6 +310,7 @@ export const examples: readonly WorkedExample[] = [
   chirpedPulse, kerrLens, opticalWaveguide, fourWaveMixing, opticalParametricAmplifier, diodeLaserResonator,
   interferenceConditions, uvBlocking, wavelengthSeparation, sputteringDeposition, solarProtection, ellipsometryMeasurement,
   digitalHolography, dynamicRange, superResolution, hyperspectralMicroscopy, illumination, frap,
+  beamExpander, diodeLaserSafety, fiberLaserSafety, exposureDuration, industrialLaserSafety, lidarSafety,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
