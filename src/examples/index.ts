@@ -119,6 +119,11 @@ import dispersiveElement from "./spectroscopy/dispersive-element";
 import cavityRingDown from "./spectroscopy/cavity-ring-down";
 import filterOpticalDensity from "./spectroscopy/optical-density";
 import fluorescenceLifetime from "./spectroscopy/fluorescence-lifetime";
+import doubleLayerAr from "./thin-film/double-layer-ar";
+import dielectricHighReflector from "./thin-film/dielectric-high-reflector";
+import beamsplitter from "./thin-film/beamsplitter";
+import narrowBandpass from "./thin-film/narrow-bandpass";
+import coatingStress from "./thin-film/coating-stress";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -152,6 +157,7 @@ export const examples: readonly WorkedExample[] = [
   photodiodeTiaNoise, darkCurrent, lockinAmplifier, pmt, thermalNoise,
   attenuation, spliceLoss, sbsThreshold, macroBendingLoss, polarizationModeDispersion,
   wavenumberConverter, dispersiveElement, cavityRingDown, filterOpticalDensity, fluorescenceLifetime,
+  doubleLayerAr, dielectricHighReflector, beamsplitter, narrowBandpass, coatingStress,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
