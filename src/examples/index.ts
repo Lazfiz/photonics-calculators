@@ -225,6 +225,12 @@ import siliconPhotodiode from "./detectors/silicon-photodiode";
 import electronMultiplying from "./detectors/electron-multiplying";
 import avalancheGain from "./detectors/avalanche-gain";
 import modulationTransfer from "./detectors/modulation-transfer";
+import chirpedPulse from "./wave-optics/chirped-pulse";
+import kerrLens from "./wave-optics/kerr-lens";
+import opticalWaveguide from "./wave-optics/optical-waveguide";
+import fourWaveMixing from "./wave-optics/four-wave-mixing";
+import opticalParametricAmplifier from "./wave-optics/optical-parametric-amplifier";
+import diodeLaserResonator from "./wave-optics/diode-laser-resonator";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -283,6 +289,7 @@ export const examples: readonly WorkedExample[] = [
   timeResolved, stokesShift, electronSpectroscopy, microwaveSpectroscopy, concMirror,
   // Batch 12: six more in each of the five categories that then had the least cover for their size.
   bandwidth, spad, siliconPhotodiode, electronMultiplying, avalancheGain, modulationTransfer,
+  chirpedPulse, kerrLens, opticalWaveguide, fourWaveMixing, opticalParametricAmplifier, diodeLaserResonator,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
