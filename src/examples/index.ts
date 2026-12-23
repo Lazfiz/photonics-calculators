@@ -184,6 +184,11 @@ import dielectricStack from "./thin-film/dielectric-stack";
 import stressMeasurement from "./thin-film/stress-measurement";
 import partialReflector from "./thin-film/partial-reflector";
 import thermalEvaporation from "./thin-film/thermal-evaporation";
+import wellCapacity from "./detectors/well-capacity";
+import detectivity from "./detectors/detectivity";
+import ingaasParameters from "./detectors/ingaas-parameters";
+import excessNoise from "./detectors/excess-noise";
+import singlePhotonCountingModule from "./detectors/single-photon-counting-module";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -232,6 +237,7 @@ export const examples: readonly WorkedExample[] = [
   sumFrequency, differenceFrequency, slowLight, qSwitchedLaser, opticalFrequencyComb,
   peakPower, greenLaserPointer, interlockDesign, enclosureClass, extendedSource,
   bandpassFilter, dielectricStack, stressMeasurement, partialReflector, thermalEvaporation,
+  wellCapacity, detectivity, ingaasParameters, excessNoise, singlePhotonCountingModule,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
