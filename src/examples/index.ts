@@ -99,6 +99,36 @@ import amplifierNoise from "./detectors/amplifier-noise";
 import colorCenters from "./materials/color-centers";
 import cavityDumped from "./wave-optics/cavity-dumped";
 import circularDichroism from "./polarization/circular-dichroism";
+import magnification from "./imaging/magnification";
+import signalToNoise from "./imaging/signal-to-noise";
+import mtf from "./imaging/mtf";
+import psfCalculator from "./imaging/psf-calculator";
+import imageDistance from "./imaging/image-distance";
+import photodiodeTiaNoise from "./detectors/photodiode-tia-noise";
+import darkCurrent from "./detectors/dark-current";
+import lockinAmplifier from "./detectors/lockin-amplifier";
+import pmt from "./detectors/pmt";
+import thermalNoise from "./detectors/thermal-noise";
+import attenuation from "./fiber-optics/attenuation";
+import spliceLoss from "./fiber-optics/splice-loss";
+import sbsThreshold from "./fiber-optics/sbs-threshold";
+import macroBendingLoss from "./fiber-optics/macro-bending-loss";
+import polarizationModeDispersion from "./fiber-optics/polarization-mode-dispersion";
+import wavenumberConverter from "./spectroscopy/wavenumber-converter";
+import dispersiveElement from "./spectroscopy/dispersive-element";
+import cavityRingDown from "./spectroscopy/cavity-ring-down";
+import filterOpticalDensity from "./spectroscopy/optical-density";
+import fluorescenceLifetime from "./spectroscopy/fluorescence-lifetime";
+import doubleLayerAr from "./thin-film/double-layer-ar";
+import dielectricHighReflector from "./thin-film/dielectric-high-reflector";
+import beamsplitter from "./thin-film/beamsplitter";
+import narrowBandpass from "./thin-film/narrow-bandpass";
+import coatingStress from "./thin-film/coating-stress";
+import powerDensity from "./laser-safety/power-density";
+import diffuseReflection from "./laser-safety/diffuse-reflection";
+import pulsedMpe from "./laser-safety/pulsed-mpe";
+import skinMpe from "./laser-safety/skin-mpe";
+import ultrafastLaserSafety from "./laser-safety/ultrafast-laser-safety";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -127,6 +157,13 @@ export const examples: readonly WorkedExample[] = [
   absorptionDepth, afterpulsing, crystalProperties, besselBeam, birefringenceImaging, apertureAveraging,
   aversionResponse, connectorReturnLoss, angleShift, sensorCmos, apodizationComparison, amplifierNoise, colorCenters,
   cavityDumped, circularDichroism,
+  // Batch 8: the six categories with the least cover for their size, the pages needed first in each.
+  magnification, signalToNoise, mtf, psfCalculator, imageDistance,
+  photodiodeTiaNoise, darkCurrent, lockinAmplifier, pmt, thermalNoise,
+  attenuation, spliceLoss, sbsThreshold, macroBendingLoss, polarizationModeDispersion,
+  wavenumberConverter, dispersiveElement, cavityRingDown, filterOpticalDensity, fluorescenceLifetime,
+  doubleLayerAr, dielectricHighReflector, beamsplitter, narrowBandpass, coatingStress,
+  powerDensity, diffuseReflection, pulsedMpe, skinMpe, ultrafastLaserSafety,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));

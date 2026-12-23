@@ -439,3 +439,28 @@ test("focus: Zhang et al. 2012, 532 nm at NA 0.63 is 0.43 µm wide; Liang & Yang
   // Opt. Express 30, 20321 (2022), eq. 4: 465 nm, a 50x objective and 6.5 µm pixels.
   near(run("/imaging/dof", { na: 0.95, wavelength: 465, magnification: 50, pixelSize: 6.5 }).total, 0.65, 0.005, "depth, µm");
 });
+
+test("ring-down cavity: Anderson et al., Appl. Opt. 23, 1238 (1984), 10 m, 180 and 1270 ppm per mirror: 185 and 26.24 µs", () => {
+  const decay = (ppm: number) =>
+    run("/spectroscopy/cavity-ring-down", { mirrorReflectivity: 100 - ppm / 1e4, cavityLength: 1000, sampleAbsorbance: 0 });
+  near(decay(180).tau0, 185, 0.5, "µs");
+  near(decay(1270).tau0, 26.24, 0.05, "µs"); // printed with a spread of 0.2 %
+});
+
+test("ring-down cavity: Long et al., Phys. Rev. A 81, 064502 (2010), mirrors of 99.98 %: a finesse of about 15,000", () => {
+  // doi 10.1103/PhysRevA.81.064502. The length follows from the printed mode spacing of 201.970 MHz.
+  const r = run("/spectroscopy/cavity-ring-down", { mirrorReflectivity: 99.98, cavityLength: 74.2171, sampleAbsorbance: 0 });
+  near(r.modeSpacing, 201.97, 0.001, "MHz");
+  near(r.finesse, 15000, 1000, "finesse");
+});
+
+test("mirror stacks: Agresti et al., Proc. SPIE 6286 (2006), Table I, 36 and 28 layers transmit 16.20 and 235.46 ppm", () => {
+  // doi 10.1117/12.678977, the two quarter-wave designs. The indices are not printed; they follow from the thicknesses at
+  // 1064 nm. Tantala: 2359.43 nm in 18 layers. All layers: 5839.41 nm, so silica is 3479.98 nm in 19 quarter waves, two of
+  // them the cap. The cap is a half wave and does nothing at 1064 nm.
+  const nH = 1064 / 4 / (2359.43 / 18), nL = 1064 / 4 / ((5839.41 - 2359.43) / 19);
+  const ppm = (pairs: number) =>
+    (100 - run("/thin-film/dielectric-high-reflector", { nH, nL, nSub: nL, designWl: 1064, pairs }).reflectance) * 1e4;
+  near(ppm(17), 16.2, 0.005, "36 layers, ppm");
+  near(ppm(13), 235.46, 0.05, "28 layers, ppm");
+});
