@@ -164,6 +164,11 @@ import fiberGyroscope from "./fiber-optics/fiber-gyroscope";
 import polarizationMaintaining from "./fiber-optics/polarization-maintaining";
 import otdrAnalysis from "./fiber-optics/otdr-analysis";
 import srsThreshold from "./fiber-optics/srs-threshold";
+import infraredSpectroscopy from "./spectroscopy/infrared-spectroscopy";
+import spectralLineBroadening from "./spectroscopy/spectral-line-broadening";
+import dualCombSpectroscopy from "./spectroscopy/dual-comb-spectroscopy";
+import fluorescenceQuantumYield from "./spectroscopy/fluorescence-quantum-yield";
+import spectralRange from "./spectroscopy/spectral-range";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -208,6 +213,7 @@ export const examples: readonly WorkedExample[] = [
   pixelFov, lightSheet, telecentricity, confocalResolution, palmStorm,
   // Batch 10: five more in each of the six categories that then had the least cover for their size.
   fiberDelayLine, fiberGyroscope, polarizationMaintaining, otdrAnalysis, srsThreshold,
+  infraredSpectroscopy, spectralLineBroadening, dualCombSpectroscopy, fluorescenceQuantumYield, spectralRange,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
