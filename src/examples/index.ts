@@ -205,6 +205,11 @@ import magnetoOptic from "./materials/magneto-optic";
 import thermalConductivityOptics from "./materials/thermal-conductivity-optics";
 import rareEarthAbsorption from "./materials/rare-earth-absorption";
 import photoelastic from "./materials/photoelastic";
+import fiberAmplifier from "./fiber-optics/fiber-amplifier";
+import fiberCharacterization from "./fiber-optics/fiber-characterization";
+import polarizationController from "./fiber-optics/polarization-controller";
+import fiberBundle from "./fiber-optics/fiber-bundle";
+import pumpCombiner from "./fiber-optics/pump-combiner";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -258,6 +263,7 @@ export const examples: readonly WorkedExample[] = [
   coherentRaman, photoacoustic, shackHartmann, spinningDisk, stitching, speckleImaging,
   polarimetry, doubleRefraction, jonesChain, retarderTypes, microscopePolarizer,
   twoPhotonAbsorption, magnetoOptic, thermalConductivityOptics, rareEarthAbsorption, photoelastic,
+  fiberAmplifier, fiberCharacterization, polarizationController, fiberBundle, pumpCombiner,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
