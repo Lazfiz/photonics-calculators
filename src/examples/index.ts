@@ -200,6 +200,11 @@ import doubleRefraction from "./polarization/double-refraction";
 import jonesChain from "./polarization/jones-chain";
 import retarderTypes from "./polarization/retarder-types";
 import microscopePolarizer from "./polarization/microscope-polarizer";
+import twoPhotonAbsorption from "./materials/two-photon-absorption";
+import magnetoOptic from "./materials/magneto-optic";
+import thermalConductivityOptics from "./materials/thermal-conductivity-optics";
+import rareEarthAbsorption from "./materials/rare-earth-absorption";
+import photoelastic from "./materials/photoelastic";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -252,6 +257,7 @@ export const examples: readonly WorkedExample[] = [
   // Batch 11: four to six more in each of the six categories that then had the least cover for their size.
   coherentRaman, photoacoustic, shackHartmann, spinningDisk, stitching, speckleImaging,
   polarimetry, doubleRefraction, jonesChain, retarderTypes, microscopePolarizer,
+  twoPhotonAbsorption, magnetoOptic, thermalConductivityOptics, rareEarthAbsorption, photoelastic,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
