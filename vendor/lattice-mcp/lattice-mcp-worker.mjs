@@ -974,6 +974,27 @@ function besselJ1(x) {
   for (let j = 0; j < J1_POINTS; j++) s += Math.cos(TAU[j] - x * TAU_SIN[j]);
   return s / J1_POINTS;
 }
+var isPlain = (c2) => c2.shape === void 0 && c2.arrangement === void 0;
+function rodCentres(c2) {
+  const h2 = Math.sqrt(3) / 2;
+  if (c2.arrangement === "honeycomb") return [[0.5, h2 / 3], [-0.5, -h2 / 3]];
+  if (c2.arrangement === "six") {
+    const R = c2.spread ?? 1 / 3;
+    return [[R, 0], [R / 2, h2 * R], [-R / 2, h2 * R], [-R, 0], [-R / 2, -h2 * R], [R / 2, -h2 * R]];
+  }
+  return [[0, 0]];
+}
+function touchingRadius(c2) {
+  if (c2.arrangement === "honeycomb") return 1 / (2 * Math.sqrt(3));
+  if (c2.arrangement === "six") return Math.min(c2.spread ?? 1 / 3, 1 - 2 * (c2.spread ?? 1 / 3)) / 2;
+  return 0.5;
+}
+function fillFactor(c2) {
+  const lat = lattice(c2.lattice);
+  if (c2.shape === "square") return 4 * c2.radius * c2.radius / lat.area;
+  const one = fillFraction(lat, c2.radius);
+  return rodCentres(c2).length * (c2.shape === "ring" ? one * (1 - (c2.inner ?? 0) ** 2) : one);
+}
 function fillFraction(lat, radius) {
   return Math.PI * radius * radius / lat.area;
 }
@@ -993,6 +1014,27 @@ function differenceTable(lat, M, radius, vIn, vOut) {
       const gx = dm * lat.b1[0] + dn * lat.b2[0];
       const gy = dm * lat.b1[1] + dn * lat.b2[1];
       t[(dm + 2 * M) * side + (dn + 2 * M)] = cylinderCoefficient(lat, radius, vIn, vOut, gx, gy);
+    }
+  }
+  return t;
+}
+function inclusionCoefficient(c2, lat, centres, vIn, vOut, gx, gy) {
+  if (Math.hypot(gx, gy) < 1e-12) return vOut + (vIn - vOut) * fillFactor(c2);
+  const disk = (r) => cylinderCoefficient(lat, r, vIn, vOut, gx, gy);
+  const sinc = (x) => Math.abs(x) < 1e-12 ? 1 : Math.sin(x) / x;
+  const one = c2.shape === "square" ? (vIn - vOut) * 4 * c2.radius * c2.radius * sinc(gx * c2.radius) * sinc(gy * c2.radius) / lat.area : c2.shape === "ring" ? disk(c2.radius) - disk(c2.radius * (c2.inner ?? 0)) : disk(c2.radius);
+  let phase = 0;
+  for (const [x, y] of centres) phase += Math.cos(gx * x + gy * y);
+  return one * phase;
+}
+function structureTable(c2, lat, M, vIn, vOut) {
+  if (isPlain(c2)) return differenceTable(lat, M, c2.radius, vIn, vOut);
+  const side = 4 * M + 1;
+  const t = new Float64Array(side * side);
+  const centres = rodCentres(c2);
+  for (let dm = -2 * M; dm <= 2 * M; dm++) {
+    for (let dn = -2 * M; dn <= 2 * M; dn++) {
+      t[(dm + 2 * M) * side + (dn + 2 * M)] = inclusionCoefficient(c2, lat, centres, vIn, vOut, dm * lat.b1[0] + dn * lat.b2[0], dm * lat.b1[1] + dn * lat.b2[1]);
     }
   }
   return t;
@@ -1021,7 +1063,7 @@ function inverseEpsilon(c2, M) {
   const lat = lattice(c2.lattice);
   const { gx, gy } = gVectors(lat, M);
   const n = gx.length;
-  const epsilon = toeplitzFromTable(differenceTable(lat, M, c2.radius, c2.epsIn, c2.epsOut), M);
+  const epsilon = toeplitzFromTable(structureTable(c2, lat, M, c2.epsIn, c2.epsOut), M);
   const eta = invertSpd(epsilon, n);
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < i; j++) {
@@ -1033,24 +1075,27 @@ function inverseEpsilon(c2, M) {
   return { cylinders: c2, lattice: lat, M, n, gx, gy, epsilon, eta };
 }
 var NORMAL_GRID = 256;
-function normalField(lat, S) {
+function normalField(lat, S, centres = [[0, 0]]) {
   const rows = S / 2 + 1;
   const c2 = new Float64Array(rows * S);
   const s2 = new Float64Array(rows * S);
-  const x = new Float64Array(9);
-  const y = new Float64Array(9);
-  const d = new Float64Array(9);
+  const near2 = 9 * centres.length;
+  const x = new Float64Array(near2);
+  const y = new Float64Array(near2);
+  const d = new Float64Array(near2);
   const wrap = (i) => 2 * i >= S ? i / S - 1 : i / S;
   for (let i = 0; i < rows; i++) {
     const u = wrap(i);
     for (let j = 0; j < S; j++) {
       const v = wrap(j);
       let dmin = Infinity;
-      for (let e = 0; e < 9; e++) {
-        const p = u + Math.floor(e / 3) - 1;
-        const q2 = v + e % 3 - 1;
-        x[e] = p * lat.a1[0] + q2 * lat.a2[0];
-        y[e] = p * lat.a1[1] + q2 * lat.a2[1];
+      for (let e = 0; e < near2; e++) {
+        const cell = e % 9;
+        const p = u + Math.floor(cell / 3) - 1;
+        const q2 = v + cell % 3 - 1;
+        const [x0, y0] = centres[(e - cell) / 9];
+        x[e] = p * lat.a1[0] + q2 * lat.a2[0] - x0;
+        y[e] = p * lat.a1[1] + q2 * lat.a2[1] - y0;
         d[e] = x[e] * x[e] + y[e] * y[e];
         if (d[e] < dmin) dmin = d[e];
       }
@@ -1058,7 +1103,7 @@ function normalField(lat, S) {
       let count = 0;
       let c3 = 0;
       let s = 0;
-      for (let e = 0; e < 9; e++) {
+      for (let e = 0; e < near2; e++) {
         if (d[e] >= dmin * (1 + 1e-9) + 1e-12) continue;
         count++;
         c3 += (x[e] * x[e] - y[e] * y[e]) / d[e];
@@ -1165,15 +1210,39 @@ function invertBlocks(a, b, d, n) {
   }
   return { xx, yy, xy };
 }
+function squareRodMatrices(c2, M) {
+  const side = 2 * M + 1;
+  const n = side * side;
+  const w = 2 * c2.radius;
+  const s = (j) => j === 0 ? w : Math.sin(Math.PI * j * w) / (Math.PI * j);
+  const line = new Float64Array(side * side);
+  for (let i = 0; i < side; i++) for (let j = 0; j < side; j++) line[i * side + j] = (i === j ? c2.epsOut : 0) + (c2.epsIn - c2.epsOut) * s(i - j);
+  const inverse = invertSpd(line, side);
+  const jump = (i, j) => 0.5 * (inverse[i * side + j] + inverse[j * side + i]) - (i === j ? 1 / c2.epsOut : 0);
+  const xx = new Float64Array(n * n);
+  const yy = new Float64Array(n * n);
+  for (let m = 0; m < side; m++) for (let l = 0; l < side; l++) for (let m2 = 0; m2 < side; m2++) for (let l2 = 0; l2 < side; l2++) {
+    const at = (m * side + l) * n + m2 * side + l2;
+    const same2 = m === m2 && l === l2 ? 1 / c2.epsOut : 0;
+    xx[at] = same2 + s(m - m2) * jump(l, l2);
+    yy[at] = same2 + s(l - l2) * jump(m, m2);
+  }
+  return { xx, yy, xy: new Float64Array(n * n) };
+}
 var teCache = /* @__PURE__ */ new WeakMap();
 function teMatrices(eps) {
   const cached = teCache.get(eps);
   if (cached) return cached;
   const { cylinders: c2, lattice: lat, M, n, epsilon } = eps;
+  if (c2.shape === "square") {
+    const te2 = squareRodMatrices(c2, M);
+    teCache.set(eps, te2);
+    return te2;
+  }
   if (4 * M >= NORMAL_GRID) throw new RangeError(`M must be below ${NORMAL_GRID / 4} for TE, got ${M}`);
-  const inverse = invertSpd(toeplitzFromTable(differenceTable(lat, M, c2.radius, 1 / c2.epsIn, 1 / c2.epsOut), M), n);
+  const inverse = invertSpd(toeplitzFromTable(structureTable(c2, lat, M, 1 / c2.epsIn, 1 / c2.epsOut), M), n);
   const delta = epsilon.map((v, i) => v - inverse[i]);
-  const [cos, sin] = normalField(lat, NORMAL_GRID).map((g) => symmetricProduct(delta, toeplitzFromTable(sampledTable(g, NORMAL_GRID, M), M), n));
+  const [cos, sin] = normalField(lat, NORMAL_GRID, rodCentres(c2)).map((g) => symmetricProduct(delta, toeplitzFromTable(sampledTable(g, NORMAL_GRID, M), M), n));
   const mean = epsilon.map((v, i) => 0.5 * (v + inverse[i]));
   const te = invertBlocks(mean.map((v, i) => v - cos[i]), sin.map((v) => -v), mean.map((v, i) => v + cos[i]), n);
   teCache.set(eps, te);
@@ -2472,6 +2541,18 @@ function level(value, green, amber) {
 }
 var sci = (x) => x === 0 ? "0" : x.toExponential(1);
 function fillFactorRow(s) {
+  if (!isPlain(s)) {
+    const F2 = fillFactor(s);
+    const touch = touchingRadius(s);
+    return {
+      id: "pwe-fill",
+      label: "Fill factor F",
+      value: F2,
+      display: F2.toFixed(3),
+      level: s.radius > touch + 1e-12 ? "red" : s.radius > 0.99 * touch ? "amber" : "green",
+      detail: `green until the inclusions nearly touch, at r = ${touch.toFixed(3)}a (${s.lattice}); refused when they overlap`
+    };
+  }
   const F = fillFraction(lattice(s.lattice), s.radius);
   const greenBelow = s.lattice === "square" ? 0.78 : 0.9;
   const lvl = s.radius > 0.5 + 1e-12 ? "red" : F < greenBelow ? "green" : "amber";
@@ -2487,8 +2568,12 @@ function fillFactorRow(s) {
 function structureProblem(s) {
   if (!(s.radius >= 0)) return "the radius must be \u2265 0";
   if (s.radius > 0.5 + 1e-12) return "the inclusions overlap (r > a/2)";
+  if (s.radius > touchingRadius(s) + 1e-12) return `the inclusions overlap (r > ${touchingRadius(s).toFixed(3)}a)`;
   if (!(s.epsIn > 0 && s.epsOut > 0)) return "permittivities must be positive";
   return null;
+}
+function roundProblem(s) {
+  return structureProblem(s) ?? (isPlain(s) ? null : "slabs, sheets and defects take one round rod or hole per cell");
 }
 function gammaZeroRow(lowestEigenvalue) {
   const v = Math.abs(lowestEigenvalue);
@@ -2705,6 +2790,8 @@ var LIMITS = {
   band: [1, 4],
   nk: [21, 61],
   omega: [5e-3, 1.5],
+  inner: [0.05, 0.95],
+  spread: [0.2, 0.45],
   rows: [1, 32],
   thetaDeg: [0, 85],
   nRef: [1, 4],
@@ -2742,6 +2829,13 @@ var clamp = (x, [lo, hi], fallback, integer = false) => {
 };
 var pick = (x, options, fallback) => options.includes(x) ? x : fallback;
 var obj = (x) => x && typeof x === "object" ? x : {};
+function shapeOf(s, lattice2) {
+  if (s.shape === "square" && lattice2 === "square") return { shape: "square" };
+  if (s.shape === "ring") return { shape: "ring", inner: clamp(s.inner, LIMITS.inner, 0.5) };
+  if (s.arrangement === "honeycomb" && lattice2 === "hex") return { arrangement: "honeycomb" };
+  if (s.arrangement === "six" && lattice2 === "hex") return { arrangement: "six", spread: clamp(s.spread, LIMITS.spread, 1 / 3) };
+  return {};
+}
 function normaliseState(raw) {
   const r = obj(raw);
   const d = DEFAULT_STATE;
@@ -2770,6 +2864,8 @@ function normaliseState(raw) {
   const de = r.defect === void 0 ? null : obj(r.defect);
   const ds = r.design === void 0 ? null : obj(r.design);
   const sh = r.sheet === void 0 || r.sheet === null ? null : obj(r.sheet);
+  const shape = shapeOf(s, pick(s.lattice, ["square", "hex"], d.structure.lattice));
+  const shaped = Object.keys(shape).length > 0;
   const size = de ? clamp(de.size, [5, 11], DEFAULT_DEFECT.size, true) : 0;
   const vx = fl.voxel === null || fl.voxel === void 0 ? null : obj(fl.voxel);
   const bm = obj(fl.beam);
@@ -2795,7 +2891,8 @@ function normaliseState(raw) {
       lattice: pick(s.lattice, ["square", "hex"], d.structure.lattice),
       radius: clamp(s.radius, LIMITS.radius, d.structure.radius),
       epsIn: clamp(s.epsIn, LIMITS.eps, d.structure.epsIn),
-      epsOut: clamp(s.epsOut, LIMITS.eps, d.structure.epsOut)
+      epsOut: clamp(s.epsOut, LIMITS.eps, d.structure.epsOut),
+      ...shape
     },
     polarisation: pick(r.polarisation, ["TM", "TE", "both"], d.polarisation),
     M: clamp(r.M, LIMITS.M, d.M, true),
@@ -2828,7 +2925,7 @@ function normaliseState(raw) {
         minNm: clamp(ds.minNm, LIMITS.minNm, DEFAULT_DESIGN.minNm)
       }
     } : {},
-    ...sh ? { sheet: { thickness: clamp(sh.thickness, LIMITS.sheet, DEFAULT_SHEET.thickness) } } : {},
+    ...sh && !shaped ? { sheet: { thickness: clamp(sh.thickness, LIMITS.sheet, DEFAULT_SHEET.thickness) } } : {},
     filter: {
       n0: clamp(fl.n0, LIMITS.n0, fd.n0),
       lambdaNm: clamp(fl.lambdaNm, LIMITS.lambdaNm, fd.lambdaNm),
@@ -2859,8 +2956,7 @@ function stateQuery(state) {
 }
 
 // ../../packages/engine/src/solve.ts
-function assertStructure(s) {
-  const problem = structureProblem(s);
+function assertStructure(s, problem = structureProblem(s)) {
   if (problem) throw new RangeError(problem);
 }
 function withHash(body) {
@@ -3028,7 +3124,7 @@ function slabOrders(state, omega, thetaRad = state.slab.thetaDeg * Math.PI / 180
 function solveSlab(state, opts = {}) {
   const kernel = opts.kernel ?? getKernel();
   const s = state.structure;
-  assertStructure(s);
+  assertStructure(s, roundProblem(s));
   const sl = slabSettings(state);
   const theta = sl.thetaDeg * Math.PI / 180;
   const at = slabSolver(state, kernel);
@@ -3721,7 +3817,7 @@ function solveDefect(state, opts = {}) {
   const kernel = opts.kernel ?? getKernel();
   const s = state.structure;
   const d = state.defect ?? DEFAULT_DEFECT;
-  const problem = structureProblem(s);
+  const problem = roundProblem(s);
   if (problem) throw new RangeError(problem);
   const M = Math.min(state.M, 7);
   const eps = inverseEpsilon(s, M);
@@ -4335,7 +4431,7 @@ var guidedOf = (k, row) => (row ?? []).filter((f) => f < lightAt(k));
 function solveSheet(state, opts = {}) {
   const kernel = opts.kernel ?? getKernel();
   const item = opts.item ?? direct;
-  const problem = structureProblem(state.structure);
+  const problem = roundProblem(state.structure);
   if (problem) throw new RangeError(problem);
   const { thickness } = sheetSpec(state);
   const M = sheetM(state.M);
@@ -7529,21 +7625,75 @@ var STRUCTURE_PROPS = {
   eps_in: { type: "number", minimum: 1, maximum: 30, description: "Permittivity inside the circles (rods: high; holes: 1)." },
   eps_out: { type: "number", minimum: 1, maximum: 30, description: "Permittivity of the background." }
 };
-var M_PROP = (dflt, maxN) => ({
+var SHAPES = ["round", "square", "ring", "honeycomb", "six"];
+var SHAPE_PROPS = {
+  in_each_cell: {
+    type: "string",
+    enum: SHAPES,
+    default: "round",
+    description: "round: one round rod or hole. square (square lattice only): a square one with its sides along the axes, radius_over_a being half its side. ring (both lattices): a tube, radius_over_a being its outer radius. honeycomb (hex only): two round rods, as the atoms of graphite; a is the hexagonal period, \u221A3 times the distance of neighbours. six (hex only): six round rods on a circle about the cell's centre."
+  },
+  inner_over_outer: { type: "number", minimum: 0.05, maximum: 0.95, default: 0.5, description: "ring only: the inner radius over the outer one." },
+  circle_radius_over_a: { type: "number", minimum: 0.2, maximum: 0.45, default: 1 / 3, description: "six only: radius R of the circle on which the rods' centres lie. At 1/3 the crystal is a honeycomb of period a/\u221A3; TM bands of p and d symmetry change places there." }
+};
+var SHAPED_STRUCTURE_PROPS = {
+  ...STRUCTURE_PROPS,
+  radius_over_a: { ...STRUCTURE_PROPS.radius_over_a, description: "Radius of the rods or holes over the lattice constant a (a square: half its side; a ring: its outer radius). Neighbours may not overlap." },
+  eps_in: { ...STRUCTURE_PROPS.eps_in, description: "Permittivity inside the rods or holes (rods: high; holes: 1)." },
+  ...SHAPE_PROPS
+};
+var ORDER = { bands: [7, 10], gapMap: [5, 7], isofrequency: [7, 10] };
+var defaultOrder = (what, s) => ORDER[what][isPlain(s) ? 0 : 1];
+var M_PROP = (dflt, maxN, shaped) => ({
   type: "integer",
   minimum: 2,
   maximum: (Math.sqrt(maxN) - 1) / 2,
   default: dflt,
-  description: `Plane-wave order M: N = (2M+1)\xB2 plane waves, at most ${maxN} here (SPEC \xA72.2: 7 interactive, 10 accurate, 15 export).`
+  description: `Plane-wave order M: N = (2M+1)\xB2 plane waves, at most ${maxN} here (SPEC \xA72.2: 7 interactive, 10 accurate, 15 export).` + (shaped ? ` Default ${dflt}, or ${shaped} when in_each_cell is not round.` : "")
 });
-function structureOf(args2, skip) {
+function shapeOf2(args2, lattice2, allowed) {
+  const id = choice(args2, "in_each_cell", SHAPES, "round");
+  const given = (key) => args2[key] !== void 0 && args2[key] !== null;
+  if (!allowed && (id !== "round" || given("inner_over_outer") || given("circle_radius_over_a"))) {
+    throw new InputError("this tool takes one round rod or hole per cell; the other shapes (in_each_cell) work in bands, gap_map and isofrequency.");
+  }
+  if (id !== "ring" && given("inner_over_outer")) throw new InputError('inner_over_outer belongs to in_each_cell "ring".');
+  if (id !== "six" && given("circle_radius_over_a")) throw new InputError('circle_radius_over_a belongs to in_each_cell "six".');
+  if (id === "square" && lattice2 !== "square") throw new InputError('in_each_cell "square" needs lattice "square".');
+  if ((id === "honeycomb" || id === "six") && lattice2 !== "hex") throw new InputError(`in_each_cell "${id}" needs lattice "hex".`);
+  switch (id) {
+    case "square":
+      return { shape: "square" };
+    case "ring":
+      return { shape: "ring", inner: num(args2, "inner_over_outer", { min: 0.05, max: 0.95, default: 0.5 }) };
+    case "honeycomb":
+      return { arrangement: "honeycomb" };
+    case "six":
+      return { arrangement: "six", spread: num(args2, "circle_radius_over_a", { min: 0.2, max: 0.45, default: 1 / 3 }) };
+    default:
+      return {};
+  }
+}
+var shapeArgs = (s) => isPlain(s) ? {} : {
+  in_each_cell: s.shape ?? s.arrangement,
+  ...s.shape === "ring" ? { inner_over_outer: s.inner } : {},
+  ...s.arrangement === "six" ? { circle_radius_over_a: s.spread } : {}
+};
+function shapeNote(s, te, M) {
+  if (isPlain(s) || !te || M >= 10) return null;
+  return `At plane_wave_order ${M} the TE bands 1 to 8 of this shape can be off by ${M >= 7 ? "up to about 2 %" : M >= 5 ? "up to about 5 %" : "more than 5 %"}; at 10 they are within 0.5 % (SPEC \xA73.13).`;
+}
+function structureOf(args2, opts = {}) {
+  const { skip } = opts;
+  const lattice2 = choice(args2, "lattice", ["square", "hex"], "square");
   const s = {
-    lattice: choice(args2, "lattice", ["square", "hex"], "square"),
+    lattice: lattice2,
     radius: skip === "radius" ? 0.2 : num(args2, "radius_over_a", { min: 0, exclusiveMin: true, max: 0.5 }),
     epsIn: skip === "epsIn" ? 1 : num(args2, "eps_in", { min: 1, max: 30 }),
-    epsOut: num(args2, "eps_out", { min: 1, max: 30 })
+    epsOut: num(args2, "eps_out", { min: 1, max: 30 }),
+    ...shapeOf2(args2, lattice2, opts.shapes === true)
   };
-  if (!skip) {
+  if (skip !== "radius") {
     const problem = structureProblem(s);
     if (problem) throw new InputError(problem);
   }
@@ -7570,13 +7720,13 @@ var ZONE_M = { bands: 10, gapMap: 5 };
 var bandsTool = {
   name: "bands",
   title: "Photonic band structure (2D plane-wave expansion)",
-  description: "Band frequencies a/\u03BB of a 2D photonic crystal of circular rods or holes (square or triangular lattice), TM (E along the rods) and/or TE (H along the rods), by plane-wave expansion with Li's factorisation rules. Default: the standard path (\u0393\u2013X\u2013M\u2013\u0393 or \u0393\u2013M\u2013K\u2013\u0393, 61 points); or your own k_points. Returns up to 8 bands at up to 121 k-points, the gaps (gap/midgap, the k-points where the edges sit), complete gaps on the path, the trust flags and a permalink.",
+  description: "Band frequencies a/\u03BB of a 2D photonic crystal of round rods or holes (square or triangular lattice), or of the other shapes of in_each_cell (squares, rings, honeycomb, six per cell), TM (E along the rods) and/or TE (H along the rods), by plane-wave expansion with Li's factorisation rules. Default: the standard path (\u0393\u2013X\u2013M\u2013\u0393 or \u0393\u2013M\u2013K\u2013\u0393, 61 points); or your own k_points. Returns up to 8 bands at up to 121 k-points, the gaps (gap/midgap, the k-points where the edges sit), complete gaps on the path, the trust flags and a permalink.",
   inputSchema: {
     type: "object",
     properties: {
-      ...STRUCTURE_PROPS,
+      ...SHAPED_STRUCTURE_PROPS,
       polarisation: { type: "string", enum: ["TM", "TE", "both"], default: "both" },
-      plane_wave_order: M_PROP(7, LIMITS2.planeWaves),
+      plane_wave_order: M_PROP(ORDER.bands[0], LIMITS2.planeWaves, ORDER.bands[1]),
       n_bands: { type: "integer", minimum: 1, maximum: LIMITS2.bands, default: 8 },
       points_per_segment: { type: "integer", minimum: 1, maximum: 40, default: 20, description: "Points per path segment: 3n + 1 k-points." },
       k_points: {
@@ -7592,16 +7742,17 @@ var bandsTool = {
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   stateOf(args2) {
     try {
-      return stateFrom({ view: "bands", structure: structureOf(args2), polarisation: choice(args2, "polarisation", ["TM", "TE", "both"], "both"), M: args2.plane_wave_order });
+      const structure = structureOf(args2, { shapes: true });
+      return stateFrom({ view: "bands", structure, polarisation: choice(args2, "polarisation", ["TM", "TE", "both"], "both"), M: args2.plane_wave_order ?? defaultOrder("bands", structure) });
     } catch {
       return null;
     }
   },
   call: guarded((args2) => {
-    const structure = structureOf(args2);
+    const structure = structureOf(args2, { shapes: true });
     const polarisation = choice(args2, "polarisation", ["TM", "TE", "both"], "both");
     const stateAt = (M2) => stateFrom({ view: "bands", structure, polarisation, M: M2 });
-    const M = orderOf(args2, 7, LIMITS2.planeWaves, stateAt, "bands");
+    const M = orderOf(args2, defaultOrder("bands", structure), LIMITS2.planeWaves, stateAt, "bands");
     const state = stateAt(M);
     const nBandsRaw = num(args2, "n_bands", { min: 1, integer: true, default: 8 });
     if (nBandsRaw > LIMITS2.bands) throw new Refusal(`n_bands ${nBandsRaw} is over the limit of ${LIMITS2.bands} bands.`, permalink(state));
@@ -7663,6 +7814,7 @@ var bandsTool = {
       radius_over_a: structure.radius,
       eps_in: structure.epsIn,
       eps_out: structure.epsOut,
+      ...shapeArgs(structure),
       polarisation,
       plane_wave_order: M,
       n_bands: nBandsRaw,
@@ -7678,6 +7830,7 @@ var bandsTool = {
       bands_a_over_lambda: Object.fromEntries(Object.entries(bands).map(([p, rows]) => [p, rows.map((r) => r.map((w) => round(w, 5)))])),
       gaps: Object.fromEntries(Object.entries(gaps).map(([p, g]) => [p, gapsOut(g, labels, zone ? zone[p] : null)])),
       complete_gaps: complete.map((g) => ({ bottom_a_over_lambda: round(g.bottom, 5), top_a_over_lambda: round(g.top, 5), gap_midgap_percent: round(100 * g.gapMidgap, 2) })),
+      ...shapeNote(structure, polarisation !== "TM", M) ? { accuracy_note: shapeNote(structure, polarisation !== "TM", M) } : {},
       note: kRaw ? "Gaps are taken over the given k-points only; a gap of the crystal needs the whole zone boundary." : "Gaps are taken over the standard path (SPEC \xA71.1); edges narrower than 1e-3 relative are degeneracies, not gaps. " + (zone ? "The band edges were then searched over the whole zone: a gap with open_over_whole_zone false exists only on the sampled path, and complete_gaps leaves it out." : `The search over the whole zone runs up to plane_wave_order ${ZONE_M.bands}: narrow gaps here may close off the sampled points.`)
     }, [fillFactorRow(structure), gammaZeroRow(gammaWorst), gapRuleRow(hidden), ...zone ? [zoneRow(zone)] : [], convergence2], state);
   })
@@ -7685,16 +7838,16 @@ var bandsTool = {
 var gapMapTool = {
   name: "gap_map",
   title: "Gap map against r/a or \u03B5",
-  description: `TE, TM and complete gaps of a 2D crystal as a function of the radius r/a or of \u03B5 inside the circles, at most ${LIMITS2.gapMapValues} values, each a band calculation on the standard path with 8 bands. Gaps narrower than 1e-3 relative are ignored.`,
+  description: `TE, TM and complete gaps of a 2D crystal as a function of the radius r/a or of \u03B5 inside the rods or holes (round, or a shape of in_each_cell), at most ${LIMITS2.gapMapValues} values, each a band calculation on the standard path with 8 bands. Gaps narrower than 1e-3 relative are ignored.`,
   inputSchema: {
     type: "object",
     properties: {
-      ...STRUCTURE_PROPS,
+      ...SHAPED_STRUCTURE_PROPS,
       parameter: { type: "string", enum: ["radius_over_a", "eps_in"], default: "radius_over_a", description: "The swept quantity; its fixed value is then not needed." },
       from: { type: "number", description: "First value of the parameter." },
       to: { type: "number", description: "Last value of the parameter." },
       count: { type: "integer", minimum: 2, maximum: LIMITS2.gapMapValues, default: 32 },
-      plane_wave_order: M_PROP(5, LIMITS2.gapMapPlaneWaves)
+      plane_wave_order: M_PROP(ORDER.gapMap[0], LIMITS2.gapMapPlaneWaves, ORDER.gapMap[1])
     },
     required: ["from", "to", "eps_out"]
   },
@@ -7710,7 +7863,7 @@ var gapMapTool = {
     const { state, param } = gapMapState(args2);
     const count = num(args2, "count", { min: 2, integer: true, default: 32 });
     if (count > LIMITS2.gapMapValues) throw new Refusal(`count ${count} is over the limit of ${LIMITS2.gapMapValues} values.`, permalink(state));
-    const M = orderOf(args2, 5, LIMITS2.gapMapPlaneWaves, (m) => stateFrom({ ...state, gapmap: { ...state.gapmap, M: Math.min(m, 10) } }), "gap_map");
+    const M = orderOf(args2, defaultOrder("gapMap", state.structure), LIMITS2.gapMapPlaneWaves, (m) => stateFrom({ ...state, gapmap: { ...state.gapmap, M: Math.min(m, 10) } }), "gap_map");
     const s = stateFrom({ ...state, gapmap: { ...state.gapmap, count, M } });
     const r = solveGapMap(s);
     const zone = M <= ZONE_M.gapMap ? zoneGapMap(s, r.columns) : null;
@@ -7729,9 +7882,11 @@ var gapMapTool = {
       count,
       plane_wave_order: M,
       ...param === "radius_over_a" ? { eps_in: s.structure.epsIn } : { radius_over_a: s.structure.radius },
-      eps_out: s.structure.epsOut
+      eps_out: s.structure.epsOut,
+      ...shapeArgs(s.structure)
     }, {
       plane_waves: (2 * M + 1) ** 2,
+      ...shapeNote(s.structure, true, M) ? { accuracy_note: shapeNote(s.structure, true, M) } : {},
       note: zone ? "Gaps are read on the standard path; those under 3 % were then searched over the whole zone, and the ones that close there are left out." : `Gaps are read on the standard path only (the search over the whole zone runs up to plane_wave_order ${ZONE_M.gapMap}): narrow gaps, under about 1 %, may not be real.`,
       columns: columns.map((c2) => ({ [param]: round(c2.value, 6), TM: c2.TM.map(g), TE: c2.TE.map(g), complete: c2.complete.map(g) }))
     }, [], s);
@@ -7739,14 +7894,17 @@ var gapMapTool = {
 };
 function gapMapState(args2) {
   const param = choice(args2, "parameter", ["radius_over_a", "eps_in"], "radius_over_a");
-  const structure = structureOf(args2, param === "radius_over_a" ? "radius" : "epsIn");
+  const structure = structureOf(args2, { skip: param === "radius_over_a" ? "radius" : "epsIn", shapes: true });
   const range = param === "radius_over_a" ? { min: 0, exclusiveMin: true, max: 0.5 } : { min: 1, max: 30 };
   const from = num(args2, "from", range);
   const to = num(args2, "to", range);
   if (!(to > from)) throw new InputError("to must be greater than from.");
+  const touch = touchingRadius(structure);
+  if (param === "radius_over_a" && to > touch + 1e-12) throw new InputError(`the rods or holes overlap above radius_over_a = ${round(Math.floor(touch * 1e5) / 1e5, 5)}; to must not be greater.`);
   return {
     param,
-    state: stateFrom({ view: "gapmap", structure, gapmap: { param: param === "radius_over_a" ? "radius" : "epsIn", from, to, count: 32, M: 5 } })
+    // a swept radius leaves the crystal's own at a stand-in, which must fit too: the permalink opens with it
+    state: stateFrom({ view: "gapmap", structure: { ...structure, radius: Math.min(structure.radius, touch) }, gapmap: { param: param === "radius_over_a" ? "radius" : "epsIn", from, to, count: 32, M: defaultOrder("gapMap", structure) } })
   };
 }
 var designTool = {
@@ -7945,14 +8103,14 @@ function defectState(args2) {
 var isofrequencyTool = {
   name: "isofrequency",
   title: "Isofrequency contours, curvature and self-collimation",
-  description: "One band's \u03C9(k) over the whole zone (41 \xD7 41 grid from the 231-point irreducible wedge), the contour at a frequency, and along \u0393\u2013M of the square lattice the curvature: \u03C9_\u2225 (group velocity), \u03C9_\u22A5\u22A5 and the diffraction coefficient D = \u03C9_\u22A5\u22A5/\u03C9_\u2225, with the self-collimation frequencies \u03C9_sc (D = 0) and the flat half-width of the contour there.",
+  description: "One band's \u03C9(k), for round rods or holes or a shape of in_each_cell, over the whole zone (41 \xD7 41 grid from the 231-point irreducible wedge), the contour at a frequency, and along \u0393\u2013M of the square lattice the curvature: \u03C9_\u2225 (group velocity), \u03C9_\u22A5\u22A5 and the diffraction coefficient D = \u03C9_\u22A5\u22A5/\u03C9_\u2225, with the self-collimation frequencies \u03C9_sc (D = 0) and the flat half-width of the contour there.",
   inputSchema: {
     type: "object",
     properties: {
-      ...STRUCTURE_PROPS,
+      ...SHAPED_STRUCTURE_PROPS,
       polarisation: { type: "string", enum: ["TM", "TE"], default: "TM" },
       band: { type: "integer", minimum: 1, maximum: 4, default: 1 },
-      plane_wave_order: M_PROP(7, LIMITS2.isofrequencyPlaneWaves),
+      plane_wave_order: M_PROP(ORDER.isofrequency[0], LIMITS2.isofrequencyPlaneWaves, ORDER.isofrequency[1]),
       omega_a_over_lambda: { type: "number", minimum: 5e-3, maximum: 1.5, description: "Frequency of the contour; default \u03C9_sc, else the band's middle." },
       include_map: { type: "boolean", default: false, description: "Also return the 41 \xD7 41 map (5 decimals; NaN outside the zone as null)." }
     },
@@ -7961,13 +8119,13 @@ var isofrequencyTool = {
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   stateOf(args2) {
     try {
-      return isoState(args2, 7);
+      return isoState(args2, defaultOrder("isofrequency", structureOf(args2, { shapes: true })));
     } catch {
       return null;
     }
   },
   call: guarded((args2) => {
-    const M = orderOf(args2, 7, LIMITS2.isofrequencyPlaneWaves, (m) => isoState(args2, m), "isofrequency");
+    const M = orderOf(args2, defaultOrder("isofrequency", structureOf(args2, { shapes: true })), LIMITS2.isofrequencyPlaneWaves, (m) => isoState(args2, m), "isofrequency");
     const state = isoState(args2, M);
     const r = solveIsofreq(state);
     const k2 = (x) => round(x / TWO_PI, 5);
@@ -7977,6 +8135,7 @@ var isofrequencyTool = {
       radius_over_a: state.structure.radius,
       eps_in: state.structure.epsIn,
       eps_out: state.structure.epsOut,
+      ...shapeArgs(state.structure),
       polarisation: r.request.polarisation,
       band: state.isofreq.band,
       plane_wave_order: M,
@@ -8006,12 +8165,13 @@ var isofrequencyTool = {
         note: "values[iy][ix]; null outside the first zone",
         values_a_over_lambda: Array.from({ length: nk }, (_, iy) => r.map.bands[state.isofreq.band - 1].slice(iy * nk, iy * nk + nk).map((w) => Number.isFinite(w) ? round(w, 5) : null))
       } } : {},
+      ...shapeNote(state.structure, r.request.polarisation === "TE", M) ? { accuracy_note: shapeNote(state.structure, true, M) } : {},
       note: state.structure.lattice === "hex" ? "The \u0393\u2013M curvature is defined for the square lattice; the hexagonal map and contour are returned." : void 0
     }, r.trust, state);
   })
 };
 function isoState(args2, M) {
-  const structure = structureOf(args2);
+  const structure = structureOf(args2, { shapes: true });
   const pol = choice(args2, "polarisation", ["TM", "TE"], "TM");
   const band = num(args2, "band", { min: 1, max: 4, integer: true, default: 1 });
   const omega = optNum(args2, "omega_a_over_lambda", { min: 5e-3, max: 1.5 });
@@ -8427,7 +8587,7 @@ var sweepTool = {
     }, [], state);
   })
 };
-var crystalArgs = (s) => ({ lattice: s.structure.lattice, radius_over_a: s.structure.radius, eps_in: s.structure.epsIn, eps_out: s.structure.epsOut });
+var crystalArgs = (s) => ({ lattice: s.structure.lattice, radius_over_a: s.structure.radius, eps_in: s.structure.epsIn, eps_out: s.structure.epsOut, ...shapeArgs(s.structure) });
 function toolRequestFor(p) {
   const s = presetState(p);
   if (s.mode === "1d") return null;

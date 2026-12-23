@@ -105,6 +105,20 @@ test("Lattice MCP: defect_modes finds the missing-rod mode and the missing-row m
   assert.match(over.content[0].text, /^Refused: .*at most 7 for a waveguide/);
 });
 
+test("Lattice MCP: bands takes a honeycomb of rods, and a tool that knows round rods only refuses it", async () => {
+  // The complete gap of GaAs rods on the honeycomb (Cassagne et al., Phys. Rev. B 53, 7134 (1996)): middle at d/λ = 0.36,
+  // d = a/√3 being the distance of neighbours, and 11.7 % wide when converged (lattice-sim SPEC §3.13; the paper prints 0.37 and 10 %).
+  const honeycomb = { lattice: "hex", radius_over_a: 0.203346, eps_in: 13.6, eps_out: 1, in_each_cell: "honeycomb" };
+  const result = await call("bands", { ...honeycomb, points_per_segment: 8 });
+  assert.notEqual(result.isError, true, result.content[0].text);
+  const [gap] = result.structuredContent.complete_gaps as { bottom_a_over_lambda: number; top_a_over_lambda: number; gap_midgap_percent: number }[];
+  assert.ok(Math.abs((gap.bottom_a_over_lambda + gap.top_a_over_lambda) / 2 / Math.sqrt(3) - 0.36) < 1e-3, JSON.stringify(gap));
+  assert.ok(Math.abs(gap.gap_midgap_percent - 11.7) < 0.1, JSON.stringify(gap));
+  const slab = await call("slab_transmission", honeycomb);
+  assert.equal(slab.isError, true);
+  assert.match(slab.content[0].text, /one round rod or hole per cell/);
+});
+
 /** Runs `fn` with the Resend env set and `fetch` replaced; returns the bodies posted to it. */
 async function withResend(fn: () => Promise<void>) {
   const saved = { fetch: globalThis.fetch, key: process.env.RESEND_API_KEY, to: process.env.REPORT_TO_EMAIL };
