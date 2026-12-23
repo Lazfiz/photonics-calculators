@@ -85,6 +85,27 @@ test("Continuum MCP: SMF-28 follows Corning's datasheet formula D = (S0/4)(λ �
   assert.ok(zero[0] > 1304 && zero[0] < 1324, `zero dispersion ${zero[0]} nm`);
 });
 
+test("Continuum MCP: a soliton stopped at the second zero of dispersion gets a usable grid, and the pulse is launched whole", async () => {
+  // Continuum's own fix: the predicted band was infinite here, with a time step of 1e-10 fs or 1e14 fs.
+  const request = {
+    fibre: { id: "generic-silica-pcf", length_m: 0.044 },
+    pulse: { shape: "sech", wavelength_m: 1550e-9, fwhm_s: 50e-15, energy_J: 651e-12 },
+    numerics: { preset: "preview", frame: "centred", save_planes: 20 },
+  };
+  const scales = await call("analyse_scales", { request });
+  assert.notEqual(scales.isError, true, scales.content[0].text);
+  const grid = scales.structuredContent.suggested_grid as { dt_fs: number; within_limits: boolean };
+  assert.ok(grid.dt_fs > 0.1 && grid.dt_fs < 25, `time step ${grid.dt_fs} fs`);
+  assert.equal(grid.within_limits, true);
+  // A grid too coarse for its pulse is refused rather than run with the wrong energy.
+  const coarse = await call("run_simulation", { request: {
+    fibre: { id: "corning-smf-28", length_m: 10 },
+    pulse: { shape: "sech", wavelength_m: 1550e-9, fwhm_s: 37e-15, energy_J: 100e-12 },
+    numerics: { preset: "preview", frame: "centred", save_planes: 20 },
+  } });
+  assert.equal(coarse.isError, true, "a 1.56 ps step for a 37 fs pulse");
+});
+
 test("Continuum MCP: validation cases of its SPEC §3 pass in the vendored build", async () => {
   const report = await call("get_validation_report", { cases: ["3.1", "3.7"] });
   assert.notEqual(report.isError, true, report.content[0].text);
