@@ -214,6 +214,11 @@ import backgroundNoise from "./free-space-comms/background-noise";
 import opticalAntenna from "./free-space-comms/optical-antenna";
 import quantumKeyDistribution from "./free-space-comms/quantum-key-distribution";
 import beamWander from "./free-space-comms/beam-wander";
+import timeResolved from "./spectroscopy/time-resolved";
+import stokesShift from "./spectroscopy/stokes-shift";
+import electronSpectroscopy from "./spectroscopy/electron-spectroscopy";
+import microwaveSpectroscopy from "./spectroscopy/microwave-spectroscopy";
+import concMirror from "./spectroscopy/conc-mirror";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -269,6 +274,7 @@ export const examples: readonly WorkedExample[] = [
   twoPhotonAbsorption, magnetoOptic, thermalConductivityOptics, rareEarthAbsorption, photoelastic,
   fiberAmplifier, fiberCharacterization, polarizationController, fiberBundle, pumpCombiner,
   backgroundNoise, opticalAntenna, quantumKeyDistribution, beamWander,
+  timeResolved, stokesShift, electronSpectroscopy, microwaveSpectroscopy, concMirror,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
