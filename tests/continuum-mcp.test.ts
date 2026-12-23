@@ -103,7 +103,30 @@ test("Continuum MCP: a soliton stopped at the second zero of dispersion gets a u
     pulse: { shape: "sech", wavelength_m: 1550e-9, fwhm_s: 37e-15, energy_J: 100e-12 },
     numerics: { preset: "preview", frame: "centred", save_planes: 20 },
   } });
-  assert.equal(coarse.isError, true, "a 1.56 ps step for a 37 fs pulse");
+  assert.equal(coarse.isError, true, "a step too long for a 37 fs pulse");
+});
+
+test("Continuum MCP: analyse_scales says beforehand what run_simulation refuses, and a weak pulse gets no Raman shift", async () => {
+  const request = (length_m: number) => ({
+    fibre: { id: "corning-smf-28", length_m },
+    pulse: { shape: "sech", wavelength_m: 1550e-9, fwhm_s: 37e-15, energy_J: 100e-12 },
+    numerics: { preset: "preview", frame: "auto", save_planes: 2 },
+  });
+  const gridOf = async (length_m: number) => (await call("analyse_scales", { request: request(length_m) })).structuredContent
+    .suggested_grid as { window_ps: number; warnings: string[]; reasons: string[]; refused_because: string | null };
+  // N = 0.24: too weak for a soliton. A shift "to 0 nm" was predicted here, with a window of 3225 ps.
+  const weak = await gridOf(10);
+  assert.match(weak.reasons[0], /No soliton: the pulse disperses/);
+  assert.ok(weak.window_ps < 250, `window ${weak.window_ps} ps`);
+  // Over 100 m the Preview step is far longer than the pulse: the reason given is the run's own.
+  const long = await gridOf(100);
+  const run = await call("run_simulation", { request: request(100) });
+  assert.equal(run.isError, true);
+  assert.equal(long.refused_because, run.content[0].text);
+  assert.ok(long.warnings.some((w) => /cannot resolve a 37\.0 fs pulse/.test(w)), long.warnings.join(" "));
+  // Over 0.5 m the grid holds the pulse, and the run goes through.
+  assert.equal((await gridOf(0.5)).refused_because, null);
+  assert.notEqual((await call("run_simulation", { request: request(0.5) })).isError, true);
 });
 
 test("Continuum MCP: validation cases of its SPEC §3 pass in the vendored build", async () => {

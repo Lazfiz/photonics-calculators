@@ -3716,6 +3716,24 @@ function shiftRate(model, ts, beta2) {
   }
   return -Math.abs(beta2) * ramanFraction(model) / (2 * Math.PI * ts) * (s * h2 / 3);
 }
+function ramanWalk(raman, c2, gamma, es, ts0, length, photons = false) {
+  const width = (w2) => 2 * Math.abs(c2.beta2(w2)) / (gamma * es) * (photons ? (c2.omega0 / w2) ** 2 : 1);
+  let w = c2.omega0;
+  const steps = 400, dz = length / steps;
+  for (let i = 0; i < steps; i++) {
+    const b2w = c2.beta2(w);
+    if (!(b2w < 0)) break;
+    w += shiftRate(raman, width(w), b2w) * dz;
+  }
+  if (c2.beta2(w) < 0) return { w, ts: width(w), stopped: false };
+  let x0 = c2.omega0, x1 = w;
+  for (let k = 0; k < 60; k++) {
+    const m = (x0 + x1) / 2;
+    if (c2.beta2(m) < 0) x0 = m;
+    else x1 = m;
+  }
+  return { w: x0, ts: ts0, stopped: true };
+}
 function chooseGrid(input) {
   const preset = input.preset ?? "standard";
   const frame = input.frame ?? "centred";
@@ -3734,28 +3752,7 @@ function chooseGrid(input) {
   if (b2 < 0 && N >= 1.5 && gamma > 0) {
     lfiss = ld / N;
     const ps = p0 * (2 * N - 1) ** 2 / (N * N), ts0 = t0 / (2 * N - 1), es = 2 * ps * ts0;
-    let w = w0, ts = ts0, stopped = false;
-    if (input.raman && L > lfiss) {
-      const steps = 400, dz = (L - lfiss) / steps;
-      for (let i = 0; i < steps; i++) {
-        const b2w = c2.beta2(w);
-        if (!(b2w < 0)) break;
-        ts = 2 * Math.abs(b2w) / (gamma * es);
-        w += shiftRate(input.raman, ts, b2w) * dz;
-      }
-      if (c2.beta2(w) < 0) ts = 2 * Math.abs(c2.beta2(w)) / (gamma * es);
-      else {
-        let x0 = w0, x1 = w;
-        for (let k = 0; k < 60; k++) {
-          const m = (x0 + x1) / 2;
-          if (c2.beta2(m) < 0) x0 = m;
-          else x1 = m;
-        }
-        w = x0;
-        ts = ts0;
-        stopped = true;
-      }
-    }
+    const { w, ts, stopped } = input.raman && L > lfiss ? ramanWalk(input.raman, c2, gamma, es, ts0, L - lfiss) : { w: w0, ts: ts0, stopped: false };
     redSol = w;
     const solHalf = 2 * Math.acosh(1e3) / (Math.PI * ts);
     lo = Math.min(lo, w - solHalf);
@@ -3788,18 +3785,14 @@ function chooseGrid(input) {
     reasons.push(`Soliton fission: N = ${N.toFixed(2)}, L_fiss = ${(lfiss * 100).toFixed(2)} cm; the first soliton (${(ps / 1e3).toFixed(1)} kW, ${(ts0 * 1e3).toFixed(2)} fs) is predicted to shift by Raman to ${fmtNm(w)}${stopped ? ", a zero of dispersion, and stop there" : ""}.`);
     if (blueMatch) reasons.push(`Dispersive wave phase-matched at ${fmtNm(blueMatch)}${trapped ? `; light group-velocity-matched to the red soliton at ${fmtNm(trapped)}` : ""}.`);
   } else if (b2 < 0 && gamma > 0) {
-    let w = w0;
-    if (input.raman) {
-      const steps = 200, dz = L / steps;
-      for (let i = 0; i < steps; i++) {
-        const b2w = c2.beta2(w);
-        if (!(b2w < 0)) break;
-        w += shiftRate(input.raman, t0, b2w) * dz;
-      }
+    const forms = N > 0.5, ts0 = t0 / (2 * N - 1), ps = p0 * (2 * N - 1) ** 2 / (N * N);
+    const { w, ts, stopped } = forms && input.raman ? ramanWalk(input.raman, c2, gamma, 2 * ps * ts0, ts0, L, true) : { w: w0, ts: t0, stopped: false };
+    if (forms) {
+      redSol = w;
+      if (w < w0) lo = Math.min(lo, w - 2 * Math.acosh(1e3) / (Math.PI * ts));
+      if (stopped) for (const nm3 of phaseMatchedNm(input.curve, gamma * ps / 2)) lo = Math.min(lo, 2 * Math.PI * C_NM_PS / nm3 - half60);
     }
-    redSol = w;
-    lo = Math.min(lo, w - half60);
-    reasons.push(`Soliton (N = ${N.toFixed(2)}): the input spectrum to \u221260 dB${w < w0 - 1e-6 ? `, Raman-shifted to ${fmtNm(w)}` : ""}.`);
+    reasons.push(`${forms ? "Soliton" : "No soliton: the pulse disperses"} (N = ${N.toFixed(2)}): the input spectrum to \u221260 dB${w < w0 - 1e-6 ? `, Raman-shifted to ${fmtNm(w)}${stopped ? ", a zero of dispersion, and stops there" : ""}` : ""}.`);
   } else {
     const phi = gamma * p0 * L;
     const kRaw = Math.min(1 + 0.86 * phi, Math.max(1, 2 * N));
@@ -4740,14 +4733,8 @@ function setupRequest(request, records) {
     pulse: launchedPulse(r.pulse, scales)
   });
   const w0 = omegaFromWavelengthNm(pumpNm);
-  let grid, frameBeta1 = choice2.frameBeta1;
-  const explicit = !!r.numerics.grid;
-  if (r.numerics.grid) {
-    grid = createGridFromOmega(r.numerics.grid.n, r.numerics.grid.window_s * 1e12, w0, w0);
-    frameBeta1 = 0;
-  } else {
-    grid = createGridFromOmega(choice2.n, choice2.windowPs, w0, choice2.omegaRef);
-  }
+  const explicit = !!r.numerics.grid, frameBeta1 = explicit ? 0 : choice2.frameBeta1;
+  const grid = runGrid(r, choice2, w0);
   const disp = dispersionOnGrid(grid, fibre.curve);
   if (frameBeta1 !== 0) for (let k = 0; k < grid.n; k++) disp[k] += frameBeta1 * grid.omega[k];
   const absorber = !explicit && choice2.absorber ? { length: r.fibre.length_m } : null;
@@ -4796,6 +4783,27 @@ function inputPulse(r, grid, scales) {
   }
   return noisy(pulse);
 }
+function runGrid(r, choice2, w0, crystal) {
+  const own = r.numerics.grid;
+  if (!own) return createGridFromOmega(choice2.n, choice2.windowPs, w0, choice2.omegaRef);
+  if (crystal) {
+    const n = own.n, windowPs = own.window_s * 1e12, dt = windowPs / n, bin = 2 * Math.PI / windowPs;
+    const order = crystal.thg ? 3 : 2;
+    if (2 * Math.PI / dt < order * w0) {
+      throw new RangeError(`request: numerics.grid: \u0394t = ${(dt * 1e3).toFixed(3)} fs is too coarse for a crystal slab: the grid must run from zero frequency to beyond the ${crystal.thg ? "third" : "second"} harmonic (\u0394t < ${(2 * Math.PI / (order * w0) * 1e3).toFixed(3)} fs)`);
+    }
+    return createGridFromOmega(n, windowPs, w0, w0 + Math.floor((Math.PI / dt - w0) / bin) * bin);
+  }
+  return createGridFromOmega(own.n, own.window_s * 1e12, w0, w0);
+}
+function gridRefusal(r, scales, choice2, crystal) {
+  try {
+    inputPulse(r, runGrid(r, choice2, omegaFromWavelengthNm(r.pulse.wavelength_m * 1e9), crystal), scales);
+    return null;
+  } catch (e) {
+    return e instanceof Error ? e.message : String(e);
+  }
+}
 function slabRegime(s, r, scales) {
   const w0 = s.curve.omega0, L = r.fibre.length_m;
   const dk = s.beta(2 * w0) - 2 * s.beta(w0);
@@ -4835,19 +4843,8 @@ function analyseSlab(request, rec) {
 function setupSlab(r, rec) {
   const { slab, scales, choice: choice2 } = analyseSlab(r, rec);
   const crystal = slab, f = r.fibre, period = f.slab.qpm_period_m, w0 = crystal.curve.omega0, aeff = slab.aeff;
-  let grid, frameBeta1 = choice2.frameBeta1;
-  const explicit = !!r.numerics.grid;
-  if (r.numerics.grid) {
-    const n = r.numerics.grid.n, windowPs = r.numerics.grid.window_s * 1e12, dt = windowPs / n, bin = 2 * Math.PI / windowPs;
-    const order = crystal.thg ? 3 : 2;
-    if (2 * Math.PI / dt < order * w0) {
-      throw new RangeError(`request: numerics.grid: \u0394t = ${(dt * 1e3).toFixed(3)} fs is too coarse for a crystal slab: the grid must run from zero frequency to beyond the ${crystal.thg ? "third" : "second"} harmonic (\u0394t < ${(2 * Math.PI / (order * w0) * 1e3).toFixed(3)} fs)`);
-    }
-    grid = createGridFromOmega(n, windowPs, w0, w0 + Math.floor((Math.PI / dt - w0) / bin) * bin);
-    frameBeta1 = 0;
-  } else {
-    grid = createGridFromOmega(choice2.n, choice2.windowPs, w0, choice2.omegaRef);
-  }
+  const explicit = !!r.numerics.grid, frameBeta1 = explicit ? 0 : choice2.frameBeta1;
+  const grid = runGrid(r, choice2, w0, slab);
   const model = createChi2Model(grid, {
     beta: crystal.beta,
     validOmega: crystal.curve.validOmega,
@@ -6336,17 +6333,18 @@ var getPreset = {
 var analyseScalesTool = {
   name: "analyse_scales",
   title: "Analytic scales of a request",
-  description: "Instant, without running: the soliton order N, L_D, L_NL, the fission length, the first soliton's peak and width, the phase-matched dispersive-wave wavelength, the modulation-instability frequency and gain, the regime in words, and the grid the chooser would use (with its reasons) (SPEC \xA71.9, \xA72.4).",
+  description: "Instant, without running: the soliton order N, L_D, L_NL, the fission length, the first soliton's peak and width, the phase-matched dispersive-wave wavelength, the modulation-instability frequency and gain, the regime in words, and the grid the chooser would use, with its reasons, its warnings (read them: they say what the grid cannot hold) and refused_because: why run_simulation would refuse the request's grid, or null (SPEC \xA71.9, \xA72.4).",
   inputSchema: { type: "object", properties: { request: REQUEST_SCHEMA }, required: ["request"] },
   annotations: { readOnlyHint: true, openWorldHint: false },
   inline: true,
   call: guarded((args2) => {
     const r = readRequest(args2.request);
     const crystal = CRYSTAL_RECORDS.find((c2) => c2.id === r.fibre.id);
-    let fibre, s, choice2;
+    let fibre, s, choice2, slab;
     if (crystal) {
       try {
-        ({ slab: fibre, scales: s, choice: choice2 } = analyseSlab(r, crystal));
+        ({ slab, scales: s, choice: choice2 } = analyseSlab(r, crystal));
+        fibre = slab;
       } catch (e) {
         throw new InputError(e instanceof Error ? e.message : String(e));
       }
@@ -6366,6 +6364,7 @@ var analyseScalesTool = {
         pulse: launchedPulse(r.pulse, s)
       });
     }
+    const n = r.numerics.grid?.n ?? choice2.n, within = n <= LIMITS.maxPoints;
     return {
       request: r,
       scales: {
@@ -6392,8 +6391,10 @@ var analyseScalesTool = {
         dt_fs: sig(choice2.dtFs, 5),
         band_nm: choice2.bandNm.map((x) => sig(x, 5)),
         reasons: choice2.reasons,
+        warnings: choice2.warnings,
         explicit_grid_in_request: r.numerics.grid ?? null,
-        within_limits: (r.numerics.grid?.n ?? choice2.n) <= LIMITS.maxPoints
+        within_limits: within,
+        refused_because: within ? gridRefusal(r, s, choice2, slab) : `the grid needs N = ${n} points; the limit here is ${LIMITS.maxPoints}. The permalink runs it in the app.`
       },
       permalink: permalink(r, "bench")
     };
@@ -6415,7 +6416,13 @@ var runSimulation = {
       request: run.request,
       kernel: run.kernel,
       seconds: sig(run.seconds, 3),
-      grid: { n: grid.n, window_ps: sig(grid.window, 6), dt_fs: sig(grid.dt * 1e3, 5), chosen_by: run.setup.explicitGrid ? "request" : "grid chooser" },
+      grid: {
+        n: grid.n,
+        window_ps: sig(grid.window, 6),
+        dt_fs: sig(grid.dt * 1e3, 5),
+        chosen_by: run.setup.explicitGrid ? "request" : "grid chooser",
+        ...!run.setup.explicitGrid && run.setup.choice.warnings.length ? { warnings: run.setup.choice.warnings } : {}
+      },
       ...run.request.pulse.measured?.phase_assumed ? { input_phase: "not measured: taken as flat" } : {},
       metrics: metricsOf(run, peaks),
       output_spectrum: { unit: "dB of its peak, per unit wavelength", ...spectrumOut(grid, run.result.output, rangeOf2(run), points) },
