@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  aelEnergy, classAels, classifyCw, cwClassLimit, escapingBeam, exposureLimitEnergy, timeBase,
+  aelEnergy, classAels, classifyCw, cwClassLimit, escapingBeam, exposureLimitEnergy, stricterIecUv, timeBase,
 } from "../src/physics/laser-safety/laser-classes";
 
 // Tabulated values: IEC 60825-1:1993+A1:1997+A2:2001, Tables 1 (Class 1), 2 (Class 2), 3 (Class 3R), 4 (Class 3B),
@@ -236,4 +236,25 @@ test("A11 skin AEL through the corneal stop: within 4 % of the white paper's rou
   assertRel(cw(1310, true), 5.5e4 * Math.pow(0.35, -0.75) * A1, 1e-9, "1310 nm");
   assertRel(cw(1390, true), cw(1310, true), 1e-12, "1390 nm");
   assert.equal(cw(1200, true), cw(1200, false));
+});
+
+test("where IEC's ultraviolet limit is stricter than ICNIRP's", () => {
+  // 308 nm, 10 s: C₂ = 10^(0.2·13) = 398.1 J/m² (Trinity College Dublin laser guide 2017, p. 64: 39.81 W/m², 0.031 mW)
+  // against ICNIRP's 630 J/m²; through 1 mm, not 3.5 mm.
+  const uvb = stricterIecUv(nm(308), 10);
+  assertRel(uvb?.radiantExposure ?? NaN, 398.107, 1e-5, "308 nm, J/m²");
+  assertRel(uvb?.power ?? NaN, 39.8107 * A1, 1e-5, "308 nm, W");
+  assertRel(uvb?.power ?? NaN, 0.031e-3, 0.02, "308 nm, printed");
+  assert.equal(uvb?.stop, 1e-3);
+  // 254 and 355 nm, 10 s: the same exposure (30 and 10⁴ J/m²), so only the stop differs.
+  for (const [λ, H] of [[254, 30], [355, 1e4]]) {
+    const r = stricterIecUv(nm(λ), 10);
+    assert.equal(r?.radiantExposure, null, `${λ} nm`);
+    assertRel(r?.power ?? NaN, (H / 10) * A1, 1e-9, `${λ} nm, W`);
+  }
+  // Equal for a short pulse (5.6×10³ t^0.25 over 1 mm in both), looser in IEC at 355 nm and 30 000 s, and no note
+  // outside the ultraviolet.
+  assert.equal(stricterIecUv(nm(355), 1e-8), null);
+  assert.equal(stricterIecUv(nm(355), 3e4), null);
+  for (const λ of [170, 400, 532, 1550]) assert.equal(stricterIecUv(nm(λ), 10), null, `${λ} nm`);
 });

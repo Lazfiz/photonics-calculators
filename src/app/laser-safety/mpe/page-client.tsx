@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import ChartPanel from "../../../components/chart-panel";
+import WarningIcon from "../../../components/warning-icon";
 import { finiteXY, fmtNum, fmtPower, fmtTime, LIMIT_COLORS, LIMIT_LABELS } from "../../../components/eye-limit-labels";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import LaserSafetySuiteLinks from "../../../components/laser-safety-suite-links";
@@ -13,6 +14,7 @@ import { useURLState } from "../../../hooks/use-url-state";
 import {
   averagedOnly, exposureLimit, eyeLimits, limitingAperture, limitMaxPower, T_MAX, T_MIN,
 } from "../../../physics/laser-safety/eye-exposure-limits";
+import { stricterIecUv } from "../../../physics/laser-safety/laser-classes";
 
 const wavelengthPresets = [355, 532, 905, 1064, 1550, 10600]; // nm
 const exposurePresets = [1e-9, 1e-6, 1e-3, 0.25, 10, 100, 3e4]; // s
@@ -44,6 +46,9 @@ export default function MPEPage() {
   // so the lowest power decides.
   const mpe = rows.reduce<(typeof rows)[number] | null>((m, r) => (!m || r.H < m.H ? r : m), null);
   const narrow = rows.reduce<(typeof rows)[number] | null>((m, r) => (!m || r.pMax < m.pMax ? r : m), null);
+
+  // The ultraviolet: IEC 60825-1 is lower than ICNIRP 2013 at some wavelengths and times. A note only; the results stay.
+  const iec = useMemo(() => stricterIecUv(lambda, exposure), [lambda, exposure]);
 
   const chartData = useMemo(() => {
     const times = Array.from({ length: 271 }, (_, i) => T_MIN * Math.pow(T_MAX / T_MIN, i / 270));
@@ -97,6 +102,27 @@ export default function MPEPage() {
             <ResultCard label="Lowest limit" value={LIMIT_LABELS[mpe.limit.kind]} subtext={`Averaged over ${(mpe.D * 1e3).toFixed(2)} mm`} />
             <ResultCard label="Max power, narrow beam" value={fmtPower(narrow.pMax)} subtext={`All of it inside the aperture; ${LIMIT_LABELS[narrow.limit.kind].toLowerCase()}`} />
           </div>
+
+          {iec && (
+            <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-4 text-sm text-legend">
+              <WarningIcon className="mr-1.5" />
+              IEC 60825-1 is stricter here{iec.radiantExposure === null && " for a narrow beam"} than the ICNIRP 2013 limits this page uses.{" "}
+              {iec.radiantExposure !== null && (
+                <>
+                  Its limit is {fmtNum(iec.radiantExposure)} J/m² ({fmtNum(iec.radiantExposure / exposure)} W/m²) instead of{" "}
+                  {fmtNum(mpe.H)} J/m² ({fmtNum(mpe.H / exposure)} W/m²).{" "}
+                </>
+              )}
+              {iec.power !== null && (
+                <>
+                  A narrow beam may carry {fmtPower(iec.power)} instead of {fmtPower(narrow.pMax)}, measured over a{" "}
+                  {(iec.stop * 1e3).toFixed(0)} mm aperture.{" "}
+                </>
+              )}
+              These are its Class 1 limits, compared in{" "}
+              <Link href={`/laser-safety/ansi-iec-comparison?wavelength=${wavelength}&exposureTime=${exposure}`} className={linkClass}>MPE vs AEL</Link>.
+            </p>
+          )}
 
           <ScrollRegion label="Exposure limits" className="overflow-x-auto mb-6">
             <table className="w-full text-sm text-left text-legend">
