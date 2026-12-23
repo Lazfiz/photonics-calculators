@@ -237,6 +237,12 @@ import wavelengthSeparation from "./thin-film/wavelength-separation";
 import sputteringDeposition from "./thin-film/sputtering-deposition";
 import solarProtection from "./thin-film/solar-protection";
 import ellipsometryMeasurement from "./thin-film/ellipsometry-measurement";
+import digitalHolography from "./imaging/digital-holography";
+import dynamicRange from "./imaging/dynamic-range";
+import superResolution from "./imaging/super-resolution";
+import hyperspectralMicroscopy from "./imaging/hyperspectral-microscopy";
+import illumination from "./imaging/illumination";
+import frap from "./imaging/frap";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -297,6 +303,7 @@ export const examples: readonly WorkedExample[] = [
   bandwidth, spad, siliconPhotodiode, electronMultiplying, avalancheGain, modulationTransfer,
   chirpedPulse, kerrLens, opticalWaveguide, fourWaveMixing, opticalParametricAmplifier, diodeLaserResonator,
   interferenceConditions, uvBlocking, wavelengthSeparation, sputteringDeposition, solarProtection, ellipsometryMeasurement,
+  digitalHolography, dynamicRange, superResolution, hyperspectralMicroscopy, illumination, frap,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
