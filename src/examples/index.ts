@@ -219,6 +219,36 @@ import stokesShift from "./spectroscopy/stokes-shift";
 import electronSpectroscopy from "./spectroscopy/electron-spectroscopy";
 import microwaveSpectroscopy from "./spectroscopy/microwave-spectroscopy";
 import concMirror from "./spectroscopy/conc-mirror";
+import bandwidth from "./detectors/bandwidth";
+import spad from "./detectors/spad";
+import siliconPhotodiode from "./detectors/silicon-photodiode";
+import electronMultiplying from "./detectors/electron-multiplying";
+import avalancheGain from "./detectors/avalanche-gain";
+import modulationTransfer from "./detectors/modulation-transfer";
+import chirpedPulse from "./wave-optics/chirped-pulse";
+import kerrLens from "./wave-optics/kerr-lens";
+import opticalWaveguide from "./wave-optics/optical-waveguide";
+import fourWaveMixing from "./wave-optics/four-wave-mixing";
+import opticalParametricAmplifier from "./wave-optics/optical-parametric-amplifier";
+import diodeLaserResonator from "./wave-optics/diode-laser-resonator";
+import interferenceConditions from "./thin-film/interference-conditions";
+import uvBlocking from "./thin-film/uv-blocking";
+import wavelengthSeparation from "./thin-film/wavelength-separation";
+import sputteringDeposition from "./thin-film/sputtering-deposition";
+import solarProtection from "./thin-film/solar-protection";
+import ellipsometryMeasurement from "./thin-film/ellipsometry-measurement";
+import digitalHolography from "./imaging/digital-holography";
+import dynamicRange from "./imaging/dynamic-range";
+import superResolution from "./imaging/super-resolution";
+import hyperspectralMicroscopy from "./imaging/hyperspectral-microscopy";
+import illumination from "./imaging/illumination";
+import frap from "./imaging/frap";
+import beamExpander from "./laser-safety/beam-expander";
+import diodeLaserSafety from "./laser-safety/diode-laser-safety";
+import fiberLaserSafety from "./laser-safety/fiber-laser-safety";
+import exposureDuration from "./laser-safety/exposure-duration";
+import industrialLaserSafety from "./laser-safety/industrial-laser-safety";
+import lidarSafety from "./laser-safety/lidar-safety";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -275,6 +305,12 @@ export const examples: readonly WorkedExample[] = [
   fiberAmplifier, fiberCharacterization, polarizationController, fiberBundle, pumpCombiner,
   backgroundNoise, opticalAntenna, quantumKeyDistribution, beamWander,
   timeResolved, stokesShift, electronSpectroscopy, microwaveSpectroscopy, concMirror,
+  // Batch 12: six more in each of the five categories that then had the least cover for their size.
+  bandwidth, spad, siliconPhotodiode, electronMultiplying, avalancheGain, modulationTransfer,
+  chirpedPulse, kerrLens, opticalWaveguide, fourWaveMixing, opticalParametricAmplifier, diodeLaserResonator,
+  interferenceConditions, uvBlocking, wavelengthSeparation, sputteringDeposition, solarProtection, ellipsometryMeasurement,
+  digitalHolography, dynamicRange, superResolution, hyperspectralMicroscopy, illumination, frap,
+  beamExpander, diodeLaserSafety, fiberLaserSafety, exposureDuration, industrialLaserSafety, lidarSafety,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
