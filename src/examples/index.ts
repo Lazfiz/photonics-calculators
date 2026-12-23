@@ -129,6 +129,11 @@ import diffuseReflection from "./laser-safety/diffuse-reflection";
 import pulsedMpe from "./laser-safety/pulsed-mpe";
 import skinMpe from "./laser-safety/skin-mpe";
 import ultrafastLaserSafety from "./laser-safety/ultrafast-laser-safety";
+import ringCavity from "./wave-optics/ring-cavity";
+import modeLockedLaser from "./wave-optics/mode-locked-laser";
+import soliton from "./wave-optics/soliton";
+import modeMatching from "./wave-optics/mode-matching";
+import spatialFilter from "./wave-optics/spatial-filter";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -164,6 +169,8 @@ export const examples: readonly WorkedExample[] = [
   wavenumberConverter, dispersiveElement, cavityRingDown, filterOpticalDensity, fluorescenceLifetime,
   doubleLayerAr, dielectricHighReflector, beamsplitter, narrowBandpass, coatingStress,
   powerDensity, diffuseReflection, pulsedMpe, skinMpe, ultrafastLaserSafety,
+  // Batch 9: five more in each of the six categories that then had the least cover for their size.
+  ringCavity, modeLockedLaser, soliton, modeMatching, spatialFilter,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
