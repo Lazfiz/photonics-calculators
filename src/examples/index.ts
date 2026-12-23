@@ -154,6 +154,11 @@ import photonCounting from "./detectors/photon-counting";
 import resetNoise from "./detectors/reset-noise";
 import capacitance from "./detectors/capacitance";
 import emGain from "./detectors/em-gain";
+import pixelFov from "./imaging/pixel-fov";
+import lightSheet from "./imaging/light-sheet";
+import telecentricity from "./imaging/telecentricity";
+import confocalResolution from "./imaging/confocal-resolution";
+import palmStorm from "./imaging/palm-storm";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -195,6 +200,7 @@ export const examples: readonly WorkedExample[] = [
   fabryPerotFilter, notchFilter, edgeFilter, enhancedAluminum, dualBandAr,
   atmosphericLoss, rainAttenuation, ber, pointAhead, lasercomLink,
   linearModeAvalanche, photonCounting, resetNoise, capacitance, emGain,
+  pixelFov, lightSheet, telecentricity, confocalResolution, palmStorm,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
