@@ -104,6 +104,11 @@ import signalToNoise from "./imaging/signal-to-noise";
 import mtf from "./imaging/mtf";
 import psfCalculator from "./imaging/psf-calculator";
 import imageDistance from "./imaging/image-distance";
+import photodiodeTiaNoise from "./detectors/photodiode-tia-noise";
+import darkCurrent from "./detectors/dark-current";
+import lockinAmplifier from "./detectors/lockin-amplifier";
+import pmt from "./detectors/pmt";
+import thermalNoise from "./detectors/thermal-noise";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -134,6 +139,7 @@ export const examples: readonly WorkedExample[] = [
   cavityDumped, circularDichroism,
   // Batch 8: the six categories with the least cover for their size, the pages needed first in each.
   magnification, signalToNoise, mtf, psfCalculator, imageDistance,
+  photodiodeTiaNoise, darkCurrent, lockinAmplifier, pmt, thermalNoise,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
