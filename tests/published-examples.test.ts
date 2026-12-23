@@ -220,3 +220,90 @@ test("avalanche photodiode noise: Gray Cancer Institute note, p. 3, gain 60, F =
   near(r.totalNoise, 2.6e-12, 0.1e-12, "noise, A");
   near(r.nep, 8.6e-14, 0.35e-14, "NEP, W");
 });
+
+// Papers in the open-access repository of the Caltech library, authors.library.caltech.edu.
+
+// G. Rempe et al., Measurement of ultralow losses in an optical interferometer, Opt. Lett. 17, 363 (1992).
+test("cavity ring-down: Rempe et al. 1992, 1.6 ppm per mirror, 4 mm: 8.2 µs and a finesse of 1.9e6 to 2e6", () => {
+  // The page starts at a length of 1 cm. The decay time is proportional to the length, the linewidth to its inverse.
+  const r = run("/spectroscopy/cavity-ring-down", { mirrorReflectivity: 99.99984, cavityLength: 10, sampleAbsorbance: 0 });
+  near(r.tau0 * 0.04, 8.2, 0.3, "decay time at 4 mm, µs"); // the loss is rounded to 0.1 ppm
+  near(r.finesse, 1.95e6, 0.05e6, "finesse");
+  near(r.modeFwhm / 0.04, 20, 1.5, "linewidth at 4 mm, kHz"); // "approximately 20 kHz"
+});
+
+// C. J. Hood, H. J. Kimble, J. Ye, Characterization of high-finesse mirrors, Phys. Rev. A 64, 033804 (2001), manuscript.
+test("high-finesse mirrors: Hood et al. 2001, coating transmission, finesse and spacing of the modes", () => {
+  // λ/4 stacks of n = 2.0411 and 1.455 on 1.5098: 14.6 ppm with 35 layers, 7.3 ppm with 37 (eq. 8 gives 7.40 with these indices).
+  for (const [pairs, layers, ppm] of [[17, 35, 14.6], [18, 37, 7.3]]) {
+    const r = run("/thin-film/dielectric-high-reflector", { nH: 2.0411, nL: 1.455, nSub: 1.5098, nInc: 1, designWl: 852, pairs });
+    assert.equal(r.layerCount, layers);
+    near((100 - r.reflectance) * 1e4, ppm, 0.15, `${layers} layers, ppm`);
+  }
+  // Transmission 4.3 ppm and loss 2.2 ppm per mirror: a finesse of 480 000 ± 10 000.
+  const cavity = run("/spectroscopy/cavity-ring-down", { mirrorReflectivity: 100 - 6.5e-4, cavityLength: 10, sampleAbsorbance: 0 });
+  near(cavity.finesse, 480e3, 10e3, "finesse");
+  // A 10 µm cavity: 15 THz, or 36 nm at 852 nm.
+  const short = run("/spectroscopy/etalon-fsr", { n: 1, d: 10, R: 0.9, wavelength: 852 });
+  near(short.fsrFrequency / 1e3, 15, 0.05, "THz");
+  near(short.fsrWavelength, 36, 0.5, "nm");
+});
+
+test("solid quartz etalon, R = 0.9: Peterson & Yariv, Appl. Opt. 5, 985 (1966), a finesse of 30 without scattering", () => {
+  near(run("/spectroscopy/etalon-fsr", { n: 1.457, d: 6000, R: 0.9, wavelength: 632.8 }).finesse, 30, 0.5, "etalon");
+  near(run("/thin-film/fabry-perot-filter", { nCavity: 1.457, spacing: 5000, reflectance: 0.9, wlCenter: 632.8 }).finesse, 30, 0.5, "filter");
+});
+
+test("ring cavity and shot noise: Willke et al., Opt. Lett. 23, 1704 (1998), 42 cm is 713 MHz; 50 mA", () => {
+  near(run("/wave-optics/ring-cavity", { roundTripLength: 420, mirrorR: 1000, numMirrors: 3 }).fsr, 713, 1, "MHz");
+  // Relative power noise of 2.8e-9 /√Hz is 1 dB above the shot noise of 50 mA.
+  const relative = run("/detectors/shot-noise", { photocurrent: 0.05, bandwidth: 1 }).iShot / 0.05;
+  near(20 * Math.log10(2.8e-9 / relative), 1, 0.3, "dB above shot noise");
+});
+
+// B. Rodenburg et al., Simulating thick atmospheric turbulence in the lab, New J. Phys. 16, 033020 (2014), arXiv:1301.7454v3.
+test("turbulence over 1 km: Rodenburg et al. 2014, C_n² = 1.8e-14 m^(-2/3), 785 nm: r₀ = 24.4 mm, σ_χ² = 0.197", () => {
+  const ao = run("/free-space-comms/adaptive-optics", { c2n: 1.8e-14, wavelength: 785, range: 1, diameter: 18.2 });
+  const sc = run("/free-space-comms/scintillation", { cz: 1.8e-14, wavelength: 785, distance: 1, apertureDiameter: 0.182 });
+  for (const r of [ao, sc]) {
+    near(r.friedParameter * 10, 24.4, 0.05, "r₀, mm");
+    near(r.rytovVariance / 4, 0.197, 0.002, "log-amplitude variance"); // σ_R² = 4σ_χ²
+  }
+  // Power variance through the 18.2 cm aperture: printed 7.04e-3 from an integral, 7.7e-3 from the page's approximation.
+  near(sc.scintillationAperture / 7.04e-3, 1, 0.1, "power variance");
+});
+
+test("lateral resolution: Zhang et al., J. Biomed. Opt. 17, 020501 (2012), 0.51λ/NA, 220 nm at NA 1.23 and 532 nm", () => {
+  near(run("/imaging/resolution", { na: 1.23, wavelength: 532 }).fwhm, 220, 5, "nm");
+});
+
+test("Rayleigh resolution: Zheng et al., Nature Photon. 7, 739 (2013), NA 0.5 at 632 nm resolves 0.78 µm lines", () => {
+  near(run("/imaging/resolution", { na: 0.5, wavelength: 632 }).rayleigh, 780, 10, "nm");
+});
+
+// Anti-reflection coatings for submillimeter silicon lenses, Proc. SPIE (2014), authors.library.caltech.edu/records/251gy-e8978.
+test("coating on silicon, n = 3.42: ideal index 1.85, 30 % uncoated, 2 % and 54 µm with n = 1.62 at 0.85 THz", () => {
+  // At a tenth of the wavelength (352.7 µm), inside the page's range; the thickness scales with it.
+  const r = run("/thin-film/quarter-wave", { nFilm: 1.62, nSub: 3.42, designWl: 299792458 / 0.85e12 * 1e8 });
+  near(r.optimalN, 1.85, 0.005, "ideal index");
+  near(r.thickness / 100, 54, 0.5, "thickness, µm");
+  near(100 * r.designR, 2, 0.5, "coated, %");
+  near(run("/thin-film/partial-reflector", { nFilm: 1.62, nSub: 3.42 }).quarterWaveR, 2, 0.5, "coated, %");
+  near(run("/thin-film/partial-reflector", { nFilm: 1, nSub: 3.42 }).quarterWaveR, 30, 0.5, "uncoated, %");
+});
+
+// Double Bragg grating tunable filter, Proc. SPIE 5492 (2004), authors.library.caltech.edu/records/by42t-98537.
+test("Bragg angles of volume gratings: Proc. SPIE 5492 (2004), 30° and 17.5° at 2000 lines/mm, 22.5° at 1530 lines/mm", () => {
+  for (const [groovesPerMm, wavelength, angle] of [[2000, 500, 30], [2000, 300, 17.5], [1530, 500, 22.5]]) {
+    near(run("/spectroscopy/grating-efficiency", { groovesPerMm, wavelength, order: 1 }).littrowAngle, angle, 0.05, `${wavelength} nm`);
+  }
+});
+
+// Subpicosecond (320 fs) pulses from cw passively mode-locked lasers, Electron. Lett. 28, 1480 (1992).
+test("picosecond pulses: Electron. Lett. 28, 1480 (1992), sech² time-bandwidth limit 0.31; 0.6 pJ in 0.33 ps is 1.9 W", () => {
+  const pulse = run("/wave-optics/mode-locked-laser", { repRate: 1000, pulseDuration: 330, wavelength: 840, avgPower: 0.6 });
+  near(pulse.bandwidthFrequency * 0.33, 0.31, 0.006, "Δν Δt");
+  // Energy over width; 0.6 pJ is rounded by 8 %. A sech² pulse peaks at 0.88 of it, 1.60 W.
+  const peak = run("/laser-safety/peak-power", { avgPower: 0.0006, repRate: 1e9, dutyCycle: 0.033 });
+  near(peak.peakRectangular, 1.9, 0.16, "W");
+});
