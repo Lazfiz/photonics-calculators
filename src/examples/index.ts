@@ -114,6 +114,11 @@ import spliceLoss from "./fiber-optics/splice-loss";
 import sbsThreshold from "./fiber-optics/sbs-threshold";
 import macroBendingLoss from "./fiber-optics/macro-bending-loss";
 import polarizationModeDispersion from "./fiber-optics/polarization-mode-dispersion";
+import wavenumberConverter from "./spectroscopy/wavenumber-converter";
+import dispersiveElement from "./spectroscopy/dispersive-element";
+import cavityRingDown from "./spectroscopy/cavity-ring-down";
+import filterOpticalDensity from "./spectroscopy/optical-density";
+import fluorescenceLifetime from "./spectroscopy/fluorescence-lifetime";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -146,6 +151,7 @@ export const examples: readonly WorkedExample[] = [
   magnification, signalToNoise, mtf, psfCalculator, imageDistance,
   photodiodeTiaNoise, darkCurrent, lockinAmplifier, pmt, thermalNoise,
   attenuation, spliceLoss, sbsThreshold, macroBendingLoss, polarizationModeDispersion,
+  wavenumberConverter, dispersiveElement, cavityRingDown, filterOpticalDensity, fluorescenceLifetime,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
