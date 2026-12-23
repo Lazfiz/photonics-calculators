@@ -307,3 +307,84 @@ test("picosecond pulses: Electron. Lett. 28, 1480 (1992), sech² time-bandwidth 
   const peak = run("/laser-safety/peak-power", { avgPower: 0.0006, repRate: 1e9, dutyCycle: 0.033 });
   near(peak.peakRectangular, 1.9, 0.16, "W");
 });
+
+test("Strehl ratio from the wavefront error: Palomar adaptive optics, exp(−σ²) at 0.4 to 2.2 µm", () => {
+  const strehl = (wfeNm: number, wavelengthNm: number) => 100 * run("/imaging/strehl-ratio", { wfeNm, wavelengthNm }).marechal;
+  // Proc. SPIE 6272 (2006), doi 10.1117/12.674496, Table 3: error in nm, then % at 0.4, 0.5, 0.7 and 2.2 µm. Whole percents.
+  const table: [number, (number | null)[]][] = [
+    [71, [29, 46, 67, 96]], [84, [18, 33, 57, 94]], [109, [5, 15, 38, 90]], [196, [null, null, 5, 73]],
+  ];
+  for (const [wfe, row] of table) {
+    row.forEach((printed, i) => printed !== null && near(strehl(wfe, [400, 500, 700, 2200][i]), printed, 1, `${wfe} nm, column ${i + 1}`));
+  }
+  // The same paper: 134 and 155 nm at 0.7 µm (Table 4 and text), and 190 nm at 2.145 µm.
+  for (const [wfe, wavelength, printed] of [[134, 700, 23], [155, 700, 15], [190, 2145, 73]]) near(strehl(wfe, wavelength), printed, 1, `${wfe} nm`);
+  // Proc. SPIE 8447 (2012), doi 10.1117/12.926477: 105 nm is 85 % at 1.64 µm.
+  near(strehl(105, 1640), 85, 0.5, "105 nm");
+});
+
+// M.-G. Suh et al., Microresonator soliton dual-comb spectroscopy, Science 354, 600 (2016), arXiv:1607.08222.
+test("dual combs: Suh et al. 2016, 21.9842 and 21.9815 GHz differ by 2.6 MHz; 1535-1567 nm, 4 THz, fits in 500 MHz", () => {
+  const span = 299792.458 / 1535 - 299792.458 / 1567;
+  near(span, 4, 0.05, "THz");
+  const r = run("/spectroscopy/dual-comb-spectroscopy", {
+    repRate1: 21981.5, repRate2: 21984.2, centerWavelength: 1551, numModes: Math.round(span * 1e6 / 21984.2),
+  });
+  near(r.deltaFr / 1e6, 2.6, 0.15, "MHz"); // the printed rates are rounded to 0.1 MHz
+  near(r.opticalBandwidth, 4, 0.05, "THz");
+  const electrical = (r.opticalBandwidth * 1e6) / r.compression;
+  assert.ok(electrical > 450 && electrical < 500, `MHz: ${electrical}`);
+});
+
+test("fundamental soliton: Tsang and Psaltis, Opt. Lett. 28, 1873 (2003), T₀ = 100 fs, −1 ps²/km, 1.5 /(W·km): 67 W", () => {
+  const r = run("/wave-optics/soliton", { pulseWidth: 100 * 2 * Math.acosh(Math.SQRT2), beta2: -1, gamma: 1.5, peakPower: 67, distance: 100 });
+  near(r.halfWidth, 100, 0.01, "T₀, fs");
+  near(r.fundamentalPower, 67, 0.5, "W");
+});
+
+test("fibre delay of 11 km: Dawson et al., IEEE Photon. Technol. Lett. 4, 1063 (1992), a resolution of 18.2 kHz", () => {
+  // The paper's axis has 8 passes in 0.44 ms, 5 µs/km. With the index of silica fibre it is 4.9 µs/km and 18.6 kHz.
+  const r = run("/fiber-optics/fiber-delay-line", { fiberLength: 11000, refractiveIndex: 1.468, signalWavelength: 1550 });
+  near((8 * r.delay) / 1e6, 0.44, 0.01, "8 passes, ms");
+  near(r.fsr * 1e3, 18.2, 0.4, "kHz");
+});
+
+test("cavity mode spacing: 7.32 m is 20.49 MHz; 44.6 µm with a finesse of 4.2e5 decays at 4 MHz", () => {
+  const spacing = (cavityLength: number) => run("/wave-optics/cavity-mode-spacing", { cavityLength, R1: 1e5, R2: 1e5, wavelength: 1064 }).fsr;
+  // Appl. Opt. 46, 6648 (2007). The length is rounded to 1 cm.
+  near(spacing(7320) * 1e3, 20.49, 0.03, "MHz");
+  // J. Ye, D. W. Vernooy, H. J. Kimble, Phys. Rev. Lett. 83, 4987 (1999): κ/2π is half the linewidth. The page starts at
+  // 0.1 mm; the spacing goes as 1/L.
+  near((spacing(4.46) * 100 * 1e3) / 4.2e5 / 2, 4, 0.05, "κ/2π, MHz");
+});
+
+test("light in tissue: Appl. Opt. 36, 136 (1997), Tables 1 and 2, transport mean free path and effective attenuation", () => {
+  const tissue = (reducedScattering: number, backgroundAbsorption: number) =>
+    run("/imaging/photoacoustic", { reducedScattering, backgroundAbsorption });
+  near(tissue(4, 0.381).transportMfp, 2.28, 0.005, "transport mean free path, mm");
+  // The paper takes 3D = 1/(0.35 µa + µs'), the page 1/(µa + µs'), so the page is 1 to 3.2 % higher.
+  const rows = [
+    [4, 0.4, 2.229], [6, 0.2, 1.908], [6, 0.4, 2.714], [6, 0.6, 3.343], [8, 0.4, 3.125], [10, 0.4, 3.488],
+    [4, 0.381, 2.174], [6, 0.183, 1.824], [6, 0.577, 3.277], [8, 0.191, 2.149], [8, 0.601, 3.847], [10, 0.383, 3.414],
+  ];
+  for (const [scattering, absorption, printed] of rows) {
+    const { muEff } = tissue(scattering, absorption);
+    near(muEff * Math.sqrt((0.35 * absorption + scattering) / (absorption + scattering)), printed, 0.002, `${scattering}, ${absorption} /cm`);
+    assert.ok(muEff / printed > 1.005 && muEff / printed < 1.032, `${muEff} against ${printed}`);
+  }
+});
+
+test("telescope fields: 65 mm behind a 50 cm f/6 telescope is 1.24°; 75 µm at f/4 on 2.5 m is about 1.5″", () => {
+  // The GALEX mission and detectors, Proc. SPIE 5488 (2004), doi 10.1117/12.561488: 4096 pixels across 65 mm.
+  near(run("/imaging/pixel-fov", { focalLengthMm: 3000, pixelSizeUm: 65000 / 4096, pixels: 4096 }).fullField, 1.24, 0.005, "degrees");
+  // Proc. SPIE 10702 (2018), doi 10.1117/12.2313055. The page stops at 50 µm: a tenth of both sizes is the same angle.
+  near(run("/imaging/pixel-fov", { focalLengthMm: 1000, pixelSizeUm: 7.5 }).ifovArcsec, 1.5, 0.05, "arcseconds");
+});
+
+test("mixing wavelengths: 792 nm with 1584 nm gives 528 nm; 1.06 µm and 1.55 µm give 3.3 µm", () => {
+  // Y. Pu et al., Appl. Phys. Lett. 91, 131120 (2007): the pump, its degenerate signal and their sum.
+  near(run("/wave-optics/sum-frequency", { lambda1: 1584, lambda2: 1584 }).sfgWavelength, 792, 0.5, "nm");
+  near(run("/wave-optics/sum-frequency", { lambda1: 792, lambda2: 1584 }).sfgWavelength, 528, 0.5, "nm");
+  // C. Bao et al., CLEO 2021, SM3A.6. Both inputs are rounded to 10 nm, which moves the result by 0.1 µm.
+  near(run("/wave-optics/difference-frequency", { lambdaPump: 1060, lambdaSignal: 1550 }).idlerWavelength / 1e3, 3.3, 0.1, "µm");
+});
