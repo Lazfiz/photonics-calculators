@@ -112,7 +112,7 @@ var corning_smf_28_default = {
   dispersion: {
     type: "taylor",
     wavelength_nm: 1550,
-    betas_ps_k_per_m: [-0.0219855, 131571e-9, -369458e-12, 152441e-14],
+    betas_ps_k_per_m: [-0.0219855, 131571e-9, -369458e-12, 152008e-14],
     valid_range_nm: [1260, 1625]
   },
   nonlinearity: { n2_m2_per_W: 26e-21, aeff_um2: 85 },
@@ -1319,6 +1319,15 @@ function linearOperator(dispersion, alphaPerM = 0) {
 function createBatch(n, rows = 1) {
   if (!(Number.isInteger(rows) && rows >= 1)) throw new RangeError(`batch: rows must be a positive integer, got ${rows}`);
   return { n, rows, re: new Float64Array(n * rows), im: new Float64Array(n * rows) };
+}
+function cloneBatch(b) {
+  return { n: b.n, rows: b.rows, re: b.re.slice(), im: b.im.slice() };
+}
+function toTime(spectrum) {
+  const out = cloneBatch(spectrum);
+  const f = createFft(spectrum.n);
+  for (let r = 0; r < spectrum.rows; r++) f.forward(out.re, out.im, r * spectrum.n);
+  return out;
 }
 
 // ../../packages/engine/src/nonlinear.ts
@@ -3676,8 +3685,14 @@ function resolveFibre(record, materials, pumpNm) {
 }
 
 // ../../packages/engine/src/grid-chooser.ts
+function launched(p) {
+  const t0 = p.t0Ps, fwhm = t0 * (p.shape === "gaussian" ? 1.6651 : 1.7627);
+  if (p.shape === "measured") return { fwhm, half60: p.half60, pad: Math.max(10 * fwhm, 2.1 * p.reachPs) };
+  return { fwhm, half60: p.shape === "sech" ? 2 * Math.acosh(1e3) / (Math.PI * t0) : Math.sqrt(Math.log(1e6)) / t0, pad: 10 * fwhm };
+}
 var nm = (w) => 2 * Math.PI * C_NM_PS / w;
 var fmtNm = (w) => nm(w) >= 5e3 ? `${(nm(w) / 1e3).toPrecision(3)} \xB5m` : `${nm(w).toFixed(0)} nm`;
+var fmtFs = (ps) => ps >= 1 ? `${ps.toPrecision(3)} ps` : `${(ps * 1e3).toPrecision(3)} fs`;
 var signed = (x) => x < 0 ? `\u2212${(-x).toFixed(2)}` : `+${x.toFixed(2)}`;
 var imCache = /* @__PURE__ */ new Map();
 function imTable(model) {
@@ -3706,21 +3721,20 @@ function chooseGrid(input) {
   const frame = input.frame ?? "centred";
   const c2 = continued(input.curve);
   const w0 = c2.omega0;
-  const { t0Ps: t0, peakPowerW: p0, shape } = input.pulse;
+  const { t0Ps: t0, peakPowerW: p0, shape } = input.pulse, { fwhm, half60, pad } = launched(input.pulse);
   const L = input.lengthM, gamma = input.gamma;
   const b2 = c2.beta2(w0);
   const ld = t0 * t0 / Math.abs(b2), lnl = 1 / (gamma * p0);
   const N = Math.sqrt(ld / lnl);
-  const fwhm = t0 * (shape === "sech" ? 1.7627 : 1.6651);
   const reasons = [], warnings = [];
-  const half60 = shape === "sech" ? 2 * Math.acosh(1e3) / (Math.PI * t0) : Math.sqrt(Math.log(1e6)) / t0;
+  if (shape === "measured") reasons.push("Measured pulse: its own spectrum to \u221260 dB and its whole length are held; the estimates below take a sech\xB2 pulse of its FWHM and peak.");
   let lo = w0 - half60, hi = w0 + half60;
   let lfiss = Infinity, redSol = null, dw = null, trapped = null;
   let delayFrom = 0;
   if (b2 < 0 && N >= 1.5 && gamma > 0) {
     lfiss = ld / N;
     const ps = p0 * (2 * N - 1) ** 2 / (N * N), ts0 = t0 / (2 * N - 1), es = 2 * ps * ts0;
-    let w = w0, ts = ts0;
+    let w = w0, ts = ts0, stopped = false;
     if (input.raman && L > lfiss) {
       const steps = 400, dz = (L - lfiss) / steps;
       for (let i = 0; i < steps; i++) {
@@ -3729,12 +3743,24 @@ function chooseGrid(input) {
         ts = 2 * Math.abs(b2w) / (gamma * es);
         w += shiftRate(input.raman, ts, b2w) * dz;
       }
-      ts = 2 * Math.abs(Math.min(c2.beta2(w), -1e-12)) / (gamma * es);
+      if (c2.beta2(w) < 0) ts = 2 * Math.abs(c2.beta2(w)) / (gamma * es);
+      else {
+        let x0 = w0, x1 = w;
+        for (let k = 0; k < 60; k++) {
+          const m = (x0 + x1) / 2;
+          if (c2.beta2(m) < 0) x0 = m;
+          else x1 = m;
+        }
+        w = x0;
+        ts = ts0;
+        stopped = true;
+      }
     }
     redSol = w;
     const solHalf = 2 * Math.acosh(1e3) / (Math.PI * ts);
     lo = Math.min(lo, w - solHalf);
     const pm = phaseMatchedNm(input.curve, gamma * ps / 2);
+    if (stopped) for (const nm3 of pm) lo = Math.min(lo, 2 * Math.PI * C_NM_PS / nm3 - solHalf);
     const blueMatch = pm.length && 2 * Math.PI * C_NM_PS / pm[0] > w0 ? 2 * Math.PI * C_NM_PS / pm[0] : null;
     dw = blueMatch;
     const target = c2.relativeBeta1(w);
@@ -3759,7 +3785,7 @@ function chooseGrid(input) {
     }
     hi = Math.max(hi, (blueMatch ?? w0) + solHalf, (trapped ?? w0) + solHalf);
     delayFrom = Math.min(lfiss, L);
-    reasons.push(`Soliton fission: N = ${N.toFixed(2)}, L_fiss = ${(lfiss * 100).toFixed(2)} cm; the first soliton (${(ps / 1e3).toFixed(1)} kW, ${(ts0 * 1e3).toFixed(2)} fs) is predicted to shift by Raman to ${fmtNm(w)}.`);
+    reasons.push(`Soliton fission: N = ${N.toFixed(2)}, L_fiss = ${(lfiss * 100).toFixed(2)} cm; the first soliton (${(ps / 1e3).toFixed(1)} kW, ${(ts0 * 1e3).toFixed(2)} fs) is predicted to shift by Raman to ${fmtNm(w)}${stopped ? ", a zero of dispersion, and stop there" : ""}.`);
     if (blueMatch) reasons.push(`Dispersive wave phase-matched at ${fmtNm(blueMatch)}${trapped ? `; light group-velocity-matched to the red soliton at ${fmtNm(trapped)}` : ""}.`);
   } else if (b2 < 0 && gamma > 0) {
     let w = w0;
@@ -3778,9 +3804,10 @@ function chooseGrid(input) {
     const phi = gamma * p0 * L;
     const kRaw = Math.min(1 + 0.86 * phi, Math.max(1, 2 * N));
     const k = Math.min(kRaw, 12);
-    lo = w0 - k * half60;
-    hi = w0 + k * half60;
-    reasons.push(`Normal dispersion at the pump: self-phase modulation broadens by about ${k.toFixed(1)} input widths (wave breaking limits it to about 2N).`);
+    const wide = shape === "measured" ? half60 + (k - 1) * 2 * Math.acosh(1e3) / (Math.PI * t0) : k * half60;
+    lo = w0 - wide;
+    hi = w0 + wide;
+    reasons.push(b2 === 0 ? `Zero dispersion at the pump: self-phase modulation broadens by about ${k.toFixed(1)} input widths.` : `Normal dispersion at the pump: self-phase modulation broadens by about ${k.toFixed(1)} input widths (wave breaking limits it to about 2N).`);
     if (kRaw > k) warnings.push("The pump sits close to a zero of dispersion: the band prediction is capped at 12 input widths; check the frequency-edge flag after the run.");
   }
   if (b2 < 0 && gamma > 0 && N > 16) {
@@ -3800,7 +3827,6 @@ function chooseGrid(input) {
     dMin = Math.min(dMin, d);
     dMax = Math.max(dMax, d);
   }
-  const pad = 10 * fwhm;
   let frameBeta1 = 0, windowMin;
   if (frame === "centred") {
     windowMin = 2 * Math.max(-dMin, dMax) + pad;
@@ -3843,6 +3869,11 @@ function chooseGrid(input) {
     warnings.push(`Preview grid: 4096 points where ${n} are needed; the absorbing window hides what leaves it (SPEC \xA72.5).`);
     n = 4096;
     windowPs = Math.max(windowMin, 4096 * dtMin);
+    if (Math.abs(w0 - omegaRef) + half60 > Math.PI * n / windowPs) {
+      windowPs = Math.max(windowPs, n * dtPositive);
+      omegaRef = w0;
+      warnings.push("The Preview grid cannot hold the predicted band and is centred on the pump: light outside it is missing. Use Standard accuracy to see it.");
+    }
   }
   const N_MAX = 2 ** 18;
   if (n > N_MAX) {
@@ -3854,6 +3885,7 @@ function chooseGrid(input) {
   omegaRef = w0 + Math.round((omegaRef - w0) / bin) * bin;
   if (preset === "accurate" && omegaRef !== w0) dealias = true;
   const dt = windowPs / n;
+  if (dt > fwhm / 2) warnings.push(`\u0394t = ${fmtFs(dt)} cannot resolve a ${fmtFs(fwhm)} pulse. ${preset === "preview" ? "Use Standard accuracy, or a shorter fibre." : "Shorten the fibre, or use a longer pulse."}`);
   if (omegaRef - Math.PI / dt <= 0) warnings.push("The grid reaches zero frequency (SPEC \xA72.4 rule 1).");
   const spanLo = omegaRef - Math.PI / dt, spanHi = omegaRef + Math.PI / dt;
   reasons.push(`N = ${n}, T_w = ${windowPs.toFixed(2)} ps, \u0394t = ${(dt * 1e3).toFixed(3)} fs: the grid spans ${fmtNm(spanHi)} to ${spanLo > 0 ? fmtNm(spanLo) : "zero frequency"}.`);
@@ -3882,9 +3914,7 @@ function chooseSlabGrid(input) {
   const preset = input.preset ?? "standard";
   const frame = input.frame ?? "centred";
   const c2 = input.curve, w0 = c2.omega0, L = input.lengthM;
-  const { t0Ps: t0, shape } = input.pulse;
-  const fwhm = t0 * (shape === "sech" ? 1.7627 : 1.6651);
-  const half60 = shape === "sech" ? 2 * Math.acosh(1e3) / (Math.PI * t0) : Math.sqrt(Math.log(1e6)) / t0;
+  const { half60, pad } = launched(input.pulse);
   const order = input.thg ? 3 : 2;
   const top = order * (w0 + half60);
   const reasons = [], warnings = [];
@@ -3898,7 +3928,6 @@ function chooseSlabGrid(input) {
       dMax = Math.max(dMax, d);
     }
   }
-  const pad = 10 * fwhm;
   let frameBeta1 = 0, windowMin;
   if (frame === "centred") {
     windowMin = 2 * Math.max(-dMin, dMax) + pad;
@@ -4263,8 +4292,165 @@ function lossOnGrid(grid, t) {
   return Float64Array.from(grid.w, (w) => alphaOf(t, w));
 }
 
+// ../../packages/engine/src/measured-pulse.ts
+var MAX_PULSE_POINTS = 512;
+var MIN_PULSE_POINTS = 8;
+var wrap = (p) => Math.abs(p) > 3.1416 ? p - 2 * Math.PI * Math.round(p / (2 * Math.PI)) : p;
+var digits = (x, n) => Number(x.toPrecision(n));
+var decimals = (x, n) => Number(x.toFixed(n)) || 0;
+function readMeasuredPulse(x) {
+  const isList = (v) => Array.isArray(v) && v.every((n2) => typeof n2 === "number" && Number.isFinite(n2));
+  const m = x;
+  if (typeof m !== "object" || m === null || !isList(m.power) || m.phase_rad !== void 0 && !isList(m.phase_rad)) return { problem: "{ step_fs, power: [...], phase_rad?: [...], start_fs? }" };
+  const n = m.power.length, step = m.step_fs;
+  if (n < MIN_PULSE_POINTS || n > MAX_PULSE_POINTS) return { problem: `${MIN_PULSE_POINTS} to ${MAX_PULSE_POINTS} points` };
+  if (m.phase_rad && m.phase_rad.length !== n) return { problem: "one phase for each power" };
+  if (!(typeof step === "number" && step >= 0.01 && step <= 1e5)) return { problem: "step_fs of 0.01 to 100 000" };
+  if (m.start_fs !== void 0 && !(typeof m.start_fs === "number" && Math.abs(m.start_fs) <= 1e8)) return { problem: "start_fs as a number" };
+  if (m.phase_assumed !== void 0 && typeof m.phase_assumed !== "boolean") return { problem: "phase_assumed as true or false" };
+  if (m.power.some((v) => v < 0)) return { problem: "powers of 0 or more" };
+  const top = m.power.reduce((a, b) => Math.max(a, b), 0);
+  if (!(top > 0)) return { problem: "a power above 0" };
+  const power = m.power.map((v) => {
+    const p = v / top;
+    return digits(p, p > 1e-3 ? 5 : 3);
+  });
+  const phase = m.phase_rad?.map((v, i) => power[i] === 0 ? 0 : decimals(wrap(v), power[i] > 1e-4 ? 4 : 3));
+  return {
+    pulse: {
+      start_fs: decimals(m.start_fs ?? -(n - 1) * step / 2, 6),
+      step_fs: digits(step, 10),
+      power,
+      ...phase ? { phase_rad: phase } : {},
+      ...!m.phase_rad || m.phase_assumed ? { phase_assumed: true } : {}
+    }
+  };
+}
+function pointsOf(m) {
+  const n = m.power.length, re = new Float64Array(n), im = new Float64Array(n);
+  for (let j = 0; j < n; j++) {
+    const a = Math.sqrt(m.power[j]), ph = m.phase_rad?.[j] ?? 0;
+    re[j] = a * Math.cos(ph);
+    im[j] = a * Math.sin(ph);
+  }
+  return { re, im };
+}
+function pointsSpectrum(re, im, t0, h2, omega, outRe, outIm) {
+  const n = re.length, edge = Math.PI / h2;
+  for (let k = 0; k < omega.length; k++) {
+    const w = omega[k];
+    if (!(Math.abs(w) < edge)) {
+      outRe[k] = 0;
+      outIm[k] = 0;
+      continue;
+    }
+    const c2 = Math.cos(w * h2), s = Math.sin(w * h2);
+    let x = 0, y = 0;
+    for (let j = n - 1; j >= 0; j--) {
+      const t = x * c2 - y * s + re[j];
+      y = x * s + y * c2 + im[j];
+      x = t;
+    }
+    const c0 = h2 * Math.cos(w * t0), s0 = h2 * Math.sin(w * t0);
+    outRe[k] = x * c0 - y * s0;
+    outIm[k] = x * s0 + y * c0;
+  }
+}
+function measuredField(grid, m, peakPowerW) {
+  const { re, im } = pointsOf(m), spec = createBatch(grid.n, 1);
+  pointsSpectrum(re, im, m.start_fs * 1e-3, m.step_fs * 1e-3, grid.omega, spec.re, spec.im);
+  const scale = Math.sqrt(peakPowerW / measurePulse(m).peak) / grid.window;
+  for (let k = 0; k < grid.n; k++) {
+    const s = k & 1 ? -scale : scale;
+    spec.re[k] *= s;
+    spec.im[k] *= s;
+  }
+  return toTime(spec);
+}
+var cache2 = /* @__PURE__ */ new WeakMap();
+function measurePulse(m) {
+  const known = cache2.get(m);
+  if (known) return known;
+  const { re, im } = pointsOf(m), n = re.length, h2 = m.step_fs * 1e-3, t0 = m.start_fs * 1e-3, OVER = 16;
+  const size = 2 ** Math.ceil(Math.log2(2 * n)), fft = createFft(size), sr = new Float64Array(size), si = new Float64Array(size);
+  const lead = size - n >> 1;
+  sr.set(re, lead);
+  si.set(im, lead);
+  fft.inverse(sr, si);
+  const dw = 2 * Math.PI / (size * h2), offset = (k) => (k < size / 2 ? k : k - size) * dw;
+  let top = 0, sum = 0, mean = 0;
+  for (let k = 0; k < size; k++) {
+    const p2 = sr[k] ** 2 + si[k] ** 2;
+    top = Math.max(top, p2);
+    sum += p2;
+    mean += p2 * offset(k);
+  }
+  mean /= sum;
+  let lo = 0, hi = 0, rms = 0;
+  for (let k = 0; k < size; k++) {
+    const p2 = sr[k] ** 2 + si[k] ** 2, w = offset(k);
+    rms += p2 * (w - mean) ** 2;
+    if (p2 >= 1e-6 * top) {
+      lo = Math.min(lo, w - dw);
+      hi = Math.max(hi, w + dw);
+    }
+  }
+  let edge = 0;
+  for (let k = size / 2 - 2; k <= size / 2 + 1; k++) edge = Math.max(edge, sr[k] ** 2 + si[k] ** 2);
+  const big = size * OVER, fr = new Float64Array(big), fi = new Float64Array(big);
+  for (let k = 0; k < size; k++) {
+    const j = k < size / 2 ? k : big - size + k;
+    fr[j] = sr[k];
+    fi[j] = si[k];
+  }
+  createFft(big).forward(fr, fi);
+  const p = new Float64Array(big);
+  let at = 0;
+  for (let j = 0; j < big; j++) {
+    p[j] = fr[j] ** 2 + fi[j] ** 2;
+    if (p[j] > p[at]) at = j;
+  }
+  const a = p[(at + big - 1) % big], b = p[at], c2 = p[(at + 1) % big], bend = a - 2 * b + c2;
+  const peak = bend < 0 ? b - (a - c2) ** 2 / (8 * bend) : b;
+  let first = 0, last = big - 1;
+  while (p[first] < peak / 2 && first < at) first++;
+  while (p[last] < peak / 2 && last > at) last--;
+  const cross = (i, j) => i + (peak / 2 - p[i]) / (p[j] - p[i]) * (j - i);
+  const fine = h2 / OVER;
+  const from = first > 0 && first < at ? cross(first - 1, first) : first, to = last < big - 1 && last > at ? cross(last + 1, last) : last;
+  const fwhmPs = Math.max((to - from) * fine, fine);
+  let energy2 = 0;
+  for (let j = 0; j < n; j++) energy2 += (re[j] ** 2 + im[j] ** 2) * h2;
+  let s0 = 0, s1 = 0, s2 = 0, d0 = 0, d12 = 0;
+  for (let j = 1; j < big; j++) {
+    const w = Math.sqrt(p[j] * p[j - 1]);
+    if (w < 1e-4 * peak) continue;
+    const t = (j - 0.5) * fine, d = -Math.atan2(fi[j] * fr[j - 1] - fr[j] * fi[j - 1], fr[j] * fr[j - 1] + fi[j] * fi[j - 1]) / fine;
+    s0 += w;
+    s1 += w * t;
+    s2 += w * t * t;
+    d0 += w * d;
+    d12 += w * d * t;
+  }
+  const var0 = s0 * s2 - s1 * s1;
+  const out = {
+    peak,
+    fwhmPs,
+    durationPs: energy2 / peak,
+    bandEdges: [lo, hi],
+    meanOffset: mean,
+    rmsOffset: Math.sqrt(rms / sum),
+    edgeDensity: edge / top,
+    chirpAcross: var0 > 0 ? (s0 * d12 - s1 * d0) / var0 * fwhmPs : 0,
+    reachPs: Math.max(Math.abs(t0), Math.abs(t0 + (n - 1) * h2))
+  };
+  cache2.set(m, out);
+  return out;
+}
+
 // ../../packages/engine/src/request.ts
 var REQUEST_VERSION = 1;
+var MAX_REQUEST_CHARS = 12e3;
 var isNum3 = (x) => typeof x === "number" && Number.isFinite(x);
 var isObj3 = (x) => typeof x === "object" && x !== null && !Array.isArray(x);
 function normalizeRequest(x) {
@@ -4318,9 +4504,19 @@ function normalizeRequest(x) {
       }
     }
   }
-  if (p.shape !== "sech" && p.shape !== "gaussian") e.push("pulse.shape: sech or gaussian");
+  let measured, fwhm = p.fwhm_s;
+  if (p.shape === "measured") {
+    const m = readMeasuredPulse(p.measured);
+    if ("problem" in m) e.push(`pulse.measured: ${m.problem}`);
+    else {
+      measured = m.pulse;
+      fwhm = Number((measurePulse(measured).fwhmPs * 1e-12).toPrecision(6));
+    }
+    if (p.chirp) e.push("pulse.chirp: for a formula pulse; a measured pulse's phase holds its chirp");
+  } else if (p.shape !== "sech" && p.shape !== "gaussian") e.push("pulse.shape: sech, gaussian or measured");
+  else if (p.measured !== void 0) e.push('pulse.measured: needs pulse.shape "measured"');
   if (!(isNum3(p.wavelength_m) && p.wavelength_m > 1e-7 && p.wavelength_m < 2e-5)) e.push("pulse.wavelength_m: 100 nm to 20 \xB5m");
-  if (!(isNum3(p.fwhm_s) && p.fwhm_s > 1e-15 && p.fwhm_s < 1e-9)) e.push("pulse.fwhm_s: 1 fs to 1 ns");
+  if ((measured || p.shape !== "measured") && !(isNum3(fwhm) && fwhm > 1e-15 && fwhm < 1e-9)) e.push("pulse.fwhm_s: 1 fs to 1 ns");
   const hasP = p.peak_power_W !== void 0, hasE = p.energy_J !== void 0;
   if (hasP === hasE) e.push("pulse: exactly one of peak_power_W and energy_J");
   if (hasP && !(isNum3(p.peak_power_W) && p.peak_power_W > 0)) e.push("pulse.peak_power_W: positive");
@@ -4346,7 +4542,7 @@ function normalizeRequest(x) {
     else noise = { model: z.model, seed: z.seed };
   }
   if (e.length) throw new RangeError(`request: ${e.join("; ")}`);
-  return {
+  const out = {
     version: REQUEST_VERSION,
     fibre: {
       id: f.id,
@@ -4363,13 +4559,19 @@ function normalizeRequest(x) {
     pulse: {
       shape: p.shape,
       wavelength_m: p.wavelength_m,
-      fwhm_s: p.fwhm_s,
+      fwhm_s: fwhm,
       ...hasP ? { peak_power_W: p.peak_power_W } : { energy_J: p.energy_J },
-      ...p.chirp ? { chirp: p.chirp } : {}
+      ...p.chirp ? { chirp: p.chirp } : {},
+      ...measured ? { measured } : {}
     },
     numerics: { preset, frame, ...grid ? { grid } : {}, ...n.tol !== void 0 ? { tol: n.tol } : {}, save_planes: save },
     ...noise ? { noise } : {}
   };
+  if (measured) {
+    const chars = Math.ceil(canonicalJson(out).length * 4 / 3);
+    if (chars > MAX_REQUEST_CHARS) throw new RangeError(`request: pulse.measured: the run's link would take ${chars} characters, at most ${MAX_REQUEST_CHARS}; use fewer points`);
+  }
+  return out;
 }
 function canonicalJson(x) {
   if (Array.isArray(x)) return `[${x.map(canonicalJson).join(",")}]`;
@@ -4443,11 +4645,25 @@ function encodeRequest(r) {
 function decodeRequest(s) {
   return normalizeRequest(JSON.parse(fromBase64Url(s)));
 }
+function energyPerPeakPs(p) {
+  if (p.measured) return measurePulse(p.measured).durationPs;
+  const t0 = p.fwhm_s * 1e12 / (p.shape === "sech" ? SECH_FWHM_FACTOR : GAUSS_FWHM_FACTOR);
+  return p.shape === "sech" ? 2 * t0 : Math.sqrt(Math.PI) * t0;
+}
+function measuredNote(m) {
+  return `Measured pulse: these scales are those of a sech\xB2 pulse of its FWHM and peak power${m.phase_rad && !m.phase_assumed ? "; its phase is in the run, not in them" : ""}.${m.phase_assumed ? " Its phase was not measured: the run takes it as flat." : ""}`;
+}
+function launchedPulse(p, scales) {
+  const { t0Ps, peakPowerW } = scales;
+  if (!p.measured) return { shape: p.shape, t0Ps, peakPowerW };
+  const m = measurePulse(p.measured);
+  return { shape: "measured", t0Ps, peakPowerW, half60: Math.max(-m.bandEdges[0], m.bandEdges[1]), reachPs: m.reachPs };
+}
 function analyseScales(fibre, r) {
   const p = r.pulse;
-  const f = p.shape === "sech" ? SECH_FWHM_FACTOR : GAUSS_FWHM_FACTOR;
+  const f = p.shape === "gaussian" ? GAUSS_FWHM_FACTOR : SECH_FWHM_FACTOR;
   const t0 = p.fwhm_s * 1e12 / f;
-  const norm = p.shape === "sech" ? 2 * t0 : Math.sqrt(Math.PI) * t0;
+  const norm = energyPerPeakPs(p);
   const p0 = p.peak_power_W ?? p.energy_J * 1e12 / norm;
   const b2 = fibre.curve.beta2(fibre.curve.omega0), g = fibre.gamma;
   const ld = t0 * t0 / Math.abs(b2), lnl = 1 / (g * p0);
@@ -4460,10 +4676,12 @@ function analyseScales(fibre, r) {
   const wMI = soliton ? Math.sqrt(2 * g * p0 / Math.abs(b2)) : null;
   const L = r.fibre.length_m;
   let regime;
-  if (!soliton) regime = `Normal dispersion: self-phase modulation and wave breaking give smooth, coherent broadening (N = ${N.toFixed(1)}).`;
+  if (b2 === 0) regime = "The pump is at the zero-dispersion wavelength (\u03B22 = 0), so L_D and N have no value here: self-phase modulation broadens the pulse, and third-order dispersion shapes it.";
+  else if (!soliton) regime = `Normal dispersion: self-phase modulation and wave breaking give smooth, coherent broadening (N = ${N.toFixed(1)}).`;
   else if (N < 1.5) regime = `A fundamental soliton (N = ${N.toFixed(2)}): it keeps its shape${fibre.raman ? " and drifts to the red by the Raman effect" : ""}.`;
   else if (N <= 16) regime = `Soliton fission (N = ${N.toFixed(1)}): the pulse compresses, splits after L_fiss = ${(ld / N * 100).toPrecision(2)} cm into solitons that shift to the red, and sheds dispersive waves to the blue.${L < ld / N ? " The fibre ends before fission." : ""}`;
   else regime = `Noise-driven modulation instability (N = ${N.toFixed(0)} > 16): the spectrum broadens from noise and is not coherent shot to shot.`;
+  if (p.measured) regime += ` ${measuredNote(p.measured)}`;
   return {
     t0Ps: t0,
     peakPowerW: p0,
@@ -4519,7 +4737,7 @@ function setupRequest(request, records) {
     lengthM: r.fibre.length_m,
     preset: r.numerics.preset,
     frame: r.numerics.frame,
-    pulse: { shape: r.pulse.shape, t0Ps: scales.t0Ps, peakPowerW: scales.peakPowerW }
+    pulse: launchedPulse(r.pulse, scales)
   });
   const w0 = omegaFromWavelengthNm(pumpNm);
   let grid, frameBeta1 = choice2.frameBeta1;
@@ -4543,21 +4761,29 @@ function setupRequest(request, records) {
     absorber,
     ramanSampling: r.numerics.preset === "accurate" ? "analytic" : "sampled"
   });
-  const t0 = scales.t0Ps, amp = Math.sqrt(scales.peakPowerW), C = r.pulse.chirp ?? 0;
-  const shift = w0 - grid.omegaRef;
-  const pulse = createBatch(grid.n, 1);
-  for (let j = 0; j < grid.n; j++) {
-    const t = grid.t[j];
-    const env = r.pulse.shape === "sech" ? amp / Math.cosh(t / t0) : amp * Math.exp(-(t * t) / (2 * t0 * t0));
-    const ph = -(C * t * t) / (2 * t0 * t0) - shift * t;
-    pulse.re[j] = env * Math.cos(ph);
-    pulse.im[j] = env * Math.sin(ph);
-  }
-  const input = r.noise ? noisyInputs(grid, pulse, { model: r.noise.model, seed: r.noise.seed, realisations: 1 }) : pulse;
+  const input = inputPulse(r, grid, scales);
   const tol = r.numerics.tol ?? (r.numerics.preset === "accurate" ? 1e-8 : 1e-6);
   return { request: r, fibre, slab: null, scales, choice: choice2, explicitGrid: explicit, grid, model, input, tol };
 }
+function checkInputEnergy(b, r, grid, scales) {
+  let e = 0;
+  for (let j = 0; j < grid.n; j++) e += b.re[j] ** 2 + b.im[j] ** 2;
+  e *= grid.dt;
+  if (Math.abs(e / scales.energyPJ - 1) <= 0.01) return;
+  const fs = (ps) => ps >= 1 ? `${ps.toPrecision(3)} ps` : `${(ps * 1e3).toPrecision(3)} fs`, fwhm = r.pulse.fwhm_s * 1e12;
+  const why = grid.dt > fwhm / 4 ? `its time step, ${fs(grid.dt)}, is too long for a ${fs(fwhm)} pulse` : `its window, ${fs(grid.window)}, or its band is too small for this ${fs(fwhm)} pulse`;
+  throw new RangeError(`request: the grid cannot hold the pulse: ${why}, and ${scales.energyPJ.toPrecision(3)} pJ would enter the run as ${e.toPrecision(3)} pJ. ` + (r.numerics.grid ? "Change numerics.grid, or leave it out." : r.numerics.preset === "preview" ? "Use Standard accuracy, or a shorter fibre." : "Shorten the fibre, or use a longer pulse."));
+}
 function inputPulse(r, grid, scales) {
+  const noisy = (b) => {
+    checkInputEnergy(b, r, grid, scales);
+    return r.noise ? noisyInputs(grid, b, { model: r.noise.model, seed: r.noise.seed, realisations: 1 }) : b;
+  };
+  if (r.pulse.measured) {
+    const reach = measurePulse(r.pulse.measured).reachPs;
+    if (2 * reach > grid.window) throw new RangeError(`request: pulse.measured reaches ${reach.toFixed(2)} ps from its centre: the ${grid.window.toFixed(2)} ps window cannot hold it`);
+    return noisy(measuredField(grid, r.pulse.measured, scales.peakPowerW));
+  }
   const t0 = scales.t0Ps, amp = Math.sqrt(scales.peakPowerW), C = r.pulse.chirp ?? 0;
   const shift = omegaFromWavelengthNm(r.pulse.wavelength_m * 1e9) - grid.omegaRef;
   const pulse = createBatch(grid.n, 1);
@@ -4568,7 +4794,7 @@ function inputPulse(r, grid, scales) {
     pulse.re[j] = env * Math.cos(ph);
     pulse.im[j] = env * Math.sin(ph);
   }
-  return r.noise ? noisyInputs(grid, pulse, { model: r.noise.model, seed: r.noise.seed, realisations: 1 }) : pulse;
+  return noisy(pulse);
 }
 function slabRegime(s, r, scales) {
   const w0 = s.curve.omega0, L = r.fibre.length_m;
@@ -4595,14 +4821,14 @@ function analyseSlab(request, rec) {
   const aeff = Math.PI * f.slab.spot_radius_m ** 2 / 2;
   const slab = { ...crystal, aeff, gamma: crystal.n2 * w0 / (C_M_PS * aeff), slab: f.slab };
   const scales0 = analyseScales(slab, r);
-  const scales = { ...scales0, regime: slabRegime(slab, r, scales0) };
+  const scales = { ...scales0, regime: slabRegime(slab, r, scales0) + (r.pulse.measured ? ` ${measuredNote(r.pulse.measured)}` : "") };
   const choice2 = chooseSlabGrid({
     curve: crystal.curve,
     lengthM: f.length_m,
     thg: crystal.thg,
     preset: r.numerics.preset,
     frame: r.numerics.frame,
-    pulse: { shape: r.pulse.shape, t0Ps: scales.t0Ps }
+    pulse: launchedPulse(r.pulse, scales)
   });
   return { slab, scales, choice: choice2 };
 }
@@ -5749,7 +5975,7 @@ function choice(args2, key, options, def) {
   if (!options.includes(v)) throw new InputError(`${key} must be one of ${options.join(", ")} (got "${v}").`);
   return v;
 }
-var sig = (x, digits = 6) => Number.isFinite(x) && x !== 0 ? Number(x.toPrecision(digits)) : x;
+var sig = (x, digits2 = 6) => Number.isFinite(x) && x !== 0 ? Number(x.toPrecision(digits2)) : x;
 
 // src/run.ts
 var RECORDS = { fibres: FIBRE_RECORDS, materials: MATERIAL_RECORDS, crystals: CRYSTAL_RECORDS };
@@ -5860,7 +6086,7 @@ var requestOf = (args2) => {
 };
 var REQUEST_SCHEMA = {
   type: "object",
-  description: `A simulation request in SI units (SPEC \xA71.1), as get_preset returns: {fibre: {id, length_m, params?, raman?, aeff_dispersion?, slab?}, pulse: {shape: "sech"|"gaussian", wavelength_m, fwhm_s, peak_power_W | energy_J, chirp?}, numerics: {preset: "preview"|"standard"|"accurate", frame: "centred"|"auto", grid?: {n, window_s}, tol?, save_planes}, noise?: {model: "one-photon"|"half-photon", seed}}. Missing numerics take their defaults. A crystal slab (SPEC \xA71.11): fibre.id names a crystal from list_fibres and fibre.slab is {spot_radius_m (the 1/e\xB2 radius; A_eff = \u03C0w\xB2/2), qpm_period_m? (the QPM grating's period; none: a uniform crystal), duty? (0 to 1, default 0.5)}; params, raman, aeff_dispersion and shock_time_fs are for fibres only. fibre.loss_table (fibres and crystals) is the user's own loss against wavelength, {wavelength_nm: [...], loss_dB_per_m: [...]}, 2 to 64 points; it replaces the record's loss.`
+  description: `A simulation request in SI units (SPEC \xA71.1), as get_preset returns: {fibre: {id, length_m, params?, raman?, aeff_dispersion?, slab?}, pulse: {shape: "sech"|"gaussian"|"measured", wavelength_m, fwhm_s, peak_power_W | energy_J, chirp?}, numerics: {preset: "preview"|"standard"|"accurate", frame: "centred"|"auto", grid?: {n, window_s}, tol?, save_planes}, noise?: {model: "one-photon"|"half-photon", seed}}. Missing numerics take their defaults. A crystal slab (SPEC \xA71.11): fibre.id names a crystal from list_fibres and fibre.slab is {spot_radius_m (the 1/e\xB2 radius; A_eff = \u03C0w\xB2/2), qpm_period_m? (the QPM grating's period; none: a uniform crystal), duty? (0 to 1, default 0.5)}; params, raman, aeff_dispersion and shock_time_fs are for fibres only. fibre.loss_table (fibres and crystals) is the user's own loss against wavelength, {wavelength_nm: [...], loss_dB_per_m: [...]}, 2 to 64 points; it replaces the record's loss. A measured pulse (SPEC \xA71.1): pulse.shape "measured" and pulse.measured = {step_fs, power: [...], phase_rad?: [...], start_fs?}, 8 to 512 even points in time, power relative (energy_J or peak_power_W sets the scale), phase with the frequency offset \u2212d\u03C6/dt, no fwhm_s or chirp. Never make up a phase: leave phase_rad out if it was not measured (the run takes it as flat and marks the request phase_assumed).`
 };
 var nm2 = (w) => 2 * Math.PI * C_NM_PS / w;
 var db = (v, ref) => v > 0 && ref > 0 ? sig(10 * Math.log10(v / ref), 4) : -300;
@@ -6137,7 +6363,7 @@ var analyseScalesTool = {
         lengthM: r.fibre.length_m,
         preset: r.numerics.preset,
         frame: r.numerics.frame,
-        pulse: { shape: r.pulse.shape, t0Ps: s.t0Ps, peakPowerW: s.peakPowerW }
+        pulse: launchedPulse(r.pulse, s)
       });
     }
     return {
@@ -6190,6 +6416,7 @@ var runSimulation = {
       kernel: run.kernel,
       seconds: sig(run.seconds, 3),
       grid: { n: grid.n, window_ps: sig(grid.window, 6), dt_fs: sig(grid.dt * 1e3, 5), chosen_by: run.setup.explicitGrid ? "request" : "grid chooser" },
+      ...run.request.pulse.measured?.phase_assumed ? { input_phase: "not measured: taken as flat" } : {},
       metrics: metricsOf(run, peaks),
       output_spectrum: { unit: "dB of its peak, per unit wavelength", ...spectrumOut(grid, run.result.output, rangeOf2(run), points) },
       trust: trustOut(run.trust),
@@ -6466,6 +6693,7 @@ var METRICS = [
   "steps"
 ];
 function withParam(r, path, v) {
+  if (r.pulse.shape === "measured" && (path === "pulse.fwhm_s" || path === "pulse.chirp")) throw new InputError(`${path} cannot be swept with a measured pulse: its points set it.`);
   const x = JSON.parse(JSON.stringify(r));
   const [a, b, c2] = path.split(".");
   if (c2) x[a][b] = { ...x[a][b], [c2]: v };
