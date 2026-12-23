@@ -189,6 +189,12 @@ import detectivity from "./detectors/detectivity";
 import ingaasParameters from "./detectors/ingaas-parameters";
 import excessNoise from "./detectors/excess-noise";
 import singlePhotonCountingModule from "./detectors/single-photon-counting-module";
+import coherentRaman from "./imaging/coherent-raman";
+import photoacoustic from "./imaging/photoacoustic";
+import shackHartmann from "./imaging/shack-hartmann";
+import spinningDisk from "./imaging/spinning-disk";
+import stitching from "./imaging/stitching";
+import speckleImaging from "./imaging/speckle-imaging";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -238,6 +244,8 @@ export const examples: readonly WorkedExample[] = [
   peakPower, greenLaserPointer, interlockDesign, enclosureClass, extendedSource,
   bandpassFilter, dielectricStack, stressMeasurement, partialReflector, thermalEvaporation,
   wellCapacity, detectivity, ingaasParameters, excessNoise, singlePhotonCountingModule,
+  // Batch 11: four to six more in each of the six categories that then had the least cover for their size.
+  coherentRaman, photoacoustic, shackHartmann, spinningDisk, stitching, speckleImaging,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
