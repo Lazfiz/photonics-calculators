@@ -4,8 +4,8 @@ export default defineExample({
   href: "/imaging/optical-coherence",
   title: "Axial resolution and sensitivity of an 840 nm retinal OCT",
   scenario:
-    "A spectral-domain OCT for the retina uses an 840 nm superluminescent diode with 50 nm bandwidth. The eye safety " +
-    "limit allows 0.75 mW on the cornea. The interferometer's efficiency is 0.5, the camera's responsivity 0.4 A/W, and " +
+    "A spectral-domain OCT for the retina uses an 840 nm superluminescent diode with 50 nm bandwidth. It puts " +
+    "0.75 mW on the cornea. The interferometer's efficiency is 0.5, the camera's responsivity 0.4 A/W, and " +
     "it runs at 70 000 A-scans per second.",
   inputs: {
     wavelengthNm: 840, bandwidthNm: 50, refractiveIndex: 1.38, sourcePowerMw: 0.75, sampleReflectivity: 0.0001,
