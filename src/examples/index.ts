@@ -279,6 +279,12 @@ import streakCamera from "./detectors/streak-camera";
 import cosmicRays from "./detectors/cosmic-rays";
 import geigerModeAvalanche from "./detectors/geiger-mode-avalanche";
 import gainBandwidth from "./detectors/gain-bandwidth";
+import acquisitionTracking from "./free-space-comms/acquisition-tracking";
+import bpskQpsk from "./free-space-comms/bpsk-qpsk";
+import channelCapacity from "./free-space-comms/channel-capacity";
+import diversityReception from "./free-space-comms/diversity-reception";
+import fadeProbability from "./free-space-comms/fade-probability";
+import snowAttenuation from "./free-space-comms/snow-attenuation";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -348,6 +354,8 @@ export const examples: readonly WorkedExample[] = [
   structuredIllumination, fcs, expansionMicroscopy, computerGeneratedHolography, lightField,
   nonlinearCrystals, xRayOptics, ramanScattering, heatCapacity, polymerOptics,
   microchannelPlate, streakCamera, cosmicRays, geigerModeAvalanche, gainBandwidth,
+  // Batch 14: four to six more in each of the six categories that then had the least cover for their size.
+  acquisitionTracking, bpskQpsk, channelCapacity, diversityReception, fadeProbability, snowAttenuation,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
