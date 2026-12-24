@@ -15,8 +15,8 @@ import { peakIrradiance } from "../../../physics/laser-safety/visual-interferenc
 
 export default function SkinMpePage() {
   const [wavelength, setWavelength] = useURLState("wavelength", 1064, { min: 180, max: 1000000 }); // nm
-  const [power, setPower] = useURLState("power", 1000, { min: 0 }); // mW
-  const [beamDiameter, setBeamDiameter] = useURLState("beamDiameter", 5, { min: 0.01 }); // mm, 1/e²
+  const [power, setPower] = useURLState("power", 1000, { min: 0, max: 1e9 }); // mW
+  const [beamDiameter, setBeamDiameter] = useURLState("beamDiameter", 5, { min: 0.01, max: 1e4 }); // mm, 1/e²
   const [exposureTime, setExposureTime] = useURLState("exposureTime", 10, { min: 1e-9, max: 30000 }); // s
 
   // ICNIRP 2013 Table 7 skin limit: src/physics/laser-safety/skin-exposure-limits.ts. SI inside.
@@ -58,8 +58,8 @@ export default function SkinMpePage() {
       <LaserSafetyDisclaimer />
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={180} max={1000000} step="any" />
-        <ValidatedNumberInput label="Power (mW)" value={power} onChange={setPower} min={0} step="any" />
-        <ValidatedNumberInput label="Beam Diameter, 1/e² (mm)" value={beamDiameter} onChange={setBeamDiameter} min={0.01} step="any" />
+        <ValidatedNumberInput label="Power (mW)" value={power} onChange={setPower} min={0} max={1e9} step="any" />
+        <ValidatedNumberInput label="Beam Diameter, 1/e² (mm)" value={beamDiameter} onChange={setBeamDiameter} min={0.01} max={1e4} step="any" />
         <ValidatedNumberInput label="Exposure Time (s)" value={exposureTime} onChange={setExposureTime} min={1e-9} max={30000} step="any" />
       </div>
 

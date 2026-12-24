@@ -14,9 +14,9 @@ import { divergenceHalfAngle } from "../../../physics/wave-optics/gaussian-beam"
 
 export default function RetinalImageSizePage() {
   const [wavelength, setWavelength] = useURLState("wavelength", 808, { min: 400, max: 1400 }); // nm, a retinal image exists only at 400–1400 nm
-  const [beamDiam, setBeamDiam] = useURLState("beamDiam", 0.4, { min: 0.001 }); // mm, 1/e² at the waist
-  const [beamDivergence, setBeamDivergence] = useURLState("beamDivergence", 200, { min: 0 }); // mrad, 1/e² full angle
-  const [viewingDistance, setViewingDistance] = useURLState("viewingDistance", 10, { min: 0 }); // cm from the waist to the eye
+  const [beamDiam, setBeamDiam] = useURLState("beamDiam", 0.4, { min: 0.001, max: 1e4 }); // mm, 1/e² at the waist
+  const [beamDivergence, setBeamDivergence] = useURLState("beamDivergence", 200, { min: 0, max: 1000 }); // mrad, 1/e² full angle
+  const [viewingDistance, setViewingDistance] = useURLState("viewingDistance", 10, { min: 0, max: 1e7 }); // cm from the waist to the eye
 
   // Embedded-Gaussian beam and an accommodating 17 mm eye: src/physics/laser-safety/retinal-image.ts. SI inside.
   const lambda = Math.min(Math.max(wavelength, 400), 1400) * 1e-9;
@@ -52,9 +52,9 @@ export default function RetinalImageSizePage() {
       <LaserSafetyDisclaimer />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={400} max={1400} step="any" />
-        <ValidatedNumberInput label="Beam diameter at the waist, 1/e² (mm)" value={beamDiam} onChange={setBeamDiam} min={0.001} step="any" />
-        <ValidatedNumberInput label="Divergence, 1/e² full angle (mrad)" value={beamDivergence} onChange={setBeamDivergence} min={0} step="any" />
-        <ValidatedNumberInput label="Distance from the waist to the eye (cm)" value={viewingDistance} onChange={setViewingDistance} min={0} step="any" />
+        <ValidatedNumberInput label="Beam diameter at the waist, 1/e² (mm)" value={beamDiam} onChange={setBeamDiam} min={0.001} max={1e4} step="any" />
+        <ValidatedNumberInput label="Divergence, 1/e² full angle (mrad)" value={beamDivergence} onChange={setBeamDivergence} min={0} max={1000} step="any" />
+        <ValidatedNumberInput label="Distance from the waist to the eye (cm)" value={viewingDistance} onChange={setViewingDistance} min={0} max={1e7} step="any" />
       </div>
       {belowDiffraction ? (
         <p className="text-signal text-sm mb-4">

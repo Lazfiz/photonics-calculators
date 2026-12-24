@@ -15,12 +15,12 @@ import { pulseTrainLimits, pulseTrainSafeDiameter } from "../../../physics/laser
 const RULE_NAMES = { 1: "single pulse", 2: "average power", 3: "C_P × single pulse" } as const;
 
 export default function UltrafastLaserSafetyPage() {
-  const [pulseEnergyRaw, setPulseEnergy] = useURLState("pulseEnergy", 0.0125, { min: 0 }); // µJ
-  const [repRateRaw, setRepRate] = useURLState("repRate", 80, { min: 0 }); // MHz
-  const [pulseWidthRaw, setPulseWidth] = useURLState("pulseWidth", 100, { min: 1 }); // fs
+  const [pulseEnergyRaw, setPulseEnergy] = useURLState("pulseEnergy", 0.0125, { min: 0, max: 1e12 }); // µJ
+  const [repRateRaw, setRepRate] = useURLState("repRate", 80, { min: 0, max: 1e9 }); // MHz
+  const [pulseWidthRaw, setPulseWidth] = useURLState("pulseWidth", 100, { min: 1, max: 1e15 }); // fs
   const [wavelength, setWavelength] = useURLState("wavelength", 800, { min: 180, max: 1000000 }); // nm
-  const [beamDiaRaw, setBeamDia] = useURLState("beamDia", 2, { min: 0.001 }); // mm, 1/e²
-  const [divergenceRaw, setDivergence] = useURLState("divergence", 1, { min: 0 }); // mrad, 1/e² full angle
+  const [beamDiaRaw, setBeamDia] = useURLState("beamDia", 2, { min: 0.001, max: 1e4 }); // mm, 1/e²
+  const [divergenceRaw, setDivergence] = useURLState("divergence", 1, { min: 0, max: 1000 }); // mrad, 1/e² full angle
   const [exposureRaw, setExposure] = useURLState("exposureTime", 10, { min: 1e-15, max: 30000 }); // s
 
   // URL values aren't range-checked: clamp them here. SI inside; physics in src/physics/laser-safety/pulse-train.ts.
@@ -50,12 +50,12 @@ export default function UltrafastLaserSafetyPage() {
     <>
       <LaserSafetyDisclaimer />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ValidatedNumberInput label="Pulse energy (µJ)" value={pulseEnergyRaw} onChange={setPulseEnergy} min={0} step="any" />
-        <ValidatedNumberInput label="Repetition rate (MHz, 0 = one pulse)" value={repRateRaw} onChange={setRepRate} min={0} step="any" />
-        <ValidatedNumberInput label="Pulse duration (fs)" value={pulseWidthRaw} onChange={setPulseWidth} min={1} step="any" />
+        <ValidatedNumberInput label="Pulse energy (µJ)" value={pulseEnergyRaw} onChange={setPulseEnergy} min={0} max={1e12} step="any" />
+        <ValidatedNumberInput label="Repetition rate (MHz, 0 = one pulse)" value={repRateRaw} onChange={setRepRate} min={0} max={1e9} step="any" />
+        <ValidatedNumberInput label="Pulse duration (fs)" value={pulseWidthRaw} onChange={setPulseWidth} min={1} max={1e15} step="any" />
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={180} max={1000000} step="any" />
-        <ValidatedNumberInput label="Beam diameter, 1/e² (mm)" value={beamDiaRaw} onChange={setBeamDia} min={0.001} step="any" />
-        <ValidatedNumberInput label="Full-angle divergence, 1/e² (mrad)" value={divergenceRaw} onChange={setDivergence} min={0} step="any" />
+        <ValidatedNumberInput label="Beam diameter, 1/e² (mm)" value={beamDiaRaw} onChange={setBeamDia} min={0.001} max={1e4} step="any" />
+        <ValidatedNumberInput label="Full-angle divergence, 1/e² (mrad)" value={divergenceRaw} onChange={setDivergence} min={0} max={1000} step="any" />
         <ValidatedNumberInput label="Exposure time (s)" value={exposureRaw} onChange={setExposure} min={1e-15} max={30000} step="any" />
       </div>
 

@@ -12,8 +12,8 @@ import { exposureDuration } from "../../../physics/laser-safety/eye-exposure-lim
 
 export default function ExposureDurationPage() {
   const [wavelength, setWavelength] = useURLState("wavelength", 532, { min: 180, max: 1000000 }); // nm
-  const [power, setPower] = useURLState("power", 100, { min: 0.001 }); // mW
-  const [beamDiameter, setBeamDiameter] = useURLState("beamDiameter", 3, { min: 0.01 }); // mm, 1/e²
+  const [power, setPower] = useURLState("power", 100, { min: 0.001, max: 1e12 }); // mW
+  const [beamDiameter, setBeamDiameter] = useURLState("beamDiameter", 3, { min: 0.01, max: 1e6 }); // mm, 1/e²
 
   // ICNIRP 2013 point-source eye limits: src/physics/laser-safety/eye-exposure-limits.ts. SI inside.
   const lambda = wavelength * 1e-9;
@@ -26,8 +26,8 @@ export default function ExposureDurationPage() {
       <LaserSafetyDisclaimer />
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={180} max={1000000} step="any" />
-        <ValidatedNumberInput label="Power (mW)" value={power} onChange={setPower} min={0.001} step="any" />
-        <ValidatedNumberInput label="Beam Diameter, 1/e² (mm)" value={beamDiameter} onChange={setBeamDiameter} min={0.01} step="any" />
+        <ValidatedNumberInput label="Power (mW)" value={power} onChange={setPower} min={0.001} max={1e12} step="any" />
+        <ValidatedNumberInput label="Beam Diameter, 1/e² (mm)" value={beamDiameter} onChange={setBeamDiameter} min={0.01} max={1e6} step="any" />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-4">

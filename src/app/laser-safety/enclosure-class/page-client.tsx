@@ -12,12 +12,12 @@ import { classifyCw, escapingBeam, type ClassCheck } from "../../../physics/lase
 const classMax = (c: ClassCheck) => Math.min(c.condition3.power, c.condition1?.power ?? Infinity);
 
 export default function EnclosureClassPage() {
-  const [laserPower, setLaserPower] = useURLState("laserPower", 5000, { min: 0 }); // mW inside the enclosure
+  const [laserPower, setLaserPower] = useURLState("laserPower", 5000, { min: 0, max: 1e12 }); // mW inside the enclosure
   const [wavelength, setWavelength] = useURLState("wavelength", 1064, { min: 180, max: 1000000 }); // nm
-  const [beamDia, setBeamDia] = useURLState("beamDia", 2, { min: 0.001 }); // mm, 1/e² at the opening
-  const [divergence, setDivergence] = useURLState("divergence", 1, { min: 0 }); // mrad, 1/e² full angle
-  const [apertureSize, setApertureSize] = useURLState("apertureSize", 5, { min: 0 }); // mm, opening diameter
-  const [windowOD, setWindowOD] = useURLState("windowOD", 4, { min: 0 }); // optical density over the opening
+  const [beamDia, setBeamDia] = useURLState("beamDia", 2, { min: 0.001, max: 1e6 }); // mm, 1/e² at the opening
+  const [divergence, setDivergence] = useURLState("divergence", 1, { min: 0, max: 1e6 }); // mrad, 1/e² full angle
+  const [apertureSize, setApertureSize] = useURLState("apertureSize", 5, { min: 0, max: 1e6 }); // mm, opening diameter
+  const [windowOD, setWindowOD] = useURLState("windowOD", 4, { min: 0, max: 100 }); // optical density over the opening
 
   // SI inside; classes from src/physics/laser-safety/laser-classes.ts.
   const lambda = wavelength * 1e-9;
@@ -38,12 +38,12 @@ export default function EnclosureClassPage() {
     <>
       <LaserSafetyDisclaimer />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ValidatedNumberInput label="Laser power inside (mW)" value={laserPower} onChange={setLaserPower} min={0} step="any" />
+        <ValidatedNumberInput label="Laser power inside (mW)" value={laserPower} onChange={setLaserPower} min={0} max={1e12} step="any" />
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={180} max={1000000} step="any" />
-        <ValidatedNumberInput label="Beam diameter at the opening, 1/e² (mm)" value={beamDia} onChange={setBeamDia} min={0.001} step="any" />
-        <ValidatedNumberInput label="Divergence, 1/e² full angle (mrad)" value={divergence} onChange={setDivergence} min={0} step="any" />
-        <ValidatedNumberInput label="Opening diameter (mm)" value={apertureSize} onChange={setApertureSize} min={0} step="any" />
-        <ValidatedNumberInput label="Window or filter OD over the opening" value={windowOD} onChange={setWindowOD} min={0} step="any" />
+        <ValidatedNumberInput label="Beam diameter at the opening, 1/e² (mm)" value={beamDia} onChange={setBeamDia} min={0.001} max={1e6} step="any" />
+        <ValidatedNumberInput label="Divergence, 1/e² full angle (mrad)" value={divergence} onChange={setDivergence} min={0} max={1e6} step="any" />
+        <ValidatedNumberInput label="Opening diameter (mm)" value={apertureSize} onChange={setApertureSize} min={0} max={1e6} step="any" />
+        <ValidatedNumberInput label="Window or filter OD over the opening" value={windowOD} onChange={setWindowOD} min={0} max={100} step="any" />
       </div>
 
       {r.laserClass ? (

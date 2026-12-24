@@ -21,7 +21,7 @@ const linkClass = "underline hover:text-legend";
 export default function OpticalDensityPage() {
   const [wavelength, setWavelength] = useURLState("wavelength", 532, { min: 180, max: 1000000 }); // nm
   const [powerRaw, setPower] = useURLState("power", 500); // mW
-  const [beamDiamRaw, setBeamDiam] = useURLState("beamDiam", 3, { min: 0.01 }); // mm
+  const [beamDiamRaw, setBeamDiam] = useURLState("beamDiam", 3, { min: 0.01, max: 1e4 }); // mm
   const [exposureRaw, setExposure] = useURLState("exposure", 0.25); // s
   const [safetyFactorRaw, setSafetyFactor] = useURLState("safetyFactor", 10);
   const [beamDefinitionRaw, setBeamDefinition] = useURLState("beamDefinition", "1/e2");
@@ -63,10 +63,10 @@ export default function OpticalDensityPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={180} max={1000000} step="any" />
-        <ValidatedNumberInput label="Beam power (mW)" value={power} onChange={setPower} min={0} step="any" />
-        <ValidatedNumberInput label="Beam diameter (mm)" value={beamDiam} onChange={setBeamDiam} min={0.01} step="any" />
+        <ValidatedNumberInput label="Beam power (mW)" value={power} onChange={setPower} min={0} max={1e9} step="any" />
+        <ValidatedNumberInput label="Beam diameter (mm)" value={beamDiam} onChange={setBeamDiam} min={0.01} max={1e4} step="any" />
         <ValidatedNumberInput label="Exposure time (s)" value={exposure} onChange={setExposure} min={1e-9} max={30000} step="any" />
-        <ValidatedNumberInput label="Safety factor" value={safetyFactor} onChange={setSafetyFactor} min={1} step="any" />
+        <ValidatedNumberInput label="Safety factor" value={safetyFactor} onChange={setSafetyFactor} min={1} max={1e6} step="any" />
         <LaserSafetyBeamDefinition value={beamDefinition} onChange={setBeamDefinition} withDivergence={false} />
       </div>
 

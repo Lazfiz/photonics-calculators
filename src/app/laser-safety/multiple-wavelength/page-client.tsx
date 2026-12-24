@@ -24,7 +24,7 @@ const parseList = (s: string) =>
 export default function MultipleWavelengthPage() {
   const [wavelengths, setWavelengths] = useURLState("wavelengths", "450, 520, 638, 1550"); // nm
   const [powers, setPowers] = useURLState("powers", "0.4, 0.4, 0.4, 10"); // mW
-  const [beamDia, setBeamDia] = useURLState("beamDia", 1, { min: 0.01 }); // mm, 1/e², shared by every line
+  const [beamDia, setBeamDia] = useURLState("beamDia", 1, { min: 0.01, max: 1e4 }); // mm, 1/e², shared by every line
   const [exposure, setExposure] = useURLState("exposure", 0.25, { min: 1e-9, max: 30000 }); // s
 
   // ICNIRP 2013 eye limits and its multiple-wavelength rule: src/physics/laser-safety/multiple-wavelength.ts. SI inside.
@@ -74,7 +74,7 @@ export default function MultipleWavelengthPage() {
             className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend"
           />
         </label>
-        <ValidatedNumberInput label="Beam diameter at the eye, 1/e² (mm)" value={beamDia} onChange={setBeamDia} min={0.01} step="any" />
+        <ValidatedNumberInput label="Beam diameter at the eye, 1/e² (mm)" value={beamDia} onChange={setBeamDia} min={0.01} max={1e4} step="any" />
         <div>
           <ValidatedNumberInput label="Exposure time (s)" value={exposure} onChange={setExposure} min={1e-9} max={30000} step="any" />
           <p className="text-xs text-legend-3 mt-2">

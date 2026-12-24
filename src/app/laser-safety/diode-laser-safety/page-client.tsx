@@ -16,11 +16,11 @@ import {
 import { peakIrradiance as tem00PeakIrradiance } from "../../../physics/laser-safety/visual-interference";
 
 export default function DiodeLaserSafetyPage() {
-  const [power, setPower] = useURLState("power", 500, { min: 0 }); // mW
+  const [power, setPower] = useURLState("power", 500, { min: 0, max: 1e9 }); // mW
   const [wavelength, setWavelength] = useURLState("wavelength", 808, { min: 180, max: 1000000 }); // nm
-  const [beamDia, setBeamDia] = useURLState("beamDia", 1, { min: 0.001 }); // mm, 1/e² at the emitting aperture, both axes
-  const [divergenceH, setDivergenceH] = useURLState("divergenceH", 10, { min: 0 }); // mrad, slow axis
-  const [divergenceV, setDivergenceV] = useURLState("divergenceV", 30, { min: 0 }); // mrad, fast axis
+  const [beamDia, setBeamDia] = useURLState("beamDia", 1, { min: 0.001, max: 1e4 }); // mm, 1/e² at the emitting aperture, both axes
+  const [divergenceH, setDivergenceH] = useURLState("divergenceH", 10, { min: 0, max: 1000 }); // mrad, slow axis
+  const [divergenceV, setDivergenceV] = useURLState("divergenceV", 30, { min: 0, max: 1000 }); // mrad, fast axis
   const [angleDefinition, setAngleDefinition] = useURLState("angleDefinition", "1/e2"); // "1/e2" | "fwhm"
   const [exposureTime, setExposureTime] = useURLState("exposureTime", 10, { min: 1e-9, max: 30000 }); // s
 
@@ -70,11 +70,11 @@ export default function DiodeLaserSafetyPage() {
     <>
       <LaserSafetyDisclaimer />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ValidatedNumberInput label="Power (mW)" value={power} onChange={setPower} min={0} step="any" />
+        <ValidatedNumberInput label="Power (mW)" value={power} onChange={setPower} min={0} max={1e9} step="any" />
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={180} max={1000000} step="any" />
-        <ValidatedNumberInput label="Beam diameter at the emitting aperture, 1/e² (mm)" value={beamDia} onChange={setBeamDia} min={0.001} step="any" />
-        <ValidatedNumberInput label="Slow-axis divergence, full angle (mrad)" value={divergenceH} onChange={setDivergenceH} min={0} step="any" />
-        <ValidatedNumberInput label="Fast-axis divergence, full angle (mrad)" value={divergenceV} onChange={setDivergenceV} min={0} step="any" />
+        <ValidatedNumberInput label="Beam diameter at the emitting aperture, 1/e² (mm)" value={beamDia} onChange={setBeamDia} min={0.001} max={1e4} step="any" />
+        <ValidatedNumberInput label="Slow-axis divergence, full angle (mrad)" value={divergenceH} onChange={setDivergenceH} min={0} max={1000} step="any" />
+        <ValidatedNumberInput label="Fast-axis divergence, full angle (mrad)" value={divergenceV} onChange={setDivergenceV} min={0} max={1000} step="any" />
         <div>
           <label className="block rounded-lg border border-seam bg-module p-4">
             <span className="text-sm text-legend">Divergences are quoted at</span>

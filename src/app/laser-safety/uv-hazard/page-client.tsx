@@ -15,7 +15,7 @@ const fmtTime = (t: number) =>
 export default function UVHazardPage() {
   const [wavelength, setWavelength] = useURLState("wavelength", 254, { min: 180, max: 400 });
   // Irradiance at the eye, W/cm² (the URL key predates the label).
-  const [spectralIrr, setSpectralIrr] = useURLState("spectralIrr", 0.01, { min: 0 });
+  const [spectralIrr, setSpectralIrr] = useURLState("spectralIrr", 0.01, { min: 0, max: 1e6 });
   // In the URL, so the hazard ratio of a shared link is the one the sender saw (bug hunt 2026-12: it was component state).
   const [exposure, setExposure] = useURLState("exposure", 28800, { min: 1, max: 28800 }); // s, default 8 h, within the 8 h period
 
@@ -45,7 +45,7 @@ export default function UVHazardPage() {
       <LaserSafetyDisclaimer />
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={180} max={400} />
-        <ValidatedNumberInput label="Irradiance (W/cm²)" value={spectralIrr} onChange={setSpectralIrr} min={0} step="any" />
+        <ValidatedNumberInput label="Irradiance (W/cm²)" value={spectralIrr} onChange={setSpectralIrr} min={0} max={1e6} step="any" />
         <ValidatedNumberInput label="Exposure Time (s)" value={exposure} onChange={setExposure} min={1} max={28800} step="any" />
       </div>
 

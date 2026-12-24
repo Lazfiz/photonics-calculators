@@ -14,14 +14,14 @@ import {
 } from "../../../physics/laser-safety/hazard-distance";
 
 export default function IndustrialLaserSafetyPage() {
-  const [power, setPower] = useURLState("power", 4000, { min: 0 }); // W
+  const [power, setPower] = useURLState("power", 4000, { min: 0, max: 1e9 }); // W
   const [wavelength, setWavelength] = useURLState("wavelength", 1070, { min: 180, max: 1000000 }); // nm
-  const [beamDia, setBeamDia] = useURLState("beamDia", 5, { min: 0.001 }); // mm, 1/e² at the exit
-  const [divergence, setDivergence] = useURLState("divergence", 2, { min: 0 }); // mrad, 1/e² full angle
+  const [beamDia, setBeamDia] = useURLState("beamDia", 5, { min: 0.001, max: 1e4 }); // mm, 1/e² at the exit
+  const [divergence, setDivergence] = useURLState("divergence", 2, { min: 0, max: 1000 }); // mrad, 1/e² full angle
   const [materialReflectivity, setMaterialReflectivity] = useURLState("materialReflectivity", 30, { min: 0, max: 100 }); // %, diffuse
-  const [workingDistance, setWorkingDistance] = useURLState("workingDistance", 0.3, { min: 0.01 }); // m, viewer to the spot
+  const [workingDistance, setWorkingDistance] = useURLState("workingDistance", 0.3, { min: 0.01, max: 1e4 }); // m, viewer to the spot
   const [exposureTime, setExposureTime] = useURLState("exposureTime", 10, { min: 1e-9, max: 30000 }); // s
-  const [spotDia, setSpotDia] = useURLState("spotDia", 0.3, { min: 0.001 }); // mm, 1/e² focused spot on the workpiece
+  const [spotDia, setSpotDia] = useURLState("spotDia", 0.3, { min: 0.001, max: 1e4 }); // mm, 1/e² focused spot on the workpiece
 
   // ICNIRP 2013 eye limits and the beam model: src/physics/laser-safety/hazard-distance.ts. SI inside.
   const lambda = wavelength * 1e-9;
@@ -72,13 +72,13 @@ export default function IndustrialLaserSafetyPage() {
     <>
       <LaserSafetyDisclaimer />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ValidatedNumberInput label="Power (W)" value={power} onChange={setPower} min={0} step="any" />
+        <ValidatedNumberInput label="Power (W)" value={power} onChange={setPower} min={0} max={1e9} step="any" />
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={180} max={1000000} step="any" />
-        <ValidatedNumberInput label="Beam diameter at the exit, 1/e² (mm)" value={beamDia} onChange={setBeamDia} min={0.001} step="any" />
-        <ValidatedNumberInput label="Divergence, 1/e² full angle (mrad)" value={divergence} onChange={setDivergence} min={0} step="any" />
+        <ValidatedNumberInput label="Beam diameter at the exit, 1/e² (mm)" value={beamDia} onChange={setBeamDia} min={0.001} max={1e4} step="any" />
+        <ValidatedNumberInput label="Divergence, 1/e² full angle (mrad)" value={divergence} onChange={setDivergence} min={0} max={1000} step="any" />
         <ValidatedNumberInput label="Workpiece diffuse reflectance (%)" value={materialReflectivity} onChange={setMaterialReflectivity} min={0} max={100} step="any" />
-        <ValidatedNumberInput label="Focused spot on the workpiece, 1/e² (mm)" value={spotDia} onChange={setSpotDia} min={0.001} step="any" />
-        <ValidatedNumberInput label="Viewing distance from the spot (m)" value={workingDistance} onChange={setWorkingDistance} min={0.01} step="any" />
+        <ValidatedNumberInput label="Focused spot on the workpiece, 1/e² (mm)" value={spotDia} onChange={setSpotDia} min={0.001} max={1e4} step="any" />
+        <ValidatedNumberInput label="Viewing distance from the spot (m)" value={workingDistance} onChange={setWorkingDistance} min={0.01} max={1e4} step="any" />
         <ValidatedNumberInput label="Exposure time (s)" value={exposureTime} onChange={setExposureTime} min={1e-9} max={30000} step="any" />
       </div>
 
