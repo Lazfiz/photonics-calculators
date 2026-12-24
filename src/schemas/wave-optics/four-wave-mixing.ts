@@ -62,7 +62,10 @@ export default defineSchema({
       reasons.pumpConverted = noIdler;
     }
     if (!pumped) {
-      const noPump = `With no pump there is no four-wave mixing: the signal ${lossy ? "only loses power to the fiber" : "gain is 1"}, and the gain coefficient, the pump fraction converted and the gain peak are undefined.`;
+      // Without an idler either, the signal gain is blank for that reason, and only the gain peak depends on the pump.
+      const noPump = valid
+        ? `With no pump there is no four-wave mixing: the signal ${lossy ? "only loses power to the fiber" : "gain is 1"}, and the gain coefficient, the pump fraction converted and the gain peak are undefined.`
+        : "With no pump there is no parametric gain band, so the gain peak and its wavelength shift are undefined.";
       warnings.push(noPump);
       if (valid) {
         reasons.gainCoefficient = noPump;
