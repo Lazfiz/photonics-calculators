@@ -269,6 +269,8 @@ test("turbulence over 1 km: Rodenburg et al. 2014, C_n² = 1.8e-14 m^(-2/3), 785
     near(r.friedParameter * 10, 24.4, 0.05, "r₀, mm");
     near(r.rytovVariance / 4, 0.197, 0.002, "log-amplitude variance"); // σ_R² = 4σ_χ²
   }
+  const fade = run("/free-space-comms/fade-probability", { cn2: 1.8e-14, wavelength: 785, distance: 1 });
+  near(fade.rytovVariance / 4, 0.197, 0.002, "log-amplitude variance, fade page");
   // Power variance through the 18.2 cm aperture: printed 7.04e-3 from an integral, 7.7e-3 from the page's approximation.
   near(sc.scintillationAperture / 7.04e-3, 1, 0.1, "power variance");
 });

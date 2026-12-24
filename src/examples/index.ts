@@ -279,6 +279,36 @@ import streakCamera from "./detectors/streak-camera";
 import cosmicRays from "./detectors/cosmic-rays";
 import geigerModeAvalanche from "./detectors/geiger-mode-avalanche";
 import gainBandwidth from "./detectors/gain-bandwidth";
+import acquisitionTracking from "./free-space-comms/acquisition-tracking";
+import bpskQpsk from "./free-space-comms/bpsk-qpsk";
+import channelCapacity from "./free-space-comms/channel-capacity";
+import diversityReception from "./free-space-comms/diversity-reception";
+import fadeProbability from "./free-space-comms/fade-probability";
+import snowAttenuation from "./free-space-comms/snow-attenuation";
+import antiFog from "./thin-film/anti-fog";
+import coldMirror from "./thin-film/cold-mirror";
+import environmentalStability from "./thin-film/environmental-stability";
+import gradientIndex from "./thin-film/gradient-index";
+import wideBandpass from "./thin-film/wide-bandpass";
+import hermiteGaussian from "./wave-optics/hermite-gaussian";
+import solidStateLaserResonator from "./wave-optics/solid-state-laser-resonator";
+import injectionLocking from "./wave-optics/injection-locking";
+import supercontinuum from "./wave-optics/supercontinuum";
+import thinDiskLaser from "./wave-optics/thin-disk-laser";
+import giresTournois from "./wave-optics/gires-tournois";
+import infraredHazard from "./laser-safety/infrared-hazard";
+import eyeSafeWavelength from "./laser-safety/eye-safe-wavelength";
+import thermalVsPhotochemical from "./laser-safety/thermal-vs-photochemical";
+import thermalLensHazard from "./laser-safety/thermal-lens-hazard";
+import dispersionMap from "./fiber-optics/dispersion-map";
+import microBend from "./fiber-optics/micro-bend";
+import modeCoupling from "./fiber-optics/mode-coupling";
+import nonzeroDispersion from "./fiber-optics/nonzero-dispersion";
+import rareEarthDoped from "./fiber-optics/rare-earth-doped";
+import deconvolution from "./imaging/deconvolution";
+import spectralUnmixing from "./imaging/spectral-unmixing";
+import opticalSectioningThickness from "./imaging/optical-sectioning-thickness";
+import registration from "./imaging/registration";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -348,6 +378,13 @@ export const examples: readonly WorkedExample[] = [
   structuredIllumination, fcs, expansionMicroscopy, computerGeneratedHolography, lightField,
   nonlinearCrystals, xRayOptics, ramanScattering, heatCapacity, polymerOptics,
   microchannelPlate, streakCamera, cosmicRays, geigerModeAvalanche, gainBandwidth,
+  // Batch 14: four to six more in each of the six categories that then had the least cover for their size.
+  acquisitionTracking, bpskQpsk, channelCapacity, diversityReception, fadeProbability, snowAttenuation,
+  antiFog, coldMirror, environmentalStability, gradientIndex, wideBandpass,
+  hermiteGaussian, solidStateLaserResonator, injectionLocking, supercontinuum, thinDiskLaser, giresTournois,
+  infraredHazard, eyeSafeWavelength, thermalVsPhotochemical, thermalLensHazard,
+  dispersionMap, microBend, modeCoupling, nonzeroDispersion, rareEarthDoped,
+  deconvolution, spectralUnmixing, opticalSectioningThickness, registration,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
