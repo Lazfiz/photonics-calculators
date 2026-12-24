@@ -285,6 +285,11 @@ import channelCapacity from "./free-space-comms/channel-capacity";
 import diversityReception from "./free-space-comms/diversity-reception";
 import fadeProbability from "./free-space-comms/fade-probability";
 import snowAttenuation from "./free-space-comms/snow-attenuation";
+import antiFog from "./thin-film/anti-fog";
+import coldMirror from "./thin-film/cold-mirror";
+import environmentalStability from "./thin-film/environmental-stability";
+import gradientIndex from "./thin-film/gradient-index";
+import wideBandpass from "./thin-film/wide-bandpass";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -356,6 +361,7 @@ export const examples: readonly WorkedExample[] = [
   microchannelPlate, streakCamera, cosmicRays, geigerModeAvalanche, gainBandwidth,
   // Batch 14: four to six more in each of the six categories that then had the least cover for their size.
   acquisitionTracking, bpskQpsk, channelCapacity, diversityReception, fadeProbability, snowAttenuation,
+  antiFog, coldMirror, environmentalStability, gradientIndex, wideBandpass,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
