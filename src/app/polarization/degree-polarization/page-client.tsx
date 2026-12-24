@@ -88,13 +88,13 @@ export default function DegreeOfPolarizationPage() {
         <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Stokes Parameters</h2>
           {[
-            { label: "S₀ (total intensity)", val: s0, set: setS0 },
-            { label: "S₁ (H − V)", val: s1, set: setS1 },
-            { label: "S₂ (+45° − −45°)", val: s2, set: setS2 },
-            { label: "S₃ (RCP − LCP)", val: s3, set: setS3 },
-          ].map(({ label, val, set }) => (
+            { label: "S₀ (total intensity)", val: s0, set: setS0, min: 0.001, max: 10 },
+            { label: "S₁ (H − V)", val: s1, set: setS1, min: -10, max: 10 },
+            { label: "S₂ (+45° − −45°)", val: s2, set: setS2, min: -10, max: 10 },
+            { label: "S₃ (RCP − LCP)", val: s3, set: setS3, min: -10, max: 10 },
+          ].map(({ label, val, set, min, max }) => (
             <div key={label} className="mb-3">
-              <ValidatedNumberInput label={label} value={val} onChange={set} />
+              <ValidatedNumberInput label={label} value={val} onChange={set} min={min} max={max} />
             </div>
           ))}
           {problem && <p className="mt-3 text-sm text-signal">{problem}</p>}
@@ -159,7 +159,7 @@ export default function DegreeOfPolarizationPage() {
             Light flat in wavelength over the band passes a retarder of constant Δn·d with its fast axis at 45°. Each wavelength keeps the input&apos;s degree of polarization; their incoherent sum depolarizes.
           </p>
           <div className="grid gap-4 sm:grid-cols-3 mb-4">
-            <ValidatedNumberInput label="Centre wavelength (nm)" value={lambda0} onChange={setCenterWl} min={1} step="1" />
+            <ValidatedNumberInput label="Centre wavelength (nm)" value={lambda0} onChange={setCenterWl} min={1} max={1e5} step="1" />
             <ValidatedNumberInput label="Bandwidth, full width (nm)" value={bw} onChange={setBandwidth} min={0} max={maxBandwidth} step="1" />
             <ValidatedNumberInput label="Retardance at centre (waves)" value={waves} onChange={setRetardance} min={0} max={10000} step="1" />
           </div>

@@ -145,7 +145,7 @@ export default function MuellerPolarimetryPage() {
           <p className="text-sm text-legend-2">Output DOP</p>
           <p className="text-2xl font-bold text-legend">{Number.isFinite(dopOut) ? `${fix(dopOut * 100, 1)}%` : "—"}</p>
         </div>
-        <ValidatedNumberInput label="Analyzer angle (°)" value={analyzerAngle} onChange={setAnalyzerAngle} />
+        <ValidatedNumberInput label="Analyzer angle (°)" value={analyzerAngle} onChange={setAnalyzerAngle} min={-360} max={360} />
         <div className="bg-module border border-seam rounded-lg p-4">
           <p className="text-sm text-legend-2">Final Intensity</p>
           <p className="text-2xl font-bold text-legend">{fix(finalIntensity, 3)}</p>
