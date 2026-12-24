@@ -1685,6 +1685,16 @@ function logMean(a, b) {
   }
   return (a + b) / 2;
 }
+function unevenLoss(p, off, rate, fall, mean, h2) {
+  let exact = 0, r0 = 0, r1 = 0;
+  for (let k = 0; k < rate.length; k++) {
+    const a = rate[k] * p[off + k];
+    r0 += a;
+    r1 += a * fall[k];
+    exact += a * mean[k];
+  }
+  return exact - h2 * logMean(r0, r1);
+}
 function savePlanes(length, nsave) {
   const z = new Float64Array(nsave + 1);
   const step = length / nsave;
@@ -1740,11 +1750,14 @@ function propagate(model, input, options) {
     for (let k = 0; k < n; k++) wP[k] = aeff ? aeff.weights[k] : shifted ? shifted[k] : 1 / grid.w[k];
     const photons = model.shock;
     const conservedW = photons ? wP : wE;
-    let lossy = false;
+    let lossy = false, uneven = false;
+    const alpha = new Float64Array(n);
     const lossC = new Float64Array(n), absE = new Float64Array(n);
     for (let k = 0; k < n; k++) {
       const a = -2 * model.linear.re[k];
       if (a !== 0) lossy = true;
+      if (Math.abs(a - (model.spectralAbsorber?.[k] ?? 0) + 2 * model.linear.re[0] + (model.spectralAbsorber?.[0] ?? 0)) > 1e-9 * a) uneven = true;
+      alpha[k] = a;
       lossC[k] = a * conservedW[k];
       absE[k] = (model.spectralAbsorber ? model.spectralAbsorber[k] : 0) * wE[k];
     }
@@ -1760,6 +1773,13 @@ function propagate(model, input, options) {
     }
     const removed = new Float64Array(rows), absorbedE = new Float64Array(rows);
     prev.set(sums);
+    const p0 = new Float64Array(uneven ? rows * n : 0), fall = new Float64Array(uneven ? n : 0), mean = new Float64Array(uneven ? n : 0);
+    const keepPower = () => {
+      const { re, im } = core.view();
+      for (let i = 0; i < p0.length; i++) p0[i] = re[i] * re[i] + im[i] * im[i];
+    };
+    let fallH = NaN;
+    if (uneven) keepPower();
     const mask = model.temporalAbsorber ? new Float64Array(n) : null;
     let maskH = NaN;
     let hMax = Infinity;
@@ -1793,6 +1813,18 @@ function propagate(model, input, options) {
         if (err > maxError || Number.isNaN(err)) maxError = err;
         if (lossy || mask) {
           core.weightedSums(sums);
+          if (uneven) {
+            if (h2 !== fallH) for (let k = 0; k < n; k++) {
+              const e = Math.expm1(-alpha[k] * h2);
+              fall[k] = 1 + e;
+              mean[k] = alpha[k] === 0 ? h2 : -e / alpha[k];
+            }
+            fallH = h2;
+            for (let r = 0; r < rows; r++) {
+              removed[r] += unevenLoss(p0, r * n, lossC, fall, mean, h2);
+              if (model.spectralAbsorber) absorbedE[r] += unevenLoss(p0, r * n, absE, fall, mean, h2);
+            }
+          }
           if (lossy) {
             for (let r = 0; r < rows; r++) {
               removed[r] += h2 * logMean(prev[r * nw + iL], sums[r * nw + iL]);
@@ -1813,6 +1845,7 @@ function propagate(model, input, options) {
             }
           }
           prev.set(sums);
+          if (uneven) keepPower();
         }
         if (iwall < walls.length && Math.abs(z - walls[iwall]) <= 1e-12 * length) {
           z = walls[iwall];
@@ -2244,6 +2277,10 @@ function gaussian(rng) {
   const v = rng();
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 }
+var POWER_STREAM = 2654435769;
+function powerFactor(seed, sigma) {
+  return sigma > 0 ? Math.max(0, 1 + sigma * gaussian(mulberry32((seed ^ POWER_STREAM) >>> 0))) : 1;
+}
 function shotNoiseRow(grid, model, rng, out, row2) {
   const off = row2 * grid.n;
   for (let k = 0; k < grid.n; k++) {
@@ -2274,7 +2311,7 @@ function noisyInputs(grid, pulse, options) {
   const fft = createFft(n);
   for (let i = 0; i < m; i++) {
     const rng = mulberry32(options.seed + i);
-    const scale = sigma > 0 ? Math.sqrt(Math.max(0, 1 + sigma * gaussian(rng))) : 1;
+    const scale = Math.sqrt(powerFactor(options.seed + i, sigma));
     const off = i * n;
     for (let j = 0; j < n; j++) {
       out.re[off + j] = scale * pulse.re[j];
@@ -2643,24 +2680,27 @@ function shiftRate(model, ts, beta2) {
   }
   return -Math.abs(beta2) * ramanFraction(model) / (2 * Math.PI * ts) * (s * h2 / 3);
 }
+var LOWEST = 0.05;
 function ramanWalk(raman, c2, gamma, es, ts0, length, photons = false) {
   const width = (w2) => 2 * Math.abs(c2.beta2(w2)) / (gamma * es) * (photons ? (c2.omega0 / w2) ** 2 : 1);
+  const floor = LOWEST * c2.omega0;
   let w = c2.omega0;
   const steps = 400, dz = length / steps;
   for (let i = 0; i < steps; i++) {
     const b2w = c2.beta2(w);
-    if (!(b2w < 0)) break;
-    w += shiftRate(raman, width(w), b2w) * dz;
+    if (!(b2w < 0) || w <= floor) break;
+    w = Math.max(floor, w + shiftRate(raman, width(w), b2w) * dz);
   }
-  if (c2.beta2(w) < 0) return { w, ts: width(w), stopped: false };
+  if (c2.beta2(w) < 0) return { w, ts: width(w), stopped: false, floored: w <= floor };
   let x0 = c2.omega0, x1 = w;
   for (let k = 0; k < 60; k++) {
     const m = (x0 + x1) / 2;
     if (c2.beta2(m) < 0) x0 = m;
     else x1 = m;
   }
-  return { w: x0, ts: ts0, stopped: true };
+  return { w: x0, ts: ts0, stopped: true, floored: false };
 }
+var FLOORED = ", 5 % of the pump's frequency: the estimate stops there, and is only a sign that the shift is large";
 function chooseGrid(input) {
   const preset = input.preset ?? "standard";
   const frame = input.frame ?? "centred";
@@ -2679,7 +2719,7 @@ function chooseGrid(input) {
   if (b2 < 0 && N >= 1.5 && gamma > 0) {
     lfiss = ld / N;
     const ps = p0 * (2 * N - 1) ** 2 / (N * N), ts0 = t0 / (2 * N - 1), es = 2 * ps * ts0;
-    const { w, ts, stopped } = input.raman && L > lfiss ? ramanWalk(input.raman, c2, gamma, es, ts0, L - lfiss) : { w: w0, ts: ts0, stopped: false };
+    const { w, ts, stopped, floored } = input.raman && L > lfiss ? ramanWalk(input.raman, c2, gamma, es, ts0, L - lfiss) : { w: w0, ts: ts0, stopped: false, floored: false };
     redSol = w;
     const solHalf = 2 * Math.acosh(1e3) / (Math.PI * ts);
     lo = Math.min(lo, w - solHalf);
@@ -2709,17 +2749,17 @@ function chooseGrid(input) {
     }
     hi = Math.max(hi, (blueMatch ?? w0) + solHalf, (trapped ?? w0) + solHalf);
     delayFrom = Math.min(lfiss, L);
-    reasons.push(`Soliton fission: N = ${N.toFixed(2)}, L_fiss = ${(lfiss * 100).toFixed(2)} cm; the first soliton (${(ps / 1e3).toFixed(1)} kW, ${(ts0 * 1e3).toFixed(2)} fs) is predicted to shift by Raman to ${fmtNm(w)}${stopped ? ", a zero of dispersion, and stop there" : ""}.`);
+    reasons.push(`Soliton fission: N = ${N.toFixed(2)}, L_fiss = ${(lfiss * 100).toFixed(2)} cm; the first soliton (${(ps / 1e3).toFixed(1)} kW, ${(ts0 * 1e3).toFixed(2)} fs) is predicted to shift by Raman to ${fmtNm(w)}${stopped ? ", a zero of dispersion, and stop there" : floored ? FLOORED : ""}.`);
     if (blueMatch) reasons.push(`Dispersive wave phase-matched at ${fmtNm(blueMatch)}${trapped ? `; light group-velocity-matched to the red soliton at ${fmtNm(trapped)}` : ""}.`);
   } else if (b2 < 0 && gamma > 0) {
     const forms = N > 0.5, ts0 = t0 / (2 * N - 1), ps = p0 * (2 * N - 1) ** 2 / (N * N);
-    const { w, ts, stopped } = forms && input.raman ? ramanWalk(input.raman, c2, gamma, 2 * ps * ts0, ts0, L, true) : { w: w0, ts: t0, stopped: false };
+    const { w, ts, stopped, floored } = forms && input.raman ? ramanWalk(input.raman, c2, gamma, 2 * ps * ts0, ts0, L, true) : { w: w0, ts: t0, stopped: false, floored: false };
     if (forms) {
       redSol = w;
       if (w < w0) lo = Math.min(lo, w - 2 * Math.acosh(1e3) / (Math.PI * ts));
       if (stopped) for (const nm3 of phaseMatchedNm(input.curve, gamma * ps / 2)) lo = Math.min(lo, 2 * Math.PI * C_NM_PS / nm3 - half60);
     }
-    reasons.push(`${forms ? "Soliton" : "No soliton: the pulse disperses"} (N = ${N.toFixed(2)}): the input spectrum to \u221260 dB${w < w0 - 1e-6 ? `, Raman-shifted to ${fmtNm(w)}${stopped ? ", a zero of dispersion, and stops there" : ""}` : ""}.`);
+    reasons.push(`${forms ? "Soliton" : "No soliton: the pulse disperses"} (N = ${N.toFixed(2)}): the input spectrum to \u221260 dB${w < w0 - 1e-6 ? `, Raman-shifted to ${fmtNm(w)}${stopped ? ", a zero of dispersion, and stops there" : floored ? FLOORED : ""}` : ""}.`);
   } else {
     const phi = gamma * p0 * L;
     const kRaw = Math.min(1 + 0.86 * phi, Math.max(1, 2 * N));
@@ -2738,7 +2778,7 @@ function chooseGrid(input) {
       reasons.push(`Modulation instability: sidebands at \xB1${(wMI / (2 * Math.PI)).toFixed(2)} THz, band held to three times that.`);
     }
   }
-  lo = Math.max(lo, 0.05 * w0);
+  lo = Math.max(lo, LOWEST * w0);
   reasons.push(`Predicted band ${fmtNm(hi)} to ${fmtNm(lo)} (\u221260 dB edges).`);
   let dMin = 0, dMax = 0;
   for (let i = 0; i <= 200; i++) {
@@ -2875,9 +2915,11 @@ function chooseSlabGrid(input) {
     reasons.push(`Frame moved to centre the delays: ${signed(dMin)} to ${signed(dMax)} ps over the slab (${fmtNm(vHi)} to ${fmtNm(vLo)}), plus ten pulse widths.`);
   }
   let dt = 2 * Math.PI / top;
-  if (preset === "accurate") dt /= 2;
   let n = Math.max(1024, 2 ** Math.ceil(Math.log2(windowMin / dt)));
-  if (preset === "accurate") n *= 2;
+  if (preset === "accurate") {
+    dt /= 2;
+    n *= 2;
+  }
   if (preset === "preview" && n > 4096) {
     warnings.push(`Preview grid: 4096 points where ${n} are needed; light that walks off leaves through the window's edges.`);
     n = 4096;
@@ -3387,6 +3429,7 @@ function measurePulse(m) {
 // ../../packages/engine/src/request.ts
 var REQUEST_VERSION = 1;
 var MAX_REQUEST_CHARS = 12e3;
+var MAX_POWER_RMS_PERCENT = 20;
 var isNum3 = (x) => typeof x === "number" && Number.isFinite(x);
 var isObj3 = (x) => typeof x === "object" && x !== null && !Array.isArray(x);
 function normalizeRequest(x) {
@@ -3475,7 +3518,8 @@ function normalizeRequest(x) {
   if (x.noise !== void 0 && x.noise !== null) {
     const z = x.noise;
     if (!isObj3(z) || z.model !== "one-photon" && z.model !== "half-photon" || !(isNum3(z.seed) && Number.isInteger(z.seed) && z.seed >= 0)) e.push("noise: { model: one-photon or half-photon, seed: integer \u2265 0 }");
-    else noise = { model: z.model, seed: z.seed };
+    else if (z.power_rms_percent !== void 0 && !(isNum3(z.power_rms_percent) && z.power_rms_percent >= 0 && z.power_rms_percent <= MAX_POWER_RMS_PERCENT)) e.push(`noise.power_rms_percent: 0 to ${MAX_POWER_RMS_PERCENT}`);
+    else noise = { model: z.model, seed: z.seed, ...z.power_rms_percent ? { power_rms_percent: z.power_rms_percent } : {} };
   }
   if (e.length) throw new RangeError(`request: ${e.join("; ")}`);
   const out = {
@@ -3707,7 +3751,7 @@ function checkInputEnergy(b, r, grid, scales) {
 function inputPulse(r, grid, scales) {
   const noisy = (b) => {
     checkInputEnergy(b, r, grid, scales);
-    return r.noise ? noisyInputs(grid, b, { model: r.noise.model, seed: r.noise.seed, realisations: 1 }) : b;
+    return r.noise ? noisyInputs(grid, b, { model: r.noise.model, seed: r.noise.seed, realisations: 1, peakPowerJitter: (r.noise.power_rms_percent ?? 0) / 100 }) : b;
   };
   if (r.pulse.measured) {
     const reach = measurePulse(r.pulse.measured).reachPs;
@@ -4448,7 +4492,8 @@ var as2s3_default = {
   raman: { fR: 0.1, tau1_fs: 15.2, tau2_fs: 230.5 },
   sources: [
     { citation: "W. S. Rodney, I. H. Malitson and T. A. King, J. Opt. Soc. Am. 48, 633 (1958)", doi: "10.1364/JOSA.48.000633", what_it_supports: "Sellmeier formula, 0.57 to 11.8 \xB5m (as transcribed in photonics-calculators sellmeier-data.ts, with this DOI)", verified: false, checked_on: null },
-    { citation: "SPEC \xA74.5 (no citation given there; marked verify)", what_it_supports: "n2 \u2248 3e-18 m\xB2/W; Raman fR \u2248 0.1, \u03C41 = 15.2 fs, \u03C42 = 230.5 fs", verified: false, checked_on: null }
+    { citation: "SPEC \xA74.5 (no citation given there; marked verify)", what_it_supports: "n2 \u2248 3e-18 m\xB2/W; Raman fR \u2248 0.1, \u03C41 = 15.2 fs, \u03C42 = 230.5 fs", verified: false, checked_on: null },
+    { citation: "Continuum source check, docs/source-check-constants.md, rows 7 and 8", what_it_supports: "n2 and the Raman values: printed in papers that take them from elsewhere; n2 ranges from 1.5e-18 to about 6e-18 m\xB2/W between papers", verified: false, checked_on: null }
   ]
 };
 
@@ -4464,7 +4509,8 @@ var fused_silica_default = {
     { citation: "G. P. Agrawal, Nonlinear Fiber Optics (Academic Press), the value used in photonics-calculators fiber-nonlinear.ts (SILICA_N2)", what_it_supports: "n2 = 2.6e-20 m\xB2/W", verified: false, checked_on: null },
     { citation: "K. J. Blow and D. Wood, IEEE J. Quantum Electron. 25, 2665 (1989)", doi: "10.1109/3.40655", what_it_supports: "Raman response, single oscillator (SPEC \xA71.5)", verified: false, checked_on: null },
     { citation: "Q. Lin and G. P. Agrawal, Opt. Lett. 31, 3086 (2006)", doi: "10.1364/OL.31.003086", what_it_supports: "Raman response with the boson peak (SPEC \xA71.5)", verified: false, checked_on: null },
-    { citation: "D. Hollenbeck and C. D. Cantrell, J. Opt. Soc. Am. B 19, 2886 (2002)", doi: "10.1364/JOSAB.19.002886", what_it_supports: "Raman response, 13 modes (SPEC \xA71.5; fR = 0.2 as in gnlse-python, SPEC \xA78 item 2)", verified: false, checked_on: null }
+    { citation: "D. Hollenbeck and C. D. Cantrell, J. Opt. Soc. Am. B 19, 2886 (2002)", doi: "10.1364/JOSAB.19.002886", what_it_supports: "Raman response, 13 modes (SPEC \xA71.5; fR = 0.2 as in gnlse-python, SPEC \xA78 item 2)", verified: false, checked_on: null },
+    { citation: "Continuum source check, docs/source-check-constants.md, rows 1 to 4 and 29", what_it_supports: "n2: inside the published spread, 19 % above a 2026 measurement at 1024 nm. Raman: the time constants and the 13 modes match a second paper's table; no opened source prints fR = 0.245 or fR = 0.2", verified: false, checked_on: null }
   ]
 };
 
@@ -4478,7 +4524,8 @@ var silicon_default = {
   sources: [
     { citation: "C. D. Salzberg and J. J. Villa, J. Opt. Soc. Am. 47, 244 (1957); fit by B. Tatian, Appl. Opt. 23, 4477 (1984)", what_it_supports: "Sellmeier formula, 1.357 to 11.04 \xB5m (as transcribed in photonics-calculators sellmeier-data.ts)", verified: false, checked_on: null },
     { citation: "SPEC \xA74.5 (no citation given there; marked verify)", what_it_supports: "n2 \u2248 4.5e-18 m\xB2/W at 1550 nm", verified: false, checked_on: null },
-    { citation: "Q. Lin, O. J. Painter and G. P. Agrawal, Opt. Express 15, 16604 (2007), as cited in SPEC \xA74.5", what_it_supports: "Raman fR = 0.043 (15.6 THz), \u03C41 = 10.2 fs, \u03C42 = 3.03 ps. Two-photon absorption and free carriers are not modelled (SPEC \xA76 session 7), so no silicon waveguide record ships yet", verified: false, checked_on: null }
+    { citation: "Q. Lin, O. J. Painter and G. P. Agrawal, Opt. Express 15, 16604 (2007), as cited in SPEC \xA74.5", what_it_supports: "Raman fR = 0.043 (15.6 THz), \u03C41 = 10.2 fs, \u03C42 = 3.03 ps. Two-photon absorption and free carriers are not modelled (SPEC \xA76 session 7), so no silicon waveguide record ships yet", verified: false, checked_on: null },
+    { citation: "Continuum source check, docs/source-check-constants.md, rows 14, 15 and 17", what_it_supports: "n2: twice one opened measurement (2.21e-18 m\xB2/W), close to two reviews. Raman: \u03C41 and \u03C42 match values quoted from Lin 2007; fR depends on the waveguide, and one paper has 0.026", verified: false, checked_on: null }
   ]
 };
 
@@ -4492,7 +4539,8 @@ var zblan_default = {
   sources: [
     { citation: "F. Gan, J. Non-Cryst. Solids 184, 9 (1995)", doi: "10.1016/0022-3093(94)00592-3", what_it_supports: "Sellmeier formula, 0.365 to 3.5 \xB5m (as transcribed in photonics-calculators sellmeier-data.ts, with this DOI)", verified: false, checked_on: null },
     { citation: "SPEC \xA74.5 (no citation given there; marked verify)", what_it_supports: "n2 = 2.1e-20 m\xB2/W", verified: false, checked_on: null },
-    { citation: "SPEC \xA74.5: fR \u2248 0.06 after Agger et al., J. Opt. Soc. Am. B 29, 635 (2012) (marked verify)", what_it_supports: "Raman not modelled: SPEC gives fR but not the response's time constants, so this record has no Raman term until they are read from the paper", verified: false, checked_on: null }
+    { citation: "SPEC \xA74.5: fR \u2248 0.06 after Agger et al., J. Opt. Soc. Am. B 29, 635 (2012) (marked verify)", what_it_supports: "Raman not modelled: SPEC gives fR but not the response's time constants, so this record has no Raman term until they are read from the paper", verified: false, checked_on: null },
+    { citation: "Continuum source check, docs/source-check-constants.md, rows 5 and 6", what_it_supports: "n2: printed in papers that take it from elsewhere; others use 2.55e-20 and 2.93e-20 m\xB2/W. fR: opened papers print 0.097 and 0.193, not 0.06", verified: false, checked_on: null }
   ]
 };
 
@@ -4546,14 +4594,16 @@ var generic_silica_pcf_default = {
   id: "generic-silica-pcf",
   name: "Generic silica PCF",
   kind: "pcf",
-  description: "Silica photonic crystal fibre from the Saitoh\u2013Koshiba relations; set the pitch \u039B and the hole ratio d/\u039B (0.2 to 0.8). Defaults: \u039B = 1.6 \xB5m, d/\u039B = 0.6, zero dispersion near 808 nm.",
+  description: "Silica photonic crystal fibre from the Saitoh\u2013Koshiba relations; set the pitch \u039B and the hole ratio d/\u039B (0.2 to 0.8). Defaults: \u039B = 1.6 \xB5m, d/\u039B = 0.6, zero dispersion near 808 nm. Loss is set to 0, an assumption.",
   dispersion: { type: "pcf_saitoh_koshiba", pitch_um: 1.6, d_over_pitch: 0.6 },
   nonlinearity: { n2_m2_per_W: 26e-21, aeff_um2: "from_model" },
   raman: "blowwood",
   loss_dB_per_km: 0,
   sources: [
     { citation: "K. Saitoh and M. Koshiba, Opt. Express 13, 267 (2005)", doi: "10.1364/OPEX.13.000267", what_it_supports: "effective index (V and W fits), valid for 0.2 \u2264 d/\u039B \u2264 0.8 and \u03BB/\u039B \u2264 2 (as transcribed in photonics-calculators photonic-crystal.ts)", verified: false, checked_on: null },
-    { citation: "M. D. Nielsen et al., mode-field radius of photonic crystal fibres (as transcribed in photonics-calculators photonic-crystal.ts)", what_it_supports: "effective area \u03C0w\xB2 from the mode-field radius", verified: false, checked_on: null }
+    { citation: "M. D. Nielsen et al., mode-field radius of photonic crystal fibres (as transcribed in photonics-calculators photonic-crystal.ts)", what_it_supports: "effective area \u03C0w\xB2 from the mode-field radius", verified: false, checked_on: null },
+    { citation: "Continuum source check, docs/source-check-constants.md, row 1", what_it_supports: "n2 = 2.6e-20 m\xB2/W: a textbook value; a 2023 compilation lists 1.8 to 2.8e-20 from 1 to 1.6 \xB5m", verified: false, checked_on: null },
+    { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value. Pitch 1.6 \xB5m and d/\u039B 0.6: illustrative defaults", verified: false, checked_on: null }
   ]
 };
 
@@ -4562,14 +4612,16 @@ var generic_step_index_default = {
   id: "generic-step-index",
   name: "Generic step-index fibre",
   kind: "smf",
-  description: "LP01 mode of a step-index fibre with a fused-silica cladding; set the core radius and the NA. The core index is the cladding's plus a constant \u0394n, so a doped core's extra material dispersion is not modelled.",
+  description: "LP01 mode of a step-index fibre with a fused-silica cladding; set the core radius and the NA. The core index is the cladding's plus a constant \u0394n, so a doped core's extra material dispersion is not modelled. Loss is set to 0, an assumption.",
   dispersion: { type: "step_index", core_radius_um: 4.1, na: 0.12, na_wavelength_nm: 1550, cladding: "fused-silica", valid_range_nm: [600, 2e3] },
   nonlinearity: { n2_m2_per_W: 26e-21, aeff_um2: "from_model" },
   raman: "blowwood",
   loss_dB_per_km: 0,
   sources: [
     { citation: "LP01 eigenvalue equation, weak guidance (textbook; solved by photonics-calculators macro-bending-loss.ts lp01Mode)", what_it_supports: "n_eff(\u03BB) from V; effective area from the Petermann II radius", verified: false, checked_on: null },
-    { citation: "Continuum session 3 (assumption)", what_it_supports: "valid_range_nm 600 to 2000 nm: single-mode, weakly guiding, inside the silica Sellmeier range", verified: false, checked_on: null }
+    { citation: "Continuum session 3 (assumption)", what_it_supports: "valid_range_nm 600 to 2000 nm: single-mode, weakly guiding, inside the silica Sellmeier range", verified: false, checked_on: null },
+    { citation: "Continuum source check, docs/source-check-constants.md, rows 1, 9 and 10", what_it_supports: "core radius 4.1 \xB5m: Corning PI1463 prints an 8.2 \xB5m core. NA 0.12: a typical value, not from a data sheet (Corning prints 0.14, measured in the far field). n2 = 2.6e-20 m\xB2/W: a textbook value", verified: false, checked_on: null },
+    { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value", verified: false, checked_on: null }
   ]
 };
 
@@ -4588,7 +4640,8 @@ var hnlf_1550_default = {
   raman: "blowwood",
   loss_dB_per_km: 1,
   sources: [
-    { citation: "Highly nonlinear fibre, typical supplier datasheet values (SPEC \xA74.5)", what_it_supports: "D near zero at 1550 nm, slope \u2248 0.02 ps/(nm\xB2\xB7km), \u03B3 \u2248 10 /(W\xB7km), loss \u2248 1 dB/km (verify)", verified: false, checked_on: null }
+    { citation: "Highly nonlinear fibre, typical supplier datasheet values (SPEC \xA74.5)", what_it_supports: "D near zero at 1550 nm, slope \u2248 0.02 ps/(nm\xB2\xB7km), \u03B3 \u2248 10 /(W\xB7km), loss \u2248 1 dB/km (verify)", verified: false, checked_on: null },
+    { citation: "Continuum source check, docs/source-check-constants.md, rows 11, 12, 13 and 16", what_it_supports: "typical values, not from one data sheet. \u03B3 and the zero dispersion match maker's values quoted in papers; the slope is below them (0.026 and 0.03 ps/(nm\xB2\xB7km)); no source prints the loss, 1.0 dB/km", verified: false, checked_on: null }
   ]
 };
 
@@ -4597,14 +4650,16 @@ var large_core_silica_default = {
   id: "large-core-silica",
   name: "Large-core silica fibre (bulk estimate)",
   kind: "bulk",
-  description: "A core so large that the mode sees bulk fused silica: n_eff = n(\u03BB) of the Malitson formula (SPEC \xA71.3, the first estimate for large cores), effective area 700 \xB5m\xB2.",
+  description: "A core so large that the mode sees bulk fused silica: n_eff = n(\u03BB) of the Malitson formula (SPEC \xA71.3, the first estimate for large cores), effective area 700 \xB5m\xB2. Loss is set to 0, an assumption.",
   dispersion: { type: "sellmeier", material: "fused-silica" },
   nonlinearity: { n2_m2_per_W: 26e-21, aeff_um2: 700 },
   raman: "blowwood",
   loss_dB_per_km: 0,
   sources: [
     { citation: "I. H. Malitson, J. Opt. Soc. Am. 55, 1205 (1965)", doi: "10.1364/JOSA.55.001205", what_it_supports: "the material dispersion (through data/materials/fused-silica.json)", verified: false, checked_on: null },
-    { citation: "Continuum session 3 (assumption)", what_it_supports: "effective area 700 \xB5m\xB2: an illustrative large-mode-area value", verified: false, checked_on: null }
+    { citation: "Continuum session 3 (assumption)", what_it_supports: "effective area 700 \xB5m\xB2: an illustrative large-mode-area value", verified: false, checked_on: null },
+    { citation: "Continuum source check, docs/source-check-constants.md, row 1", what_it_supports: "n2 = 2.6e-20 m\xB2/W: a textbook value; a 2023 compilation lists 1.8 to 2.8e-20 from 1 to 1.6 \xB5m", verified: false, checked_on: null },
+    { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value", verified: false, checked_on: null }
   ]
 };
 
@@ -4628,7 +4683,7 @@ var generic_zblan_step_index_default = {
   id: "generic-zblan-step-index",
   name: "Generic ZBLAN step-index fibre",
   kind: "zblan",
-  description: "LP01 mode of a step-index fibre with a ZBLAN cladding (Gan's Sellmeier formula); set the core radius and the NA. The defaults are illustrative, not a product's: SPEC \xA74.5 asks for a supplier's core and NA, still to be read.",
+  description: "LP01 mode of a step-index fibre with a ZBLAN cladding (Gan's Sellmeier formula); set the core radius and the NA. The defaults are illustrative, not a product's: SPEC \xA74.5 asks for a supplier's core and NA, still to be read. Loss is set to 0, an assumption.",
   dispersion: { type: "step_index", core_radius_um: 4.5, na: 0.2, na_wavelength_nm: 2e3, cladding: "zblan", valid_range_nm: [1e3, 3500] },
   nonlinearity: { n2_m2_per_W: 21e-21, aeff_um2: "from_model" },
   raman: null,
@@ -4636,7 +4691,9 @@ var generic_zblan_step_index_default = {
   sources: [
     { citation: "LP01 eigenvalue equation, weak guidance (textbook; solved by photonics-calculators macro-bending-loss.ts lp01Mode)", what_it_supports: "n_eff(\u03BB) from V; effective area from the Petermann II radius", verified: false, checked_on: null },
     { citation: "Continuum session 5 (assumption)", what_it_supports: "core radius 4.5 \xB5m, NA 0.2 at 2000 nm: illustrative defaults, not a product; valid_range_nm 1000 to 3500 nm, inside the Gan Sellmeier range", verified: false, checked_on: null },
-    { citation: "the ZBLAN material record", what_it_supports: "n2 = 2.1e-20 m\xB2/W (SPEC \xA74.5, verify); no Raman term (time constants not yet read)", verified: false, checked_on: null }
+    { citation: "the ZBLAN material record", what_it_supports: "n2 = 2.1e-20 m\xB2/W (SPEC \xA74.5, verify); no Raman term (time constants not yet read)", verified: false, checked_on: null },
+    { citation: "Continuum source check, docs/source-check-constants.md, row 5", what_it_supports: "n2 = 2.1e-20 m\xB2/W: printed in papers that take it from elsewhere; others use 2.55e-20 and 2.93e-20", verified: false, checked_on: null },
+    { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value", verified: false, checked_on: null }
   ]
 };
 
@@ -6144,7 +6201,7 @@ var requestOf = (args) => {
 };
 var REQUEST_SCHEMA = {
   type: "object",
-  description: `A simulation request in SI units (SPEC \xA71.1), as get_preset returns: {fibre: {id, length_m, params?, raman?, aeff_dispersion?, slab?}, pulse: {shape: "sech"|"gaussian"|"measured", wavelength_m, fwhm_s, peak_power_W | energy_J, chirp?}, numerics: {preset: "preview"|"standard"|"accurate", frame: "centred"|"auto", grid?: {n, window_s}, tol?, save_planes}, noise?: {model: "one-photon"|"half-photon", seed}}. Missing numerics take their defaults. A crystal slab (SPEC \xA71.11): fibre.id names a crystal from list_fibres and fibre.slab is {spot_radius_m (the 1/e\xB2 radius; A_eff = \u03C0w\xB2/2), qpm_period_m? (the QPM grating's period; none: a uniform crystal), duty? (0 to 1, default 0.5)}; params, raman, aeff_dispersion and shock_time_fs are for fibres only. fibre.loss_table (fibres and crystals) is the user's own loss against wavelength, {wavelength_nm: [...], loss_dB_per_m: [...]}, 2 to 64 points; it replaces the record's loss. A measured pulse (SPEC \xA71.1): pulse.shape "measured" and pulse.measured = {step_fs, power: [...], phase_rad?: [...], start_fs?}, 8 to 512 even points in time, power relative (energy_J or peak_power_W sets the scale), phase with the frequency offset \u2212d\u03C6/dt, no fwhm_s or chirp. Never make up a phase: leave phase_rad out if it was not measured (the run takes it as flat and marks the request phase_assumed).`
+  description: `A simulation request in SI units (SPEC \xA71.1), as get_preset returns: {fibre: {id, length_m, params?, raman?, aeff_dispersion?, slab?}, pulse: {shape: "sech"|"gaussian"|"measured", wavelength_m, fwhm_s, peak_power_W | energy_J, chirp?}, numerics: {preset: "preview"|"standard"|"accurate", frame: "centred"|"auto", grid?: {n, window_s}, tol?, save_planes}, noise?: {model: "one-photon"|"half-photon", seed, power_rms_percent?}}. Missing numerics take their defaults. A crystal slab (SPEC \xA71.11): fibre.id names a crystal from list_fibres and fibre.slab is {spot_radius_m (the 1/e\xB2 radius; A_eff = \u03C0w\xB2/2), qpm_period_m? (the QPM grating's period; none: a uniform crystal), duty? (0 to 1, default 0.5)}; params, raman, aeff_dispersion and shock_time_fs are for fibres only. fibre.loss_table (fibres and crystals) is the user's own loss against wavelength, {wavelength_nm: [...], loss_dB_per_m: [...]}, 2 to 64 points; it replaces the record's loss. A measured pulse (SPEC \xA71.1): pulse.shape "measured" and pulse.measured = {step_fs, power: [...], phase_rad?: [...], start_fs?}, 8 to 512 even points in time, power relative (energy_J or peak_power_W sets the scale), phase with the frequency offset \u2212d\u03C6/dt, no fwhm_s or chirp. Never make up a phase: leave phase_rad out if it was not measured (the run takes it as flat and marks the request phase_assumed).`
 };
 var nm2 = (w) => 2 * Math.PI * C_NM_PS / w;
 var db = (v, ref) => v > 0 && ref > 0 ? sig(10 * Math.log10(v / ref), 4) : -300;
@@ -6193,6 +6250,7 @@ function runWithPeaks(setup, deadline, extra) {
   });
   return { run, peaks };
 }
+var inputPhase = (r) => r.pulse.measured?.phase_assumed ? { input_phase: "not measured: taken as flat" } : {};
 var runIdOf = (r) => `run1.${encodeRequest(r)}`;
 function requestOfRunId(id) {
   if (typeof id !== "string" || !id.startsWith("run1.")) throw new InputError('run_id must be a run_id returned by run_simulation ("run1.\u2026").');
@@ -6484,7 +6542,8 @@ var runSimulation = {
         chosen_by: run.setup.explicitGrid ? "request" : "grid chooser",
         ...!run.setup.explicitGrid && run.setup.choice.warnings.length ? { warnings: run.setup.choice.warnings } : {}
       },
-      ...run.request.pulse.measured?.phase_assumed ? { input_phase: "not measured: taken as flat" } : {},
+      ...run.request.noise?.power_rms_percent ? { pump_power_factor: sig(powerFactor(run.request.noise.seed, run.request.noise.power_rms_percent / 100), 6) } : {},
+      ...inputPhase(run.request),
       metrics: metricsOf(run, peaks),
       output_spectrum: { unit: "dB of its peak, per unit wavelength", ...spectrumOut(grid, run.result.output, rangeOf2(run), points) },
       trust: trustOut(run.trust),
@@ -6632,6 +6691,7 @@ var getRunData = {
     };
   })
 };
+var APP_REALISATIONS = 20;
 var runEnsemble = {
   name: "run_ensemble",
   title: "Run an ensemble of noise realisations",
@@ -6643,6 +6703,7 @@ var runEnsemble = {
       realisations: { type: "integer", minimum: 2, description: `M (default 20, as SPEC \xA73.6); at most ${LIMITS.maxRealisations}.` },
       seed: { type: "integer", minimum: 0, description: "Seed of realisation 0 (default: the request's noise.seed, else 7)." },
       noise: { type: "string", enum: ["one-photon", "half-photon"], description: "Default: the request's noise.model, else one-photon." },
+      power_rms_percent: { type: "number", minimum: 0, maximum: MAX_POWER_RMS_PERCENT, description: "Pump power from shot to shot, rms in %: each shot's power is drawn from a normal distribution about the request's, repeatable with the seed; the pulse's length and shape stay the same (SPEC \xA71.7). Default: the request's noise.power_rms_percent, else 0 (off). Use the laser's own figure; do not make one up." },
       points: { type: "integer", minimum: 16, maximum: LIMITS.spectrumPoints }
     },
     required: ["request"]
@@ -6652,19 +6713,20 @@ var runEnsemble = {
   call: guarded((args) => {
     const { noise: requestNoise, ...base } = readRequest(args.request);
     const m = num(args, "realisations", { min: 2, integer: true, default: 20 });
-    if (m > LIMITS.maxRealisations) throw new Refusal(`${m} realisations asked; the limit is ${LIMITS.maxRealisations}.`, permalink(base, "ensemble"));
     const seed = num(args, "seed", { min: 0, max: 2 ** 31, integer: true, default: requestNoise?.seed ?? 7 });
     const model = choice(args, "noise", ["one-photon", "half-photon"], requestNoise?.model ?? "one-photon");
+    const powerRms = num(args, "power_rms_percent", { min: 0, max: MAX_POWER_RMS_PERCENT, default: requestNoise?.power_rms_percent ?? 0 });
     const points = num(args, "points", { min: 16, max: LIMITS.spectrumPoints, integer: true, default: LIMITS.spectrumPoints });
+    const link = permalink(normalizeRequest({ ...base, noise: { model, seed, power_rms_percent: powerRms } }), "ensemble");
+    if (m > LIMITS.maxRealisations) throw new Refusal(`${m} realisations asked; the limit is ${LIMITS.maxRealisations}.`, link);
     const deadline = deadlineFromNow();
-    const link = permalink(base, "ensemble");
     const t0 = Date.now();
     let acc = null, grid = null, range = [0, 0];
     let shots = [];
     const flags = [], steps = [];
     let axis = null;
     for (let i = 0; i < m; i++) {
-      const r = normalizeRequest({ ...base, noise: { model, seed: seed + i } });
+      const r = normalizeRequest({ ...base, noise: { model, seed: seed + i, power_rms_percent: powerRms } });
       const setup = setupFor(r);
       if (i === 0) {
         checkGrid(setup, "ensemble");
@@ -6713,6 +6775,7 @@ var runEnsemble = {
       realisations: m,
       seed,
       noise: model,
+      power_rms_percent: powerRms,
       kernel: getKernel().name,
       seconds: sig((Date.now() - t0) / 1e3, 3),
       steps: { min: Math.min(...steps), max: Math.max(...steps) },
@@ -6726,8 +6789,11 @@ var runEnsemble = {
       },
       shot_spread: { unit: "dB of the mean spectrum's peak, per unit wavelength", mean_db: Array.from(mean, (v) => db(v, peak)), lowest_db: lowest, highest_db: highest, rms_about_mean_db: cnt ? sig(Math.sqrt(sq / cnt), 4) : null },
       trust: { worst, per_realisation: flags },
+      model_limit: "One polarisation is modelled. In fibre that does not hold the polarisation, the real light can be less coherent than this.",
+      ...inputPhase(base),
       ensemble_hash: sha256Float64(acc.sumRe, acc.sumIm),
-      permalink: link
+      permalink: link,
+      ...m === APP_REALISATIONS ? {} : { permalink_note: `The app opens with ${APP_REALISATIONS} realisations: set ${m} realisations there for this ensemble.` }
     };
   })
 };
@@ -6821,7 +6887,7 @@ var sweepTool = {
       const share = metric === "soliton_centre_nm" ? { soliton_red_share: m.solitons[0]?.red_share ?? null } : {};
       return { [parameter]: values[i], [metric]: value[metric], ...share, trust: run.trust.worst, grid_n: run.setup.grid.n, permalink: permalink(r) };
     });
-    return { request: base, parameter, metric, kernel: getKernel().name, seconds: sig((Date.now() - t0) / 1e3, 3), table: rows };
+    return { request: base, ...inputPhase(base), parameter, metric, kernel: getKernel().name, seconds: sig((Date.now() - t0) / 1e3, 3), table: rows };
   })
 };
 var validationTool = {
