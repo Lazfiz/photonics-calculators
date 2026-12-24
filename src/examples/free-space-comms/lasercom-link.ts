@@ -14,7 +14,8 @@ export default defineExample({
   steps(c) {
     return [
       `The antenna gains are ${c.output("txGain")} and ${c.output("rxGain")}, against a path loss of ${c.output("fspl")}.`,
-      `At the ground the beam is ${c.output("spotRadius")} in radius, and the telescope catches ${c.output("captured")} of it.`,
+      `At the ground the telescope catches ${c.output("captured")} of the beam. On the axis the light is as strong as in a Gaussian beam ` +
+        `of ${c.output("spotRadius")} radius, the transmitter's losses included.`,
       `After optics, 3 dB for pointing and 3 dB for the air, ${c.output("receivedPower")} arrives. That is ` +
         `${c.value(c.out("receivedPower") + 35, "dB")} above the need.`,
       "The margin has to cover fading by turbulence and thin cloud. Thick cloud stops the link whatever the margin.",

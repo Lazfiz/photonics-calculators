@@ -11,8 +11,8 @@ export default defineExample({
   steps(c) {
     return [
       `The Fried parameter is ${c.output("friedParameter")}, so the aperture spans D/r₀ = ${c.output("diameterOverR0")}.`,
-      `Uncorrected, the wavefront has ${c.output("phaseVarianceOpen")} of phase variance and the Strehl ratio is ` +
-        `${c.output("strehlNoAo")}.`,
+      `Uncorrected, the wavefront has ${c.output("phaseVarianceOpen")} of phase variance and the page gives a Strehl ratio of ` +
+        `${c.output("strehlNoAo")}. Its formula is meant for corrected light and is too kind here, as the check shows.`,
       `The mirror's actuators sit ${c.output("actuatorPitch")} apart (fitting error ${c.output("phaseVarianceFitting")}), ` +
         `and the 500 Hz loop lags a ${c.output("greenwoodFrequency")} Greenwood frequency (${c.output("phaseVarianceServo")}).`,
       `Together that leaves ${c.output("phaseVarianceAo")} and a Strehl ratio of ${c.output("strehlAo")}. Most of the ` +
@@ -23,11 +23,19 @@ export default defineExample({
     const dr0 = c.out("diameterOverR0");
     const open = 1.0299 * dr0 ** (5 / 3);
     const ao = c.out("phaseVarianceFitting") + c.out("phaseVarianceServo");
+    // Mean on-axis intensity in Kolmogorov turbulence: the telescope's MTF times exp(−3.44 (x D/r₀)^(5/3)).
+    let strehl = 0;
+    const n = 2000;
+    for (let i = 0; i < n; i++) {
+      const x = (i + 0.5) / n;
+      strehl += (16 / Math.PI / n) * x * (Math.acos(x) - x * Math.sqrt(1 - x * x)) * Math.exp(-3.44 * (x * dr0) ** (5 / 3));
+    }
     return {
       text:
         `Noll's 1.0299 (D/r₀)^(5/3) = ${c.value(open, "rad²")}, and the residual is fitting plus servo lag: ` +
-        `${c.output("phaseVarianceFitting")} + ${c.output("phaseVarianceServo")} = ${c.value(ao, "rad²")}.`,
-      pass: Math.abs(open / c.out("phaseVarianceOpen") - 1) < 1e-4 && Math.abs(ao / c.out("phaseVarianceAo") - 1) < 1e-9,
+        `${c.output("phaseVarianceFitting")} + ${c.output("phaseVarianceServo")} = ${c.value(ao, "rad²")}. ` +
+        `Averaging the uncorrected spot over the turbulence gives a Strehl ratio of ${c.value(strehl, "")}, so the mirror gains more than the page shows.`,
+      pass: Math.abs(open / c.out("phaseVarianceOpen") - 1) < 1e-4 && Math.abs(ao / c.out("phaseVarianceAo") - 1) < 1e-9 && strehl < c.out("strehlNoAo"),
     };
   },
 });
