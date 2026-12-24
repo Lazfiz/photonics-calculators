@@ -305,6 +305,10 @@ import microBend from "./fiber-optics/micro-bend";
 import modeCoupling from "./fiber-optics/mode-coupling";
 import nonzeroDispersion from "./fiber-optics/nonzero-dispersion";
 import rareEarthDoped from "./fiber-optics/rare-earth-doped";
+import deconvolution from "./imaging/deconvolution";
+import spectralUnmixing from "./imaging/spectral-unmixing";
+import opticalSectioningThickness from "./imaging/optical-sectioning-thickness";
+import registration from "./imaging/registration";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -380,6 +384,7 @@ export const examples: readonly WorkedExample[] = [
   hermiteGaussian, solidStateLaserResonator, injectionLocking, supercontinuum, thinDiskLaser, giresTournois,
   infraredHazard, eyeSafeWavelength, thermalVsPhotochemical, thermalLensHazard,
   dispersionMap, microBend, modeCoupling, nonzeroDispersion, rareEarthDoped,
+  deconvolution, spectralUnmixing, opticalSectioningThickness, registration,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
