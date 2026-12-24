@@ -269,6 +269,11 @@ import fcs from "./imaging/fcs";
 import expansionMicroscopy from "./imaging/expansion-microscopy";
 import computerGeneratedHolography from "./imaging/computer-generated-holography";
 import lightField from "./imaging/light-field";
+import nonlinearCrystals from "./materials/nonlinear-crystals";
+import xRayOptics from "./materials/x-ray-optics";
+import ramanScattering from "./materials/raman-scattering";
+import heatCapacity from "./materials/heat-capacity";
+import polymerOptics from "./materials/polymer-optics";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -336,6 +341,7 @@ export const examples: readonly WorkedExample[] = [
   fiberBandwidth, fiberCoupler, fiberLaser, photonicCrystal, wdmCoupler,
   fourierTransform, opticalPathLength, jacquinot, penetrationDepth, terahertzSpectroscopy,
   structuredIllumination, fcs, expansionMicroscopy, computerGeneratedHolography, lightField,
+  nonlinearCrystals, xRayOptics, ramanScattering, heatCapacity, polymerOptics,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
