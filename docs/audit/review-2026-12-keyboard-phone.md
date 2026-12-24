@@ -18,7 +18,7 @@ axe-core found nothing before or after the changes. The other checks did.
 | K5 | All line charts | The arrow keys that read the values can be taken by a screen reader, because the chart was an image to it | `role="application"` |
 | K6 | 4 pages with repeated fields (stages, channels, endmembers, lens elements) | "Laser (nm)" three times, without the channel | Named groups |
 | K7 | 9 pages | Table columns touched on a phone, one also on a desktop: "1.0000.0001.0000" was the worst, on `/polarization/jones-calculus` | A minimum gap in every table |
-| K8 | 5 pages at 320 px | The page or a card scrolled or ran out sideways | Wraps |
+| K8 | 6 pages at 320 px: `/about`, `/thin-film/spectrophotometry`, `/materials/chromatic-dispersion`, and in polarization `mueller-matrix`, `jones-chain`, `jones-calculus` | The page scrolled sideways, or a value left its card | Wraps |
 | K9 | `/wave-optics/optical-parametric-oscillator`, `/polarization/polarization-scrambling`, `/materials/nonlinear-index`, `/spectroscopy/lambert-beer-law` | Number fields too narrow for their own default value | Fewer columns |
 
 `tests/screen-reader-names.test.ts` keeps K1 to K4 from coming back. No formula, default, reference value or tolerance changed.
