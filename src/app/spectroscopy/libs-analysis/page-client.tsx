@@ -98,7 +98,7 @@ export default function LibsAnalysisPage() {
 
       <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Element presets">
         {elements.map(([name, m, x, u]) => (
-          <button key={name} onClick={() => { setMass(m); setChi(x); setURatio(+u.toPrecision(6)); }} className={chip(mass === m && chi === x)}>
+          <button key={name} onClick={() => { setMass(m); setChi(x); setURatio(+u.toPrecision(6)); }} aria-pressed={mass === m && chi === x} className={chip(mass === m && chi === x)}>
             {name}
           </button>
         ))}

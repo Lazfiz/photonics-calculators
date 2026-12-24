@@ -66,8 +66,8 @@ export default function CalculatorShell({ href, children, maxWidthClassName = "m
                 </li>
               </ol>
             </nav>
-            <div className="flex items-start justify-between gap-3 sm:gap-4">
-              <h1 className="eng font-mono text-xl font-bold leading-tight tracking-[-0.01em] text-legend sm:text-3xl">{title}</h1>
+            <div className="flex items-start justify-between gap-3 max-[359px]:flex-wrap sm:gap-4">
+              <h1 className="eng min-w-0 break-words font-mono text-xl font-bold leading-tight tracking-[-0.01em] text-legend sm:text-3xl">{title}</h1>
               <ShareButton />
             </div>
             <p className="mt-2 max-w-3xl text-sm leading-relaxed text-legend-2 sm:text-base">{calculator.lede ?? calculator.description}</p>

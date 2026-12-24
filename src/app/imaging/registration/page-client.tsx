@@ -84,7 +84,7 @@ export default function RegistrationPage() {
     <>
       <div role="group" aria-label="Transform model" className="flex flex-wrap gap-2 mb-4">
         {MODELS.map((m) => (
-          <button key={m} onClick={() => setModel(m)} className={buttonClass(model === m)}>{MODEL_LABELS[m]} · {TRANSFORM_DOF[m]} DOF</button>
+          <button key={m} onClick={() => setModel(m)} aria-pressed={model === m} className={buttonClass(model === m)}>{MODEL_LABELS[m]} · {TRANSFORM_DOF[m]} DOF</button>
         ))}
       </div>
 

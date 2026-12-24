@@ -149,7 +149,7 @@ export default function SimultaneousMulticolorPage() {
         <h2 className="text-lg font-semibold mb-3">Channels</h2>
         <div className="grid gap-3 sm:grid-cols-4">
           {channels.map((c, i) => (
-            <div key={i} className="bg-raised rounded p-3" style={{ borderLeft: `3px solid ${COLORS[i]}` }}>
+            <div key={i} role="group" aria-label={`Channel ${i + 1}`} className="bg-raised rounded p-3" style={{ borderLeft: `3px solid ${COLORS[i]}` }}>
               <p className="text-sm font-medium mb-2">Channel {i + 1}</p>
               <label className="block text-xs text-legend-2">Fluorophore
                 <select value={c.dye} onChange={(e) => update(i, { dye: e.target.value })} className={field}>

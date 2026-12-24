@@ -66,7 +66,7 @@ export default function ABCDMatrixPage() {
           const lo = el.kind === "interface" ? 1 : el.kind === "space" ? 0 : -LEN;
           const hi = el.kind === "interface" ? 5 : LEN;
           return (
-            <div key={i} className="flex flex-wrap gap-2 items-end bg-module border border-seam rounded-lg p-4">
+            <div key={i} role="group" aria-label={`Element ${i + 1}`} className="flex flex-wrap gap-2 items-end bg-module border border-seam rounded-lg p-4">
               <label className="flex-1 min-w-[10rem]">
                 <span className="text-xs text-legend-3">Element {i + 1}</span>
                 <select value={el.kind} onChange={(e) => changeKind(i, e.target.value as Kind)} className="w-full bg-raised border border-legend-3/35 rounded px-2 py-1 text-legend text-sm mt-1">

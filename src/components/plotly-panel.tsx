@@ -4,6 +4,7 @@ import type { PlotParams } from "react-plotly.js";
 import { PlotlyChart } from "./plotly-chart";
 import { chartBoxClass } from "./chart-placeholder";
 import { SCOPE } from "./chart-colors";
+import { chartName } from "./chart-axes";
 
 interface PlotlyPanelProps {
   data: Record<string, unknown>[];
@@ -54,10 +55,19 @@ function exportButtons(title?: string) {
   ];
 }
 
+/** The chart's name for a screen reader, from the title or the layout's titles (a string or `{ text }`). */
+function plotlyName(title: string | undefined, layout: Record<string, unknown>): string {
+  const text = (box: unknown) => {
+    const t = (box as { title?: unknown } | undefined)?.title;
+    return typeof t === "string" ? t : String((t as { text?: unknown } | undefined)?.text ?? "");
+  };
+  return chartName(title || text(layout), text(layout.xaxis), text(layout.yaxis));
+}
+
 /** A Plotly chart (heatmap, 3-D, polar) in the chart card, with the site's dark defaults and the export buttons. */
 export default function PlotlyPanel({ data, layout = {}, config = {}, title, className = "", bare = false }: PlotlyPanelProps) {
   return (
-    <div className={chartBoxClass(className, bare)}>
+    <div className={chartBoxClass(className, bare)} role="group" aria-label={plotlyName(title, layout)}>
       {title ? <h2 className="mb-3 font-mono text-base font-bold text-legend">{title}</h2> : null}
       <PlotlyChart
         data={data as PlotParams["data"]}

@@ -77,7 +77,7 @@ export default function DenoisingAlgorithmsPage() {
 
       <div role="group" aria-label="Filter" className="flex flex-wrap gap-2 mb-4">
         {FILTERS.map((f) => (
-          <button key={f} onClick={() => setFilter(f)} className={buttonClass(filter === f)}>{FILTER_LABELS[f]}</button>
+          <button key={f} onClick={() => setFilter(f)} aria-pressed={filter === f} className={buttonClass(filter === f)}>{FILTER_LABELS[f]}</button>
         ))}
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">

@@ -97,9 +97,9 @@ export default function LidarSafetyPage() {
   return (
     <>
       <LaserSafetyDisclaimer />
-      <div className="mb-5 flex flex-wrap gap-2">
+      <div role="group" aria-label="Wavelength presets" className="mb-5 flex flex-wrap gap-2">
         {presets.map(([nm, name]) => (
-          <button key={nm} type="button" onClick={() => setWavelength(nm)} className={chip(wavelength === nm)}>
+          <button key={nm} type="button" onClick={() => setWavelength(nm)} aria-pressed={wavelength === nm} className={chip(wavelength === nm)}>
             {name}
           </button>
         ))}

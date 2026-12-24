@@ -225,3 +225,9 @@ export function fileStem(text: string): string {
   const stem = text.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
   return stem || "chart";
 }
+
+/** What a screen reader calls a chart: its title, else its axes. Plotly's markup (`n<sub>2</sub>`) is dropped. */
+export function chartName(title: string | undefined, xLabel: string, yLabel: string): string {
+  const axes = xLabel && yLabel ? `${yLabel} versus ${xLabel}` : yLabel || xLabel;
+  return (title || axes).replace(/<[^>]*>/g, "").trim() || "Chart";
+}

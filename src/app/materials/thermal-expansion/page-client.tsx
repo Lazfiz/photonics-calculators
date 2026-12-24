@@ -142,7 +142,10 @@ export default function ThermalExpansionPage() {
             {materials.map((m, i) => (
               <tr key={i} className={`border-b border-seam/50 hover:bg-module/50 cursor-pointer ${selected === m.name && alpha === m.ppm ? "bg-screen/40" : ""}`}
                 onClick={() => { setSelected(m.name); setAlpha(m.ppm); }}>
-                <td className="py-2 px-3 font-medium">{m.name}</td>
+                <td className="py-2 px-3 font-medium">
+                  {/* The row takes the mouse, this button the keyboard and the screen reader; its click bubbles to the row. */}
+                  <button type="button" aria-pressed={selected === m.name && alpha === m.ppm} className="py-0.5 text-left focus-visible:outline-2 focus-visible:outline-phosphor">{m.name}</button>
+                </td>
                 <td className="py-2 px-3 text-legend-2">{m.type}</td>
                 <td className="py-2 px-3 text-right font-mono text-legend">{m.ppm}</td>
                 <td className="py-2 px-3 text-legend-3">{m.notes}</td>

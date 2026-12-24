@@ -103,37 +103,37 @@ export default function LambertBeerLawPage() {
         <div className="flex flex-wrap gap-2">
           {solve === "c"
             ? absorbancePresets.map((preset) => (
-                <button key={`a-${preset}`} onClick={() => setAbsorbance(preset)} className={chip(absorbanceIn === preset, "border-phosphor-dim bg-phosphor/10 text-phosphor")}>
+                <button key={`a-${preset}`} onClick={() => setAbsorbance(preset)} aria-pressed={absorbanceIn === preset} className={chip(absorbanceIn === preset, "border-phosphor-dim bg-phosphor/10 text-phosphor")}>
                   A = {preset}
                 </button>
               ))
             : concentrationPresets.map((preset) => (
-                <button key={`c-${preset}`} onClick={() => setConcentration(preset)} className={chip(concentrationIn === preset, "border-phosphor-dim bg-phosphor/10 text-phosphor")}>
+                <button key={`c-${preset}`} onClick={() => setConcentration(preset)} aria-pressed={concentrationIn === preset} className={chip(concentrationIn === preset, "border-phosphor-dim bg-phosphor/10 text-phosphor")}>
                   c = {fmtConc(preset)}
                 </button>
               ))}
         </div>
         <div className="flex flex-wrap gap-2">
           {pathPresets.map((preset) => (
-            <button key={`l-${preset}`} onClick={() => setPathLength(preset)} className={chip(pathLength === preset, "border-phosphor-dim bg-phosphor/10 text-phosphor")}>
+            <button key={`l-${preset}`} onClick={() => setPathLength(preset)} aria-pressed={pathLength === preset} className={chip(pathLength === preset, "border-phosphor-dim bg-phosphor/10 text-phosphor")}>
               l = {preset} cm
             </button>
           ))}
           {solve === "eps"
             ? absorbancePresets.map((preset) => (
-                <button key={`a-${preset}`} onClick={() => setAbsorbance(preset)} className={chip(absorbanceIn === preset, "border-phosphor-dim bg-phosphor/10 text-phosphor")}>
+                <button key={`a-${preset}`} onClick={() => setAbsorbance(preset)} aria-pressed={absorbanceIn === preset} className={chip(absorbanceIn === preset, "border-phosphor-dim bg-phosphor/10 text-phosphor")}>
                   A = {preset}
                 </button>
               ))
             : epsilonPresets.map((preset) => (
-                <button key={`e-${preset}`} onClick={() => setExtinctionCoeff(preset)} className={chip(extinctionCoeffIn === preset, "border-phosphor-dim bg-phosphor/10 text-phosphor")}>
+                <button key={`e-${preset}`} onClick={() => setExtinctionCoeff(preset)} aria-pressed={extinctionCoeffIn === preset} className={chip(extinctionCoeffIn === preset, "border-phosphor-dim bg-phosphor/10 text-phosphor")}>
                   ε = {preset.toLocaleString()}
                 </button>
               ))}
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+      <div className="grid gap-4 sm:grid-cols-2 mb-8">
         {solve !== "A" && (
           <InputSlider label="Measured absorbance A" value={absorbanceRaw} onChange={setAbsorbance} min={0} max={A_MAX} step={0.01} />
         )}

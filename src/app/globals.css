@@ -118,6 +118,11 @@ html[data-url-state="pending"] [data-url-state-target] {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+
+  /* Neighbouring columns never touch when a table is squeezed on a phone; a page's own px-/pr- utility wins. */
+  :is(th, td):not(:last-child) {
+    padding-right: 0.5rem;
+  }
 }
 
 /* Preflight sets sub/sup to 75 %, which is 9–10.5 px in the text-xs/text-sm formulas: keep them legible on phones. */

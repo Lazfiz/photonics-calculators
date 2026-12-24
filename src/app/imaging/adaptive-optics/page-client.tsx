@@ -67,7 +67,7 @@ export default function AdaptiveOpticsPage() {
           <ValidatedNumberInput label="Actuators (or segments) across the pupil" value={actuatorsRaw} onChange={setActuators} min={1} max={200} step="any" />
           <div role="group" aria-label="Deformable mirror type" className="flex flex-wrap gap-2">
             {DM_TYPES.map((t) => (
-              <button key={t} onClick={() => setDmType(t)} className={buttonClass(dmType === t)}>{DM_LABELS[t]}</button>
+              <button key={t} onClick={() => setDmType(t)} aria-pressed={dmType === t} className={buttonClass(dmType === t)}>{DM_LABELS[t]}</button>
             ))}
           </div>
           <ValidatedNumberInput label="DM stroke, surface peak-to-valley (µm)" value={strokeRaw} onChange={setStroke} min={0} max={100} step="any" />

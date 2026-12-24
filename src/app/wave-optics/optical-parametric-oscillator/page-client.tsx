@@ -121,7 +121,7 @@ export default function OPOCalculator() {
             <ValidatedNumberInput label="d_eff (pm/V)" value={dEff} onChange={setDEff} min={0.01} max={100} />
 
             <p className="text-xs text-legend-3 mb-2">Refractive Indices</p>
-            <div className="grid grid-cols-3 gap-2 mb-3">
+            <div className="grid gap-2 mb-3 sm:grid-cols-3 md:grid-cols-1">
               <ValidatedNumberInput label="nₚ" value={nPump} onChange={setNPump} min={1} max={5} />
               <ValidatedNumberInput label="nₛ" value={nSignal} onChange={setNSignal} min={1} max={5} />
               <ValidatedNumberInput label="nᵢ" value={nIdler} onChange={setNIdler} min={1} max={5} />

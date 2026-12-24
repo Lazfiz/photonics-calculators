@@ -105,7 +105,7 @@ export default function SpectralLineBroadeningPage() {
         <>
           <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Mass presets">
             {massPresets.map(([name, mass]) => (
-              <button key={name} onClick={() => setMolecularMass(mass)} className={chip(molecularMass === mass)}>
+              <button key={name} onClick={() => setMolecularMass(mass)} aria-pressed={molecularMass === mass} className={chip(molecularMass === mass)}>
                 {name} {mass} u
               </button>
             ))}

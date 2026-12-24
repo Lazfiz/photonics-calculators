@@ -39,7 +39,7 @@ function PlainCard({ label, value, subtext, status }: Pick<ResultCardProps, "lab
   return (
     <div className="card p-4" role="group" aria-label={`${label}: ${value}`}>
       <p className="font-mono text-[13px] text-legend-2">{label}</p>
-      <p className={`font-mono text-xl font-bold tabular-nums ${ink}`}>
+      <p className={`break-words font-mono text-xl font-bold tabular-nums ${ink}`}>
         {state === "warn" && <WarningIcon className="mr-1.5" />}
         {value}
       </p>

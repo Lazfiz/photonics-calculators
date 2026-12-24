@@ -6,7 +6,7 @@ import { useElementWidth } from "@/hooks/use-element-width";
 import ChartLegend, { type LegendItem } from "./chart-legend";
 import { ChartActions, ChartHover, type HoverSeries } from "./chart-hover";
 import {
-  LOG_FLOOR, PALETTE, TICK_FONT, dashArray, flatRange, formatTick, formatValue, labelStride, labelWidth, niceTicks, plotValue, splitAtGaps,
+  LOG_FLOOR, PALETTE, TICK_FONT, chartName, dashArray, flatRange, formatTick, formatValue, labelStride, labelWidth, niceTicks, plotValue, splitAtGaps,
   tickCount, xCategories,
 } from "./chart-axes";
 // Shared Plotly wrapper to prevent double-bundling
@@ -236,14 +236,15 @@ function ChartBody({ data, layout, w, title }: { data: Trace[]; layout: Record<s
     xLabel, yLabel: hasDualY ? "" : yLabel, // two y axes: a long-format "y" column holds both
   });
 
-  const actions = <ChartActions svgRef={svgRef} title={title} legend={showLegend ? legendItems : []} csv={csv} />;
+  const name = chartName(title || axisTitle(layout), xLabel, yLabel);
+  const actions = <ChartActions svgRef={svgRef} title={title} name={name} legend={showLegend ? legendItems : []} csv={csv} />;
   return (
     <>
       {heading ? <div className="mb-2 flex items-start justify-between gap-3">{heading}{actions}</div> : null}
       <div className="relative">
       {heading ? null : <div className="absolute right-0 top-0 z-10">{actions}</div>}
-      <svg ref={svgRef} viewBox={`0 0 ${w} ${h}`} className="block w-full h-auto overflow-visible" role="img" aria-label={title || "Chart"}>
-        <title>{title || "Chart"}</title>
+      <svg ref={svgRef} viewBox={`0 0 ${w} ${h}`} className="block w-full h-auto overflow-visible" role="img" aria-label={name}>
+        <title>{name}</title>
         <desc>{xLabel ? `${xLabel} vs ${yLabel}` : "Data visualization"}</desc>
         <defs>
           <clipPath id={clipId}>
@@ -346,7 +347,7 @@ function ChartBody({ data, layout, w, title }: { data: Trace[]; layout: Record<s
           })}
         </g>
       </svg>
-      <ChartHover series={hoverSeries} box={{ left: ml, top: mt, width: plotW, height: plotH }} w={w} h={h} xLabel={xLabel} />
+      <ChartHover series={hoverSeries} box={{ left: ml, top: mt, width: plotW, height: plotH }} w={w} h={h} xLabel={xLabel} name={name} />
       </div>
       {showLegend && <ChartLegend items={legendItems} />}
     </>
