@@ -12,13 +12,13 @@ import {
 } from "../../../physics/laser-safety/filter-heating";
 
 export default function ThermalLensHazardPage() {
-  const [power, setPower] = useURLState("power", 2000, { min: 0 }); // mW
-  const [beamDiameter, setBeamDiameter] = useURLState("beamDiameter", 5, { min: 0.001 }); // mm, 1/e²
+  const [power, setPower] = useURLState("power", 2000, { min: 0, max: 1e9 }); // mW
+  const [beamDiameter, setBeamDiameter] = useURLState("beamDiameter", 5, { min: 0.001, max: 1e4 }); // mm, 1/e²
   const [exposureTime, setExposureTime] = useURLState("exposureTime", 5, { min: 1e-9, max: 30000 }); // s
   const [materialKey, setMaterialKey] = useURLState("material", "polycarbonate");
   const [absorption, setAbsorption] = useURLState("absorption", 0.95, { min: 0, max: 1 }); // fraction of the incident power
   const [depositionKey, setDepositionKey] = useURLState("deposition", "surface");
-  const [thickness, setThickness] = useURLState("thickness", 3, { min: 0.01 }); // mm
+  const [thickness, setThickness] = useURLState("thickness", 3, { min: 0.01, max: 1000 }); // mm
 
   // Gaussian beam heating an insulated plate: src/physics/laser-safety/filter-heating.ts. SI inside.
   const key: FilterMaterialKey = Object.hasOwn(FILTER_MATERIALS, materialKey) ? (materialKey as FilterMaterialKey) : "polycarbonate";
@@ -54,8 +54,8 @@ export default function ThermalLensHazardPage() {
     <>
       <LaserSafetyDisclaimer />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ValidatedNumberInput label="Laser power on the filter (mW)" value={power} onChange={setPower} min={0} step="any" />
-        <ValidatedNumberInput label="Beam diameter on the filter, 1/e² (mm)" value={beamDiameter} onChange={setBeamDiameter} min={0.001} step="any" />
+        <ValidatedNumberInput label="Laser power on the filter (mW)" value={power} onChange={setPower} min={0} max={1e9} step="any" />
+        <ValidatedNumberInput label="Beam diameter on the filter, 1/e² (mm)" value={beamDiameter} onChange={setBeamDiameter} min={0.001} max={1e4} step="any" />
         <div>
           <ValidatedNumberInput label="Exposure time (s)" value={exposureTime} onChange={setExposureTime} min={1e-9} max={30000} step="any" />
           <p className="text-xs text-legend-3 mt-2">EN 207 tests eyewear against a CW beam for 5 s (50 pulses for pulsed lasers).</p>
@@ -84,7 +84,7 @@ export default function ThermalLensHazardPage() {
             <option value="volume">evenly through the thickness (weak absorber)</option>
           </select>
         </label>
-        <ValidatedNumberInput label="Thickness (mm)" value={thickness} onChange={setThickness} min={0.01} step="any" />
+        <ValidatedNumberInput label="Thickness (mm)" value={thickness} onChange={setThickness} min={0.01} max={1000} step="any" />
       </div>
 
       {Number.isFinite(dT) ? (

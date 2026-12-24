@@ -14,8 +14,8 @@ import {
 
 export default function InfraredHazardPage() {
   const [wavelength, setWavelength] = useURLState("wavelength", 10600, { min: 180, max: 1000000 }); // nm
-  const [power, setPower] = useURLState("power", 10, { min: 0 }); // W
-  const [beamDiameter, setBeamDiameter] = useURLState("beamDiameter", 5, { min: 0.01 }); // mm, 1/e²
+  const [power, setPower] = useURLState("power", 10, { min: 0, max: 1e12 }); // W
+  const [beamDiameter, setBeamDiameter] = useURLState("beamDiameter", 5, { min: 0.01, max: 1e6 }); // mm, 1/e²
   const [exposureTime, setExposureTime] = useURLState("exposureTime", 10, { min: 1e-9, max: 30000 }); // s
 
   // ICNIRP 2013 eye limits: src/physics/laser-safety/eye-exposure-limits.ts. SI inside.
@@ -46,8 +46,8 @@ export default function InfraredHazardPage() {
       <LaserSafetyDisclaimer />
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={180} max={1000000} step="any" />
-        <ValidatedNumberInput label="Power (W)" value={power} onChange={setPower} min={0} step="any" />
-        <ValidatedNumberInput label="Beam Diameter, 1/e² (mm)" value={beamDiameter} onChange={setBeamDiameter} min={0.01} step="any" />
+        <ValidatedNumberInput label="Power (W)" value={power} onChange={setPower} min={0} max={1e12} step="any" />
+        <ValidatedNumberInput label="Beam Diameter, 1/e² (mm)" value={beamDiameter} onChange={setBeamDiameter} min={0.01} max={1e6} step="any" />
         <ValidatedNumberInput label="Exposure Time (s)" value={exposureTime} onChange={setExposureTime} min={1e-9} max={30000} step="any" />
       </div>
 

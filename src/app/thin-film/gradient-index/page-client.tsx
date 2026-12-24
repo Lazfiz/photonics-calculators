@@ -9,13 +9,13 @@ import { GRADED_MAX_SUBLAYERS, gradedIndexAt, gradedStack, gradedSublayersResolv
 import { stackResponse } from "../../../physics/thin-film/transfer-matrix";
 
 export default function GradientIndexPage() {
-  const [nSub, setNSub] = useURLState("nSub", 1.52, { min: 0.1 });
-  const [nInc, setNInc] = useURLState("nInc", 1.0, { min: 0.1 });
-  const [nSurface, setNSurface] = useURLState("nSurface", 1.1, { min: 0.1 });
-  const [thickness, setThickness] = useURLState("thickness", 500, { min: 1 });
+  const [nSub, setNSub] = useURLState("nSub", 1.52, { min: 0.1, max: 10 });
+  const [nInc, setNInc] = useURLState("nInc", 1.0, { min: 0.1, max: 10 });
+  const [nSurface, setNSurface] = useURLState("nSurface", 1.1, { min: 0.1, max: 10 });
+  const [thickness, setThickness] = useURLState("thickness", 500, { min: 1, max: 1e6 });
   const [profileRaw, setProfile] = useURLState("profile", "cosine");
   const profile: GradedProfile = profileRaw === "linear" || profileRaw === "exponential" ? profileRaw : "cosine";
-  const [designWl, setDesignWl] = useURLState("designWl", 550, { min: 1 });
+  const [designWl, setDesignWl] = useURLState("designWl", 550, { min: 1, max: 20000 });
 
   const tmm = useMemo(() => {
     // Staircase of homogeneous sublayers, sized for the shortest plotted wavelength (0.5 λ).
@@ -61,11 +61,11 @@ export default function GradientIndexPage() {
     <>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <ValidatedNumberInput label={<>n<sub>substrate</sub></>} value={nSub} onChange={setNSub} min={0.1} step="0.01" />
-        <ValidatedNumberInput label={<>n<sub>incident</sub></>} value={nInc} onChange={setNInc} min={0.1} step="0.01" />
-        <ValidatedNumberInput label={<>n<sub>surface</sub></>} value={nSurface} onChange={setNSurface} min={0.1} step="0.01" />
-        <ValidatedNumberInput label="Thickness (nm)" value={thickness} onChange={setThickness} min={1} />
-        <ValidatedNumberInput label="Design λ (nm)" value={designWl} onChange={setDesignWl} min={1} />
+        <ValidatedNumberInput label={<>n<sub>substrate</sub></>} value={nSub} onChange={setNSub} min={0.1} max={10} step="0.01" />
+        <ValidatedNumberInput label={<>n<sub>incident</sub></>} value={nInc} onChange={setNInc} min={0.1} max={10} step="0.01" />
+        <ValidatedNumberInput label={<>n<sub>surface</sub></>} value={nSurface} onChange={setNSurface} min={0.1} max={10} step="0.01" />
+        <ValidatedNumberInput label="Thickness (nm)" value={thickness} onChange={setThickness} min={1} max={1e6} />
+        <ValidatedNumberInput label="Design λ (nm)" value={designWl} onChange={setDesignWl} min={1} max={20000} />
         <label className="block rounded-lg border border-seam bg-module p-4"><span className="text-sm text-legend">Profile</span>
           <select value={profile} onChange={e => setProfile(e.target.value)} className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
             <option value="linear">Linear</option>

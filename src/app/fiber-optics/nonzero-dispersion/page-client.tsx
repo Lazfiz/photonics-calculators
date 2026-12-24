@@ -13,10 +13,10 @@ const PS_NM_KM = 1e-6, PS_NM2_KM = 1e3;
 
 export default function NonzeroDispersionPage() {
   const [wavelength, setWavelength] = useURLState("wavelength", 1550, { min: BAND_MIN, max: BAND_MAX }); // nm
-  const [length, setLength] = useURLState("length", 80, { min: 0.001 }); // km
+  const [length, setLength] = useURLState("length", 80, { min: 0.001, max: 5000 }); // km
   const [dispSlope, setDispSlope] = useURLState("dispSlope", 0.05, { min: -0.2, max: 0.2 }); // ps/(nm²·km)
   const [dispAt1550, setDispAt1550] = useURLState("dispAt1550", 4.5, { min: -20, max: 20 }); // ps/(nm·km), typical NZ-DSF+
-  const [channelSpacing, setChannelSpacing] = useURLState("channelSpacing", 100, { min: 1 }); // GHz
+  const [channelSpacing, setChannelSpacing] = useURLState("channelSpacing", 100, { min: 1, max: 1000 }); // GHz
 
   const valid = wavelength >= BAND_MIN && wavelength <= BAND_MAX && length > 0 && channelSpacing > 0;
 
@@ -57,10 +57,10 @@ export default function NonzeroDispersionPage() {
     <>
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={BAND_MIN} max={BAND_MAX} />
-        <ValidatedNumberInput label="Link Length (km)" value={length} onChange={setLength} min={0.001} />
+        <ValidatedNumberInput label="Link Length (km)" value={length} onChange={setLength} min={0.001} max={5000} />
         <ValidatedNumberInput label="D @ 1550 nm (ps/nm/km)" value={dispAt1550} onChange={setDispAt1550} min={-20} max={20} step="0.1" />
         <ValidatedNumberInput label="Dispersion Slope S (ps/nm²/km)" value={dispSlope} onChange={setDispSlope} min={-0.2} max={0.2} step="0.001" />
-        <ValidatedNumberInput label="Channel Spacing (GHz)" value={channelSpacing} onChange={setChannelSpacing} min={1} />
+        <ValidatedNumberInput label="Channel Spacing (GHz)" value={channelSpacing} onChange={setChannelSpacing} min={1} max={1000} />
       </div>
 
       {fwmRisk && (
