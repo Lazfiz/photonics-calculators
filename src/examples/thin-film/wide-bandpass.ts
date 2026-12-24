@@ -13,7 +13,7 @@ export default defineExample({
       `The design wavelengths are ${c.output("frontLambda0")} for the front stack and ${c.output("backLambda0")} for the back one.`,
       `The filter is half open at ${c.output("passbandShort", 4)} and ${c.output("passbandLong", 4)}, so the band is ${c.output("width")} wide instead of 80 nm.`,
       "The 510 and 590 nm are the edges of an endless stack. Twelve periods have softer flanks that reach into the band by about 7 nm on each side. Moving both stacks outward by that much restores the width.",
-      `Inside the band the mean transmittance is ${c.output("meanTransmittance")}, because ripples remain and the flanks count too. Adapted outer layers smooth the ripples, and they are the usual next step.`,
+      `Inside the band the mean transmittance is ${c.output("meanTransmittance")}, because ripples remain and the flanks count too. One ripple near the long edge even dips just below one half. Adapted outer layers smooth the ripples, and they are the usual next step.`,
     ];
   },
   check(c) {

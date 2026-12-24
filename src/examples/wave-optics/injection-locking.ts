@@ -8,7 +8,7 @@ export default defineExample({
     "A laser diode of 100 mW should take over the frequency of a stable master laser. 1 mW of master light is matched into its mode. The diode has a linewidth enhancement factor of 3 " +
     "and runs 2 GHz above the master. Does it lock?",
   inputs: { masterPower: 1, slavePower: 100, alpha: 3, detuning: -2 },
-  results: ["lowerEdge", "upperEdge", "width", "locked"],
+  results: ["lowerEdge", "upperEdge", "width", ["locked", 1]],
   steps(c) {
     return [
       `The injected light is ${c.output("injectionRatioDb")} relative to the output.`,

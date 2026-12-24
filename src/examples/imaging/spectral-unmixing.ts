@@ -17,10 +17,10 @@ export default defineExample({
     ];
   },
   check(c) {
-    const floor = (x: number) => 100 * Math.sqrt(x / 5000);
+    const floor = (x: number) => 100 * Math.sqrt((x * (1 - x)) / 5000);
     return {
       text:
-        `If the spectra did not overlap at all, counting noise alone would leave √(share/5000): ${c.value(floor(0.6), "%")}, ${c.value(floor(0.3), "%")} and ${c.value(floor(0.1), "%")}. ` +
+        `If the spectra did not overlap at all, counting noise alone would leave √(p(1 − p)/5000) for a share p: ${c.value(floor(0.6), "%")}, ${c.value(floor(0.3), "%")} and ${c.value(floor(0.1), "%")}. ` +
         `The calculated errors must be larger. They are ${c.value(c.out("sigma1") / floor(0.6), "")}, ${c.value(c.out("sigma2") / floor(0.3), "")} and ${c.value(c.out("sigma3") / floor(0.1), "")} times as large, most for the pair that overlaps.`,
       pass:
         c.out("sigma1") > floor(0.6) && c.out("sigma3") > floor(0.1) && c.out("sigma2") / floor(0.3) > c.out("sigma3") / floor(0.1) &&

@@ -22,7 +22,7 @@ export default defineExample({
     const net = (10 * 4) / 1.07;
     return {
       text:
-        `Four bits per symbol at 10 Gbaud, less the 7 % overhead, are ${c.value(net, "Gb/s")}. In 16QAM the neighbours lie √(SNR/5) = ${c.value(x, "")} noise units away. ` +
+        `Four bits per symbol at 10 Gbaud, less the 7 % overhead, are ${c.value(net, "Gb/s")}. In 16QAM the border to the next symbol lies √(SNR/5) = ${c.value(x, "")} noise units away. ` +
         `Three quarters of that tail probability are ${c.value(0.75 * q, "", 2)} errors per bit.`,
       pass: Math.abs(net / c.out("netRate") - 1) < 1e-9 && Math.abs((0.75 * q) / c.out("uncodedBer") - 1) < 0.05,
     };

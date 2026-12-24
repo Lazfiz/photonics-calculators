@@ -7,7 +7,7 @@ export default defineExample({
     "A lamp reflector should send the visible light forward and let the heat out through the back. The mirror must reflect 400 to 700 nm and pass 800 to 1200 nm. " +
     "It is made of layers with indices of 2.35 and 1.45, with ten periods in each stack.",
   inputs: { nH: 2.35, nL: 1.45, pairs: 10 },
-  results: ["meanReflectance", "minReflectance", "meanTransmittance", "layerCount"],
+  results: ["meanReflectance", "minReflectance", "meanTransmittance", ["layerCount", 2]],
   steps(c) {
     return [
       `One quarter-wave stack is too narrow for the whole visible range. The design puts ${c.value(c.out("stackCount"), "stacks", 1)} on top of each other, ${c.value(c.out("layerCount"), "layers", 2)} in all.`,
