@@ -1129,6 +1129,18 @@ function squareRodMatrices(c2, M) {
   }
   return { xx, yy, xy: new Float64Array(n * n) };
 }
+var normalCache = /* @__PURE__ */ new Map();
+function normalTables(c2, lat, M) {
+  const centres = rodCentres(c2);
+  const key = `${c2.lattice} ${M} ${centres.join(" ")}`;
+  let tables = normalCache.get(key);
+  if (!tables) {
+    tables = normalField(lat, NORMAL_GRID, centres).map((g) => sampledTable(g, NORMAL_GRID, M));
+    if (normalCache.size >= 32) normalCache.clear();
+    normalCache.set(key, tables);
+  }
+  return tables;
+}
 var teCache = /* @__PURE__ */ new WeakMap();
 function teMatrices(eps) {
   const cached = teCache.get(eps);
@@ -1142,7 +1154,7 @@ function teMatrices(eps) {
   if (4 * M >= NORMAL_GRID) throw new RangeError(`M must be below ${NORMAL_GRID / 4} for TE, got ${M}`);
   const inverse = invertSpd(toeplitzFromTable(structureTable(c2, lat, M, 1 / c2.epsIn, 1 / c2.epsOut), M), n);
   const delta = epsilon.map((v, i) => v - inverse[i]);
-  const [cos, sin] = normalField(lat, NORMAL_GRID, rodCentres(c2)).map((g) => symmetricProduct(delta, toeplitzFromTable(sampledTable(g, NORMAL_GRID, M), M), n));
+  const [cos, sin] = normalTables(c2, lat, M).map((table) => symmetricProduct(delta, toeplitzFromTable(table, M), n));
   const mean = epsilon.map((v, i) => 0.5 * (v + inverse[i]));
   const te = invertBlocks(mean.map((v, i) => v - cos[i]), sin.map((v) => -v), mean.map((v, i) => v + cos[i]), n);
   teCache.set(eps, te);
@@ -2680,6 +2692,7 @@ var DEFAULT_STATE = {
   }
 };
 var DEFAULT_DEFECT = { type: "cavity", radius: 0, size: 7 };
+var DEFAULT_EDGE = { spread: 0.32, rows: 7 };
 var DEFAULT_DESIGN = { lambdaNm: 1550, epsHigh: 12.095, epsLow: 1, pol: "TE", minNm: 50 };
 var DEFAULT_SHEET = { thickness: 0.6 };
 var LIMITS = {
@@ -2692,6 +2705,7 @@ var LIMITS = {
   omega: [5e-3, 1.5],
   inner: [0.05, 0.95],
   spread: [0.2, 0.45],
+  edgeRows: [5, 11],
   rows: [1, 32],
   thetaDeg: [0, 85],
   nRef: [1, 4],
@@ -2767,6 +2781,8 @@ function normaliseState(raw) {
   const shape = shapeOf(s, pick(s.lattice, ["square", "hex"], d.structure.lattice));
   const shaped = Object.keys(shape).length > 0;
   const size = de ? clamp(de.size, [5, 11], DEFAULT_DEFECT.size, true) : 0;
+  const ed = shape.arrangement === "six" && r.edge !== void 0 && r.edge !== null ? obj(r.edge) : null;
+  const edgeRows = ed ? clamp(ed.rows, LIMITS.edgeRows, DEFAULT_EDGE.rows, true) : 0;
   const vx = fl.voxel === null || fl.voxel === void 0 ? null : obj(fl.voxel);
   const bm = obj(fl.beam);
   const sw = obj(fl.sweep);
@@ -2816,6 +2832,7 @@ function normaliseState(raw) {
       ...typeof sl.nExit === "number" && Number.isFinite(sl.nExit) ? { nExit: clamp(sl.nExit, LIMITS.nRef, d.slab.nRef) } : {}
     },
     ...de ? { defect: { type: pick(de.type, ["cavity", "guide"], DEFAULT_DEFECT.type), radius: clamp(de.radius, LIMITS.radius, DEFAULT_DEFECT.radius), size: size % 2 === 1 ? size : size - 1 } } : {},
+    ...ed ? { edge: { spread: clamp(ed.spread, LIMITS.spread, DEFAULT_EDGE.spread), rows: edgeRows % 2 === 1 ? edgeRows : edgeRows - 1 } } : {},
     ...ds ? {
       design: {
         lambdaNm: clamp(ds.lambdaNm, LIMITS.lambdaNm, DEFAULT_DESIGN.lambdaNm),
@@ -3866,24 +3883,42 @@ function basisRow(v, M) {
   };
 }
 
+// ../../packages/engine/src/edge.ts
+var TAU3 = 2 * Math.PI;
+var ROW = Math.sqrt(3) / 2;
+
 // ../../packages/engine/src/design.ts
 var DESIGN_FAMILIES = [
   { lattice: "hex", kind: "holes" },
   { lattice: "hex", kind: "rods" },
   { lattice: "square", kind: "holes" },
-  { lattice: "square", kind: "rods" }
+  { lattice: "square", kind: "rods" },
+  { lattice: "square", kind: "holes", shape: "square" },
+  { lattice: "square", kind: "rods", shape: "square" },
+  { lattice: "hex", kind: "holes", arrangement: "honeycomb" },
+  { lattice: "hex", kind: "rods", arrangement: "honeycomb" }
 ];
-var DESIGN_RADII = Array.from({ length: 45 }, (_, i) => (5 + i) / 100);
+var touching = (f) => touchingRadius(designStructure(f, { epsHigh: 1, epsLow: 1 }, 0));
+var designRadii = (f) => Array.from({ length: Math.ceil(100 * touching(f)) - 5 }, (_, i) => (5 + i) / 100);
+var DESIGN_SHAPES = DESIGN_FAMILIES.reduce((n, f) => n + designRadii(f).length, 0);
 var SCAN_M = 5;
 var SCAN_PER_SEGMENT = 10;
 var N_BANDS = 8;
 var MIN_WIDTH = 0.01;
+var SCAN_SLACK = 0.02;
 var designSpec = (state) => state.design ?? DEFAULT_DESIGN;
 var designPols = (pol) => pol === "both" ? ["TM", "TE"] : [pol];
 function designStructure(f, d, radius) {
   const hi = Math.max(d.epsHigh, d.epsLow);
   const lo = Math.min(d.epsHigh, d.epsLow);
-  return { lattice: f.lattice, radius, epsIn: f.kind === "rods" ? hi : lo, epsOut: f.kind === "rods" ? lo : hi };
+  return {
+    lattice: f.lattice,
+    radius,
+    epsIn: f.kind === "rods" ? hi : lo,
+    epsOut: f.kind === "rods" ? lo : hi,
+    ...f.shape ? { shape: f.shape } : {},
+    ...f.arrangement ? { arrangement: f.arrangement } : {}
+  };
 }
 function designColumn(f, d, radius, kernel = getKernel()) {
   const eps = inverseEpsilon(designStructure(f, d, radius), SCAN_M);
@@ -3906,7 +3941,7 @@ function designScan(state, opts = {}) {
   const kernel = opts.kernel ?? getKernel();
   const item = opts.item ?? direct;
   const d = designSpec(state);
-  const columns = DESIGN_FAMILIES.map((f, family) => DESIGN_RADII.map((r, i) => {
+  const columns = DESIGN_FAMILIES.map((f, family) => designRadii(f).map((r, i) => {
     const column = item(`f${family}r${i}`, () => designColumn(f, d, r, kernel));
     opts.onProgress?.({ family, column });
     return column;
@@ -3937,25 +3972,24 @@ function scannedGap(columns, pair2, r) {
   return { bottom, top };
 }
 var width = (g) => 2 * (g.top - g.bottom) / (g.top + g.bottom);
-var feature = (r) => Math.min(2 * r, 1 - 2 * r);
-var R0 = DESIGN_RADII[0];
-var R1 = DESIGN_RADII[DESIGN_RADII.length - 1];
-var FINE = Array.from({ length: 441 }, (_, i) => (50 + i) / 1e3);
-function shortlist(columns, d) {
+var feature = (f, r) => Math.min(2 * r, 2 * (touching(f) - r));
+var fineRadii = (columns) => Array.from({ length: 10 * (columns.length - 1) + 1 }, (_, i) => (50 + i) / 1e3);
+function shortlist(f, columns, d) {
   const js = Array.from({ length: N_BANDS - 1 }, (_, j) => j);
   const pairs = d.pol === "both" ? js.flatMap((TM) => js.map((TE) => ({ TM, TE }))) : js.map((j) => ({ [d.pol]: j }));
   let largest = null;
+  const fine = fineRadii(columns);
   const best = pairs.flatMap((pair2) => {
     if (!columns.some((c2) => {
       const g = scannedGap(columns, pair2, c2.radius);
       return g.top > g.bottom;
     })) return [];
     let found = null;
-    for (const radius of FINE) {
+    for (const radius of fine) {
       const g = scannedGap(columns, pair2, radius);
       const w = width(g);
       if (!(w > MIN_WIDTH)) continue;
-      const nm = feature(radius) * 0.5 * (g.bottom + g.top) * d.lambdaNm;
+      const nm = feature(f, radius) * 0.5 * (g.bottom + g.top) * d.lambdaNm;
       largest = Math.max(largest ?? 0, nm);
       if (nm >= d.minNm && (!found || w > found.width)) found = { pair: pair2, radius, width: w };
     }
@@ -3969,10 +4003,11 @@ function reach(columns, pair2, r0, omega, shift, sign) {
     return omega > g.bottom + shift.bottom && omega < g.top + shift.top;
   };
   const step = 2e-3 * sign;
+  const end = columns[sign > 0 ? columns.length - 1 : 0].radius;
   let a = r0;
   for (; ; ) {
     let b = a + step;
-    if (sign * (b - (sign > 0 ? R1 : R0)) > 0) return { radius: sign > 0 ? R1 : R0, open: true };
+    if (sign * (b - end) > 0) return { radius: end, open: true };
     if (inside(b)) {
       a = b;
       continue;
@@ -3986,6 +4021,10 @@ function reach(columns, pair2, r0, omega, shift, sign) {
   }
 }
 var designM = (state) => Math.min(state.M, 10);
+function refined(s, ends, M, kernel) {
+  const eps = inverseEpsilon(s, M);
+  return Math.max(...ends.map((e) => Math.abs(frequenciesAt(eps, e.k, e.pol, N_BANDS, kernel)[e.band] / e.omega - 1)));
+}
 function designFamily(family, columns, state, kernel = getKernel()) {
   const f = DESIGN_FAMILIES[family];
   const d = designSpec(state);
@@ -3995,9 +4034,13 @@ function designFamily(family, columns, state, kernel = getKernel()) {
     const s = designStructure(f, d, radius);
     const eps = inverseEpsilon(s, M);
     const gaps = {};
+    const ends = [];
     for (const pol of designPols(d.pol)) {
-      gaps[pol] = findGaps(path.k.map((k) => Array.from(frequenciesAt(eps, k, pol, N_BANDS, kernel)))).filter((g2) => g2.betweenBands[0] === pair2[pol] + 1);
+      const bands = path.k.map((k) => Array.from(frequenciesAt(eps, k, pol, N_BANDS, kernel)));
+      gaps[pol] = findGaps(bands).filter((g2) => g2.betweenBands[0] === pair2[pol] + 1);
       if (gaps[pol].length === 0) return null;
+      const { bottom, top } = gaps[pol][0];
+      ends.push({ pol, band: pair2[pol], omega: bottom, k: path.k[bands.findIndex((w) => w[pair2[pol]] === bottom)] }, { pol, band: pair2[pol] + 1, omega: top, k: path.k[bands.findIndex((w) => w[pair2[pol] + 1] === top)] });
     }
     const z = zoneCheck(s, M, gaps, kernel);
     const open = designPols(d.pol).map((pol) => z[pol][0]);
@@ -4008,19 +4051,22 @@ function designFamily(family, columns, state, kernel = getKernel()) {
       pathBottom: Math.max(...open.map((x) => x.pathBottom)),
       pathTop: Math.min(...open.map((x) => x.pathTop))
     };
-    return width(g) > MIN_WIDTH ? g : null;
+    return width(g) > MIN_WIDTH ? { g, ends } : null;
   };
-  const { best, largestFeatureNm } = shortlist(columns, d);
-  for (const { pair: pair2, radius: r } of best.slice(0, 3)) {
+  const { best, largestFeatureNm } = shortlist(f, columns, d);
+  let widest = null;
+  for (const { pair: pair2, radius: r, width: scanned } of best.slice(0, 3)) {
+    if (widest && scanned < widest.gapMidgap - SCAN_SLACK) break;
     let radius = r;
-    let g = solve(radius, pair2);
-    for (let i = 0; g && i < 3; i++) {
-      const least = d.minNm / (0.5 * (g.bottom + g.top) * d.lambdaNm);
-      if (feature(radius) >= least) break;
-      radius = radius > 0.25 ? Math.floor(1e4 * (0.5 - least / 2)) / 1e4 : Math.ceil(1e4 * (least / 2)) / 1e4;
-      g = solve(radius, pair2);
+    let found = solve(radius, pair2);
+    for (let i = 0; found && i < 3; i++) {
+      const least = d.minNm / (0.5 * (found.g.bottom + found.g.top) * d.lambdaNm);
+      if (feature(f, radius) >= least) break;
+      radius = radius > touching(f) / 2 ? Math.floor(1e4 * (touching(f) - least / 2)) / 1e4 : Math.ceil(1e4 * (least / 2)) / 1e4;
+      found = solve(radius, pair2);
     }
-    if (!g) continue;
+    if (!found) continue;
+    const { g, ends } = found;
     const a = Math.round(10 * 0.5 * (g.bottom + g.top) * d.lambdaNm) / 10;
     const omega = a / d.lambdaNm;
     const scan = scannedGap(columns, pair2, radius);
@@ -4028,28 +4074,26 @@ function designFamily(family, columns, state, kernel = getKernel()) {
     const down = reach(columns, pair2, radius, omega, shift, -1);
     const up = reach(columns, pair2, radius, omega, shift, 1);
     const bands = Object.fromEntries(designPols(d.pol).map((pol) => [pol, [pair2[pol] + 1, pair2[pol] + 2]]));
-    return {
+    const candidate = {
       ...f,
-      largestFeatureNm,
-      candidate: {
-        ...f,
-        structure: designStructure(f, d, radius),
-        bands,
-        ...g,
-        gapMidgap: width(g),
-        latticeConstantNm: a,
-        fromNm: a / g.top,
-        toNm: a / g.bottom,
-        radiusNm: radius * a,
-        radiusFromNm: down.radius * a,
-        radiusToNm: up.radius * a,
-        open: [down.open, up.open],
-        featureNm: feature(radius) * a,
-        change: Math.max(Math.abs(shift.bottom) / g.bottom, Math.abs(shift.top) / g.top)
-      }
+      structure: designStructure(f, d, radius),
+      bands,
+      ...g,
+      gapMidgap: width(g),
+      latticeConstantNm: a,
+      fromNm: a / g.top,
+      toNm: a / g.bottom,
+      radiusNm: radius * a,
+      radiusFromNm: down.radius * a,
+      radiusToNm: up.radius * a,
+      open: [down.open, up.open],
+      featureNm: feature(f, radius) * a,
+      change: isPlain(designStructure(f, d, radius)) ? Math.max(Math.abs(shift.bottom) / g.bottom, Math.abs(shift.top) / g.top) : refined(designStructure(f, d, radius), ends, M + 3, kernel)
     };
+    if (!widest || candidate.gapMidgap > widest.gapMidgap) widest = candidate;
+    if (isPlain(candidate.structure)) break;
   }
-  return { ...f, candidate: null, largestFeatureNm };
+  return { ...f, candidate: widest, largestFeatureNm };
 }
 function designTrust(best, M) {
   const model = {
@@ -4065,11 +4109,11 @@ function designTrust(best, M) {
     fillFactorRow(best.structure),
     {
       id: "design-conv",
-      label: "Gap edges, scan to final",
+      label: isPlain(best.structure) ? "Gap edges, scan to final" : `Gap edges, M = ${M} against ${M + 3}`,
       value: best.change,
       display: best.change.toExponential(1),
       level: level(best.change, 1e-3, 0.01),
-      detail: `largest relative change of the best crystal's gap edges from ${(2 * SCAN_M + 1) ** 2} to ${(2 * M + 1) ** 2} plane waves; green below 1e-3, amber below 1e-2`
+      detail: `largest relative change of the best crystal's gap edges from ${(2 * (isPlain(best.structure) ? SCAN_M : M) + 1) ** 2} to ${(2 * (isPlain(best.structure) ? M : M + 3) + 1) ** 2} plane waves; green below 1e-3, amber below 1e-2`
     },
     { id: "design-zone", label: "Gap over the whole zone", value: 0, display: "holds", level: "green", detail: "the band edges of every crystal listed were searched over the whole zone; gaps under 1 % are left out" },
     model
@@ -6321,6 +6365,9 @@ var presets_default = {
     "square-rods-tm-gap",
     "hex-holes-complete-gap",
     "hex-holes-te-gap",
+    "honeycomb-complete-gap",
+    "topological-six-rods",
+    "topological-edge",
     "measured-silicon-pores",
     "missing-rod-cavity",
     "missing-row-waveguide",
@@ -6382,18 +6429,18 @@ var square_rods_tm_gap_default = {
   sources: [
     {
       citation: "J. D. Joannopoulos, S. G. Johnson, J. N. Winn, R. D. Meade, Photonic Crystals: Molding the Flow of Light, 2nd ed. (Princeton University Press, 2008), ch. 5",
-      doi: null,
+      doi: "10.2307/j.ctvcm4gz9",
       url: null,
       isbn: "978-0-691-12456-8",
       what_it_supports: "the structure and its TM gap (the book's figure of the square lattice of dielectric columns)",
-      verified: false,
-      checked_on: null,
+      verified: true,
+      checked_on: "2026-12-23",
       expect: {
         title: "Photonic Crystals: Molding the Flow of Light",
-        year: 2008,
+        isbn: "978-0-691-12456-8",
         first_author: "Joannopoulos"
       },
-      note: "A book: Crossref may hold a DOI for it (the script searches by title and reports candidates); none is recorded until one is checked."
+      note: "A book: its Crossref record carries the ISBN of this printed edition. The record is dated 2011, when the book went online, so the year is not compared."
     }
   ],
   published: "0.32 to 0.44 c/a (the owner's note); computed 0.3224 to 0.4425, 31.4 %"
@@ -6445,18 +6492,18 @@ var hex_holes_complete_gap_default = {
   sources: [
     {
       citation: "J. D. Joannopoulos, S. G. Johnson, J. N. Winn, R. D. Meade, Photonic Crystals: Molding the Flow of Light, 2nd ed. (Princeton University Press, 2008), ch. 5",
-      doi: null,
+      doi: "10.2307/j.ctvcm4gz9",
       url: null,
       isbn: "978-0-691-12456-8",
       what_it_supports: "the triangular lattice of air columns with a complete gap",
-      verified: false,
-      checked_on: null,
+      verified: true,
+      checked_on: "2026-12-23",
       expect: {
         title: "Photonic Crystals: Molding the Flow of Light",
-        year: 2008,
+        isbn: "978-0-691-12456-8",
         first_author: "Joannopoulos"
       },
-      note: "A book: Crossref may hold a DOI for it (the script searches by title and reports candidates); none is recorded until one is checked."
+      note: "A book: its Crossref record carries the ISBN of this printed edition. The record is dated 2011, when the book went online, so the year is not compared."
     }
   ],
   published: "computed 0.4298 to 0.5201 (19.0 %) at M = 8"
@@ -6497,21 +6544,213 @@ var hex_holes_te_gap_default = {
   sources: [
     {
       citation: "J. D. Joannopoulos, S. G. Johnson, J. N. Winn, R. D. Meade, Photonic Crystals: Molding the Flow of Light, 2nd ed. (Princeton University Press, 2008), ch. 5",
-      doi: null,
+      doi: "10.2307/j.ctvcm4gz9",
       url: null,
       isbn: "978-0-691-12456-8",
       what_it_supports: "the triangular lattice of air columns, TE gap",
-      verified: false,
-      checked_on: null,
+      verified: true,
+      checked_on: "2026-12-23",
       expect: {
         title: "Photonic Crystals: Molding the Flow of Light",
-        year: 2008,
+        isbn: "978-0-691-12456-8",
         first_author: "Joannopoulos"
       },
-      note: "A book: Crossref may hold a DOI for it (the script searches by title and reports candidates); none is recorded until one is checked."
+      note: "A book: its Crossref record carries the ISBN of this printed edition. The record is dated 2011, when the book went online, so the year is not compared."
     }
   ],
   published: "computed 0.1990 to 0.2657 (28.7 %) at M = 8"
+};
+
+// ../../data/presets/honeycomb-complete-gap.json
+var honeycomb_complete_gap_default = {
+  id: "honeycomb-complete-gap",
+  name: "Honeycomb of rods, complete gap",
+  kind: "preset",
+  available: true,
+  screen: "bands",
+  state: {
+    structure: {
+      lattice: "hex",
+      radius: 0.2033,
+      epsIn: 13.6,
+      epsOut: 1,
+      arrangement: "honeycomb"
+    },
+    polarisation: "both",
+    M: 10
+  },
+  look_at: "Rods, not holes, with a gap for both polarisations: two GaAs rods per cell, arranged like the atoms of graphite.",
+  parameters: [
+    {
+      name: "lattice",
+      value: "honeycomb, two rods per cell",
+      verified: true,
+      note: "the paper calls it the graphite structure"
+    },
+    {
+      name: "\u03B5 (GaAs rods)",
+      value: "13.6",
+      verified: true,
+      note: "read from the paper"
+    },
+    {
+      name: "r/a",
+      value: "0.2033",
+      verified: true,
+      note: "the paper gives the filling, \u03B2 = 30 %"
+    },
+    {
+      name: "a",
+      value: "\u221A3 times theirs",
+      verified: true,
+      note: "the paper measures lengths by the distance of neighbours"
+    }
+  ],
+  sources: [
+    {
+      citation: "D. Cassagne, C. Jouanin, D. Bertho, Hexagonal photonic-band-gap structures, Phys. Rev. B 53, 7134 (1996)",
+      doi: "10.1103/PhysRevB.53.7134",
+      url: null,
+      isbn: null,
+      what_it_supports: "the complete gap of rods on the graphite structure, its middle and width (p. 7141)",
+      verified: true,
+      checked_on: "2026-12-23",
+      expect: {
+        journal: "Physical Review B",
+        volume: "53",
+        page: "7134",
+        year: 1996,
+        first_author: "Cassagne"
+      }
+    }
+  ],
+  published: "complete gap at 0.37 (distance of neighbours over \u03BB), 10 % wide; computed 0.360 and 11.7 %. Their expansion converges slowly: redone, it gives 0.369 and 10.1 %"
+};
+
+// ../../data/presets/topological-edge.json
+var topological_edge_default = {
+  id: "topological-edge",
+  name: "Light along the edge of a topological crystal",
+  kind: "preset",
+  available: true,
+  screen: "defect",
+  state: {
+    structure: {
+      lattice: "hex",
+      radius: 0.12,
+      epsIn: 11.7,
+      epsOut: 1,
+      arrangement: "six",
+      spread: 0.345
+    },
+    edge: {
+      spread: 0.32,
+      rows: 7
+    },
+    polarisation: "TM",
+    M: 7
+  },
+  look_at: "Two curves cross the gap: light that runs right and light that runs left. Give the second crystal a circle of 0.345 as well and they are gone.",
+  parameters: [
+    {
+      name: "\u03B5 (silicon rods)",
+      value: "11.7",
+      verified: true,
+      note: "read from the paper"
+    },
+    {
+      name: "R/a of the two crystals",
+      value: "0.345 and 0.32",
+      verified: true,
+      note: "a/R = 2.9 and 3.125, as in Fig. 5. Seven rows of each here; the paper has 45 and 6"
+    },
+    {
+      name: "r/a",
+      value: "0.12",
+      verified: true,
+      note: "rods of 0.24 \xB5m at a = 1 \xB5m, as the caption of Fig. 5 says"
+    }
+  ],
+  sources: [
+    {
+      citation: "L.-H. Wu, X. Hu, Scheme for achieving a topological photonic crystal by using dielectric material, Phys. Rev. Lett. 114, 223901 (2015)",
+      doi: "10.1103/PhysRevLett.114.223901",
+      url: null,
+      isbn: null,
+      what_it_supports: "two crystals side by side and the light at their edge (p. 223901-4, Fig. 5a, b)",
+      verified: true,
+      checked_on: "2026-12-23",
+      expect: {
+        journal: "Physical Review Letters",
+        volume: "114",
+        page: "223901",
+        year: 2015,
+        first_author: "Wu"
+      }
+    }
+  ],
+  published: "the curves of Fig. 5a meet at 0.476 a/\u03BB; computed 0.461. The figure fits thinner rods, r near 0.113a"
+};
+
+// ../../data/presets/topological-six-rods.json
+var topological_six_rods_default = {
+  id: "topological-six-rods",
+  name: "Six rods per cell: a topological crystal",
+  kind: "preset",
+  available: true,
+  screen: "bands",
+  state: {
+    structure: {
+      lattice: "hex",
+      radius: 0.1149,
+      epsIn: 11.7,
+      epsOut: 1,
+      arrangement: "six",
+      spread: 0.3448
+    },
+    polarisation: "TM",
+    M: 10
+  },
+  look_at: "The gap between bands 3 and 4 is topological. Set R/a to 0.333 and it closes at \u0393; below that it opens again as an ordinary gap, with the pairs of bands beside it the other way round.",
+  parameters: [
+    {
+      name: "\u03B5 (silicon rods)",
+      value: "11.7",
+      verified: true,
+      note: "read from the paper"
+    },
+    {
+      name: "R/a",
+      value: "1/2.9 = 0.3448",
+      verified: true,
+      note: "the paper gives a/R = 2.9"
+    },
+    {
+      name: "r/a",
+      value: "0.1149",
+      verified: true,
+      note: "rods of diameter 2R/3, as the caption of Fig. 3 says. The printed gap fits r = 0.12a better"
+    }
+  ],
+  sources: [
+    {
+      citation: "L.-H. Wu, X. Hu, Scheme for achieving a topological photonic crystal by using dielectric material, Phys. Rev. Lett. 114, 223901 (2015)",
+      doi: "10.1103/PhysRevLett.114.223901",
+      url: null,
+      isbn: null,
+      what_it_supports: "the exchange of the p and d bands at a/R = 3 and the gap at a/R = 2.9 (p. 223901-3, Fig. 3)",
+      verified: true,
+      checked_on: "2026-12-23",
+      expect: {
+        journal: "Physical Review Letters",
+        volume: "114",
+        page: "223901",
+        year: 2015,
+        first_author: "Wu"
+      }
+    }
+  ],
+  published: "gap of 5.47 THz at 138.77 THz for a = 1 \xB5m; computed 5.74 at 142.18, or 5.69 at 138.48 with r = 0.12a"
 };
 
 // ../../data/presets/measured-silicon-pores.json
@@ -6873,18 +7112,18 @@ var eight_rows_default = {
     },
     {
       citation: "J. D. Joannopoulos, S. G. Johnson, J. N. Winn, R. D. Meade, Photonic Crystals: Molding the Flow of Light, 2nd ed. (Princeton University Press, 2008), ch. 5",
-      doi: null,
+      doi: "10.2307/j.ctvcm4gz9",
       url: null,
       isbn: "978-0-691-12456-8",
       what_it_supports: "the crystal (SPEC \xA73.1)",
-      verified: false,
-      checked_on: null,
+      verified: true,
+      checked_on: "2026-12-23",
       expect: {
         title: "Photonic Crystals: Molding the Flow of Light",
-        year: 2008,
+        isbn: "978-0-691-12456-8",
         first_author: "Joannopoulos"
       },
-      note: "A book: Crossref may hold a DOI for it (the script searches by title and reports candidates); none is recorded until one is checked."
+      note: "A book: its Crossref record carries the ISBN of this printed edition. The record is dated 2011, when the book went online, so the year is not compared."
     }
   ],
   published: "this document, SPEC \xA73.5: T < 1e-2 from 0.280 to 0.442"
@@ -7308,6 +7547,9 @@ var RECORDS = {
   "square-rods-tm-gap": square_rods_tm_gap_default,
   "hex-holes-complete-gap": hex_holes_complete_gap_default,
   "hex-holes-te-gap": hex_holes_te_gap_default,
+  "honeycomb-complete-gap": honeycomb_complete_gap_default,
+  "topological-six-rods": topological_six_rods_default,
+  "topological-edge": topological_edge_default,
   "measured-silicon-pores": measured_silicon_pores_default,
   "quarter-wave-bragg": quarter_wave_bragg_default,
   "eight-rows": eight_rows_default,
@@ -7650,7 +7892,7 @@ function gapMapState(args) {
 var designTool = {
   name: "design_crystal",
   title: "Crystal for a wavelength",
-  description: "The 2D photonic crystal with the widest band gap at a wavelength, from two materials: a search over the radius for rods and holes in the hexagonal and square lattices, the best of each solved again and checked over the whole zone. Returns, widest first, the lattice constant and radius in metres, the wavelengths blocked, the range of radii for which the wavelength stays blocked, and the smallest feature. The crystal is infinitely tall: for a thin sheet the numbers are a starting point.",
+  description: "The 2D photonic crystal with the widest band gap at a wavelength, from two materials: a search over the size of rods and holes: round ones in the hexagonal and square lattices, square ones in the square lattice, and a honeycomb of round ones. The best of each is solved again and checked over the whole zone. Returns, widest first, the lattice constant and radius in metres, the wavelengths blocked, the range of radii for which the wavelength stays blocked, and the smallest feature. The crystal is infinitely tall: for a thin sheet the numbers are a starting point. A call takes 10 to 30 s.",
   inputSchema: {
     type: "object",
     properties: {
@@ -7683,6 +7925,7 @@ var designTool = {
       radius_over_a: c2.structure.radius,
       eps_in: c2.structure.epsIn,
       eps_out: c2.structure.epsOut,
+      ...shapeArgs(c2.structure),
       gap_bands: c2.bands,
       gap_bottom_a_over_lambda: round(c2.bottom, 5),
       gap_top_a_over_lambda: round(c2.top, 5),
@@ -7702,7 +7945,7 @@ var designTool = {
       min_feature_m: num(args, "min_feature_m", { default: 0 })
     }, {
       crystals,
-      note: crystals.length ? "The permittivities are taken as constant over the blocked range. Gaps under 1 % are left out. The bands tool shows a crystal's whole diagram." : largest > 0 ? `Every crystal with such a gap has features under min_feature_m; the coarsest has ${m(largest)} m.` : "No radius gives such a gap wider than 1 %: the two materials are too alike for it."
+      note: crystals.length ? "The permittivities are taken as constant over the blocked range. Gaps under 1 % are left out. The bands tool shows a crystal's whole diagram: give it in_each_cell where a crystal here has it. The radius of a square rod or hole is half its side." : largest > 0 ? `Every crystal with such a gap has features under min_feature_m; the coarsest has ${m(largest)} m.` : "No size gives such a gap wider than 1 %: the two materials are too alike for it."
     }, r.trust, state);
   })
 };
@@ -8356,6 +8599,7 @@ function toolRequestFor(p) {
         }
       };
     case "defect": {
+      if (!isPlain(s.structure)) return null;
       const d = s.defect ?? DEFAULT_DEFECT;
       return { tool: "defect_modes", arguments: { ...crystalArgs(s), defect: d.type === "guide" ? "waveguide" : "cavity", defect_radius_over_a: d.radius, cells: d.size } };
     }
