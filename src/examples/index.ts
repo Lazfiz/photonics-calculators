@@ -249,6 +249,36 @@ import fiberLaserSafety from "./laser-safety/fiber-laser-safety";
 import exposureDuration from "./laser-safety/exposure-duration";
 import industrialLaserSafety from "./laser-safety/industrial-laser-safety";
 import lidarSafety from "./laser-safety/lidar-safety";
+import retarder from "./polarization/retarder";
+import depolarization from "./polarization/depolarization";
+import muellerMatrix from "./polarization/mueller-matrix";
+import polymerPolarizer from "./polarization/polymer-polarizer";
+import polarizationScrambling from "./polarization/polarization-scrambling";
+import fiberBandwidth from "./fiber-optics/fiber-bandwidth";
+import fiberCoupler from "./fiber-optics/fiber-coupler";
+import fiberLaser from "./fiber-optics/fiber-laser";
+import photonicCrystal from "./fiber-optics/photonic-crystal";
+import wdmCoupler from "./fiber-optics/wdm-coupler";
+import fourierTransform from "./spectroscopy/fourier-transform";
+import opticalPathLength from "./spectroscopy/optical-path-length";
+import jacquinot from "./spectroscopy/jacquinot";
+import penetrationDepth from "./spectroscopy/penetration-depth";
+import terahertzSpectroscopy from "./spectroscopy/terahertz-spectroscopy";
+import structuredIllumination from "./imaging/structured-illumination";
+import fcs from "./imaging/fcs";
+import expansionMicroscopy from "./imaging/expansion-microscopy";
+import computerGeneratedHolography from "./imaging/computer-generated-holography";
+import lightField from "./imaging/light-field";
+import nonlinearCrystals from "./materials/nonlinear-crystals";
+import xRayOptics from "./materials/x-ray-optics";
+import ramanScattering from "./materials/raman-scattering";
+import heatCapacity from "./materials/heat-capacity";
+import polymerOptics from "./materials/polymer-optics";
+import microchannelPlate from "./detectors/microchannel-plate";
+import streakCamera from "./detectors/streak-camera";
+import cosmicRays from "./detectors/cosmic-rays";
+import geigerModeAvalanche from "./detectors/geiger-mode-avalanche";
+import gainBandwidth from "./detectors/gain-bandwidth";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -311,6 +341,13 @@ export const examples: readonly WorkedExample[] = [
   interferenceConditions, uvBlocking, wavelengthSeparation, sputteringDeposition, solarProtection, ellipsometryMeasurement,
   digitalHolography, dynamicRange, superResolution, hyperspectralMicroscopy, illumination, frap,
   beamExpander, diodeLaserSafety, fiberLaserSafety, exposureDuration, industrialLaserSafety, lidarSafety,
+  // Batch 13: five more in each of the six categories that then had the least cover for their size.
+  retarder, depolarization, muellerMatrix, polymerPolarizer, polarizationScrambling,
+  fiberBandwidth, fiberCoupler, fiberLaser, photonicCrystal, wdmCoupler,
+  fourierTransform, opticalPathLength, jacquinot, penetrationDepth, terahertzSpectroscopy,
+  structuredIllumination, fcs, expansionMicroscopy, computerGeneratedHolography, lightField,
+  nonlinearCrystals, xRayOptics, ramanScattering, heatCapacity, polymerOptics,
+  microchannelPlate, streakCamera, cosmicRays, geigerModeAvalanche, gainBandwidth,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
