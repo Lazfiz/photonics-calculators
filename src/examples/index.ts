@@ -249,6 +249,11 @@ import fiberLaserSafety from "./laser-safety/fiber-laser-safety";
 import exposureDuration from "./laser-safety/exposure-duration";
 import industrialLaserSafety from "./laser-safety/industrial-laser-safety";
 import lidarSafety from "./laser-safety/lidar-safety";
+import retarder from "./polarization/retarder";
+import depolarization from "./polarization/depolarization";
+import muellerMatrix from "./polarization/mueller-matrix";
+import polymerPolarizer from "./polarization/polymer-polarizer";
+import polarizationScrambling from "./polarization/polarization-scrambling";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -311,6 +316,8 @@ export const examples: readonly WorkedExample[] = [
   interferenceConditions, uvBlocking, wavelengthSeparation, sputteringDeposition, solarProtection, ellipsometryMeasurement,
   digitalHolography, dynamicRange, superResolution, hyperspectralMicroscopy, illumination, frap,
   beamExpander, diodeLaserSafety, fiberLaserSafety, exposureDuration, industrialLaserSafety, lidarSafety,
+  // Batch 13: five more in each of the six categories that then had the least cover for their size.
+  retarder, depolarization, muellerMatrix, polymerPolarizer, polarizationScrambling,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
