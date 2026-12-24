@@ -296,6 +296,10 @@ import injectionLocking from "./wave-optics/injection-locking";
 import supercontinuum from "./wave-optics/supercontinuum";
 import thinDiskLaser from "./wave-optics/thin-disk-laser";
 import giresTournois from "./wave-optics/gires-tournois";
+import infraredHazard from "./laser-safety/infrared-hazard";
+import eyeSafeWavelength from "./laser-safety/eye-safe-wavelength";
+import thermalVsPhotochemical from "./laser-safety/thermal-vs-photochemical";
+import thermalLensHazard from "./laser-safety/thermal-lens-hazard";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -369,6 +373,7 @@ export const examples: readonly WorkedExample[] = [
   acquisitionTracking, bpskQpsk, channelCapacity, diversityReception, fadeProbability, snowAttenuation,
   antiFog, coldMirror, environmentalStability, gradientIndex, wideBandpass,
   hermiteGaussian, solidStateLaserResonator, injectionLocking, supercontinuum, thinDiskLaser, giresTournois,
+  infraredHazard, eyeSafeWavelength, thermalVsPhotochemical, thermalLensHazard,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
