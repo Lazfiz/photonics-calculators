@@ -1,6 +1,6 @@
 {
   "what": "The Continuum MCP server, bundled (apps/mcp/scripts/bundle.mjs). Entry: continuum-mcp.mjs, createContinuumHandler({ dir, sendReport }).",
-  "commit": "d5b9074dce92661e95a87178dcfe3da3fe5f62c4",
+  "commit": "abf22e01f363ef777846670399b68a3e7d8f7bf6",
   "dirty": false,
   "versions": {
     "engine": "0.1.0",
@@ -11,16 +11,16 @@
   "node": ">= 20 (worker_threads, fetch, Request/Response)",
   "files": {
     "continuum-mcp.mjs": {
-      "bytes": 314607,
-      "sha256": "1289af0b000ef65a15cf0955249adc0d387ac974e78d37806e0a26319a0c8a9b"
+      "bytes": 325916,
+      "sha256": "a149e65c1c4cd760d68532c147ceccb0d3dc3904c4ae1bd0d309e5c2ee23092a"
     },
     "worker.mjs": {
-      "bytes": 304870,
-      "sha256": "d52ac6862a9893fc5a6488f63ee1a820f6f40f2b53ee0dcfeaa79832e5f895df"
+      "bytes": 316180,
+      "sha256": "ae10bcc3412451bd7bc42297aa805f31f9ebcd7ab965c137202d8e96b0d5765c"
     },
     "continuum_kernel_bg.wasm": {
-      "bytes": 95726,
-      "sha256": "ff7173b47673124be1cc5dd8d73625e8f1c3f1fb57b5f3376181c3bf38aa7929"
+      "bytes": 110722,
+      "sha256": "db72937a91621bb2042049367e3f04fdcaf0b234a48668f80079ac031be3058d"
     }
   }
 }

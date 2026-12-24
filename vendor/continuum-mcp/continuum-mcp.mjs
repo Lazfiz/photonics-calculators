@@ -955,6 +955,77 @@ function petermannIIRadius(f, lambda, mode) {
   return Math.SQRT2 * f.a * besselKScaled(1, m.W) / (m.U * besselKScaled(0, m.W));
 }
 
+// ../../packages/engine/src/lp01.ts
+var angles = /* @__PURE__ */ new Map();
+function anglesOf(N) {
+  let a = angles.get(N);
+  if (!a) {
+    const t = Float64Array.from({ length: N }, (_, k) => 2 * Math.PI * k / N);
+    a = { t, sin: t.map((x) => Math.sin(x)) };
+    angles.set(N, a);
+  }
+  return a;
+}
+function besselJ2(n, x) {
+  if (x === 0) return n === 0 ? 1 : 0;
+  const N = 2 * Math.ceil(Math.abs(x) + n) + 64, { t, sin } = anglesOf(N);
+  let sum = 0;
+  for (let k = 0; k < N; k++) sum += Math.cos(n * t[k] - x * sin[k]);
+  return sum / N;
+}
+var FIXED_STEP_TO = 100;
+var cosh = [1];
+function besselK10(x) {
+  if (!(x > 0 && x <= FIXED_STEP_TO)) return [besselKScaled(1, x), besselKScaled(0, x)];
+  const h2 = Math.min(0.05, 0.5 / Math.sqrt(x));
+  let s0 = 0.5, s1 = 0.5, on0 = true, on1 = true;
+  for (let k = 1; k < 2e4 && (on0 || on1); k++) {
+    const ch = cosh[k] ??= Math.cosh(k * h2), e = Math.exp(-x * (ch - 1));
+    if (on0) {
+      s0 += e;
+      if (e <= 1e-17 * s0 && x * ch > 1) on0 = false;
+    }
+    if (on1) {
+      const term = e * ch;
+      s1 += term;
+      if (term <= 1e-17 * s1 && x * ch > 2) on1 = false;
+    }
+  }
+  return [h2 * s1, h2 * s0];
+}
+function lp01(V) {
+  if (!(V >= MIN_V) || !Number.isFinite(V)) return { V, U: NaN, W: NaN };
+  const residual = (u) => {
+    const w = Math.sqrt(Math.max(V * V - u * u, 0));
+    let ratio = 0;
+    if (w !== 0) {
+      const [k1, k0] = besselK10(w);
+      ratio = w * k1 / k0;
+    }
+    return u * besselJ2(1, u) - besselJ2(0, u) * ratio;
+  };
+  let a = 0, fa = residual(a), b = Math.min(V, LP11_CUTOFF_V), fb = residual(b), U = b, side = 0;
+  for (let i = 0; i < 100; i++) {
+    const next = (a * fb - b * fa) / (fb - fa), done2 = Math.abs(next - U) <= 1e-14 * next;
+    U = next;
+    if (done2) break;
+    const fU = residual(U);
+    if (fU === 0) break;
+    if (fU * fb > 0) {
+      b = U;
+      fb = fU;
+      if (side === -1) fa /= 2;
+      side = -1;
+    } else {
+      a = U;
+      fa = fU;
+      if (side === 1) fb /= 2;
+      side = 1;
+    }
+  }
+  return { V, U, W: Math.sqrt(V * V - U * U) };
+}
+
 // ../../packages/engine/src/fibre-dispersion.ts
 var C_M_PS = C_NM_PS * 1e-9;
 var nmToOmega = (nm3) => 2 * Math.PI * C_NM_PS / nm3;
@@ -968,14 +1039,27 @@ function d2(f, x, h2) {
 function firstDerivative(beta, omega) {
   return d1(beta, omega, omega / 2e3);
 }
+function definedEnd(defined, from, end) {
+  if (!Number.isFinite(end) || end <= 0 || defined(end) || !defined(from)) return end;
+  let a = from, b = end;
+  for (let i = 0; i < 60 && Math.abs(b - a) > 1e-9 * from; i++) {
+    const m = (a + b) / 2;
+    if (defined(m)) a = m;
+    else b = m;
+  }
+  return a;
+}
 function curveFromBeta(beta, omega0, validOmega) {
   const h2 = (w) => w / 2e3;
   const b0 = beta(omega0);
   const b10 = d1(beta, omega0, h2(omega0));
-  if (!Number.isFinite(b0) || !Number.isFinite(b10)) throw new RangeError("dispersion: the model is not defined at the pump wavelength");
+  if (!Number.isFinite(b0) || !Number.isFinite(b10)) {
+    throw new RangeError(`dispersion: the fibre's model is not defined at the pump wavelength, ${Number(omegaToNm(omega0).toPrecision(6))} nm: a fibre may guide no mode there, or its glass have no index`);
+  }
+  const defined = (w) => Number.isFinite(d2(beta, w, h2(w)));
   return {
     omega0,
-    validOmega,
+    validOmega: [definedEnd(defined, omega0, validOmega[0]), definedEnd(defined, omega0, validOmega[1])],
     relativeBeta: (w) => beta(w) - b0 - b10 * (w - omega0),
     relativeBeta1: (w) => d1(beta, w, h2(w)) - b10,
     beta2: (w) => d2(beta, w, h2(w))
@@ -1028,7 +1112,7 @@ function stepIndexIndex(p) {
     const n2 = refractiveIndex(p.cladding, l), n1 = n2 + dn;
     const na = Math.sqrt(n1 * n1 - n2 * n2);
     const V = 2 * Math.PI * p.coreRadius * na / l;
-    const m = lp01Mode(V);
+    const m = lp01(V);
     if (!Number.isFinite(m.W)) return NaN;
     const b = m.W * m.W / (V * V);
     return Math.sqrt(n2 * n2 + b * (n1 * n1 - n2 * n2));
@@ -1038,12 +1122,31 @@ function stepIndexEffectiveArea(p, lambdaM) {
   const n2 = refractiveIndex(p.cladding, lambdaM);
   const n2a = refractiveIndex(p.cladding, p.naWavelength);
   const n1 = n2 + Math.sqrt(n2a * n2a + p.na * p.na) - n2a;
-  const w = petermannIIRadius({ a: p.coreRadius, n1, NA: Math.sqrt(n1 * n1 - n2 * n2) }, lambdaM);
+  const fibre = { a: p.coreRadius, n1, NA: Math.sqrt(n1 * n1 - n2 * n2) }, w = petermannIIRadius(fibre, lambdaM, lp01(vNumber(fibre, lambdaM)));
   return Math.PI * w * w;
+}
+var stepIndexBetas = [];
+function stepIndexBeta(p) {
+  const key = JSON.stringify([p.coreRadius, p.na, p.naWavelength, p.cladding]);
+  const old = stepIndexBetas.find((x) => x.key === key);
+  if (old) return old.beta;
+  const solve = betaFromIndex(stepIndexIndex(p)), known = /* @__PURE__ */ new Map();
+  const beta = (w) => {
+    let b = known.get(w);
+    if (b === void 0) {
+      b = solve(w);
+      if (known.size >= 1e5) known.clear();
+      known.set(w, b);
+    }
+    return b;
+  };
+  stepIndexBetas.unshift({ key, beta });
+  if (stepIndexBetas.length > 4) stepIndexBetas.pop();
+  return beta;
 }
 function stepIndexCurve(p, omega0, validNm) {
   const range = validNm ?? [p.cladding.range[0] * 1e9, p.cladding.range[1] * 1e9];
-  return curveFromBeta(betaFromIndex(stepIndexIndex(p)), omega0, [nmToOmega(range[1]), nmToOmega(range[0])]);
+  return curveFromBeta(stepIndexBeta(p), omega0, [nmToOmega(range[1]), nmToOmega(range[0])]);
 }
 function pcfCurve(pitch, dOverPitch, omega0) {
   const hole = pitch * dOverPitch;
@@ -1755,6 +1858,7 @@ function propagate(model, input, options) {
     const lossC = new Float64Array(n), absE = new Float64Array(n);
     for (let k = 0; k < n; k++) {
       const a = -2 * model.linear.re[k];
+      if (!Number.isFinite(a + model.linear.im[k])) throw new Error(`propagate: the dispersion or the loss is not a number at ${(grid.w[k] / (2 * Math.PI)).toPrecision(4)} THz`);
       if (a !== 0) lossy = true;
       if (Math.abs(a - (model.spectralAbsorber?.[k] ?? 0) + 2 * model.linear.re[0] + (model.spectralAbsorber?.[0] ?? 0)) > 1e-9 * a) uneven = true;
       alpha[k] = a;
@@ -1869,6 +1973,7 @@ function propagate(model, input, options) {
       if (!Number.isFinite(err) && fixed !== void 0) throw new Error(`propagate: the field is not finite at z = ${z} m`);
     }
     core.weightedSums(sums);
+    for (let r = 0; r < rows; r++) if (!Number.isFinite(sums[r * nw + iE])) throw new Error("propagate: the field is not a number at the end of the run");
     const view = toA(core.view());
     const output = { n, rows, re: view.re.slice(), im: view.im.slice() };
     const cOut = new Float64Array(rows), energyOut = new Float64Array(rows), drift = new Float64Array(rows);
@@ -3214,9 +3319,36 @@ function sha256Float64(...arrays) {
 }
 
 // ../../packages/engine/src/aeff.ts
+var AEFF_CONTINUED_TO = 1.3;
+function areaFitEndNm(mode, pumpNm) {
+  const has = (nm3) => mode.aeff(nm3 * 1e-9) > 0;
+  let lo = pumpNm, hi = mode.validNm[1];
+  if (!Number.isFinite(hi) || !has(lo) || has(hi)) return null;
+  while (hi - lo > 1e-6) {
+    const m = (lo + hi) / 2;
+    if (has(m)) lo = m;
+    else hi = m;
+  }
+  return lo;
+}
+function continuedArea(mode, pumpNm) {
+  const end = areaFitEndNm(mode, pumpNm), step = 5;
+  if (end === null) return mode;
+  const aEnd = mode.aeff(end * 1e-9);
+  const slope = Math.log(aEnd / mode.aeff((end - step) * 1e-9)) / step;
+  if (!Number.isFinite(slope)) return mode;
+  const edge = mode.validNm[1] * 1e-9;
+  return {
+    n2: mode.n2,
+    validNm: [mode.validNm[0], AEFF_CONTINUED_TO * end],
+    neff: (l) => mode.neff(Math.min(l, edge)),
+    aeff: (l) => l * 1e9 <= end ? mode.aeff(l) : aEnd * Math.exp(slope * (l * 1e9 - end))
+  };
+}
 function aeffTerms(grid, mode, pumpNm) {
+  const from = Math.min(mode.validNm[0], pumpNm), to = Math.max(mode.validNm[1], pumpNm);
   const at = (nm3) => {
-    const l = Math.min(Math.max(nm3, mode.validNm[0]), Number.isFinite(mode.validNm[1]) ? mode.validNm[1] : nm3) * 1e-9;
+    const l = Math.min(Math.max(nm3, from), Number.isFinite(to) ? to : nm3) * 1e-9;
     return { n: mode.neff(l), a: mode.aeff(l) };
   };
   const p = at(pumpNm);
@@ -3430,7 +3562,26 @@ function measurePulse(m) {
 var REQUEST_VERSION = 1;
 var MAX_REQUEST_CHARS = 12e3;
 var MAX_POWER_RMS_PERCENT = 20;
+var MAX_SEED = 1e15;
+var REQUEST_LIMITS = {
+  length_m: [1e-12, 1e5],
+  wavelength_m: [1e-7, 2e-5],
+  fwhm_s: [1e-15, 1e-9],
+  /** Given, or worked out from the energy. */
+  peak_power_W: [1e-15, 1e12],
+  chirp: [-1e3, 1e3],
+  shock_time_fs: [1e-6, 100],
+  /** The pitch and the core radius. */
+  geometry_um: [1e-3, 1e3],
+  spot_radius_m: [1e-6, 0.01],
+  qpm_period_m: [1e-7, 0.01],
+  duty: [1e-3, 0.999],
+  window_s: [1e-15, 1e-6],
+  tol: [1e-14, 1e-6],
+  tol_preview: [1e-14, 0.01]
+};
 var isNum3 = (x) => typeof x === "number" && Number.isFinite(x);
+var inRange = (x, [lo, hi]) => isNum3(x) && x >= lo - 1e-9 * Math.abs(lo) && x <= hi + 1e-9 * Math.abs(hi);
 var isObj3 = (x) => typeof x === "object" && x !== null && !Array.isArray(x);
 function normalizeRequest(x) {
   const e = [];
@@ -3440,7 +3591,7 @@ function normalizeRequest(x) {
   const p = isObj3(x.pulse) ? x.pulse : {};
   const n = isObj3(x.numerics) ? x.numerics : {};
   if (typeof f.id !== "string" || !f.id) e.push("fibre.id: required");
-  if (!(isNum3(f.length_m) && f.length_m > 0 && f.length_m <= 1e5)) e.push("fibre.length_m: 0 to 100 km");
+  if (!inRange(f.length_m, REQUEST_LIMITS.length_m)) e.push("fibre.length_m: 1 pm to 100 km");
   let params;
   if (f.params !== void 0) {
     if (!isObj3(f.params)) e.push("fibre.params: object");
@@ -3449,15 +3600,15 @@ function normalizeRequest(x) {
       for (const k of ["pitch_um", "d_over_pitch", "core_radius_um", "na"]) {
         const v = f.params[k];
         if (v === void 0) continue;
-        if (!(isNum3(v) && v > 0)) e.push(`fibre.params.${k}: positive`);
+        if (k === "pitch_um" || k === "core_radius_um" ? !inRange(v, REQUEST_LIMITS.geometry_um) : !(isNum3(v) && v > 0 && v < 1)) e.push(`fibre.params.${k}: ${k.endsWith("_um") ? "0.001 to 1000 \xB5m" : "between 0 and 1"}`);
         else params[k] = v;
       }
       if (Object.keys(params).length === 0) params = void 0;
     }
   }
   if (f.raman !== void 0 && !["blowwood", "linagrawal", "hollenbeck", "none"].includes(f.raman)) e.push("fibre.raman: blowwood, linagrawal, hollenbeck or none");
-  if (f.aeff_dispersion !== void 0 && typeof f.aeff_dispersion !== "boolean") e.push("fibre.aeff_dispersion: true or false");
-  if (f.shock_time_fs !== void 0 && f.shock_time_fs !== null && !(isNum3(f.shock_time_fs) && f.shock_time_fs > 0 && f.shock_time_fs < 100)) e.push("fibre.shock_time_fs: positive, fs, or null for 1/\u03C90");
+  if (f.aeff_dispersion !== void 0 && typeof f.aeff_dispersion !== "boolean" && f.aeff_dispersion !== "continued") e.push("fibre.aeff_dispersion: true or false");
+  if (f.shock_time_fs !== void 0 && f.shock_time_fs !== null && !inRange(f.shock_time_fs, REQUEST_LIMITS.shock_time_fs)) e.push("fibre.shock_time_fs: 1e-6 to 100 fs, or null for 1/\u03C90");
   let loss;
   if (f.loss_table !== void 0) {
     const t = readLossTable(f.loss_table);
@@ -3470,9 +3621,9 @@ function normalizeRequest(x) {
     if (!isObj3(sl)) e.push("fibre.slab: { spot_radius_m, qpm_period_m?, duty? }");
     else {
       const ok0 = e.length;
-      if (!(isNum3(sl.spot_radius_m) && sl.spot_radius_m >= 1e-6 && sl.spot_radius_m <= 0.01)) e.push("fibre.slab.spot_radius_m: 1 \xB5m to 10 mm");
-      if (sl.qpm_period_m !== void 0 && !(isNum3(sl.qpm_period_m) && sl.qpm_period_m >= 1e-7 && sl.qpm_period_m <= 0.01)) e.push("fibre.slab.qpm_period_m: 100 nm to 10 mm");
-      if (sl.duty !== void 0 && !(isNum3(sl.duty) && sl.duty > 0 && sl.duty < 1)) e.push("fibre.slab.duty: between 0 and 1");
+      if (!inRange(sl.spot_radius_m, REQUEST_LIMITS.spot_radius_m)) e.push("fibre.slab.spot_radius_m: 1 \xB5m to 10 mm");
+      if (sl.qpm_period_m !== void 0 && !inRange(sl.qpm_period_m, REQUEST_LIMITS.qpm_period_m)) e.push("fibre.slab.qpm_period_m: 100 nm to 10 mm");
+      if (sl.duty !== void 0 && !inRange(sl.duty, REQUEST_LIMITS.duty)) e.push("fibre.slab.duty: 0.001 to 0.999");
       if (sl.duty !== void 0 && sl.qpm_period_m === void 0) e.push("fibre.slab.duty: needs qpm_period_m");
       if (e.length === ok0) {
         slab = {
@@ -3494,13 +3645,18 @@ function normalizeRequest(x) {
     if (p.chirp) e.push("pulse.chirp: for a formula pulse; a measured pulse's phase holds its chirp");
   } else if (p.shape !== "sech" && p.shape !== "gaussian") e.push("pulse.shape: sech, gaussian or measured");
   else if (p.measured !== void 0) e.push('pulse.measured: needs pulse.shape "measured"');
-  if (!(isNum3(p.wavelength_m) && p.wavelength_m > 1e-7 && p.wavelength_m < 2e-5)) e.push("pulse.wavelength_m: 100 nm to 20 \xB5m");
-  if ((measured || p.shape !== "measured") && !(isNum3(fwhm) && fwhm > 1e-15 && fwhm < 1e-9)) e.push("pulse.fwhm_s: 1 fs to 1 ns");
+  if (!inRange(p.wavelength_m, REQUEST_LIMITS.wavelength_m)) e.push("pulse.wavelength_m: 100 nm to 20 \xB5m");
+  const fwhmOk = inRange(fwhm, REQUEST_LIMITS.fwhm_s);
+  if ((measured || p.shape !== "measured") && !fwhmOk) e.push("pulse.fwhm_s: 1 fs to 1 ns");
   const hasP = p.peak_power_W !== void 0, hasE = p.energy_J !== void 0;
   if (hasP === hasE) e.push("pulse: exactly one of peak_power_W and energy_J");
-  if (hasP && !(isNum3(p.peak_power_W) && p.peak_power_W > 0)) e.push("pulse.peak_power_W: positive");
-  if (hasE && !(isNum3(p.energy_J) && p.energy_J > 0)) e.push("pulse.energy_J: positive");
-  if (p.chirp !== void 0 && !(isNum3(p.chirp) && Math.abs(p.chirp) <= 1e3)) e.push("pulse.chirp: |C| \u2264 1000");
+  if (hasP && !inRange(p.peak_power_W, REQUEST_LIMITS.peak_power_W)) e.push("pulse.peak_power_W: 1 fW to 1 TW");
+  if (hasE && !(isNum3(p.energy_J) && p.energy_J > 0)) e.push("pulse.energy_J: more than 0, for a peak power of 1 fW to 1 TW");
+  else if (hasE && fwhmOk && (measured || p.shape === "sech" || p.shape === "gaussian")) {
+    const peak = p.energy_J * 1e12 / energyPerPeakPs({ shape: p.shape, wavelength_m: 1, fwhm_s: fwhm, ...measured ? { measured } : {} });
+    if (!inRange(peak, REQUEST_LIMITS.peak_power_W)) e.push(`pulse.energy_J: this pulse's peak power would be ${peak > 1 ? "over" : "under"} the range that can run, 1 fW to 1 TW`);
+  }
+  if (p.chirp !== void 0 && !inRange(p.chirp, REQUEST_LIMITS.chirp)) e.push("pulse.chirp: |C| \u2264 1000");
   const preset = n.preset ?? "standard";
   if (!["preview", "standard", "accurate"].includes(preset)) e.push("numerics.preset: preview, standard or accurate");
   const frame = n.frame ?? "centred";
@@ -3508,16 +3664,16 @@ function normalizeRequest(x) {
   let grid;
   if (n.grid !== void 0) {
     const g = n.grid;
-    if (!isObj3(g) || !(isNum3(g.n) && Number.isInteger(g.n) && g.n >= 256 && g.n <= 2 ** 18 && (g.n & g.n - 1) === 0) || !(isNum3(g.window_s) && g.window_s > 0)) e.push("numerics.grid: { n: power of two 256 to 2^18, window_s > 0 }");
+    if (!isObj3(g) || !(isNum3(g.n) && Number.isInteger(g.n) && g.n >= 256 && g.n <= 2 ** 18 && (g.n & g.n - 1) === 0) || !inRange(g.window_s, REQUEST_LIMITS.window_s)) e.push("numerics.grid: { n: power of two 256 to 2^18, window_s: 1e-15 to 1e-6 }");
     else grid = { n: g.n, window_s: g.window_s };
   }
-  if (n.tol !== void 0 && !(isNum3(n.tol) && n.tol > 0 && (preset === "preview" || n.tol <= 1e-6))) e.push("numerics.tol: positive, at most 1e-6 unless preview (SPEC \xA72.2)");
+  if (n.tol !== void 0 && !inRange(n.tol, preset === "preview" ? REQUEST_LIMITS.tol_preview : REQUEST_LIMITS.tol)) e.push("numerics.tol: 1e-14 to 1e-6, on preview to 1e-2 (SPEC \xA72.2)");
   const save = n.save_planes ?? 200;
   if (!(isNum3(save) && Number.isInteger(save) && save >= 1 && save <= 2e3)) e.push("numerics.save_planes: 1 to 2000");
   let noise;
   if (x.noise !== void 0 && x.noise !== null) {
     const z = x.noise;
-    if (!isObj3(z) || z.model !== "one-photon" && z.model !== "half-photon" || !(isNum3(z.seed) && Number.isInteger(z.seed) && z.seed >= 0)) e.push("noise: { model: one-photon or half-photon, seed: integer \u2265 0 }");
+    if (!isObj3(z) || z.model !== "one-photon" && z.model !== "half-photon" || !(isNum3(z.seed) && Number.isInteger(z.seed) && z.seed >= 0 && z.seed <= MAX_SEED)) e.push("noise: { model: one-photon or half-photon, seed: integer from 0 to 1e15 }");
     else if (z.power_rms_percent !== void 0 && !(isNum3(z.power_rms_percent) && z.power_rms_percent >= 0 && z.power_rms_percent <= MAX_POWER_RMS_PERCENT)) e.push(`noise.power_rms_percent: 0 to ${MAX_POWER_RMS_PERCENT}`);
     else noise = { model: z.model, seed: z.seed, ...z.power_rms_percent ? { power_rms_percent: z.power_rms_percent } : {} };
   }
@@ -3530,7 +3686,7 @@ function normalizeRequest(x) {
       ...params ? { params } : {},
       ...f.raman ? { raman: f.raman } : {},
       // Only `true` is kept, so every request without it keeps its canonical form (and permalink and hash).
-      ...f.aeff_dispersion === true ? { aeff_dispersion: true } : {},
+      ...f.aeff_dispersion === true || f.aeff_dispersion === "continued" ? { aeff_dispersion: true } : {},
       // Kept only when given, likewise.
       ...f.shock_time_fs !== void 0 ? { shock_time_fs: f.shock_time_fs } : {},
       ...loss ? { loss_table: loss } : {},
@@ -3699,6 +3855,19 @@ function applyParams(record, r) {
   if (r.fibre.raman) out = { ...out, raman: r.fibre.raman === "none" ? null : r.fibre.raman };
   return out;
 }
+var GEOMETRY = { pcf_saitoh_koshiba: ["pitch_um", "d_over_pitch"], step_index: ["core_radius_um", "na"] };
+function unusedGeometry(record, r) {
+  const own = GEOMETRY[record.dispersion.type] ?? [], unused = Object.keys(r.fibre.params ?? {}).filter((k) => !own.includes(k));
+  if (!unused.length) return null;
+  return `${unused.map((k) => `fibre.params.${k}`).join(" and ")} ${unused.length > 1 ? "have" : "has"} no effect on ${record.id}: ${own.length ? `its geometry is ${own.join(" and ")}` : "it is not given by a geometry"}`;
+}
+function aeffRefusal(fibre, r) {
+  const { aeff_dispersion: on, shock_time_fs: st } = r.fibre, id = fibre.record.id;
+  if (!on) return null;
+  if (!fibre.mode) return `request: fibre.aeff_dispersion needs a step-index or PCF record with n2 and Aeff "from_model"; ${id} has none`;
+  if (st === null || st === void 0 && fibre.shockTimePs === null) return null;
+  return `request: fibre.aeff_dispersion sets self-steepening through the mode's \u03B3\u0304(\u03C9) (SPEC \xA71.6) and cannot be combined with a fixed shock time${st === void 0 ? ` (${id} has shock_time_fs; pass fibre.shock_time_fs: null to use \xA71.6)` : ""}`;
+}
 var MAX_DOMAIN_WALLS = 1e5;
 function setupRequest(request, records) {
   const r = normalizeRequest(request);
@@ -3725,11 +3894,11 @@ function setupRequest(request, records) {
   const disp = dispersionOnGrid(grid, fibre.curve);
   if (frameBeta1 !== 0) for (let k = 0; k < grid.n; k++) disp[k] += frameBeta1 * grid.omega[k];
   const absorber = !explicit && choice2.absorber ? { length: r.fibre.length_m } : null;
-  if (r.fibre.aeff_dispersion && !fibre.mode) throw new RangeError(`request: fibre.aeff_dispersion needs a step-index or PCF record with n2 and Aeff "from_model"; ${rec.id} has none`);
-  const aeff = r.fibre.aeff_dispersion && fibre.mode ? aeffTerms(grid, fibre.mode, pumpNm) : null;
+  const refused = aeffRefusal(fibre, r);
+  if (refused) throw new RangeError(refused);
+  const aeff = r.fibre.aeff_dispersion && fibre.mode ? aeffTerms(grid, continuedArea(fibre.mode, pumpNm), pumpNm) : null;
   const st = r.fibre.shock_time_fs;
   const shockTime = st === null ? null : st !== void 0 ? fsToPs(st) : fibre.shockTimePs;
-  if (aeff && shockTime !== null) throw new RangeError(`request: fibre.aeff_dispersion sets self-steepening through the mode's \u03B3\u0304(\u03C9) (SPEC \xA71.6) and cannot be combined with a fixed shock time${st === void 0 ? ` (${rec.id} has shock_time_fs; pass fibre.shock_time_fs: null to use \xA71.6)` : ""}`);
   const model = buildModel(grid, disp, { gamma: fibre.gamma, shock: true, shockTime, raman: fibre.raman, alpha: r.fibre.loss_table ? lossOnGrid(grid, r.fibre.loss_table) : fibre.alphaPerM, aeff }, {
     dealias: explicit ? r.numerics.preset === "accurate" : choice2.dealias,
     absorber,
@@ -3739,12 +3908,22 @@ function setupRequest(request, records) {
   const tol = r.numerics.tol ?? (r.numerics.preset === "accurate" ? 1e-8 : 1e-6);
   return { request: r, fibre, slab: null, scales, choice: choice2, explicitGrid: explicit, grid, model, input, tol };
 }
+function setupWithNoise(earlier, request) {
+  const r = normalizeRequest(request);
+  const quiet = (x) => canonicalJson({ ...x, noise: null });
+  if (quiet(r) !== quiet(earlier.request)) return null;
+  return { ...earlier, request: r, input: inputPulse(r, earlier.grid, earlier.scales) };
+}
 function checkInputEnergy(b, r, grid, scales) {
   let e = 0;
   for (let j = 0; j < grid.n; j++) e += b.re[j] ** 2 + b.im[j] ** 2;
   e *= grid.dt;
   if (Math.abs(e / scales.energyPJ - 1) <= 0.01) return;
   const fs = (ps) => ps >= 1 ? `${ps.toPrecision(3)} ps` : `${(ps * 1e3).toPrecision(3)} fs`, fwhm = r.pulse.fwhm_s * 1e12;
+  if (!r.numerics.grid && grid.dt > 100 * fwhm) {
+    const L = r.fibre.length_m, preview = r.numerics.preset === "preview";
+    throw new RangeError(`request: the grid cannot hold the pulse: at ${scales.peakPowerW.toPrecision(3)} W over ${L.toPrecision(3)} m the light is predicted to spread in time over far more than ${grid.n} points can follow at this pulse's length. Shorten the fibre, or lower the power${preview ? ", or use Standard accuracy" : ""}.`);
+  }
   const why = grid.dt > fwhm / 4 ? `its time step, ${fs(grid.dt)}, is too long for a ${fs(fwhm)} pulse` : `its window, ${fs(grid.window)}, or its band is too small for this ${fs(fwhm)} pulse`;
   throw new RangeError(`request: the grid cannot hold the pulse: ${why}, and ${scales.energyPJ.toPrecision(3)} pJ would enter the run as ${e.toPrecision(3)} pJ. ` + (r.numerics.grid ? "Change numerics.grid, or leave it out." : r.numerics.preset === "preview" ? "Use Standard accuracy, or a shorter fibre." : "Shorten the fibre, or use a longer pulse."));
 }
@@ -4256,8 +4435,8 @@ var silica = {
       { length: 3 * ld, tol: 1e-7, nsave: 1, kernel: kernel3 }
     ).output;
     const lam = comparisonAxisNm();
-    const inRange = (arr) => arr.map((v, i) => lam[i] >= range[0] && lam[i] <= range[1] ? v : 0);
-    const cmp = compareSmoothed(inRange(smoothedSpectrum(grid, run(taylor), lam)), inRange(smoothedSpectrum(grid, run(full), lam)));
+    const inRange2 = (arr) => arr.map((v, i) => lam[i] >= range[0] && lam[i] <= range[1] ? v : 0);
+    const cmp = compareSmoothed(inRange2(smoothedSpectrum(grid, run(taylor), lam)), inRange2(smoothedSpectrum(grid, run(full), lam)));
     rows.push(row("Taylor fit against the full curve: largest spectral difference in the fit range", cmp.maxAbsDb, "dB", "below 0.01", cmp.maxAbsDb < 0.01));
     return done("3.7", "\xA73.7", "Material dispersion of fused silica", rows, t);
   }
@@ -4378,7 +4557,8 @@ function num(args, key, spec = {}) {
   if (typeof raw !== "number" || !Number.isFinite(raw)) throw new InputError(`${key} must be a finite number.`);
   if (spec.integer && !Number.isInteger(raw)) throw new InputError(`${key} must be an integer.`);
   if (raw < (spec.min ?? -Infinity) || raw > (spec.max ?? Infinity)) {
-    throw new InputError(`${key} must be between ${spec.min ?? "\u2212\u221E"} and ${spec.max ?? "\u221E"} (got ${raw}).`);
+    const range = spec.max === void 0 ? `at least ${spec.min}` : spec.min === void 0 ? `at most ${spec.max}` : `between ${spec.min} and ${spec.max}`;
+    throw new InputError(`${key} must be ${range} (got ${raw}).`);
   }
   return raw;
 }
@@ -4510,7 +4690,8 @@ var fused_silica_default = {
     { citation: "K. J. Blow and D. Wood, IEEE J. Quantum Electron. 25, 2665 (1989)", doi: "10.1109/3.40655", what_it_supports: "Raman response, single oscillator (SPEC \xA71.5)", verified: false, checked_on: null },
     { citation: "Q. Lin and G. P. Agrawal, Opt. Lett. 31, 3086 (2006)", doi: "10.1364/OL.31.003086", what_it_supports: "Raman response with the boson peak (SPEC \xA71.5)", verified: false, checked_on: null },
     { citation: "D. Hollenbeck and C. D. Cantrell, J. Opt. Soc. Am. B 19, 2886 (2002)", doi: "10.1364/JOSAB.19.002886", what_it_supports: "Raman response, 13 modes (SPEC \xA71.5; fR = 0.2 as in gnlse-python, SPEC \xA78 item 2)", verified: false, checked_on: null },
-    { citation: "Continuum source check, docs/source-check-constants.md, rows 1 to 4 and 29", what_it_supports: "n2: inside the published spread, 19 % above a 2026 measurement at 1024 nm. Raman: the time constants and the 13 modes match a second paper's table; no opened source prints fR = 0.245 or fR = 0.2", verified: false, checked_on: null }
+    { citation: "Continuum source check, docs/source-check-constants.md, rows 1 to 4 and 29", what_it_supports: "n2: inside the published spread, 19 % above a 2026 measurement at 1024 nm. Raman: the time constants and the 13 modes match a second paper's table; no opened source prints fR = 0.245 or fR = 0.2", verified: false, checked_on: null },
+    { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "n2 = 2.6e-20 m\xB2/W kept: within the published spread. Femtosecond values in bulk glass near 1 \xB5m are about 2.2e-20", verified: false, checked_on: null }
   ]
 };
 
@@ -4525,7 +4706,8 @@ var silicon_default = {
     { citation: "C. D. Salzberg and J. J. Villa, J. Opt. Soc. Am. 47, 244 (1957); fit by B. Tatian, Appl. Opt. 23, 4477 (1984)", what_it_supports: "Sellmeier formula, 1.357 to 11.04 \xB5m (as transcribed in photonics-calculators sellmeier-data.ts)", verified: false, checked_on: null },
     { citation: "SPEC \xA74.5 (no citation given there; marked verify)", what_it_supports: "n2 \u2248 4.5e-18 m\xB2/W at 1550 nm", verified: false, checked_on: null },
     { citation: "Q. Lin, O. J. Painter and G. P. Agrawal, Opt. Express 15, 16604 (2007), as cited in SPEC \xA74.5", what_it_supports: "Raman fR = 0.043 (15.6 THz), \u03C41 = 10.2 fs, \u03C42 = 3.03 ps. Two-photon absorption and free carriers are not modelled (SPEC \xA76 session 7), so no silicon waveguide record ships yet", verified: false, checked_on: null },
-    { citation: "Continuum source check, docs/source-check-constants.md, rows 14, 15 and 17", what_it_supports: "n2: twice one opened measurement (2.21e-18 m\xB2/W), close to two reviews. Raman: \u03C41 and \u03C42 match values quoted from Lin 2007; fR depends on the waveguide, and one paper has 0.026", verified: false, checked_on: null }
+    { citation: "Continuum source check, docs/source-check-constants.md, rows 14, 15 and 17", what_it_supports: "n2: twice one opened measurement (2.21e-18 m\xB2/W), close to two reviews. Raman: \u03C41 and \u03C42 match values quoted from Lin 2007; fR depends on the waveguide, and one paper has 0.026", verified: false, checked_on: null },
+    { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "n2 = 4.5e-18 m\xB2/W and Raman fR = 0.043 kept. Use n2, two-photon absorption and the Raman fraction only as one set from one source: the fraction goes as 1/n2", verified: false, checked_on: null }
   ]
 };
 
@@ -4540,7 +4722,8 @@ var zblan_default = {
     { citation: "F. Gan, J. Non-Cryst. Solids 184, 9 (1995)", doi: "10.1016/0022-3093(94)00592-3", what_it_supports: "Sellmeier formula, 0.365 to 3.5 \xB5m (as transcribed in photonics-calculators sellmeier-data.ts, with this DOI)", verified: false, checked_on: null },
     { citation: "SPEC \xA74.5 (no citation given there; marked verify)", what_it_supports: "n2 = 2.1e-20 m\xB2/W", verified: false, checked_on: null },
     { citation: "SPEC \xA74.5: fR \u2248 0.06 after Agger et al., J. Opt. Soc. Am. B 29, 635 (2012) (marked verify)", what_it_supports: "Raman not modelled: SPEC gives fR but not the response's time constants, so this record has no Raman term until they are read from the paper", verified: false, checked_on: null },
-    { citation: "Continuum source check, docs/source-check-constants.md, rows 5 and 6", what_it_supports: "n2: printed in papers that take it from elsewhere; others use 2.55e-20 and 2.93e-20 m\xB2/W. fR: opened papers print 0.097 and 0.193, not 0.06", verified: false, checked_on: null }
+    { citation: "Continuum source check, docs/source-check-constants.md, rows 5 and 6", what_it_supports: "n2: printed in papers that take it from elsewhere; others use 2.55e-20 and 2.93e-20 m\xB2/W. fR: opened papers print 0.097 and 0.193, not 0.06", verified: false, checked_on: null },
+    { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "Raman still not modelled: published fractions run from 0.06 to 0.193, each with its own response shape. Without it, red shifts come out too small from soliton order 2", verified: false, checked_on: null }
   ]
 };
 
@@ -4603,7 +4786,8 @@ var generic_silica_pcf_default = {
     { citation: "K. Saitoh and M. Koshiba, Opt. Express 13, 267 (2005)", doi: "10.1364/OPEX.13.000267", what_it_supports: "effective index (V and W fits), valid for 0.2 \u2264 d/\u039B \u2264 0.8 and \u03BB/\u039B \u2264 2 (as transcribed in photonics-calculators photonic-crystal.ts)", verified: false, checked_on: null },
     { citation: "M. D. Nielsen et al., mode-field radius of photonic crystal fibres (as transcribed in photonics-calculators photonic-crystal.ts)", what_it_supports: "effective area \u03C0w\xB2 from the mode-field radius", verified: false, checked_on: null },
     { citation: "Continuum source check, docs/source-check-constants.md, row 1", what_it_supports: "n2 = 2.6e-20 m\xB2/W: a textbook value; a 2023 compilation lists 1.8 to 2.8e-20 from 1 to 1.6 \xB5m", verified: false, checked_on: null },
-    { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value. Pitch 1.6 \xB5m and d/\u039B 0.6: illustrative defaults", verified: false, checked_on: null }
+    { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value. Pitch 1.6 \xB5m and d/\u039B 0.6: illustrative defaults", verified: false, checked_on: null },
+    { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "n2 = 2.6e-20 m\xB2/W kept: within the published spread. Femtosecond values in bulk glass near 1 \xB5m are about 2.2e-20", verified: false, checked_on: null }
   ]
 };
 
@@ -4621,7 +4805,8 @@ var generic_step_index_default = {
     { citation: "LP01 eigenvalue equation, weak guidance (textbook; solved by photonics-calculators macro-bending-loss.ts lp01Mode)", what_it_supports: "n_eff(\u03BB) from V; effective area from the Petermann II radius", verified: false, checked_on: null },
     { citation: "Continuum session 3 (assumption)", what_it_supports: "valid_range_nm 600 to 2000 nm: single-mode, weakly guiding, inside the silica Sellmeier range", verified: false, checked_on: null },
     { citation: "Continuum source check, docs/source-check-constants.md, rows 1, 9 and 10", what_it_supports: "core radius 4.1 \xB5m: Corning PI1463 prints an 8.2 \xB5m core. NA 0.12: a typical value, not from a data sheet (Corning prints 0.14, measured in the far field). n2 = 2.6e-20 m\xB2/W: a textbook value", verified: false, checked_on: null },
-    { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value", verified: false, checked_on: null }
+    { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value", verified: false, checked_on: null },
+    { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "n2 = 2.6e-20 m\xB2/W kept: within the published spread. Femtosecond values in bulk glass near 1 \xB5m are about 2.2e-20", verified: false, checked_on: null }
   ]
 };
 
@@ -4630,7 +4815,7 @@ var hnlf_1550_default = {
   id: "hnlf-1550",
   name: "Highly nonlinear fibre (1550 nm)",
   kind: "smf",
-  description: "A dispersion-flattened highly nonlinear fibre as a D(\u03BB) table: zero dispersion at 1550 nm, slope 0.02 ps/(nm\xB2\xB7km), \u03B3 = 10 /(W\xB7km). Typical values, not a specific product.",
+  description: "A dispersion-flattened highly nonlinear fibre as a D(\u03BB) table: zero dispersion at 1550 nm, slope 0.02 ps/(nm\xB2\xB7km), \u03B3 = 10 /(W\xB7km). Typical values, not a specific product: real slopes run from about 0.02 to 0.03.",
   dispersion: {
     type: "d_table",
     wavelength_nm: [1300, 1350, 1400, 1450, 1500, 1550, 1600, 1650, 1700, 1750, 1800],
@@ -4641,7 +4826,8 @@ var hnlf_1550_default = {
   loss_dB_per_km: 1,
   sources: [
     { citation: "Highly nonlinear fibre, typical supplier datasheet values (SPEC \xA74.5)", what_it_supports: "D near zero at 1550 nm, slope \u2248 0.02 ps/(nm\xB2\xB7km), \u03B3 \u2248 10 /(W\xB7km), loss \u2248 1 dB/km (verify)", verified: false, checked_on: null },
-    { citation: "Continuum source check, docs/source-check-constants.md, rows 11, 12, 13 and 16", what_it_supports: "typical values, not from one data sheet. \u03B3 and the zero dispersion match maker's values quoted in papers; the slope is below them (0.026 and 0.03 ps/(nm\xB2\xB7km)); no source prints the loss, 1.0 dB/km", verified: false, checked_on: null }
+    { citation: "Continuum source check, docs/source-check-constants.md, rows 11, 12, 13 and 16", what_it_supports: "typical values, not from one data sheet. \u03B3 and the zero dispersion match maker's values quoted in papers; the slope is below them (0.026 and 0.03 ps/(nm\xB2\xB7km)); no source prints the loss, 1.0 dB/km", verified: false, checked_on: null },
+    { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "slope 0.02 ps/(nm\xB2\xB7km) kept: real products run from about 0.02 to 0.03", verified: false, checked_on: null }
   ]
 };
 
@@ -4659,7 +4845,8 @@ var large_core_silica_default = {
     { citation: "I. H. Malitson, J. Opt. Soc. Am. 55, 1205 (1965)", doi: "10.1364/JOSA.55.001205", what_it_supports: "the material dispersion (through data/materials/fused-silica.json)", verified: false, checked_on: null },
     { citation: "Continuum session 3 (assumption)", what_it_supports: "effective area 700 \xB5m\xB2: an illustrative large-mode-area value", verified: false, checked_on: null },
     { citation: "Continuum source check, docs/source-check-constants.md, row 1", what_it_supports: "n2 = 2.6e-20 m\xB2/W: a textbook value; a 2023 compilation lists 1.8 to 2.8e-20 from 1 to 1.6 \xB5m", verified: false, checked_on: null },
-    { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value", verified: false, checked_on: null }
+    { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value", verified: false, checked_on: null },
+    { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "n2 = 2.6e-20 m\xB2/W kept: within the published spread. Femtosecond values in bulk glass near 1 \xB5m are about 2.2e-20", verified: false, checked_on: null }
   ]
 };
 
@@ -4683,7 +4870,7 @@ var generic_zblan_step_index_default = {
   id: "generic-zblan-step-index",
   name: "Generic ZBLAN step-index fibre",
   kind: "zblan",
-  description: "LP01 mode of a step-index fibre with a ZBLAN cladding (Gan's Sellmeier formula); set the core radius and the NA. The defaults are illustrative, not a product's: SPEC \xA74.5 asks for a supplier's core and NA, still to be read. Loss is set to 0, an assumption.",
+  description: "LP01 mode of a step-index fibre with a ZBLAN cladding (Gan's Sellmeier formula); set the core radius and the NA. The defaults are illustrative, not a product's: SPEC \xA74.5 asks for a supplier's core and NA, still to be read. Loss is set to 0, an assumption. Raman is not modelled, so red shifts come out too small from soliton order N = 2.",
   dispersion: { type: "step_index", core_radius_um: 4.5, na: 0.2, na_wavelength_nm: 2e3, cladding: "zblan", valid_range_nm: [1e3, 3500] },
   nonlinearity: { n2_m2_per_W: 21e-21, aeff_um2: "from_model" },
   raman: null,
@@ -4693,7 +4880,8 @@ var generic_zblan_step_index_default = {
     { citation: "Continuum session 5 (assumption)", what_it_supports: "core radius 4.5 \xB5m, NA 0.2 at 2000 nm: illustrative defaults, not a product; valid_range_nm 1000 to 3500 nm, inside the Gan Sellmeier range", verified: false, checked_on: null },
     { citation: "the ZBLAN material record", what_it_supports: "n2 = 2.1e-20 m\xB2/W (SPEC \xA74.5, verify); no Raman term (time constants not yet read)", verified: false, checked_on: null },
     { citation: "Continuum source check, docs/source-check-constants.md, row 5", what_it_supports: "n2 = 2.1e-20 m\xB2/W: printed in papers that take it from elsewhere; others use 2.55e-20 and 2.93e-20", verified: false, checked_on: null },
-    { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value", verified: false, checked_on: null }
+    { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value", verified: false, checked_on: null },
+    { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "Raman still not modelled: published fractions run from 0.06 to 0.193, each with its own response shape. Without it, red shifts come out too small from soliton order 2", verified: false, checked_on: null }
   ]
 };
 
@@ -6117,13 +6305,15 @@ function readRequest(raw) {
   } catch (e) {
     throw new InputError(e instanceof Error ? e.message : String(e));
   }
-  if (!FIBRE_RECORDS.some((f) => f.id === r.fibre.id) && !CRYSTAL_RECORDS.some((c2) => c2.id === r.fibre.id)) {
+  const rec = FIBRE_RECORDS.find((f) => f.id === r.fibre.id), unused = rec && unusedGeometry(rec, r);
+  if (unused) throw new InputError(`request: ${unused}; leave it out.`);
+  if (!rec && !CRYSTAL_RECORDS.some((c2) => c2.id === r.fibre.id)) {
     throw new InputError(`request: unknown fibre "${r.fibre.id}"; list_fibres gives the ids (fibres and crystals).`);
   }
   return r;
 }
-function setupFor(r) {
-  return asInput(() => setupRequest(r, RECORDS));
+function setupFor(r, earlier) {
+  return asInput(() => earlier && setupWithNoise(earlier, r) || setupRequest(r, RECORDS));
 }
 function asInput(f) {
   try {
@@ -6201,7 +6391,7 @@ var requestOf = (args) => {
 };
 var REQUEST_SCHEMA = {
   type: "object",
-  description: `A simulation request in SI units (SPEC \xA71.1), as get_preset returns: {fibre: {id, length_m, params?, raman?, aeff_dispersion?, slab?}, pulse: {shape: "sech"|"gaussian"|"measured", wavelength_m, fwhm_s, peak_power_W | energy_J, chirp?}, numerics: {preset: "preview"|"standard"|"accurate", frame: "centred"|"auto", grid?: {n, window_s}, tol?, save_planes}, noise?: {model: "one-photon"|"half-photon", seed, power_rms_percent?}}. Missing numerics take their defaults. A crystal slab (SPEC \xA71.11): fibre.id names a crystal from list_fibres and fibre.slab is {spot_radius_m (the 1/e\xB2 radius; A_eff = \u03C0w\xB2/2), qpm_period_m? (the QPM grating's period; none: a uniform crystal), duty? (0 to 1, default 0.5)}; params, raman, aeff_dispersion and shock_time_fs are for fibres only. fibre.loss_table (fibres and crystals) is the user's own loss against wavelength, {wavelength_nm: [...], loss_dB_per_m: [...]}, 2 to 64 points; it replaces the record's loss. A measured pulse (SPEC \xA71.1): pulse.shape "measured" and pulse.measured = {step_fs, power: [...], phase_rad?: [...], start_fs?}, 8 to 512 even points in time, power relative (energy_J or peak_power_W sets the scale), phase with the frequency offset \u2212d\u03C6/dt, no fwhm_s or chirp. Never make up a phase: leave phase_rad out if it was not measured (the run takes it as flat and marks the request phase_assumed).`
+  description: `A simulation request in SI units (SPEC \xA71.1), as get_preset returns: {fibre: {id, length_m, params?, raman?, aeff_dispersion?, slab?}, pulse: {shape: "sech"|"gaussian"|"measured", wavelength_m, fwhm_s, peak_power_W | energy_J, chirp?}, numerics: {preset: "preview"|"standard"|"accurate", frame: "centred"|"auto", grid?: {n, window_s}, tol?, save_planes}, noise?: {model: "one-photon"|"half-photon", seed, power_rms_percent?}}. Missing numerics take their defaults. Ranges, ends included: length_m 1e-12 to 1e5, wavelength_m 1e-7 to 2e-5, fwhm_s 1e-15 to 1e-9, peak power (given, or from the energy) 1e-15 to 1e12 W, |chirp| to 1000, seed 0 to 1e15. A crystal slab (SPEC \xA71.11): fibre.id names a crystal from list_fibres and fibre.slab is {spot_radius_m (the 1/e\xB2 radius; A_eff = \u03C0w\xB2/2), qpm_period_m? (the QPM grating's period; none: a uniform crystal), duty? (0.001 to 0.999, default 0.5)}; params, raman, aeff_dispersion and shock_time_fs are for fibres only. aeff_dispersion is true or left out; past the end of a PCF's area fit the area goes on rising, an estimate (runs made before 24 Dec 2026 took the pump's area there, so an old request can give a new result). fibre.loss_table (fibres and crystals) is the user's own loss against wavelength, {wavelength_nm: [...], loss_dB_per_m: [...]}, 2 to 64 points; it replaces the record's loss. A measured pulse (SPEC \xA71.1): pulse.shape "measured" and pulse.measured = {step_fs, power: [...], phase_rad?: [...], start_fs?}, 8 to 512 even points in time, power relative (energy_J or peak_power_W sets the scale), phase with the frequency offset \u2212d\u03C6/dt, no fwhm_s or chirp. Never make up a phase: leave phase_rad out if it was not measured (the run takes it as flat and marks the request phase_assumed).`
 };
 var nm2 = (w) => 2 * Math.PI * C_NM_PS / w;
 var db = (v, ref) => v > 0 && ref > 0 ? sig(10 * Math.log10(v / ref), 4) : -300;
@@ -6335,12 +6525,12 @@ function crystalOut(id, pumpArg) {
 var getFibre = {
   name: "get_fibre",
   title: "A fibre, resolved at a wavelength",
-  description: "A fibre record resolved at a pump wavelength: its dispersion curve (\u03B22 and D sampled over the model's valid range), the zero-dispersion wavelengths, \u03B3 (or n2 and the effective area, also against wavelength for mode models), the Raman model, the loss, the validity range and the sources with their verification state (and the DOI check of data/verification/crossref.json).",
+  description: "A fibre record resolved at a pump wavelength: its dispersion curve (\u03B22 and D sampled over the model's valid range), the zero-dispersion wavelengths, \u03B3 (or n2 and the effective area, also against wavelength for mode models; past aeff_fit_end_nm, where a PCF's fit ends, it is the estimate a run with aeff_dispersion takes), the Raman model, the loss, the validity range and the sources with their verification state (and the DOI check of data/verification/crossref.json).",
   inputSchema: {
     type: "object",
     properties: {
       id: { type: "string", description: "A fibre id from list_fibres." },
-      wavelength_m: { type: "number", description: "Pump wavelength, m (default: the record's reference wavelength, or 1550 nm)." },
+      wavelength_m: { type: "number", description: "Pump wavelength, m 2e-7 to 2e-5 (default: the record's reference wavelength, or 1550 nm; for a crystal without one, the middle of its range)." },
       params: { type: "object", description: "Geometry overrides for model records: pitch_um, d_over_pitch (PCF); core_radius_um, na (step-index)." }
     },
     required: ["id"]
@@ -6350,7 +6540,7 @@ var getFibre = {
   call: guarded((args) => {
     const id = str(args, "id");
     if (CRYSTAL_RECORDS.some((c3) => c3.id === id)) {
-      return crystalOut(id, args.wavelength_m === void 0 ? void 0 : num(args, "wavelength_m", { min: 2e-7, max: 2e-5 }) * 1e9);
+      return crystalOut(id, args.wavelength_m === void 0 || args.wavelength_m === null ? void 0 : num(args, "wavelength_m", { min: 2e-7, max: 2e-5 }) * 1e9);
     }
     const rec = FIBRE_RECORDS.find((f2) => f2.id === id);
     if (!rec) throw new InputError(`unknown fibre "${id}"; list_fibres gives the ids.`);
@@ -6358,17 +6548,19 @@ var getFibre = {
     const pump = num(args, "wavelength_m", { min: 2e-7, max: 2e-5, default: (d.type === "taylor" ? d.wavelength_nm : 1550) * 1e-9 }) * 1e9;
     const f = asInput(() => {
       const req = normalizeRequest({ ...DUDLEY_REQUEST, fibre: { id, length_m: 1, ...args.params ? { params: args.params } : {} }, pulse: { ...DUDLEY_REQUEST.pulse, wavelength_m: pump * 1e-9 } });
+      const unused = unusedGeometry(rec, req);
+      if (unused) throw new InputError(`${unused.replaceAll("fibre.params", "params")}; leave it out.`);
       return resolveFibre(applyParams(rec, req), RECORDS.materials, pump);
     });
     const lo = Math.max(250, f.validRangeNm[0]), hi = Math.min(1e4, Number.isFinite(f.validRangeNm[1]) ? f.validRangeNm[1] : 3 * pump);
-    const c2 = continued(f.curve), samples = 48;
+    const c2 = continued(f.curve), samples = 48, mode = f.mode && continuedArea(f.mode, pump), fitEnd = f.mode && areaFitEndNm(f.mode, pump);
     const curve = Array.from({ length: samples }, (_, i) => {
       const l = lo + (hi - lo) * i / (samples - 1), w = omegaFromWavelengthNm(l);
       return {
         wavelength_nm: sig(l, 6),
         beta2_ps2_per_km: sig(c2.beta2(w) * 1e3, 6),
         D_ps_per_nm_km: sig(dispersionParameterPsNmKm(c2, l), 6),
-        ...f.mode ? { aeff_um2: sig(f.mode.aeff(l * 1e-9) * 1e12, 5), n_eff: sig(f.mode.neff(l * 1e-9), 7) } : {}
+        ...mode ? { aeff_um2: sig(mode.aeff(l * 1e-9) * 1e12, 5), n_eff: sig(mode.neff(l * 1e-9), 7) } : {}
       };
     });
     const checks = crossref_default.results;
@@ -6388,6 +6580,7 @@ var getFibre = {
       valid_range_nm: f.validRangeNm.map((x) => Number.isFinite(x) ? sig(x, 6) : null),
       zero_dispersion_nm: zeroDispersionWavelengthsNm(f.curve).map((x) => sig(x, 6)),
       frequency_dependent_aeff_available: !!f.mode,
+      aeff_fit_end_nm: fitEnd ? sig(fitEnd, 6) : null,
       dispersion_curve: curve,
       sources: rec.sources.map((s, i) => ({ ...s, doi_check: s.doi ? checks[`fibres/${rec.id}#${i}`]?.status ?? "not checked" : null })),
       sources_verified: f.verified
@@ -6452,14 +6645,14 @@ var getPreset = {
 var analyseScalesTool = {
   name: "analyse_scales",
   title: "Analytic scales of a request",
-  description: "Instant, without running: the soliton order N, L_D, L_NL, the fission length, the first soliton's peak and width, the phase-matched dispersive-wave wavelength, the modulation-instability frequency and gain, the regime in words, and the grid the chooser would use, with its reasons, its warnings (read them: they say what the grid cannot hold) and refused_because: why run_simulation would refuse the request's grid, or null (SPEC \xA71.9, \xA72.4).",
+  description: "Instant, without running: the soliton order N, L_D, L_NL, the fission length, the first soliton's peak and width, the phase-matched dispersive-wave wavelength, the modulation-instability frequency and gain, the regime in words, and the grid the chooser would use, with its reasons, its warnings (read them: they say what the grid cannot hold) and refused_because: why run_simulation would refuse the request, for its options or its grid, or null (SPEC \xA71.9, \xA72.4).",
   inputSchema: { type: "object", properties: { request: REQUEST_SCHEMA }, required: ["request"] },
   annotations: { readOnlyHint: true, openWorldHint: false },
   inline: true,
   call: guarded((args) => {
     const r = readRequest(args.request);
     const crystal = CRYSTAL_RECORDS.find((c2) => c2.id === r.fibre.id);
-    let fibre, s, choice2, slab;
+    let fibre, s, choice2, slab, refused = null;
     if (crystal) {
       try {
         ({ slab, scales: s, choice: choice2 } = analyseSlab(r, crystal));
@@ -6472,6 +6665,7 @@ var analyseScalesTool = {
       const rec = FIBRE_RECORDS.find((f2) => f2.id === r.fibre.id);
       const f = asInput(() => resolveFibre(applyParams(rec, r), RECORDS.materials, r.pulse.wavelength_m * 1e9));
       fibre = f;
+      refused = aeffRefusal(f, r);
       s = asInput(() => analyseScales(f, r));
       choice2 = chooseGrid({
         curve: f.curve,
@@ -6513,7 +6707,7 @@ var analyseScalesTool = {
         warnings: choice2.warnings,
         explicit_grid_in_request: r.numerics.grid ?? null,
         within_limits: within,
-        refused_because: within ? gridRefusal(r, s, choice2, slab) : `the grid needs N = ${n} points; the limit here is ${LIMITS.maxPoints}. The permalink runs it in the app.`
+        refused_because: within ? refused ?? gridRefusal(r, s, choice2, slab) : `the grid needs N = ${n} points; the limit here is ${LIMITS.maxPoints}. The permalink runs it in the app.`
       },
       permalink: permalink(r, "bench")
     };
@@ -6582,6 +6776,7 @@ var getRunData = {
   call: guarded((args) => {
     const r = requestOfRunId(args.run_id);
     const kind = choice(args, "kind", ["spectrum", "time", "evolution", "spectrogram"]);
+    const mapAxis = choice(args, "axis", ["wavelength", "time"], "wavelength");
     const points = num(args, "points", { min: 16, max: LIMITS.dataPoints, integer: true, default: 512 });
     const setup = setupFor(r);
     checkGrid(setup);
@@ -6641,7 +6836,7 @@ var getRunData = {
           zPicked = z;
         }
         if (kind === "evolution" && mapRows.includes(i)) {
-          if ((args.axis ?? "wavelength") === "time") rows.push(timeRow(s2));
+          if (mapAxis === "time") rows.push(timeRow(s2));
           else {
             resampleSpectrum(axisW, s2.re, s2.im, col);
             rows.push(Array.from(col));
@@ -6654,7 +6849,7 @@ var getRunData = {
     if (kind === "evolution") {
       let peak = 0;
       for (const row2 of rows) for (const v of row2) peak = Math.max(peak, v);
-      const time = args.axis === "time";
+      const time = mapAxis === "time";
       return {
         ...head,
         axis: time ? "time" : "wavelength",
@@ -6701,7 +6896,7 @@ var runEnsemble = {
     properties: {
       request: REQUEST_SCHEMA,
       realisations: { type: "integer", minimum: 2, description: `M (default 20, as SPEC \xA73.6); at most ${LIMITS.maxRealisations}.` },
-      seed: { type: "integer", minimum: 0, description: "Seed of realisation 0 (default: the request's noise.seed, else 7)." },
+      seed: { type: "integer", minimum: 0, maximum: MAX_SEED, description: "Seed of realisation 0 (default: the request's noise.seed, else 7)." },
       noise: { type: "string", enum: ["one-photon", "half-photon"], description: "Default: the request's noise.model, else one-photon." },
       power_rms_percent: { type: "number", minimum: 0, maximum: MAX_POWER_RMS_PERCENT, description: "Pump power from shot to shot, rms in %: each shot's power is drawn from a normal distribution about the request's, repeatable with the seed; the pulse's length and shape stay the same (SPEC \xA71.7). Default: the request's noise.power_rms_percent, else 0 (off). Use the laser's own figure; do not make one up." },
       points: { type: "integer", minimum: 16, maximum: LIMITS.spectrumPoints }
@@ -6713,7 +6908,8 @@ var runEnsemble = {
   call: guarded((args) => {
     const { noise: requestNoise, ...base } = readRequest(args.request);
     const m = num(args, "realisations", { min: 2, integer: true, default: 20 });
-    const seed = num(args, "seed", { min: 0, max: 2 ** 31, integer: true, default: requestNoise?.seed ?? 7 });
+    const seed = num(args, "seed", { min: 0, max: MAX_SEED, integer: true, default: requestNoise?.seed ?? 7 });
+    if (seed + m - 1 > MAX_SEED) throw new InputError(`seed: the last realisation's, seed + realisations \u2212 1, must be at most ${MAX_SEED.toExponential()}.`);
     const model = choice(args, "noise", ["one-photon", "half-photon"], requestNoise?.model ?? "one-photon");
     const powerRms = num(args, "power_rms_percent", { min: 0, max: MAX_POWER_RMS_PERCENT, default: requestNoise?.power_rms_percent ?? 0 });
     const points = num(args, "points", { min: 16, max: LIMITS.spectrumPoints, integer: true, default: LIMITS.spectrumPoints });
@@ -6724,10 +6920,10 @@ var runEnsemble = {
     let acc = null, grid = null, range = [0, 0];
     let shots = [];
     const flags = [], steps = [];
-    let axis = null;
+    let axis = null, setup = null;
     for (let i = 0; i < m; i++) {
       const r = normalizeRequest({ ...base, noise: { model, seed: seed + i, power_rms_percent: powerRms } });
-      const setup = setupFor(r);
+      setup = setupFor(r, setup);
       if (i === 0) {
         checkGrid(setup, "ensemble");
         grid = setup.grid;
@@ -6737,7 +6933,7 @@ var runEnsemble = {
       }
       const run = runSetup(setup, { deadline, view: "ensemble", nsave: 1 });
       if (i === 0) {
-        const projected = (Date.now() - t0) / 1e3 * m;
+        const projected = (Date.now() - t0) / 1e3 + run.seconds * (m - 1);
         if (projected > LIMITS.timeoutSeconds) {
           throw new Refusal(`${m} realisations would take about ${Math.round(projected)} s here (one took ${run.seconds.toFixed(1)} s); the limit is ${LIMITS.timeoutSeconds} s per call. Ask for fewer realisations, or run them in the app's Ensemble screen.`, link);
         }
@@ -6897,8 +7093,8 @@ var validationTool = {
   inputSchema: { type: "object", properties: { cases: { type: "array", items: { type: "string" }, description: "Case ids; default all." } } },
   annotations: { readOnlyHint: true, openWorldHint: false },
   call: guarded((args) => {
-    const ids = args.cases === void 0 ? null : args.cases;
-    if (ids !== null && (!Array.isArray(ids) || !ids.every((x) => typeof x === "string"))) throw new InputError("cases must be an array of case ids.");
+    const ids = args.cases === void 0 || args.cases === null ? null : args.cases;
+    if (ids !== null && (!Array.isArray(ids) || !ids.length || !ids.every((x) => typeof x === "string"))) throw new InputError("cases must be a non-empty array of case ids (leave it out for all).");
     const known = [...VALIDATION_CASES.map((c2) => c2.id), "3.6"];
     for (const id of ids ?? []) if (!known.includes(id)) throw new InputError(`unknown case "${id}"; the cases are ${known.join(", ")}.`);
     const pick = VALIDATION_CASES.filter((c2) => !ids || ids.includes(c2.id));
@@ -6913,7 +7109,8 @@ var validationTool = {
     return {
       kernel: k.name,
       seconds: sig((Date.now() - t0) / 1e3, 3),
-      all_pass: results.every((r) => r.pass),
+      // null when no case was run (3.6 alone): nothing has passed
+      all_pass: results.length ? results.every((r) => r.pass) : null,
       cases: [...results, ...coherence]
     };
   })
