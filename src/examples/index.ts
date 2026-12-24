@@ -290,6 +290,12 @@ import coldMirror from "./thin-film/cold-mirror";
 import environmentalStability from "./thin-film/environmental-stability";
 import gradientIndex from "./thin-film/gradient-index";
 import wideBandpass from "./thin-film/wide-bandpass";
+import hermiteGaussian from "./wave-optics/hermite-gaussian";
+import solidStateLaserResonator from "./wave-optics/solid-state-laser-resonator";
+import injectionLocking from "./wave-optics/injection-locking";
+import supercontinuum from "./wave-optics/supercontinuum";
+import thinDiskLaser from "./wave-optics/thin-disk-laser";
+import giresTournois from "./wave-optics/gires-tournois";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -362,6 +368,7 @@ export const examples: readonly WorkedExample[] = [
   // Batch 14: four to six more in each of the six categories that then had the least cover for their size.
   acquisitionTracking, bpskQpsk, channelCapacity, diversityReception, fadeProbability, snowAttenuation,
   antiFog, coldMirror, environmentalStability, gradientIndex, wideBandpass,
+  hermiteGaussian, solidStateLaserResonator, injectionLocking, supercontinuum, thinDiskLaser, giresTournois,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
