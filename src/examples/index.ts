@@ -274,6 +274,11 @@ import xRayOptics from "./materials/x-ray-optics";
 import ramanScattering from "./materials/raman-scattering";
 import heatCapacity from "./materials/heat-capacity";
 import polymerOptics from "./materials/polymer-optics";
+import microchannelPlate from "./detectors/microchannel-plate";
+import streakCamera from "./detectors/streak-camera";
+import cosmicRays from "./detectors/cosmic-rays";
+import geigerModeAvalanche from "./detectors/geiger-mode-avalanche";
+import gainBandwidth from "./detectors/gain-bandwidth";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -342,6 +347,7 @@ export const examples: readonly WorkedExample[] = [
   fourierTransform, opticalPathLength, jacquinot, penetrationDepth, terahertzSpectroscopy,
   structuredIllumination, fcs, expansionMicroscopy, computerGeneratedHolography, lightField,
   nonlinearCrystals, xRayOptics, ramanScattering, heatCapacity, polymerOptics,
+  microchannelPlate, streakCamera, cosmicRays, geigerModeAvalanche, gainBandwidth,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
