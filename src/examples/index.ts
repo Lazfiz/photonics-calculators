@@ -254,6 +254,11 @@ import depolarization from "./polarization/depolarization";
 import muellerMatrix from "./polarization/mueller-matrix";
 import polymerPolarizer from "./polarization/polymer-polarizer";
 import polarizationScrambling from "./polarization/polarization-scrambling";
+import fiberBandwidth from "./fiber-optics/fiber-bandwidth";
+import fiberCoupler from "./fiber-optics/fiber-coupler";
+import fiberLaser from "./fiber-optics/fiber-laser";
+import photonicCrystal from "./fiber-optics/photonic-crystal";
+import wdmCoupler from "./fiber-optics/wdm-coupler";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -318,6 +323,7 @@ export const examples: readonly WorkedExample[] = [
   beamExpander, diodeLaserSafety, fiberLaserSafety, exposureDuration, industrialLaserSafety, lidarSafety,
   // Batch 13: five more in each of the six categories that then had the least cover for their size.
   retarder, depolarization, muellerMatrix, polymerPolarizer, polarizationScrambling,
+  fiberBandwidth, fiberCoupler, fiberLaser, photonicCrystal, wdmCoupler,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
