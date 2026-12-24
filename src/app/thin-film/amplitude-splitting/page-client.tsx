@@ -9,10 +9,10 @@ import { filmFaceSummary } from "../../../physics/thin-film/interference";
 import { stackResponse } from "../../../physics/thin-film/transfer-matrix";
 
 export default function AmplitudeSplittingPage() {
-  const [n1, setN1] = useURLState("n1", 1.0, { min: 0.1 });
-  const [nFilm, setNFilm] = useURLState("nFilm", 1.38, { min: 0.1 });
-  const [n2, setN2] = useURLState("n2", 1.52, { min: 0.1 });
-  const [thickness, setThickness] = useURLState("thickness", 200, { min: 1 });
+  const [n1, setN1] = useURLState("n1", 1.0, { min: 0.1, max: 5 });
+  const [nFilm, setNFilm] = useURLState("nFilm", 1.38, { min: 0.1, max: 5 });
+  const [n2, setN2] = useURLState("n2", 1.52, { min: 0.1, max: 5 });
+  const [thickness, setThickness] = useURLState("thickness", 200, { min: 1, max: 1e4 });
 
   const chartData = useMemo(() => {
     const wls = Array.from({ length: 300 }, (_, i) => 300 + i * 2);
@@ -36,10 +36,10 @@ export default function AmplitudeSplittingPage() {
     <>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <ValidatedNumberInput label="n₁ (incident)" value={n1} onChange={setN1} min={0.1} step="0.01" />
-        <ValidatedNumberInput label="n (film)" value={nFilm} onChange={setNFilm} min={0.1} step="0.01" />
-        <ValidatedNumberInput label="n₂ (substrate)" value={n2} onChange={setN2} min={0.1} step="0.01" />
-        <ValidatedNumberInput label="Thickness (nm)" value={thickness} onChange={setThickness} min={1} step="10" />
+        <ValidatedNumberInput label="n₁ (incident)" value={n1} onChange={setN1} min={0.1} max={5} step="0.01" />
+        <ValidatedNumberInput label="n (film)" value={nFilm} onChange={setNFilm} min={0.1} max={5} step="0.01" />
+        <ValidatedNumberInput label="n₂ (substrate)" value={n2} onChange={setN2} min={0.1} max={5} step="0.01" />
+        <ValidatedNumberInput label="Thickness (nm)" value={thickness} onChange={setThickness} min={1} max={1e4} step="10" />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">

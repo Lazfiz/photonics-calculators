@@ -15,13 +15,13 @@ import { classifyCw } from "../../../physics/laser-safety/laser-classes";
 import { peakIrradiance } from "../../../physics/laser-safety/visual-interference";
 
 export default function ResearchLabSafetyPage() {
-  const [power, setPower] = useURLState("power", 300, { min: 0 }); // mW
+  const [power, setPower] = useURLState("power", 300, { min: 0, max: 1e12 }); // mW
   const [wavelength, setWavelength] = useURLState("wavelength", 780, { min: 180, max: 1000000 }); // nm
-  const [beamDia, setBeamDia] = useURLState("beamDia", 1.5, { min: 0.001 }); // mm, 1/e² at the output
-  const [divergence, setDivergence] = useURLState("divergence", 1.5, { min: 0 }); // mrad, 1/e² full angle
+  const [beamDia, setBeamDia] = useURLState("beamDia", 1.5, { min: 0.001, max: 1e6 }); // mm, 1/e² at the output
+  const [divergence, setDivergence] = useURLState("divergence", 1.5, { min: 0, max: 1e6 }); // mrad, 1/e² full angle
   const [exposureTime, setExposureTime] = useURLState("exposureTime", 10, { min: 1e-9, max: 30000 }); // s
-  const [labLength, setLabLength] = useURLState("labLength", 5, { min: 0 }); // m
-  const [labWidth, setLabWidth] = useURLState("labWidth", 4, { min: 0 }); // m
+  const [labLength, setLabLength] = useURLState("labLength", 5, { min: 0, max: 1e6 }); // m
+  const [labWidth, setLabWidth] = useURLState("labWidth", 4, { min: 0, max: 1e6 }); // m
 
   // SI inside. Class: laser-classes.ts; NOHD, OD, diffuse reflection: hazard-distance.ts (ICNIRP 2013 eye limits).
   const lambda = wavelength * 1e-9;
@@ -58,16 +58,16 @@ export default function ResearchLabSafetyPage() {
     <>
       <LaserSafetyDisclaimer />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-6">
-        <ValidatedNumberInput label="CW power (mW)" value={power} onChange={setPower} min={0} step="any" />
+        <ValidatedNumberInput label="CW power (mW)" value={power} onChange={setPower} min={0} max={1e12} step="any" />
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={180} max={1000000} step="any" />
-        <ValidatedNumberInput label="Beam diameter at the output, 1/e² (mm)" value={beamDia} onChange={setBeamDia} min={0.001} step="any" />
-        <ValidatedNumberInput label="Divergence, 1/e² full angle (mrad)" value={divergence} onChange={setDivergence} min={0} step="any" />
+        <ValidatedNumberInput label="Beam diameter at the output, 1/e² (mm)" value={beamDia} onChange={setBeamDia} min={0.001} max={1e6} step="any" />
+        <ValidatedNumberInput label="Divergence, 1/e² full angle (mrad)" value={divergence} onChange={setDivergence} min={0} max={1e6} step="any" />
         <div>
           <ValidatedNumberInput label="Eye exposure time (s)" value={exposureTime} onChange={setExposureTime} min={1e-9} max={30000} step="any" />
           <p className="text-xs text-legend-3 mt-2">0.25 s for an unintended view of a visible beam, 10 s in the near infrared (700–1400 nm); outside 400–1400 nm ICNIRP 2013 (p. 286) uses the longest exposure expected.</p>
         </div>
-        <ValidatedNumberInput label="Lab length (m)" value={labLength} onChange={setLabLength} min={0} step="any" />
-        <ValidatedNumberInput label="Lab width (m)" value={labWidth} onChange={setLabWidth} min={0} step="any" />
+        <ValidatedNumberInput label="Lab length (m)" value={labLength} onChange={setLabLength} min={0} max={1e6} step="any" />
+        <ValidatedNumberInput label="Lab width (m)" value={labWidth} onChange={setLabWidth} min={0} max={1e6} step="any" />
       </div>
 
       {valid && cls.laserClass ? (

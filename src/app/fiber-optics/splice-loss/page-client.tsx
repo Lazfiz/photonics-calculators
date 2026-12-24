@@ -12,11 +12,11 @@ const UM = 1e-6;
 const DEG = Math.PI / 180;
 
 export default function SpliceLossPage() {
-  const [lateralOffset, setLateralOffset] = useURLState("lateralOffset", 0.5, { min: 0 }); // µm
+  const [lateralOffset, setLateralOffset] = useURLState("lateralOffset", 0.5, { min: 0, max: 20 }); // µm
   const [angularMisalign, setAngularMisalign] = useURLState("angularMisalign", 0.5, { min: 0, max: 29 }); // degrees
-  const [coreDiam, setCoreDiam] = useURLState("coreDiam", 10.4, { min: 1 }); // µm, MFD of fibre 1 (SMF-28 ≈ 9.2 at 1310, 10.4 at 1550)
-  const [mfd2, setMfd2] = useURLState("mfd2", 10.4, { min: 1 }); // µm, MFD of fibre 2
-  const [gap, setGap] = useURLState("gap", 0, { min: 0 }); // µm
+  const [coreDiam, setCoreDiam] = useURLState("coreDiam", 10.4, { min: 1, max: 30 }); // µm, MFD of fibre 1 (SMF-28 ≈ 9.2 at 1310, 10.4 at 1550)
+  const [mfd2, setMfd2] = useURLState("mfd2", 10.4, { min: 1, max: 30 }); // µm, MFD of fibre 2
+  const [gap, setGap] = useURLState("gap", 0, { min: 0, max: 100 }); // µm
   const [gapIndex, setGapIndex] = useURLState("gapIndex", 1.45, { min: 1, max: 2 }); // medium the tilt and gap are in: 1 air, ≈ 1.45 fusion splice or gel
   const [wavelength_nm, setWavelength] = useURLState("wavelength", 1550, { min: 200, max: 5000 });
   const [fiberIndex, setFiberIndex] = useURLState("fiberIndex", 1.447, { min: 1, max: 2 }); // fibre phase index (SMF-28 at 1550 nm; 1.4682 is its group index)
@@ -54,12 +54,12 @@ export default function SpliceLossPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ValidatedNumberInput label="Lateral Offset (µm)" value={lateralOffset} onChange={setLateralOffset} min={0} step="any" />
+        <ValidatedNumberInput label="Lateral Offset (µm)" value={lateralOffset} onChange={setLateralOffset} min={0} max={20} step="any" />
         <ValidatedNumberInput label="Angular Misalignment (°)" value={angularMisalign} onChange={setAngularMisalign} min={0} max={29} step="any" />
-        <ValidatedNumberInput label="End-face Gap (µm)" value={gap} onChange={setGap} min={0} step="any" />
+        <ValidatedNumberInput label="End-face Gap (µm)" value={gap} onChange={setGap} min={0} max={100} step="any" />
         <ValidatedNumberInput label="Medium Index (1 air, 1.45 fusion/gel)" value={gapIndex} onChange={setGapIndex} min={1} max={2} step="any" />
-        <ValidatedNumberInput label="MFD, Fibre 1 (µm)" value={coreDiam} onChange={setCoreDiam} min={1} step="any" />
-        <ValidatedNumberInput label="MFD, Fibre 2 (µm)" value={mfd2} onChange={setMfd2} min={1} step="any" />
+        <ValidatedNumberInput label="MFD, Fibre 1 (µm)" value={coreDiam} onChange={setCoreDiam} min={1} max={30} step="any" />
+        <ValidatedNumberInput label="MFD, Fibre 2 (µm)" value={mfd2} onChange={setMfd2} min={1} max={30} step="any" />
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength_nm} onChange={setWavelength} min={200} max={5000} step="any" />
         <ValidatedNumberInput label="Fibre Phase Index" value={fiberIndex} onChange={setFiberIndex} min={1} max={2} step="0.001" />
       </div>

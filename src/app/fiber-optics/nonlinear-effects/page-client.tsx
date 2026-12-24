@@ -19,18 +19,18 @@ const POLARIZATIONS: Record<NonlinearPolarization, { label: string; sbs: number;
 
 export default function NonlinearEffectsPage() {
   const [power, setPower] = useURLState("power", 10, { min: -30, max: 40 }); // dBm launch power per channel
-  const [length, setLength] = useURLState("length", 80, { min: 0 }); // km
-  const [effectiveArea, setEffectiveArea] = useURLState("effectiveArea", 80, { min: 1 }); // µm²
-  const [alpha, setAlpha] = useURLState("alpha", 0.2, { min: 0 }); // dB/km attenuation
-  const [n2, setN2] = useURLState("n2", 2.6, { min: 0 }); // ×1e-20 m²/W
-  const [wavelength, setWavelength] = useURLState("wavelength", 1550, { min: 1 }); // nm
+  const [length, setLength] = useURLState("length", 80, { min: 0, max: 5000 }); // km
+  const [effectiveArea, setEffectiveArea] = useURLState("effectiveArea", 80, { min: 1, max: 1000 }); // µm²
+  const [alpha, setAlpha] = useURLState("alpha", 0.2, { min: 0, max: 10 }); // dB/km attenuation
+  const [n2, setN2] = useURLState("n2", 2.6, { min: 0, max: 100 }); // ×1e-20 m²/W
+  const [wavelength, setWavelength] = useURLState("wavelength", 1550, { min: 500, max: 2500 }); // nm
   const [dispersion, setDispersion] = useURLState("dispersion", 17, { min: -200, max: 200 }); // ps/(nm·km)
   const [slope, setSlope] = useURLState("slope", 0.058, { min: -1, max: 1 }); // ps/(nm²·km)
-  const [numChannels, setNumChannels] = useURLState("numChannels", 8, { min: 1 });
-  const [channelSpacing, setChannelSpacing] = useURLState("channelSpacing", 100, { min: 0 }); // GHz
+  const [numChannels, setNumChannels] = useURLState("numChannels", 8, { min: 1, max: 200 });
+  const [channelSpacing, setChannelSpacing] = useURLState("channelSpacing", 100, { min: 0, max: 1000 }); // GHz
   const [polarizationRaw, setPolarization] = useURLState("polarization", "copolarized");
-  const [sourceLinewidth, setSourceLinewidth] = useURLState("sourceLinewidth", 0, { min: 0 }); // MHz, Lorentzian
-  const [brillouinBandwidth, setBrillouinBandwidth] = useURLState("brillouinBandwidth", 35, { min: 1 }); // MHz FWHM, as on the SBS page
+  const [sourceLinewidth, setSourceLinewidth] = useURLState("sourceLinewidth", 0, { min: 0, max: 1e4 }); // MHz, Lorentzian
+  const [brillouinBandwidth, setBrillouinBandwidth] = useURLState("brillouinBandwidth", 35, { min: 1, max: 1000 }); // MHz FWHM, as on the SBS page
   const polarization: NonlinearPolarization = Object.hasOwn(POLARIZATIONS, polarizationRaw) ? (polarizationRaw as NonlinearPolarization) : "copolarized";
   const pol = POLARIZATIONS[polarization];
 
@@ -87,15 +87,15 @@ export default function NonlinearEffectsPage() {
     <>
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
         <ValidatedNumberInput label="Launch Power per Channel (dBm)" value={power} onChange={setPower} min={-30} max={40} step="0.5" />
-        <ValidatedNumberInput label="Fiber Length (km)" value={length} onChange={setLength} min={0} step="1" />
-        <ValidatedNumberInput label="Effective Area A_eff (µm²)" value={effectiveArea} onChange={setEffectiveArea} min={1} step="1" />
-        <ValidatedNumberInput label="Attenuation (dB/km)" value={alpha} onChange={setAlpha} min={0} step="0.01" />
-        <ValidatedNumberInput label="n₂ (×10⁻²⁰ m²/W)" value={n2} onChange={setN2} min={0} step="0.1" />
-        <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={1} step="1" />
+        <ValidatedNumberInput label="Fiber Length (km)" value={length} onChange={setLength} min={0} max={5000} step="1" />
+        <ValidatedNumberInput label="Effective Area A_eff (µm²)" value={effectiveArea} onChange={setEffectiveArea} min={1} max={1000} step="1" />
+        <ValidatedNumberInput label="Attenuation (dB/km)" value={alpha} onChange={setAlpha} min={0} max={10} step="0.01" />
+        <ValidatedNumberInput label="n₂ (×10⁻²⁰ m²/W)" value={n2} onChange={setN2} min={0} max={100} step="0.1" />
+        <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={500} max={2500} step="1" />
         <ValidatedNumberInput label="Dispersion D (ps/(nm·km))" value={dispersion} onChange={setDispersion} min={-200} max={200} step="0.5" />
         <ValidatedNumberInput label="Dispersion Slope S (ps/(nm²·km))" value={slope} onChange={setSlope} min={-1} max={1} step="0.001" />
-        <ValidatedNumberInput label="WDM Channels" value={numChannels} onChange={setNumChannels} min={1} step="1" />
-        <ValidatedNumberInput label="Channel Spacing (GHz)" value={channelSpacing} onChange={setChannelSpacing} min={0} step="10" />
+        <ValidatedNumberInput label="WDM Channels" value={numChannels} onChange={setNumChannels} min={1} max={200} step="1" />
+        <ValidatedNumberInput label="Channel Spacing (GHz)" value={channelSpacing} onChange={setChannelSpacing} min={0} max={1000} step="10" />
         <label className="block">
           <span className="text-sm text-legend">SBS/SRS Polarization</span>
           <select value={polarization} onChange={e => setPolarization(e.target.value)}
@@ -105,8 +105,8 @@ export default function NonlinearEffectsPage() {
             ))}
           </select>
         </label>
-        <ValidatedNumberInput label="Source Linewidth Δν_s (MHz)" value={sourceLinewidth} onChange={setSourceLinewidth} min={0} step="any" />
-        <ValidatedNumberInput label="Brillouin Bandwidth Δν_B (MHz)" value={brillouinBandwidth} onChange={setBrillouinBandwidth} min={1} step="any" />
+        <ValidatedNumberInput label="Source Linewidth Δν_s (MHz)" value={sourceLinewidth} onChange={setSourceLinewidth} min={0} max={1e4} step="any" />
+        <ValidatedNumberInput label="Brillouin Bandwidth Δν_B (MHz)" value={brillouinBandwidth} onChange={setBrillouinBandwidth} min={1} max={1000} step="any" />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">

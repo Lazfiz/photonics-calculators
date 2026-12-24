@@ -13,11 +13,11 @@ const fmt = (x: number, digits: number, unit = "") => (Number.isFinite(x) ? `${x
 const fmtExp = (x: number, digits: number, unit = "") => (Number.isFinite(x) ? `${x.toExponential(digits)}${unit}` : "—");
 
 export default function PlasmaDepositionPage() {
-  const [power, setPower] = useURLState("power", 500, { min: 0 }); // W absorbed
-  const [pressure, setPressure] = useURLState("pressure", 5, { min: 0.1 }); // mTorr
-  const [radius, setRadius] = useURLState("radius", 15, { min: 0.5 }); // cm
-  const [length, setLength] = useURLState("length", 30, { min: 0.5 }); // cm
-  const [gasTemp, setGasTemp] = useURLState("gasTemp", 300, { min: 1 }); // K
+  const [power, setPower] = useURLState("power", 500, { min: 0, max: 1e6 }); // W absorbed
+  const [pressure, setPressure] = useURLState("pressure", 5, { min: 0.1, max: 1000 }); // mTorr
+  const [radius, setRadius] = useURLState("radius", 15, { min: 0.5, max: 500 }); // cm
+  const [length, setLength] = useURLState("length", 30, { min: 0.5, max: 500 }); // cm
+  const [gasTemp, setGasTemp] = useURLState("gasTemp", 300, { min: 1, max: 5000 }); // K
 
   const errors = [
     !(power >= 0) && "the absorbed power can't be negative",
@@ -59,11 +59,11 @@ export default function PlasmaDepositionPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
-        <ValidatedNumberInput label="Power absorbed by the plasma (W)" value={power} onChange={setPower} min={0} step="50" />
-        <ValidatedNumberInput label="Argon pressure (mTorr)" value={pressure} onChange={setPressure} min={0.1} step="1" />
-        <ValidatedNumberInput label="Chamber radius R (cm)" value={radius} onChange={setRadius} min={0.5} step="1" />
-        <ValidatedNumberInput label="Chamber length l (electrode gap) (cm)" value={length} onChange={setLength} min={0.5} step="1" />
-        <ValidatedNumberInput label="Gas temperature (K)" value={gasTemp} onChange={setGasTemp} min={1} step="10" />
+        <ValidatedNumberInput label="Power absorbed by the plasma (W)" value={power} onChange={setPower} min={0} max={1e6} step="50" />
+        <ValidatedNumberInput label="Argon pressure (mTorr)" value={pressure} onChange={setPressure} min={0.1} max={1000} step="1" />
+        <ValidatedNumberInput label="Chamber radius R (cm)" value={radius} onChange={setRadius} min={0.5} max={500} step="1" />
+        <ValidatedNumberInput label="Chamber length l (electrode gap) (cm)" value={length} onChange={setLength} min={0.5} max={500} step="1" />
+        <ValidatedNumberInput label="Gas temperature (K)" value={gasTemp} onChange={setGasTemp} min={1} max={5000} step="10" />
       </div>
 
       {errors.length > 0 && (

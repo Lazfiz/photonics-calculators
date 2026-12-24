@@ -15,7 +15,7 @@ export default defineExample({
       `The light that leaves through the mirrors counts as a loss of ${c.output("mirrorLoss")}. Together with the internal loss, the gain has to reach ${c.output("thresholdModalGain")}.`,
       `That happens at ${c.output("thresholdCurrent")}. Every further ampere adds ${c.value(c.out("slopeEfficiency"), "W")} of light.`,
       `The coatings send ${c.output("frontShare")} of it out of the front. At 300 mA that makes ${c.value(front * 1000, "mW")}.`,
-      `The beam is far from round: ${c.output("fastFwhm")} across the layers and ${c.output("slowFwhm")} along them. Heating is not included; at high current it bends the power curve down.`,
+      `The beam is far from round: ${c.output("fastFwhm")} across the layers and ${c.output("slowFwhm")} along them. The formula is for small angles and reads low for the wide one: a full calculation gives 39° to 43°, depending on how it weights light at steep angles. Heating is not included; at high current it bends the power curve down.`,
     ];
   },
   check(c) {

@@ -98,14 +98,14 @@ export default function PolarimetryPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
-        <ValidatedNumberInput label="S₀ (total intensity)" value={s0} onChange={setS0} step="0.1" />
-        <ValidatedNumberInput label="S₁ (H−V)" value={s1} onChange={setS1} step="0.1" />
-        <ValidatedNumberInput label="S₂ (+45°−−45°)" value={s2} onChange={setS2} step="0.1" />
-        <ValidatedNumberInput label="S₃ (RCP−LCP)" value={s3} onChange={setS3} step="0.1" />
+        <ValidatedNumberInput label="S₀ (total intensity)" value={s0} onChange={setS0} min={0.001} max={1000} step="0.1" />
+        <ValidatedNumberInput label="S₁ (H−V)" value={s1} onChange={setS1} min={-1000} max={1000} step="0.1" />
+        <ValidatedNumberInput label="S₂ (+45°−−45°)" value={s2} onChange={setS2} min={-1000} max={1000} step="0.1" />
+        <ValidatedNumberInput label="S₃ (RCP−LCP)" value={s3} onChange={setS3} min={-1000} max={1000} step="0.1" />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
-        <ValidatedNumberInput label="Analyzer angle (°)" value={analyzerAngleDeg} onChange={setAnalyzerAngleDeg} step="1" />
+        <ValidatedNumberInput label="Analyzer angle (°)" value={analyzerAngleDeg} onChange={setAnalyzerAngleDeg} min={-180} max={180} step="1" />
         <div className="bg-module border border-seam rounded-lg p-4">
           <p className="text-sm text-legend-2">Transmitted intensity</p>
           <p className="text-2xl font-bold text-legend">{fix(transmitted, 3)}</p>

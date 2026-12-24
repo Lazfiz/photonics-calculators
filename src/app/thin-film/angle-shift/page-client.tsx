@@ -13,8 +13,8 @@ const shifted = (lambda0_nm: number, n: number, angleDeg: number) =>
   stopBandCentreAtAngle(lambda0_nm * 1e-9, n, n, angleDeg * DEG) * 1e9;
 
 export default function AngleShiftPage() {
-  const [nFilm, setNFilm] = useURLState("nFilm", 1.38, { min: 1 });
-  const [designWl, setDesignWl] = useURLState("designWl", 550, { min: 1 });
+  const [nFilm, setNFilm] = useURLState("nFilm", 1.38, { min: 1, max: 5 });
+  const [designWl, setDesignWl] = useURLState("designWl", 550, { min: 1, max: 20000 });
   const [maxAngle, setMaxAngle] = useURLState("maxAngle", 60, { min: 1, max: 89 });
   const [angle, setAngle] = useURLState("angle", 45, { min: 0, max: 89 });
 
@@ -38,8 +38,8 @@ export default function AngleShiftPage() {
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <ValidatedNumberInput label={<>n<sub>film</sub> (or effective index)</>} value={nFilm} onChange={setNFilm} min={1} step="0.01" />
-        <ValidatedNumberInput label="Design λ (nm)" value={designWl} onChange={setDesignWl} min={1} />
+        <ValidatedNumberInput label={<>n<sub>film</sub> (or effective index)</>} value={nFilm} onChange={setNFilm} min={1} max={5} step="0.01" />
+        <ValidatedNumberInput label="Design λ (nm)" value={designWl} onChange={setDesignWl} min={1} max={20000} />
         <ValidatedNumberInput label="Angle of incidence (°)" value={angle} onChange={setAngle} min={0} max={89} />
         <ValidatedNumberInput label="Max Angle (°)" value={maxAngle} onChange={setMaxAngle} min={1} max={89} />
       </div>

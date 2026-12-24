@@ -10,11 +10,12 @@ export default defineExample({
   results: ["latLoss", "angLoss", "mismatchLoss", "totalLoss"],
   steps(c) {
     return [
-      `The offset alone costs ${c.output("latLoss")}. It grows with the square of offset over mode radius, so half the ` +
+      `Between two standard fibres the offset alone would cost ${c.output("latLoss")}. It grows with the square of offset over mode radius, so half the ` +
         "offset would cost a quarter of that.",
-      `The tilt costs ${c.output("angLoss")}.`,
+      `The tilt alone would cost ${c.output("angLoss")}.`,
       `The different mode fields cost ${c.output("mismatchLoss")}, which no alignment can remove.`,
-      `Together the splice loses ${c.output("totalLoss")}. Better lateral alignment is where the gain is.`,
+      `Together the splice loses ${c.output("totalLoss")}, a little more than the sum, because the smaller mode is more sensitive to ` +
+        "the offset. Better lateral alignment is where the gain is.",
     ];
   },
   check(c) {

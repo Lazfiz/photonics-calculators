@@ -17,10 +17,10 @@ const NAMES: Record<AelClass, string> = { "1": "Class 1 (1M)", "2": "Class 2 (2M
 const COLORS: Record<AelClass, string> = { "1": "#38b05c", "2": "#b8921c", "3R": "#ff6b1a", "3B": "#d95f55" };
 
 export default function ClassificationPage() {
-  const [power, setPower] = useURLState("power", 20, { min: 0 }); // mW
+  const [power, setPower] = useURLState("power", 20, { min: 0, max: 1e12 }); // mW
   const [wavelength, setWavelength] = useURLState("wavelength", 1550, { min: 180, max: 1000000 }); // nm
-  const [beamDia, setBeamDia] = useURLState("beamDia", 1, { min: 0.001 }); // mm, 1/e² at the output (waist)
-  const [divergence, setDivergence] = useURLState("divergence", 1, { min: 0 }); // mrad, 1/e² full angle
+  const [beamDia, setBeamDia] = useURLState("beamDia", 1, { min: 0.001, max: 1e6 }); // mm, 1/e² at the output (waist)
+  const [divergence, setDivergence] = useURLState("divergence", 1, { min: 0, max: 1e6 }); // mrad, 1/e² full angle
   const [alphaMrad, setAlphaMrad] = useURLState("alpha", 1.5, { min: 0, max: 100 }); // mrad
   const [longTerm, setLongTerm] = useURLState("longTerm", 0);
   const [telescopes, setTelescopes] = useURLState("telescopes", 1); // 1: Condition 1 applies
@@ -73,10 +73,10 @@ export default function ClassificationPage() {
     <>
       <LaserSafetyDisclaimer />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-6">
-        <ValidatedNumberInput label="CW power (mW)" value={power} onChange={setPower} min={0} step="any" />
+        <ValidatedNumberInput label="CW power (mW)" value={power} onChange={setPower} min={0} max={1e12} step="any" />
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={180} max={1000000} step="any" />
-        <ValidatedNumberInput label="Beam diameter at the output, 1/e² (mm)" value={beamDia} onChange={setBeamDia} min={0.001} step="any" />
-        <ValidatedNumberInput label="Divergence, 1/e² full angle (mrad)" value={divergence} onChange={setDivergence} min={0} step="any" />
+        <ValidatedNumberInput label="Beam diameter at the output, 1/e² (mm)" value={beamDia} onChange={setBeamDia} min={0.001} max={1e6} step="any" />
+        <ValidatedNumberInput label="Divergence, 1/e² full angle (mrad)" value={divergence} onChange={setDivergence} min={0} max={1e6} step="any" />
         <ValidatedNumberInput label="Apparent source α (mrad)" value={alphaMrad} onChange={setAlphaMrad} min={0} max={100} step="any" />
         <label className="block rounded-lg border border-seam bg-module p-4">
           <span className="text-sm text-legend">Time base above 400 nm</span>

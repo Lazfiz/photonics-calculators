@@ -30,12 +30,12 @@ const fmtLength = (m: number) =>
 
 export default function FiberBandwidthPage() {
   const [fiberKey, setFiberKey] = useURLState("fiberType", "SMF");
-  const [length, setLength] = useURLState("length", 10, { min: 0.001 }); // km
+  const [length, setLength] = useURLState("length", 10, { min: 0.001, max: 1e4 }); // km
   const [wavelength, setWavelength] = useURLState("wavelength", 1550, { min: 800, max: 1700 }); // nm
-  const [sigmaLambda, setSigmaLambda] = useURLState("sourceLinewidth", SMF_SOURCE_RMS_NM, { min: 0 }); // nm, rms
-  const [modalBW, setModalBW] = useURLState("modalBW", 2000, { min: 10 }); // MHz·km at 850 nm
+  const [sigmaLambda, setSigmaLambda] = useURLState("sourceLinewidth", SMF_SOURCE_RMS_NM, { min: 0, max: 100 }); // nm, rms
+  const [modalBW, setModalBW] = useURLState("modalBW", 2000, { min: 10, max: 1e5 }); // MHz·km at 850 nm
   const [pmdCoeff, setPmdCoeff] = useURLState("pmd", 0.1, { min: 0, max: 5 }); // ps/√km
-  const [bitRate, setBitRate] = useURLState("bitRate", 10, { min: 0.001 }); // Gb/s
+  const [bitRate, setBitRate] = useURLState("bitRate", 10, { min: 0.001, max: 1000 }); // Gb/s
 
   const key: SellmeierFiberKey = (KEYS as string[]).includes(fiberKey) ? (fiberKey as SellmeierFiberKey) : "SMF";
   const isMmf = SELLMEIER_FIBERS[key].modalBandwidthLength > 0;
@@ -104,12 +104,12 @@ export default function FiberBandwidthPage() {
             {KEYS.map(k => <option key={k} value={k}>{SELLMEIER_FIBERS[k].label}</option>)}
           </select>
         </label>
-        <ValidatedNumberInput label="Length (km)" value={length} onChange={setLength} min={0.001} step="any" />
+        <ValidatedNumberInput label="Length (km)" value={length} onChange={setLength} min={0.001} max={1e4} step="any" />
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={800} max={1700} />
-        <ValidatedNumberInput label="Source rms Spectral Width σ_λ (nm)" value={sigmaLambda} onChange={setSigmaLambda} min={0} step="0.01" />
-        <ValidatedNumberInput label="Bit Rate (Gb/s)" value={bitRate} onChange={setBitRate} min={0.001} step="any" />
+        <ValidatedNumberInput label="Source rms Spectral Width σ_λ (nm)" value={sigmaLambda} onChange={setSigmaLambda} min={0} max={100} step="0.01" />
+        <ValidatedNumberInput label="Bit Rate (Gb/s)" value={bitRate} onChange={setBitRate} min={0.001} max={1000} step="any" />
         {isMmf ? (
-          <ValidatedNumberInput label="Modal Bandwidth at 850 nm (MHz·km)" value={modalBW} onChange={setModalBW} min={10} />
+          <ValidatedNumberInput label="Modal Bandwidth at 850 nm (MHz·km)" value={modalBW} onChange={setModalBW} min={10} max={1e5} />
         ) : (
           <ValidatedNumberInput label="PMD Coefficient (ps/√km)" value={pmdCoeff} onChange={setPmdCoeff} min={0} max={5} step="0.01" />
         )}

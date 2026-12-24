@@ -15,7 +15,7 @@ export default function WavelengthSeparationPage() {
   const [nSub, setNSub] = useURLState("nSub", 1.52, { min: 1, max: 5 });
   const [nInc, setNInc] = useURLState("nInc", 1.0, { min: 1, max: 5 });
   const [numPairsRaw, setNumPairs] = useURLState("numPairs", 5);
-  const [designWl, setDesignWl] = useURLState("designWl", 550, { min: 1 });
+  const [designWl, setDesignWl] = useURLState("designWl", 550, { min: 1, max: 20000 });
   const [sepRatioRaw, setSepRatio] = useURLState("sepRatio", 1.4); // λ₂/λ₁
 
   // The URL isn't range-checked: use an integer number of pairs in 1–30 and λ₂/λ₁ in 1.05–3 everywhere.
@@ -68,7 +68,7 @@ export default function WavelengthSeparationPage() {
         <ValidatedNumberInput label={<>n<sub>substrate</sub></>} value={nSub} onChange={setNSub} min={1} max={5} step="0.01" />
         <ValidatedNumberInput label={<>n<sub>incident</sub></>} value={nInc} onChange={setNInc} min={1} max={5} step="0.01" />
         <ValidatedNumberInput label="Pairs per stack (N)" value={numPairs} onChange={setNumPairs} min={1} max={30} step="1" />
-        <ValidatedNumberInput label="λ₁ center (nm)" value={designWl} onChange={setDesignWl} min={1} step="10" />
+        <ValidatedNumberInput label="λ₁ center (nm)" value={designWl} onChange={setDesignWl} min={1} max={20000} step="10" />
         <ValidatedNumberInput label="λ₂/λ₁" value={sepRatio} onChange={setSepRatio} min={1.05} max={3} step="0.05" />
       </div>
 

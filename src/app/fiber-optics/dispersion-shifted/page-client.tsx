@@ -20,9 +20,9 @@ const BAND_MIN = 1460, BAND_MAX = 1625;
 export default function DispersionShiftedCalculator() {
   const [fiberKey, setFiberKey] = useURLState("fiberType", "NZDSF_PLUS");
   const [wavelength, setWavelength] = useURLState("wavelength", 1550, { min: BAND_MIN, max: BAND_MAX }); // nm
-  const [fiberLength, setFiberLength] = useURLState("fiberLength", 80, { min: 0.001 }); // km
-  const [bitRate, setBitRate] = useURLState("bitRate", 10, { min: 0.001 }); // Gb/s
-  const [sigmaLambda, setSigmaLambda] = useURLState("spectralWidth", 0.1, { min: 0 }); // nm, rms
+  const [fiberLength, setFiberLength] = useURLState("fiberLength", 80, { min: 0.001, max: 1e4 }); // km
+  const [bitRate, setBitRate] = useURLState("bitRate", 10, { min: 0.001, max: 1000 }); // Gb/s
+  const [sigmaLambda, setSigmaLambda] = useURLState("spectralWidth", 0.1, { min: 0, max: 100 }); // nm, rms
 
   const key: FiberPresetKey = (KEYS as string[]).includes(fiberKey) ? (fiberKey as FiberPresetKey) : "NZDSF_PLUS";
   const p = FIBER_PRESETS[key];
@@ -74,9 +74,9 @@ export default function DispersionShiftedCalculator() {
               </select>
             </div>
             <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={BAND_MIN} max={BAND_MAX} step="1" />
-            <ValidatedNumberInput label="Fiber Length (km)" value={fiberLength} onChange={setFiberLength} min={0.001} step="10" />
-            <ValidatedNumberInput label="Bit Rate (Gb/s)" value={bitRate} onChange={setBitRate} min={0.001} step="1" />
-            <ValidatedNumberInput label="Source rms Spectral Width σ_λ (nm)" value={sigmaLambda} onChange={setSigmaLambda} min={0} step="0.01" />
+            <ValidatedNumberInput label="Fiber Length (km)" value={fiberLength} onChange={setFiberLength} min={0.001} max={1e4} step="10" />
+            <ValidatedNumberInput label="Bit Rate (Gb/s)" value={bitRate} onChange={setBitRate} min={0.001} max={1000} step="1" />
+            <ValidatedNumberInput label="Source rms Spectral Width σ_λ (nm)" value={sigmaLambda} onChange={setSigmaLambda} min={0} max={100} step="0.01" />
           </div>
 
           <div className="space-y-4">

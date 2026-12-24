@@ -15,15 +15,15 @@ import {
 import { peakIrradiance as tem00PeakIrradiance } from "../../../physics/laser-safety/visual-interference";
 
 export default function FiberLaserSafetyPage() {
-  const [power, setPower] = useURLState("power", 1000, { min: 0 }); // mW launched into the fiber
+  const [power, setPower] = useURLState("power", 1000, { min: 0, max: 1e9 }); // mW launched into the fiber
   const [wavelength, setWavelength] = useURLState("wavelength", 1064, { min: 180, max: 1000000 }); // nm
-  const [fiberCoreDia, setFiberCoreDia] = useURLState("fiberCoreDia", 10, { min: 1 }); // µm, 1/e² beam diameter at the fiber end
-  const [fiberLength, setFiberLength] = useURLState("fiberLength", 10, { min: 0 }); // m
-  const [attenuation, setAttenuation] = useURLState("attenuation", 0.2, { min: 0 }); // dB/km
+  const [fiberCoreDia, setFiberCoreDia] = useURLState("fiberCoreDia", 10, { min: 1, max: 1e4 }); // µm, 1/e² beam diameter at the fiber end
+  const [fiberLength, setFiberLength] = useURLState("fiberLength", 10, { min: 0, max: 1e6 }); // m
+  const [attenuation, setAttenuation] = useURLState("attenuation", 0.2, { min: 0, max: 1e4 }); // dB/km
   const [na, setNa] = useURLState("na", 0.12, { min: 0, max: 0.99 }); // multimode
   const [fiberType, setFiberType] = useURLState("fiberType", "single"); // "single" | "multi"
   const [exposureTime, setExposureTime] = useURLState("exposureTime", 10, { min: 1e-9, max: 30000 }); // s
-  const [viewingDistance, setViewingDistance] = useURLState("viewingDistance", 0.1, { min: 0 }); // m
+  const [viewingDistance, setViewingDistance] = useURLState("viewingDistance", 0.1, { min: 0, max: 1e4 }); // m
 
   // ICNIRP 2013 eye limits and the beam model: src/physics/laser-safety/hazard-distance.ts. SI inside.
   const multimode = fiberType === "multi";
@@ -80,11 +80,11 @@ export default function FiberLaserSafetyPage() {
     <>
       <LaserSafetyDisclaimer />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ValidatedNumberInput label="Launched power (mW)" value={power} onChange={setPower} min={0} step="any" />
+        <ValidatedNumberInput label="Launched power (mW)" value={power} onChange={setPower} min={0} max={1e9} step="any" />
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={180} max={1000000} step="any" />
-        <ValidatedNumberInput label="Mode-field / core diameter (µm)" value={fiberCoreDia} onChange={setFiberCoreDia} min={1} step="any" />
-        <ValidatedNumberInput label="Fiber length (m)" value={fiberLength} onChange={setFiberLength} min={0} step="any" />
-        <ValidatedNumberInput label="Attenuation (dB/km)" value={attenuation} onChange={setAttenuation} min={0} step="any" />
+        <ValidatedNumberInput label="Mode-field / core diameter (µm)" value={fiberCoreDia} onChange={setFiberCoreDia} min={1} max={1e4} step="any" />
+        <ValidatedNumberInput label="Fiber length (m)" value={fiberLength} onChange={setFiberLength} min={0} max={1e6} step="any" />
+        <ValidatedNumberInput label="Attenuation (dB/km)" value={attenuation} onChange={setAttenuation} min={0} max={1e4} step="any" />
         <label className="block rounded-lg border border-seam bg-module p-4">
           <span className="text-sm text-legend">Fiber type</span>
           <select
@@ -101,7 +101,7 @@ export default function FiberLaserSafetyPage() {
         ) : null}
         <ValidatedNumberInput label="Exposure time (s)" value={exposureTime} onChange={setExposureTime} min={1e-9} max={30000} step="any" />
         <div>
-          <ValidatedNumberInput label="Viewing distance (m)" value={viewingDistance} onChange={setViewingDistance} min={0} step="any" />
+          <ValidatedNumberInput label="Viewing distance (m)" value={viewingDistance} onChange={setViewingDistance} min={0} max={1e4} step="any" />
           <p className="text-xs text-legend-3 mt-2">
             100 mm is the closest distance at which the eye focuses (IEC 60825-1 measurement condition 3).
           </p>

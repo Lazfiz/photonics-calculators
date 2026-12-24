@@ -20,13 +20,13 @@ const SHAPES: Record<TargetShape, string> = {
 };
 
 export default function MedicalLaserSafetyPage() {
-  const [power, setPower] = useURLState("power", 10000, { min: 0 }); // mW
+  const [power, setPower] = useURLState("power", 10000, { min: 0, max: 1e9 }); // mW
   const [wavelength, setWavelength] = useURLState("wavelength", 10600, { min: 180, max: 1000000 }); // nm
-  const [beamDia, setBeamDia] = useURLState("beamDia", 8, { min: 0.001 }); // mm, 1/e² on the focusing lens
-  const [focalLength, setFocalLength] = useURLState("focalLength", 100, { min: 1 }); // mm
-  const [spotSize, setSpotSize] = useURLState("spotSize", 0.2, { min: 0.0001 }); // mm, 1/e² at the focus
-  const [exposureTime, setExposureTime] = useURLState("exposureTime", 0.1, { min: 0 }); // s, pulse or dwell on tissue
-  const [targetSize, setTargetSize] = useURLState("targetSize", 100, { min: 0 }); // µm
+  const [beamDia, setBeamDia] = useURLState("beamDia", 8, { min: 0.001, max: 1e4 }); // mm, 1/e² on the focusing lens
+  const [focalLength, setFocalLength] = useURLState("focalLength", 100, { min: 1, max: 1e6 }); // mm
+  const [spotSize, setSpotSize] = useURLState("spotSize", 0.2, { min: 0.0001, max: 1e4 }); // mm, 1/e² at the focus
+  const [exposureTime, setExposureTime] = useURLState("exposureTime", 0.1, { min: 0, max: 1e6 }); // s, pulse or dwell on tissue
+  const [targetSize, setTargetSize] = useURLState("targetSize", 100, { min: 0, max: 1e6 }); // µm
   const [targetShape, setTargetShape] = useURLState("targetShape", "cylinder");
   const [eyeExposure, setEyeExposure] = useURLState("eyeExposure", 10, { min: 1e-9, max: 30000 }); // s
 
@@ -71,12 +71,12 @@ export default function MedicalLaserSafetyPage() {
       <LaserSafetyDisclaimer />
       <h2 className="text-lg font-semibold text-legend mb-3">Laser and handpiece</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-6">
-        <ValidatedNumberInput label="Power (mW)" value={power} onChange={setPower} min={0} step="any" />
+        <ValidatedNumberInput label="Power (mW)" value={power} onChange={setPower} min={0} max={1e9} step="any" />
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={180} max={1000000} step="any" />
-        <ValidatedNumberInput label="Beam diameter on the focusing lens, 1/e² (mm)" value={beamDia} onChange={setBeamDia} min={0.001} step="any" />
-        <ValidatedNumberInput label="Focal length of the handpiece (mm)" value={focalLength} onChange={setFocalLength} min={1} step="any" />
+        <ValidatedNumberInput label="Beam diameter on the focusing lens, 1/e² (mm)" value={beamDia} onChange={setBeamDia} min={0.001} max={1e4} step="any" />
+        <ValidatedNumberInput label="Focal length of the handpiece (mm)" value={focalLength} onChange={setFocalLength} min={1} max={1e6} step="any" />
         <div>
-          <ValidatedNumberInput label="Spot diameter at the focus, 1/e² (mm)" value={spotSize} onChange={setSpotSize} min={0.0001} step="any" />
+          <ValidatedNumberInput label="Spot diameter at the focus, 1/e² (mm)" value={spotSize} onChange={setSpotSize} min={0.0001} max={1e4} step="any" />
           {spot < minSpot * (1 - 1e-9) ? (
             <p className="text-xs text-signal mt-2">
               Smaller than the diffraction limit 4λf/(πb₀) = {fmtNum(minSpot * 1e3)} mm of this beam and lens.
@@ -87,8 +87,8 @@ export default function MedicalLaserSafetyPage() {
 
       <h2 className="text-lg font-semibold text-legend mb-3">Tissue</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-6">
-        <ValidatedNumberInput label="Pulse or dwell time on tissue (s)" value={exposureTime} onChange={setExposureTime} min={0} step="any" />
-        <ValidatedNumberInput label="Target size (µm)" value={targetSize} onChange={setTargetSize} min={0} step="any" />
+        <ValidatedNumberInput label="Pulse or dwell time on tissue (s)" value={exposureTime} onChange={setExposureTime} min={0} max={1e6} step="any" />
+        <ValidatedNumberInput label="Target size (µm)" value={targetSize} onChange={setTargetSize} min={0} max={1e6} step="any" />
         <label className="block rounded-lg border border-seam bg-module p-4">
           <span className="text-sm text-legend">Target shape</span>
           <select value={shape} onChange={(e) => setTargetShape(e.target.value)} className={selectClass}>

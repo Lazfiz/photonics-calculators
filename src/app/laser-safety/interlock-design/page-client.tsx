@@ -10,12 +10,12 @@ import { useURLState } from "../../../hooks/use-url-state";
 import { interlockTiming } from "../../../physics/laser-safety/interlock";
 
 export default function InterlockDesignPage() {
-  const [laserPower, setLaserPower] = useURLState("laserPower", 5000, { min: 0 }); // mW
+  const [laserPower, setLaserPower] = useURLState("laserPower", 5000, { min: 0, max: 1e9 }); // mW
   const [wavelength, setWavelength] = useURLState("wavelength", 1064, { min: 180, max: 1000000 }); // nm
-  const [beamDiamRaw, setBeamDiam] = useURLState("beamDiam", 5, { min: 0 }); // mm, 1/e² where the beam can be reached
-  const [stopTimeRaw, setStopTime] = useURLState("shutterTime", 50, { min: 0 }); // ms, guard opening → emission off
-  const [distanceRaw, setDistance] = useURLState("accessDistance", 50, { min: 0 }); // cm, opening → beam
-  const [speedRaw, setSpeed] = useURLState("approachSpeed", 2, { min: 0.01 }); // m/s
+  const [beamDiamRaw, setBeamDiam] = useURLState("beamDiam", 5, { min: 0, max: 1e4 }); // mm, 1/e² where the beam can be reached
+  const [stopTimeRaw, setStopTime] = useURLState("shutterTime", 50, { min: 0, max: 1e7 }); // ms, guard opening → emission off
+  const [distanceRaw, setDistance] = useURLState("accessDistance", 50, { min: 0, max: 1e5 }); // cm, opening → beam
+  const [speedRaw, setSpeed] = useURLState("approachSpeed", 2, { min: 0.01, max: 100 }); // m/s
 
   // URL values aren't range-checked: clamp them here. SI inside; physics in src/physics/laser-safety/interlock.ts.
   const lambda = wavelength * 1e-9;
@@ -36,12 +36,12 @@ export default function InterlockDesignPage() {
     <>
       <LaserSafetyDisclaimer />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ValidatedNumberInput label="Laser power (mW)" value={laserPower} onChange={setLaserPower} min={0} step="any" />
+        <ValidatedNumberInput label="Laser power (mW)" value={laserPower} onChange={setLaserPower} min={0} max={1e9} step="any" />
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={180} max={1000000} step="any" />
-        <ValidatedNumberInput label="Beam diameter where it can be reached, 1/e² (mm)" value={beamDiamRaw} onChange={setBeamDiam} min={0} step="any" />
-        <ValidatedNumberInput label="Stopping time: guard opens → emission off (ms)" value={stopTimeRaw} onChange={setStopTime} min={0} step="any" />
-        <ValidatedNumberInput label="Distance from the opening to the beam (cm)" value={distanceRaw} onChange={setDistance} min={0} step="any" />
-        <ValidatedNumberInput label="Approach speed (m/s)" value={speedRaw} onChange={setSpeed} min={0.01} step="any" />
+        <ValidatedNumberInput label="Beam diameter where it can be reached, 1/e² (mm)" value={beamDiamRaw} onChange={setBeamDiam} min={0} max={1e4} step="any" />
+        <ValidatedNumberInput label="Stopping time: guard opens → emission off (ms)" value={stopTimeRaw} onChange={setStopTime} min={0} max={1e7} step="any" />
+        <ValidatedNumberInput label="Distance from the opening to the beam (cm)" value={distanceRaw} onChange={setDistance} min={0} max={1e5} step="any" />
+        <ValidatedNumberInput label="Approach speed (m/s)" value={speedRaw} onChange={setSpeed} min={0.01} max={100} step="any" />
       </div>
 
       {!covered ? (

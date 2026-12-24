@@ -28,16 +28,16 @@ const standardTimeNote = (nm: number) =>
 
 export default function ScanningMPEPage() {
   const [wavelength, setWavelength] = useURLState("wavelength", 532, { min: 180, max: 1000000 }); // nm
-  const [powerRaw, setPower] = useURLState("power", 5, { min: 0 }); // mW
-  const [beamDiamRaw, setBeamDiam] = useURLState("beamDiam", 2, { min: 0.01 }); // mm, 1/e² at the scanner (2 mm: off the 1 mm note-c edge at 1 m)
-  const [divergenceRaw, setDivergence] = useURLState("divergence", 1, { min: 0 }); // mrad, 1/e² full angle
-  const [distanceRaw, setDistance] = useURLState("workingDistance", 100, { min: 0.1 }); // cm from the scan's pivot
+  const [powerRaw, setPower] = useURLState("power", 5, { min: 0, max: 1e9 }); // mW
+  const [beamDiamRaw, setBeamDiam] = useURLState("beamDiam", 2, { min: 0.01, max: 1e4 }); // mm, 1/e² at the scanner (2 mm: off the 1 mm note-c edge at 1 m)
+  const [divergenceRaw, setDivergence] = useURLState("divergence", 1, { min: 0, max: 1000 }); // mrad, 1/e² full angle
+  const [distanceRaw, setDistance] = useURLState("workingDistance", 100, { min: 0.1, max: 1e7 }); // cm from the scan's pivot
   const [scanAngleRaw, setScanAngle] = useURLState("scanAngle", 30, { min: 0.01, max: 360 }); // °, full angle
-  const [scanRateRaw, setScanRate] = useURLState("scanRate", 100, { min: 0.001 }); // Hz
+  const [scanRateRaw, setScanRate] = useURLState("scanRate", 100, { min: 0.001, max: 1e9 }); // Hz
   const [direction, setDirection] = useURLState("scanDirection", "both");
   const [exposureBasis, setExposureBasis] = useURLState("exposureBasis", "standard"); // "custom": the time entered
   const [exposureRaw, setExposure] = useURLState("exposureTime", 0.25, { min: 1e-9, max: 30000 }); // s
-  const [alphaRaw, setAlpha] = useURLState("alpha", 1.5, { min: 0 }); // mrad
+  const [alphaRaw, setAlpha] = useURLState("alpha", 1.5, { min: 0, max: 1000 }); // mrad
 
   // URL values aren't range-checked: clamp them here. SI inside; physics in src/physics/laser-safety/scanned-beam.ts.
   const lambda = wavelength * 1e-9;
@@ -89,12 +89,12 @@ export default function ScanningMPEPage() {
       <LaserSafetyDisclaimer />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={180} max={1000000} step="any" />
-        <ValidatedNumberInput label="Beam power (mW)" value={powerRaw} onChange={setPower} min={0} step="any" />
-        <ValidatedNumberInput label="Beam diameter at the scanner, 1/e² (mm)" value={beamDiamRaw} onChange={setBeamDiam} min={0.01} step="any" />
-        <ValidatedNumberInput label="Divergence, 1/e² full angle (mrad)" value={divergenceRaw} onChange={setDivergence} min={0} step="any" />
-        <ValidatedNumberInput label="Eye distance from the scanner (cm)" value={distanceRaw} onChange={setDistance} min={0.1} step="any" />
+        <ValidatedNumberInput label="Beam power (mW)" value={powerRaw} onChange={setPower} min={0} max={1e9} step="any" />
+        <ValidatedNumberInput label="Beam diameter at the scanner, 1/e² (mm)" value={beamDiamRaw} onChange={setBeamDiam} min={0.01} max={1e4} step="any" />
+        <ValidatedNumberInput label="Divergence, 1/e² full angle (mrad)" value={divergenceRaw} onChange={setDivergence} min={0} max={1000} step="any" />
+        <ValidatedNumberInput label="Eye distance from the scanner (cm)" value={distanceRaw} onChange={setDistance} min={0.1} max={1e7} step="any" />
         <ValidatedNumberInput label="Scan angle, full (°)" value={scanAngleRaw} onChange={setScanAngle} min={0.01} max={360} step="any" />
-        <ValidatedNumberInput label="Scan rate (sweeps or periods per s)" value={scanRateRaw} onChange={setScanRate} min={0.001} step="any" />
+        <ValidatedNumberInput label="Scan rate (sweeps or periods per s)" value={scanRateRaw} onChange={setScanRate} min={0.001} max={1e9} step="any" />
         <label className="block rounded-lg border border-seam bg-module p-4">
           <span className="text-sm text-legend">Scan pattern (triangle: both; sawtooth, polygon: one)</span>
           <select value={both ? "both" : "one"} onChange={(e) => setDirection(e.target.value)} className={selectClass}>
@@ -117,7 +117,7 @@ export default function ScanningMPEPage() {
         {custom ? (
           <ValidatedNumberInput label="Exposure time (s)" value={exposureRaw} onChange={setExposure} min={1e-9} max={30000} step="any" />
         ) : null}
-        <ValidatedNumberInput label="Apparent source α (mrad)" value={alphaRaw} onChange={setAlpha} min={0} step="any" />
+        <ValidatedNumberInput label="Apparent source α (mrad)" value={alphaRaw} onChange={setAlpha} min={0} max={1000} step="any" />
       </div>
 
       {custom && customT < standardT ? (

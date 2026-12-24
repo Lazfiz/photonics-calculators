@@ -13,7 +13,7 @@ export default defineExample({
     return [
       `Light takes ${c.output("lightTime")} to the satellite. What the station sees is that old, and its answer needs as long again.`,
       `The beam has to lead by 2v/c = ${c.output("pointAhead")}.`,
-      `The beam itself is ${c.output("airyHalfAngle")} wide to its first dark ring. Aimed at the satellite as seen, its centre would miss ` +
+      `The first dark ring of the beam lies ${c.output("airyHalfAngle")} off its axis. Aimed at the satellite as seen, its centre would miss ` +
         `by ${c.output("missDistance")}, ${c.output("ratio")} beam half-widths.`,
       "The transmitter therefore needs its own steering mirror, separate from the receiving path.",
     ];

@@ -10,7 +10,7 @@ import { filmOpticalSummary, SUMMARY_WAVELENGTH } from "../../../physics/thin-fi
 import { stackResponse } from "../../../physics/thin-film/transfer-matrix";
 export default function SpectrophotometryPage() {
   const [nFilm, setNFilm] = useURLState("nFilm", 1.46, { min: 1, max: 5 });
-  const [kFilm, setKFilm] = useURLState("kFilm", 0.001, { min: 0 });
+  const [kFilm, setKFilm] = useURLState("kFilm", 0.001, { min: 0, max: 10 });
   const [nSub, setNSub] = useURLState("nSub", 1.52, { min: 1, max: 5 });
   const [thickness, setThickness] = useURLState("thickness", 100, { min: 0, max: 20000 });
   const [angleDegRaw, setAngleDeg] = useURLState("angleDeg", 0);
@@ -57,7 +57,7 @@ export default function SpectrophotometryPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
         <ValidatedNumberInput label={<>n<sub>film</sub></>} value={nFilm} onChange={setNFilm} min={1} max={5} step="0.01" />
-        <ValidatedNumberInput label={<>k<sub>film</sub> (extinction)</>} value={kFilm} onChange={setKFilm} min={0} step="0.001" />
+        <ValidatedNumberInput label={<>k<sub>film</sub> (extinction)</>} value={kFilm} onChange={setKFilm} min={0} max={10} step="0.001" />
         <ValidatedNumberInput label={<>n<sub>substrate</sub></>} value={nSub} onChange={setNSub} min={1} max={5} step="0.01" />
         <ValidatedNumberInput label={<>n<sub>incident</sub></>} value={nInc} onChange={setNInc} min={1} max={5} step="0.01" />
         <ValidatedNumberInput label="Thickness (nm)" value={thickness} onChange={setThickness} min={0} max={20000} step="1" />

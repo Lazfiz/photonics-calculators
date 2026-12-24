@@ -17,7 +17,7 @@ const RETINAL: readonly EyeLimitKind[] = ["retinalThermal", "retinalPhotochemica
 export default function CornealVsRetinalPage() {
   const [wavelength, setWavelength] = useURLState("wavelength", 1300, { min: 180, max: 1000000 }); // nm
   const [exposureTime, setExposureTime] = useURLState("exposureTime", 10, { min: 1e-9, max: 30000 }); // s
-  const [beamDiam, setBeamDiam] = useURLState("beamDiam", 3, { min: 0.01 }); // mm, 1/e²
+  const [beamDiam, setBeamDiam] = useURLState("beamDiam", 3, { min: 0.01, max: 1e4 }); // mm, 1/e²
 
   // ICNIRP 2013 eye limits and the eye's retinal image: src/physics/laser-safety/. SI inside.
   const lambda = wavelength * 1e-9;
@@ -55,7 +55,7 @@ export default function CornealVsRetinalPage() {
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={180} max={1000000} step="any" />
         <ValidatedNumberInput label="Exposure Time (s)" value={exposureTime} onChange={setExposureTime} min={1e-9} max={30000} step="any" />
-        <ValidatedNumberInput label="Beam Diameter, 1/e² (mm)" value={beamDiam} onChange={setBeamDiam} min={0.01} step="any" />
+        <ValidatedNumberInput label="Beam Diameter, 1/e² (mm)" value={beamDiam} onChange={setBeamDiam} min={0.01} max={1e4} step="any" />
       </div>
 
       {governing ? (

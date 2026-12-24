@@ -15,12 +15,12 @@ const RULE_NAMES = { 1: "single pulse", 2: "pulse groups (average)", 3: "C_P × 
 
 export default function PulsedMPEPage() {
   const [wavelength, setWavelength] = useURLState("wavelength", 1064, { min: 180, max: 1000000 }); // nm
-  const [pulseEnergyRaw, setPulseEnergy] = useURLState("pulseEnergy", 1, { min: 0 }); // µJ
+  const [pulseEnergyRaw, setPulseEnergy] = useURLState("pulseEnergy", 1, { min: 0, max: 1e12 }); // µJ
   const [pulseDurationRaw, setPulseDuration] = useURLState("pulseDuration", 10, { min: 1e-6, max: 3e13 }); // ns
-  const [prfRaw, setPrf] = useURLState("prf", 1000, { min: 0 }); // Hz
+  const [prfRaw, setPrf] = useURLState("prf", 1000, { min: 0, max: 1e15 }); // Hz
   const [exposureRaw, setExposure] = useURLState("exposureTime", 10, { min: 1e-15, max: 30000 }); // s
-  const [beamDiamRaw, setBeamDiam] = useURLState("beamDiam", 2, { min: 0.01 }); // mm, 1/e² at the eye
-  const [alphaRaw, setAlpha] = useURLState("alpha", 1.5, { min: 0 }); // mrad
+  const [beamDiamRaw, setBeamDiam] = useURLState("beamDiam", 2, { min: 0.01, max: 1e4 }); // mm, 1/e² at the eye
+  const [alphaRaw, setAlpha] = useURLState("alpha", 1.5, { min: 0, max: 1000 }); // mrad
 
   // URL values aren't range-checked: clamp them here. SI inside; physics in src/physics/laser-safety/pulse-train.ts.
   const lambda = wavelength * 1e-9;
@@ -43,12 +43,12 @@ export default function PulsedMPEPage() {
       <LaserSafetyDisclaimer />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={180} max={1000000} step="any" />
-        <ValidatedNumberInput label="Pulse energy (µJ)" value={pulseEnergyRaw} onChange={setPulseEnergy} min={0} step="any" />
+        <ValidatedNumberInput label="Pulse energy (µJ)" value={pulseEnergyRaw} onChange={setPulseEnergy} min={0} max={1e12} step="any" />
         <ValidatedNumberInput label="Pulse duration (ns)" value={pulseDurationRaw} onChange={setPulseDuration} min={1e-6} max={3e13} step="any" />
-        <ValidatedNumberInput label="Repetition rate (Hz, 0 = one pulse)" value={prfRaw} onChange={setPrf} min={0} step="any" />
+        <ValidatedNumberInput label="Repetition rate (Hz, 0 = one pulse)" value={prfRaw} onChange={setPrf} min={0} max={1e15} step="any" />
         <ValidatedNumberInput label="Exposure time (s)" value={exposureRaw} onChange={setExposure} min={1e-15} max={30000} step="any" />
-        <ValidatedNumberInput label="Beam diameter at the eye, 1/e² (mm)" value={beamDiamRaw} onChange={setBeamDiam} min={0.01} step="any" />
-        <ValidatedNumberInput label="Source subtense α (mrad)" value={alphaRaw} onChange={setAlpha} min={0} step="any" />
+        <ValidatedNumberInput label="Beam diameter at the eye, 1/e² (mm)" value={beamDiamRaw} onChange={setBeamDiam} min={0.01} max={1e4} step="any" />
+        <ValidatedNumberInput label="Source subtense α (mrad)" value={alphaRaw} onChange={setAlpha} min={0} max={1000} step="any" />
       </div>
 
       {overlap ? (

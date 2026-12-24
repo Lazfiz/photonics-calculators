@@ -10,8 +10,8 @@ import { beamIrradiance, irradianceAt, type BeamProfile } from "../../../physics
 const W_PER_M2_TO_W_PER_CM2 = 1e-4;
 
 export default function PowerDensityPage() {
-  const [power, setPower] = useURLState("power", 1, { min: 0 }); // W
-  const [diameter, setDiameter] = useURLState("diameter", 1, { min: 0.01 }); // mm (1/e²)
+  const [power, setPower] = useURLState("power", 1, { min: 0, max: 1e9 }); // W
+  const [diameter, setDiameter] = useURLState("diameter", 1, { min: 0.01, max: 1e4 }); // mm (1/e²)
   // In the URL, so a shared top-hat result reloads as top-hat (bug hunt 2026-12: it was component state).
   const [profileRaw, setBeamProfile] = useURLState("profile", "gaussian");
   const beamProfile: BeamProfile = profileRaw === "tophat" ? "tophat" : "gaussian";
@@ -57,10 +57,10 @@ export default function PowerDensityPage() {
           <h2 className="text-lg font-semibold mb-4">Input</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <ValidatedNumberInput label="Power (W)" value={power} onChange={setPower} min={0} step="0.1" />
+              <ValidatedNumberInput label="Power (W)" value={power} onChange={setPower} min={0} max={1e9} step="0.1" />
             </div>
             <div>
-              <ValidatedNumberInput label="1/e² Diameter (mm)" value={diameter} onChange={setDiameter} min={0.01} step="0.1" />
+              <ValidatedNumberInput label="1/e² Diameter (mm)" value={diameter} onChange={setDiameter} min={0.01} max={1e4} step="0.1" />
             </div>
             <div>
               <label htmlFor="beam-profile" className="block text-sm text-legend-2 mb-1">Beam Profile</label>

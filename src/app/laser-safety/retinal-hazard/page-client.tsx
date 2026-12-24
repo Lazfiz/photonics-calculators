@@ -14,8 +14,8 @@ import {
 
 export default function RetinalHazardPage() {
   const [wavelength, setWavelength] = useURLState("wavelength", 532, { min: 400, max: 1399 }); // nm
-  const [power, setPower] = useURLState("power", 10, { min: 0 }); // mW
-  const [beamDiam, setBeamDiam] = useURLState("beamDiam", 2, { min: 0.01 }); // mm, 1/e²
+  const [power, setPower] = useURLState("power", 10, { min: 0, max: 1e9 }); // mW
+  const [beamDiam, setBeamDiam] = useURLState("beamDiam", 2, { min: 0.01, max: 1e4 }); // mm, 1/e²
   const [exposureTime, setExposureTime] = useURLState("exposureTime", 0.25, { min: 1e-9, max: 30000 }); // s
   const [pupil, setPupil] = useURLState("pupil", 7, { min: 1, max: 9 }); // mm
 
@@ -59,8 +59,8 @@ export default function RetinalHazardPage() {
       <LaserSafetyDisclaimer />
       <div className="grid gap-4 sm:grid-cols-5 mb-8">
         <ValidatedNumberInput label="Wavelength (nm, 400–1400)" value={wavelength} onChange={setWavelength} min={400} max={1399} step="any" />
-        <ValidatedNumberInput label="Power (mW)" value={power} onChange={setPower} min={0} step="any" />
-        <ValidatedNumberInput label="Beam Diameter, 1/e² (mm)" value={beamDiam} onChange={setBeamDiam} min={0.01} step="any" />
+        <ValidatedNumberInput label="Power (mW)" value={power} onChange={setPower} min={0} max={1e9} step="any" />
+        <ValidatedNumberInput label="Beam Diameter, 1/e² (mm)" value={beamDiam} onChange={setBeamDiam} min={0.01} max={1e4} step="any" />
         <ValidatedNumberInput label="Exposure Time (s)" value={exposureTime} onChange={setExposureTime} min={1e-9} max={30000} step="any" />
         <ValidatedNumberInput label="Pupil Diameter (mm)" value={pupil} onChange={setPupil} min={1} max={9} step="any" />
       </div>

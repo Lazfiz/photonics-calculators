@@ -8,10 +8,10 @@ import { useURLState } from "../../../hooks/use-url-state";
 import { airyPeakNear, airyPlotWavelengths, coefficientOfFinesse, fabryPerotSummary } from "../../../physics/thin-film/interference";
 
 export default function FabryPerotFilterPage() {
-  const [nCavity, setNCavity] = useURLState("nCavity", 1.5, { min: 1 });
-  const [spacing, setSpacing] = useURLState("spacing", 500, { min: 1 });
+  const [nCavity, setNCavity] = useURLState("nCavity", 1.5, { min: 1, max: 10 });
+  const [spacing, setSpacing] = useURLState("spacing", 500, { min: 1, max: 1e6 });
   const [reflectance, setReflectance] = useURLState("reflectance", 0.8, { min: 0, max: 0.999 });
-  const [wlCenter, setWlCenter] = useURLState("wlCenter", 550, { min: 1 });
+  const [wlCenter, setWlCenter] = useURLState("wlCenter", 550, { min: 1, max: 1e6 });
 
   const { chartData, peak } = useMemo(() => {
     const F = coefficientOfFinesse(reflectance);
@@ -48,10 +48,10 @@ export default function FabryPerotFilterPage() {
     <>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <ValidatedNumberInput label="n (cavity)" value={nCavity} onChange={setNCavity} min={1} step="0.01" />
-        <ValidatedNumberInput label="Cavity Spacing (nm)" value={spacing} onChange={setSpacing} min={1} step="10" />
+        <ValidatedNumberInput label="n (cavity)" value={nCavity} onChange={setNCavity} min={1} max={10} step="0.01" />
+        <ValidatedNumberInput label="Cavity Spacing (nm)" value={spacing} onChange={setSpacing} min={1} max={1e6} step="10" />
         <ValidatedNumberInput label="Mirror Reflectance" value={reflectance} onChange={setReflectance} min={0} max={0.999} step="0.01" />
-        <ValidatedNumberInput label="Wavelength of interest (nm)" value={wlCenter} onChange={setWlCenter} min={1} step="10" />
+        <ValidatedNumberInput label="Wavelength of interest (nm)" value={wlCenter} onChange={setWlCenter} min={1} max={1e6} step="10" />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">

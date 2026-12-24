@@ -4,8 +4,8 @@ export default defineExample({
   href: "/polarization/polarizing-beamsplitter",
   title: "A cube polarizer made with SF5 glass",
   scenario:
-    "A polarizing cube for 633 nm uses five pairs of TiO₂ (n = 2.35) and MgF₂ (n = 1.38) between prisms of SF5 glass, " +
-    "n = 1.667. Light hits the coating at 45°. How clean are the two outputs?",
+    "A polarizing cube for 633 nm uses five pairs of TiO₂ (n = 2.35) and MgF₂ (n = 1.38) and one more layer of TiO₂ " +
+    "between prisms of SF5 glass, n = 1.667. Light hits the coating at 45°. How clean are the two outputs?",
   inputs: { nH: 2.35, nL: 1.38, nGlass: 1.667, pairs: 5, lambda0: 633, angleDeg: 45 },
   results: ["Tp", "Ts", "transmittedExtinction", "reflectedExtinction"],
   steps(c) {

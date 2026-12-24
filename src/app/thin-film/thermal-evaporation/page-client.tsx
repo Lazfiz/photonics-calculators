@@ -28,11 +28,11 @@ const SWEEP_P_MAX = 10;
 export default function ThermalEvaporationPage() {
   const [materialParam, setMaterial] = useURLState("material", "Al");
   const [sourceTemp, setSourceTemp] = useURLState("sourceTemp", 1200); // °C
-  const [sourceSubstrateDist, setSourceSubstrateDist] = useURLState("sourceSubstrateDist", 30, { min: 0.1 }); // cm
-  const [sourceDiameter, setSourceDiameter] = useURLState("sourceDiameter", 2, { min: 0.01 }); // cm
-  const [substrateRadius, setSubstrateRadius] = useURLState("substrateRadius", 5, { min: 0 }); // cm
+  const [sourceSubstrateDist, setSourceSubstrateDist] = useURLState("sourceSubstrateDist", 30, { min: 0.1, max: 1000 }); // cm
+  const [sourceDiameter, setSourceDiameter] = useURLState("sourceDiameter", 2, { min: 0.01, max: 100 }); // cm
+  const [substrateRadius, setSubstrateRadius] = useURLState("substrateRadius", 5, { min: 0, max: 500 }); // cm
   const [alpha, setAlpha] = useURLState("alpha", 1, { min: 0.001, max: 1 });
-  const [chamberPressure, setChamberPressure] = useURLState("chamberPressure", 1e-6, { min: 0 }); // Torr
+  const [chamberPressure, setChamberPressure] = useURLState("chamberPressure", 1e-6, { min: 1e-12, max: 1000 }); // Torr
   const [substrateTemp, setSubstrateTemp] = useURLState("substrateTemp", 100); // °C
 
   const id: EvaporantId = isId(materialParam) ? materialParam : "Al";
@@ -94,13 +94,13 @@ export default function ThermalEvaporationPage() {
             {IDS.map((k) => <option key={k} value={k}>{EVAPORANTS[k].name} ({k})</option>)}
           </select>
         </label>
-        <ValidatedNumberInput label="Source temperature (°C)" value={sourceTemp} onChange={setSourceTemp} max={T_MAX_C} step="10" />
-        <ValidatedNumberInput label="Source–substrate distance h (cm)" value={sourceSubstrateDist} onChange={setSourceSubstrateDist} min={0.1} step="1" />
-        <ValidatedNumberInput label="Source (melt surface) diameter (cm)" value={sourceDiameter} onChange={setSourceDiameter} min={0.01} step="0.5" />
-        <ValidatedNumberInput label="Substrate radius (cm)" value={substrateRadius} onChange={setSubstrateRadius} min={0} step="1" />
+        <ValidatedNumberInput label="Source temperature (°C)" value={sourceTemp} onChange={setSourceTemp} min={-200} max={T_MAX_C} step="10" />
+        <ValidatedNumberInput label="Source–substrate distance h (cm)" value={sourceSubstrateDist} onChange={setSourceSubstrateDist} min={0.1} max={1000} step="1" />
+        <ValidatedNumberInput label="Source (melt surface) diameter (cm)" value={sourceDiameter} onChange={setSourceDiameter} min={0.01} max={100} step="0.5" />
+        <ValidatedNumberInput label="Substrate radius (cm)" value={substrateRadius} onChange={setSubstrateRadius} min={0} max={500} step="1" />
         <ValidatedNumberInput label="Evaporation coefficient α" value={alpha} onChange={setAlpha} min={0.001} max={1} step="0.1" />
-        <ValidatedNumberInput label="Chamber pressure (Torr)" value={chamberPressure} onChange={setChamberPressure} min={0} step="any" />
-        <ValidatedNumberInput label="Substrate temperature (°C)" value={substrateTemp} onChange={setSubstrateTemp} step="10" />
+        <ValidatedNumberInput label="Chamber pressure (Torr)" value={chamberPressure} onChange={setChamberPressure} min={1e-12} max={1000} step="any" />
+        <ValidatedNumberInput label="Substrate temperature (°C)" value={substrateTemp} onChange={setSubstrateTemp} min={-T0_CELSIUS} max={3000} step="10" />
       </div>
 
       <p className="text-legend-3 mb-6 text-xs">

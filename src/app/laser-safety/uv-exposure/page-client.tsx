@@ -11,7 +11,7 @@ import { actinicUvWeight, laserUvExposureLimit, laserUvNote, uvMaxIrradiance, UV
 export default function UVExposurePage() {
   const [wavelength, setWavelength] = useURLState("wavelength", 254, { min: 180, max: 400 }); // nm (UV-C, mercury line), the S(λ) table
   const [exposureTime, setExposureTime] = useURLState("exposureTime", 8, { min: 1e-6, max: 8 }); // hours, within the 8 h limit period
-  const [beamArea, setBeamArea] = useURLState("beamArea", 1, { min: 0 }); // cm²
+  const [beamArea, setBeamArea] = useURLState("beamArea", 1, { min: 0, max: 1e6 }); // cm²
 
   // S(λ) and the limits: src/physics/laser-safety/hazard-weighting.ts (ICNIRP 2004 Table 1). SI inside.
   const results = useMemo(() => {
@@ -58,7 +58,7 @@ export default function UVExposurePage() {
               <ValidatedNumberInput label="Exposure Time (hours)" value={exposureTime} onChange={setExposureTime} min={1e-6} max={8} step="0.5" />
             </div>
             <div>
-              <ValidatedNumberInput label="Beam/Source Area (cm²)" value={beamArea} onChange={setBeamArea} min={0} step="0.1" />
+              <ValidatedNumberInput label="Beam/Source Area (cm²)" value={beamArea} onChange={setBeamArea} min={0} max={1e6} step="0.1" />
             </div>
           </div>
         </div>

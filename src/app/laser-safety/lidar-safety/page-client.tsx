@@ -27,17 +27,17 @@ const chip = (on: boolean) =>
   `rounded-full border px-3 py-1 text-sm transition ${on ? "border-phosphor-dim bg-phosphor/10 text-phosphor" : "border-legend-3/35 bg-module text-legend hover:border-legend-3"}`;
 
 export default function LidarSafetyPage() {
-  const [pulseEnergyRaw, setPulseEnergy] = useURLState("pulseEnergy", 10, { min: 0 }); // µJ
-  const [repRateRaw, setRepRate] = useURLState("repRate", 200, { min: 0 }); // kHz
-  const [pulseWidthRaw, setPulseWidth] = useURLState("pulseWidth", 5, { min: 1e-4 }); // ns
+  const [pulseEnergyRaw, setPulseEnergy] = useURLState("pulseEnergy", 10, { min: 0, max: 1e12 }); // µJ
+  const [repRateRaw, setRepRate] = useURLState("repRate", 200, { min: 0, max: 1e12 }); // kHz
+  const [pulseWidthRaw, setPulseWidth] = useURLState("pulseWidth", 5, { min: 1e-4, max: 30000000000000 }); // ns
   const [wavelength, setWavelength] = useURLState("wavelength", 905, { min: 180, max: 1000000 }); // nm
-  const [beamDiaRaw, setBeamDia] = useURLState("beamDia", 3, { min: 0.001 }); // mm, 1/e²
-  const [divergenceRaw, setDivergence] = useURLState("divergence", 3, { min: 0 }); // mrad, 1/e² full angle
-  const [rangeRaw, setRange] = useURLState("scanRange", 10, { min: 0 }); // m, where the eye is
+  const [beamDiaRaw, setBeamDia] = useURLState("beamDia", 3, { min: 0.001, max: 1e4 }); // mm, 1/e²
+  const [divergenceRaw, setDivergence] = useURLState("divergence", 3, { min: 0, max: 1000 }); // mrad, 1/e² full angle
+  const [rangeRaw, setRange] = useURLState("scanRange", 10, { min: 0, max: 1e9 }); // m, where the eye is
   const [exposureRaw, setExposure] = useURLState("exposureTime", 10, { min: 1e-13, max: 30000 }); // s
   const [mode, setMode] = useURLState("mode", "stationary");
   const [scanAngleRaw, setScanAngle] = useURLState("scanAngle", 360, { min: 0.01, max: 360 }); // °, full angle
-  const [scanRateRaw, setScanRate] = useURLState("scanRate", 10, { min: 0.001 }); // Hz
+  const [scanRateRaw, setScanRate] = useURLState("scanRate", 10, { min: 0.001, max: 1e9 }); // Hz
   const [direction, setDirection] = useURLState("scanDirection", "one");
 
   // URL values aren't range-checked: lidarSafety clamps them. SI inside; physics in
@@ -105,13 +105,13 @@ export default function LidarSafetyPage() {
         ))}
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ValidatedNumberInput label="Pulse energy (µJ)" value={pulseEnergyRaw} onChange={setPulseEnergy} min={0} step="any" />
-        <ValidatedNumberInput label="Repetition rate (kHz, 0 = one pulse)" value={repRateRaw} onChange={setRepRate} min={0} step="any" />
-        <ValidatedNumberInput label="Pulse duration (ns)" value={pulseWidthRaw} onChange={setPulseWidth} min={1e-4} step="any" />
+        <ValidatedNumberInput label="Pulse energy (µJ)" value={pulseEnergyRaw} onChange={setPulseEnergy} min={0} max={1e12} step="any" />
+        <ValidatedNumberInput label="Repetition rate (kHz, 0 = one pulse)" value={repRateRaw} onChange={setRepRate} min={0} max={1e12} step="any" />
+        <ValidatedNumberInput label="Pulse duration (ns)" value={pulseWidthRaw} onChange={setPulseWidth} min={1e-4} max={30000000000000} step="any" />
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={180} max={1000000} step="any" />
-        <ValidatedNumberInput label="Beam diameter at the window, 1/e² (mm)" value={beamDiaRaw} onChange={setBeamDia} min={0.001} step="any" />
-        <ValidatedNumberInput label="Full-angle divergence, 1/e² (mrad)" value={divergenceRaw} onChange={setDivergence} min={0} step="any" />
-        <ValidatedNumberInput label="Viewing distance (m)" value={rangeRaw} onChange={setRange} min={0} step="any" />
+        <ValidatedNumberInput label="Beam diameter at the window, 1/e² (mm)" value={beamDiaRaw} onChange={setBeamDia} min={0.001} max={1e4} step="any" />
+        <ValidatedNumberInput label="Full-angle divergence, 1/e² (mrad)" value={divergenceRaw} onChange={setDivergence} min={0} max={1000} step="any" />
+        <ValidatedNumberInput label="Viewing distance (m)" value={rangeRaw} onChange={setRange} min={0} max={1e9} step="any" />
         <ValidatedNumberInput label="Exposure time (s)" value={exposureRaw} onChange={setExposure} min={1e-13} max={30000} step="any" />
         <label className="block rounded-lg border border-seam bg-module p-4">
           <span className="text-sm text-legend">Beam</span>
@@ -123,7 +123,7 @@ export default function LidarSafetyPage() {
         {scanned ? (
           <>
             <ValidatedNumberInput label="Scan angle, full (°; 360 = rotating)" value={scanAngleRaw} onChange={setScanAngle} min={0.01} max={360} step="any" />
-            <ValidatedNumberInput label="Scan rate (sweeps, periods or turns per s)" value={scanRateRaw} onChange={setScanRate} min={0.001} step="any" />
+            <ValidatedNumberInput label="Scan rate (sweeps, periods or turns per s)" value={scanRateRaw} onChange={setScanRate} min={0.001} max={1e9} step="any" />
             <label className="block rounded-lg border border-seam bg-module p-4">
               <span className="text-sm text-legend">Scan pattern (rotating, polygon, sawtooth: one; triangle: both)</span>
               <select value={both ? "both" : "one"} onChange={(e) => setDirection(e.target.value)} className={selectClass}>

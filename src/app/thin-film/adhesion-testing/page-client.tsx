@@ -29,22 +29,22 @@ const layoutBase = {
 export default function AdhesionTestingPage() {
   const [methodParam, setMethod] = useURLState("method", "scratch");
   // Scratch test
-  const [criticalLoad, setCriticalLoad] = useURLState("criticalLoad", 10, { min: 0 }); // N
-  const [tipRadius, setTipRadius] = useURLState("tipRadius", 200, { min: 1 }); // µm
-  const [hardness, setHardness] = useURLState("hardness", 6, { min: 0.01 }); // GPa
+  const [criticalLoad, setCriticalLoad] = useURLState("criticalLoad", 10, { min: 0, max: 1000 }); // N
+  const [tipRadius, setTipRadius] = useURLState("tipRadius", 200, { min: 1, max: 5000 }); // µm
+  const [hardness, setHardness] = useURLState("hardness", 6, { min: 0.01, max: 100 }); // GPa
   // Peel test
-  const [peelForce, setPeelForce] = useURLState("peelForce", 100, { min: 0 }); // N/m
+  const [peelForce, setPeelForce] = useURLState("peelForce", 100, { min: 0, max: 1e5 }); // N/m
   const [peelAngle, setPeelAngle] = useURLState("peelAngle", 90, { min: 0, max: 180 }); // degrees
-  const [armModulus, setArmModulus] = useURLState("armModulus", 3, { min: 0.001 }); // GPa
-  const [armThickness, setArmThickness] = useURLState("armThickness", 50, { min: 0.01 }); // µm
+  const [armModulus, setArmModulus] = useURLState("armModulus", 3, { min: 0.001, max: 1500 }); // GPa
+  const [armThickness, setArmThickness] = useURLState("armThickness", 50, { min: 0.01, max: 1e4 }); // µm
   // Tape test
   const [removed, setRemoved] = useURLState("removed", 0, { min: 0, max: 100 }); // % of the lattice
   // Bend test
-  const [substrateThickness, setSubstrateThickness] = useURLState("substrateThickness", 0.2, { min: 0.001 }); // mm
-  const [bendRadius, setBendRadius] = useURLState("bendRadius", 20, { min: 0.01 }); // mm
-  const [filmModulus, setFilmModulus] = useURLState("filmModulus", 70, { min: 0.1 }); // GPa
+  const [substrateThickness, setSubstrateThickness] = useURLState("substrateThickness", 0.2, { min: 0.001, max: 100 }); // mm
+  const [bendRadius, setBendRadius] = useURLState("bendRadius", 20, { min: 0.01, max: 1e4 }); // mm
+  const [filmModulus, setFilmModulus] = useURLState("filmModulus", 70, { min: 0.1, max: 1500 }); // GPa
   const [filmPoisson, setFilmPoisson] = useURLState("filmPoisson", 0.2, { min: 0, max: 0.49 });
-  const [filmThickness, setFilmThickness] = useURLState("filmThickness", 100, { min: 1 }); // nm
+  const [filmThickness, setFilmThickness] = useURLState("filmThickness", 100, { min: 1, max: 1e6 }); // nm
   const [residualStress, setResidualStress] = useURLState("residualStress", 0); // MPa, tensile > 0
 
   const method: Method = isMethod(methodParam) ? methodParam : "scratch";
@@ -156,17 +156,17 @@ export default function AdhesionTestingPage() {
 
         {method === "scratch" && (
           <>
-            <ValidatedNumberInput label={<>Critical load L<sub>c</sub> (N)</>} value={criticalLoad} onChange={setCriticalLoad} min={0} step="0.5" />
-            <ValidatedNumberInput label="Stylus tip radius (µm)" value={tipRadius} onChange={setTipRadius} min={1} step="10" />
-            <ValidatedNumberInput label="Substrate hardness H (GPa)" value={hardness} onChange={setHardness} min={0.01} step="0.5" />
+            <ValidatedNumberInput label={<>Critical load L<sub>c</sub> (N)</>} value={criticalLoad} onChange={setCriticalLoad} min={0} max={1000} step="0.5" />
+            <ValidatedNumberInput label="Stylus tip radius (µm)" value={tipRadius} onChange={setTipRadius} min={1} max={5000} step="10" />
+            <ValidatedNumberInput label="Substrate hardness H (GPa)" value={hardness} onChange={setHardness} min={0.01} max={100} step="0.5" />
           </>
         )}
         {method === "peel" && (
           <>
-            <ValidatedNumberInput label="Peel force per unit width F/b (N/m)" value={peelForce} onChange={setPeelForce} min={0} step="10" />
+            <ValidatedNumberInput label="Peel force per unit width F/b (N/m)" value={peelForce} onChange={setPeelForce} min={0} max={1e5} step="10" />
             <ValidatedNumberInput label="Peel angle θ (°)" value={peelAngle} onChange={setPeelAngle} min={0} max={180} step="5" />
-            <ValidatedNumberInput label="Young's modulus of the peel arm (GPa)" value={armModulus} onChange={setArmModulus} min={0.001} step="0.5" />
-            <ValidatedNumberInput label="Thickness of the peel arm (µm)" value={armThickness} onChange={setArmThickness} min={0.01} step="5" />
+            <ValidatedNumberInput label="Young's modulus of the peel arm (GPa)" value={armModulus} onChange={setArmModulus} min={0.001} max={1500} step="0.5" />
+            <ValidatedNumberInput label="Thickness of the peel arm (µm)" value={armThickness} onChange={setArmThickness} min={0.01} max={1e4} step="5" />
           </>
         )}
         {method === "tape" && (
@@ -174,12 +174,12 @@ export default function AdhesionTestingPage() {
         )}
         {method === "bend" && (
           <>
-            <ValidatedNumberInput label="Substrate thickness (mm)" value={substrateThickness} onChange={setSubstrateThickness} min={0.001} step="0.05" />
-            <ValidatedNumberInput label="Bend radius at the substrate mid-plane (mm)" value={bendRadius} onChange={setBendRadius} min={0.01} step="1" />
-            <ValidatedNumberInput label="Film Young's modulus (GPa)" value={filmModulus} onChange={setFilmModulus} min={0.1} step="5" />
+            <ValidatedNumberInput label="Substrate thickness (mm)" value={substrateThickness} onChange={setSubstrateThickness} min={0.001} max={100} step="0.05" />
+            <ValidatedNumberInput label="Bend radius at the substrate mid-plane (mm)" value={bendRadius} onChange={setBendRadius} min={0.01} max={1e4} step="1" />
+            <ValidatedNumberInput label="Film Young's modulus (GPa)" value={filmModulus} onChange={setFilmModulus} min={0.1} max={1500} step="5" />
             <ValidatedNumberInput label="Film Poisson's ratio" value={filmPoisson} onChange={setFilmPoisson} min={0} max={0.49} step="0.01" />
-            <ValidatedNumberInput label="Film thickness (nm)" value={filmThickness} onChange={setFilmThickness} min={1} step="10" />
-            <ValidatedNumberInput label="Residual film stress (MPa; tensile > 0)" value={residualStress} onChange={setResidualStress} step="50" />
+            <ValidatedNumberInput label="Film thickness (nm)" value={filmThickness} onChange={setFilmThickness} min={1} max={1e6} step="10" />
+            <ValidatedNumberInput label="Residual film stress (MPa; tensile > 0)" value={residualStress} onChange={setResidualStress} min={-1e4} max={1e4} step="50" />
           </>
         )}
       </div>

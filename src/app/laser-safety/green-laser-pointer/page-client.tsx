@@ -13,11 +13,11 @@ import { classifyCw } from "../../../physics/laser-safety/laser-classes";
 import { ICAO_LEVELS, peakIrradiance, pointerEyeExposure, rangeToIrradiance } from "../../../physics/laser-safety/visual-interference";
 
 export default function GreenLaserPointerPage() {
-  const [power, setPower] = useURLState("power", 5, { min: 0 }); // mW
+  const [power, setPower] = useURLState("power", 5, { min: 0, max: 1e12 }); // mW
   const [wavelength, setWavelength] = useURLState("wavelength", 532, { min: 180, max: 1000000 }); // nm
-  const [beamDia, setBeamDia] = useURLState("beamDia", 1.5, { min: 0.001 }); // mm, 1/e² at the output
-  const [divergence, setDivergence] = useURLState("divergence", 1.2, { min: 0 }); // mrad, 1/e² full angle
-  const [distance, setDistance] = useURLState("distance", 10, { min: 0 }); // m
+  const [beamDia, setBeamDia] = useURLState("beamDia", 1.5, { min: 0.001, max: 1e6 }); // mm, 1/e² at the output
+  const [divergence, setDivergence] = useURLState("divergence", 1.2, { min: 0, max: 1e6 }); // mrad, 1/e² full angle
+  const [distance, setDistance] = useURLState("distance", 10, { min: 0, max: 1e9 }); // m
 
   // SI inside. Class: laser-classes.ts (IEC 60825-1:2014); NOHD: hazard-distance.ts (ICNIRP 2013); dazzle: ICAO levels.
   const lambda = wavelength * 1e-9;
@@ -66,11 +66,11 @@ export default function GreenLaserPointerPage() {
     <>
       <LaserSafetyDisclaimer />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ValidatedNumberInput label="Power (mW)" value={power} onChange={setPower} min={0} step="any" />
+        <ValidatedNumberInput label="Power (mW)" value={power} onChange={setPower} min={0} max={1e12} step="any" />
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={180} max={1000000} step="any" />
-        <ValidatedNumberInput label="Beam diameter at the output, 1/e² (mm)" value={beamDia} onChange={setBeamDia} min={0.001} step="any" />
-        <ValidatedNumberInput label="Divergence, 1/e² full angle (mrad)" value={divergence} onChange={setDivergence} min={0} step="any" />
-        <ValidatedNumberInput label="Viewing distance (m)" value={distance} onChange={setDistance} min={0} step="any" />
+        <ValidatedNumberInput label="Beam diameter at the output, 1/e² (mm)" value={beamDia} onChange={setBeamDia} min={0.001} max={1e6} step="any" />
+        <ValidatedNumberInput label="Divergence, 1/e² full angle (mrad)" value={divergence} onChange={setDivergence} min={0} max={1e6} step="any" />
+        <ValidatedNumberInput label="Viewing distance (m)" value={distance} onChange={setDistance} min={0} max={1e9} step="any" />
       </div>
 
       {valid && cls.laserClass ? (

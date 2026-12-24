@@ -16,11 +16,11 @@ const toDbm = (P: number) => 10 * Math.log10(P * 1e3);
 
 export default function SRSThresholdPage() {
   const [wavelength, setWavelength] = useURLState("wavelength", 1550, { min: 400, max: 2200 }); // nm
-  const [fiberLength, setFiberLength] = useURLState("fiberLength", 10); // km
-  const [effectiveArea, setEffectiveArea] = useURLState("effectiveArea", 80); // μm²
-  const [loss, setLoss] = useURLState("loss", 0.2); // dB/km
-  const [ramanGain, setRamanGain] = useURLState("ramanGain", 6.45e-14); // m/W
-  const [ramanShift, setRamanShift] = useURLState("ramanShift", 13.2); // THz
+  const [fiberLength, setFiberLength] = useURLState("fiberLength", 10, { min: 0.001, max: 1e4 }); // km
+  const [effectiveArea, setEffectiveArea] = useURLState("effectiveArea", 80, { min: 1, max: 1000 }); // μm²
+  const [loss, setLoss] = useURLState("loss", 0.2, { min: 0, max: 10 }); // dB/km
+  const [ramanGain, setRamanGain] = useURLState("ramanGain", 6.45e-14, { min: 1e-15, max: 1e-12 }); // m/W
+  const [ramanShift, setRamanShift] = useURLState("ramanShift", 13.2, { min: 0, max: 200 }); // THz
 
   const results = useMemo(() => {
     const span = srsSpan({
@@ -63,12 +63,12 @@ export default function SRSThresholdPage() {
             <ValidatedNumberInput label="Pump Wavelength (nm)" value={wavelength} onChange={setWavelength} min={400} max={2200} step="any" />
           </div>
           {[
-            { label: "Fiber Length (km)", val: fiberLength, set: setFiberLength },
-            { label: "Effective Area (μm²)", val: effectiveArea, set: setEffectiveArea },
-            { label: "Loss (dB/km)", val: loss, set: setLoss },
-          ].map(({ label, val, set }) => (
+            { label: "Fiber Length (km)", val: fiberLength, set: setFiberLength, min: 0.001, max: 1e4 },
+            { label: "Effective Area (μm²)", val: effectiveArea, set: setEffectiveArea, min: 1, max: 1000 },
+            { label: "Loss (dB/km)", val: loss, set: setLoss, min: 0, max: 10 },
+          ].map(({ label, val, set, min, max }) => (
             <div key={label} className="mb-3">
-              <ValidatedNumberInput label={label} value={val} onChange={set} min={0} step="any" />
+              <ValidatedNumberInput label={label} value={val} onChange={set} min={min} max={max} step="any" />
             </div>
           ))}
         </div>
@@ -76,11 +76,11 @@ export default function SRSThresholdPage() {
         <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Raman Parameters</h2>
           {[
-            { label: "Peak Raman Gain gR at your pump wavelength (m/W)", val: ramanGain, set: setRamanGain },
-            { label: "Raman Shift (THz)", val: ramanShift, set: setRamanShift },
-          ].map(({ label, val, set }) => (
+            { label: "Peak Raman Gain gR at your pump wavelength (m/W)", val: ramanGain, set: setRamanGain, min: 1e-15, max: 1e-12 },
+            { label: "Raman Shift (THz)", val: ramanShift, set: setRamanShift, min: 0, max: 200 },
+          ].map(({ label, val, set, min, max }) => (
             <div key={label} className="mb-3">
-              <ValidatedNumberInput label={label} value={val} onChange={set} min={0} step="any" />
+              <ValidatedNumberInput label={label} value={val} onChange={set} min={min} max={max} step="any" />
             </div>
           ))}
           <p className="text-xs text-legend-3">

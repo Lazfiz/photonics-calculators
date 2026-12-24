@@ -15,7 +15,7 @@ const fmt = (x: number, digits = 3) => (!Number.isFinite(x) ? "—" : x.toPrecis
 
 export default function FluorescenceLifetimePage() {
   const [tau, setTau] = useURLState("tau", 5, { min: 0.001, max: 1e6 }); // ns
-  const [amplitude, setAmplitude] = useURLState("amplitude", 1, { min: 0.01 });
+  const [amplitude, setAmplitude] = useURLState("amplitude", 1, { min: 0.01, max: 1e12 });
   const [model, setModel] = useURLState("model", "single");
   const [tau2, setTau2] = useURLState("tau2", 1, { min: 0.001, max: 1e6 }); // ns
   const [frac1, setFrac1] = useURLState("frac1", 0.7, { min: 0, max: 1 }); // amplitude fraction α₁
@@ -62,7 +62,7 @@ export default function FluorescenceLifetimePage() {
             <option value="bi">Bi-exponential</option>
           </select>
         </label>
-        <ValidatedNumberInput label="Amplitude I₀" value={amplitude} onChange={setAmplitude} min={0.01} step="0.1" />
+        <ValidatedNumberInput label="Amplitude I₀" value={amplitude} onChange={setAmplitude} min={0.01} max={1e12} step="0.1" />
         <ValidatedNumberInput label={bi ? "τ₁ (ns)" : "Lifetime τ (ns)"} value={tau} onChange={setTau} min={0.001} max={1e6} step="0.1" />
         {bi && <>
           <ValidatedNumberInput label="τ₂ (ns)" value={tau2} onChange={setTau2} min={0.001} max={1e6} step="0.1" />

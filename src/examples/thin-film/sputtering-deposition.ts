@@ -5,17 +5,20 @@ export default defineExample({
   href: "/thin-film/sputtering-deposition",
   title: "Sputtering 100 nm of copper",
   scenario:
-    "A small magnetron runs a copper target at 200 W and 500 V in 3 mTorr of argon. The eroded ring has a radius of 2.5 cm, and the sample sits 8 cm away. " +
+    "A small magnetron runs a copper target at 200 W and 500 V in 3 mTorr of argon. Copper leaves an area of 2.5 cm radius, and the sample sits 8 cm away. " +
     "How long does a film of 100 nm take?",
   inputs: { target: "Cu", power: 200, voltage: 500, targetRadius: 2.5, distance: 8, substrateTemp: 25 },
   results: ["ionCurrent", "atomRate", "rate", "thermalised"],
   steps(c) {
+    // On the axis a ring of radius R gives h²/(h² + R²) of what an even disc of that radius gives (cosine law).
+    const ring = 8 ** 2 / (8 ** 2 + 2.5 ** 2);
     return [
       `The discharge draws 200 W/500 V = 0.4 A. Part of it is electrons leaving the target; the argon ions carry ${c.output("ionCurrent")}.`,
       `Each ion knocks out more than two copper atoms, ${c.output("atomRate")} in all.`,
       `On the axis at 8 cm the film grows by ${c.output("rate")}, so 100 nm take ${c.value(100 / c.out("rate"), "s", 2)}.`,
       `Only ${c.output("thermalised")} of the atoms lose their energy to the gas on the way, so most arrive fast and make a dense film. ` +
-        "The rate leaves out atoms scattered away by the gas; a test run with a thickness monitor gives the true figure.",
+        `The rate takes the area as evenly worn and leaves out atoms scattered away by the gas. If all the copper left a ring at its rim, it would be ${c.value(c.out("rate") * ring, "nm/s")}. ` +
+        "A test run with a thickness monitor gives the true figure.",
     ];
   },
   check(c) {

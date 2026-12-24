@@ -9,10 +9,10 @@ import { filmPathDifference, firstReflectionExtrema, netReflectionPhase } from "
 import { reflectanceSpectrum } from "../../../physics/thin-film/transfer-matrix";
 
 export default function InterferenceConditionsPage() {
-  const [nFilm, setNFilm] = useURLState("nFilm", 1.38, { min: 0.1 });
-  const [thickness, setThickness] = useURLState("thickness", 100, { min: 1 });
-  const [nIncident, setNIncident] = useURLState("nIncident", 1.0, { min: 0.1 });
-  const [nSubstrate, setNSubstrate] = useURLState("nSubstrate", 1.52, { min: 0.1 });
+  const [nFilm, setNFilm] = useURLState("nFilm", 1.38, { min: 0.1, max: 10 });
+  const [thickness, setThickness] = useURLState("thickness", 100, { min: 1, max: 1e5 });
+  const [nIncident, setNIncident] = useURLState("nIncident", 1.0, { min: 0.1, max: 10 });
+  const [nSubstrate, setNSubstrate] = useURLState("nSubstrate", 1.52, { min: 0.1, max: 10 });
 
   const chartData = useMemo(() => {
     const wls = Array.from({ length: 300 }, (_, i) => 300 + i * 2);
@@ -33,10 +33,10 @@ export default function InterferenceConditionsPage() {
     <>
             
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <ValidatedNumberInput label="n (film)" value={nFilm} onChange={setNFilm} min={0.1} step="0.01" />
-        <ValidatedNumberInput label="Thickness (nm)" value={thickness} onChange={setThickness} min={1} step="1" />
-        <ValidatedNumberInput label="n (incident)" value={nIncident} onChange={setNIncident} min={0.1} step="0.01" />
-        <ValidatedNumberInput label="n (substrate)" value={nSubstrate} onChange={setNSubstrate} min={0.1} step="0.01" />
+        <ValidatedNumberInput label="n (film)" value={nFilm} onChange={setNFilm} min={0.1} max={10} step="0.01" />
+        <ValidatedNumberInput label="Thickness (nm)" value={thickness} onChange={setThickness} min={1} max={1e5} step="1" />
+        <ValidatedNumberInput label="n (incident)" value={nIncident} onChange={setNIncident} min={0.1} max={10} step="0.01" />
+        <ValidatedNumberInput label="n (substrate)" value={nSubstrate} onChange={setNSubstrate} min={0.1} max={10} step="0.01" />
         <div className="rounded-lg border border-seam bg-module p-4">
           <p className="text-sm text-legend">Net reflection phase shift (from the index order)</p>
           <p className="mt-3 font-mono text-legend">{Number.isNaN(phase) ? "— (a face doesn’t reflect)" : phase === 0 ? "0 (both or neither reflection off a higher index)" : "π (one reflection off a higher index)"}</p>

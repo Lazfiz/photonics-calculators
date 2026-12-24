@@ -17,12 +17,12 @@ const toDbm = (P: number) => 10 * Math.log10(P * 1e3);
 
 export default function SBSThresholdPage() {
   const [wavelength, setWavelength] = useURLState("wavelength", 1550, { min: 400, max: 2200 }); // nm
-  const [fiberLength, setFiberLength] = useURLState("fiberLength", 10); // km
-  const [effectiveArea, setEffectiveArea] = useURLState("effectiveArea", 80); // μm²
-  const [loss, setLoss] = useURLState("loss", 0.2); // dB/km
-  const [brillouinGain, setBrillouinGain] = useURLState("brillouinGain", SILICA_BRILLOUIN_GAIN); // m/W
-  const [brillouinBandwidth, setBrillouinBandwidth] = useURLState("brillouinBandwidth", 35); // MHz
-  const [laserLinewidth, setLaserLinewidth] = useURLState("laserLinewidth", 1); // MHz
+  const [fiberLength, setFiberLength] = useURLState("fiberLength", 10, { min: 0.001, max: 1e4 }); // km
+  const [effectiveArea, setEffectiveArea] = useURLState("effectiveArea", 80, { min: 1, max: 1000 }); // μm²
+  const [loss, setLoss] = useURLState("loss", 0.2, { min: 0, max: 10 }); // dB/km
+  const [brillouinGain, setBrillouinGain] = useURLState("brillouinGain", SILICA_BRILLOUIN_GAIN, { min: 1e-12, max: 1e-9 }); // m/W
+  const [brillouinBandwidth, setBrillouinBandwidth] = useURLState("brillouinBandwidth", 35, { min: 0.1, max: 1000 }); // MHz
+  const [laserLinewidth, setLaserLinewidth] = useURLState("laserLinewidth", 1, { min: 0, max: 1e4 }); // MHz
 
   const results = useMemo(() => {
     const span = sbsSpan({
@@ -72,12 +72,12 @@ export default function SBSThresholdPage() {
             <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={400} max={2200} step="any" />
           </div>
           {[
-            { label: "Fiber Length (km)", val: fiberLength, set: setFiberLength },
-            { label: "Effective Area (μm²)", val: effectiveArea, set: setEffectiveArea },
-            { label: "Loss (dB/km)", val: loss, set: setLoss },
-          ].map(({ label, val, set }) => (
+            { label: "Fiber Length (km)", val: fiberLength, set: setFiberLength, min: 0.001, max: 1e4 },
+            { label: "Effective Area (μm²)", val: effectiveArea, set: setEffectiveArea, min: 1, max: 1000 },
+            { label: "Loss (dB/km)", val: loss, set: setLoss, min: 0, max: 10 },
+          ].map(({ label, val, set, min, max }) => (
             <div key={label} className="mb-3">
-              <ValidatedNumberInput label={label} value={val} onChange={set} min={0} step="any" />
+              <ValidatedNumberInput label={label} value={val} onChange={set} min={min} max={max} step="any" />
             </div>
           ))}
         </div>
@@ -85,12 +85,12 @@ export default function SBSThresholdPage() {
         <div className="bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Brillouin Parameters</h2>
           {[
-            { label: "Brillouin Gain gB (m/W)", val: brillouinGain, set: setBrillouinGain },
-            { label: "Brillouin Gain Bandwidth ΔνB (MHz)", val: brillouinBandwidth, set: setBrillouinBandwidth },
-            { label: "Source Linewidth Δνs (MHz)", val: laserLinewidth, set: setLaserLinewidth },
-          ].map(({ label, val, set }) => (
+            { label: "Brillouin Gain gB (m/W)", val: brillouinGain, set: setBrillouinGain, min: 1e-12, max: 1e-9 },
+            { label: "Brillouin Gain Bandwidth ΔνB (MHz)", val: brillouinBandwidth, set: setBrillouinBandwidth, min: 0.1, max: 1000 },
+            { label: "Source Linewidth Δνs (MHz)", val: laserLinewidth, set: setLaserLinewidth, min: 0, max: 1e4 },
+          ].map(({ label, val, set, min, max }) => (
             <div key={label} className="mb-3">
-              <ValidatedNumberInput label={label} value={val} onChange={set} min={0} step="any" />
+              <ValidatedNumberInput label={label} value={val} onChange={set} min={min} max={max} step="any" />
             </div>
           ))}
           <p className="text-xs text-legend-3">

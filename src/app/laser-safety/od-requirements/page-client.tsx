@@ -57,11 +57,11 @@ export default function ODRequirementsPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ValidatedNumberInput label="Beam power (mW)" value={power} onChange={setPower} min={0} step="any" />
-        <ValidatedNumberInput label="Beam diameter (mm)" value={beamDiameter} onChange={setBeamDiameter} min={0} step="any" />
-        <ValidatedNumberInput label="Exposure limit, irradiance (W/cm²)" value={limit} onChange={setLimit} min={1e-12} step="any" />
-        <ValidatedNumberInput label="Averaging aperture (mm)" value={aperture} onChange={setAperture} min={0.1} step="any" />
-        <ValidatedNumberInput label="Safety factor" value={safetyFactor} onChange={setSafetyFactor} min={1} step="any" />
+        <ValidatedNumberInput label="Beam power (mW)" value={power} onChange={setPower} min={0} max={1e9} step="any" />
+        <ValidatedNumberInput label="Beam diameter (mm)" value={beamDiameter} onChange={setBeamDiameter} min={0} max={1e4} step="any" />
+        <ValidatedNumberInput label="Exposure limit, irradiance (W/cm²)" value={limit} onChange={setLimit} min={1e-12} max={1e9} step="any" />
+        <ValidatedNumberInput label="Averaging aperture (mm)" value={aperture} onChange={setAperture} min={0.1} max={1000} step="any" />
+        <ValidatedNumberInput label="Safety factor" value={safetyFactor} onChange={setSafetyFactor} min={1} max={1e6} step="any" />
         <LaserSafetyBeamDefinition value={beamDefinition} onChange={setBeamDefinition} withDivergence={false} />
       </div>
 

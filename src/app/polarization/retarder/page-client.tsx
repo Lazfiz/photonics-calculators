@@ -46,9 +46,9 @@ export default function RetarderPage() {
     <>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ValidatedNumberInput label="Retardance (°)" value={retardanceDeg} onChange={setRetardanceDeg} step="1" />
-        <ValidatedNumberInput label="Fast Axis (°)" value={fastAxisDeg} onChange={setFastAxisDeg} step="1" />
-        <ValidatedNumberInput label="Input Pol. (°)" value={inputPolDeg} onChange={setInputPolDeg} step="1" />
+        <ValidatedNumberInput label="Retardance (°)" value={retardanceDeg} onChange={setRetardanceDeg} min={-3600} max={3600} step="1" />
+        <ValidatedNumberInput label="Fast Axis (°)" value={fastAxisDeg} onChange={setFastAxisDeg} min={-720} max={720} step="1" />
+        <ValidatedNumberInput label="Input Pol. (°)" value={inputPolDeg} onChange={setInputPolDeg} min={-720} max={720} step="1" />
       </div>
 
       <div className="bg-module rounded p-4 mb-6 grid grid-cols-2 sm:grid-cols-4 gap-4">

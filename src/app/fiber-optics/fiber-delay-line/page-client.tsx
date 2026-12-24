@@ -15,13 +15,13 @@ const PS_KM_K = 1e-15; // ps/(km·K) → s/(m·K)
 const T_REF = THERMAL_REFERENCE_TEMPERATURE; // °C
 
 export default function FiberDelayLineCalculator() {
-  const [fiberLength, setFiberLength] = useURLState("fiberLength", 100, { min: 0.001 }); // m
+  const [fiberLength, setFiberLength] = useURLState("fiberLength", 100, { min: 0.001, max: 1e6 }); // m
   const [groupIndex, setGroupIndex] = useURLState("refractiveIndex", 1.468, { min: 1, max: 3 }); // SMF-28 group index at 1550 nm
   const [signalWavelength, setSignalWavelength] = useURLState("signalWavelength", 1550, { min: 1260, max: 1625 }); // nm
-  const [inputBitRate, setInputBitRate] = useURLState("inputBitRate", 10, { min: 0.001 }); // Gb/s
+  const [inputBitRate, setInputBitRate] = useURLState("inputBitRate", 10, { min: 0.001, max: 1000 }); // Gb/s
   const [temperature, setTemperature] = useURLState("temperature", 35, { min: -60, max: 150 }); // °C
   const [thermalCoeff, setThermalCoeff] = useURLState("thermalCoeff", SMF_THERMAL_DELAY_PS_PER_KM_K, { min: 0, max: 100 }); // ps/(km·K)
-  const [spectralWidth, setSpectralWidth] = useURLState("spectralWidth", 0.1, { min: 0 }); // nm, rms
+  const [spectralWidth, setSpectralWidth] = useURLState("spectralWidth", 0.1, { min: 0, max: 100 }); // nm, rms
 
   const valid = fiberLength > 0 && groupIndex >= 1 && signalWavelength > 0 && inputBitRate > 0 && spectralWidth >= 0;
 
@@ -79,11 +79,11 @@ export default function FiberDelayLineCalculator() {
     <>
         <div className="grid md:grid-cols-2 gap-8">
           <div className="space-y-6">
-            <ValidatedNumberInput label="Fiber Length (m)" value={fiberLength} onChange={setFiberLength} min={0.001} />
+            <ValidatedNumberInput label="Fiber Length (m)" value={fiberLength} onChange={setFiberLength} min={0.001} max={1e6} />
             <ValidatedNumberInput label="Group Index n_g" value={groupIndex} onChange={setGroupIndex} min={1} max={3} step="0.001" />
             <ValidatedNumberInput label="Signal Wavelength (nm)" value={signalWavelength} onChange={setSignalWavelength} min={1260} max={1625} />
-            <ValidatedNumberInput label="Input Bit Rate (Gb/s)" value={inputBitRate} onChange={setInputBitRate} min={0.001} />
-            <ValidatedNumberInput label="Source rms Spectral Width σ_λ (nm)" value={spectralWidth} onChange={setSpectralWidth} min={0} step="0.01" />
+            <ValidatedNumberInput label="Input Bit Rate (Gb/s)" value={inputBitRate} onChange={setInputBitRate} min={0.001} max={1000} />
+            <ValidatedNumberInput label="Source rms Spectral Width σ_λ (nm)" value={spectralWidth} onChange={setSpectralWidth} min={0} max={100} step="0.01" />
             <ValidatedNumberInput label="Temperature (°C)" value={temperature} onChange={setTemperature} min={-60} max={150} />
             <ValidatedNumberInput label="Thermal Delay Coeff. (ps/(km·K))" value={thermalCoeff} onChange={setThermalCoeff} min={0} max={100} step="0.1" />
           </div>

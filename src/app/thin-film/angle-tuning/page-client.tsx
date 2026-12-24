@@ -15,7 +15,7 @@ export default function AngleTuningPage() {
   const [nSub, setNSub] = useURLState("nSub", 1.52, { min: 1, max: 5 });
   const [nInc, setNInc] = useURLState("nInc", 1.0, { min: 1, max: 5 });
   const [numPairsRaw, setNumPairs] = useURLState("numPairs", 5);
-  const [designWl, setDesignWl] = useURLState("designWl", 550, { min: 1 });
+  const [designWl, setDesignWl] = useURLState("designWl", 550, { min: 1, max: 20000 });
 
   // The URL isn't range-checked: use an integer number of pairs in 1–30 everywhere.
   const numPairs = Math.round(clampToRange(numPairsRaw, 1, 30));
@@ -73,7 +73,7 @@ export default function AngleTuningPage() {
         <ValidatedNumberInput label={<>n<sub>substrate</sub></>} value={nSub} onChange={setNSub} min={1} max={5} step="0.01" />
         <ValidatedNumberInput label={<>n<sub>incident</sub></>} value={nInc} onChange={setNInc} min={1} max={5} step="0.01" />
         <ValidatedNumberInput label="Number of pairs (N)" value={numPairs} onChange={setNumPairs} min={1} max={30} step="1" />
-        <ValidatedNumberInput label="Design λ₀ (nm)" value={designWl} onChange={setDesignWl} min={1} step="10" />
+        <ValidatedNumberInput label="Design λ₀ (nm)" value={designWl} onChange={setDesignWl} min={1} max={20000} step="10" />
       </div>
 
       <div className="bg-module rounded p-4 mb-6 space-y-1">

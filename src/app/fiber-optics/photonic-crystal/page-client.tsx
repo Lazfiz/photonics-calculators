@@ -18,7 +18,7 @@ const PLOT_NM_DEFAULT: readonly [number, number] = [500, 2000];
 
 export default function PhotonicCrystalFiberCalculator() {
   const [pitch, setPitch] = useURLState("pitch", 4.5, { min: 0.5, max: 50 }); // µm, Λ
-  const [holeDiameter, setHoleDiameter] = useURLState("holeDiameter", 2.7, { min: 0.05 }); // µm, d
+  const [holeDiameter, setHoleDiameter] = useURLState("holeDiameter", 2.7, { min: 0.05, max: 50 }); // µm, d
   const [wavelength, setWavelength] = useURLState("wavelength", 1550, { min: 300, max: 3000 }); // nm
 
   const { geometryBad, lambdaBad, dOutOfFit } = pcfInputStatus(pitch * 1e-6, holeDiameter * 1e-6, wavelength * 1e-9);
@@ -88,7 +88,7 @@ export default function PhotonicCrystalFiberCalculator() {
     <>
       <div className="grid gap-4 sm:grid-cols-3 mb-6">
         <ValidatedNumberInput label="Pitch Λ (µm)" value={pitch} onChange={setPitch} min={0.5} max={50} step="0.1" />
-        <ValidatedNumberInput label="Hole diameter d (µm)" value={holeDiameter} onChange={setHoleDiameter} min={0.05} step="0.1" />
+        <ValidatedNumberInput label="Hole diameter d (µm)" value={holeDiameter} onChange={setHoleDiameter} min={0.05} max={50} step="0.1" />
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={300} max={3000} step="1" />
       </div>
 

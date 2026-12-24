@@ -67,11 +67,11 @@ export default function DiffuseReflectionPage() {
       <LaserSafetyDisclaimer />
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
-        <ValidatedNumberInput label="Beam power (mW)" value={power} onChange={setPower} min={0} step="any" />
+        <ValidatedNumberInput label="Beam power (mW)" value={power} onChange={setPower} min={0} max={1e9} step="any" />
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={180} max={1000000} step="any" />
-        <ValidatedNumberInput label="Spot diameter on the surface, 1/e² (mm)" value={beamDiameter} onChange={setBeamDiameter} min={0} step="any" />
+        <ValidatedNumberInput label="Spot diameter on the surface, 1/e² (mm)" value={beamDiameter} onChange={setBeamDiameter} min={0} max={1e4} step="any" />
         <ValidatedNumberInput label="Surface reflectance ρ (0–1)" value={reflectance} onChange={setReflectance} min={0} max={1} step="any" />
-        <ValidatedNumberInput label="Viewing distance (m)" value={viewingDistance} onChange={setDistance} min={1e-4} step="any" />
+        <ValidatedNumberInput label="Viewing distance (m)" value={viewingDistance} onChange={setDistance} min={1e-4} max={1e4} step="any" />
         <ValidatedNumberInput label="Exposure time (s)" value={exposure} onChange={setExposure} min={1e-9} max={30000} step="any" />
       </div>
 

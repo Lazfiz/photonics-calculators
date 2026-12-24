@@ -11,12 +11,12 @@ import { stopBandEdges } from "../../../physics/thin-film/quarter-wave-stack";
 import { quarterWaveLayers, quarterWaveStackReflectance, reflectanceSpectrum } from "../../../physics/thin-film/transfer-matrix";
 
 export default function DielectricStackPage() {
-  const [nH, setNH] = useURLState("nH", 2.35, { min: 0.1 });
-  const [nL, setNL] = useURLState("nL", 1.38, { min: 0.1 });
-  const [nSub, setNSub] = useURLState("nSub", 1.52, { min: 0.1 });
-  const [nInc, setNInc] = useURLState("nInc", 1.0, { min: 0.1 });
+  const [nH, setNH] = useURLState("nH", 2.35, { min: 0.1, max: 10 });
+  const [nL, setNL] = useURLState("nL", 1.38, { min: 0.1, max: 10 });
+  const [nSub, setNSub] = useURLState("nSub", 1.52, { min: 0.1, max: 10 });
+  const [nInc, setNInc] = useURLState("nInc", 1.0, { min: 0.1, max: 10 });
   const [numPairsRaw, setNumPairs] = useURLState("numPairs", 5);
-  const [designWl, setDesignWl] = useURLState("designWl", 550, { min: 1 });
+  const [designWl, setDesignWl] = useURLState("designWl", 550, { min: 1, max: 20000 });
 
   // The URL isn't range-checked: use an integer 1–30 everywhere.
   const numPairs = Math.round(clampToRange(numPairsRaw, 1, 30));
@@ -50,12 +50,12 @@ export default function DielectricStackPage() {
     <>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <ValidatedNumberInput label="n (high index)" value={nH} onChange={setNH} min={0.1} step="0.01" />
-        <ValidatedNumberInput label="n (low index)" value={nL} onChange={setNL} min={0.1} step="0.01" />
-        <ValidatedNumberInput label="n (substrate)" value={nSub} onChange={setNSub} min={0.1} step="0.01" />
-        <ValidatedNumberInput label="n (incident)" value={nInc} onChange={setNInc} min={0.1} step="0.01" />
+        <ValidatedNumberInput label="n (high index)" value={nH} onChange={setNH} min={0.1} max={10} step="0.01" />
+        <ValidatedNumberInput label="n (low index)" value={nL} onChange={setNL} min={0.1} max={10} step="0.01" />
+        <ValidatedNumberInput label="n (substrate)" value={nSub} onChange={setNSub} min={0.1} max={10} step="0.01" />
+        <ValidatedNumberInput label="n (incident)" value={nInc} onChange={setNInc} min={0.1} max={10} step="0.01" />
         <ValidatedNumberInput label="Number of HL Pairs" value={numPairs} onChange={setNumPairs} min={1} max={30} step="1" />
-        <ValidatedNumberInput label="Design Wavelength (nm)" value={designWl} onChange={setDesignWl} min={1} step="10" />
+        <ValidatedNumberInput label="Design Wavelength (nm)" value={designWl} onChange={setDesignWl} min={1} max={20000} step="10" />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">

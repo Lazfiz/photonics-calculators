@@ -111,12 +111,12 @@ export default function NOHDPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ValidatedNumberInput label="Power (mW)" value={power} onChange={setPower} min={0} step="any" />
+        <ValidatedNumberInput label="Power (mW)" value={power} onChange={setPower} min={0} max={1e9} step="any" />
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={180} max={1000000} step="any" />
         <ValidatedNumberInput label="Exposure time (s)" value={exposure} onChange={setExposure} min={1e-9} max={30000} step="any" />
-        <ValidatedNumberInput label="Beam diameter at the aperture (mm)" value={beamDia} onChange={setBeamDia} min={0.001} step="any" />
-        <ValidatedNumberInput label="Full-angle divergence (mrad)" value={divergence} onChange={setDivergence} min={0} step="any" />
-        <ValidatedNumberInput label="Safety factor" value={safetyFactor} onChange={setSafetyFactor} min={1} step="any" />
+        <ValidatedNumberInput label="Beam diameter at the aperture (mm)" value={beamDia} onChange={setBeamDia} min={0.001} max={1e4} step="any" />
+        <ValidatedNumberInput label="Full-angle divergence (mrad)" value={divergence} onChange={setDivergence} min={0} max={1000} step="any" />
+        <ValidatedNumberInput label="Safety factor" value={safetyFactor} onChange={setSafetyFactor} min={1} max={1e6} step="any" />
         <LaserSafetyBeamDefinition value={beamDefinition} onChange={setBeamDefinition} />
         <div className="rounded-lg border border-seam bg-module p-4">
           <label htmlFor={growthId} className="block text-sm text-legend">

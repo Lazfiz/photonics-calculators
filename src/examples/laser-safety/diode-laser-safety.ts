@@ -12,7 +12,8 @@ export default defineExample({
     return [
       "The angles at half maximum are first converted to the 1/e² width, which is 1.7 times larger. The limit is for 10 s, because nobody blinks at light they can hardly see.",
       `The beam spreads quickly. At ${c.output("nohd")} it has become ${c.output("slowSizeAtNohd")} by ${c.output("fastSizeAtNohd")} wide and falls to the limit.`,
-      `Closer than that, eyewear is needed: an optical density of ${c.output("opticalDensity")} right at the diode.`,
+      `Closer than that, eyewear is needed: an optical density of ${c.output("opticalDensity")} right at the diode. ` +
+        "That value is set by the cornea: a beam only 50 µm wide puts all its power on one tiny spot.",
       "The short distance holds only for the bare diode. A collimating lens can carry the hazard over more than a hundred metres. A magnifier held to the eye, a common habit with small parts, " +
         "collects far more light than the naked eye. Reflections and longer exposure are not covered either.",
     ];

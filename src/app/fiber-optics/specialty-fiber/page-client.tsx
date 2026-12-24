@@ -20,7 +20,7 @@ const fmtDb = (x: number) => (!Number.isFinite(x) ? "—" : x >= 100 ? `${x.toFi
 
 export default function SpecialtyFiberPage() {
   const [fiberParam, setFiber] = useURLState("fiber", "pm");
-  const [length, setLength] = useURLState("length", 10, { min: 0.001 }); // m
+  const [length, setLength] = useURLState("length", 10, { min: 0.001, max: 1e5 }); // m
   const [wavelength, setWavelength] = useURLState("wavelength", 1550, { min: 300, max: 7000 }); // nm
 
   const id: SpecialtyFiberId = isId(fiberParam) ? fiberParam : "pm";
@@ -80,7 +80,7 @@ export default function SpecialtyFiberPage() {
             {IDS.map((k) => <option key={k} value={k}>{SPECIALTY_FIBERS[k].label}</option>)}
           </select>
         </label>
-        <ValidatedNumberInput label="Length (m)" value={length} onChange={setLength} min={0.001} step="any" />
+        <ValidatedNumberInput label="Length (m)" value={length} onChange={setLength} min={0.001} max={1e5} step="any" />
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={300} max={7000} step="1" />
       </div>
 

@@ -14,11 +14,11 @@ const fmtExp = (x: number, digits: number, unit = "") => (Number.isFinite(x) ? `
 
 export default function IonAssistedDepositionPage() {
   const [materialParam, setMaterial] = useURLState("material", "SiO2");
-  const [ionEnergy, setIonEnergy] = useURLState("ionEnergy", 300, { min: 0 }); // eV
-  const [currentDensity, setCurrentDensity] = useURLState("ionCurrentDensity", 50, { min: 0 }); // µA/cm²
-  const [depositionRate, setDepositionRate] = useURLState("depositionRate", 0.5, { min: 0.001 }); // nm/s
-  const [ionMass, setIonMass] = useURLState("ionMass", 40, { min: 1 }); // u
-  const [densityParam, setDensity] = useURLState("density", 0, { min: 0 }); // g/cm³, 0 = bulk value of the material
+  const [ionEnergy, setIonEnergy] = useURLState("ionEnergy", 300, { min: 0, max: 1e4 }); // eV
+  const [currentDensity, setCurrentDensity] = useURLState("ionCurrentDensity", 50, { min: 0, max: 1e5 }); // µA/cm²
+  const [depositionRate, setDepositionRate] = useURLState("depositionRate", 0.5, { min: 0.001, max: 1000 }); // nm/s
+  const [ionMass, setIonMass] = useURLState("ionMass", 40, { min: 1, max: 500 }); // u
+  const [densityParam, setDensity] = useURLState("density", 0, { min: 0, max: 30 }); // g/cm³, 0 = bulk value of the material
 
   const id: IadMaterialId = isId(materialParam) ? materialParam : "SiO2";
   const bulk = IAD_MATERIALS[id];
@@ -67,11 +67,11 @@ export default function IonAssistedDepositionPage() {
             {IDS.map((k) => <option key={k} value={k}>{IAD_MATERIALS[k].name}</option>)}
           </select>
         </label>
-        <ValidatedNumberInput label="Mean ion energy (eV; not the anode voltage)" value={ionEnergy} onChange={setIonEnergy} min={0} step="10" />
-        <ValidatedNumberInput label="Ion current density at the substrate (µA/cm²)" value={currentDensity} onChange={setCurrentDensity} min={0} step="5" />
-        <ValidatedNumberInput label="Deposition rate (nm/s)" value={depositionRate} onChange={setDepositionRate} min={0.001} step="0.1" />
-        <ValidatedNumberInput label="Ion mass (u; Ar⁺ 40, O₂⁺ 32)" value={ionMass} onChange={setIonMass} min={1} step="1" />
-        <ValidatedNumberInput label="Density set in the rate monitor (g/cm³; 0 = bulk)" value={densityParam} onChange={setDensity} min={0} step="0.1" />
+        <ValidatedNumberInput label="Mean ion energy (eV; not the anode voltage)" value={ionEnergy} onChange={setIonEnergy} min={0} max={1e4} step="10" />
+        <ValidatedNumberInput label="Ion current density at the substrate (µA/cm²)" value={currentDensity} onChange={setCurrentDensity} min={0} max={1e5} step="5" />
+        <ValidatedNumberInput label="Deposition rate (nm/s)" value={depositionRate} onChange={setDepositionRate} min={0.001} max={1000} step="0.1" />
+        <ValidatedNumberInput label="Ion mass (u; Ar⁺ 40, O₂⁺ 32)" value={ionMass} onChange={setIonMass} min={1} max={500} step="1" />
+        <ValidatedNumberInput label="Density set in the rate monitor (g/cm³; 0 = bulk)" value={densityParam} onChange={setDensity} min={0} max={30} step="0.1" />
       </div>
 
       <p className="text-legend-3 mb-6 text-xs">

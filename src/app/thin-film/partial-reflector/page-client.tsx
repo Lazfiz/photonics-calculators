@@ -9,11 +9,11 @@ import { partialReflectorAtDesign } from "../../../physics/thin-film/partial-ref
 import { quarterWaveStackReflectance, quarterWaveThickness, reflectanceSpectrum } from "../../../physics/thin-film/transfer-matrix";
 
 export default function PartialReflectorPage() {
-  const [nFilm, setNFilm] = useURLState("nFilm", 1.7, { min: 0.1 });
-  const [nSub, setNSub] = useURLState("nSub", 1.52, { min: 0.1 });
-  const [nInc, setNInc] = useURLState("nInc", 1.0, { min: 0.1 });
+  const [nFilm, setNFilm] = useURLState("nFilm", 1.7, { min: 0.1, max: 10 });
+  const [nSub, setNSub] = useURLState("nSub", 1.52, { min: 0.1, max: 10 });
+  const [nInc, setNInc] = useURLState("nInc", 1.0, { min: 0.1, max: 10 });
   const [thicknessRatio, setThicknessRatio] = useURLState("thicknessRatio", 1.0, { min: 0.1, max: 3 }); // ratio to QWL
-  const [designWl, setDesignWl] = useURLState("designWl", 550, { min: 1 });
+  const [designWl, setDesignWl] = useURLState("designWl", 550, { min: 1, max: 1e5 });
 
   const chartData = useMemo(() => {
     // Window 0.5–1.5 λ₀ (501 points, so λ₀ is a grid point)
@@ -63,10 +63,10 @@ export default function PartialReflectorPage() {
     <>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <ValidatedNumberInput label={<>n<sub>film</sub></>} value={nFilm} onChange={setNFilm} min={0.1} step="0.01" />
-        <ValidatedNumberInput label={<>n<sub>substrate</sub></>} value={nSub} onChange={setNSub} min={0.1} step="0.01" />
-        <ValidatedNumberInput label={<>n<sub>incident</sub></>} value={nInc} onChange={setNInc} min={0.1} step="0.01" />
-        <ValidatedNumberInput label="Design λ₀ (nm)" value={designWl} onChange={setDesignWl} min={1} step="10" />
+        <ValidatedNumberInput label={<>n<sub>film</sub></>} value={nFilm} onChange={setNFilm} min={0.1} max={10} step="0.01" />
+        <ValidatedNumberInput label={<>n<sub>substrate</sub></>} value={nSub} onChange={setNSub} min={0.1} max={10} step="0.01" />
+        <ValidatedNumberInput label={<>n<sub>incident</sub></>} value={nInc} onChange={setNInc} min={0.1} max={10} step="0.01" />
+        <ValidatedNumberInput label="Design λ₀ (nm)" value={designWl} onChange={setDesignWl} min={1} max={1e5} step="10" />
         <ValidatedNumberInput label="Thickness ratio (d / λ₀/4n)" value={thicknessRatio} onChange={setThicknessRatio} min={0.1} max={3} step="0.05" />
       </div>
 
