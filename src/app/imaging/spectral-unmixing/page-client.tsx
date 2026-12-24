@@ -82,7 +82,7 @@ export default function SpectralUnmixingPage() {
       <div className="grid gap-6 md:grid-cols-2 mb-8">
         <div className="bg-module border border-seam rounded-lg p-4 space-y-3">
           {slots.map((s, i) => (
-            <div key={i} className="grid grid-cols-2 gap-3 items-end">
+            <div key={i} role="group" aria-label={`Endmember ${i + 1}`} className="grid grid-cols-2 gap-3 items-end">
               <label className="block text-sm text-legend-2">
                 Endmember {i + 1}
                 <select value={i >= 2 && s.name === "none" ? "none" : fluorophoreByName(s.name).name} onChange={(e) => s.set(e.target.value)}

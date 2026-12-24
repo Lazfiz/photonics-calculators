@@ -132,7 +132,7 @@ export default function AboutPage() {
               AI assistants and scripts can check the results too. {schemas.length} calculators so far run with
               any inputs through a JSON API (
               <a href="/openapi.json" className="text-legend hover:text-phosphor underline decoration-legend-3 underline-offset-2">/openapi.json</a>) and an MCP
-              server at <code>{SITE_URL}/mcp</code>; their reference cases, with
+              server at <code className="break-words">{SITE_URL}/mcp</code>; their reference cases, with
               this deployment&apos;s result next to each expected value, are in{" "}
               <a href="/checks.json" className="text-legend hover:text-phosphor underline decoration-legend-3 underline-offset-2">/checks.json</a>. An agent can
               rerun a case, compare it with the source or its own calculation, and report a disagreement through

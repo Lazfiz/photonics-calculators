@@ -48,9 +48,9 @@ function readoutPosition(fx: number, fy: number) {
  * pointer re-renders only this layer. The crosshair snaps to the nearest data x; the readout lists, per series, the
  * point nearest to it (Plotly's "x unified" hover). Mouse: follows the pointer. Touch: tap or drag (vertical scrolling
  * still pans), and the readout stays after the finger lifts. Keyboard: focus the chart, ←/→ step through the x values
- * (Shift: 10 at a time), Home/End, Esc hides. Render inside a `relative` box that holds only the chart SVG.
+ * (Shift: 10 at a time), Home/End, Esc hides; as an "application" it gets the arrow keys from a screen reader, too. Render inside a `relative` box that holds only the chart SVG.
  */
-export function ChartHover({ series, box, w, h, xLabel }: { series: HoverSeries[]; box: PlotBox; w: number; h: number; xLabel: string }) {
+export function ChartHover({ series, box, w, h, xLabel, name }: { series: HoverSeries[]; box: PlotBox; w: number; h: number; xLabel: string; name: string }) {
   const [at, setAt] = useState<number | null>(null);
   const [viaKeyboard, setViaKeyboard] = useState(false);
 
@@ -91,7 +91,7 @@ export function ChartHover({ series, box, w, h, xLabel }: { series: HoverSeries[
   return (
     <>
       <svg viewBox={`0 0 ${w} ${h}`} className="absolute inset-0 h-full w-full touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-phosphor rounded"
-        data-export="skip" tabIndex={0} aria-label="Chart values: use the left and right arrow keys to read them"
+        data-export="skip" tabIndex={0} role="application" aria-roledescription="chart reader" aria-label={`${name}: use the left and right arrow keys to read the values`}
         onPointerMove={onPointer} onPointerDown={onPointer}
         onPointerLeave={(e) => e.pointerType === "mouse" && setAt(null)} onBlur={() => viaKeyboard && setAt(null)} onKeyDown={onKeyDown}>
         {at !== null && rows.length > 0 && (
@@ -124,9 +124,11 @@ export function ChartHover({ series, box, w, h, xLabel }: { series: HoverSeries[
  * "PNG" and "CSV" download buttons. The export code loads on the first click. The file name comes from the chart's
  * title, else from the page's slug ("gires-tournois-chart.png").
  */
-export function ChartActions({ svgRef, title, legend, csv }: {
+export function ChartActions({ svgRef, title, name, legend, csv }: {
   svgRef: RefObject<SVGSVGElement | null>;
   title?: string;
+  /** What a screen reader calls the chart (chartName): a page can have several, each with its own two buttons. */
+  name: string;
   legend: readonly LegendItem[];
   csv: () => { series: CsvSeries[]; xLabel: string; yLabel: string };
 }) {
@@ -134,13 +136,13 @@ export function ChartActions({ svgRef, title, legend, csv }: {
   const button = "min-h-6 rounded border border-legend-3/35 px-2 text-xs text-legend hover:bg-raised hover:text-legend focus-visible:outline-2 focus-visible:outline-phosphor";
   return (
     <div className="flex shrink-0 gap-1.5">
-      <button type="button" className={button} aria-label="Download chart as PNG image" onClick={async () => {
+      <button type="button" className={button} aria-label={`Download chart as PNG image: ${name}`} onClick={async () => {
         const svg = svgRef.current;
         if (!svg) return;
         const { downloadPng } = await import("./chart-export");
         await downloadPng(svg, { fileName: `${stem()}.png`, title, legend });
       }}>PNG</button>
-      <button type="button" className={button} aria-label="Download chart data as CSV" onClick={async () => {
+      <button type="button" className={button} aria-label={`Download chart data as CSV: ${name}`} onClick={async () => {
         const { series, xLabel, yLabel } = csv();
         const { downloadCsv } = await import("./chart-export");
         downloadCsv(chartCsv(series, xLabel, yLabel), `${stem()}.csv`);

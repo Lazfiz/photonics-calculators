@@ -71,18 +71,18 @@ export default function MPEPage() {
       <LaserSafetyDisclaimer />
 
       <div className="mb-5 space-y-2">
-      <div className="flex flex-wrap items-center gap-2">
+      <div role="group" aria-label="Wavelength presets" className="flex flex-wrap items-center gap-2">
         <span className="w-24 shrink-0 text-xs text-legend-2">Wavelength</span>
         {wavelengthPresets.map((preset) => (
-          <button key={preset} type="button" onClick={() => setWavelength(preset)} className={presetClass(wavelength === preset, "border-phosphor-dim bg-phosphor/10 text-phosphor")}>
+          <button key={preset} type="button" onClick={() => setWavelength(preset)} aria-pressed={wavelength === preset} className={presetClass(wavelength === preset, "border-phosphor-dim bg-phosphor/10 text-phosphor")}>
             {preset} nm
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div role="group" aria-label="Exposure time presets" className="flex flex-wrap items-center gap-2">
         <span className="w-24 shrink-0 text-xs text-legend-2">Exposure time</span>
         {exposurePresets.map((preset) => (
-          <button key={preset} type="button" onClick={() => setExposure(preset)} className={presetClass(exposure === preset, "border-phosphor-dim bg-phosphor/10 text-phosphor")}>
+          <button key={preset} type="button" onClick={() => setExposure(preset)} aria-pressed={exposure === preset} className={presetClass(exposure === preset, "border-phosphor-dim bg-phosphor/10 text-phosphor")}>
             {fmtTime(preset)}
           </button>
         ))}

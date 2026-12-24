@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo } from "react";
-import { numberInputMode } from "../../../lib/number-input";
 import ChartPanel from "../../../components/chart-panel";
 
 import ValidatedNumberInput from "../../../components/validated-number-input";
@@ -110,15 +109,9 @@ export default function MuellerPolarimetryPage() {
       </div>
 
       <h2 className="text-lg font-semibold mb-3 text-legend">Input Stokes Vector</h2>
-      <div className="grid gap-4 sm:grid-cols-4 mb-6">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 mb-6">
         {["S₀", "S₁", "S₂", "S₃"].map((label, i) => (
-          <label key={label} className="block rounded-lg border border-seam bg-module p-4">
-            <span className="text-sm text-legend">{label}</span>
-            <input type="number" inputMode={numberInputMode()} value={inputS[i]} onChange={e => {
-              const v = +e.target.value;
-              if (Number.isFinite(v)) stokesSetters[i](v);
-            }} step="0.1" className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend" />
-          </label>
+          <ValidatedNumberInput key={label} label={label} value={inputS[i]} onChange={stokesSetters[i]} min={i === 0 ? 0.01 : -100} max={100} step="0.1" />
         ))}
       </div>
 

@@ -139,14 +139,14 @@ export default function DegreeOfPolarizationPage() {
             <svg viewBox="0 0 200 200" className="w-full h-full">
               {/* Outer circle - total */}
               <circle cx="100" cy="100" r="80" fill="none" stroke="#9a9488" strokeWidth="2" />
-              <text x="100" y="20" textAnchor="middle" fill="#b8b2a6" fontSize="10">S₀ = {Number.isFinite(s0) ? s0.toFixed(2) : "—"}</text>
+              <text x="100" y="20" textAnchor="middle" fill="#b8b2a6" fontSize="12">S₀ = {Number.isFinite(s0) ? s0.toFixed(2) : "—"}</text>
               {/* Polarized portion */}
               {results && <circle cx="100" cy="100" r={results.dop * 80} fill="rgba(59,130,246,0.3)" stroke="#4a9fe8" strokeWidth="2" />}
               {/* Unpolarized portion */}
               <text x="100" y="105" textAnchor="middle" fill="white" fontSize="12" fontWeight="bold">
                 {results ? `${fix(results.dop * 100, 0)}%` : "—"}
               </text>
-              <text x="100" y="120" textAnchor="middle" fill="#b8b2a6" fontSize="9">polarized</text>
+              <text x="100" y="122" textAnchor="middle" fill="#b8b2a6" fontSize="12">polarized</text>
             </svg>
           </div>
         </div>

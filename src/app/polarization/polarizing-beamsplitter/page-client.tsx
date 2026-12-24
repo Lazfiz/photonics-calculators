@@ -139,11 +139,11 @@ export default function PBSPage() {
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
         <div className="bg-module rounded-lg p-4">
           <h2 className="text-sm text-legend-2 mb-2">Wanted outputs against wavelength</h2>
-          <ChartPanel data={spectral.wanted} layout={layout("Wavelength (nm)", "Fraction")} />
+          <ChartPanel data={spectral.wanted} layout={{ ...layout("Wavelength (nm)", "Fraction"), title: "Wanted outputs against wavelength" }} />
         </div>
         <div className="bg-module rounded-lg p-4">
           <h2 className="text-sm text-legend-2 mb-2">Leakage against wavelength (log)</h2>
-          <ChartPanel data={spectral.leak} layout={layout("Wavelength (nm)", "Fraction", true)} />
+          <ChartPanel data={spectral.leak} layout={{ ...layout("Wavelength (nm)", "Fraction", true), title: "Leakage against wavelength" }} />
         </div>
       </div>
 

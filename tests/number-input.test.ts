@@ -58,7 +58,7 @@ test("keypad: decimal (no minus key on iPhone) only where min >= 0; a field that
       assert.match(tag, /inputMode=\{numberInputMode\((min)?\)\}/, `${file}: ${tag.slice(0, 80)}`);
     }
   }
-  assert.ok(fields >= 5, `${fields} number fields`);
+  assert.equal(fields, 2, "ValidatedNumberInput and InputSlider draw every number field"); // pages: tests/screen-reader-names.test.ts
   for (const file of ["src/components/validated-number-input.tsx", "src/components/input-slider.tsx"]) {
     assert.match(readFileSync(file, "utf8"), /inputMode=\{numberInputMode\(min\)\}/, file);
   }

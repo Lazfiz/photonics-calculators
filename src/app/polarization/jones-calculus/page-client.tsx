@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { numberInputMode } from "../../../lib/number-input";
+import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import type { Complex } from "../../../physics/complex";
 import {
@@ -144,16 +144,13 @@ export default function JonesCalculusPage() {
                 const slot = el.slot;
                 const opt = ELEMENT_OPTIONS.find((o) => o.type === el.type);
                 return (
-                  <div key={idx} className="flex items-center gap-3 bg-raised rounded px-3 py-2">
+                  <div key={idx} className="flex flex-wrap items-center gap-3 bg-raised rounded px-3 py-2">
                     <span className="text-legend-3 text-sm">{idx + 1}.</span>
                     <span className="text-sm flex-1">{opt?.label}</span>
                     {opt?.hasAngle && (
-                      <input type="number" inputMode={numberInputMode()} value={el.angle ?? 0} step="1" aria-label={`Rotation angle of element ${idx + 1} (°)`}
-                        onChange={(e) => {
-                          const v = parseFloat(e.target.value);
-                          if (Number.isFinite(v)) updateAngle(slot, v);
-                        }}
-                        className="w-20 bg-legend-3/20 border border-legend-3/50 rounded px-2 py-1 text-sm text-legend" />
+                      <div className="w-44">
+                        <ValidatedNumberInput label={`Angle of element ${idx + 1} (°)`} value={el.angle ?? 0} onChange={(v) => updateAngle(slot, v)} min={-180} max={180} step="1" />
+                      </div>
                     )}
                     <button aria-label={`Remove element ${idx + 1}`} onClick={() => removeElement(slot)} className="text-legend hover:text-signal text-sm">✕</button>
                   </div>
@@ -166,7 +163,7 @@ export default function JonesCalculusPage() {
         {/* Results */}
         <div className="lg:col-span-3 bg-module border border-seam rounded-lg p-5">
           <h2 className="text-lg font-semibold mb-4">Propagation Results</h2>
-          <div className="mb-4 flex gap-4">
+          <div className="mb-4 flex flex-wrap gap-4">
             <div className="bg-raised rounded px-4 py-2">
               <span className="text-legend-2 text-sm">Input Intensity</span>
               <p className="font-mono">{inputIntensity.toFixed(4)}</p>
@@ -191,21 +188,21 @@ export default function JonesCalculusPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-legend-3/35">
-                  <th className="text-left py-2 text-legend-2">Stage</th>
-                  <th className="text-left py-2 text-legend-2">E_x</th>
-                  <th className="text-left py-2 text-legend-2">E_y</th>
-                  <th className="text-left py-2 text-legend-2">Intensity</th>
-                  <th className="text-left py-2 text-legend-2">Jones Matrix</th>
+                  <th className="text-left py-2 pr-4 whitespace-nowrap text-legend-2">Stage</th>
+                  <th className="text-left py-2 pr-4 whitespace-nowrap text-legend-2">E_x</th>
+                  <th className="text-left py-2 pr-4 whitespace-nowrap text-legend-2">E_y</th>
+                  <th className="text-left py-2 pr-4 whitespace-nowrap text-legend-2">Intensity</th>
+                  <th className="text-left py-2 pr-4 whitespace-nowrap text-legend-2">Jones Matrix</th>
                 </tr>
               </thead>
               <tbody>
                 {chain.map((s, i) => (
                   <tr key={i} className="border-b border-seam">
-                    <td className="py-2 font-semibold text-legend">{s.label}</td>
-                    <td className="py-2 font-mono">{cfmt(s.E[0])}</td>
-                    <td className="py-2 font-mono">{cfmt(s.E[1])}</td>
-                    <td className="py-2 font-mono">{s.intensity.toFixed(4)}</td>
-                    <td className="py-2 font-mono text-xs text-legend-3">
+                    <td className="py-2 pr-4 whitespace-nowrap font-semibold text-legend">{s.label}</td>
+                    <td className="py-2 pr-4 whitespace-nowrap font-mono">{cfmt(s.E[0])}</td>
+                    <td className="py-2 pr-4 whitespace-nowrap font-mono">{cfmt(s.E[1])}</td>
+                    <td className="py-2 pr-4 whitespace-nowrap font-mono">{s.intensity.toFixed(4)}</td>
+                    <td className="py-2 pr-4 whitespace-nowrap font-mono text-xs text-legend-3">
                       [{cfmt(s.matrix[0][0])}, {cfmt(s.matrix[0][1])}]<br/>
                       [{cfmt(s.matrix[1][0])}, {cfmt(s.matrix[1][1])}]
                     </td>

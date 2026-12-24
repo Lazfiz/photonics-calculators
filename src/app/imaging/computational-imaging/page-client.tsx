@@ -86,7 +86,7 @@ export default function ComputationalImagingPage() {
 
       <div role="group" aria-label="Dose" className="flex flex-wrap gap-2 mb-4">
         {MODES.map((m) => (
-          <button key={m} onClick={() => setMode(m)} className={buttonClass(mode === m)}>{MODE_LABELS[m]}</button>
+          <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m} className={buttonClass(mode === m)}>{MODE_LABELS[m]}</button>
         ))}
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">

@@ -119,6 +119,7 @@ export default function LowWaterPeakPage() {
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h2 className="text-lg font-semibold mb-3">Attenuation Spectrum: Older vs Low-Water-Peak Fibre</h2>
         <ChartPanel bare data={spectrumData} layout={{
+          title: "Attenuation spectrum", // read aloud, not drawn: the heading above shows it
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
           xaxis: { title: "Wavelength (nm)", gridcolor: "#374151" },
@@ -134,6 +135,7 @@ export default function LowWaterPeakPage() {
       <div className="bg-module border border-seam rounded-lg p-4 mb-8">
         <h2 className="text-lg font-semibold mb-3">OH Absorption Bands, 0.8–2.9 µm</h2>
         <ChartPanel bare data={ohBandData} layout={{
+          title: "OH absorption bands",
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
           xaxis: { title: "Wavelength (nm)", gridcolor: "#374151" },

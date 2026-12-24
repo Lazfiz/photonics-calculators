@@ -66,15 +66,15 @@ export default function StrehlRatioPage() {
     <>
       <div role="group" aria-label="Aberration" className="flex flex-wrap gap-2 mb-4">
         {MODES.map((m) => (
-          <button key={m} onClick={() => setMode(m)} className={buttonClass(mode === m)}>{MODE_LABELS[m]}</button>
+          <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m} className={buttonClass(mode === m)}>{MODE_LABELS[m]}</button>
         ))}
       </div>
       <div className="grid gap-6 md:grid-cols-2 mb-8">
         <div className="bg-module border border-seam rounded-lg p-4 space-y-4">
           <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={200} max={20000} step="any" />
           <div role="group" aria-label="Wavefront error given as" className="flex gap-2">
-            <button onClick={() => setInput("rms")} className={buttonClass(input === "rms")}>RMS</button>
-            <button onClick={() => setInput("pv")} className={buttonClass(input === "pv")}>Peak-to-valley</button>
+            <button onClick={() => setInput("rms")} aria-pressed={input === "rms"} className={buttonClass(input === "rms")}>RMS</button>
+            <button onClick={() => setInput("pv")} aria-pressed={input === "pv"} className={buttonClass(input === "pv")}>Peak-to-valley</button>
           </div>
           <ValidatedNumberInput label={`Wavefront error, ${input === "rms" ? "RMS" : "PV"} (nm)`} value={wfeRaw} onChange={setWfe} min={0} max={10000} step="any" />
           <p className="text-xs text-legend-3">

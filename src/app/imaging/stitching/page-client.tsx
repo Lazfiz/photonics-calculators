@@ -94,7 +94,7 @@ export default function StitchingPage() {
       )}
       <div role="group" aria-label="Blend profile" className="flex flex-wrap gap-2 mb-4">
         {PROFILES.map((p) => (
-          <button key={p} onClick={() => setProfile(p)} className={buttonClass(profile === p)}>{PROFILE_LABELS[p]}</button>
+          <button key={p} onClick={() => setProfile(p)} aria-pressed={profile === p} className={buttonClass(profile === p)}>{PROFILE_LABELS[p]}</button>
         ))}
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-6">

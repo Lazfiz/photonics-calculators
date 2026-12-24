@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { numberInputMode } from "../../../lib/number-input";
+import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import ChartPanel from "../../../components/chart-panel";
 import { CONVENTION_NOTE, fix, stokesProblem } from "../../../components/polarization-format";
@@ -21,7 +21,6 @@ export default function MuellerMatrixPage() {
   const [s3, setS3] = useURLState("s3", 0);
   const inputStokes = useMemo<Stokes>(() => [s0, s1, s2, s3], [s0, s1, s2, s3]);
   const stokesSetters = [setS0, setS1, setS2, setS3];
-  const setInputStokes = (S: Stokes) => stokesSetters.forEach((set, i) => set(S[i]));
   const [slot1, setSlot1] = useURLState("element1", DEFAULT_ELEMENT);
   const [slot2, setSlot2] = useURLState("element2", NONE);
   const [slot3, setSlot3] = useURLState("element3", NONE);
@@ -82,16 +81,9 @@ export default function MuellerMatrixPage() {
       </div>
 
       <h2 className="text-lg font-semibold mb-3 text-legend">Input Stokes Vector</h2>
-      <div className={`grid gap-4 grid-cols-4 ${problem ? "mb-3" : "mb-6"}`}>
+      <div className={`grid grid-cols-2 gap-4 sm:grid-cols-4 ${problem ? "mb-3" : "mb-6"}`}>
         {STOKES_LABELS.map((label, i) => (
-          <label key={i} className="block rounded-lg border border-seam bg-module p-4">
-            <span className="text-sm text-legend">{label}</span>
-            <input type="number" inputMode={numberInputMode()} value={inputStokes[i]} onChange={e => {
-              const v = +e.target.value;
-              if (!Number.isFinite(v)) return;
-              const copy: Stokes = [...inputStokes]; copy[i] = v; setInputStokes(copy);
-            }} step="0.01" className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend" />
-          </label>
+          <ValidatedNumberInput key={label} label={label} value={inputStokes[i]} onChange={stokesSetters[i]} min={i === 0 ? 0.01 : -100} max={100} step="0.01" />
         ))}
       </div>
       {problem && <p className="mb-6 text-sm text-signal">{problem}</p>}
@@ -106,10 +98,10 @@ export default function MuellerMatrixPage() {
           <div key={i} className="flex items-center gap-2">
             <span className="text-legend-3 text-sm w-6">{i + 1}.</span>
             <select aria-label={`Element ${i + 1}`} value={el} onChange={e => updateElement(i, e.target.value)}
-              className="flex-1 bg-module border border-legend-3/35 rounded px-3 py-2 text-legend text-sm">
+              className="min-w-0 flex-1 bg-module border border-legend-3/35 rounded px-3 py-2 text-legend text-sm">
               {Object.entries(ELEMENTS).map(([id, { label }]) => <option key={id} value={id}>{label}</option>)}
             </select>
-            <button aria-label={`Remove element ${i + 1}`} onClick={() => removeElement(i)} className="text-legend hover:text-signal text-sm px-2">✕</button>
+            <button aria-label={`Remove element ${i + 1}`} onClick={() => removeElement(i)} className="text-legend hover:text-signal text-sm px-2 py-1">✕</button>
           </div>
         ))}
       </div>

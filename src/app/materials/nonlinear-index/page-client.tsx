@@ -87,7 +87,7 @@ export default function NonlinearIndexPage() {
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-4 mb-4">
+      <div className="grid gap-4 sm:grid-cols-2 mb-4">
         <ValidatedNumberInput label="Intensity I (W/cm²)" value={intensityRaw} onChange={setIntensity} min={0} max={INTENSITY_MAX_W_CM2} step="any" />
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={WAVELENGTH_MIN_NM} max={WAVELENGTH_MAX_NM} step="1" />
         <ValidatedNumberInput label="Length L (mm)" value={lengthRaw} onChange={setLength} min={LENGTH_MIN_MM} max={LENGTH_MAX_MM} step="any" />

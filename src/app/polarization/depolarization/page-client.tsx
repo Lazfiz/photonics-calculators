@@ -132,7 +132,7 @@ export default function DepolarizationPage() {
       <h2 className="text-sm text-legend-2 mb-2">Input Stokes vector</h2>
       <div role="group" aria-label="Input presets" className="flex flex-wrap gap-2 mb-3">
         {PRESETS.map((p) => (
-          <button key={p.label} className={tab(p.S.every((v, i) => Math.abs(v - Sin[i]) < 1e-9))}
+          <button key={p.label} aria-pressed={p.S.every((v, i) => Math.abs(v - Sin[i]) < 1e-9)} className={tab(p.S.every((v, i) => Math.abs(v - Sin[i]) < 1e-9))}
             onClick={() => { setS0(p.S[0]); setS1(p.S[1]); setS2(p.S[2]); setS3(p.S[3]); }}>{p.label}</button>
         ))}
       </div>

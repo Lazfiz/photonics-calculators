@@ -6,6 +6,7 @@ import { useElementWidth } from "@/hooks/use-element-width";
 import ChartLegend from "./chart-legend";
 import { ChartActions, ChartHover, type HoverSeries, type PlotBox } from "./chart-hover";
 import { SCOPE, SERIES, seriesColors } from "./chart-colors";
+import { chartName } from "./chart-name";
 import { TICK_FONT, flatRange, formatTick, formatValue, labelStride, labelWidth, niceTicks, plotValue, splitAtGaps, tickCount } from "./chart-axes";
 
 /** A point; `y: null` is a gap, where the line breaks. */
@@ -154,7 +155,8 @@ export default function SimpleLineChart({
   const legend = series.map((s) => ({ name: s.name, color: s.color, kind: "line" as const, dash: s.dashed ? "5 3" : undefined }));
   const csv = () => ({ series: series.map((s) => ({ name: s.name, x: s.points.map((p) => p.x), y: s.points.map((p) => p.y) })), xLabel, yLabel });
 
-  const actions = <ChartActions svgRef={svgRef} title={title} legend={legend} csv={csv} />;
+  const name = chartName(title, xLabel, yLabel);
+  const actions = <ChartActions svgRef={svgRef} title={title} name={name} legend={legend} csv={csv} />;
   return (
     <div className={bare ? undefined : "card p-4"}>
       {title ? <div className="mb-2 flex items-start justify-between gap-3"><p className="font-mono text-sm font-bold text-legend">{title}</p>{actions}</div> : null}
@@ -162,10 +164,10 @@ export default function SimpleLineChart({
         {title ? null : <div className="absolute right-0 top-0 z-10">{actions}</div>}
         {/* Fixed pixel height: the server render (DEFAULT_WIDTH, scaled to fit) and the measured one take the same space. */}
         <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} width="100%" height={height} className="block overflow-visible" role="img"
-          aria-label={title || `${yLabel} versus ${xLabel}`}>
+          aria-label={name}>
           {body ?? <text x={width / 2} y={height / 2} textAnchor="middle" fill={SCOPE.text} fontSize={TICK_FONT}>No finite values to plot</text>}
         </svg>
-        {hover && <ChartHover series={hover.series} box={hover.box} w={width} h={height} xLabel={xLabel} />}
+        {hover && <ChartHover series={hover.series} box={hover.box} w={width} h={height} xLabel={xLabel} name={name} />}
       </div>
       <ChartLegend items={legend} />
     </div>

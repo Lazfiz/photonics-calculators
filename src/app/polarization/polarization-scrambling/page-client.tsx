@@ -45,9 +45,9 @@ type Stage = ReturnType<typeof stageOf>;
 
 function StageInputs({ k, s }: { k: number; s: Stage }) {
   return (
-    <div className={card}>
+    <div className={card} role="group" aria-label={`Stage ${k}`}>
       <h2 className="text-sm text-legend mb-3">Stage {k}</h2>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <ValidatedNumberInput label="Fast-axis azimuth (°)" value={s.axis} onChange={s.setAxis} min={-180} max={180} step="1" />
         <ValidatedNumberInput label="Drive amplitude Γm (rad)" value={s.amp} onChange={s.setAmp} min={0} max={20} step="0.001" />
         <ValidatedNumberInput label="Bias Γ0 (rad)" value={s.bias} onChange={s.setBias} min={-20} max={20} step="0.01" />
