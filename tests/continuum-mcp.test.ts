@@ -141,6 +141,24 @@ test("Continuum MCP: near zero dispersion Preview keeps the pulse out of its abs
   assert.ok(metrics.absorbed_fraction < 1e-3, `absorbed ${metrics.absorbed_fraction}`);
 });
 
+test("Continuum MCP: an ensemble's link carries its noise, and a phase that was not measured is said", async () => {
+  // The link used to open the app's own noise and seed, and only run_simulation said that the phase was assumed.
+  const power = Array.from({ length: 41 }, (_, i) => Math.exp(-(((i - 20) * 5) ** 2) / 2 / 25 ** 2));
+  const { structuredContent, isError, content } = await call("run_ensemble", {
+    request: {
+      fibre: { id: "corning-smf-28", length_m: 0.01 },
+      pulse: { shape: "measured", wavelength_m: 1550e-9, peak_power_W: 1000, measured: { step_fs: 5, power, phase_assumed: true } },
+      numerics: { preset: "preview", frame: "auto", save_planes: 2 },
+    },
+    realisations: 2, seed: 41, noise: "half-photon", power_rms_percent: 1.5,
+  });
+  assert.notEqual(isError, true, content[0].text);
+  const sent = new URL(structuredContent.permalink as string).searchParams.get("r");
+  assert.ok(sent, "the link holds the request");
+  assert.deepEqual(JSON.parse(Buffer.from(sent, "base64url").toString()).noise, { model: "half-photon", seed: 41, power_rms_percent: 1.5 });
+  assert.equal(structuredContent.input_phase, "not measured: taken as flat");
+});
+
 test("Continuum MCP: validation cases of its SPEC §3 pass in the vendored build", async () => {
   const report = await call("get_validation_report", { cases: ["3.1", "3.7"] });
   assert.notEqual(report.isError, true, report.content[0].text);
