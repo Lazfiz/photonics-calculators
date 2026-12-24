@@ -33,7 +33,8 @@ export default defineSchema({
     if (r.photonFraction > 0.1) {
       warnings.push(`${(r.photonFraction * 100).toPrecision(3)} % of the weaker beam's photons are converted: the inputs deplete and the undepleted-input result no longer holds.`);
     }
-    const reasons: Partial<Record<"normalizedEfficiency" | "photonConversion", string>> = {};
+    const reasons: Partial<Record<"normalizedEfficiency" | "photonConversion" | "qpmPeriod", string>> = {};
+    if (!Number.isFinite(r.qpmPeriod)) reasons.qpmPeriod = "Δk = 0: these indices are already phase matched, so no QPM period is needed.";
     if (!(power1 > 0 && power2 > 0)) {
       const noPower = "A zero input power gives no SFG and no normalized efficiency or photon share.";
       warnings.push(noPower);

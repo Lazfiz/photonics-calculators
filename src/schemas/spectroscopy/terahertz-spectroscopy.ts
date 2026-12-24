@@ -1,5 +1,5 @@
 import { c, eV, h, k_B } from "../../physics/constants";
-import { extractIndex, terahertzPoint, type TerahertzModel } from "../../physics/spectroscopy/terahertz";
+import { extractIndex, SLAB_ABOVE_UNITY, terahertzPoint, type TerahertzModel } from "../../physics/spectroscopy/terahertz";
 import { defineSchema } from "../types";
 
 const JEPSEN = "Jepsen P. U., Fischer B. M. (2005). Dynamic range in terahertz time-domain transmission and reflection spectroscopy. " +
@@ -78,7 +78,11 @@ export default defineSchema({
     if (model === "water" && si.freqEnd > 1e12) {
       warnings.push("The water model is fitted below 1 THz; above about 2 THz the intermolecular modes (5.3 THz) take over, so values there are extrapolated.");
     }
-    const reasons: Partial<Record<"extractedAlpha", string>> = {};
+    if (p.t.magnitude > 1) warnings.push(SLAB_ABOVE_UNITY);
+    const reasons: Partial<Record<"extractedN" | "extractedAlpha", string>> = {};
+    if (!Number.isFinite(fit.n)) {
+      reasons.extractedN = reasons.extractedAlpha = "The transmission is below the floating-point range, so there is no phase or amplitude to extract n and α from.";
+    }
     if (Number.isFinite(fit.n) && !(fit.n > 0)) {
       const noIndex = "The index extracted from the transmission phase is not positive, so extractedAlpha is null.";
       warnings.push(noIndex);

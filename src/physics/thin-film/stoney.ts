@@ -124,6 +124,21 @@ export interface StressMeasurementInput {
  * thermal-mismatch stress at T, intrinsic stress (their difference), force per width σ t_f, equibiaxial strain,
  * stored energy per area and t_f/t_s.
  */
+/** Bow over measurement radius above which κ = 2h/a² is more than 1 % off the sphere's κ = 2h/(a² + h²). */
+export const MAX_BOW_RATIO = 0.1;
+
+/** Warnings when a measured bow or the film strain that follows from it is beyond what Stoney's equation can describe. */
+export function stressRangeWarnings(bow: number, a: number, strain: number): string[] {
+  const out: string[] = [];
+  if (Math.abs(bow) > MAX_BOW_RATIO * a) {
+    out.push(`The bow is ${((100 * Math.abs(bow)) / a).toPrecision(3)} % of the measurement radius: κ = 2h/a² holds for a shallow bow (below 10 %), so the curvature and the stress are too large.`);
+  }
+  if (Math.abs(strain) > 1) {
+    out.push("The film strain comes out above 100 %, which no film survives: check the deflections, the radius and the moduli.");
+  }
+  return out;
+}
+
 export function stressMeasurement(inp: StressMeasurementInput) {
   const { a, tS, tF, Es, nuS, Ef, nuF, alphaS, alphaF, hBefore, hAfter, Tdep, T } = inp;
   const deltaKappa = curvatureFromDeflection(hAfter, a) - curvatureFromDeflection(hBefore, a);

@@ -1,4 +1,4 @@
-import { geigerSummary } from "../../physics/detectors/geiger-mode-avalanche";
+import { DARK_SATURATED, geigerSummary } from "../../physics/detectors/geiger-mode-avalanche";
 import { defineSchema } from "../types";
 
 const SPAD = "Otte A. N. et al. (2017). Characterization of three high efficiency and blue sensitive silicon photomultipliers. Nucl. Instrum. " +
@@ -48,6 +48,7 @@ export default defineSchema({
     if (r.belowBreakdown) {
       warnings.push("At this temperature the breakdown voltage has risen past the supply: the diode is below breakdown and cannot count.");
     }
+    if (r.dcr > r.maxRate) warnings.push(DARK_SATURATED);
     if (!Number.isFinite(r.dcr)) {
       reasons.darkCountRate = OVERFLOW;
       reasons.afterpulseRate = OVERFLOW;

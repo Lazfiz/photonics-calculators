@@ -4,7 +4,7 @@ import ChartPanel from "../../../components/chart-panel";
 import { useURLState } from "../../../hooks/use-url-state";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import {
-  bboTypeICut, idlerWavelength, parametricGainCoefficient, phaseMismatch, qpmPeriod,
+  bboTypeICut, farAboveThresholdNote, idlerWavelength, parametricGainCoefficient, phaseMismatch, qpmPeriod,
   sroModel, walkOffApertureLength, walkOffEffectiveLength,
 } from "../../../physics/wave-optics/optical-parametric-oscillator";
 import { LINBO3_D33_1313, pplnOpaParameters, qpmDeff } from "../../../physics/wave-optics/three-wave";
@@ -204,6 +204,7 @@ export default function OPOCalculator() {
                 ))}
               </tbody>
             </table>
+            {valid && farAboveThresholdNote(pumpPower / r.Pth) && <p role="status" className="mt-3 text-sm text-signal">{farAboveThresholdNote(pumpPower / r.Pth)}</p>}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

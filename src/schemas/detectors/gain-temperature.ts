@@ -60,7 +60,11 @@ export default defineSchema({
       if (r.breakdownTemp >= tempMin) {
         warnings.push("Over part of the plotted span the APD's breakdown voltage falls to the fixed bias: the gain diverges there (Geiger mode, outside this model).");
       }
-      if (!Number.isFinite(r.breakdownTemp)) reasons.breakdownTemp = "The breakdown voltage does not change with temperature (γ = 0), so it never reaches the bias.";
+      if (!Number.isFinite(r.breakdownTemp)) {
+        reasons.breakdownTemp = vbrCoeff > 0
+          ? "The breakdown voltage would reach the bias only below absolute zero, so the diode never breaks down at this bias by cooling."
+          : "The breakdown voltage does not change with temperature (γ = 0), so it never reaches the bias.";
+      }
     } else {
       reasons.millerExponent = APD_ONLY;
       reasons.fixedBias = APD_ONLY;

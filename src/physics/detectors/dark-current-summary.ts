@@ -42,7 +42,7 @@ export interface DarkCurrentSummary {
   dcAtMax: number;
   /** D(T_max)/D(T_min). */
   ratio: number;
-  /** °C where √(D·t) = read noise (any value, also outside the range); NaN without read noise. */
+  /** °C where √(D·t) = read noise (also outside the range); NaN without read noise or below absolute zero. */
   crossoverTemp: number;
   /** Local doubling temperature of silicon at 25 °C (Varshni E_g), K: depletion generation / diffusion current. */
   siGenTd: number;
@@ -53,13 +53,14 @@ export function darkCurrentSummary(p: DarkCurrentParams): DarkCurrentSummary {
   const { tempMin, tempMax } = orderTemperatureRange(p.tempA, p.tempB);
   const dcAtMin = darkCurrentAtTemperature(p.darkCurrent25, p.doublingT, tempMin);
   const dcAtMax = darkCurrentAtTemperature(p.darkCurrent25, p.doublingT, tempMax);
+  const crossover = darkReadCrossoverTemperature(p.readNoise, p.darkCurrent25 * p.exposureTime, REFERENCE_TEMPERATURE_C, p.doublingT);
   return {
     tempMin,
     tempMax,
     dcAtMin,
     dcAtMax,
     ratio: dcAtMax / dcAtMin,
-    crossoverTemp: darkReadCrossoverTemperature(p.readNoise, p.darkCurrent25 * p.exposureTime, REFERENCE_TEMPERATURE_C, p.doublingT),
+    crossoverTemp: crossover >= -T0_CELSIUS ? crossover : NaN,
     siGenTd: localDoublingTemperature(REFERENCE_TEMPERATURE_C + T0_CELSIUS, VARSHNI.si, "generation"),
     siDiffTd: localDoublingTemperature(REFERENCE_TEMPERATURE_C + T0_CELSIUS, VARSHNI.si, "diffusion"),
   };

@@ -3,7 +3,7 @@
 import ChartPanel from "../../../components/chart-panel";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
-import { DOPANT_PRESETS } from "../../../physics/fiber-optics/doped-fiber-gain";
+import { DOPANT_PRESETS, energyCreatedWarning } from "../../../physics/fiber-optics/doped-fiber-gain";
 import {
   ASE_WARNING_GAIN_DB, rareEarthProfile, rareEarthSpec, rareEarthSummary,
 } from "../../../physics/fiber-optics/rare-earth-doped";
@@ -142,6 +142,10 @@ export default function RareEarthDopedCalculator() {
           V is below 0.5 at the pump or signal (or n₁ ≤ n₂): the mode is barely guided and the LP01 overlap is not
           defined here. Raise the index step or the core radius.
         </p>
+      )}
+
+      {guided && energyCreatedWarning(calc.powerOutOverIn) && (
+        <p role="alert" className="mb-8 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">{energyCreatedWarning(calc.powerOutOverIn)}</p>
       )}
 
       {guided && Number.isFinite(calc.gain) && calc.gain > ASE_WARNING_GAIN_DB && (

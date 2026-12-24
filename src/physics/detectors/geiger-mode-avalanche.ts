@@ -74,6 +74,9 @@ export interface GeigerSummary {
   belowBreakdown: boolean;
 }
 
+/** Shown when the dark count rate exceeds 1/t_d. */
+export const DARK_SATURATED = "The dark count rate is above the maximum count rate 1/t_d: the diode is recovering from dark counts almost all the time and cannot register light. The rate shown is the rate of triggers without dead time.";
+
 export function geigerSummary(p: GeigerInput): GeigerSummary {
   const overbias = geigerOverbias(p, p.temperature);
   const pt = triggerProbability(overbias, p.vc);

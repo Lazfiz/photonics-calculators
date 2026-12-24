@@ -7,7 +7,7 @@ import { useURLState } from "../../../hooks/use-url-state";
 import { c } from "../../../physics/constants";
 import { alphaFromDbPerKm } from "../../../physics/fiber-optics/fiber-nonlinear";
 import {
-  fwmDetuning, fwmIdlerPower, fwmIdlerWavelength, fwmLinearMismatch, fwmLossyEvolution, fwmNetGain, fwmSignalGain, fwmSummary,
+  fwmDetuning, fwmGainSpectrum, fwmIdlerPower, fwmIdlerWavelength, fwmLossyEvolution, fwmNoGainReason, fwmSignalGain, fwmSummary,
 } from "../../../physics/wave-optics/four-wave-mixing";
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
@@ -52,7 +52,7 @@ export default function FourWaveMixingPage() {
 
   const warnings = [
     !valid && "The signal frequency is above twice the pump frequency (λ_s < λ_p/2), so there is no idler: 1/λ_i = 2/λ_p − 1/λ_s.",
-    valid && lossy && !Number.isFinite(gain) && "The fiber loss αL is in the thousands of nepers: nothing reaches the output.",
+    valid && !(Number.isFinite(gain) && Number.isFinite(converted)) && fwmNoGainReason(gamma, Pp, alpha, L),
     // Converted power before the loss, compared with the launched pump.
     valid && converted > 0.1 * Pp && `Signal and idler take more than 10 % of the pump (${fmt((100 * converted) / Pp, 3)} %): the pump is depleted and the undepleted-pump gain overstates the output.`,
     !Number.isFinite(omegaPk) && Pp > 0 && "No detuning phase-matches (κ = 0 needs β₂ < 0 or β₄ < 0, i.e. anomalous dispersion): the gain band collapses to the pump and the idler grows only quadratically.",
@@ -60,10 +60,10 @@ export default function FourWaveMixingPage() {
 
   // Gain spectrum, symmetric in frequency about the pump.
   const omegaSpan = 1.6 * Math.max(Number.isFinite(omegaPk) ? omegaPk : 0, Math.abs(omega), 2 * Math.PI * 100e9);
-  const spectrum = Array.from({ length: 401 }, (_, i) => ((i - 200) / 200) * omegaSpan)
-    .map((o) => ({ lambda: 1 / (1 / lambdaP + o / (2 * Math.PI * c)), o }))
+  const spectrum = fwmGainSpectrum(gamma, Pp, beta2, beta4, alpha, L, omegaSpan)
+    .map((p) => ({ lambda: 1 / (1 / lambdaP + p.omega / (2 * Math.PI * c)), gain: p.gain }))
     .filter((p) => p.lambda > 0 && Number.isFinite(fwmIdlerWavelength(lambdaP, p.lambda)))
-    .map((p) => ({ x: round6(p.lambda * 1e9), y: round6(dB(fwmNetGain(gamma, Pp, fwmLinearMismatch(beta2, p.o, beta4), alpha, L))) }))
+    .map((p) => ({ x: round6(p.lambda * 1e9), y: round6(dB(p.gain)) }))
     .filter((p) => Number.isFinite(p.y));
   const spectrumSeries = spectrum.length > 1 && Pp > 0 ? [{ name: "Signal gain G_s", color: "#60a5fa", points: spectrum }] : [];
   const marker = valid && Number.isFinite(gain)

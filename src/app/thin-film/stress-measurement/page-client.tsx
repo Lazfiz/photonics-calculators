@@ -6,7 +6,7 @@ import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import {
-  stressMeasurement, thermalMismatchStress,
+  stressMeasurement, stressRangeWarnings, thermalMismatchStress,
 } from "../../../physics/thin-film/stoney";
 
 // Stoney's thin-film assumption, as a rule of thumb for the warning.
@@ -103,6 +103,10 @@ export default function StressMeasurementPage() {
           an estimate.
         </p>
       )}
+
+      {stressRangeWarnings(Math.max(Math.abs(deflectionBefore), Math.abs(deflection)) * 1e-6, radius * 1e-3, results.strain).map((text) => (
+        <p key={text} className="mb-6 text-sm text-signal" role="status">{text}</p>
+      ))}
 
       {results.thicknessRatio >= MAX_THICKNESS_RATIO && (
         <p className="mb-6 text-sm text-signal" role="status">

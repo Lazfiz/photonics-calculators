@@ -42,6 +42,9 @@ export default defineSchema({
       warnings.push(flat);
       reasons.radiusN = flat;
     }
+    if (radiusN < tSub) {
+      warnings.push("The radius of curvature is smaller than the substrate is thick: no plate bends that far, so Stoney's equation no longer applies and the curvature has no meaning.");
+    }
     if (thicknessRatio > 0.05) {
       warnings.push("The coating is more than 5 % as thick as the substrate; Stoney's equation assumes t_f ≪ t_s, so treat the curvature as an estimate.");
     }

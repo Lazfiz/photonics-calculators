@@ -46,6 +46,7 @@ export default defineSchema({
         tiltFactor: gaussianCoupling({ ...joint, tilt: angularMisalign }) / mismatch,
       },
       warnings: sourceNa > 0.3 ? ["NA above 0.3: past the paraxial range of the Gaussian model."] : [],
+      reasons: { lossDb: "The offset and tilt are so large that the coupled share is below the floating-point range: the loss in dB is not finite." },
     };
   },
   checks: [

@@ -88,7 +88,10 @@ export default defineSchema({
     });
     const warnings: string[] = [];
     if (stop < 0.9) warnings.push("The field stop passes less than 90 % of the signal spot (diffraction and turbulence); the SNR includes this loss.");
-    const reasons: Partial<Record<"friedParameter" | "fovEqualNoise" | "snrDb", string>> = {};
+    const reasons: Partial<Record<"friedParameter" | "fovEqualNoise" | "snrDb" | "backgroundShare" | "amplifierShare", string>> = {};
+    if (!(total > 0)) {
+      reasons.backgroundShare = reasons.amplifierShare = "No signal, background, dark or amplifier noise reaches the output, so there is no total noise to take a share of.";
+    }
     if (!Number.isFinite(r0)) {
       const noTurbulence = "No turbulence (Cn² = 0): friedParameter is null (infinite).";
       warnings.push(noTurbulence);

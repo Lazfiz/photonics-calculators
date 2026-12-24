@@ -1,5 +1,5 @@
 import { alphaFromDbPerKm } from "../../physics/fiber-optics/fiber-nonlinear";
-import { fwmSummary } from "../../physics/wave-optics/four-wave-mixing";
+import { fwmNoGainReason, fwmSummary } from "../../physics/wave-optics/four-wave-mixing";
 import { defineSchema } from "../types";
 
 export default defineSchema({
@@ -44,9 +44,7 @@ export default defineSchema({
     const valid = Number.isFinite(r.lambdaIdler);
     const lossy = i.fiberLoss > 0;
     const pumped = i.pumpPower > 0;
-    // Power e-folds of loss; exp(αL) overflows past about 709.
-    const alphaL = alphaFromDbPerKm(i.fiberLoss) * i.fiberLength;
-    const overflow = !(Number.isFinite(r.gain) && Number.isFinite(r.idlerPower) && Number.isFinite(r.converted));
+    const alpha = alphaFromDbPerKm(i.fiberLoss);
     const warnings: string[] = [];
     const reasons: Partial<
       Record<
@@ -63,31 +61,27 @@ export default defineSchema({
       reasons.gainCoefficient = noIdler;
       reasons.pumpConverted = noIdler;
     }
-    if (valid && !pumped) {
-      const noPump = "With no pump there is no four-wave mixing: the signal gain is 1, and the gain coefficient, the pump fraction converted and the gain peak are undefined.";
+    if (!pumped) {
+      const noPump = `With no pump there is no four-wave mixing: the signal ${lossy ? "only loses power to the fiber" : "gain is 1"}, and the gain coefficient, the pump fraction converted and the gain peak are undefined.`;
       warnings.push(noPump);
-      reasons.gainCoefficient = noPump;
-      reasons.pumpConverted = noPump;
+      if (valid) {
+        reasons.gainCoefficient = noPump;
+        reasons.pumpConverted = noPump;
+      }
+      reasons.peakGain = noPump;
       reasons.peakWavelengthShift = noPump;
-    } else if (valid && overflow) {
-      const overflowText = alphaL > 700
-        ? `The fiber loss αL = ${alphaL.toPrecision(3)} nepers is beyond floating point: nothing measurable reaches the output.`
-        : "The gain overflows: the pump would be depleted long before this.";
-      warnings.push(overflowText);
-      reasons.signalGain = overflowText;
-      reasons.idlerPower = overflowText;
-      reasons.pumpConverted = overflowText;
-      reasons.peakGain = overflowText;
-    } else if (!pumped) {
-      // No idler and no pump: the no-idler reason covers the rest, but not the gain peak, which needs only the pump.
-      const noPumpPeak = "With no pump there is no parametric gain band, so the wavelength shift of the gain peak is undefined.";
-      warnings.push(noPumpPeak);
-      reasons.peakWavelengthShift = noPumpPeak;
     }
-    if (valid && pumped && !overflow && r.peakGain === Infinity) {
-      const peakOverflow = "The peak gain overflows: the pump would be depleted long before this.";
-      warnings.push(peakOverflow);
-      reasons.peakGain = peakOverflow;
+    if (valid && !(Number.isFinite(r.gain) && Number.isFinite(r.idlerPower) && (Number.isFinite(r.converted) || !pumped))) {
+      const noGain = fwmNoGainReason(r.gamma, i.pumpPower, alpha, i.fiberLength);
+      warnings.push(noGain);
+      reasons.signalGain = noGain;
+      reasons.idlerPower = noGain;
+      if (pumped) reasons.pumpConverted = noGain;
+    }
+    if (pumped && Number.isFinite(r.peakDetuning) && !Number.isFinite(r.peakGain)) {
+      reasons.peakGain = lossy
+        ? fwmNoGainReason(r.gamma, i.pumpPower, alpha, i.fiberLength)
+        : "The peak gain overflows: the pump would be depleted long before this.";
     }
     if (valid && Number.isFinite(r.converted) && r.converted > 0.1 * i.pumpPower) {
       warnings.push(`Signal and idler take more than 10 % of the pump (${((100 * r.converted) / i.pumpPower).toPrecision(3)} %): the pump is depleted and the undepleted-pump gain overstates the output.`);
@@ -95,6 +89,7 @@ export default defineSchema({
     if (!Number.isFinite(r.peakDetuning) && i.pumpPower > 0) {
       const noMatch = "No detuning phase-matches (κ = 0 needs β₂ < 0 or β₄ < 0, i.e. anomalous dispersion): the gain band collapses to the pump and the idler grows only quadratically.";
       warnings.push(noMatch);
+      reasons.peakGain = noMatch;
       reasons.peakWavelengthShift = noMatch;
     }
     if (valid && pumped && !Number.isFinite(r.gainCoefficient)) {

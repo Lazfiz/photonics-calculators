@@ -4,7 +4,7 @@ import ChartPanel from "../../../components/chart-panel";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
-import { geigerDarkCountRate, geigerOverbias, geigerSummary } from "../../../physics/detectors/geiger-mode-avalanche";
+import { DARK_SATURATED, geigerDarkCountRate, geigerOverbias, geigerSummary } from "../../../physics/detectors/geiger-mode-avalanche";
 import { triggerProbability } from "../../../physics/detectors/spad";
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
@@ -92,6 +92,7 @@ export default function GeigerModeAPDPage() {
         <ResultCard label="Afterpulse Rate (dark)" value={Number.isFinite(pap * dcr) ? `${(pap * dcr).toExponential(2)} cps` : "—"} />
         <ResultCard label="Max Count Rate 1/τ" value={`${(maxRate / 1e6).toFixed(1)} Mcps`} />
       </div>
+      {dcr > maxRate && <p className="mb-6 text-sm text-signal" role="status">{DARK_SATURATED}</p>}
       {belowBreakdown && (
         <p className="mb-6 text-sm text-signal">
           At {temperature} °C the breakdown voltage has risen {bvShift.toFixed(2)} V, past the {overbiasRef} V excess bias: the diode is

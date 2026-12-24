@@ -61,6 +61,9 @@ export function slabTransmission(nk: Complex, f: number, d: number): Complex {
   return mul(fresnel, exp(mul(complex(0, k0d), add(nk, complex(-1)))));
 }
 
+/** Shown when |T| > 1, which only happens for κ of order n or more and d well below 1/α. */
+export const SLAB_ABOVE_UNITY = "The transmission comes out above 100 %: κ is as large as n while the slab is thinner than about one absorption length, so the echoes cut out of the formula overlap the main pulse and it no longer holds.";
+
 /**
  * |T| and its unwrapped phase arg[4ñ/(ñ+1)²] + (n − 1)ωd/c, as a measurement unwrapped continuously from zero
  * frequency would give.
