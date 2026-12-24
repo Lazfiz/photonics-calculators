@@ -300,6 +300,11 @@ import infraredHazard from "./laser-safety/infrared-hazard";
 import eyeSafeWavelength from "./laser-safety/eye-safe-wavelength";
 import thermalVsPhotochemical from "./laser-safety/thermal-vs-photochemical";
 import thermalLensHazard from "./laser-safety/thermal-lens-hazard";
+import dispersionMap from "./fiber-optics/dispersion-map";
+import microBend from "./fiber-optics/micro-bend";
+import modeCoupling from "./fiber-optics/mode-coupling";
+import nonzeroDispersion from "./fiber-optics/nonzero-dispersion";
+import rareEarthDoped from "./fiber-optics/rare-earth-doped";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -374,6 +379,7 @@ export const examples: readonly WorkedExample[] = [
   antiFog, coldMirror, environmentalStability, gradientIndex, wideBandpass,
   hermiteGaussian, solidStateLaserResonator, injectionLocking, supercontinuum, thinDiskLaser, giresTournois,
   infraredHazard, eyeSafeWavelength, thermalVsPhotochemical, thermalLensHazard,
+  dispersionMap, microBend, modeCoupling, nonzeroDispersion, rareEarthDoped,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
