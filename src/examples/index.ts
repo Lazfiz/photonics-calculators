@@ -310,6 +310,36 @@ import spectralUnmixing from "./imaging/spectral-unmixing";
 import opticalSectioningThickness from "./imaging/optical-sectioning-thickness";
 import registration from "./imaging/registration";
 import type { WorkedExample } from "./types";
+import antiblooming from "./detectors/antiblooming";
+import backIllumination from "./detectors/back-illumination";
+import channelPhotomultiplier from "./detectors/channel-photomultiplier";
+import darkNoiseTemperature from "./detectors/dark-noise-temperature";
+import gainTemperature from "./detectors/gain-temperature";
+import intensifiedCcd from "./detectors/intensified-ccd";
+import pixelCrosstalk from "./detectors/pixel-crosstalk";
+import readoutNoise from "./detectors/readout-noise";
+import saturation from "./detectors/saturation";
+import siVsIngaas from "./detectors/si-vs-ingaas";
+import sndr from "./detectors/sndr";
+import spectralResponse from "./detectors/spectral-response";
+import temporalNoise from "./detectors/temporal-noise";
+import uniformity from "./detectors/uniformity";
+import vacuumPhotodiode from "./detectors/vacuum-photodiode";
+import sumFrequencyGen from "./spectroscopy/sum-frequency-gen";
+import gratingEfficiency from "./spectroscopy/grating-efficiency";
+import libsAnalysis from "./spectroscopy/libs-analysis";
+import nearInfrared from "./spectroscopy/near-infrared";
+import phaseCorrection from "./spectroscopy/phase-correction";
+import pumpProbe from "./spectroscopy/pump-probe";
+import spectralCalibration from "./spectroscopy/spectral-calibration";
+import strayLight from "./spectroscopy/stray-light";
+import surfaceEnhancedRaman from "./spectroscopy/surface-enhanced-raman";
+import twoDimensional from "./spectroscopy/two-dimensional";
+import conoscopic from "./polarization/conoscopic";
+import dichroicPolarizer from "./polarization/dichroic-polarizer";
+import muellerPolarimetry from "./polarization/mueller-polarimetry";
+import irBlocking from "./thin-film/ir-blocking";
+import hardCoating from "./thin-film/hard-coating";
 
 export const examples: readonly WorkedExample[] = [
   nohd, laserOpticalDensity, gaussianBeam, couplingEfficiency, linkBudget, singleAr, etalonFsr, airyDisk, lambertBeerLaw,
@@ -385,6 +415,14 @@ export const examples: readonly WorkedExample[] = [
   infraredHazard, eyeSafeWavelength, thermalVsPhotochemical, thermalLensHazard,
   dispersionMap, microBend, modeCoupling, nonzeroDispersion, rareEarthDoped,
   deconvolution, spectralUnmixing, opticalSectioningThickness, registration,
+  // Batch 15: the pages of detectors, spectroscopy, polarization and coatings that can run without a warning.
+  antiblooming, backIllumination, channelPhotomultiplier, darkNoiseTemperature, gainTemperature,
+  intensifiedCcd, pixelCrosstalk, readoutNoise, saturation, siVsIngaas,
+  sndr, spectralResponse, temporalNoise, uniformity, vacuumPhotodiode,
+  sumFrequencyGen, gratingEfficiency, libsAnalysis, nearInfrared, phaseCorrection,
+  pumpProbe, spectralCalibration, strayLight, surfaceEnhancedRaman, twoDimensional,
+  conoscopic, dichroicPolarizer, muellerPolarimetry,
+  irBlocking, hardCoating,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
