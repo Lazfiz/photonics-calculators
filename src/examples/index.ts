@@ -259,6 +259,11 @@ import fiberCoupler from "./fiber-optics/fiber-coupler";
 import fiberLaser from "./fiber-optics/fiber-laser";
 import photonicCrystal from "./fiber-optics/photonic-crystal";
 import wdmCoupler from "./fiber-optics/wdm-coupler";
+import fourierTransform from "./spectroscopy/fourier-transform";
+import opticalPathLength from "./spectroscopy/optical-path-length";
+import jacquinot from "./spectroscopy/jacquinot";
+import penetrationDepth from "./spectroscopy/penetration-depth";
+import terahertzSpectroscopy from "./spectroscopy/terahertz-spectroscopy";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -324,6 +329,7 @@ export const examples: readonly WorkedExample[] = [
   // Batch 13: five more in each of the six categories that then had the least cover for their size.
   retarder, depolarization, muellerMatrix, polymerPolarizer, polarizationScrambling,
   fiberBandwidth, fiberCoupler, fiberLaser, photonicCrystal, wdmCoupler,
+  fourierTransform, opticalPathLength, jacquinot, penetrationDepth, terahertzSpectroscopy,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
