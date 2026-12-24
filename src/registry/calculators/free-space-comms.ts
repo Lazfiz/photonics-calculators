@@ -21,7 +21,7 @@ export const freeSpaceComms: CalculatorEntry[] = [
     description: "Fried parameter r₀, Greenwood frequency, isoplanatic angle and Strehl ratio with and without adaptive optics for a free-space optical link.",
     keywords: ["Adaptive Optics Strehl Gain"],
     tier: "textbook",
-    modelNote: "One uniform turbulent layer with one wind speed; the actuators fill the pupil on a square grid and set the fitting error of a continuous-facesheet mirror; the servo residual is capped at the open-loop variance. Not modelled: wavefront-sensor noise, anisoplanatism and scintillation.",
+    modelNote: "One uniform turbulent layer with one wind speed; the actuators fill the pupil on a square grid and set the fitting error of a continuous-facesheet mirror; the servo residual is capped at the open-loop variance. The Strehl ratio with AO reads high when little is corrected. Not modelled: wavefront-sensor noise, anisoplanatism and scintillation.",
     references: [
       {
         citation: "Andrews L. C., Phillips R. L. (2005). Laser Beam Propagation through Random Media, 2nd ed. SPIE. Plane-wave Fried parameter and isoplanatic angle for constant Cn².",
@@ -41,6 +41,10 @@ export const freeSpaceComms: CalculatorEntry[] = [
       {
         citation: "Parenti R. R., Sasiela R. J. (1994). Laser-guide-star systems for astronomical applications. J. Opt. Soc. Am. A 11, 288. Semi-empirical Strehl ratio with the seeing halo.",
         url: "https://doi.org/10.1364/josaa.11.000288",
+      },
+      {
+        citation: "Fried D. L. (1966). Optical resolution through a randomly inhomogeneous medium for very long and very short exposures. J. Opt. Soc. Am. 56, 1372–1379. Long-exposure transfer function: the uncorrected Strehl ratio.",
+        url: "https://doi.org/10.1364/JOSA.56.001372",
       },
     ],
   },

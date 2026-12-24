@@ -36,8 +36,9 @@
  *   circular Δ₃ 0.134 scaled to a square cell, 0.134·(4/π)^(5/6) ≈ 0.164, is 9 % below 0.18, while 1.26 = 1.0299·(4/π)^(5/6) to 0.03 %;
  * - Greenwood frequency f_G = 0.427 v/r₀, servo-lag variance (f_G/f_3dB)^(5/3) for a first-order loop with
  *   closed-loop bandwidth f_3dB (D. P. Greenwood, JOSA 67, 390 (1977));
- * - Strehl ratio S ≈ e^(−σ²) + (1 − e^(−σ²))/(1 + (D/r₀)²), the Maréchal core plus the seeing halo, semi-empirical
- *   (R. R. Parenti, R. J. Sasiela, JOSA A 11, 288 (1994)). It tends to (r₀/D)² for an uncorrected D ≫ r₀.
+ * - Strehl ratio with correction S ≈ e^(−σ²) + (1 − e^(−σ²))/(1 + (D/r₀)²), the Maréchal core plus the seeing halo,
+ *   semi-empirical (R. R. Parenti, R. J. Sasiela, JOSA A 11, 288 (1994)); without correction the long-exposure integral
+ *   of the turbulent MTF (Fried 1966), (r₀/D)² for D ≫ r₀.
  */
 
 import {
@@ -641,10 +642,34 @@ export function aoResidualVariance(fitting: number, servo: number, openLoop: num
   return Math.min(fitting + servo, openLoop);
 }
 
-/** Strehl ratio e^(−σ²) + (1 − e^(−σ²))/(1 + (D/r₀)²) (Parenti & Sasiela 1994). */
+/**
+ * Long-exposure Strehl ratio of an uncorrected circular aperture in Kolmogorov turbulence: the volume under the aperture's
+ * MTF times Fried's turbulence factor, over that of the MTF alone (D. L. Fried, JOSA 56, 1372 (1966)),
+ *   S = (16/π) ∫₀¹ x [arccos x − x√(1 − x²)] exp(−3.44 (xD/r₀)^(5/3)) dx.
+ * 1 without turbulence, 0.445 at D = r₀ and (r₀/D)² for D ≫ r₀. Tanh-sinh quadrature in t = xD/r₀ up to the end of the
+ * aperture or to exp(−3.44 t^(5/3)) = e^(−60), whichever comes first.
+ */
+export function longExposureStrehl(diameter: number, r0: number): number {
+  const ratio = diameter / r0;
+  if (!(ratio >= 0) || ratio === Infinity) return NaN;
+  if (ratio === 0) return 1;
+  const f = (t: number) => {
+    const x = Math.min(1, t / ratio);
+    return t * (Math.acos(x) - x * Math.sqrt(1 - x * x)) * Math.exp(-3.44 * t ** (5 / 3));
+  };
+  return (16 / (Math.PI * ratio * ratio)) * integrateTanhSinh(f, 0, Math.min(ratio, (60 / 3.44) ** 0.6));
+}
+
+/**
+ * Strehl ratio with adaptive optics, e^(−σ²) + (1 − e^(−σ²))/(1 + (D/r₀)²) for the residual variance σ² (Parenti & Sasiela
+ * 1994). The formula is made for corrected light and reads high when σ² is close to the uncorrected 1.0299 (D/r₀)^(5/3);
+ * with nothing corrected the result is `longExposureStrehl`, and it is never below that.
+ */
 export function strehlRatio(phaseVariance: number, diameter: number, r0: number): number {
+  const uncorrected = longExposureStrehl(diameter, r0);
+  if (phaseVariance >= uncorrectedPhaseVariance(diameter, r0)) return uncorrected;
   const core = Math.exp(-phaseVariance);
-  return core + (1 - core) / (1 + (diameter / r0) ** 2);
+  return Math.max(uncorrected, core + (1 - core) / (1 + (diameter / r0) ** 2));
 }
 
 // ── Field stop of a receiver in turbulence ──────────────────────────────────────────────────────────────────────

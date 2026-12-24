@@ -11,6 +11,7 @@ import {
   besselIScaled01,
   besselKScaled01,
   besselY,
+  besselY01,
   besselJ,
   besselK,
   erf,
@@ -159,6 +160,13 @@ test("Bessel Y_0, Y_1 and scaled I_n, K_0/K_1 match A&S Tables 9.1 and 9.8", () 
     assertRel(k0, besselK(0, x) * Math.exp(x), 1e-12, `K pair 0 (${x})`);
     assertRel(k1, besselK(1, x) * Math.exp(x), 1e-12, `K pair 1 (${x})`);
   }
+  // besselY01 on both sides of its switch at 14: the same Wronskian, and the tabulated values at 10 and 20.
+  for (const x of [0.01, 13.9, 14.1, 30, 150]) {
+    const [y0, y1] = besselY01(x);
+    assertRel(besselJ(1, x) * y0 - besselJ(0, x) * y1, 2 / (Math.PI * x), 1e-10, `Y pair, Wronskian(${x})`);
+  }
+  for (const [n, x, v] of Y) assert.ok(Math.abs(besselY01(x)[n] - v) < 2e-10, `Y pair, Y${n}(${x})`);
+  assert.ok(besselY01(0).every(Number.isNaN));
   // Domain edges.
   assert.ok(Number.isNaN(besselY(0, 0)));
   assert.ok(Number.isNaN(besselY(1, BESSEL_Y_MAX_X + 1)));

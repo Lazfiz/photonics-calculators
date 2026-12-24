@@ -64,7 +64,7 @@ test("lasercom link: the share caught and the spot radius belong to different be
   assert.match(text, /losses included/);
 });
 
-test("adaptive optics link: the example says that the Strehl ratio without correction is too high, and by how much", () => {
+test("adaptive optics link: the example's Strehl ratio without correction is the long-exposure one", () => {
   // Mean on-axis intensity of a telescope in Kolmogorov turbulence (Fried 1966): the diffraction-limited MTF times
   // exp(−3.44 (x D/r₀)^(5/3)). At D/r₀ = 1 it is the tabulated 0.445.
   const strehl = (dr0: number) => {
@@ -79,7 +79,8 @@ test("adaptive optics link: the example says that the Strehl ratio without corre
   assert.ok(Math.abs(strehl(1) - 0.445) < 0.001, `${strehl(1)}`);
   assert.equal(strehl(1.274154).toFixed(3), "0.335");
   const text = told("/free-space-comms/adaptive-optics");
-  assert.match(text, /0\.335/);
+  assert.match(text, /Strehl ratio is 0\.335/);
+  assert.match(text, /uncorrected Strehl ratio of 0\.335/);
 });
 
 test("840 nm scanner: the example calls 0.75 mW the power on the cornea, not the exposure limit", () => {
@@ -139,5 +140,6 @@ test("pump diode: the example says that the fast-axis angle is a small-angle est
   };
   assert.equal(fwhm(0).toFixed(0), "43");
   assert.equal(fwhm(2).toFixed(0), "39");
-  assert.match(told("/wave-optics/diode-laser-resonator"), /39° to 43°/);
+  // The Rayleigh-Sommerfeld integral has the factor.
+  assert.match(told("/wave-optics/diode-laser-resonator"), /39\.1° across the layers and 10\.5° along/);
 });

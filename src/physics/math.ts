@@ -341,6 +341,30 @@ export function besselY(n: 0 | 1, x: number): number {
   return (2 / Math.PI) * lnHalf * besselJ(1, x) - 2 / (Math.PI * x) - (x / (2 * Math.PI)) * sum;
 }
 
+/**
+ * [Y₀(x), Y₁(x)] for any x > 0: `besselY` up to x = 14, above it Hankel's expansion Y_n = √(2/(πx)) (P sin χ + Q cos χ),
+ * χ = x − (n/2 + ¼)π (DLMF 10.17.4), summed to its smallest term, ≈ e^(−2x) ≤ 1e-12.
+ */
+export function besselY01(x: number): [number, number] {
+  if (!(x > 0) || x === Infinity) return [NaN, NaN];
+  if (x <= 14) return [besselY(0, x), besselY(1, x)];
+  const at = (n: 0 | 1) => {
+    let term = 1; // a_k(n)/x^k with a_k = a_(k−1) (4n² − (2k − 1)²)/(8k)
+    let P = 1;
+    let Q = 0;
+    for (let k = 1; k < 2 * x; k++) {
+      term *= (4 * n * n - (2 * k - 1) ** 2) / (8 * k * x);
+      const sign = k % 4 < 2 ? 1 : -1; // P: + − + …, Q: + − + …
+      if (k % 2 === 0) P += sign * term;
+      else Q += sign * term;
+      if (Math.abs(term) < 1e-17) break;
+    }
+    const chi = x - (n / 2 + 0.25) * Math.PI;
+    return Math.sqrt(2 / (Math.PI * x)) * (P * Math.sin(chi) + Q * Math.cos(chi));
+  };
+  return [at(0), at(1)];
+}
+
 /*
  * Sampled search and averages for smooth functions of one variable (spectra, transfer curves).
  */

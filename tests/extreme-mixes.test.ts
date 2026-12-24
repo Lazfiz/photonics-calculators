@@ -177,7 +177,7 @@ test("a Geiger-mode diode with more dark counts than it can record says so", () 
 test("four-wave mixing: the gain spectrum of a long lossy fibre stays affordable and close to the full result", () => {
   // The chart took 401 points of up to 10⁶ segments: 12.7 s for the first fibre.
   const span = 2 * Math.PI * 1e12;
-  for (const [gamma, pump, alpha, length] of [[6e-3, 0.856, 0.5, 566], [6e-3, 5, 0.23, 1500], [0.01, 100, 0.05, 1000]]) {
+  for (const [gamma, pump, alpha, length] of [[6e-3, 0.856, 0.5, 566], [6e-3, 5, 0.23, 1500], [0.01, 100, 0.05, 1000], [0.01, 1, 7e-5, 1e5]]) {
     const needed = fwmLossySteps(gamma, pump, alpha, length);
     assert.ok(needed > 2 * FWM_SPECTRUM_STEPS, `${needed} segments`);
     const spectrum = fwmGainSpectrum(gamma, pump, -1e-28, 0, alpha, length, span);

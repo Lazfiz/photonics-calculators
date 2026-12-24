@@ -92,8 +92,9 @@ export default function AdaptiveOpticsPage() {
           {s.strokeShort && <p className="text-sm text-signal">The stroke is short of ±3σ: large excursions will saturate the mirror.</p>}
           <p className="text-xs text-legend-3">
             The modal and DM rows are two separate estimates of perfect correction, not terms to add: a mirror
-            with N actuators across corrects roughly the first (π/4)N² modes (three per piston + tip-tilt segment). Strehl = e^(−σ²) + (1 − e^(−σ²))/(1 +
-            (D/r₀)²), the coherent core plus the seeing halo. The stroke row covers the tip-tilt-removed residual (σ² = 0.134
+            with N actuators across corrects roughly the first (π/4)N² modes (three per piston + tip-tilt segment). With correction,
+            Strehl = e^(−σ²) + (1 − e^(−σ²))/(1 + (D/r₀)²), the coherent core plus the seeing halo; it reads high when only the first
+            few modes are corrected. Uncorrected (J = 1), it is the long-exposure average over the turbulence (Fried 1966). The stroke row covers the tip-tilt-removed residual (σ² = 0.134
             (D/r₀)^(5/3)); the tip-tilt itself (0.896 (D/r₀)^(5/3)) is taken by a separate mirror. Servo lag, noise and anisoplanatism are left out; the
             free-space AO calculator adds the servo lag.
           </p>

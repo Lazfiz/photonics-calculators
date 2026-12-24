@@ -71,8 +71,8 @@ export default function FourWaveMixingPage() {
     : [];
 
   const zs = Array.from({ length: 201 }, (_, i) => ((i + 1) / 201) * L);
-  // Same grid as fwmLossyEvolution's 201 samples, z = (i + 1)L/201.
-  const evolution = lossy && valid ? fwmLossyEvolution(gamma, Pp, deltaBeta, alpha, L, zs.length) : [];
+  // Same grid as fwmLossyEvolution's 201 samples, z = (i + 1)L/201; 10⁵ segments are plenty for a chart.
+  const evolution = lossy && valid ? fwmLossyEvolution(gamma, Pp, deltaBeta, alpha, L, zs.length, 1e5) : [];
   const signalAt = (i: number) => (lossy ? evolution[i]?.gain ?? NaN : fwmSignalGain(gammaP, deltaBeta, zs[i]));
   const idlerAt = (i: number) => (lossy ? (lambdaS / lambdaI) * (evolution[i]?.idler ?? NaN) : fwmIdlerPower(signalAt(i), 1, lambdaS, lambdaI));
   const lengthSeries = valid && Ps > 0 && Pp > 0 && (!lossy || evolution.length === zs.length) ? [

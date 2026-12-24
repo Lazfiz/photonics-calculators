@@ -47,7 +47,7 @@ export default function MicroBendPage() {
     const y = exact.y;
     const Lc_mm = criticalPeriod(fiber, lambda, mode) * 1e3;
     const traces: Record<string, unknown>[] = [
-      { ...exact, type: "scatter" as const, mode: "lines" as const, name: "Exact LP01 field", line: { color: "#c77a4a", width: 2 } },
+      { ...exact, type: "scatter" as const, mode: "lines" as const, name: "Step fibre", line: { color: "#c77a4a", width: 2 } },
       { ...curve(gaussianMicrobendLoss), type: "scatter" as const, mode: "lines" as const, name: "Gaussian mode (Petermann)", line: { color: "#34d399", width: 1.5, dash: "dash" as const } },
     ];
     if (y.length > 0 && Number.isFinite(Lc_mm)) {
@@ -98,7 +98,7 @@ export default function MicroBendPage() {
       )}
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
-        <ResultCard label="Microbend loss" value={`${fmtDb(calc.dBPerMetre)} dB/m`} subtext={`${fmtDb(calc.total)} dB over ${length} m; Gaussian mode ${fmtDb(calc.gaussian)} dB/m`} />
+        <ResultCard label="Microbend loss" value={`${fmtDb(calc.dBPerMetre)} dB/m`} subtext={`${fmtDb(calc.total)} dB over ${length} m; Petermann ${fmtDb(calc.gaussian)} dB/m`} />
         <ResultCard label="Critical period Λc" value={fmt(calc.Lc_mm, 3, " mm")} subtext="2π/(β − k n₂): loss only for Λ < Λc" />
         <ResultCard label="Tightest bend radius" value={Number.isFinite(calc.minBendRadius_mm) ? `${calc.minBendRadius_mm.toPrecision(3)} mm` : "∞"} subtext="1/(A (2π/Λ)²) at the crests" />
         <ResultCard label="Mode-field diameter" value={fmt(calc.mfd_um, 2, " µm")} subtext={`V = ${fmt(calc.V, 3)} (Marcuse fit)`} />
@@ -113,28 +113,31 @@ export default function MicroBendPage() {
           yaxis: { title: "Loss (dB/m)", gridcolor: "#374151", type: "log" },
           margin: { t: 20, r: 30, b: 50, l: 70 }, height: 340,
         }} />
-        <p className="mt-2 text-xs text-legend-3">Yellow line: critical period Λc, where the loss falls to zero. The dashed curve uses a Gaussian mode instead of the exact field.</p>
+        <p className="mt-2 text-xs text-legend-3">Yellow line: critical period Λc, where the loss falls to zero. The dashed curve is Petermann&apos;s formula, with a Gaussian mode and a radiation field that ignores the core.</p>
       </div>
 
       <div className="bg-module border border-seam rounded-lg p-4">
         <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
-          <p className="font-mono">f(z) = A sin(2πz/Λ),  curvature C = A(2π/Λ)²,  δ = β − k n₂,  Λc = 2π/δ</p>
-          <p className="font-mono">α = (π²/2) (k n₂)³ C² H′(k*)²,  k* = √(2 k n₂ s),  s = 2π/Λ − δ &gt; 0</p>
-          <p className="font-mono">Gaussian mode: α = (π/8) (k n₂)⁴ w⁶ C² s e^(−k n₂ w² s)</p>
+          <p className="font-mono">f(z) = A sin(2πz/Λ),  b = β − 2π/Λ,  δ = β − k n₂,  Λc = 2π/δ</p>
+          <p className="font-mono">α = (k² NA² A a)² J₁(Q)² / (2βN |J₁(Q) G H₁′(G) − Q J₁′(Q) H₁(G)|²)</p>
+          <p className="font-mono">Q = a√((k n₁)² − b²),  G = a√((k n₂)² − b²),  N = πa² (V²/U²) K₁²(W)/K₀²(W)</p>
+          <p className="font-mono">Petermann: α = (π/8) (k n₂)⁴ w⁶ C² s e^(−k n₂ w² s),  s = 2π/Λ − δ,  C = A(2π/Λ)²</p>
           <p>
-            First-order coupled-mode theory: the local curvature tilts the index profile (n²(1 + 2xC)), coupling LP01 to
-            radiation modes whose propagation constant differs by 2π/Λ. Following Petermann (1976), the radiation modes are plane
-            waves in the cladding, so the loss depends on the slope H′ of the mode&apos;s Hankel transform at k*. H′ is computed in
-            closed form for the exact step-index LP01 field (Lommel integrals); δ uses the exact LP01 β. Petermann&apos;s Gaussian
-            mode is about 2× low near the default period and far too low at short periods, where the field&apos;s edge at the
-            core boundary dominates. The Gaussian coupling reproduces Marcuse&apos;s tilt loss (π n w θ/λ)² for a sharp kink.
+            First-order perturbation theory (Marcuse 1991): the displaced core boundary is a weak periodic source along the exact step-index
+            LP01 field. It drives a wave with the propagation constant b, which is J₁ in the core and an outgoing H₁ in the
+            cladding, and α is the power this wave carries away. The same loss follows in the frame of the bent fibre, where the
+            curvature tilts the index profile: within 0.3 % at the default period, 5 % at 0.2 mm.
           </p>
           <p>
-            Textbook approximation for one weak, infinitely long sinusoidal deformation. The plane waves ignore the core, which changes the
-            radiation field next to it. With the core included, first-order theory gives a loss 2.3 times higher at Λ = 0.5 mm, 4 times higher at
-            0.6 mm and 21 times lower at 0.2 mm (default fibre), so read the result as an order of magnitude. Real cables have random deformation spectra, and the discrete
-            cladding modes give resonances near Λc that this continuum model smooths out. No elasto-optic correction.
+            Petermann&apos;s formula (1976) replaces the mode by a Gaussian and the radiation by plane waves, as if the fibre had no
+            core. For the default fibre it is 4 times too low at Λ = 0.5 mm and 33 times too high at 0.2 mm.
+          </p>
+          <p>
+            Textbook approximation for one weak, infinitely long sinusoidal deformation. Near Λ = 0.1 mm (default fibre) the wave has a node
+            at the core boundary and the loss almost vanishes; a real, irregular deformation fills that gap. Real cables have random
+            deformation spectra, and the discrete cladding modes give resonances near Λc that this continuum model smooths out. No
+            elasto-optic correction.
           </p>
         </div>
       </div>

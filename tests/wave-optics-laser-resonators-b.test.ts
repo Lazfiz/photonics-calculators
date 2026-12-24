@@ -5,7 +5,7 @@ import { c, h, q } from "../src/physics/constants";
 import { vNumber } from "../src/physics/fiber-optics/macro-bending-loss";
 import { guidedModeCount } from "../src/physics/fiber-optics/step-index-modes";
 import {
-  differentialEfficiency, facetShare, gaussianFarField, logGainCarrierDensity, mirrorLoss, modeSpacing, radiativeShare,
+  differentialEfficiency, facetShare, gaussianFarField, gaussianFarFieldIntensity, logGainCarrierDensity, mirrorLoss, modeSpacing, radiativeShare,
   recombinationRate, slopeEfficiency, thresholdCurrent, thresholdModalGain,
 } from "../src/physics/wave-optics/diode-laser";
 import { fourLevelSlopeEfficiency, fourLevelThreshold, laserOutput, roundTripLoss, saturationIntensity } from "../src/physics/wave-optics/laser-resonator";
@@ -74,11 +74,37 @@ test("diode laser: facet split, Gaussian far field and mode spacing", () => {
   assertRel(facetShare(0.95, 0.05), (0.95 * Math.sqrt(0.95)) / (0.95 * Math.sqrt(0.95) + 0.05 * Math.sqrt(0.05)), 1e-12, "HR/AR");
   assertRel(facetShare(0.95, 0.05), 0.98807, 1e-4, "HR/AR share");
   assert.ok(Number.isNaN(facetShare(1, 1)));
-  // w⊥ = 0.5 µm at 980 nm: θ₀ = atan(0.62389) = 0.55784 rad, FWHM √(2 ln 2) θ₀ = 37.63° (audit: 30–40° usual).
-  assertRel(deg(gaussianFarField(980e-9, 0.5e-6).fwhm), 37.629, 1e-4, "θ⊥ FWHM (deg)");
-  assertRel(deg(gaussianFarField(980e-9, 2e-6).fwhm), 10.438, 1e-4, "θ∥ FWHM (deg)");
+  // cos²θ exp(−2(πw sin θ/λ)²) at 980 nm, solved by an independent script (Brent's method): w⊥ = 0.5 µm and w∥ = 2 µm.
+  assertRel(deg(gaussianFarField(980e-9, 0.5e-6).fwhm), 39.07162032181081, 1e-12, "θ⊥ FWHM (deg)");
+  assertRel(deg(gaussianFarField(980e-9, 0.5e-6).halfAngle), 34.17121487524267, 1e-12, "θ⊥ 1/e² (deg)");
+  assertRel(deg(gaussianFarField(980e-9, 2e-6).fwhm), 10.472853647230068, 1e-12, "θ∥ FWHM (deg)");
   // Δλ = λ²/(2 n_g L) = (980 nm)²/(2·3.7·300 µm) = 0.43261 nm.
   assertRel(modeSpacing(980e-9, 3.7, 300e-6), 0.43261e-9, 1e-4, "Δλ (m)");
+});
+
+test("diode laser: the far field is the diffraction integral of the near field, and has the right limits", () => {
+  // Rayleigh-Sommerfeld for a line-shaped Gaussian field exp(−x²/w²), summed directly at r = 1 mm (≫ w²/λ): the amplitude from x is
+  // ∝ (z/r') H₁(kr') with r' the distance to the point, and H₁(u) → e^(iu)/√u for large u.
+  const lam = 980e-9, w = 0.5e-6, k = (2 * Math.PI) / lam, R = 1e-3;
+  const intensity = (angle: number) => {
+    let re = 0, im = 0;
+    for (let i = -1000; i <= 1000; i++) {
+      const x = (i / 1000) * 5 * w, z = R * Math.cos(angle), r = Math.hypot(R * Math.sin(angle) - x, z);
+      const amp = (Math.exp(-((x / w) ** 2)) * z) / r ** 1.5;
+      re += amp * Math.cos(k * (r - R));
+      im += amp * Math.sin(k * (r - R));
+    }
+    return re * re + im * im;
+  };
+  for (const a of [0.1, 0.341, 0.6, 1, 1.4]) assertRel(gaussianFarFieldIntensity(lam, w, a), intensity(a) / intensity(0), 3e-3, `I(${a} rad)`);
+  const { halfAngle, fwhm } = gaussianFarField(lam, w);
+  assertRel(gaussianFarFieldIntensity(lam, w, fwhm / 2), 0.5, 1e-12, "half maximum");
+  assertRel(gaussianFarFieldIntensity(lam, w, halfAngle), Math.exp(-2), 1e-12, "1/e²");
+  // Wide near field: the paraxial λ/(πw) and √(2 ln 2) λ/(πw). Point-like: cos²θ, half of it at 45°.
+  assertRel(gaussianFarField(lam, 500e-6).halfAngle, lam / (Math.PI * 500e-6), 1e-6, "paraxial 1/e²");
+  assertRel(gaussianFarField(lam, 500e-6).fwhm, (Math.sqrt(2 * Math.LN2) * lam) / (Math.PI * 500e-6), 1e-6, "paraxial FWHM");
+  assertRel(deg(gaussianFarField(lam, 1e-9).fwhm), 90, 1e-4, "point source");
+  for (const bad of [0, -1, NaN]) assert.ok(Number.isNaN(gaussianFarField(lam, bad).fwhm));
 });
 
 test("slab laser: part 0 audit bounce angle and temperature rise (Eggleston 1984)", () => {

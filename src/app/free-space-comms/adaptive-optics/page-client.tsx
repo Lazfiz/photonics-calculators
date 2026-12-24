@@ -6,7 +6,7 @@ import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import {
-  actuatorPitch, dmFittingVariance, friedParameter, greenwoodFrequency, isoplanaticAngle, servoLagVariance, strehlRatio,
+  actuatorPitch, dmFittingVariance, friedParameter, greenwoodFrequency, isoplanaticAngle, longExposureStrehl, servoLagVariance, strehlRatio,
   rytovVariance, uncorrectedPhaseVariance, aoResidualVariance,
 } from "../../../physics/free-space-comms/turbulence";
 
@@ -34,11 +34,11 @@ export default function AdaptiveOpticsPage() {
     const sigma2Servo = servoLagVariance(fG, aoBandwidth);
     const sigma2AO = aoResidualVariance(sigma2Fit, sigma2Servo, sigma2Open);
     const rytov = rytovVariance(c2n, lambda, L);
-    const strehlNoAO = strehlRatio(sigma2Open, D, r0);
+    const strehlNoAO = longExposureStrehl(D, r0);
     const strehlAO = strehlRatio(sigma2AO, D, r0);
     return {
       r0, DoverR0: D / r0, pitch, fG, rytov, theta0: isoplanaticAngle(c2n, lambda, L),
-      sigma2Open, sigma2Fit, sigma2Servo, sigma2AO, strehlNoAO, strehlAO, improvement: strehlAO / strehlNoAO,
+      sigma2Open, sigma2Fit, sigma2Servo, sigma2AO, strehlNoAO, strehlAO, uncorrected: sigma2Fit + sigma2Servo >= sigma2Open, improvement: strehlAO / strehlNoAO,
     };
   }, [c2n, wavelength, range, diameter, aoActuators, aoBandwidth, windSpeed]);
 
@@ -87,6 +87,12 @@ export default function AdaptiveOpticsPage() {
           phase).
         </div>
       )}
+      {calc.uncorrected && (
+        <div role="alert" className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-4 text-sm text-legend">
+          The fitting and servo errors are as large as the uncorrected wavefront error: the loop corrects nothing, and the
+          Strehl ratio is that without AO.
+        </div>
+      )}
       {calc.rytov > 0.5 && (
         <div role="alert" className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-4 text-sm text-legend">
           Strong scintillation (σ_R² = {fmt(calc.rytov)}): amplitude fluctuations are not modelled and the Strehl is
@@ -108,7 +114,8 @@ export default function AdaptiveOpticsPage() {
         <h2 className="text-lg font-semibold">Model</h2>
         <p className="font-mono">r₀ = (0.423 k² Cn² L)^(−3/5),   θ₀ = (2.91 · 3/8 · k² Cn² L^(8/3))^(−3/5),   f_G = 0.427 v/r₀</p>
         <p className="font-mono">d = D√(π/4N),   σ²_fit = 0.28 (d/r₀)^(5/3),   σ²_servo = (f_G/f₃dB)^(5/3)</p>
-        <p className="font-mono">S ≈ e^(−σ²) + (1 − e^(−σ²)) / (1 + (D/r₀)²)</p>
+        <p className="font-mono">With AO: S ≈ e^(−σ²) + (1 − e^(−σ²)) / (1 + (D/r₀)²)</p>
+        <p className="font-mono">No AO: S = (16/π) ∫₀¹ x [arccos x − x√(1 − x²)] exp(−3.44 (xD/r₀)^(5/3)) dx</p>
         <p>
           Plane-wave r₀ and θ₀ for a horizontal path with constant Cn² (Andrews &amp; Phillips, <em>Laser Beam
           Propagation through Random Media</em>, 2nd ed., 2005). The uncorrected variance 1.03 (D/r₀)^(5/3) is Noll&apos;s (JOSA 66, 207, 1976). The N actuators of a
@@ -117,8 +124,10 @@ export default function AdaptiveOpticsPage() {
           pyramid-shaped influence functions; Gaussian ones give ≈ 0.23 (Tyson&apos;s table in Berdeu et al., A&amp;A 674,
           A112, 2023). The zonal law sits about 10 % below Noll&apos;s residual after the first N Zernike modes and needs
           many actuators (N ≥ 10 here); a hexagonal grid has a 7.5 % larger pitch. The servo-lag variance of a first-order loop depends only on f_G/f₃dB (Greenwood,
-          JOSA 67, 390, 1977). The Strehl ratio adds the seeing halo to the Maréchal core (Parenti &amp; Sasiela,
-          JOSA A 11, 288, 1994), so it tends to (r₀/D)² without correction instead of underflowing.
+          JOSA 67, 390, 1977). The Strehl ratio with AO adds the seeing halo to the Maréchal core (Parenti &amp; Sasiela,
+          JOSA A 11, 288, 1994). That formula is made for corrected light and reads high when little is corrected (σ² near the
+          uncorrected variance). Without AO the Strehl ratio is the long-exposure average over the turbulence (Fried, JOSA 56, 1372,
+          1966): 0.445 at D = r₀, and (r₀/D)² for D ≫ r₀.
         </p>
         <p className="text-legend-3">
           Not modelled: wavefront-sensor noise, anisoplanatism, scintillation (which degrades wavefront sensing once

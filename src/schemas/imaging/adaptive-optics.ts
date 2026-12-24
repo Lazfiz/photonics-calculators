@@ -9,6 +9,8 @@ const HUDGIN = "Hudgin R. H. (1977). Wave-front compensation error due to finite
   "https://www.ucolick.org/~max/AY289/Lectures%202016/Lecture%208%20Deformable%20Mirrors/Lecture8_2016.v1.pdf). https://doi.org/10.1364/JOSA.67.000393";
 const PARENTI = "Parenti R. R., Sasiela R. J. (1994). Laser-guide-star systems for astronomical applications. J. Opt. Soc. " +
   "Am. A 11, 288–309 (Strehl ratio of a partially corrected wavefront). https://doi.org/10.1364/JOSAA.11.000288";
+const FRIED = "Fried D. L. (1966). Optical resolution through a randomly inhomogeneous medium for very long and very short exposures. " +
+  "J. Opt. Soc. Am. 56, 1372–1379 (uncorrected long exposure: aperture MTF times exp(−3.44 (xD/r₀)^(5/3))). https://doi.org/10.1364/JOSA.56.001372";
 
 export default defineSchema({
   href: "/imaging/adaptive-optics",
@@ -66,13 +68,13 @@ export default defineSchema({
   checks: [
     {
       // λ = 550 nm, D/r₀ = 10, N = 32, continuous (κ 0.28). (D/r₀)^(5/3) = 10^(5/3) = 46.4158883:
-      // σ² = 1.0299 · 46.4158883 = 47.8037234 rad², rms = √σ² · λ/2π = 605.22057 nm; Strehl = e^(−σ²) + (1 − e^(−σ²))/(1 + 100) = 0.00990099.
+      // σ² = 1.0299 · 46.4158883 = 47.8037234 rad², rms = √σ² · λ/2π = 605.22057 nm; Strehl, the long-exposure integral (16/π)∫₀¹ x[arccos x − x√(1 − x²)] exp(−3.44 (10x)^(5/3)) dx = 0.00939141.
       // Fitting: d/r₀ = 10/32 = 0.3125, σ² = 0.28 · 0.3125^(5/3) = 0.0402941, Strehl 0.9608979.
-      source: HUDGIN + "; " + PARENTI,
+      source: HUDGIN + "; " + PARENTI + "; " + FRIED,
       basis: "computed",
       inputs: { wavelength: 550, dr0: 10, dmActuators: 32, dmType: "continuous" },
       expect: {
-        openVariance: 47.80372339737802, openRms: 605.2205746116061, strehlOpen: 0.009900990099009901,
+        openVariance: 47.80372339737802, openRms: 605.2205746116061, strehlOpen: 0.009391414185978116,
         pitchOverR0: 0.3125, zonalVariance: 0.04029409451637923, strehlZonal: 0.9608979384088129,
       },
       tolerance: 1e-8,

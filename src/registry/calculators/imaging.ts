@@ -35,7 +35,7 @@ export const imaging: CalculatorEntry[] = [
     lede: "Adaptive optics in Kolmogorov turbulence: Noll's residual after J corrected Zernike modes, deformable-mirror fitting error, the Strehl ratio and the stroke needed, from D/r₀.",
     keywords: ["adaptive optics", "deformable mirror", "fitting error", "Fried parameter", "Zernike modes", "Noll"],
     tier: "textbook",
-    modelNote: "Kolmogorov turbulence (infinite outer scale) with perfect correction of the chosen modes or by the mirror; servo lag, wavefront-sensor noise and anisoplanatism are left out. The Strehl ratio adds the Parenti–Sasiela seeing halo to the Maréchal core. The mirror fitting error κ (d/r₀)^(5/3) is a many-actuator asymptote, capped at what one segment leaves: the uncorrected variance for piston-only segments (reached below ≈ 1.13 across), Noll's Δ₃ residual for piston + tip-tilt ones (below ≈ 1.19). Aberrations from a sample in microscopy do not follow Kolmogorov statistics.",
+    modelNote: "Kolmogorov turbulence (infinite outer scale) with perfect correction of the chosen modes or by the mirror; servo lag, wavefront-sensor noise and anisoplanatism are left out. The corrected Strehl ratio adds the Parenti–Sasiela seeing halo to the Maréchal core and reads high when little is corrected; the uncorrected one is Fried's long-exposure integral. The mirror fitting error κ (d/r₀)^(5/3) is a many-actuator asymptote, capped at what one segment leaves: the uncorrected variance for piston-only segments (reached below ≈ 1.13 across), Noll's Δ₃ residual for piston + tip-tilt ones (below ≈ 1.19). Aberrations from a sample in microscopy do not follow Kolmogorov statistics.",
     references: [
       {
         citation: "Noll R. J. (1976). Zernike polynomials and atmospheric turbulence. J. Opt. Soc. Am. 66, 207–211. Residual variance Δ_J after J corrected modes (Table IV).",
@@ -52,6 +52,10 @@ export const imaging: CalculatorEntry[] = [
       {
         citation: "Parenti R. R., Sasiela R. J. (1994). Laser-guide-star systems for astronomical applications. J. Opt. Soc. Am. A 11, 288. Strehl ratio with the seeing halo.",
         url: "https://doi.org/10.1364/JOSAA.11.000288",
+      },
+      {
+        citation: "Fried D. L. (1966). Optical resolution through a randomly inhomogeneous medium for very long and very short exposures. J. Opt. Soc. Am. 56, 1372–1379. Long-exposure transfer function: the uncorrected Strehl ratio.",
+        url: "https://doi.org/10.1364/JOSA.56.001372",
       },
     ],
     related: [

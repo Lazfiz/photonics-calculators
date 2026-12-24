@@ -11,11 +11,11 @@ export default defineExample({
   steps(c) {
     return [
       `The Fried parameter is ${c.output("friedParameter")}, so the aperture spans D/r₀ = ${c.output("diameterOverR0")}.`,
-      `Uncorrected, the wavefront has ${c.output("phaseVarianceOpen")} of phase variance and the page gives a Strehl ratio of ` +
-        `${c.output("strehlNoAo")}. Its formula is meant for corrected light and is too kind here, as the check shows.`,
+      `Uncorrected, the wavefront has ${c.output("phaseVarianceOpen")} of phase variance. Averaged over the turbulence, the Strehl ratio is ` +
+        `${c.output("strehlNoAo")}.`,
       `The mirror's actuators sit ${c.output("actuatorPitch")} apart (fitting error ${c.output("phaseVarianceFitting")}), ` +
         `and the 500 Hz loop lags a ${c.output("greenwoodFrequency")} Greenwood frequency (${c.output("phaseVarianceServo")}).`,
-      `Together that leaves ${c.output("phaseVarianceAo")} and a Strehl ratio of ${c.output("strehlAo")}. Most of the ` +
+      `Together that leaves ${c.output("phaseVarianceAo")} and a Strehl ratio of ${c.output("strehlAo")}, ${c.value(c.out("aoImprovement"), "")} times the uncorrected one. Most of the ` +
         "loss goes away, though at D/r₀ near 1 a tip-tilt mirror alone would already recover much of it.",
     ];
   },
@@ -34,8 +34,8 @@ export default defineExample({
       text:
         `Noll's 1.0299 (D/r₀)^(5/3) = ${c.value(open, "rad²")}, and the residual is fitting plus servo lag: ` +
         `${c.output("phaseVarianceFitting")} + ${c.output("phaseVarianceServo")} = ${c.value(ao, "rad²")}. ` +
-        `Averaging the uncorrected spot over the turbulence gives a Strehl ratio of ${c.value(strehl, "")}, so the mirror gains more than the page shows.`,
-      pass: Math.abs(open / c.out("phaseVarianceOpen") - 1) < 1e-4 && Math.abs(ao / c.out("phaseVarianceAo") - 1) < 1e-9 && strehl < c.out("strehlNoAo"),
+        `Summing the telescope's MTF times exp(−3.44 (x D/r₀)^(5/3)) in 2000 steps gives an uncorrected Strehl ratio of ${c.value(strehl, "")}.`,
+      pass: Math.abs(open / c.out("phaseVarianceOpen") - 1) < 1e-4 && Math.abs(ao / c.out("phaseVarianceAo") - 1) < 1e-9 && Math.abs(strehl / c.out("strehlNoAo") - 1) < 1e-4,
     };
   },
 });

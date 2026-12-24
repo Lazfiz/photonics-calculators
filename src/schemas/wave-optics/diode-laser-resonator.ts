@@ -103,14 +103,15 @@ export default defineSchema({
       // Defaults: α_m = ln(1/0.32²)/(2 · 300 µm) = 37.981143 1/cm, Γg_th = 10 + 37.981143 = 47.981143 1/cm,
       // N_th = N_tr exp(Γg_th/(Γ g₀)) = 1.8e18 exp(47.981143/(0.06 · 1200)) = 3.5050032e18 cm⁻³,
       // I_th = q w d L (A N + B N² + C N³)/η_i = 12.031185 mA, η_d = 0.8 · 37.981143/47.981143 = 63.326783 %,
-      // slope = η_d h c/(q λ) = 0.80117556 W/A, mode spacing λ²/(2 n_g L) = 0.41042735 nm, fast-axis FWHM = √(2 ln 2) atan(λ/(π w⊥)) = 37.629458°.
+      // slope = η_d h c/(q λ) = 0.80117556 W/A, mode spacing λ²/(2 n_g L) = 0.41042735 nm, far field
+      // cos²θ exp(−2(πw sin θ/λ)²): fast-axis FWHM 39.071620°, slow-axis 10.472854°.
       source: SOURCE,
       basis: "computed",
       inputs: {},
       expect: {
         mirrorLoss: 37.981142772945496, thresholdModalGain: 47.981142772945496, thresholdCarrierDensity: 3.5050031725554094,
         thresholdCurrent: 12.031184871670241, thresholdCurrentDensity: 1336.7983190744712, differentialEfficiency: 63.3267831117377,
-        slopeEfficiency: 0.801175555455298, modeSpacing: 0.41042735042735057, fastFwhm: 37.6294575006946, slowFwhm: 10.437858952743715,
+        slopeEfficiency: 0.801175555455298, modeSpacing: 0.41042735042735057, fastFwhm: 39.07162032181081, slowFwhm: 10.47285364723007,
       },
       tolerance: 1e-8,
     },

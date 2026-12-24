@@ -18,7 +18,7 @@ test("adaptiveOpticsSummary: D/r0 = 10, J = 15, 32 continuous actuators, 550 nm"
   assertRel(r.openRms, 605.2205746116061e-9, 1e-9, "open rms");
   assertRel(r.modalVariance, 1.2952996320421564, 1e-8, "modal");
   assertRel(r.zonalVariance, 0.04029409451637923, 1e-9, "zonal");
-  assertRel(r.strehlOpen, 0.009900990099009901, 1e-9, "Strehl open");
+  assertRel(r.strehlOpen, 0.009391414185978119, 1e-9, "Strehl open"); // Fried's long-exposure integral, by an independent script (SciPy quad)
   assertRel(r.strehlModal, 0.28100575054353794, 1e-8, "Strehl modal");
   assertRel(r.strehlZonal, 0.9608979384088129, 1e-9, "Strehl zonal");
   assertRel(r.strokeNeeded, 0.6557399566170983e-6, 1e-8, "stroke");
