@@ -4,7 +4,7 @@ import type { PlotParams } from "react-plotly.js";
 import { PlotlyChart } from "./plotly-chart";
 import { chartBoxClass } from "./chart-placeholder";
 import { SCOPE } from "./chart-colors";
-import { chartName } from "./chart-axes";
+import { chartName } from "./chart-name";
 
 interface PlotlyPanelProps {
   data: Record<string, unknown>[];

@@ -3,10 +3,11 @@
 import { useId, useRef } from "react";
 
 import { useElementWidth } from "@/hooks/use-element-width";
+import { chartName } from "./chart-name";
 import ChartLegend, { type LegendItem } from "./chart-legend";
 import { ChartActions, ChartHover, type HoverSeries } from "./chart-hover";
 import {
-  LOG_FLOOR, PALETTE, TICK_FONT, chartName, dashArray, flatRange, formatTick, formatValue, labelStride, labelWidth, niceTicks, plotValue, splitAtGaps,
+  LOG_FLOOR, PALETTE, TICK_FONT, dashArray, flatRange, formatTick, formatValue, labelStride, labelWidth, niceTicks, plotValue, splitAtGaps,
   tickCount, xCategories,
 } from "./chart-axes";
 // Shared Plotly wrapper to prevent double-bundling

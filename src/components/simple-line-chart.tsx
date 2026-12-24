@@ -6,7 +6,8 @@ import { useElementWidth } from "@/hooks/use-element-width";
 import ChartLegend from "./chart-legend";
 import { ChartActions, ChartHover, type HoverSeries, type PlotBox } from "./chart-hover";
 import { SCOPE, SERIES, seriesColors } from "./chart-colors";
-import { TICK_FONT, chartName, flatRange, formatTick, formatValue, labelStride, labelWidth, niceTicks, plotValue, splitAtGaps, tickCount } from "./chart-axes";
+import { chartName } from "./chart-name";
+import { TICK_FONT, flatRange, formatTick, formatValue, labelStride, labelWidth, niceTicks, plotValue, splitAtGaps, tickCount } from "./chart-axes";
 
 /** A point; `y: null` is a gap, where the line breaks. */
 type Point = { x: number; y: number | null };

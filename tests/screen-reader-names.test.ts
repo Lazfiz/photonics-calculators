@@ -8,7 +8,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import SimpleLineChart from "../src/components/simple-line-chart";
-import { chartName } from "../src/components/chart-axes";
+import { chartName } from "../src/components/chart-name";
 
 const pages = readdirSync("src/app", { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith("page-client.tsx"));
 
