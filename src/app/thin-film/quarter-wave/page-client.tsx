@@ -10,10 +10,10 @@ import {
 } from "../../../physics/thin-film/transfer-matrix";
 
 export default function QuarterWavePage() {
-  const [nFilm, setNFilm] = useURLState("nFilm", 1.38, { min: 0.1 });
-  const [nSub, setNSub] = useURLState("nSub", 1.52, { min: 0.1 });
-  const [nInc, setNInc] = useURLState("nInc", 1.0, { min: 0.1 });
-  const [designWl, setDesignWl] = useURLState("designWl", 550, { min: 1 });
+  const [nFilm, setNFilm] = useURLState("nFilm", 1.38, { min: 0.1, max: 10 });
+  const [nSub, setNSub] = useURLState("nSub", 1.52, { min: 0.1, max: 10 });
+  const [nInc, setNInc] = useURLState("nInc", 1.0, { min: 0.1, max: 10 });
+  const [designWl, setDesignWl] = useURLState("designWl", 550, { min: 1, max: 1e5 });
 
   const chartData = useMemo(() => {
     const wls = Array.from({ length: 300 }, (_, i) => 300 + i * 500 / 300);
@@ -35,10 +35,10 @@ export default function QuarterWavePage() {
     <>
             
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <ValidatedNumberInput label={<>n<sub>film</sub></>} value={nFilm} onChange={setNFilm} min={0.1} step="0.01" />
-        <ValidatedNumberInput label={<>n<sub>substrate</sub></>} value={nSub} onChange={setNSub} min={0.1} step="0.01" />
-        <ValidatedNumberInput label={<>n<sub>incident</sub></>} value={nInc} onChange={setNInc} min={0.1} step="0.01" />
-        <ValidatedNumberInput label="Design λ (nm)" value={designWl} onChange={setDesignWl} min={1} />
+        <ValidatedNumberInput label={<>n<sub>film</sub></>} value={nFilm} onChange={setNFilm} min={0.1} max={10} step="0.01" />
+        <ValidatedNumberInput label={<>n<sub>substrate</sub></>} value={nSub} onChange={setNSub} min={0.1} max={10} step="0.01" />
+        <ValidatedNumberInput label={<>n<sub>incident</sub></>} value={nInc} onChange={setNInc} min={0.1} max={10} step="0.01" />
+        <ValidatedNumberInput label="Design λ (nm)" value={designWl} onChange={setDesignWl} min={1} max={1e5} />
       </div>
 
       <div className="bg-module rounded p-4 mb-6">

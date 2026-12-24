@@ -14,10 +14,10 @@ export default function EllipsometryMeasurementPage() {
   const [psiDeg, setPsiDeg] = useURLState("psiDeg", 10.573, { min: 0, max: 90 });
   const [deltaDeg, setDeltaDeg] = useURLState("deltaDeg", 179.230, { min: 0, max: 360 });
   const [aoiDeg, setAoiDeg] = useURLState("aoiDeg", 70, { min: 0, max: 90 });
-  const [lambdaNm, setLambdaNm] = useURLState("lambdaNm", 632.8, { min: 1 });
-  const [filmN, setFilmN] = useURLState("filmN", 1.457, { min: 1 });
-  const [subN, setSubN] = useURLState("subN", 3.882, { min: 0 });
-  const [subK, setSubK] = useURLState("subK", 0.019, { min: 0 });
+  const [lambdaNm, setLambdaNm] = useURLState("lambdaNm", 632.8, { min: 1, max: 1e5 });
+  const [filmN, setFilmN] = useURLState("filmN", 1.457, { min: 1, max: 10 });
+  const [subN, setSubN] = useURLState("subN", 3.882, { min: 0, max: 100 });
+  const [subK, setSubK] = useURLState("subK", 0.019, { min: 0, max: 100 });
 
   const film = useMemo(
     () => transparentFilmThickness(psiDeg * Math.PI / 180, deltaDeg * Math.PI / 180, aoiDeg * Math.PI / 180, lambdaNm * 1e-9, filmN, { n: subN, k: subK }),
@@ -93,10 +93,10 @@ export default function EllipsometryMeasurementPage() {
 
       <h2 className="text-lg font-semibold text-legend mb-2">Film thickness (transparent film of known index)</h2>
       <div className="grid gap-4 sm:grid-cols-2 mb-4">
-        <ValidatedNumberInput label="Wavelength (nm)" value={lambdaNm} onChange={setLambdaNm} min={1} step="1" />
-        <ValidatedNumberInput label="Film index n₁ (lossless)" value={filmN} onChange={setFilmN} min={1} step="0.001" />
-        <ValidatedNumberInput label="Substrate n" value={subN} onChange={setSubN} min={0} step="0.001" />
-        <ValidatedNumberInput label="Substrate k (N = n − ik)" value={subK} onChange={setSubK} min={0} step="0.001" />
+        <ValidatedNumberInput label="Wavelength (nm)" value={lambdaNm} onChange={setLambdaNm} min={1} max={1e5} step="1" />
+        <ValidatedNumberInput label="Film index n₁ (lossless)" value={filmN} onChange={setFilmN} min={1} max={10} step="0.001" />
+        <ValidatedNumberInput label="Substrate n" value={subN} onChange={setSubN} min={0} max={100} step="0.001" />
+        <ValidatedNumberInput label="Substrate k (N = n − ik)" value={subK} onChange={setSubK} min={0} max={100} step="0.001" />
       </div>
       <p className="text-legend-3 text-xs mb-4">Default: thermal SiO₂ (n₁ = 1.457) on Si at 632.8 nm. The default Ψ, Δ are bare Si, so d ≈ 0.</p>
       {filmErrors.length > 0 && (

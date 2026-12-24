@@ -24,14 +24,14 @@ const ZONE = ["", "zone 1: tapered columns, voided", "zone 2: dense columns", "z
 
 export default function SputteringDepositionPage() {
   const [targetParam, setTarget] = useURLState("target", "Al");
-  const [power, setPower] = useURLState("power", 300, { min: 0 }); // W
-  const [voltage, setVoltage] = useURLState("voltage", 500, { min: 1 }); // V
-  const [gamma, setGamma] = useURLState("gamma", 0.07, { min: 0 });
-  const [yieldParam, setYield] = useURLState("yield", 0, { min: 0 }); // atoms/ion, 0 = table value at 500 eV
-  const [targetRadius, setTargetRadius] = useURLState("targetRadius", 2, { min: 0 }); // cm
-  const [distance, setDistance] = useURLState("distance", 10, { min: 0.1 }); // cm
-  const [pressure, setPressure] = useURLState("pressure", 3, { min: 0.01 }); // mTorr
-  const [substrateTemp, setSubstrateTemp] = useURLState("substrateTemp", 200, { min: -T0_CELSIUS }); // °C
+  const [power, setPower] = useURLState("power", 300, { min: 0, max: 1e5 }); // W
+  const [voltage, setVoltage] = useURLState("voltage", 500, { min: 1, max: 5000 }); // V
+  const [gamma, setGamma] = useURLState("gamma", 0.07, { min: 0, max: 1 });
+  const [yieldParam, setYield] = useURLState("yield", 0, { min: 0, max: 20 }); // atoms/ion, 0 = table value at 500 eV
+  const [targetRadius, setTargetRadius] = useURLState("targetRadius", 2, { min: 0, max: 50 }); // cm
+  const [distance, setDistance] = useURLState("distance", 10, { min: 0.1, max: 100 }); // cm
+  const [pressure, setPressure] = useURLState("pressure", 3, { min: 0.01, max: 1000 }); // mTorr
+  const [substrateTemp, setSubstrateTemp] = useURLState("substrateTemp", 200, { min: -T0_CELSIUS, max: 2000 }); // °C
 
   const id: SputterTargetId = isId(targetParam) ? targetParam : "Al";
   const t = SPUTTER_TARGETS[id];
@@ -90,14 +90,14 @@ export default function SputteringDepositionPage() {
             {IDS.map((k) => <option key={k} value={k}>{SPUTTER_TARGETS[k].name}</option>)}
           </select>
         </label>
-        <ValidatedNumberInput label="Discharge power (W)" value={power} onChange={setPower} min={0} step="10" />
-        <ValidatedNumberInput label="Discharge voltage (V)" value={voltage} onChange={setVoltage} min={1} step="10" />
-        <ValidatedNumberInput label="Secondary-electron yield γ (≈ 0.07 clean metal)" value={gamma} onChange={setGamma} min={0} step="0.01" />
-        <ValidatedNumberInput label="Sputter yield (atoms/ion; 0 = 500 eV table)" value={yieldParam} onChange={setYield} min={0} step="0.05" />
-        <ValidatedNumberInput label="Erosion-zone radius of the target (cm)" value={targetRadius} onChange={setTargetRadius} min={0} step="0.5" />
-        <ValidatedNumberInput label="Target–substrate distance (cm)" value={distance} onChange={setDistance} min={0.1} step="0.5" />
-        <ValidatedNumberInput label="Argon pressure (mTorr)" value={pressure} onChange={setPressure} min={0.01} step="0.5" />
-        <ValidatedNumberInput label="Substrate temperature (°C)" value={substrateTemp} onChange={setSubstrateTemp} min={-T0_CELSIUS} step="10" />
+        <ValidatedNumberInput label="Discharge power (W)" value={power} onChange={setPower} min={0} max={1e5} step="10" />
+        <ValidatedNumberInput label="Discharge voltage (V)" value={voltage} onChange={setVoltage} min={1} max={5000} step="10" />
+        <ValidatedNumberInput label="Secondary-electron yield γ (≈ 0.07 clean metal)" value={gamma} onChange={setGamma} min={0} max={1} step="0.01" />
+        <ValidatedNumberInput label="Sputter yield (atoms/ion; 0 = 500 eV table)" value={yieldParam} onChange={setYield} min={0} max={20} step="0.05" />
+        <ValidatedNumberInput label="Erosion-zone radius of the target (cm)" value={targetRadius} onChange={setTargetRadius} min={0} max={50} step="0.5" />
+        <ValidatedNumberInput label="Target–substrate distance (cm)" value={distance} onChange={setDistance} min={0.1} max={100} step="0.5" />
+        <ValidatedNumberInput label="Argon pressure (mTorr)" value={pressure} onChange={setPressure} min={0.01} max={1000} step="0.5" />
+        <ValidatedNumberInput label="Substrate temperature (°C)" value={substrateTemp} onChange={setSubstrateTemp} min={-T0_CELSIUS} max={2000} step="10" />
       </div>
 
       <p className="text-legend-3 mb-6 text-xs">

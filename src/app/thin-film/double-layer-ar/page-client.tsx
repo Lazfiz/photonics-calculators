@@ -14,11 +14,11 @@ import {
 } from "../../../physics/thin-film/transfer-matrix";
 
 export default function DoubleLayerARPage() {
-  const [n1, setN1] = useURLState("n1", 1.38, { min: 0.1 });
-  const [n2, setN2] = useURLState("n2", 1.70, { min: 0.1 });
-  const [nSub, setNSub] = useURLState("nSub", 1.52, { min: 0.1 });
-  const [nInc, setNInc] = useURLState("nInc", 1.0, { min: 0.1 });
-  const [designWl, setDesignWl] = useURLState("designWl", 550, { min: 1 });
+  const [n1, setN1] = useURLState("n1", 1.38, { min: 0.1, max: 10 });
+  const [n2, setN2] = useURLState("n2", 1.70, { min: 0.1, max: 10 });
+  const [nSub, setNSub] = useURLState("nSub", 1.52, { min: 0.1, max: 10 });
+  const [nInc, setNInc] = useURLState("nInc", 1.0, { min: 0.1, max: 10 });
+  const [designWl, setDesignWl] = useURLState("designWl", 550, { min: 1, max: 20000 });
 
   const chartData = useMemo(() => {
     // Window 0.5–1.5 λ₀ (401 points, so λ₀ is a grid point)
@@ -47,11 +47,11 @@ export default function DoubleLayerARPage() {
     <>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <ValidatedNumberInput label="n₁ (outer layer)" value={n1} onChange={setN1} min={0.1} step="0.01" />
-        <ValidatedNumberInput label="n₂ (inner layer)" value={n2} onChange={setN2} min={0.1} step="0.01" />
-        <ValidatedNumberInput label={<>n<sub>substrate</sub></>} value={nSub} onChange={setNSub} min={0.1} step="0.01" />
-        <ValidatedNumberInput label={<>n<sub>incident</sub></>} value={nInc} onChange={setNInc} min={0.1} step="0.01" />
-        <ValidatedNumberInput label="Design λ (nm)" value={designWl} onChange={setDesignWl} min={1} />
+        <ValidatedNumberInput label="n₁ (outer layer)" value={n1} onChange={setN1} min={0.1} max={10} step="0.01" />
+        <ValidatedNumberInput label="n₂ (inner layer)" value={n2} onChange={setN2} min={0.1} max={10} step="0.01" />
+        <ValidatedNumberInput label={<>n<sub>substrate</sub></>} value={nSub} onChange={setNSub} min={0.1} max={10} step="0.01" />
+        <ValidatedNumberInput label={<>n<sub>incident</sub></>} value={nInc} onChange={setNInc} min={0.1} max={10} step="0.01" />
+        <ValidatedNumberInput label="Design λ (nm)" value={designWl} onChange={setDesignWl} min={1} max={20000} />
       </div>
 
       <div className="bg-module rounded p-4 mb-6 space-y-1">

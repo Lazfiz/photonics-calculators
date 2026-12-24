@@ -9,12 +9,12 @@ import { metalDielectricStack, metalDielectricSummary } from "../../../physics/t
 import { stackResponse, type Stack } from "../../../physics/thin-film/transfer-matrix";
 
 export default function MetalDielectricPage() {
-  const [nMetal, setNMetal] = useURLState("nMetal", 0.5, { min: 0 });
-  const [kMetal, setKMetal] = useURLState("kMetal", 3.0, { min: 0.001 });
-  const [nDielectric, setNDielectric] = useURLState("nDielectric", 2.1, { min: 0.1 });
-  const [dDielectric, setDDielectric] = useURLState("dDielectric", 50, { min: 0 });
-  const [dMetal, setDMetal] = useURLState("dMetal", 10, { min: 1 });
-  const [nSub, setNSub] = useURLState("nSub", 1.52, { min: 0.1 });
+  const [nMetal, setNMetal] = useURLState("nMetal", 0.5, { min: 0, max: 100 });
+  const [kMetal, setKMetal] = useURLState("kMetal", 3.0, { min: 0.001, max: 100 });
+  const [nDielectric, setNDielectric] = useURLState("nDielectric", 2.1, { min: 0.1, max: 10 });
+  const [dDielectric, setDDielectric] = useURLState("dDielectric", 50, { min: 0, max: 1e5 });
+  const [dMetal, setDMetal] = useURLState("dMetal", 10, { min: 1, max: 1e5 });
+  const [nSub, setNSub] = useURLState("nSub", 1.52, { min: 0.1, max: 10 });
 
   // Air | dielectric overcoat | metal (n + ik) | substrate
   const stack = useMemo<Stack>(() => metalDielectricStack(nMetal, kMetal, nDielectric, dDielectric * 1e-9, dMetal * 1e-9, nSub), [nMetal, kMetal, nDielectric, dDielectric, dMetal, nSub]);
@@ -45,12 +45,12 @@ export default function MetalDielectricPage() {
     <>
 
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
-        <ValidatedNumberInput label="n (metal, real part)" value={nMetal} onChange={setNMetal} min={0} step="0.05" />
-        <ValidatedNumberInput label="k (metal, extinction coeff)" value={kMetal} onChange={setKMetal} min={0.001} step="0.1" />
-        <ValidatedNumberInput label="n (dielectric)" value={nDielectric} onChange={setNDielectric} min={0.1} step="0.01" />
-        <ValidatedNumberInput label="Dielectric Thickness (nm)" value={dDielectric} onChange={setDDielectric} min={0} step="5" />
-        <ValidatedNumberInput label="Metal Thickness (nm)" value={dMetal} onChange={setDMetal} min={1} step="1" />
-        <ValidatedNumberInput label="n (substrate)" value={nSub} onChange={setNSub} min={0.1} step="0.01" />
+        <ValidatedNumberInput label="n (metal, real part)" value={nMetal} onChange={setNMetal} min={0} max={100} step="0.05" />
+        <ValidatedNumberInput label="k (metal, extinction coeff)" value={kMetal} onChange={setKMetal} min={0.001} max={100} step="0.1" />
+        <ValidatedNumberInput label="n (dielectric)" value={nDielectric} onChange={setNDielectric} min={0.1} max={10} step="0.01" />
+        <ValidatedNumberInput label="Dielectric Thickness (nm)" value={dDielectric} onChange={setDDielectric} min={0} max={1e5} step="5" />
+        <ValidatedNumberInput label="Metal Thickness (nm)" value={dMetal} onChange={setDMetal} min={1} max={1e5} step="1" />
+        <ValidatedNumberInput label="n (substrate)" value={nSub} onChange={setNSub} min={0.1} max={10} step="0.01" />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 mb-8">
