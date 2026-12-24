@@ -264,6 +264,11 @@ import opticalPathLength from "./spectroscopy/optical-path-length";
 import jacquinot from "./spectroscopy/jacquinot";
 import penetrationDepth from "./spectroscopy/penetration-depth";
 import terahertzSpectroscopy from "./spectroscopy/terahertz-spectroscopy";
+import structuredIllumination from "./imaging/structured-illumination";
+import fcs from "./imaging/fcs";
+import expansionMicroscopy from "./imaging/expansion-microscopy";
+import computerGeneratedHolography from "./imaging/computer-generated-holography";
+import lightField from "./imaging/light-field";
 import type { WorkedExample } from "./types";
 
 export const examples: readonly WorkedExample[] = [
@@ -330,6 +335,7 @@ export const examples: readonly WorkedExample[] = [
   retarder, depolarization, muellerMatrix, polymerPolarizer, polarizationScrambling,
   fiberBandwidth, fiberCoupler, fiberLaser, photonicCrystal, wdmCoupler,
   fourierTransform, opticalPathLength, jacquinot, penetrationDepth, terahertzSpectroscopy,
+  structuredIllumination, fcs, expansionMicroscopy, computerGeneratedHolography, lightField,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
