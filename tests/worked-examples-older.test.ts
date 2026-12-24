@@ -81,3 +81,63 @@ test("adaptive optics link: the example says that the Strehl ratio without corre
   const text = told("/free-space-comms/adaptive-optics");
   assert.match(text, /0\.335/);
 });
+
+test("840 nm scanner: the example calls 0.75 mW the power on the cornea, not the exposure limit", () => {
+  // ICNIRP 2013, point source, 10 s and longer: 10 C_A W/m² = 19.05 W/m² over a 7 mm pupil is 0.733 mW, below 0.75 mW.
+  const limit = 10 * 10 ** (0.002 * 140) * Math.PI * 0.0035 ** 2 * 1e3;
+  assert.equal(limit.toFixed(3), "0.733");
+  assert.doesNotMatch(told("/imaging/optical-coherence"), /limit allows 0\.75 mW/);
+});
+
+test("polarizing cube: the quoted transmission is that of five pairs and one more high-index layer", () => {
+  const { sqrt, sin, PI } = Math;
+  /** Transmittance at the design wavelength, where every layer is a quarter wave: M = [0, i/y; iy, 0] for each. */
+  const T = (layers: number[], n0: number, s: number, pol: "s" | "p") => {
+    const y = (n: number) => (pol === "p" ? n / sqrt(1 - (s / n) ** 2) : n * sqrt(1 - (s / n) ** 2));
+    const Y = layers.reduceRight((load, n) => y(n) ** 2 / load, y(n0));
+    return 1 - ((y(n0) - Y) / (y(n0) + Y)) ** 2;
+  };
+  const pairs = Array.from({ length: 5 }, () => [2.35, 1.38]).flat(), s = 1.667 * sin(PI / 4);
+  assert.equal((100 * T(pairs, 1.667, s, "p")).toFixed(1), "98.7");
+  assert.equal((100 * T([...pairs, 2.35], 1.667, s, "p")).toFixed(1), "93.6");
+  const text = told("/polarization/polarizing-beamsplitter");
+  assert.match(text, /93\.6 %/);
+  assert.match(text, /one more layer of TiO₂/);
+});
+
+test("quarter-wave plate: at 650 nm the plate has 13.85 waves, because the birefringence of quartz falls with the wavelength", () => {
+  // G. Ghosh, Opt. Commun. 163, 95 (1999), quartz at room temperature.
+  const no = (l: number) => Math.sqrt(1.28604141 + (1.07044083 * l * l) / (l * l - 0.0100585997) + (1.10202242 * l * l) / (l * l - 100));
+  const ne = (l: number) => Math.sqrt(1.28851804 + (1.09509924 * l * l) / (l * l - 0.0102101864) + (1.15662475 * l * l) / (l * l - 100));
+  const waves = (l: number) => ((ne(l) - no(l)) * 997.3) / l;
+  assert.equal(waves(0.633).toFixed(2), "14.25");
+  assert.equal(waves(0.65).toFixed(2), "13.85");
+  assert.match(told("/polarization/waveplate-order"), /13\.85 waves/);
+});
+
+test("copper sputtering: the example says what a worn ring instead of an even disc would change", () => {
+  // Cosine law on the axis at h: N/(π(h² + R²)) from an even disc of radius R, N h²/(π(h² + R²)²) from a ring of radius R.
+  const perSecond = (0.4 / 1.07 / 1.602176634e-19) * 2.35, solid = (8960 * 6.02214076e23) / 0.063546, s = 0.08 ** 2 + 0.025 ** 2;
+  const disc = perSecond / (Math.PI * s) / solid, ring = (perSecond * 0.08 ** 2) / (Math.PI * s * s) / solid;
+  assert.equal((disc * 1e9).toFixed(2), "2.93");
+  assert.equal((ring * 1e9).toFixed(2), "2.67");
+  const text = told("/thin-film/sputtering-deposition");
+  assert.match(text, /evenly worn/);
+  assert.match(text, /2\.67 nm\/s/);
+});
+
+test("pump diode: the example says that the fast-axis angle is a small-angle estimate, and by how much it is low", () => {
+  // Gaussian near field, 1/e² radius 0.5 µm at 980 nm: I(θ) = exp(−2 (sin θ/s)²), s = λ/(πw), without and with the obliquity factor cos² θ.
+  const s = 0.98 / (Math.PI * 0.5);
+  const fwhm = (power: number) => {
+    let lo = 0, hi = Math.PI / 2;
+    for (let i = 0; i < 60; i++) {
+      const t = (lo + hi) / 2;
+      if (Math.exp(-2 * (Math.sin(t) / s) ** 2) * Math.cos(t) ** power > 0.5) lo = t; else hi = t;
+    }
+    return (2 * lo * 180) / Math.PI;
+  };
+  assert.equal(fwhm(0).toFixed(0), "43");
+  assert.equal(fwhm(2).toFixed(0), "39");
+  assert.match(told("/wave-optics/diode-laser-resonator"), /39° to 43°/);
+});

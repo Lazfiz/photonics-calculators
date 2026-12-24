@@ -8,7 +8,18 @@ import { join } from "node:path";
 
 import { schemas } from "../src/schemas";
 
-const CHECKED = ["laser-safety", "fiber-optics", "free-space-comms", "detectors"];
+const CHECKED = ["laser-safety", "fiber-optics", "free-space-comms", "detectors", "imaging", "spectroscopy", "thin-film", "wave-optics", "polarization", "materials", "spatial-light-modulators"];
+
+/** Fields whose limits differ from the tool's on purpose. */
+const ON_PURPOSE = new Set([
+  // The tool takes a special value (0, or 1e6 for dn/dT) for "as in the table"; the field shows the table's own value.
+  "/materials/color-centers absPeak min", "/materials/color-centers emPeak min",
+  "/materials/heat-capacity cRef min", "/materials/heat-capacity thetaD min", "/materials/heat-capacity density min",
+  "/materials/rare-earth-absorption sigmaA min", "/materials/x-ray-optics density min",
+  "/materials/thermal-conductivity-optics k min", "/materials/thermal-conductivity-optics dndT max",
+  // Two fields: this one is for the water model, which the tool also limits to 268.15–313.15 K; the other has 1–3000 K.
+  "/spectroscopy/terahertz-spectroscopy temperature min", "/spectroscopy/terahertz-spectroscopy temperature max",
+]);
 
 /** Limits in the JSX of the field that sets this input: a number, undefined when absent, NaN for an expression. */
 function fieldLimits(page: string, key: string): { min?: number; max?: number } | null {
@@ -42,8 +53,9 @@ for (const category of CHECKED) {
         if (!limits) continue;
         fields++;
         for (const side of ["min", "max"] as const) {
-          const limit = limits[side];
-          if (!Number.isNaN(limit) && limit !== input[side]) wrong.push(`${schema.href} ${input.key} ${side}: field ${limit}, tool ${input[side]}`);
+          const limit = limits[side], name = `${schema.href} ${input.key} ${side}`;
+          if (ON_PURPOSE.has(name)) continue;
+          if (!Number.isNaN(limit) && limit !== input[side]) wrong.push(`${name}: field ${limit}, tool ${input[side]}`);
         }
       }
     }
