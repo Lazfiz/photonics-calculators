@@ -1,11 +1,11 @@
 /**
  * Adaptive-optics page summary: open-loop, modal (Zernike) and deformable-mirror fitting-limited phase variance and
  * Strehl ratio, plus the stroke a mirror needs. SI in and out (m); variances are in rad². Model tier: textbook.
- * The turbulence formulas live in `free-space-comms/turbulence` (Noll 1976 Δ_J, Hudgin 1977 κ, Parenti & Sasiela 1994
- * Strehl); this module only adds the page's dispatch, so those widely imported modules are not touched.
+ * The turbulence formulas live in `free-space-comms/turbulence` (Noll 1976 Δ_J, Hudgin 1977 κ, Strehl: Parenti & Sasiela 1994
+ * with correction, Fried 1966 without); this module only adds the page's dispatch, so those widely imported modules are not touched.
  */
 import {
-  DM_FITTING_COEFFICIENT, dmFittingVariance, nollResidual, strehlRatio, uncorrectedPhaseVariance,
+  DM_FITTING_COEFFICIENT, dmFittingVariance, longExposureStrehl, nollResidual, strehlRatio, uncorrectedPhaseVariance,
 } from "../free-space-comms/turbulence";
 
 export type DmType = keyof typeof DM_FITTING_COEFFICIENT;
@@ -73,7 +73,7 @@ export function adaptiveOpticsSummary(p: {
     openRms: rms(open),
     modalRms: rms(modal),
     zonalRms: rms(zonal),
-    strehlOpen: strehlRatio(open, dr0, 1),
+    strehlOpen: longExposureStrehl(dr0, 1),
     strehlModal: strehlRatio(modal, dr0, 1),
     strehlZonal: strehlRatio(zonal, dr0, 1),
     zonalCapped: fitting > floor,

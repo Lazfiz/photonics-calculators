@@ -6,7 +6,7 @@ import {
   beamWanderVarianceDiffracting, diversityOutage, diversityThreshold, fieldStopFraction, fieldStopHalfAngle, hardApertureFactor,
   dmFittingVariance, fittingErrorVariance, friedParameter, sphericalFriedParameter, gammaGammaCdf, gammaGammaParameters, greenwoodFrequency, irradianceCorrelation,
   isoplanaticAngle, logIrradianceCorrelation, logIrradianceVariances, lognormalFadeProbability, rytovVariance,
-  scintillationIndex, servoLagVariance, sphericalRytovVariance, strehlRatio, uncorrectedPhaseVariance, weakApertureFactor,
+  longExposureStrehl, scintillationIndex, servoLagVariance, sphericalRytovVariance, strehlRatio, uncorrectedPhaseVariance, weakApertureFactor,
 } from "../src/physics/free-space-comms/turbulence";
 import scintillation from "../src/schemas/free-space-comms/scintillation";
 import { runSchema } from "../src/schemas/run";
@@ -80,11 +80,27 @@ test("adaptive optics: Noll variances, Greenwood servo lag without a D/r₀ fact
   // f_G = 0.427 · 10 m/s / 0.1 m = 42.7 Hz; at f_3dB = f_G the servo variance is 1 rad² for any aperture.
   close(greenwoodFrequency(10, 0.1), 42.7, 1e-12);
   assert.equal(servoLagVariance(42.7, 42.7), 1);
-  // Hand: D = r₀: e^(−1.0299) + (1 − e^(−1.0299))/2 = 0.35704 + 0.32148 = 0.67852.
-  close(strehlRatio(uncorrectedPhaseVariance(1, 1), 1, 1), 0.67852, 1e-4);
-  // D = 100 r₀ uncorrected: the seeing-limited (r₀/D)² ≈ 1e-4, not the Maréchal e^(−22) underflow.
-  close(strehlRatio(uncorrectedPhaseVariance(100, 1), 100, 1), 1 / (1 + 1e4), 1e-9);
+  // Hand, residual 0.134 rad² at D = r₀: e^(−0.134) + (1 − e^(−0.134))/2 = 0.87459 + 0.06270 = 0.93730.
+  close(strehlRatio(0.134, 1, 1), 0.9373, 1e-4);
   assert.equal(strehlRatio(0, 0.5, 1), 1);
+});
+
+test("Strehl ratio without correction: Fried's long-exposure integral", () => {
+  // Independent script (SciPy quad): D/r₀ = 1, 1.274154, 4 and 10.
+  for (const [ratio, expected] of [[1, 0.44474898365910165], [4, 0.052968901894803314], [10, 0.009391414185978119]]) {
+    close(longExposureStrehl(ratio, 1), expected, 1e-11);
+  }
+  assert.equal(longExposureStrehl(1, Infinity), 1);
+  close(longExposureStrehl(1e-3, 1), 1, 2e-5);
+  // D ≫ r₀: 8 ∫₀^∞ t exp(−3.44 t^(5/3)) dt = (24/5) Γ(6/5) 3.44^(−6/5) = 1.000683 times (r₀/D)²; Fried defined r₀ to make it 1.
+  close(longExposureStrehl(1e5, 1) * 1e10, 1.000683, 2e-5);
+  assert.ok(Number.isNaN(longExposureStrehl(-1, 1)) && Number.isNaN(longExposureStrehl(1, 0)));
+  // A loop that corrects nothing leaves this value, and a loop never makes it worse.
+  for (const ratio of [0.1, 1, 10, 1000]) {
+    const open = uncorrectedPhaseVariance(ratio, 1), none = longExposureStrehl(ratio, 1);
+    assert.equal(strehlRatio(open, ratio, 1), none);
+    for (const share of [0.99, 0.5, 0.1]) assert.ok(strehlRatio(share * open, ratio, 1) >= none, `D/r₀ ${ratio}, ${share}`);
+  }
 });
 
 test("adaptive optics: a slow loop's residual is capped at the open-loop variance (|1 − H|² ≤ 1)", () => {

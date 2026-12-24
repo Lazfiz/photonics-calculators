@@ -82,13 +82,34 @@ export function facetShare(R1: number, R2: number): number {
 }
 
 /**
- * Far field of a Gaussian near field of 1/e² intensity radius w: 1/e² half-angle θ₀ = atan(λ/(πw)) and full width at
- * half maximum √(2 ln 2) θ₀ (paraxial; it underestimates the divergence when w approaches λ).
+ * Far-field intensity at the angle θ from the facet normal, 1 at θ = 0: cos²θ e^(−a sin²θ), a = 2(πw/λ)², for a Gaussian
+ * near field of 1/e² intensity radius w. The first Rayleigh–Sommerfeld integral is exact for a given field in the facet
+ * plane; far away it is cos θ times the Fourier transform of that field at the spatial frequency sin θ/λ (J. W. Goodman,
+ * Introduction to Fourier Optics, 3rd ed., ch. 3). No small-angle approximation: for w ≫ λ it tends to the
+ * paraxial e^(−2θ²/θ₀²), θ₀ = λ/(πw), and for w ≪ λ to cos²θ, 90° wide.
  */
+export function gaussianFarFieldIntensity(lambda: number, w: number, angle: number): number {
+  if (!(lambda > 0 && w > 0 && Math.abs(angle) <= Math.PI / 2)) return NaN;
+  return Math.cos(angle) ** 2 * Math.exp(-2 * ((Math.PI * w * Math.sin(angle)) / lambda) ** 2);
+}
+
+/** Half-angle at which `gaussianFarFieldIntensity` is e^(−drop): a s − ln(1 − s) = drop for s = sin²θ, by Newton's method. */
+function farFieldAngle(a: number, drop: number): number {
+  // The left side is convex and rises with s, and both starting values lie above the root, so the steps fall monotonically onto it.
+  let s = Math.min(drop / a, -Math.expm1(-drop));
+  for (let i = 0; i < 60; i++) {
+    const step = (a * s - Math.log1p(-s) - drop) / (a + 1 / (1 - s));
+    s -= step;
+    if (Math.abs(step) <= 1e-15 * s) break;
+  }
+  return Math.asin(Math.sqrt(s));
+}
+
+/** 1/e² half-angle and full width at half maximum (rad) of `gaussianFarFieldIntensity`; NaN unless λ > 0 and w > 0. */
 export function gaussianFarField(lambda: number, w: number): { halfAngle: number; fwhm: number } {
   if (!(lambda > 0 && w > 0)) return { halfAngle: NaN, fwhm: NaN };
-  const halfAngle = Math.atan(lambda / (Math.PI * w));
-  return { halfAngle, fwhm: Math.sqrt(2 * Math.LN2) * halfAngle };
+  const a = 2 * ((Math.PI * w) / lambda) ** 2;
+  return { halfAngle: farFieldAngle(a, 2), fwhm: 2 * farFieldAngle(a, Math.LN2) };
 }
 
 /** Longitudinal mode spacing λ²/(2 n_g L), m. */

@@ -6,8 +6,8 @@ import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import { c } from "../../../physics/constants";
 import {
-  differentialEfficiency, facetShare, gaussianFarField, logGainCarrierDensity, MAX_LOG_GAIN_RATIO, mirrorLoss, modeSpacing, radiativeShare, recombinationRate,
-  slopeEfficiency, thresholdCurrent, thresholdModalGain,
+  differentialEfficiency, facetShare, gaussianFarField, gaussianFarFieldIntensity, logGainCarrierDensity, MAX_LOG_GAIN_RATIO, mirrorLoss, modeSpacing,
+  radiativeShare, recombinationRate, slopeEfficiency, thresholdCurrent, thresholdModalGain,
 } from "../../../physics/wave-optics/diode-laser";
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
@@ -91,16 +91,11 @@ export default function DiodeLaserResonatorPage() {
     { name: "This cavity", color: "#facc15", showPoints: true, points: Number.isFinite(iTh) ? [{ x: round6(L * 1e6), y: round6(iTh * 1e3) }] : [] },
   ];
 
-  const farField = (half: number) =>
-    Number.isFinite(half)
-      ? Array.from({ length: 181 }, (_, i) => {
-          const t = (-90 + i) / DEG;
-          return { x: -90 + i, y: round6(Math.exp((-2 * t * t) / (half * half))) };
-        })
-      : [];
+  const farField = (radius: number) =>
+    Array.from({ length: 181 }, (_, i) => ({ x: -90 + i, y: round6(gaussianFarFieldIntensity(lambda, radius, (-90 + i) / DEG)) }));
   const farSeries = [
-    { name: "Fast axis (⊥)", color: "#60a5fa", points: farField(fast.halfAngle) },
-    { name: "Slow axis (∥)", color: "#fbbf24", points: farField(slow.halfAngle) },
+    { name: "Fast axis (⊥)", color: "#60a5fa", points: farField(wPerp) },
+    { name: "Slow axis (∥)", color: "#fbbf24", points: farField(wPar) },
   ];
 
   return (
@@ -154,8 +149,9 @@ export default function DiodeLaserResonatorPage() {
       <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>Γg_th = α_i + ln(1/(R₁R₂))/(2L); g = g₀ ln(N/N_tr) gives N_th = N_tr e^(g_th/g₀).</p>
         <p>I_th = qwdL(AN_th + BN_th² + CN_th³)/η_i; above threshold P = η_d(hc/qλ)(I − I_th), η_d = η_i α_m/(α_i + α_m).</p>
-        <p>Front share (1 − R₂)√R₁/((1 − R₂)√R₁ + (1 − R₁)√R₂). Far field of a Gaussian near field: θ₀ = atan(λ/πw), FWHM = √(2 ln 2) θ₀;
-          for w⊥ below λ it underestimates the true fast-axis divergence.</p>
+        <p>Front share (1 − R₂)√R₁/((1 − R₂)√R₁ + (1 − R₁)√R₂). Far field of a Gaussian near field:
+          I(θ) = cos²θ exp(−2(πw sin θ/λ)²), the Rayleigh–Sommerfeld integral without a small-angle approximation. The facet is taken
+          as flat and wide, and the change of its reflectance with angle is left out.</p>
         <p>Default material: g₀ = 1200/cm, N_tr = 1.8 × 10¹⁸ cm⁻³, B = 10⁻¹⁰ cm³/s and C = 3.5 × 10⁻³⁰ cm⁶/s from the InGaAs/GaAs
           quantum-well laser model of De Koninck et al. (2025, Suppl. Table 1; g₀ after Tsvid et al. 2008, who measured
           dg/d ln J = 1130/cm at 0.98 µm, a current-density form; B and C after Strand et al. 1995); A = 4 × 10⁸/s and

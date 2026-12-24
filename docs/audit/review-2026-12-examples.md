@@ -4,9 +4,9 @@ The first 30 examples of this check are described in pull request #405. This lis
 each: every quoted number is recomputed in a separate Python script (numpy/scipy) from the physics, not from the site's
 code; every sentence with a physical claim is tested; counts and yes/no values are looked at for stray decimals; the
 limits of each page field are compared with those of its tool. No formula, golden value, tolerance or reference is
-changed; those are listed as open questions. Tests: `tests/worked-examples-older.test.ts`, `tests/page-field-limits.test.ts`.
+changed in the review itself; the three formulas in question were changed afterwards, see below. Tests: `tests/worked-examples-older.test.ts`, `tests/page-field-limits.test.ts`.
 
-| Category | Examples | Faults found and fixed | Open questions |
+| Category | Examples | Faults found and fixed | Formula in question, no. |
 |---|---|---|---|
 | Laser safety | 26 | 1 text (bare diode: did not say that the cornea, not the retina, sets the optical density of 4.50); 96 page fields without the upper limit of their tool | none |
 | Fibre optics | 31 | 1 text (splice: the losses of offset and tilt "alone" are those of two standard fibres; the parts don't add up to the total and the text now says why); 44 page fields without the limits of their tool | none |
@@ -20,19 +20,34 @@ changed; those are listed as open questions. Tests: `tests/worked-examples-older
 | Materials | 21 | none | none |
 | Spatial light modulators | 4 | none | none |
 
-## Open questions for the owner
+## Formulas changed after this review
 
-1. **Strehl ratio without correction** (`strehlRatio` in `src/physics/free-space-comms/turbulence.ts`, used on
-   /free-space-comms/adaptive-optics and /imaging/adaptive-optics). The formula e^(−σ²) + (1 − e^(−σ²))/(1 + (D/r₀)²) is
-   made for corrected light. With the full uncorrected variance it reads high near D/r₀ = 1: 0.514 at D/r₀ = 1.27, where
-   the mean over Kolmogorov turbulence (the telescope's MTF times exp(−3.44 (x D/r₀)^(5/3)), Fried 1966) is 0.335; at
-   D/r₀ = 1 it is 0.679 against 0.445. Using that integral for the uncorrected value would change `strehlNoAo` and
-   `aoImprovement` in the reference checks and one assertion in `tests/fso-turbulence.test.ts`. Until then the example
-   says that the value is too high and gives the integral.
-2. **Far-field angle of a laser diode** (`gaussianFarField` in the wave-optics physics, used on
-   /wave-optics/diode-laser-resonator). The width at half maximum is √(2 ln 2) · atan(λ/(πw)), which its comment calls
-   paraxial. For w = 0.5 µm at 980 nm it gives 37.6°. The far field of the same Gaussian, exp(−2 (πw sin θ/λ)²), is 43.1°
-   wide, or 39.1° with the obliquity factor cos² θ. A change would alter `fastFwhm` and `slowFwhm` in the reference check.
+The owner agreed to all three. Reference values that changed are given as old → new; the new ones were also computed by a separate
+script (SciPy).
+
+1. **Strehl ratio without correction** (/free-space-comms/adaptive-optics, /imaging/adaptive-optics). The formula
+   e^(−σ²) + (1 − e^(−σ²))/(1 + (D/r₀)²) is made for corrected light and read high without correction. The uncorrected value is
+   now Fried's long-exposure integral (the telescope's MTF times exp(−3.44 (x D/r₀)^(5/3)), Fried 1966), `longExposureStrehl`.
+   - D/r₀ = 1.27 (link page, defaults): 0.5135 → 0.3354, and the improvement by adaptive optics 1.911 → 2.926.
+   - D/r₀ = 2.29 (link page, second reference case): 0.1748 → 0.1408.
+   - D/r₀ = 10 (imaging page, defaults): 0.00990 → 0.00939.
+   - A loop that corrects nothing now gives the uncorrected value too, with a note. The corrected values are unchanged; the pages say
+     that they read high when little is corrected.
+2. **Far-field angle of a laser diode** (/wave-optics/diode-laser-resonator). The width was √(2 ln 2) · atan(λ/(πw)), a small-angle
+   form. It is now that of cos²θ exp(−2 (πw sin θ/λ)²), the Rayleigh–Sommerfeld integral for a Gaussian field in the facet plane.
+   - Fast axis, w = 0.5 µm at 980 nm: 37.63° → 39.07°. Without the factor cos²θ it would be 43.1°; the integral has the factor, and a
+     direct sum over the near field in `tests/wave-optics-laser-resonators-b.test.ts` confirms it.
+   - Slow axis, w = 2 µm: 10.44° → 10.47°.
+3. **Microbending loss** (/fiber-optics/micro-bend). The radiation was a set of plane waves, as if the fibre had no core. It is now the
+   field of the step fibre itself.
+   - Λ = 0.5 mm, A = 20 nm (defaults): 1.171 → 2.643 dB/m (0.2697 → 0.6086 per metre).
+   - Λ = 0.2 mm, A = 20 nm: 6.921 → 0.3266 dB/m.
+   - The third reference case moved from Λ = 0.1 mm to 0.3 mm (536.8 dB over 100 m at A = 50 nm): at 0.1 mm the new loss is close to a
+     zero, where the wave has a node at the core boundary, and a value there tests little. For the same reason the 1310 nm case in
+     `tests/fiber-micro-bend-summary.test.ts` moved from 0.1 mm to 0.2 mm.
+   - Checks: the same loss worked out in the frame of the bent fibre (0.3 % apart at 0.5 mm, 5 % at 0.2 mm), and the sum over all periods
+     against the loss of a sharp kink, (k n θ)²⟨x²⟩ (0.1 %).
+   - Petermann's Gaussian-mode formula stays on the page for comparison, with its values unchanged.
 
 ## Notes
 

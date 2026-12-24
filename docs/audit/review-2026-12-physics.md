@@ -76,5 +76,5 @@ The page checks 1 and 3R first, so a beam above the Class 3B limit could come ou
 | bend-insensitive | Factor 2.7 at a large radius | The elasto-optic radius factor is about 1.25 from the glass data, 1.28 in the fit of Schermer and Cole. The page states the first |
 | confocal-pin-hole | 0.3 % | 0.886 in Wilhelm's formula against its rounded 0.88 |
 | confocal pages, adaptive-optics | 0.1–0.2 % | Interpolated tables; rounded values in Noll's table |
-| diode-laser-resonator | 0.6 % at a small near field | Full width as √(2 ln 2) times the 1/e² angle, a small-angle form the page states |
+| diode-laser-resonator | 0.6 % at a small near field | Full width as √(2 ln 2) times the 1/e² angle, a small-angle form the page states (replaced since, see review-2026-12-examples.md) |
 | electron-spectroscopy | 0.14 % | 95 % depth as ln 20 = 2.996 times the attenuation length, against 3 |

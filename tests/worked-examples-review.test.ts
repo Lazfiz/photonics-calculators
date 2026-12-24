@@ -7,9 +7,7 @@ import { join } from "node:path";
 
 import { findExample } from "../src/examples";
 import { formatNumber, runExample } from "../src/examples/run";
-import { sinusoidalMicrobendLoss, criticalPeriod } from "../src/physics/fiber-optics/microbend";
-import { lp01Mode, vNumber } from "../src/physics/fiber-optics/macro-bending-loss";
-import { besselJ, besselK, besselY } from "../src/physics/math";
+import { gaussianMicrobendLoss, sinusoidalMicrobendLoss } from "../src/physics/fiber-optics/microbend";
 import { incoherentLosslessFaces } from "../src/physics/thin-film/edge-filter";
 import { stackReflectance } from "../src/examples/quarter-waves";
 import { findSchema } from "../src/schemas";
@@ -66,35 +64,12 @@ test("wide bandpass: the example says that a ripple dips below one half inside t
   assert.match(text, /dips just below one half/);
 });
 
-/**
- * Loss (1/m) of LP01 on f = A sin(2πz/Λ) with the radiation field of the fibre itself: the displaced core boundary is a
- * source ½k²NA²Aψ(a)cos φ at r = a, answered by J₁(κr) inside and the outgoing H₁(γr) outside. The page uses plane waves
- * in the cladding, as if the core were absent. (A curvature source and a beam propagation gave the same within 5 %.)
- */
-function lossWithCore(f: { a: number; n1: number; NA: number }, lambda: number, A: number, period: number): number {
-  const { a, n1, NA } = f, k = (2 * Math.PI) / lambda, { U, W } = lp01Mode(vNumber(f, lambda));
-  const n2 = Math.sqrt(n1 ** 2 - NA ** 2), beta = Math.sqrt((k * n1) ** 2 - (U / a) ** 2), b = beta - (2 * Math.PI) / period;
-  const g = Math.sqrt((k * n2) ** 2 - b * b), q = Math.sqrt((k * n1) ** 2 - b * b);
-  const slope = (F: (n: 0 | 1, x: number) => number, x: number) => F(0, x) - F(1, x) / x; // of the order-1 function
-  const ratio = (q * slope(besselJ, q * a)) / besselJ(1, q * a);
-  const re = g * slope(besselJ, g * a) - ratio * besselJ(1, g * a), im = g * slope(besselY, g * a) - ratio * besselY(1, g * a);
-  // ψ = J₀(Ur/a)/J₀(U) in the core, K₀(Wr/a)/K₀(W) outside: 1 at r = a.
-  const j = besselJ(1, U) / besselJ(0, U), m = besselK(1, W) / besselK(0, W);
-  const norm = Math.PI * a * a * (1 + j * j + m * m - 1);
-  return (2 * (0.5 * k * k * NA * NA * A) ** 2) / (re * re + im * im) / (beta * norm);
-}
-
-test("microbend: the plane-wave loss against the loss with the core in the radiation field, as the page states it", () => {
+test("microbend: the step-fibre loss against Petermann's formula, as the page states it", () => {
   const smf = { a: 4.1e-6, n1: 1.4494, NA: 0.1246 }, lambda = 1550e-9;
-  const ratio = (mm: number) => lossWithCore(smf, lambda, 20e-9, mm * 1e-3) / sinusoidalMicrobendLoss(smf, lambda, 20e-9, mm * 1e-3);
-  assert.ok(criticalPeriod(smf, lambda) > 0.65e-3);
-  assert.ok(Math.abs(ratio(0.5) - 2.26) < 0.02, `0.5 mm: ${ratio(0.5)}`);
-  assert.ok(Math.abs(ratio(0.6) - 4.14) < 0.04, `0.6 mm: ${ratio(0.6)}`);
-  assert.ok(Math.abs(1 / ratio(0.2) - 21.2) < 0.3, `0.2 mm: ${1 / ratio(0.2)}`);
-  const page = pageSource("/fiber-optics/micro-bend").replace(/\s+/g, " ");
-  assert.match(page, /2\.3 times higher at Λ = 0\.5 mm/);
-  assert.match(page, /21 times lower at 0\.2 mm/);
-  assert.match(told("/fiber-optics/micro-bend").text, /order of magnitude/);
+  const ratio = (mm: number) => gaussianMicrobendLoss(smf, lambda, 20e-9, mm * 1e-3) / sinusoidalMicrobendLoss(smf, lambda, 20e-9, mm * 1e-3);
+  assert.ok(Math.abs(1 / ratio(0.5) - 4.18) < 0.02, `0.5 mm: ${1 / ratio(0.5)}`);
+  assert.ok(Math.abs(ratio(0.2) - 33.2) < 0.2, `0.2 mm: ${ratio(0.2)}`);
+  assert.match(pageSource("/fiber-optics/micro-bend").replace(/\s+/g, " "), /4 times too low at Λ = 0\.5 mm and 33 times too high at 0\.2 mm/);
 });
 
 // 1e300 in these fields reached the formulas and printed "Infinity fs²" and "NaN fs"; the tool on the same page refuses it.
