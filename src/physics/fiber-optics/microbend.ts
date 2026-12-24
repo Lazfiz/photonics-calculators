@@ -25,6 +25,8 @@
  * short periods, where the field's tail at r = a dominates. tests/fiber-microbend checks both against
  * quadrature and the Gaussian coupling normalization against Marcuse's small-angle tilt loss (π n w θ/λ)²
  * (Bell Syst. Tech. J. 56, 703 (1977)).
+ * Accuracy: the plane waves ignore the core. With the radiation field of the step fibre itself (tests/worked-examples-review)
+ * the first-order loss of a standard fibre at 1550 nm is 4.1× higher at Λ = 0.6 mm, 2.3× higher at 0.5 mm and 21× lower at 0.2 mm.
  * Not included: discrete cladding modes (real spectra show resonances near Λc), the coating, random
  * deformation spectra, and the elasto-optic correction.
  */

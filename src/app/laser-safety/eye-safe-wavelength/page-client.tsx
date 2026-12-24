@@ -18,10 +18,10 @@ const LASERS: readonly [number, string][] = [
 const RULE_NAMES: Record<PulseRule, string> = { 1: "single pulse", 2: "average", 3: "C_P" };
 
 export default function EyeSafeWavelengthPage() {
-  const [pulseEnergy, setPulseEnergy] = useURLState("pulseEnergy", 100, { min: 0 }); // mJ
+  const [pulseEnergy, setPulseEnergy] = useURLState("pulseEnergy", 100, { min: 0, max: 1e12 }); // mJ
   const [pulseWidth, setPulseWidth] = useURLState("pulseWidth", 10, { min: 1e-4, max: 3e13 }); // ns
-  const [beamDiam, setBeamDiam] = useURLState("beamDiam", 5, { min: 0.01 }); // mm, 1/e²
-  const [prfRaw, setPrf] = useURLState("prf", 10, { min: 0 }); // Hz, 0 = one pulse
+  const [beamDiam, setBeamDiam] = useURLState("beamDiam", 5, { min: 0.01, max: 1e4 }); // mm, 1/e²
+  const [prfRaw, setPrf] = useURLState("prf", 10, { min: 0, max: 1e15 }); // Hz, 0 = one pulse
   const [exposureRaw, setExposure] = useURLState("exposureTime", 10, { min: 1e-13, max: 30000 }); // s
 
   // ICNIRP 2013 eye limits and repetitive-pulse rules: src/physics/laser-safety/pulse-train.ts. SI inside.
@@ -48,10 +48,10 @@ export default function EyeSafeWavelengthPage() {
     <>
       <LaserSafetyDisclaimer />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 mb-8">
-        <ValidatedNumberInput label="Pulse Energy (mJ)" value={pulseEnergy} onChange={setPulseEnergy} min={0} step="any" />
+        <ValidatedNumberInput label="Pulse Energy (mJ)" value={pulseEnergy} onChange={setPulseEnergy} min={0} max={1e12} step="any" />
         <ValidatedNumberInput label="Pulse Width (ns)" value={pulseWidth} onChange={setPulseWidth} min={1e-4} max={3e13} step="any" />
-        <ValidatedNumberInput label="Beam Diameter, 1/e² (mm)" value={beamDiam} onChange={setBeamDiam} min={0.01} step="any" />
-        <ValidatedNumberInput label="Repetition rate (Hz, 0 = one pulse)" value={prfRaw} onChange={setPrf} min={0} step="any" />
+        <ValidatedNumberInput label="Beam Diameter, 1/e² (mm)" value={beamDiam} onChange={setBeamDiam} min={0.01} max={1e4} step="any" />
+        <ValidatedNumberInput label="Repetition rate (Hz, 0 = one pulse)" value={prfRaw} onChange={setPrf} min={0} max={1e15} step="any" />
         <ValidatedNumberInput label="Exposure time (s)" value={exposureRaw} onChange={setExposure} min={1e-13} max={30000} step="any" />
       </div>
       {overlap ? <p className="text-signal mb-4">The pulses overlap (repetition rate × pulse width above 1), so only one pulse is evaluated.</p> : null}

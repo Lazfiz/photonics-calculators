@@ -9,8 +9,8 @@ import { gtiGdd, gtiGroupDelay, gtiPhase, gtiRoundTripPhase } from "../../../phy
 
 export default function GiresTournoisPage() {
   const [reflectivity, setReflectivity] = useURLState("reflectivity", 0.7, { min: 0.01, max: 0.99 });
-  const [thickness, setThickness] = useURLState("thickness", 500, { min: 0 }); // nm
-  const [n, setN] = useURLState("n", 2.3, { min: 1 }); // refractive index of coating
+  const [thickness, setThickness] = useURLState("thickness", 500, { min: 0, max: 1e6 }); // nm
+  const [n, setN] = useURLState("n", 2.3, { min: 1, max: 10 }); // refractive index of coating
   const [wavelength, setWavelength] = useURLState("wavelength", 1550, { min: 100, max: 20000 }); // nm center
   const [bandwidth, setBandwidth] = useURLState("bandwidth", 100, { min: 0.1, max: 20000 }); // nm range to plot
 
@@ -88,8 +88,8 @@ export default function GiresTournoisPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
         <ValidatedNumberInput label="Front Surface R₁" value={reflectivity} onChange={setReflectivity} min={0.01} max={0.99} step="0.01" />
-        <ValidatedNumberInput label="Coating Thickness (nm)" value={thickness} onChange={setThickness} min={0} />
-        <ValidatedNumberInput label="Refractive Index n" value={n} onChange={setN} min={1} step="0.01" />
+        <ValidatedNumberInput label="Coating Thickness (nm)" value={thickness} onChange={setThickness} min={0} max={1e6} />
+        <ValidatedNumberInput label="Refractive Index n" value={n} onChange={setN} min={1} max={10} step="0.01" />
         <ValidatedNumberInput label="Center λ (nm)" value={wavelength} onChange={setWavelength} min={100} max={20000} />
         <ValidatedNumberInput label="Plot Bandwidth (nm)" value={bandwidth} onChange={setBandwidth} min={0.1} max={20000} />
       </div>

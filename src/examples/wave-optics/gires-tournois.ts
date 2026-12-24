@@ -10,11 +10,13 @@ export default defineExample({
   inputs: { reflectivity: 0.25, thickness: 3240, n: 1.45, wavelength: 800 },
   results: ["gdd", "groupDelay", "roundTripTime"],
   steps(c) {
+    // sech² pulse: Δν·Δt = (2 ln(1 + √2)/π)² = 0.315, Δλ = Δν λ²/c.
+    const width = ((((2 * Math.log(1 + Math.SQRT2)) / Math.PI) ** 2 / 200e-15) * 800e-9 ** 2 / c0) * 1e9;
     return [
       `Light circles in the spacer for ${c.output("roundTripTime")} per round trip. How long it stays depends on how close its wavelength is to resonance.`,
       `At 800 nm the slope of that delay gives ${c.output("gdd")}. With the 200 fs² of the laser, the sum per round trip is ${c.value(200 + c.out("gdd"), "fs²")}, which is negative as needed.`,
       "The value holds only near 800 nm. 20 nm of spacer thickness more or less already changes it by a factor of two, so the mirror is tuned by a slight tilt.",
-      "A wavelength shift of 5 nm has the same effect. A 200 fs pulse is about 5 nm wide and still fits, but shorter pulses need chirped mirrors.",
+      `A wavelength shift of 5 nm has the same effect. A soliton pulse of 200 fs is only ${c.value(width, "nm", 2)} wide and still fits, but shorter pulses need chirped mirrors.`,
     ];
   },
   check(c) {
