@@ -44,6 +44,11 @@ checks simple textbook limits.
 
 `tests/extreme-mixes.test.ts` keeps a smaller sweep of all calculators with fixed seeds, and a test for each finding.
 
+X1 was then measured in Chromium. With the page as in the table above, a keystroke in a long lossy fibre still blocked the page for
+up to 0.46 s, and up to 1.9 s with the processor slowed four times, as on a phone. The spectrum of such a fibre is now computed with
+segments that grow as the pump decays. A keystroke takes at most 0.20 s and 0.94 s in the same worst case, and 40–50 ms and 160–210 ms
+for the first case of the table. The curve is within 0.04 dB of the full result in 360 random cases; the numbers above the chart don't change.
+
 No default, reference value, golden value or tolerance changed. X2 is the one place where a tool answer at ordinary inputs
 changes: from a number to no value, as the page already had it.
 

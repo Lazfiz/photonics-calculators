@@ -146,23 +146,49 @@ export function fwmNetGain(gamma: number, pumpPower: number, deltaBeta: number, 
     : fwmSignalGain(gamma * pumpPower, deltaBeta, length);
 }
 
-/** Segments per spectrum point: 201 points of a long lossy fibre then cost about as much as four full evolutions. */
-export const FWM_SPECTRUM_STEPS = 2e4;
+/** Segments of fwmLossyEvolution up to which a spectrum point uses it as it is. */
+export const FWM_SPECTRUM_STEPS = 2000;
+
+/**
+ * Net signal gain of a lossy fibre for a chart, with segments that grow as the pump decays: h ∝ e^(αz/3) keeps the error
+ * per segment, ∝ γP(z)h(αh)², the same along the fibre. fwmLossyEvolution's equal segments spend most of a long fibre
+ * where no pump is left. P is its mean over the segment; γP₀L(αh)² ≤ 1e-3 at the input.
+ */
+function fwmChartGain(gamma: number, pumpPower: number, deltaBeta: number, alpha: number, length: number): number {
+  const gP0 = gamma * pumpPower;
+  const end = -Math.expm1((-alpha * length) / 3); // x = 1 − e^(−αz/3) at z = L, in equal steps
+  const steps = Math.ceil(Math.min(5000, 300 + 3 * end * Math.sqrt((gP0 * length) / 1e-3)));
+  let sr = 1, si = 0, ir = 0, ii = 0; // as in fwmLossyEvolution
+  let z = 0, left = 1; // P/P₀ = (1 − x)³
+  for (let s = 1; s <= steps; s++) {
+    const rest = 1 - (end * s) / steps;
+    const zNext = s === steps ? length : (-3 / alpha) * Math.log(rest);
+    const h = zNext - z, leftNext = rest ** 3;
+    const gP = (gP0 * (left - leftNext)) / (alpha * h);
+    const k2 = (deltaBeta + 2 * gP) / 2, g2 = gP * gP - k2 * k2, g = Math.sqrt(Math.abs(g2));
+    const C = g2 > 0 ? Math.cosh(g * h) : Math.cos(g * h);
+    const S = g === 0 ? h : (g2 > 0 ? Math.sinh(g * h) : Math.sin(g * h)) / g;
+    const a = k2 * S, c = gP * S;
+    [sr, si, ir, ii] = [C * sr - a * si - c * ii, C * si + a * sr + c * ir, c * si + C * ir + a * ii, -c * sr + C * ii - a * ir];
+    if (!Number.isFinite(sr)) return NaN; // the gain overflows
+    z = zNext;
+    left = leftNext;
+  }
+  return (sr * sr + si * si) * Math.exp(-alpha * length);
+}
 
 /**
  * Net signal gain at 401 detunings from −span to +span (rad/s) for the page's chart. The gain is even in Ω, so half is
- * computed. A lossy fibre that needs more than FWM_SPECTRUM_STEPS segments is integrated with that many, which moves
- * the curve by less than 0.05 dB (tests); below that the values are fwmNetGain's.
+ * computed. A lossy fibre that needs more than FWM_SPECTRUM_STEPS segments goes through fwmChartGain, within 0.05 dB of
+ * the full result (tests); below that the values are fwmNetGain's.
  */
 export function fwmGainSpectrum(
   gamma: number, pumpPower: number, beta2: number, beta4: number, alpha: number, length: number, span: number,
 ): { omega: number; gain: number }[] {
-  const half = Array.from({ length: 201 }, (_, i) => {
-    const mismatch = fwmLinearMismatch(beta2, (i / 200) * span, beta4);
-    return alpha > 0
-      ? fwmLossyEvolution(gamma, pumpPower, mismatch, alpha, length, 1, FWM_SPECTRUM_STEPS).at(-1)?.gain ?? NaN
-      : fwmNetGain(gamma, pumpPower, mismatch, alpha, length);
-  });
+  const needed = alpha > 0 ? fwmLossySteps(gamma, pumpPower, alpha, length) : 0;
+  const pointGain = needed > FWM_SPECTRUM_STEPS && needed <= MAX_LOSSY_STEPS ? fwmChartGain : fwmNetGain;
+  const half = Array.from({ length: 201 }, (_, i) =>
+    pointGain(gamma, pumpPower, fwmLinearMismatch(beta2, (i / 200) * span, beta4), alpha, length));
   return Array.from({ length: 401 }, (_, i) => ({ omega: ((i - 200) / 200) * span, gain: half[Math.abs(i - 200)] }));
 }
 
