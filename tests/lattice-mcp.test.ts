@@ -119,6 +119,17 @@ test("Lattice MCP: bands takes a honeycomb of rods, and a tool that knows round 
   assert.match(slab.content[0].text, /one round rod or hole per cell/);
 });
 
+test("Lattice MCP: design_crystal finds the printed widest TM gap, and also searches square rods and the honeycomb", async () => {
+  // MPB's Python tutorial, "Maximizing the First TM Gap": hexagonal rods, eps 12, r = 0.176a, gap 48.6252611051049 %.
+  const result = await call("design_crystal", { wavelength_m: 1.55e-6, eps_material: 12, polarisation: "TM" });
+  assert.notEqual(result.isError, true, result.content[0].text);
+  const crystals = result.structuredContent.crystals as { lattice: string; kind: string; radius_over_a: number; gap_midgap_percent: number; in_each_cell?: string }[];
+  const [best] = crystals;
+  assert.deepEqual([best.lattice, best.kind, best.in_each_cell], ["hex", "rods", undefined]);
+  assert.ok(Math.abs(best.radius_over_a - 0.176) < 0.02 && Math.abs(best.gap_midgap_percent - 48.63) < 0.3, JSON.stringify(best));
+  for (const shape of ["square", "honeycomb"]) assert.ok(crystals.some((c) => c.in_each_cell === shape && c.kind === "rods"), shape);
+});
+
 /** Runs `fn` with the Resend env set and `fetch` replaced; returns the bodies posted to it. */
 async function withResend(fn: () => Promise<void>) {
   const saved = { fetch: globalThis.fetch, key: process.env.RESEND_API_KEY, to: process.env.REPORT_TO_EMAIL };
