@@ -104,6 +104,7 @@ export default defineSchema({
         probePhotonEnergy: hc_eV_nm / (si.probeWavelength * 1e9),
       },
       warnings,
+      reasons: { deltaTOverT: "ΔT/T = 10^(−ΔA) − 1 overflows: a change this large is far outside the linear excited-fraction estimate." },
     };
   },
   checks: [

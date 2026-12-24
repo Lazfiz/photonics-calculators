@@ -1,4 +1,4 @@
-import { DOPANT_PRESETS } from "../../physics/fiber-optics/doped-fiber-gain";
+import { DOPANT_PRESETS, energyCreatedWarning } from "../../physics/fiber-optics/doped-fiber-gain";
 import { ASE_WARNING_GAIN_DB, rareEarthSpec, rareEarthSummary } from "../../physics/fiber-optics/rare-earth-doped";
 import { defineSchema } from "../types";
 
@@ -68,6 +68,8 @@ export default defineSchema({
     else if (Number.isFinite(s.gain) && s.gain > ASE_WARNING_GAIN_DB) {
       warnings.push(`Above ≈ ${ASE_WARNING_GAIN_DB} dB, amplified spontaneous emission (not modelled) would saturate the gain; real EDFAs stay lower.`);
     }
+    const energyCreated = guided ? energyCreatedWarning(s.powerOutOverIn) : null;
+    if (energyCreated) warnings.push(energyCreated);
     return {
       values: {
         ionDensity: s.N, NA: s.NA, V: s.V, cutoff: s.cutoff, overlapPump: s.gp, overlapSignal: s.gs,

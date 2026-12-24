@@ -7,7 +7,7 @@
  */
 import {
   DOPANT_PRESETS, absorptionDbPerM, amplifier, coreOverlap, fullInversionGainDb, intrinsicSaturationPower,
-  ionDensityFromWtPpm, twoLevelAt, type Beam, type DopantPreset, type DopedFiber,
+  ionDensityFromWtPpm, powerOutOverIn, twoLevelAt, type Beam, type DopantPreset, type DopedFiber,
 } from "./doped-fiber-gain";
 import { lp11CutoffWavelength, vNumber, type StepIndexFiber } from "./macro-bending-loss";
 import { numericalAperture } from "./step-index-modes";
@@ -112,11 +112,14 @@ export interface RareEarthSummary {
   /** Signal gain and noise figure, dB. */
   gain: number;
   nf: number;
+  /** Signal and pump power out over the power put in. */
+  powerOutOverIn: number;
 }
 
 export function rareEarthSummary(s: RareEarthSpec): RareEarthSummary {
   const { N, NA, guide, gp, gs, fiber, beams } = setup(s);
-  const amp = amplifier(fiber, beams(s.pump), s.L, 1);
+  const input = beams(s.pump);
+  const amp = amplifier(fiber, input, s.L, 1);
   const alphaP = absorptionDbPerM(gp, s.sigmaAPump, N);
   return {
     N, NA, gp, gs, alphaP,
@@ -129,6 +132,7 @@ export function rareEarthSummary(s: RareEarthSpec): RareEarthSummary {
     fullInv: fullInversionGainDb(gs, s.sigmaESignal, N, s.L),
     gain: dB(amp.gain),
     nf: dB(amp.noiseFigure),
+    powerOutOverIn: powerOutOverIn(input, amp.powers),
   };
 }
 

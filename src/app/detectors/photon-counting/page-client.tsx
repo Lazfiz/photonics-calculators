@@ -4,6 +4,7 @@ import ChartPanel from "../../../components/chart-panel";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
+import { countRatePair } from "../../../lib/count-rate";
 import { photonCountingSummary } from "../../../physics/detectors/photon-counting";
 import { poissonPmf } from "../../../physics/math";
 
@@ -58,7 +59,7 @@ export default function PhotonCountingPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
         <ResultCard label="SNR per Interval √μ" value={`${snr.toFixed(1)} (${snrDb.toFixed(1)} dB)`} />
         <ResultCard label="Relative Error 1/√μ" value={`${(100 / snr).toFixed(2)}%`} />
-        <ResultCard label="Dead Time Loss" value={`${(loss * 100).toFixed(1)}%`} subtext={`recorded ${(measured / 1e6).toFixed(3)} of ${(countRate / 1e6).toFixed(3)} Mcps`} />
+        <ResultCard label="Dead Time Loss" value={`${(loss * 100).toFixed(1)}%`} subtext={`recorded ${countRatePair(measured, countRate)}`} />
         <ResultCard label={`Corrected-Rate SNR in ${integrationTime} s`} value={correctedSnr >= 1e4 ? correctedSnr.toExponential(3) : correctedSnr.toFixed(1)} subtext={`√N, N = ${recordedCounts.toExponential(3)} recorded`} />
       </div>
 

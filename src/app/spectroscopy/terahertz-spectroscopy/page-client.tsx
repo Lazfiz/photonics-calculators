@@ -5,7 +5,7 @@ import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import { c, h, k_B, q } from "../../../physics/constants";
-import { extractIndex, terahertzPoint, type TerahertzSample } from "../../../physics/spectroscopy/terahertz";
+import { extractIndex, SLAB_ABOVE_UNITY, terahertzPoint, type TerahertzSample } from "../../../physics/spectroscopy/terahertz";
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 const fmt = (x: number, digits = 4) => (Number.isFinite(x) ? x.toPrecision(digits) : "—");
@@ -95,6 +95,7 @@ export default function TerahertzSpectroscopyPage() {
         </>}
       </div>
       {extrapolated && <p className="mb-4 text-sm text-signal">The water model is fitted below 1 THz; above about 2 THz the intermolecular modes (5.3 THz) take over, so values there are extrapolated.</p>}
+      {p.t.magnitude > 1 && <p role="status" className="mb-4 text-sm text-signal">{SLAB_ABOVE_UNITY}</p>}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
         <ResultCard label={`n + iκ at ${fmt(fProbe, 3)} THz`} value={`${fmt(p.nk.re, 4)} + ${fmt(p.nk.im, 3)}i`} subtext={`ε = ñ²; time delay (n − 1)d/c = ${fmt(delay * 1e12, 4)} ps`} />

@@ -58,6 +58,7 @@ export default defineSchema({
       reasons.qpmPeriod = noIdler;
       reasons.pumpFractionDrawn = noIdler;
     }
+    if (valid && !Number.isFinite(r.qpmPeriod)) reasons.qpmPeriod = "Δk = 0: these indices are already phase matched, so no QPM period is needed.";
     if (valid && !(peakPower > 0)) {
       const noPump = "With no pump power the fraction of the pump drawn is undefined.";
       warnings.push(noPump);

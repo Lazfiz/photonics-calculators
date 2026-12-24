@@ -75,6 +75,13 @@ export default function CoatingStressPage() {
         <ResultCard label={`Curvature, ${numLayers} layers`} value={`${fmtKappa(kappaN)} m⁻¹`} subtext={`R = ${fmtRadius(kappaN)}, ${shape(kappaN)}`} />
       </div>
 
+      {1 / Math.abs(kappaN) < tSub * 1e-3 && (
+        <p className="text-sm text-signal mb-6" role="status">
+          The radius of curvature is smaller than the substrate is thick: no plate bends that far, so
+          Stoney&apos;s equation no longer applies and the curvature has no meaning.
+        </p>
+      )}
+
       {thicknessRatio > 0.05 && (
         <p className="text-sm text-signal mb-6">
           The coating is {(thicknessRatio * 100).toPrecision(2)}{" "}% as thick as the substrate. Stoney&apos;s equation assumes

@@ -1,4 +1,4 @@
-import { sroModel, walkOffApertureLength } from "../../physics/wave-optics/optical-parametric-oscillator";
+import { farAboveThresholdNote, sroModel, walkOffApertureLength } from "../../physics/wave-optics/optical-parametric-oscillator";
 import { qpmPeriod } from "../../physics/wave-optics/three-wave";
 import { defineSchema } from "../types";
 
@@ -59,6 +59,8 @@ export default defineSchema({
         warnings.push(gainOverflow);
         reasons.singlePassGain = gainOverflow;
       }
+      const farAbove = farAboveThresholdNote(pumpPower / r.Pth);
+      if (farAbove) warnings.push(farAbove);
       if (r.dk === 0) {
         const phaseMatched = "Δk = 0: these indices are already phase matched, so no QPM period is needed.";
         warnings.push(phaseMatched);

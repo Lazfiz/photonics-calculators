@@ -1,4 +1,4 @@
-import { stressMeasurement } from "../../physics/thin-film/stoney";
+import { stressMeasurement, stressRangeWarnings } from "../../physics/thin-film/stoney";
 import { defineSchema } from "../types";
 
 const STONEY = "Stoney G. G. (1909). The tension of metallic films deposited by electrolysis. Proc. R. Soc. Lond. A 82, 172–175, " +
@@ -50,6 +50,7 @@ export default defineSchema({
     if (r.thicknessRatio >= 0.1) {
       warnings.push("t_f/t_s ≥ 0.1: Stoney assumes a film much thinner than the substrate, so the stress is only approximate.");
     }
+    warnings.push(...stressRangeWarnings(bow, i.radius, r.strain));
     return { values: r, warnings };
   },
   checks: [

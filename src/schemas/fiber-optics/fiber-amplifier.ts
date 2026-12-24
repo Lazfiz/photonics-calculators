@@ -1,4 +1,4 @@
-import { amplifierSummary } from "../../physics/fiber-optics/doped-fiber-gain";
+import { amplifierSummary, energyCreatedWarning } from "../../physics/fiber-optics/doped-fiber-gain";
 import { defineSchema } from "../types";
 
 const SIGMA = 1e-25;
@@ -50,6 +50,8 @@ export default defineSchema({
       : "The signal is fully absorbed: no finite gain or noise figure.";
     const lost = !Number.isFinite(r.gainDb) || !Number.isFinite(r.noiseFigureDb);
     if (r.gainDb > 25) warnings.push("ASE self-saturation is not modelled; the real gain is lower above about 20–25 dB.");
+    const energyCreated = energyCreatedWarning(r.powerOutOverIn);
+    if (energyCreated) warnings.push(energyCreated);
     const noSaturation = "Both signal cross-sections are zero: the signal doesn't interact with the ions, so no saturation power exists.";
     if (si.sigmaASignal + si.sigmaESignal === 0) warnings.push(noSaturation);
     const reasons: Partial<Record<"gain" | "outputPower" | "noiseFigure" | "saturationPower", string>> = {};

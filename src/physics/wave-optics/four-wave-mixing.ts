@@ -75,6 +75,15 @@ export function fwmPhaseMatchedDetuning(beta2: number, gammaP: number, beta4 = 0
   return positive.length ? Math.sqrt(Math.min(...positive)) : NaN;
 }
 
+/** Most segments fwmLossyEvolution integrates over. */
+const MAX_LOSSY_STEPS = 1e6;
+
+/** Segments fwmLossyEvolution needs: αh ≤ 0.01 and γP₀L(αh)² ≤ 1e-5. */
+export function fwmLossySteps(gamma: number, pumpPower: number, alpha: number, length: number): number {
+  const aL = alpha * length;
+  return Math.max(aL / 0.01, aL * Math.sqrt((gamma * pumpPower * length) / 1e-5), 1);
+}
+
 export interface FwmLossyPoint {
   /** Position z, m. */
   z: number;
@@ -94,14 +103,16 @@ export interface FwmLossyPoint {
  * so the step count depends on αL and γP₀L, not on Δβ. Segments keep αh ≤ 0.01 and γP₀L(αh)² ≤ 1e-5 (relative error
  * ≲ 1e-6 against a converged run, tests). |b| = |B|, so the gains need no phase. `samples` points are returned, the last at z = L; empty for
  * invalid input or more than 10⁶ segments (αL in the thousands: the signal is gone). At α = 0 it is fwmSignalGain.
+ * `maxSteps` caps the segments for a chart; the error grows with the square of the segment length.
  */
-export function fwmLossyEvolution(gamma: number, pumpPower: number, deltaBeta: number, alpha: number, length: number, samples = 1): FwmLossyPoint[] {
+export function fwmLossyEvolution(
+  gamma: number, pumpPower: number, deltaBeta: number, alpha: number, length: number, samples = 1, maxSteps = Infinity,
+): FwmLossyPoint[] {
   if (!(gamma >= 0 && pumpPower >= 0 && Number.isFinite(deltaBeta) && alpha >= 0 && length > 0 && samples >= 1)) return [];
   const gP0 = gamma * pumpPower;
-  const aL = alpha * length;
-  const needed = Math.max(aL / 0.01, aL * Math.sqrt((gP0 * length) / 1e-5), 1);
-  const per = Math.max(1, Math.ceil(needed / samples));
-  if (per * samples > 1e6) return [];
+  const needed = fwmLossySteps(gamma, pumpPower, alpha, length);
+  if (Math.max(1, Math.ceil(needed / samples)) * samples > MAX_LOSSY_STEPS) return [];
+  const per = Math.max(1, Math.ceil(Math.min(needed, maxSteps) / samples));
   const steps = per * samples;
   const h = length / steps;
   // (b_s, conj b_i) as [Re b_s, Im b_s, Re b_i*, Im b_i*].
@@ -133,6 +144,36 @@ export function fwmNetGain(gamma: number, pumpPower: number, deltaBeta: number, 
   return alpha > 0
     ? fwmLossyEvolution(gamma, pumpPower, deltaBeta, alpha, length).at(-1)?.gain ?? NaN
     : fwmSignalGain(gamma * pumpPower, deltaBeta, length);
+}
+
+/** Segments per spectrum point: 201 points of a long lossy fibre then cost about as much as four full evolutions. */
+export const FWM_SPECTRUM_STEPS = 2e4;
+
+/**
+ * Net signal gain at 401 detunings from −span to +span (rad/s) for the page's chart. The gain is even in Ω, so half is
+ * computed. A lossy fibre that needs more than FWM_SPECTRUM_STEPS segments is integrated with that many, which moves
+ * the curve by less than 0.05 dB (tests); below that the values are fwmNetGain's.
+ */
+export function fwmGainSpectrum(
+  gamma: number, pumpPower: number, beta2: number, beta4: number, alpha: number, length: number, span: number,
+): { omega: number; gain: number }[] {
+  const half = Array.from({ length: 201 }, (_, i) => {
+    const mismatch = fwmLinearMismatch(beta2, (i / 200) * span, beta4);
+    return alpha > 0
+      ? fwmLossyEvolution(gamma, pumpPower, mismatch, alpha, length, 1, FWM_SPECTRUM_STEPS).at(-1)?.gain ?? NaN
+      : fwmNetGain(gamma, pumpPower, mismatch, alpha, length);
+  });
+  return Array.from({ length: 401 }, (_, i) => ({ omega: ((i - 200) / 200) * span, gain: half[Math.abs(i - 200)] }));
+}
+
+/** Why the lossy or lossless gain has no value: loss, step limit or overflow. */
+export function fwmNoGainReason(gamma: number, pumpPower: number, alpha: number, length: number): string {
+  const aL = alpha * length;
+  if (aL > 700) return `The fiber loss αL = ${aL.toPrecision(3)} nepers is beyond floating point: nothing measurable reaches the output.`;
+  if (alpha > 0 && fwmLossySteps(gamma, pumpPower, alpha, length) > MAX_LOSSY_STEPS) {
+    return `The fiber loss αL = ${aL.toPrecision(3)} nepers together with γP_pL = ${(gamma * pumpPower * length).toPrecision(3)} rad needs more than 10⁶ integration steps: no gain is computed.`;
+  }
+  return "The gain overflows: the pump would be depleted long before this.";
 }
 
 export interface FwmInput {
@@ -169,7 +210,7 @@ export interface FwmSummary {
   gainCoefficient: number;
   /** Detuning of the κ = 0 gain peak, rad/s (NaN if none). */
   peakDetuning: number;
-  /** Gain at that peak, linear (net, with loss, when α > 0). */
+  /** Gain at that peak, linear (net, with loss, when α > 0); NaN without a peak. */
   peakGain: number;
   /** Wavelength shift of the peak on the long side, m. */
   peakShift: number;
@@ -196,7 +237,7 @@ export function fwmSummary(p: FwmInput): FwmSummary {
     ? NaN
     : lossy ? (lossyEnd ? (lambdaSignal / lambdaI) * lossyEnd.idler * Ps : NaN) : fwmIdlerPower(gain, Ps, lambdaSignal, lambdaI);
   const peakDetuning = fwmPhaseMatchedDetuning(beta2, gammaP, beta4);
-  const peakGain = lossy ? fwmNetGain(gamma, Pp, fwmLinearMismatch(beta2, peakDetuning, beta4), alpha, L) : Math.cosh(gammaP * L) ** 2;
+  const peakGain = !Number.isFinite(peakDetuning) ? NaN : lossy ? fwmNetGain(gamma, Pp, fwmLinearMismatch(beta2, peakDetuning, beta4), alpha, L) : Math.cosh(gammaP * L) ** 2;
   // 1/λ = 1/λ_p − Ω/(2πc) on the long-wavelength side.
   const peakShift = 1 / (1 / lambdaPump - peakDetuning / (2 * Math.PI * c)) - lambdaPump;
   const unattenuated = lossy ? Math.exp(alpha * L) : 1;

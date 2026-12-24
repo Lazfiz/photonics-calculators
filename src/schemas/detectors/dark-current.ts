@@ -30,7 +30,11 @@ export default defineSchema({
       values: {
         dcAtMin: r.dcAtMin, dcAtMax: r.dcAtMax, ratio: r.ratio, crossoverTemp: r.crossoverTemp, siGenTd: r.siGenTd, siDiffTd: r.siDiffTd,
       },
-      reasons: { crossoverTemp: "Without read noise (σ_r = 0) the dark shot noise never meets it, so there is no crossover temperature." },
+      reasons: {
+        crossoverTemp: readNoise > 0
+          ? "The doubling law puts the crossover below absolute zero: the dark shot noise stays above the read noise at every temperature the law describes."
+          : "Without read noise (σ_r = 0) the dark shot noise never meets it, so there is no crossover temperature.",
+      },
     };
   },
   checks: [

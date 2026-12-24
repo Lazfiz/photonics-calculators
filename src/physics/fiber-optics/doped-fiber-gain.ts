@@ -304,6 +304,21 @@ export interface AmplifierSpec {
   readonly tau: number;
 }
 
+/**
+ * Total power out over total power in. The two-level equations conserve photons, not energy, so inputs that move photons
+ * to the shorter of the two wavelengths come out above 1. A real amplifier can't do that.
+ */
+export function powerOutOverIn(beams: readonly Beam[], powersOut: readonly number[]): number {
+  return powersOut.reduce((s, p) => s + p, 0) / beams.reduce((s, b) => s + b.power, 0);
+}
+
+/** The warning when powerOutOverIn is above 1, or null. */
+export function energyCreatedWarning(outOverIn: number): string | null {
+  return outOverIn > 1 + 1e-6
+    ? `The signal and the leftover pump carry ${outOverIn.toPrecision(4)} times more power than enters: these cross-sections move photons to the shorter of the two wavelengths, which a real amplifier can't do. Check both wavelengths and the cross-sections.`
+    : null;
+}
+
 /** Results of {@link amplifierSummary}; gains and the noise figure in dB, powers in W, absorption in dB/m. */
 export interface AmplifierSummary {
   readonly gainDb: number;
@@ -316,6 +331,8 @@ export interface AmplifierSummary {
   readonly signalSaturationPower: number;
   readonly n2In: number;
   readonly n2Out: number;
+  /** Signal and pump power out over the power put in. */
+  readonly powerOutOverIn: number;
 }
 
 /** The amplifier page's headline numbers: gain, output, noise figure, absorption, saturation power and inversion. */
@@ -338,5 +355,6 @@ export function amplifierSummary(s: AmplifierSpec): AmplifierSummary {
     signalSaturationPower: intrinsicSaturationPower(s.signalLambda, fiber.area, s.overlapSignal, s.sigmaASignal, s.sigmaESignal, s.tau),
     n2In: twoLevelAt(fiber, beams, 0).inversion,
     n2Out: twoLevelAt(fiber, beams, s.length).inversion,
+    powerOutOverIn: powerOutOverIn(beams, amp.powers),
   };
 }

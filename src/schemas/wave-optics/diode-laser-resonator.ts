@@ -69,6 +69,14 @@ export default defineSchema({
       const closed = "Both facets reflect everything: no light leaves, so neither facet has a share of the output.";
       warnings.push(closed);
       reasons = { ...reasons, frontShare: closed };
+      if (!Number.isFinite(etaD)) {
+        const lossless = "No mirror loss and no internal loss: every photon stays in the cavity, so the output efficiencies are undefined.";
+        reasons = { ...reasons, differentialEfficiency: lossless, slopeEfficiency: lossless };
+      }
+    }
+    if (Number.isFinite(nTh) && !(recombinationRate(nTh, p.A, p.B, p.C) > 0)) {
+      const noDecay = "With A, B and C all 0 the carriers never recombine: the lifetime is infinite and the radiative share is undefined.";
+      reasons = { ...reasons, carrierLifetime: noDecay, radiativeShare: noDecay };
     }
     return {
       values: {

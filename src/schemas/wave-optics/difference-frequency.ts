@@ -42,6 +42,7 @@ export default defineSchema({
       reasons.qpmPeriod = noIdler;
       reasons.gainLength = noIdler;
     }
+    if (valid && !Number.isFinite(r.qpmPeriod)) reasons.qpmPeriod = "Δk = 0: these indices are already phase matched, so no QPM period is needed.";
     if (valid && !Number.isFinite(r.normalizedEfficiency)) {
       const noPower = "With no pump or no signal power the normalised efficiency P_i/(P_pP_s) is undefined.";
       warnings.push(noPower);

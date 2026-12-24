@@ -93,6 +93,7 @@ export default defineSchema({
       reasons: invalid
         ? Object.fromEntries(outputKeys.map((key) => [key, invalid]))
         : {
+            taperRatio: "The pull thins the waist to a diameter below the floating-point range (d₀e^(−x/(2L₀)) for α = 0): the taper ratio is not finite, and no fibre survives this.",
             transitionDiameter: noTransition,
             waistNeff: noWaistMode,
             decayLength: noWaistMode,

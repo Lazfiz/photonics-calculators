@@ -5,7 +5,7 @@ import ChartPanel from "../../../components/chart-panel";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import {
-  DOPANT_PRESETS, amplifierSummary, twoLevelAt,
+  DOPANT_PRESETS, amplifierSummary, energyCreatedWarning, twoLevelAt,
   type Beam, type DopedFiber,
 } from "../../../physics/fiber-optics/doped-fiber-gain";
 
@@ -117,6 +117,7 @@ export default function FiberAmplifierCalculator() {
       pSat: r.signalSaturationPower * 1e3,
       n2In: r.n2In,
       n2Out: r.n2Out,
+      energyCreated: energyCreatedWarning(r.powerOutOverIn),
     };
   }, [L, pump_mW, signal_dBm, N, r_um, gp, gs, lp_nm, ls_nm, sap, sep, sas, ses, tau_ms]);
 
@@ -190,6 +191,10 @@ export default function FiberAmplifierCalculator() {
         <Card label="Best Length (0–3L)" value={charts.atEdge ? `≥ ${charts.bestLength.toPrecision(3)} m` : show(charts.bestGain, () => `${charts.bestLength.toPrecision(3)} m`)}
           sub={charts.atEdge ? "gain still rising at 3L: the pump is not used up" : show(charts.bestGain, () => `${charts.bestGain.toFixed(2)} dB at this pump`)} tone="text-legend" />
       </div>
+
+      {calc.energyCreated && (
+        <div role="alert" className="bg-signal/10 border border-signal/50 text-legend rounded-lg p-3 mb-8 text-sm">{calc.energyCreated}</div>
+      )}
 
       {calc.gain > 25 && (
         <div role="alert" className="bg-signal/10 border border-signal/50 text-legend rounded-lg p-3 mb-8 text-sm">

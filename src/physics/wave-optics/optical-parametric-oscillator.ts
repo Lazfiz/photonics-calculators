@@ -179,6 +179,13 @@ export interface SroResult {
   singlePassGain: number;
 }
 
+/** Note on the single-pass gain when the pump is more than ten times above threshold; null below that. */
+export function farAboveThresholdNote(thresholdRatio: number): string | null {
+  return thresholdRatio > 10 && Number.isFinite(thresholdRatio)
+    ? `The pump is ${thresholdRatio.toPrecision(3)} times above threshold. The single-pass gain is the value for a weak signal: in a running oscillator the pump depletes until the gain equals the round-trip loss.`
+    : null;
+}
+
 /**
  * The SRO page's results in SI: crystal length L (m), pump power (W), pump and signal radius w (m), walk-off angle ρ (rad),
  * round-trip signal power loss α (0–1).
