@@ -100,7 +100,7 @@ export default function ThermalEvaporationPage() {
         <ValidatedNumberInput label="Substrate radius (cm)" value={substrateRadius} onChange={setSubstrateRadius} min={0} max={500} step="1" />
         <ValidatedNumberInput label="Evaporation coefficient α" value={alpha} onChange={setAlpha} min={0.001} max={1} step="0.1" />
         <ValidatedNumberInput label="Chamber pressure (Torr)" value={chamberPressure} onChange={setChamberPressure} min={1e-12} max={1000} step="any" />
-        <ValidatedNumberInput label="Substrate temperature (°C)" value={substrateTemp} onChange={setSubstrateTemp} min={-273.15} max={3000} step="10" />
+        <ValidatedNumberInput label="Substrate temperature (°C)" value={substrateTemp} onChange={setSubstrateTemp} min={-T0_CELSIUS} max={3000} step="10" />
       </div>
 
       <p className="text-legend-3 mb-6 text-xs">
