@@ -15,9 +15,9 @@ const MAX_GAP_UM = 5;
 export default function ConnectorInsertionLossPage() {
   const [ilGradeRaw, setIlGrade] = useURLState("ilGrade", "C");
   const [rlGradeRaw, setRlGrade] = useURLState("rlGrade", "2");
-  const [numConnectors, setNumConnectors] = useURLState("numConnectors", 4, { min: 1 });
-  const [fiberCoreDiam, setFiberCoreDiam] = useURLState("fiberCoreDiam", 10.4, { min: 1 }); // µm MFD (G.652 ≈ 10.4 at 1550 nm)
-  const [lateralOffset, setLateralOffset] = useURLState("lateralOffset", 0.3, { min: 0 }); // µm
+  const [numConnectors, setNumConnectors] = useURLState("numConnectors", 4, { min: 1, max: 1000 });
+  const [fiberCoreDiam, setFiberCoreDiam] = useURLState("fiberCoreDiam", 10.4, { min: 1, max: 30 }); // µm MFD (G.652 ≈ 10.4 at 1550 nm)
+  const [lateralOffset, setLateralOffset] = useURLState("lateralOffset", 0.3, { min: 0, max: 20 }); // µm
   const [angularMisalign, setAngularMisalign] = useURLState("angularMisalign", 0.3, { min: 0, max: 29 }); // degrees
   const [gapDistance, setGapDistance] = useURLState("gapDistance", 0.05, { min: 0, max: MAX_GAP_UM }); // µm
   const [refractiveIndex, setRefractiveIndex] = useURLState("refractiveIndex", 1.447, { min: 1, max: 2 }); // fibre phase index (SMF-28 at 1550 nm; 1.4682 is its group index)
@@ -81,11 +81,11 @@ export default function ConnectorInsertionLossPage() {
             ))}
           </select>
         </label>
-        <ValidatedNumberInput label="Number of Connections" value={numConnectors} onChange={setNumConnectors} min={1} step="1" />
-        <ValidatedNumberInput label="Lateral Offset (µm)" value={lateralOffset} onChange={setLateralOffset} min={0} step="0.05" />
+        <ValidatedNumberInput label="Number of Connections" value={numConnectors} onChange={setNumConnectors} min={1} max={1000} step="1" />
+        <ValidatedNumberInput label="Lateral Offset (µm)" value={lateralOffset} onChange={setLateralOffset} min={0} max={20} step="0.05" />
         <ValidatedNumberInput label="Angular Misalign (°)" value={angularMisalign} onChange={setAngularMisalign} min={0} max={29} step="0.1" />
         <ValidatedNumberInput label="End-face Gap (µm, ≤ 5)" value={gapDistance} onChange={setGapDistance} min={0} max={MAX_GAP_UM} step="0.01" />
-        <ValidatedNumberInput label="MFD (µm)" value={fiberCoreDiam} onChange={setFiberCoreDiam} min={1} step="0.1" />
+        <ValidatedNumberInput label="MFD (µm)" value={fiberCoreDiam} onChange={setFiberCoreDiam} min={1} max={30} step="0.1" />
         <ValidatedNumberInput label="Fibre Phase Index" value={refractiveIndex} onChange={setRefractiveIndex} min={1} max={2} step="0.001" />
         <ValidatedNumberInput label="Gap Medium Index" value={gapIndex} onChange={setGapIndex} min={1} max={2} step="0.01" />
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelength} onChange={setWavelength} min={200} max={5000} step="1" />

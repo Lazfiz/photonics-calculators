@@ -20,11 +20,11 @@ const fmt = (v: number, digits: number, unit: string) =>
 export default function ChromaticDispersionPage() {
   const [S0, setS0] = useURLState("dispersionSlope", 0.092, { min: 0.01, max: 0.2 }); // ps/(nm²·km), G.652 maximum
   const [lambda0, setLambda0] = useURLState("zeroDispWavelength", 1310, { min: 1200, max: 1700 }); // nm
-  const [length, setLength] = useURLState("length", 80, { min: 0.001 }); // km
+  const [length, setLength] = useURLState("length", 80, { min: 0.001, max: 1e4 }); // km
   const [wavelength, setWavelength] = useURLState("wavelength", 1550, { min: 1260, max: 1625 }); // nm
-  const [sigmaLambda, setSigmaLambda] = useURLState("sourceLineWidth", 0.1, { min: 0 }); // nm, rms
-  const [pulseFwhm, setPulseFwhm] = useURLState("pulseWidth", 50, { min: 0.01 }); // ps
-  const [bitRate, setBitRate] = useURLState("bitRate", 1, { min: 0.001 }); // Gb/s
+  const [sigmaLambda, setSigmaLambda] = useURLState("sourceLineWidth", 0.1, { min: 0, max: 100 }); // nm, rms
+  const [pulseFwhm, setPulseFwhm] = useURLState("pulseWidth", 50, { min: 0.01, max: 1e5 }); // ps
+  const [bitRate, setBitRate] = useURLState("bitRate", 1, { min: 0.001, max: 1000 }); // Gb/s
 
   const valid = S0 > 0 && lambda0 > 0 && length > 0 && wavelength >= 1260 && wavelength <= 1625 && sigmaLambda >= 0 && pulseFwhm > 0 && bitRate > 0;
 
@@ -76,10 +76,10 @@ export default function ChromaticDispersionPage() {
         <ValidatedNumberInput label="Zero-Dispersion Wavelength λ₀ (nm)" value={lambda0} onChange={setLambda0} min={1200} max={1700} step="1" />
         <ValidatedNumberInput label="Zero-Dispersion Slope S₀ (ps/nm²/km)" value={S0} onChange={setS0} min={0.01} max={0.2} step="0.001" />
         <ValidatedNumberInput label="Operating Wavelength (nm)" value={wavelength} onChange={setWavelength} min={1260} max={1625} step="1" />
-        <ValidatedNumberInput label="Fiber Length (km)" value={length} onChange={setLength} min={0.001} step="1" />
-        <ValidatedNumberInput label="Source rms Spectral Width σ_λ (nm)" value={sigmaLambda} onChange={setSigmaLambda} min={0} step="0.01" />
-        <ValidatedNumberInput label="Input Pulse FWHM (ps)" value={pulseFwhm} onChange={setPulseFwhm} min={0.01} step="1" />
-        <ValidatedNumberInput label="Bit Rate (Gb/s)" value={bitRate} onChange={setBitRate} min={0.001} step="1" />
+        <ValidatedNumberInput label="Fiber Length (km)" value={length} onChange={setLength} min={0.001} max={1e4} step="1" />
+        <ValidatedNumberInput label="Source rms Spectral Width σ_λ (nm)" value={sigmaLambda} onChange={setSigmaLambda} min={0} max={100} step="0.01" />
+        <ValidatedNumberInput label="Input Pulse FWHM (ps)" value={pulseFwhm} onChange={setPulseFwhm} min={0.01} max={1e5} step="1" />
+        <ValidatedNumberInput label="Bit Rate (Gb/s)" value={bitRate} onChange={setBitRate} min={0.001} max={1000} step="1" />
       </div>
 
       {(lambda0 < 1300 || lambda0 > 1324) && (
