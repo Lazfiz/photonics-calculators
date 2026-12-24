@@ -13,6 +13,7 @@ export default defineExample({
       `The tightest bend has a radius of ${c.value(c.out("minBendRadius") / 1000, "m")}. A single bend like that would be harmless.`,
       `The regular period is the problem. Below ${c.output("Lc")} it couples light from the core into the cladding.`,
       `The loss is ${c.output("dBPerMetre")}, or ${c.output("total")} over ten metres. That is as much as several kilometres of the same fibre.`,
+      "The calculator lets the light escape as if the fibre had no core. Close below the critical period this makes the loss two to four times too low, so read it as an order of magnitude.",
       "The loss grows with the square of the push: 10 nm would cost four times as much. A soft layer under the fibre, or a mesh with a period above the critical one, avoids it.",
     ];
   },

@@ -131,7 +131,9 @@ export default function MicroBendPage() {
             core boundary dominates. The Gaussian coupling reproduces Marcuse&apos;s tilt loss (π n w θ/λ)² for a sharp kink.
           </p>
           <p>
-            Textbook approximation for one weak, infinitely long sinusoidal deformation; real profiles are rounded, so the step-index field overstates the loss at very short periods. Real cables have random deformation spectra, and the discrete
+            Textbook approximation for one weak, infinitely long sinusoidal deformation. The plane waves ignore the core, which changes the
+            radiation field next to it. With the core included, first-order theory gives a loss 2.3 times higher at Λ = 0.5 mm, 4 times higher at
+            0.6 mm and 21 times lower at 0.2 mm (default fibre), so read the result as an order of magnitude. Real cables have random deformation spectra, and the discrete
             cladding modes give resonances near Λc that this continuum model smooths out. No elasto-optic correction.
           </p>
         </div>

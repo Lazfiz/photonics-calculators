@@ -654,7 +654,7 @@ export const fiberOptics: CalculatorEntry[] = [
     lede: "Microbending loss of a single-mode fiber with a sinusoidal axis deformation, from first-order coupled-mode theory, and the critical period beyond which it vanishes.",
     keywords: ["Microbending Loss"],
     tier: "textbook",
-    modelNote: "First-order coupling of the exact step-index LP01 (closed-form Hankel transform) to plane-wave radiation modes for one weak sinusoid; Gaussian mode shown too. Not modelled: random spectra, cladding modes, elasto-optics.",
+    modelNote: "First-order coupling of the exact step-index LP01 (closed-form Hankel transform) to plane-wave radiation modes for one weak sinusoid; Gaussian mode shown too. The plane waves ignore the core: an order of magnitude. Not modelled: random spectra, cladding modes, elasto-optics.",
     references: [
       {
         citation: "Petermann K. (1976). Microbending loss in monomode fibres. Electron. Lett. 12, 107–109. Plane-wave radiation-mode microbending theory (Gaussian mode).",
