@@ -1,3 +1,4 @@
+import { hc_eV_nm } from "../../physics/constants";
 import { defineExample } from "../types";
 
 export default defineExample({
@@ -16,7 +17,7 @@ export default defineExample({
     ];
   },
   check(c) {
-    const limit = 850 / 1239.84;
+    const limit = 850 / hc_eV_nm;
     return {
       text:
         `The limit for one electron per photon at 850 nm is 850/1239.84 = ${c.value(limit, "A/W")}. The data sheet lies at ${c.value((100 * 0.62) / limit, "%")} of it. A promise of 0.72 A/W would have been wrong.`,

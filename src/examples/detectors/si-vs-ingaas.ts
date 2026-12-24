@@ -1,3 +1,4 @@
+import { hc_eV_nm, q } from "../../physics/constants";
 import { defineExample } from "../types";
 
 export default defineExample({
@@ -17,8 +18,8 @@ export default defineExample({
     ];
   },
   check(c) {
-    const r = (qe: number) => ((qe / 100) * 1064) / 1239.84;
-    const q = 1.602177e-19, I = c.out("ingaasResponsivity") * 1e-8;
+    const r = (qe: number) => ((qe / 100) * 1064) / hc_eV_nm;
+    const I = c.out("ingaasResponsivity") * 1e-8;
     const noise = Math.sqrt(1e-12 ** 2 * 1e6 + 2 * q * (I + c.out("ingaasDark")) * 1e6);
     return {
       text:

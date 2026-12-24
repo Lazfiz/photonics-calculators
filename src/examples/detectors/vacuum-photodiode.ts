@@ -1,3 +1,4 @@
+import { hc_eV_nm, m_e, q } from "../../physics/constants";
 import { defineExample } from "../types";
 
 export default defineExample({
@@ -17,12 +18,12 @@ export default defineExample({
     ];
   },
   check(c) {
-    const v = Math.sqrt((2 * 1.602177e-19 * 2500) / 9.10938e-31), t = (2 * 3e-3) / v;
+    const v = Math.sqrt((2 * q * 2500) / m_e), t = (2 * 3e-3) / v;
     return {
       text:
         `At the anode an electron has 2500 eV and flies at ${c.value(v, "m/s")}. It starts at rest, so its average speed is half of that, and 3 mm take ${c.value(t * 1e12, "ps")}. ` +
-        `Light of 266 nm carries ${c.value(1239.84 / 266, "eV")}, enough for the threshold of 3.5 eV.`,
-      pass: Math.abs((t * 1e12) / c.out("transitTime") - 1) < 1e-3 && 1239.84 / 266 > 3.5,
+        `Light of 266 nm carries ${c.value(hc_eV_nm / 266, "eV")}, enough for the threshold of 3.5 eV.`,
+      pass: Math.abs((t * 1e12) / c.out("transitTime") - 1) < 1e-3 && hc_eV_nm / 266 > 3.5,
     };
   },
 });

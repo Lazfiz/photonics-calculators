@@ -1,3 +1,4 @@
+import { N_A, c as lightSpeed, h } from "../../physics/constants";
 import { defineExample } from "../types";
 
 export default defineExample({
@@ -17,7 +18,7 @@ export default defineExample({
     ];
   },
   check(c) {
-    const photons = 200e-6 / ((6.62607e-34 * 2.99792e8) / 400e-9), sigma = (Math.LN10 * 1e4 * 1000) / 6.02214e23;
+    const photons = 200e-6 / ((h * lightSpeed) / 400e-9), sigma = (Math.LN10 * 1e4 * 1000) / N_A;
     const front = photons * sigma, mean = (front * (1 - 10 ** -0.3)) / (0.3 * Math.LN10);
     const bleach = -0.5 * mean * 1000;
     return {

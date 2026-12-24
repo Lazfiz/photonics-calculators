@@ -1,3 +1,4 @@
+import { k_B_eV } from "../../physics/constants";
 import { defineExample } from "../types";
 
 export default defineExample({
@@ -18,7 +19,7 @@ export default defineExample({
   },
   check(c) {
     const gap = (T: number) => 1.17 - (4.73e-4 * T * T) / (T + 636);
-    const ni = (T: number) => T ** 1.5 * Math.exp(-gap(T) / (2 * 8.617333e-5 * T));
+    const ni = (T: number) => T ** 1.5 * Math.exp(-gap(T) / (2 * k_B_eV * T));
     const byHand = ni(353.15) / ni(298.15);
     const doubling = (55 * Math.LN2) / Math.log(c.out("darkHot") / c.out("dark25"));
     return {
