@@ -340,6 +340,37 @@ import dichroicPolarizer from "./polarization/dichroic-polarizer";
 import muellerPolarimetry from "./polarization/mueller-polarimetry";
 import irBlocking from "./thin-film/ir-blocking";
 import hardCoating from "./thin-film/hard-coating";
+import receiverFov from "./free-space-comms/receiver-fov";
+import security from "./free-space-comms/security";
+import wavelengthSelection from "./free-space-comms/wavelength-selection";
+import diamondOptics from "./materials/diamond-optics";
+import photorefractive from "./materials/photorefractive";
+import radiationDamage from "./materials/radiation-damage";
+import diffractionIntegral from "./wave-optics/diffraction-integral";
+import dyeLaserResonator from "./wave-optics/dye-laser-resonator";
+import filamentation from "./wave-optics/filamentation";
+import freeElectronLaser from "./wave-optics/free-electron-laser";
+import gasLaserResonator from "./wave-optics/gas-laser-resonator";
+import slabLaser from "./wave-optics/slab-laser";
+import cornealVsRetinal from "./laser-safety/corneal-vs-retinal";
+import retinalHazard from "./laser-safety/retinal-hazard";
+import retinalImageSize from "./laser-safety/retinal-image-size";
+import ansiIecComparison from "./laser-safety/ansi-iec-comparison";
+import medicalLaserSafety from "./laser-safety/medical-laser-safety";
+import dShapedFiber from "./fiber-optics/d-shaped-fiber";
+import fiberBraggGratingSensor from "./fiber-optics/fiber-bragg-grating-sensor";
+import lowWaterPeak from "./fiber-optics/low-water-peak";
+import specialtyFiber from "./fiber-optics/specialty-fiber";
+import clearedTissue from "./imaging/cleared-tissue";
+import computationalImaging from "./imaging/computational-imaging";
+import denoisingAlgorithms from "./imaging/denoising-algorithms";
+import fluorescenceSpectra from "./imaging/fluorescence-spectra";
+import multiphotonDepth from "./imaging/multiphoton-depth";
+import plenopticCamera from "./imaging/plenoptic-camera";
+import simultaneousMulticolor from "./imaging/simultaneous-multicolor";
+import sumFrequencyMicroscopy from "./imaging/sum-frequency-microscopy";
+import thirdHarmonicMicroscopy from "./imaging/third-harmonic-microscopy";
+import threePhotonMicroscopy from "./imaging/three-photon-microscopy";
 
 export const examples: readonly WorkedExample[] = [
   nohd, laserOpticalDensity, gaussianBeam, couplingEfficiency, linkBudget, singleAr, etalonFsr, airyDisk, lambertBeerLaw,
@@ -423,6 +454,14 @@ export const examples: readonly WorkedExample[] = [
   pumpProbe, spectralCalibration, strayLight, surfaceEnhancedRaman, twoDimensional,
   conoscopic, dichroicPolarizer, muellerPolarimetry,
   irBlocking, hardCoating,
+  // Batch 16: the remaining pages that give no warning at their own defaults.
+  receiverFov, security, wavelengthSelection,
+  diamondOptics, photorefractive, radiationDamage,
+  diffractionIntegral, dyeLaserResonator, filamentation, freeElectronLaser, gasLaserResonator, slabLaser,
+  cornealVsRetinal, retinalHazard, retinalImageSize, ansiIecComparison, medicalLaserSafety,
+  dShapedFiber, fiberBraggGratingSensor, lowWaterPeak, specialtyFiber,
+  clearedTissue, computationalImaging, denoisingAlgorithms, fluorescenceSpectra, multiphotonDepth, plenopticCamera,
+  simultaneousMulticolor, sumFrequencyMicroscopy, thirdHarmonicMicroscopy, threePhotonMicroscopy,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
