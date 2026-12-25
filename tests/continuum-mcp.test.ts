@@ -159,6 +159,29 @@ test("Continuum MCP: an ensemble's link carries its noise, and a phase that was 
   assert.equal(structuredContent.input_phase, "not measured: taken as flat");
 });
 
+test("Continuum MCP: past the end of a PCF's area fit the area goes on rising, and geometry a fibre has not is refused", async () => {
+  // The fit ends at V_PCF = 0.5. For the default fibre the tool gave no area beyond that wavelength.
+  const { structuredContent, isError, content } = await call("get_fibre", { id: "generic-silica-pcf", wavelength_m: 850e-9 });
+  assert.notEqual(isError, true, content[0].text);
+  const { aeff_fit_end_nm: end, dispersion_curve: curve } = structuredContent as {
+    aeff_fit_end_nm: number; dispersion_curve: { wavelength_nm: number; aeff_um2: number | null }[];
+  };
+  assert.ok(end > 3100 && end < 3250, `the fit ends at ${end} nm`);
+  const areas = curve.toSorted((a, b) => a.wavelength_nm - b.wavelength_nm), past = areas.filter((p) => p.wavelength_nm > end);
+  assert.ok(past.length > 0, "the curve reaches past the fit");
+  assert.ok(areas.every((p) => p.aeff_um2 !== null && p.aeff_um2 > 0), "an area at every wavelength");
+  const inside = areas[areas.length - past.length - 1];
+  for (const p of past) assert.ok(p.aeff_um2! > inside.aeff_um2!, `${p.aeff_um2} µm² at ${p.wavelength_nm} nm`);
+  // SMF-28's record is a dispersion curve and has no pitch: such a parameter used to be ignored without a word.
+  const refused = await call("run_simulation", { request: {
+    fibre: { id: "corning-smf-28", length_m: 0.01, params: { pitch_um: 2 } },
+    pulse: { shape: "sech", wavelength_m: 1550e-9, fwhm_s: 100e-15, peak_power_W: 100 },
+    numerics: { preset: "preview", frame: "auto", save_planes: 2 },
+  } });
+  assert.equal(refused.isError, true);
+  assert.match(refused.content[0].text, /pitch/);
+});
+
 test("Continuum MCP: validation cases of its SPEC §3 pass in the vendored build", async () => {
   const report = await call("get_validation_report", { cases: ["3.1", "3.7"] });
   assert.notEqual(report.isError, true, report.content[0].text);
