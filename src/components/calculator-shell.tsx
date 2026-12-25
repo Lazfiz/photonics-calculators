@@ -4,6 +4,7 @@ import ErrorBoundary from "./error-boundary";
 import { KnownIssueNotice, ModelBadge, ModelReferences } from "./model-references";
 import RelatedCalculatorLinks, { type RelatedCalculatorItem } from "./related-calculator-links";
 import ReportProblem from "./report-problem";
+import ResultAnnouncer from "./result-announcer";
 import ShareButton from "./share-button";
 import UrlStateReveal from "./url-state-reveal";
 import WorkedExample from "./worked-example";
@@ -80,6 +81,7 @@ export default function CalculatorShell({ href, children, maxWidthClassName = "m
             <ErrorBoundary>{children}</ErrorBoundary>
           </div>
           <UrlStateReveal />
+          <ResultAnnouncer />
           {example && <WorkedExample run={runExample(example)} />}
           <ModelReferences calculator={calculator} />
           <ReportProblem />

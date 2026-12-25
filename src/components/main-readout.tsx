@@ -46,7 +46,7 @@ export default function MainReadout({ label, value, subtext, safety }: { label: 
   const ref = useRef<HTMLDivElement>(null);
   const parts = segmentParts(value);
   return (
-    <div ref={ref} className="card order-first col-span-full p-4" role="group" aria-label={`${label}: ${value}`} data-main-readout="">
+    <div ref={ref} className="card order-first col-span-full p-4" role="group" aria-label={`${label}: ${value}`} data-result="" data-main-readout="">
       <p className="font-mono text-[13px] text-legend-2">{label}</p>
       {parts ? (
         <p className="mt-2 flex items-end gap-3">

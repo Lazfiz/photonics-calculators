@@ -26,6 +26,18 @@ axe-core found nothing before or after the changes. The other checks did.
 Not covered:
 
 - No real screen reader was used (NVDA, JAWS, VoiceOver). K5 follows the ARIA specification and needs a try with one.
-- A changed result is not spoken by itself: a screen-reader user has to go to the result card. The same holds for "Max: …" under a
-  field. Speaking them would change every page, so it is left as a proposal.
 - Only the default inputs of each page were looked at, in Chromium.
+
+## Spoken results
+
+Follow-up: a changed result, and the limit of a field that refused a value, are now spoken. One status line in the page frame
+(`src/components/result-announcer.tsx`, `src/lib/announce-results.ts`) does it for every calculator:
+
+- One second after the last change, so typing and dragging a slider stay quiet.
+- The main result first, at most three in full, the others counted: "NOHD: 420 m. … 2 more changed."
+- A refused value: "Maximum 1000", and on leaving the field "Maximum 1000. Set to 1000."
+- A result without a value says "no result" and the reason under it. A page that only redraws its chart says "Chart updated."
+- Nothing on loading, moving through the page, scrolling or hovering.
+
+Tried in Chromium by editing the first field of every calculator and reading the status line. What NVDA, JAWS or VoiceOver make of
+it has not been tried.
