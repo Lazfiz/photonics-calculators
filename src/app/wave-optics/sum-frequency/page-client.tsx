@@ -80,7 +80,7 @@ export default function SumFrequencyPage() {
         <ResultCard label="SFG power P₃" value={fmtPower(P3)} subtext={`η·2P₁P₂/(π(w₁² + w₂²)), sinc²(ΔkL/2) = ${fmt(sinc2, 3)}`} />
         <ResultCard label="SFG wavelength λ₃" value={`${fmt(lambda3 * 1e9, 5)} nm`} subtext="1/λ₃ = 1/λ₁ + 1/λ₂" />
         <ResultCard label="Normalized efficiency" value={`${fmt(normalized * 100, 3)} %/W`} subtext={`P₃/(P₁P₂); ${fmt(photonFraction * 100, 3)} % of the weaker beam's photons`} />
-        <ResultCard label="First-order QPM period" value={Number.isFinite(qpmPeriod) ? `${fmt(qpmPeriod * 1e6, 4)} µm` : "—"} subtext={Number.isFinite(qpmPeriod) ? `2π/|Δk| for the entered indices; update n₁, n₂, n₃ when you change a wavelength. Coherence length ${fmt(qpmPeriod * 5e5, 4)} µm` : "Δk = 0: these indices are already phase matched"} />
+        <ResultCard label="First-order QPM period" value={Number.isFinite(qpmPeriod) ? `${fmt(qpmPeriod * 1e6, 4)} µm` : qpmPeriod === Infinity ? "phase matched" : "—"} subtext={Number.isFinite(qpmPeriod) ? `2π/|Δk| for the entered indices; update n₁, n₂, n₃ when you change a wavelength. Coherence length ${fmt(qpmPeriod * 5e5, 4)} µm` : "Δk = 0: these indices are already phase matched"} />
       </div>
 
       <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">

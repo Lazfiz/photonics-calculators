@@ -83,6 +83,17 @@ test("phase mismatch and QPM period (hand calculation)", () => {
   assert.ok(Math.abs(phaseMismatch({ ...p, lambdaSignal: 1064e-9, nPump: 1.5, nSignal: 1.5, nIdler: 1.5 })) < 1e-6);
 });
 
+test("three equal indices are phase matched, whatever the wavelengths; a mismatch of 1e-12 is not rounded away", () => {
+  for (const [l1, l2] of [[1064, 1550], [532, 800], [1064, 1064], [632.8, 3390], [1030, 515]]) {
+    const l3 = 1 / (1 / l1 + 1 / l2);
+    for (const n of [1, 1.5, 2.2]) {
+      assert.equal(threeWaveMismatch(n, l1 * 1e-9, n, l2 * 1e-9, n, l3 * 1e-9), 0, `${l1} + ${l2} nm, n = ${n}`);
+      assert.equal(qpmPeriod(threeWaveMismatch(n, l1 * 1e-9, n, l2 * 1e-9, n, l3 * 1e-9)), Infinity);
+      assertRel(threeWaveMismatch(n, l1 * 1e-9, n, l2 * 1e-9, n * (1 + 1e-12), l3 * 1e-9), (2 * Math.PI * n * 1e-12) / (l3 * 1e-9), 2e-3, "Δk of a real mismatch");
+    }
+  }
+});
+
 test("OPO domain edges", () => {
   assert.ok(Number.isNaN(idlerWavelength(532e-9, 532e-9))); // λ_s must exceed λ_p
   assert.ok(Number.isNaN(parametricGainCoefficient({ ...p, lambdaSignal: 500e-9 }, I)));

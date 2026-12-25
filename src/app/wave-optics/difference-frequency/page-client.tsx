@@ -82,7 +82,7 @@ export default function DifferenceFrequencyPage() {
         <ResultCard label="Idler power P_i" value={fmtPower(Pi)} subtext="η·2P_pP_s/(π(w_p² + w_s²)), low gain" />
         <ResultCard label="Idler wavelength λ_i" value={valid ? `${fmt(lambdaI * 1e9, 5)} nm` : "—"} subtext={valid ? `1/λ_i = 1/λ_p − 1/λ_s; ${fmt(1e-2 / lambdaI, 5)} cm⁻¹` : "needs λ_s > λ_p"} />
         <ResultCard label="Normalized efficiency" value={`${fmt(normalized * 100, 3)} %/W`} subtext={`P_i/(P_pP_s); on-axis ΓL = ${fmt(gammaL, 3)}`} />
-        <ResultCard label="First-order QPM period" value={Number.isFinite(qpmPeriod) ? `${fmt(qpmPeriod * 1e6, 4)} µm` : "—"}
+        <ResultCard label="First-order QPM period" value={Number.isFinite(qpmPeriod) ? `${fmt(qpmPeriod * 1e6, 4)} µm` : qpmPeriod === Infinity ? "phase matched" : "—"}
           subtext={!valid ? "needs λ_s > λ_p" : Number.isFinite(qpmPeriod) ? `2π/|Δk| from the indices; coherence length ${fmt(qpmPeriod * 5e5, 4)} µm` : "Δk = 0: these indices are already phase matched"} />
       </div>
 
