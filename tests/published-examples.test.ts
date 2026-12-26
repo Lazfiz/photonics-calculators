@@ -590,3 +590,94 @@ test("self-focusing: Giuliano et al., Appl. Phys. Lett. 21, 58 (1972), Table I, 
   const r = run("/wave-optics/filamentation", { wavelength: 694.3, n2: medium.n2 * 1e20, n0: medium.n0 });
   near(r.criticalPower, 1.23, 0.1, "MW, 100 µm beam");
 });
+
+// Second set of ten. Papers from the open archive of the California Institute of Technology.
+
+test("Raman threshold: AuYeung and Yariv, IEEE J. Quantum Electron. 14, 347 (1978), 70 W measured in 175 m of silica fibre", () => {
+  // p. 351: 4.58·10⁻⁷ cm², 4 dB/km, 0.92·10⁻¹¹ cm/W, pumped at 1.06 µm, Stokes light at 1.12 µm. Their own theory gives 58 W.
+  // Smith's formula gives 49 W for a kept polarization and 99 W for a scrambled one, with the measurement between them.
+  const r = run("/fiber-optics/srs-threshold", { wavelength: 1060, fiberLength: 0.175, effectiveArea: 45.8, loss: 4, ramanGain: 9.2e-14 });
+  near(r.thresholdCopolarized, 49.3, 0.1, "W, kept polarization");
+  near(r.thresholdStandard, 98.6, 0.1, "W, scrambled");
+  assert.ok(r.thresholdCopolarized < 70 && 70 < r.thresholdStandard, "70 W lies between");
+  near(r.stokesWavelength / 1000, 1.12, 0.01, "Stokes line, µm");
+});
+
+test("Brillouin threshold: White et al., Opt. Express 20, 15872 (2012), 20 mW measured in 6 km, 10.7 mW here", () => {
+  // doi 10.1364/OE.20.015872. Mode field 8 µm, laser about 30 MHz wide, gain bandwidth 39 MHz measured. The fibre loss is not
+  // printed; 0.2 dB/km is assumed. The calculator's default gain is 5·10⁻¹¹ m/W. They fit 5·10⁻¹² to the threshold and quote a
+  // separate measurement three times that; with 1.5·10⁻¹¹ the calculator is 1.8 times too high instead.
+  const threshold = (brillouinGain: number) => run("/fiber-optics/sbs-threshold", {
+    wavelength: 1550, fiberLength: 6, effectiveArea: Math.PI * 16, loss: 0.2, brillouinGain, brillouinBandwidth: 39, laserLinewidth: 30,
+  }).thresholdStandard;
+  near(threshold(5e-11), 10.7, 0.05, "mW, default gain");
+  near(threshold(1.5e-11), 35.6, 0.1, "mW, their separate gain");
+});
+
+test("Brillouin shift: Li et al., Optica 4, 346 (2017), 10.872 GHz between Stokes lines in a silica disk, 11.15 GHz here", () => {
+  // doi 10.1364/OPTICA.4.000346. Pumped near 1.55 µm. The calculator uses the sound speed of bulk fused silica: 2.6 % high.
+  const r = run("/materials/brillouin-scattering", { wavelength: 1550 });
+  near(r.brillouinShift, 11.15, 0.005, "GHz");
+  near(r.brillouinShift / 10.872, 1.026, 0.001, "calculated/measured");
+});
+
+test("sapphire half-wave plate: Bryan et al., Proc. SPIE 7741 (2010), Table 1, 3.05 mm built for 145 GHz", () => {
+  // doi 10.1117/12.857837. The index differences are measured: 0.335 at room temperature and 0.317 at 5 K. The wavelength,
+  // 2.07 mm, is above the calculator's range, so it is entered a thousand times smaller; the thickness then reads in mm.
+  const thickness = (birefringence: number) => run("/polarization/waveplate-thickness", {
+    crystal: "custom", birefringence, wavelengthNm: 299792.458 / 145, customRetardance: 0.5, order: 0,
+  }).zeroOrderThickness;
+  near(thickness(0.335), 3.05, 0.04, "mm, room temperature");
+  near(thickness(0.317), 3.26, 0.005, "mm for 145 GHz at 5 K");
+});
+
+test("liquid crystal beam deflector: Wang et al., Proc. SPIE 3468 (1998), 3.6° and 7.2° from periods of 10 and 5 µm", () => {
+  // doi 10.1117/12.330436. 632.8 nm. Their gratings are smooth prisms, so only the angle compares, not the efficiency.
+  const angle = (periodUm: number) => run("/spatial-light-modulators/lcos-beam-steering", { wavelength: 632.8, pitch: periodUm / 2, period: 2 }).angle;
+  near(angle(10), 3.6, 0.05, "10 µm");
+  near(angle(5), 7.2, 0.1, "5 µm");
+});
+
+test("mode cleaner waist: Akutsu et al., Prog. Theor. Exp. Phys. 2023, 023F01, 2.3887 mm in a ring of 53.3 m", () => {
+  // doi 10.1093/ptep/ptac166. Measured mode spacing 5.624357 MHz, which gives half the round trip, 26.65 m; flat and 37.3 m mirrors, 1064 nm.
+  const tubeLength = 299792458e3 / (2 * 5.624357e6);
+  const r = run("/wave-optics/gas-laser-resonator", { tubeLength, wavelength: 1064, R1: 0, R2: 37300 });
+  near(r.waist / 1000, 2.3887, 0.0001, "mm");
+  near(r.waistPosition, 0, 1e-9, "at the flat mirrors");
+});
+
+test("photomultiplier noise: Tagg et al., Nucl. Instrum. Methods A 539, 668 (2005), 1.18 measured, 1.48 here", () => {
+  // doi 10.1016/j.nima.2004.11.003. 12 stages, mean gain 0.8·10⁶. The single-electron peak is 43 ± 6 % wide (rms), so
+  // F = 1 + 0.43² = 1.18. Equal stages of that gain have δ = 3.1. A real tube drives its first stage harder, and that stage
+  // sets most of the noise: their fit gives 5.4 for it.
+  const r = run("/detectors/pmt", { numDynodes: 12, secondaryEmission: 0.8e6 ** (1 / 12) });
+  near(r.gain, 0.8e6, 1, "gain");
+  near(r.excessNoise, 1.475, 0.005, "equal stages");
+  near(r.excessNoise / (1 + 0.43 ** 2), 1.245, 0.005, "calculated/measured");
+});
+
+test("CCD output node: Chandler et al., Proc. SPIE 1242 (1990), Eq. 5, 89 µm² of gate for 500,000 electrons", () => {
+  // doi 10.1117/12.19457. 0.15 fF/µm². 7 V less the 1 V that the charge itself moves the gate leaves 6 V.
+  const r = run("/detectors/well-capacity", { wellCapacity: 500000, voltageSwing: 7 - 500000 * 2e-6 });
+  near(r.capacitance / 0.15, 89, 0.5, "µm²");
+});
+
+test("two-layer coating on silicon: Defrance et al., Appl. Opt. 57, 5196 (2018), Table 1, 216 and 122 µm at 250 GHz", () => {
+  // doi 10.1364/AO.57.005196. Indices 1.39 and 2.46 on 3.42. The wavelength, 1.2 mm, is entered a thousand times smaller; the
+  // layers then read in µm. Their limit for one side is −26 dB; the measured wafer, coated on both sides, stays below −20 dB.
+  const r = run("/thin-film/double-layer-ar", { n1: 1.39, n2: 2.46, nSub: 3.42, designWl: 299792.458 / 250 });
+  near(r.d1, 216, 0.5, "outer layer, µm");
+  near(r.d2, 122, 0.5, "inner layer, µm");
+  assert.ok(r.reflectance < 100 * 10 ** -2.6, `below −26 dB at the centre: ${r.reflectance} %`);
+});
+
+test("fused silica with temperature: Peterson and Yariv, Appl. Opt. 5, 985 (1966), 11 ± 2 fringes for 33 °C", () => {
+  // doi 10.1364/AO.5.000985. Etalon of 1.1 cm, n = 1.457, 632.8 nm, expansion 0.6·10⁻⁶/K as printed. dn/dT is read back from
+  // the calculator's thermal lens. Their own figure, 12.4, used a dn/dT of 10.2·10⁻⁶/K; the calculator has 8.86.
+  const power = 1, area = 100e-6;
+  const lens = run("/materials/thermal-conductivity-optics", { k: 1.38, power, area: area * 1e6 }).focalLength;
+  const dndT = (2 * 1.38 * area) / (power * lens);
+  const fringes = ((2 * 0.011) / 632.8e-9) * (dndT + 1.457 * 0.6e-6) * 33;
+  near(fringes, 11.2, 0.1, "fringes");
+  near(fringes, 11, 2, "measured");
+});
