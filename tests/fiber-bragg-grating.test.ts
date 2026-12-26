@@ -155,6 +155,14 @@ test("strain and temperature response (Kersey 1997; Bertholds & Dändliker 1988;
   assertRel(braggWavelength(1.447, 535.6e-9), 1550.0264e-9, 1e-8, "λ_B");
 });
 
+test("strain response against a measured SMF-28 grating (Chah et al. 2016)", () => {
+  // Chah et al., Sci. Rep. 6, 38042 (2016), doi:10.1038/srep38042: FBG3, second order, period 1096 nm, λ_B 1585 nm, so
+  // n_eff = 1585/1096 = 1.4462. Fig. 5: 1.20 pm/µε over 0–1440 µε. The model gives 1.264 pm/µε, 5.3 % more. The paper
+  // states neither how the strain was applied nor an uncertainty: 6 % covers the difference and catches gross errors only.
+  const shift = braggShift(1585e-9, 1440e-6, 0, strainGaugeFactor(1585 / 1096), SMF28_THERMAL_COEFFICIENT);
+  assertRel(shift / 1440e-6, 1.20e-6, 0.06, "K_ε (m per unit strain)");
+});
+
 test("interferometer arm: phase per microstrain and per kelvin", () => {
   // 2π·1.447·0.01·0.797319/1550e-9 = 46768.0 rad per unit strain → 0.046768 rad/µε (old page: 0 rad/µε).
   const gauge = strainGaugeFactor(1.447);
