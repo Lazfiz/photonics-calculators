@@ -371,6 +371,18 @@ import simultaneousMulticolor from "./imaging/simultaneous-multicolor";
 import sumFrequencyMicroscopy from "./imaging/sum-frequency-microscopy";
 import thirdHarmonicMicroscopy from "./imaging/third-harmonic-microscopy";
 import threePhotonMicroscopy from "./imaging/three-photon-microscopy";
+import eyeSafetyFso from "./free-space-comms/eye-safety-fso";
+import blueLightHazard from "./laser-safety/blue-light-hazard";
+import researchLabSafety from "./laser-safety/research-lab-safety";
+import dispersionComp from "./fiber-optics/dispersion-comp";
+import dispersionShifted from "./fiber-optics/dispersion-shifted";
+import multiCore from "./fiber-optics/multi-core";
+import nonlinearEffects from "./fiber-optics/nonlinear-effects";
+import sidePolished from "./fiber-optics/side-polished";
+import contrastMethods from "./imaging/contrast-methods";
+import secondHarmonicGeneration from "./imaging/second-harmonic-generation";
+import stimulatedRamanMicroscopy from "./imaging/stimulated-raman-microscopy";
+import thermalExpansion from "./materials/thermal-expansion";
 
 export const examples: readonly WorkedExample[] = [
   nohd, laserOpticalDensity, gaussianBeam, couplingEfficiency, linkBudget, singleAr, etalonFsr, airyDisk, lambertBeerLaw,
@@ -462,6 +474,12 @@ export const examples: readonly WorkedExample[] = [
   dShapedFiber, fiberBraggGratingSensor, lowWaterPeak, specialtyFiber,
   clearedTissue, computationalImaging, denoisingAlgorithms, fluorescenceSpectra, multiphotonDepth, plenopticCamera,
   simultaneousMulticolor, sumFrequencyMicroscopy, thirdHarmonicMicroscopy, threePhotonMicroscopy,
+  // Batch 17: pages that warn at their defaults but not for the case in the example.
+  eyeSafetyFso,
+  blueLightHazard, researchLabSafety,
+  dispersionComp, dispersionShifted, multiCore, nonlinearEffects, sidePolished,
+  contrastMethods, secondHarmonicGeneration, stimulatedRamanMicroscopy,
+  thermalExpansion,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));
