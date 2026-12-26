@@ -648,8 +648,8 @@ test("mode cleaner waist: Akutsu et al., Prog. Theor. Exp. Phys. 2023, 023F01, 2
 
 test("photomultiplier noise: Tagg et al., Nucl. Instrum. Methods A 539, 668 (2005), 1.18 measured, 1.48 here", () => {
   // doi 10.1016/j.nima.2004.11.003. 12 stages, mean gain 0.8·10⁶. The single-electron peak is 43 ± 6 % wide (rms), so
-  // F = 1 + 0.43² = 1.18. Equal stages of that gain have δ = 3.1. A real tube drives its first stage harder, and that stage
-  // sets most of the noise: their fit gives 5.4 for it.
+  // F = 1 + 0.43² = 1.18. Equal stages of that gain have δ = 3.1. This tube has three times the voltage on its first stage,
+  // which sets most of the noise; a fit of the peak gives an effective 5.4 for it.
   const r = run("/detectors/pmt", { numDynodes: 12, secondaryEmission: 0.8e6 ** (1 / 12) });
   near(r.gain, 0.8e6, 1, "gain");
   near(r.excessNoise, 1.475, 0.005, "equal stages");

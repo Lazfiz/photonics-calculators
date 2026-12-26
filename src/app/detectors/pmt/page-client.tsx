@@ -72,6 +72,11 @@ export default function PMTPage() {
         <p>F = 1 + 1/δ + 1/δ<sup>2</sup> + … + 1/δ<sup>n</sup> → δ/(δ−1) (Poisson secondary emission at every dynode)</p>
         <p>SNR = R<sub>pe</sub> / √(2·B·(R<sub>pe</sub> + R<sub>dark</sub>)·F), with R<sub>dark</sub> = I<sub>dark</sub>/(e·G)</p>
       </div>
+      <p className="mb-6 text-sm text-legend-2">
+        The noise factor F is for equal stages. Many tubes put more voltage on the first stages, which lowers it: a 12-stage tube
+        with three times the voltage on its first stage gave F ≈ 1.18 at a gain of 0.8 million, where this model gives 1.48
+        (Tagg et al. 2005, from the spread of its single-electron pulses).
+      </p>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <ChartPanel data={gainChart} layout={{

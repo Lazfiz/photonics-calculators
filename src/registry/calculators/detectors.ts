@@ -701,6 +701,10 @@ export const detectors: CalculatorEntry[] = [
         citation: "Hamamatsu Photonics (2017). Photomultiplier Tubes: Basics and Applications, 4th ed., §4.3.7, Eq. 4-25 to 4-32. Noise figure of a dynode chain, F = 1 + 1/δ₁ + 1/(δ₁δ₂) + … → δ/(δ − 1), and the shot-noise SNR.",
         url: "https://www.hamamatsu.com/content/dam/hamamatsu-photonics/sites/documents/99_SALES_LIBRARY/etd/PMT_handbook_v4E.pdf",
       },
+      {
+        citation: "Tagg N. et al. (2005). Performance of Hamamatsu 64-anode photomultipliers for use with wavelength-shifting optical fibres. Nucl. Instrum. Methods A 539, 668–678. Measured single-electron pulse spread, 43 ± 6 % rms, at a gain of 0.8·10⁶.",
+        url: "https://doi.org/10.1016/j.nima.2004.11.003",
+      },
     ],
   },
   {
