@@ -2026,6 +2026,26 @@ function ramanFraction(model) {
 function oscillator(t, tau1, tau2) {
   return (tau1 * tau1 + tau2 * tau2) / (tau1 * tau2 * tau2) * Math.exp(-t / tau2) * Math.sin(t / tau1);
 }
+function dawson(x) {
+  const h2 = 0.25, n0 = 2 * Math.round(x / (2 * h2));
+  let s = 0;
+  for (let n = n0 - 25; n <= n0 + 25; n += 2) s += Math.exp(-((x - n * h2) ** 2)) / n;
+  return s / Math.sqrt(Math.PI);
+}
+function bandTerms(model) {
+  const b = model.bands.map((x) => ({ w: 2 * Math.PI * x.shiftTHz, s: 2 * Math.PI * x.widthTHz, a: x.gain }));
+  const area = b.reduce((sum, x) => sum + x.a * Math.SQRT2 * dawson(x.w / (Math.SQRT2 * x.s)), 0);
+  return b.map((x) => ({ w: x.w, s: x.s, c: x.a * x.s / area }));
+}
+function bandsTransform(model, omega) {
+  let re = 0, im = 0;
+  for (const { w, s, c: c2 } of bandTerms(model)) {
+    const p = (omega + w) / (Math.SQRT2 * s), m = (omega - w) / (Math.SQRT2 * s);
+    re += c2 / (Math.SQRT2 * s) * (dawson(p) - dawson(m));
+    im += c2 * Math.sqrt(Math.PI / 2) / (2 * s) * (Math.exp(-m * m) - Math.exp(-p * p));
+  }
+  return [re, im];
+}
 function hollenbeckRaw(t) {
   const c2 = C_NM_PS * 1e-7;
   let h2 = 0;
@@ -2037,7 +2057,9 @@ function hollenbeckRaw(t) {
 }
 function ramanResponse(model, t) {
   const h2 = new Float64Array(t.length);
-  if (typeof model !== "string") {
+  if (typeof model !== "string" && model.kind === "bands") {
+    for (const { w, s, c: c2 } of bandTerms(model)) for (let j = 0; j < t.length; j++) h2[j] += c2 * Math.exp(-((s * t[j]) ** 2) / 2) * Math.sin(w * t[j]);
+  } else if (typeof model !== "string") {
     for (let j = 0; j < t.length; j++) h2[j] = oscillator(t[j], model.tau1, model.tau2);
   } else if (model === "blowwood") {
     for (let j = 0; j < t.length; j++) h2[j] = oscillator(t[j], BW_TAU1, BW_TAU2);
@@ -2054,6 +2076,9 @@ function ramanResponse(model, t) {
     for (let j = 0; j < t.length; j++) h2[j] /= s * dt;
   }
   return h2;
+}
+function ramanSamplingFor(model, preset) {
+  return preset === "accurate" || model !== null && typeof model !== "string" && model.kind === "bands" ? "analytic" : "sampled";
 }
 function ramanSpectrumOn(model, n, dt, sampling = "sampled") {
   if (sampling === "analytic") {
@@ -2084,6 +2109,7 @@ function oscillatorTransform(omega, tau1, tau2) {
   return [amp * b * dr / den, -amp * b * di / den];
 }
 function ramanTransform(model, omega) {
+  if (typeof model !== "string" && model.kind === "bands") return bandsTransform(model, omega);
   if (typeof model !== "string") return oscillatorTransform(omega, model.tau1, model.tau2);
   if (model === "blowwood") return oscillatorTransform(omega, BW_TAU1, BW_TAU2);
   if (model === "linagrawal") {
@@ -2116,6 +2142,8 @@ function hollenbeckFine() {
 }
 function ramanTR(model) {
   const fR = ramanFraction(model);
+  if (typeof model !== "string" && model.kind === "bands")
+    return fR * bandTerms(model).reduce((sum, { w, s: s2, c: c2 }) => sum + c2 * Math.sqrt(Math.PI / 2) * (w / s2 ** 3) * Math.exp(-(w * w) / (2 * s2 * s2)), 0);
   if (typeof model !== "string") return fR * 2 * model.tau1 ** 2 * model.tau2 / (model.tau1 ** 2 + model.tau2 ** 2);
   const bw = 2 * BW_TAU1 ** 2 * BW_TAU2 / (BW_TAU1 ** 2 + BW_TAU2 ** 2);
   if (model === "blowwood") return fR * bw;
@@ -2596,7 +2624,8 @@ function validateRaman(x, errors, path, list = false) {
     return;
   }
   if (isObj(x) && isPos(x.fR) && x.fR < 1 && isPos(x.tau1_fs) && isPos(x.tau2_fs)) return;
-  errors.push(`${path}: a silica model name, { fR, tau1_fs, tau2_fs }, or null`);
+  if (isObj(x) && isPos(x.fR) && x.fR < 1 && Array.isArray(x.gain_bands) && x.gain_bands.length > 0 && x.gain_bands.every((b) => isObj(b) && isPos(b.shift_THz) && isPos(b.width_THz) && isPos(b.gain))) return;
+  errors.push(`${path}: a silica model name, { fR, tau1_fs, tau2_fs }, { fR, gain_bands: [{ shift_THz, width_THz, gain }] }, or null`);
 }
 function validateFibreRecord(x, materials = {}) {
   const e = [];
@@ -2738,7 +2767,7 @@ function resolveFibre(record, materials, pumpNm) {
   }
   if (!(gamma >= 0 && Number.isFinite(gamma))) throw new RangeError(`fibre ${record.id}: \u03B3 is not defined at ${pumpNm} nm`);
   const r = record.raman;
-  const raman = r === null ? null : typeof r === "string" ? r : { kind: "oscillator", fR: r.fR, tau1: r.tau1_fs * 1e-3, tau2: r.tau2_fs * 1e-3 };
+  const raman = r === null ? null : typeof r === "string" ? r : "gain_bands" in r ? { kind: "bands", fR: r.fR, bands: r.gain_bands.map((b) => ({ shiftTHz: b.shift_THz, widthTHz: b.width_THz, gain: b.gain })) } : { kind: "oscillator", fR: r.fR, tau1: r.tau1_fs * 1e-3, tau2: r.tau2_fs * 1e-3 };
   const mode = "n2_m2_per_W" in nl && nl.aeff_um2 === "from_model" && aeffModel && neffModel ? { neff: neffModel, aeff: aeffModel, n2: nl.n2_m2_per_W, validNm: range } : null;
   return {
     record,
@@ -2765,7 +2794,7 @@ var fmtFs = (ps) => ps >= 1 ? `${ps.toPrecision(3)} ps` : `${(ps * 1e3).toPrecis
 var signed = (x) => x < 0 ? `\u2212${(-x).toFixed(2)}` : `+${x.toFixed(2)}`;
 var imCache = /* @__PURE__ */ new Map();
 function imTable(model) {
-  const key = typeof model === "string" ? model : `${model.fR}/${model.tau1}/${model.tau2}`;
+  const key = typeof model === "string" ? model : JSON.stringify(model);
   let t = imCache.get(key);
   if (!t) {
     t = new Float64Array(6001);
@@ -2903,7 +2932,7 @@ function chooseGrid(input) {
     reasons.push(`Frame moved to centre the delays (rule 4): ${signed(dMin)} to ${signed(dMax)} ps, plus ten pulse widths.`);
   }
   const tau1 = 0.0122;
-  const dtRaman = input.raman ? tau1 / 4 : Infinity;
+  const dtRaman = input.raman && ramanSamplingFor(input.raman, "standard") === "sampled" ? tau1 / 4 : Infinity;
   const dtPositive = Math.PI / w0 * 1.0001;
   let omegaRef = w0, dealias = false, dtMax, dtMin;
   const side = Math.max(w0 - lo, hi - w0);
@@ -2982,7 +3011,7 @@ function chooseGrid(input) {
     frameBeta1,
     dealias: dealias || preset === "accurate",
     absorber: preset === "preview",
-    ramanSampling: preset === "accurate" ? "analytic" : "sampled",
+    ramanSampling: ramanSamplingFor(input.raman, preset),
     tol,
     preset,
     bandNm: [nm(hi), nm(lo)],
@@ -3902,7 +3931,7 @@ function setupRequest(request, records) {
   const model = buildModel(grid, disp, { gamma: fibre.gamma, shock: true, shockTime, raman: fibre.raman, alpha: r.fibre.loss_table ? lossOnGrid(grid, r.fibre.loss_table) : fibre.alphaPerM, aeff }, {
     dealias: explicit ? r.numerics.preset === "accurate" : choice2.dealias,
     absorber,
-    ramanSampling: r.numerics.preset === "accurate" ? "analytic" : "sampled"
+    ramanSampling: ramanSamplingFor(fibre.raman, r.numerics.preset)
   });
   const input = inputPulse(r, grid, scales);
   const tol = r.numerics.tol ?? (r.numerics.preset === "accurate" ? 1e-8 : 1e-6);
@@ -4643,7 +4672,7 @@ var gallium_phosphide_default = {
     { citation: "D. F. Parsons and P. D. Coleman, Appl. Opt. 10(7), 1683 (1971), as Eq. (1) of Wei et al. 2018: n\xB2 = 1 + \u03A3 K_i \u03BB\xB2/(\u03BB\xB2 \u2212 L_i\xB2), K = 1.39, 4.131, 2.57, 2.056, L = 0.172, 0.234, 0.345, 27.5 \xB5m", what_it_supports: "not used for the index: a sensitivity check of the extrapolation below 0.7 \xB5m (n(1.04 \xB5m) agrees with Wei to 3e-4; at 450 nm it is about 1 % higher)", verified: false, checked_on: null },
     { citation: "L. A. Pomeranz et al., Proc. SPIE 9347, 93470K (2015)", what_it_supports: "d14 = 70.6 pm/V (from the abstract; the value Rutkauskas et al. 2020 quote as their ref. 9); d_eff = d14 is plan assumption C1, still open", verified: false, checked_on: null, doi: "10.1117/12.2080876" },
     { citation: 'M. Rutkauskas, A. Srivastava and D. T. Reid, "Supercontinuum generation in orientation-patterned gallium phosphide", Optica 7, 172 (2020), p. 174 (docs/check-rutkauskas-2020.md row 16)', what_it_supports: "n2 = 6.5e-14 cm\xB2/W = 6.5e-18 m\xB2/W, the value the paper quotes; Liu et al., J. Opt. 12, 095201 (2010) report 7.0e-14 cm\xB2/W at 1040 nm (secondary, tentative; 7 % higher)", verified: false, checked_on: null, doi: "10.1364/OPTICA.385200" },
-    { citation: 'P. J. Dean, G. Kaminsky and R. B. Zetterstrom, "Intrinsic optical absorption of gallium phosphide between 2.33 and 3.12 eV", J. Appl. Phys. 38, 3551 (1967)', what_it_supports: "nothing yet: the record has no absorption (a transparent-crystal assumption); this is the source to read for GaP's absorption above the indirect edge near 549 nm when it is added", verified: false, checked_on: null }
+    { citation: 'P. J. Dean, G. Kaminsky and R. B. Zetterstrom, "Intrinsic optical absorption of gallium phosphide between 2.33 and 3.12 eV", J. Appl. Phys. 38, 3551 (1967)', what_it_supports: "read 2026-12-26, nothing used: the record has no absorption (a transparent-crystal assumption). The paper plots absorption at 25 K only, so it does not give the room-temperature loss. Its index at 300 K, 3.434 at 554 nm and 3.73 \xB1 0.01 at 473 nm, is 0.007 and 0.07 above this record's extrapolation", verified: false, checked_on: null }
   ]
 };
 
@@ -4688,9 +4717,10 @@ var fused_silica_default = {
     { citation: "I. H. Malitson, J. Opt. Soc. Am. 55, 1205 (1965)", doi: "10.1364/JOSA.55.001205", what_it_supports: "Sellmeier formula, 0.21 to 6.7 \xB5m (as transcribed in photonics-calculators sellmeier-data.ts; SPEC \xA73.7 checks \u03B22, \u03B23 and the zero-dispersion wavelength)", verified: false, checked_on: null },
     { citation: "G. P. Agrawal, Nonlinear Fiber Optics (Academic Press), the value used in photonics-calculators fiber-nonlinear.ts (SILICA_N2)", what_it_supports: "n2 = 2.6e-20 m\xB2/W", verified: false, checked_on: null },
     { citation: "K. J. Blow and D. Wood, IEEE J. Quantum Electron. 25, 2665 (1989)", doi: "10.1109/3.40655", what_it_supports: "Raman response, single oscillator (SPEC \xA71.5)", verified: false, checked_on: null },
-    { citation: "Q. Lin and G. P. Agrawal, Opt. Lett. 31, 3086 (2006)", doi: "10.1364/OL.31.003086", what_it_supports: "Raman response with the boson peak (SPEC \xA71.5)", verified: false, checked_on: null },
-    { citation: "D. Hollenbeck and C. D. Cantrell, J. Opt. Soc. Am. B 19, 2886 (2002)", doi: "10.1364/JOSAB.19.002886", what_it_supports: "Raman response, 13 modes (SPEC \xA71.5; fR = 0.2 as in gnlse-python, SPEC \xA78 item 2)", verified: false, checked_on: null },
-    { citation: "Continuum source check, docs/source-check-constants.md, rows 1 to 4 and 29", what_it_supports: "n2: inside the published spread, 19 % above a 2026 measurement at 1024 nm. Raman: the time constants and the 13 modes match a second paper's table; no opened source prints fR = 0.245 or fR = 0.2", verified: false, checked_on: null },
+    { citation: "Q. Lin and G. P. Agrawal, Opt. Lett. 31, 3086 (2006)", doi: "10.1364/OL.31.003086", what_it_supports: "Raman response with the boson peak (SPEC \xA71.5): \u03C41 = 12.2 fs, \u03C42 = 32 fs, \u03C4b = 96 fs, fa = 0.75, fb = 0.21, fc = 0.04 and fR = 0.245, chosen in the paper for n2 = 2.6e-20 m\xB2/W (p. 3087)", verified: true, checked_on: "2026-12-26" },
+    { citation: "D. Hollenbeck and C. D. Cantrell, J. Opt. Soc. Am. B 19, 2886 (2002)", doi: "10.1364/JOSAB.19.002886", what_it_supports: "Raman response, 13 modes (SPEC \xA71.5): all 52 numbers of the table", verified: true, checked_on: "2026-12-26" },
+    { citation: "gnlse-python, raman_response.py", what_it_supports: "fR = 0.2 for the 13-mode response: that code's convention. The 2002 paper prints no fraction for it; about 0.22 would give the measured peak gain (docs/papers-read-2026-12-26.md)", verified: false, checked_on: null },
+    { citation: "Continuum source check, docs/source-check-constants.md, rows 1 to 4 and 29", what_it_supports: "n2: inside the published spread, 19 % above a 2026 measurement at 1024 nm. Raman: the time constants and the 13 modes match a second paper's table; since then the 2006 paper was read and prints fR = 0.245, and the 2002 paper prints no fR for its 13 modes", verified: false, checked_on: null },
     { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "n2 = 2.6e-20 m\xB2/W kept: within the published spread. Femtosecond values in bulk glass near 1 \xB5m are about 2.2e-20", verified: false, checked_on: null }
   ]
 };
@@ -4704,8 +4734,9 @@ var silicon_default = {
   raman: { fR: 0.043, tau1_fs: 10.2, tau2_fs: 3030 },
   sources: [
     { citation: "C. D. Salzberg and J. J. Villa, J. Opt. Soc. Am. 47, 244 (1957); fit by B. Tatian, Appl. Opt. 23, 4477 (1984)", what_it_supports: "Sellmeier formula, 1.357 to 11.04 \xB5m (as transcribed in photonics-calculators sellmeier-data.ts)", verified: false, checked_on: null },
-    { citation: "SPEC \xA74.5 (no citation given there; marked verify)", what_it_supports: "n2 \u2248 4.5e-18 m\xB2/W at 1550 nm", verified: false, checked_on: null },
-    { citation: "Q. Lin, O. J. Painter and G. P. Agrawal, Opt. Express 15, 16604 (2007), as cited in SPEC \xA74.5", what_it_supports: "Raman fR = 0.043 (15.6 THz), \u03C41 = 10.2 fs, \u03C42 = 3.03 ps. Two-photon absorption and free carriers are not modelled (SPEC \xA76 session 7), so no silicon waveguide record ships yet", verified: false, checked_on: null },
+    { citation: "M. Dinu, F. Quochi and H. Garcia, Appl. Phys. Lett. 82, 2954 (2003)", doi: "10.1063/1.1571665", what_it_supports: "n2 = 4.5e-18 m\xB2/W along \u27E8110\u27E9 (4.3e-18 along \u27E8111\u27E9), Z-scan in bulk silicon at 1540 nm, \xB1 15 %", verified: true, checked_on: "2026-12-26" },
+    { citation: "Q. Lin, O. J. Painter and G. P. Agrawal, Opt. Express 15, 16604 (2007), as cited in SPEC \xA74.5", what_it_supports: "Raman \u03C41 = 10.2 fs and \u03C42 = 3.03 ps, by our arithmetic from its shift of 15.6 THz and width of 105 GHz. Two-photon absorption and free carriers are not modelled (SPEC \xA76 session 7), so no silicon waveguide record ships yet", verified: true, checked_on: "2026-12-26" },
+    { citation: "SPEC \xA74.5 (no source found)", what_it_supports: "Raman fR = 0.043: not found in the parts of Lin 2007 that were read. With n2 = 4.5e-18 m\xB2/W it means a gain of about 24 cm/GW, inside the 4.3 to 76 cm/GW that paper quotes", verified: false, checked_on: null },
     { citation: "Continuum source check, docs/source-check-constants.md, rows 14, 15 and 17", what_it_supports: "n2: twice one opened measurement (2.21e-18 m\xB2/W), close to two reviews. Raman: \u03C41 and \u03C42 match values quoted from Lin 2007; fR depends on the waveguide, and one paper has 0.026", verified: false, checked_on: null },
     { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "n2 = 4.5e-18 m\xB2/W and Raman fR = 0.043 kept. Use n2, two-photon absorption and the Raman fraction only as one set from one source: the fraction goes as 1/n2", verified: false, checked_on: null }
   ]
@@ -4717,13 +4748,13 @@ var zblan_default = {
   name: "ZBLAN fluoride glass",
   sellmeier: "zblan",
   n2_m2_per_W: 21e-21,
-  raman: null,
+  raman: { fR: 0.062, gain_bands: [{ shift_THz: 17.4, width_THz: 0.68, gain: 0.54 }, { shift_THz: 12.4, width_THz: 3.5, gain: 0.25 }] },
   sources: [
     { citation: "F. Gan, J. Non-Cryst. Solids 184, 9 (1995)", doi: "10.1016/0022-3093(94)00592-3", what_it_supports: "Sellmeier formula, 0.365 to 3.5 \xB5m (as transcribed in photonics-calculators sellmeier-data.ts, with this DOI)", verified: false, checked_on: null },
     { citation: "SPEC \xA74.5 (no citation given there; marked verify)", what_it_supports: "n2 = 2.1e-20 m\xB2/W", verified: false, checked_on: null },
-    { citation: "SPEC \xA74.5: fR \u2248 0.06 after Agger et al., J. Opt. Soc. Am. B 29, 635 (2012) (marked verify)", what_it_supports: "Raman not modelled: SPEC gives fR but not the response's time constants, so this record has no Raman term until they are read from the paper", verified: false, checked_on: null },
-    { citation: "Continuum source check, docs/source-check-constants.md, rows 5 and 6", what_it_supports: "n2: printed in papers that take it from elsewhere; others use 2.55e-20 and 2.93e-20 m\xB2/W. fR: opened papers print 0.097 and 0.193, not 0.06", verified: false, checked_on: null },
-    { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "Raman still not modelled: published fractions run from 0.06 to 0.193, each with its own response shape. Without it, red shifts come out too small from soliton order 2", verified: false, checked_on: null }
+    { citation: "C. Agger et al., J. Opt. Soc. Am. B 29, 635 (2012)", doi: "10.1364/JOSAB.29.000635", what_it_supports: "n2 = 2.1e-20 m\xB2/W, which the paper calls the generally accepted value (p. 637), and fR \u2248 0.062 from the gain measured in a ZBLAN fibre at 1650 nm (p. 639). The Raman response is that gain: two Gaussians at 17.4 and 12.4 THz, widths 0.68 and 3.5 THz, gains 0.54 and 0.25e-11 cm/W at 1060 nm (Eq. 11, Table 1)", verified: true, checked_on: "2026-12-26" },
+    { citation: "Continuum source check, docs/source-check-constants.md, rows 5 and 6", what_it_supports: "n2: printed in papers that take it from elsewhere; others use 2.55e-20 and 2.93e-20 m\xB2/W. fR: other papers print 0.097 and 0.193", verified: false, checked_on: null },
+    { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "no Raman until Agger et al. 2012 was read; added after that, on the owner's word of 26 Dec 2026. Other published fractions run to 0.24, each with its own response shape", verified: false, checked_on: null }
   ]
 };
 
@@ -4744,7 +4775,8 @@ var corning_smf_28_default = {
   loss_dB_per_km: 0.2,
   sources: [
     { citation: "Corning SMF-28e+ and SMF-28 Ultra optical fibre, product information PI1463 and PI1424 (July 2025)", what_it_supports: "Zero dispersion 1304 to 1324 nm, slope there \u2264 0.092 ps/(nm\xB2\xB7km), D \u2264 18 ps/(nm\xB7km) at 1550 nm, loss \u2264 0.20 and \u2264 0.18 dB/km at 1550 nm. The record's own choice within them: 1314 nm and 0.092", verified: true, checked_on: "2026-12-22" },
-    { citation: "SPEC \xA74.5 (no citation given there; marked verify)", what_it_supports: "n2 = 2.6e-20 m\xB2/W and effective area \u2248 85 \xB5m\xB2", verified: false, checked_on: null }
+    { citation: "J. K. Andersen et al., J. Lightwave Technol. 16, 2328 (1998)", doi: "10.1109/50.736599", what_it_supports: "n2/Aeff = 3.0e-10 /W measured in 407 m of SMF-28, light linearly polarised; our 2.6e-20 m\xB2/W and 85 \xB5m\xB2 give 3.06e-10. The paper takes 86.6 \xB5m\xB2 from Corning. Over kilometres the polarisation wanders and the fibre acts as if n2 were 8/9 of this (2.7e-10 /W measured). See docs/smf-28-n2-aeff-sources.md", verified: true, checked_on: "2026-12-26" },
+    { citation: "D. Hollenbeck and C. D. Cantrell, J. Opt. Soc. Am. B 19, 2886 (2002), which gives the Blow and Wood (1989) form", doi: "10.1364/JOSAB.19.002886", what_it_supports: "Raman response, single oscillator: fR = 0.18, \u03C41 = 12.2 fs, \u03C42 = 32 fs, silica's values", verified: true, checked_on: "2026-12-26" }
   ]
 };
 
@@ -4870,18 +4902,18 @@ var generic_zblan_step_index_default = {
   id: "generic-zblan-step-index",
   name: "Generic ZBLAN step-index fibre",
   kind: "zblan",
-  description: "LP01 mode of a step-index fibre with a ZBLAN cladding (Gan's Sellmeier formula); set the core radius and the NA. The defaults are illustrative, not a product's: SPEC \xA74.5 asks for a supplier's core and NA, still to be read. Loss is set to 0, an assumption. Raman is not modelled, so red shifts come out too small from soliton order N = 2.",
+  description: "LP01 mode of a step-index fibre with a ZBLAN cladding (Gan's Sellmeier formula); set the core radius and the NA. The defaults are illustrative, not a product's: SPEC \xA74.5 asks for a supplier's core and NA, still to be read. Loss is set to 0, an assumption. The Raman response is the gain Agger et al. (2012) measured in one ZBLAN fibre; other fibres and mixtures differ.",
   dispersion: { type: "step_index", core_radius_um: 4.5, na: 0.2, na_wavelength_nm: 2e3, cladding: "zblan", valid_range_nm: [1e3, 3500] },
   nonlinearity: { n2_m2_per_W: 21e-21, aeff_um2: "from_model" },
-  raman: null,
+  raman: { fR: 0.062, gain_bands: [{ shift_THz: 17.4, width_THz: 0.68, gain: 0.54 }, { shift_THz: 12.4, width_THz: 3.5, gain: 0.25 }] },
   loss_dB_per_km: 0,
   sources: [
     { citation: "LP01 eigenvalue equation, weak guidance (textbook; solved by photonics-calculators macro-bending-loss.ts lp01Mode)", what_it_supports: "n_eff(\u03BB) from V; effective area from the Petermann II radius", verified: false, checked_on: null },
     { citation: "Continuum session 5 (assumption)", what_it_supports: "core radius 4.5 \xB5m, NA 0.2 at 2000 nm: illustrative defaults, not a product; valid_range_nm 1000 to 3500 nm, inside the Gan Sellmeier range", verified: false, checked_on: null },
-    { citation: "the ZBLAN material record", what_it_supports: "n2 = 2.1e-20 m\xB2/W (SPEC \xA74.5, verify); no Raman term (time constants not yet read)", verified: false, checked_on: null },
+    { citation: "the ZBLAN material record", what_it_supports: "n2 = 2.1e-20 m\xB2/W and the Raman response (Agger et al. 2012, pp. 637 to 639)", verified: false, checked_on: null },
     { citation: "Continuum source check, docs/source-check-constants.md, row 5", what_it_supports: "n2 = 2.1e-20 m\xB2/W: printed in papers that take it from elsewhere; others use 2.55e-20 and 2.93e-20", verified: false, checked_on: null },
     { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value", verified: false, checked_on: null },
-    { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "Raman still not modelled: published fractions run from 0.06 to 0.193, each with its own response shape. Without it, red shifts come out too small from soliton order 2", verified: false, checked_on: null }
+    { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "no Raman until Agger et al. 2012 was read; added after that, on the owner's word of 26 Dec 2026", verified: false, checked_on: null }
   ]
 };
 

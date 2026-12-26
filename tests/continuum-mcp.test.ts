@@ -182,6 +182,27 @@ test("Continuum MCP: past the end of a PCF's area fit the area goes on rising, a
   assert.match(refused.content[0].text, /pitch/);
 });
 
+test("Continuum MCP: ZBLAN has a Raman response, which moves a strong pulse to the red and can be turned off", async () => {
+  // Agger et al., J. Opt. Soc. Am. B 29, 635 (2012), Eq. (11) and Table 1: fR = 0.062, bands at 17.4 and 12.4 THz.
+  const fibre = await call("get_fibre", { id: "generic-zblan-step-index" });
+  const raman = fibre.structuredContent.raman as { fR: number; bands: { shiftTHz: number }[] } | null;
+  assert.ok(raman, "ZBLAN had no Raman response");
+  assert.equal(raman.fR, 0.062);
+  assert.deepEqual(raman.bands.map((b) => b.shiftTHz), [17.4, 12.4]);
+  const strongest = async (extra: Record<string, unknown>) => {
+    const { structuredContent, isError, content } = await call("run_simulation", { request: {
+      fibre: { id: "generic-zblan-step-index", length_m: 0.2, ...extra },
+      pulse: { shape: "sech", wavelength_m: 2000e-9, fwhm_s: 100e-15, peak_power_W: 20e3 },
+      numerics: { preset: "standard", frame: "auto", save_planes: 2 },
+    }, spectrum_points: 64 });
+    assert.notEqual(isError, true, content[0].text);
+    const { solitons } = structuredContent.metrics as { solitons: { centre_nm: number; peak_W: number }[] };
+    return solitons.toSorted((a, b) => b.peak_W - a.peak_W)[0].centre_nm;
+  };
+  const [on, off] = [await strongest({}), await strongest({ raman: "none" })];
+  assert.ok(on - off > 10 && on - off < 25, `strongest pulse at ${on} nm with Raman, ${off} nm without`);
+});
+
 test("Continuum MCP: validation cases of its SPEC §3 pass in the vendored build", async () => {
   const report = await call("get_validation_report", { cases: ["3.1", "3.7"] });
   assert.notEqual(report.isError, true, report.content[0].text);
