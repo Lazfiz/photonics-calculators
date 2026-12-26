@@ -131,6 +131,16 @@ test("the home page counts every calculator", () => {
   assert.equal(totalCalculatorCount, pageFiles.length);
 });
 
+test("the web app manifest gives the current number of calculators", () => {
+  const { description } = JSON.parse(readFileSync("public/manifest.json", "utf8")) as { description: string };
+  assert.ok(description.startsWith(`${totalCalculatorCount} `), description);
+});
+
+test("one favicon: an app/favicon.ico would compete with public/favicon.ico for the same address", () => {
+  assert.ok(existsSync("public/favicon.ico"));
+  assert.ok(!existsSync("src/app/favicon.ico"));
+});
+
 // The registry is ~200 KB of strings. It must stay out of client bundles: no "use client" module may
 // import it, directly or through other modules. Pages get it through the server CalculatorShell.
 

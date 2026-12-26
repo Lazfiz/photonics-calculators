@@ -1,7 +1,7 @@
 {
   "name": "Photonics Calculators",
   "short_name": "Photonics",
-  "description": "541 interactive calculators and simulators for optics, photonics, laser safety, fiber optics, thin films, imaging, and spectroscopy.",
+  "description": "415 interactive calculators and simulators for optics, photonics, laser safety, fiber optics, thin films, imaging, and spectroscopy.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#030712",
