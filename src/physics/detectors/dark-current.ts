@@ -6,6 +6,9 @@
  * Devices, 3rd ed. (Wiley 2007), ch. 1 (n_i) and ch. 2 (ideal-diode J_s ∝ n_i², generation current ∝ n_i).
  * E_g is either fixed or follows Varshni's law (`materials/bandgap.ts`). The empirical doubling law I ∝ 2^(ΔT/T_d)
  * is the local form of the same scaling.
+ * Measured sensors fall off more slowly than this law with the full gap: a silicon CMOS sensor 84 times from 240 K to 200 K
+ * against 414 here (Greffe et al., arXiv:2112.01691, Fig. 11), HgCdTe with a 2.5 µm cutoff as if its gap were 0.402 eV, not
+ * 0.496 eV (Smith et al., Proc. SPIE 5499 (2004), doi:10.1117/12.552342). `tests/published-examples.test.ts` has both.
  */
 
 import { k_B, q } from "../constants";

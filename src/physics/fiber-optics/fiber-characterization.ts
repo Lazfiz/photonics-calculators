@@ -3,6 +3,9 @@
  * properties (step-index-modes.ts, macro-bending-loss.ts), silica γ (fiber-nonlinear.ts) and the G.652-form
  * dispersion (chromatic-dispersion.ts). Kept apart from step-index-modes.ts so that module's many importers don't
  * pull in the dispersion and nonlinear modules. SI units.
+ * Measured check of n_eff on etched fibres: Liang et al., Appl. Phys. Lett. 86, 151122 (2005), doi:10.1063/1.1904716. The
+ * Bragg wavelength of a 6 µm core agrees within 0.2 nm in alcohols (Δ 5 to 8 %) and 0.6 nm in air (26 %); the index
+ * sensitivity of a 3 µm core in water is 12 % low.
  */
 import { sellmeierDispersion } from "./chromatic-dispersion";
 import { SILICA_N2, nonlinearCoefficient } from "./fiber-nonlinear";

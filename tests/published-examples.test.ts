@@ -3,6 +3,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
+import { darkCurrentRatio } from "../src/physics/detectors/dark-current";
+import { biaxialIndices } from "../src/physics/materials/biaxial-data";
+import { KERR_MEDIA, kerrValuesAt } from "../src/physics/materials/kerr-index";
 import { findSchema } from "../src/schemas";
 import { parseInputs, runSchema } from "../src/schemas/run";
 
@@ -465,4 +468,125 @@ test("mirror stacks: Agresti et al., Proc. SPIE 6286 (2006), Table I, 36 and 28 
     (100 - run("/thin-film/dielectric-high-reflector", { nH, nL, nSub: nL, designWl: 1064, pairs }).reflectance) * 1e4;
   near(ppm(17), 16.2, 0.005, "36 layers, ppm");
   near(ppm(13), 235.46, 0.05, "28 layers, ppm");
+});
+
+// Measured values. "Figure" means read from a plot, about ±5 % on a log axis; the rest is printed. Where a calculator is
+// far from the measurement, the test pins the gap and the comment gives both numbers.
+
+test("silicon dark current: Greffe et al., arXiv:2112.01691, Fig. 11, a CMOS sensor cools less than n_i predicts", () => {
+  // Figure, me⁻/s. The measured slope is about 0.42 eV with the T^1.5 factor, against E_g/2 = 0.57 eV in the calculator:
+  // from 240 K to 200 K the current drops 84 times, the calculator says 414. Below 165 K the sensor stops at 0.077 me⁻/s.
+  const measured: Record<number, number> = { 240: 784, 230: 273, 220: 93, 210: 31.5, 200: 9.3 };
+  const cooled = (T: number) => run("/detectors/cooling-benefit", { coolTemp: T - 273.15 }).siDarkCooled;
+  const ratio = (T: number) => (measured[T] / measured[240]) / (cooled(T) / cooled(240));
+  near(ratio(230), 1.3, 0.05, "measured/calculated at 230 K");
+  near(ratio(220), 1.85, 0.1, "at 220 K");
+  near(ratio(210), 3.0, 0.2, "at 210 K");
+  near(ratio(200), 4.9, 0.3, "at 200 K");
+});
+
+test("HgCdTe dark current: Smith et al., Proc. SPIE 5499 (2004), Fig. 8, 79 to 99 K follows n_i with a 0.402 eV gap", () => {
+  // doi 10.1117/12.552342. Figure, e⁻/s; 0.025 at 79 K is printed. 0.402 eV is their fit to D = C·T^1.5·exp(−E_g/2kT). The
+  // gap from the cutoff, 0.496 eV, is too steep: 15.4 at 99 K. A second, flat contribution shows at 79 K.
+  const at = (T: number, gap: number) => 0.5 * darkCurrentRatio(T, 89, gap, "generation");
+  near(at(84, 0.402), 0.1, 0.01, "84 K");
+  near(at(94, 0.402), 2.1, 0.15, "94 K");
+  near(at(99, 0.402), 7.5, 0.9, "99 K");
+  near(at(79, 0.402), 0.0152, 0.0002, "79 K, measured 0.018 to 0.025");
+  near(at(99, 0.496), 15.4, 0.1, "99 K with the cutoff gap");
+});
+
+const ETCHED_FBG_PERIOD = 524.58; // nm
+/** Bragg wavelength (nm) of an etched fibre, 2·n_eff·Λ with n_eff at that wavelength. */
+function etchedBragg(claddingIndex: number, coreRadius: number): number {
+  let wavelength = 1515;
+  for (let i = 0; i < 20; i++) {
+    const fibre = { wavelength, coreIndex: 1.454, claddingIndex, coreRadius };
+    wavelength = 2 * ETCHED_FBG_PERIOD * run("/fiber-optics/fiber-characterization", fibre).nEff;
+  }
+  return wavelength;
+}
+
+test("etched Bragg grating: Liang et al., Appl. Phys. Lett. 86, 151122 (2005), Fig. 2, 2.975 µm core in four media", () => {
+  // doi 10.1063/1.1904716. Figure, nm. Printed: core index 1.454, period 524.58 nm, radius 2.975 µm (3.0 by microscope).
+  near(etchedBragg(1.378, 2.975), 1515.45, 0.2, "isopropyl alcohol");
+  near(etchedBragg(1.359, 2.975), 1515.2, 0.2, "ethanol");
+  near(etchedBragg(1.326, 2.975), 1514.67, 0.25, "methanol");
+  near(etchedBragg(1, 2.975), 1513.1, 0.6, "air, relative index difference 26 %");
+});
+
+test("etched fibre sensitivity: Liang et al. (2005), 71.2 nm per unit index measured, 12 % below that here", () => {
+  // 1.475 µm core in water and alcohol, 90 % of the path etched, λ_R = 1519.868 nm. The calculator uses the weak-guidance
+  // equation and warns at this index difference (8 %); the full vector (HE11) equation gives 71.9 nm.
+  const nEff = (claddingIndex: number) =>
+    run("/fiber-optics/fiber-characterization", { wavelength: 1519.868, coreIndex: 1.454, claddingIndex, coreRadius: 1.475 }).nEff;
+  const slope = (0.9 * 1519.868 * (nEff(1.33476) - nEff(1.33324))) / (1.33476 - 1.33324) / nEff(1.33324);
+  near(slope, 62.5, 0.3, "nm per unit index");
+  near(nEff(1.33324), 1.42021, 0.002, "effective index");
+});
+
+test("fibre dispersion: Peral et al., J. Lightwave Technol. 16, 1874 (1998), Fig. 2, −20 ps²/km at 1.54 µm", () => {
+  // doi 10.1109/50.721075. Standard fibre; −20 is printed and fits the response measured after 50.5 km. The calculator's
+  // default fibre uses the steepest slope G.652 allows, 0.092 ps/(nm²·km), so it is on the high side.
+  near(run("/fiber-optics/chromatic-dispersion", { wavelength: 1540 }).beta2, -20, 1.3, "ps²/km");
+});
+
+test("KTP poling period: Pu et al., Appl. Phys. Lett. 91, 131120 (2007), 46.1 µm used, 45.0 µm here", () => {
+  // doi 10.1063/1.2790825. 792 nm along y into about 1584 nm along z and y. Kato and Takaoka's indices give a period 2.5 %
+  // short, which is an error of 0.0009 in the index sum. The crystal temperature is not printed.
+  const pump = biaxialIndices("ktp", 792e-9), out = biaxialIndices("ktp", 1584e-9);
+  assert.ok(pump && out);
+  const r = run("/wave-optics/difference-frequency", {
+    lambdaPump: 792, lambdaSignal: 1584, nPump: pump.ny, nSignal: out.nz, nIdler: out.ny,
+  });
+  near(r.qpmPeriod, 46.1, 1.2, "µm");
+});
+
+test("mirror loss: Böhm et al., Appl. Phys. Lett. 89, 223101 (2006), 99.6 ± 0.1 % measured, 99.8 % by design", () => {
+  // doi 10.1063/1.2393000. 16 layers of titania and silica on silicon, 2.4 µm, 1064 nm. The indices are not printed: 2.3 and
+  // 1.45 are assumed, and they give the printed thickness. The calculator has no loss, so it is an upper limit.
+  const nH = 2.3, nL = 1.45;
+  near((8 * 1.064 * (1 / nH + 1 / nL)) / 4, 2.4, 0.05, "thickness, µm");
+  const r = run("/thin-film/dielectric-high-reflector", { nH, nL, nSub: 3.55, nInc: 1, designWl: 1064, pairs: 8 }).reflectance;
+  near(r, 99.8, 0.05, "design reflectance, %");
+  assert.ok(r > 99.7, "above the measured range");
+});
+
+test("Fresnel rhomb: Hanot et al., Proc. SPIE 6693, 66931L (2007), 88.8 ± 1.5° measured with ZnSe at 632.8 nm", () => {
+  // doi 10.1117/12.758405. n = 2.59715, two reflections. Printed theory: about 91.5° at 65°. The rhomb was tilted by about
+  // 1° during the measurement; with the tilt they expect 90.2 ± 0.5°.
+  const twice = (thetaIDeg: number) => 2 * run("/polarization/fresnel-polarization", { n1: 2.59715, n2: 1, k2: 0, thetaIDeg }).delta;
+  near(twice(65), 91.54, 0.01, "at 65°");
+  near(twice(66), 88.8, 1.5, "at 66°");
+});
+
+test("InGaAs cut-off: Seshadri et al., Proc. SPIE 6276, 62760S (2006), 100 nm shorter at 140 K", () => {
+  // doi 10.1117/12.673252. Printed: about 1.7 µm at room temperature and 1.6 µm at 140 K, 0.6 nm/K or 0.28 meV/K.
+  const at = (temperature: number) => run("/materials/semiconductor-bandgap", { temperature });
+  const warm = at(295), cold = at(140);
+  near(warm.edgeInGaAs, 1700, 50, "room temperature, nm");
+  near(warm.edgeInGaAs - cold.edgeInGaAs, 100, 10, "shift, nm");
+  near((1000 * (cold.egInGaAs - warm.egInGaAs)) / 155, 0.28, 0.05, "meV/K");
+});
+
+test("read-noise averaging: Kulas et al., Proc. SPIE 8453 (2012), Table 1, 1/√N holds to about 16 reads", () => {
+  // doi 10.1117/12.925208. Mean of their two data sets, e⁻. Beyond 16 reads their detector's 1/f noise takes over: at 64 reads
+  // 3.35 e⁻ against 2.16 from 1/√N, which is also their "theoretical" column.
+  const single = 17.25;
+  const averaged = (numFrames: number) => {
+    const r = run("/imaging/signal-to-noise", { numFrames, readNoise: single });
+    return (single * r.snr) / r.snrAveraged;
+  };
+  for (const [reads, noise, tol] of [[4, 8.85, 0.03], [8, 6.5, 0.07], [16, 4.9, 0.13]]) {
+    near(averaged(reads) / noise, 1, tol, `${reads} reads`);
+  }
+  near(averaged(64) / 3.35, 0.64, 0.01, "64 reads");
+});
+
+test("self-focusing: Giuliano et al., Appl. Phys. Lett. 21, 58 (1972), Table I, 0.51 to 1.23 MW in sapphire", () => {
+  // doi 10.1063/1.1654278. Ruby laser, 20 ns, circular beams of 14, 37 and 100 µm (1/e). The authors put the lower thresholds
+  // of the small beams down to electrostriction, which the electronic n₂ of the calculator leaves out: compare the largest.
+  const medium = kerrValuesAt(KERR_MEDIA.sapphire, 694.3e-9);
+  const r = run("/wave-optics/filamentation", { wavelength: 694.3, n2: medium.n2 * 1e20, n0: medium.n0 });
+  near(r.criticalPower, 1.23, 0.1, "MW, 100 µm beam");
 });
