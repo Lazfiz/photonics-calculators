@@ -52,7 +52,7 @@ const FIXED_NOTES: Record<string, readonly string[]> = {
     "Only the outputs of the chosen sensor type are computed", "Mach-Zehnder outputs apply only to", "EFPI outputs apply only to", "Evanescent outputs apply only to",
   ],
   "/fiber-optics/fiber-taper": ["The waist guide is multimode (V_clad above 2.405); an adiabatic taper still keeps the light in the fundamental mode."],
-  "/detectors/cooling-benefit": ["InGaAs dark current is modelled as pure diffusion"],
+  "/detectors/cooling-benefit": ["Si dark current is modelled as ideal depletion generation", "InGaAs dark current is modelled as pure diffusion"],
   "/detectors/photodiode-speed": ["The drift share is at least 70.7 %, so the diffusion tail never pulls the response below −3 dB"],
   "/imaging/afocal": ["The system is afocal (spacing within 1 µm of f₁ + f₂)"],
   "/imaging/pupil-matching": ["The exit pupil is not larger than the eye pupil"],

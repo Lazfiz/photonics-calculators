@@ -82,7 +82,7 @@ export default function CoolingBenefitPage() {
         <ValidatedNumberInput label="Exposure Time (s)" value={exposureTimeRaw} onChange={setExposureTime} min={1e-6} max={1e5} step="0.1" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <ResultCard label="Si Dark Reduction" value={`×${fmtE(siReduction, 1)}`} subtext={`${fmtE(siDarkCooled)} e⁻/s at ${coolTemp} °C`} />
+        <ResultCard label="Si Dark Reduction" value={`×${fmtE(siReduction, 1)}`} subtext={`${fmtE(siDarkCooled)} e⁻/s at ${coolTemp} °C; ideal generation current`} />
         <ResultCard label="InGaAs Dark Reduction" value={`×${fmtE(inGaAsReduction, 1)}`} subtext={`${fmtE(inGaAsDarkCooled)} e⁻/s at ${coolTemp} °C; pure diffusion, an upper bound`} />
         <ResultCard label="Si SNR (25 °C → cooled)" value={`${fmtF(siSnr25)} → ${fmtF(siSnrCooled)}`} />
         <ResultCard label="InGaAs SNR (25 °C → cooled)" value={`${fmtF(inGaAsSnr25)} → ${fmtF(inGaAsSnrCooled)}`} />
@@ -92,6 +92,10 @@ export default function CoolingBenefitPage() {
         <p>InGaAs (diffusion-limited): I ∝ n_i² ∝ T³ · exp(−E_g/k_BT)</p>
         <p>SNR = S / √(S + I_dark·t + σ_read²)</p>
       </div>
+      <p className="mb-6 text-sm text-legend-2">
+        The silicon figure is for ideal depletion generation; a real sensor can gain much less when cold. A measured CMOS sensor
+        gained ×84 between −33 °C and −73 °C, where this model gives ×414 (Greffe et al. 2021, arXiv:2112.01691, read from Fig. 11).
+      </p>
       <ChartPanel data={chartData} layout={{ xaxis: { title: "Temperature (°C)", gridcolor: "#374151" }, yaxis: { title: "Dark Current (e⁻/s)", gridcolor: "#374151", type: "log" }, yaxis2: { title: "SNR", gridcolor: "#374151", overlaying: "y", side: "right" } }} />
     </>
   );

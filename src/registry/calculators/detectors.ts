@@ -198,6 +198,10 @@ export const detectors: CalculatorEntry[] = [
         citation: "Vurgaftman I., Meyer J. R., Ram-Mohan L. R. (2001). Band parameters for III–V compound semiconductors and their alloys. J. Appl. Phys. 89, 5815–5875. Varshni sets (Tables I–X) and the Ga₁₋ₓInₓAs bowing C = 0.477 eV (Table XIII).",
         url: "https://doi.org/10.1063/1.1368156",
       },
+      {
+        citation: "Greffe T. et al. (2021). Characterization of low light performance of a CMOS sensor for ultraviolet astronomical applications. arXiv:2112.01691. Fig. 11: measured dark current of a silicon CMOS sensor, 140–240 K; it falls more slowly than the model.",
+        url: "https://arxiv.org/abs/2112.01691",
+      },
     ],
   },
   {
