@@ -48,8 +48,8 @@ test("Lattice MCP: Node runtime with 60 s; initialize and tools/list round trip;
   assert.equal(init.result.serverInfo.name, "lattice");
   assert.equal(init.result.protocolVersion, "2025-06-18");
   const names = ((await rpc("tools/list")).result.tools as { name: string }[]).map((t) => t.name);
-  assert.equal(names.length, 15);
-  for (const name of ["bands", "gap_map", "design_crystal", "sheet_bands", "defect_modes", "slab_transmission", "get_validation_report", "report_problem"]) assert.ok(names.includes(name), name);
+  assert.equal(names.length, 17);
+  for (const name of ["bands", "gap_map", "design_crystal", "sheet_bands", "sheet_resonances", "defect_modes", "edge_modes", "slab_transmission", "get_validation_report", "report_problem"]) assert.ok(names.includes(name), name);
   assert.equal((await GET(new Request(URL_LATTICE))).status, 405);
   assert.equal((await OPTIONS(new Request(URL_LATTICE, { method: "OPTIONS" }))).status, 204);
 });
@@ -105,7 +105,7 @@ test("Lattice MCP: defect_modes finds the missing-rod mode and the missing-row m
   assert.match(over.content[0].text, /^Refused: .*at most 7 for a waveguide/);
 });
 
-test("Lattice MCP: bands takes a honeycomb of rods, and a tool that knows round rods only refuses it", async () => {
+test("Lattice MCP: bands and slab_transmission take a honeycomb of rods, and a tool that knows round rods only refuses it", async () => {
   // The complete gap of GaAs rods on the honeycomb (Cassagne et al., Phys. Rev. B 53, 7134 (1996)): middle at d/λ = 0.36,
   // d = a/√3 being the distance of neighbours, and 11.7 % wide when converged (lattice-sim SPEC §3.13; the paper prints 0.37 and 10 %).
   const honeycomb = { lattice: "hex", radius_over_a: 0.203346, eps_in: 13.6, eps_out: 1, in_each_cell: "honeycomb" };
@@ -114,9 +114,10 @@ test("Lattice MCP: bands takes a honeycomb of rods, and a tool that knows round 
   const [gap] = result.structuredContent.complete_gaps as { bottom_a_over_lambda: number; top_a_over_lambda: number; gap_midgap_percent: number }[];
   assert.ok(Math.abs((gap.bottom_a_over_lambda + gap.top_a_over_lambda) / 2 / Math.sqrt(3) - 0.36) < 1e-3, JSON.stringify(gap));
   assert.ok(Math.abs(gap.gap_midgap_percent - 11.7) < 0.1, JSON.stringify(gap));
-  const slab = await call("slab_transmission", honeycomb);
-  assert.equal(slab.isError, true);
-  assert.match(slab.content[0].text, /one round rod or hole per cell/);
+  const slab = await call("slab_transmission", { ...honeycomb, rows: 4, omega_points: 12 });
+  assert.notEqual(slab.isError, true, slab.content[0].text);
+  const sheet = await call("sheet_bands", { ...honeycomb, thickness_over_a: 0.5 });
+  assert.equal(sheet.isError, true);
 });
 
 test("Lattice MCP: design_crystal finds the printed widest TM gap, and also searches square rods and the honeycomb", async () => {
@@ -128,6 +129,20 @@ test("Lattice MCP: design_crystal finds the printed widest TM gap, and also sear
   assert.deepEqual([best.lattice, best.kind, best.in_each_cell], ["hex", "rods", undefined]);
   assert.ok(Math.abs(best.radius_over_a - 0.176) < 0.02 && Math.abs(best.gap_midgap_percent - 48.63) < 0.3, JSON.stringify(best));
   for (const shape of ["square", "honeycomb"]) assert.ok(crystals.some((c) => c.in_each_cell === shape && c.kind === "rods"), shape);
+});
+
+test("Lattice MCP: edge_modes carries TE light along the edge of two crystals of triangular holes, one curve each way", async () => {
+  // The crystals of Parappurath et al., Sci. Adv. 6, eaaw4137 (2020), 250 nm triangles on circles of 291 and 243 nm, a = 800 nm, in two
+  // dimensions with permittivity 7.93 (lattice-sim SPEC §3.17). Five rows and few waves, for speed: the published run is slower.
+  const result = await call("edge_modes", { in_each_cell: "triangles", radius_over_a: 0.15625, eps_in: 1, eps_out: 7.93, circle_radius_over_a: 0.36375,
+    other_circle_radius_over_a: 0.30375, rows: 5, plane_wave_order: 4 });
+  assert.notEqual(result.isError, true, result.content[0].text);
+  const { request, band_order, edge_light } = result.structuredContent as { request: { polarisation: string }; band_order: unknown;
+    edge_light: { k_2pi_over_a: number; group_velocity_over_c: number[] }[] };
+  assert.equal(request.polarisation, "TE");
+  assert.deepEqual(band_order, { crystal: "topological", other_crystal: "ordinary" });
+  const speeds = edge_light.find((p) => p.k_2pi_over_a === 0.02)!.group_velocity_over_c;
+  assert.deepEqual(speeds.map(Math.sign), [-1, 1], "one curve each way");
 });
 
 /** Runs `fn` with the Resend env set and `fetch` replaced; returns the bodies posted to it. */
