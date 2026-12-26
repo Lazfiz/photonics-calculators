@@ -2,6 +2,8 @@
  * Principal-axis Sellmeier sets of biaxial crystals (n_x < n_y < n_z), transcribed from the refractiveindex.info
  * database (CC0; DOIs checked on Crossref). Both papers print n² = A + B₁/(λ² − C₁) [+ B₂/(λ² − C₂)] − Kλ², λ in µm,
  * 20 °C. `tests/materials-biaxial.test.ts` checks them against independent data-sheet indices and cut angles.
+ * Measured check: type II poling of KTP, 792 nm to 1584 nm, needs 46.1 µm (Pu et al., Appl. Phys. Lett. 91, 131120 (2007),
+ * doi:10.1063/1.2790825); these indices give 45.0 µm.
  */
 import { fromPoleForm, inRange, refractiveIndex, type SellmeierModel } from "./sellmeier";
 
