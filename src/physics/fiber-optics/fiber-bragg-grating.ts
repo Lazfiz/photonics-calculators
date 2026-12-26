@@ -19,6 +19,9 @@
  * - Strain-optic coefficients of single-mode fibre p₁₁ = 0.113, p₁₂ = 0.252: R. Bertholds, R. Dändliker,
  *   J. Lightwave Technol. 6, 17 (1988), doi:10.1109/50.3956. Poisson ratio of fused silica 0.16 (Corning HPFS 7980
  *   product sheet).
+ * - Measured check of the strain response, SMF-28: K. Chah, D. Kinet, C. Caucheteur, Sci. Rep. 6, 38042 (2016),
+ *   doi:10.1038/srep38042, Fig. 5: 1.20 pm/µε at 1585 nm, a linear fit over 0–1440 µε. This model gives 1.26 pm/µε there,
+ *   5 % more. The paper states neither how the strain was applied nor an uncertainty, so it is a rough check.
  * - Temperature coefficient of SMF-28 gratings K_T = (1/n_eff)dn_eff/dT + α = 6.165e-6 /K at 20 °C (≈ 9.56 pm/K at
  *   1550 nm): M. Cosme et al., Sensors 26, 435 (2026), doi:10.3390/s26020435. K_T itself grows linearly with
  *   temperature over −20…100 °C (Table 3, SMF-28: K_T = 1.431e-8·T + 5.879e-6 with T in °C; quadratic over −50…200 °C),
