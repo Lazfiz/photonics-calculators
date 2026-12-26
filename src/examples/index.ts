@@ -383,6 +383,37 @@ import contrastMethods from "./imaging/contrast-methods";
 import secondHarmonicGeneration from "./imaging/second-harmonic-generation";
 import stimulatedRamanMicroscopy from "./imaging/stimulated-raman-microscopy";
 import thermalExpansion from "./materials/thermal-expansion";
+import infraredGlass from "./materials/infrared-glass";
+import semiconductorBandgap from "./materials/semiconductor-bandgap";
+import birefringentPolarizer from "./polarization/birefringent-polarizer";
+import brewsterPolarizer from "./polarization/brewster-polarizer";
+import fresnelPolarization from "./polarization/fresnel-polarization";
+import liquidCrystalPolarizer from "./polarization/liquid-crystal-polarizer";
+import opticalActivity from "./polarization/optical-activity";
+import orthoconoscopic from "./polarization/orthoconoscopic";
+import polarizerTypes from "./polarization/polarizer-types";
+import selfPhaseModulation from "./wave-optics/self-phase-modulation";
+import uvExposure from "./laser-safety/uv-exposure";
+import uvHazard from "./laser-safety/uv-hazard";
+import scanningMpe from "./laser-safety/scanning-mpe";
+import spectralDeconvolution from "./spectroscopy/spectral-deconvolution";
+import spectralResolution from "./spectroscopy/spectral-resolution";
+import adhesionTesting from "./thin-film/adhesion-testing";
+import emissivityControl from "./thin-film/emissivity-control";
+import heatMirror from "./thin-film/heat-mirror";
+import ionAssistedDeposition from "./thin-film/ion-assisted-deposition";
+import metalDielectric from "./thin-film/metal-dielectric";
+import phaseShiftCoating from "./thin-film/phase-shift-coating";
+import plasmaDeposition from "./thin-film/plasma-deposition";
+import protectedSilver from "./thin-film/protected-silver";
+import spectrophotometry from "./thin-film/spectrophotometry";
+import wedgeFilm from "./thin-film/wedge-film";
+import fiberOpticSensor from "./fiber-optics/fiber-optic-sensor";
+import fiberTaper from "./fiber-optics/fiber-taper";
+import coolingBenefit from "./detectors/cooling-benefit";
+import photodiodeSpeed from "./detectors/photodiode-speed";
+import afocal from "./imaging/afocal";
+import pupilMatching from "./imaging/pupil-matching";
 
 export const examples: readonly WorkedExample[] = [
   nohd, laserOpticalDensity, gaussianBeam, couplingEfficiency, linkBudget, singleAr, etalonFsr, airyDisk, lambertBeerLaw,
@@ -480,6 +511,18 @@ export const examples: readonly WorkedExample[] = [
   dispersionComp, dispersionShifted, multiCore, nonlinearEffects, sidePolished,
   contrastMethods, secondHarmonicGeneration, stimulatedRamanMicroscopy,
   thermalExpansion,
+  // Batch 18: pages whose calculator always adds a fixed note (FIXED_NOTES in tests/worked-examples.test.ts).
+  infraredGlass, semiconductorBandgap,
+  birefringentPolarizer, brewsterPolarizer, fresnelPolarization, liquidCrystalPolarizer, opticalActivity, orthoconoscopic,
+  polarizerTypes,
+  selfPhaseModulation,
+  uvExposure, uvHazard, scanningMpe,
+  spectralDeconvolution, spectralResolution,
+  adhesionTesting, emissivityControl, heatMirror, ionAssistedDeposition, metalDielectric, phaseShiftCoating,
+  plasmaDeposition, protectedSilver, spectrophotometry, wedgeFilm,
+  fiberOpticSensor, fiberTaper,
+  coolingBenefit, photodiodeSpeed,
+  afocal, pupilMatching,
 ];
 
 const byHref = new Map(examples.map((e) => [e.href, e]));

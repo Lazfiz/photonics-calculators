@@ -17,6 +17,47 @@ const FILLER = [
   "in today's", "whether you're", "dive into", "boasts", "cutting-edge", "state-of-the-art", "!",
 ];
 
+/**
+ * Notes an example's run may carry, by page, each given by how it starts (docs/worked-examples.md, "Fixed notes"). They
+ * say how the model works or why an output is empty, and the page gives them for every sensible input. A warning about
+ * the case itself (a limit exceeded, inputs outside the model, a rough result) never belongs here: pick other inputs.
+ */
+const FIXED_NOTES: Record<string, readonly string[]> = {
+  "/materials/infrared-glass": ["dn/dT: absolute (in vacuum) at 5.5 µm, 295 K"],
+  "/materials/semiconductor-bandgap": ["GaP, Si, Ge: indirect gap"],
+  "/polarization/birefringent-polarizer": ["Splitter: the Glan-Taylor window outputs do not apply."],
+  "/polarization/brewster-polarizer": ["Lossless plane-parallel plates in air, incoherent between surfaces"],
+  "/polarization/fresnel-polarization": ["Convention: time factor", "Total internal reflection: no wave propagates into medium 2 (θ₂ is null)"],
+  "/polarization/liquid-crystal-polarizer": ["Twisted or planar cell: nₒ and the tilt do not apply.", "Not modelled: pretilt"],
+  "/polarization/optical-activity": ["Predict mode: [α] from the measured rotation does not apply."],
+  "/polarization/orthoconoscopic": ["The page's interference colour, extinction positions and transmission curves are not part of the API"],
+  "/polarization/polarizer-types": ["Catalogue minima for one Thorlabs product family per type"],
+  "/wave-optics/self-phase-modulation": ["P₀ < P_cr: no self-focusing collapse, so the self-focusing distance has no value."],
+  "/laser-safety/uv-exposure": ["These are ICNIRP 2004 limits for incoherent UV (lamps, LEDs)."],
+  "/laser-safety/uv-hazard": ["These are ICNIRP 2004 limits for incoherent UV (lamps, LEDs)."],
+  "/laser-safety/scanning-mpe": ["The eye is taken on the centre of the scan line", "Not modelled: the turning points at the ends of the scan line"],
+  "/spectroscopy/spectral-deconvolution": ["The vibronic-model outputs are empty in bands mode."],
+  "/spectroscopy/spectral-resolution": ["The Airy FWHM applies to the Fabry-Pérot mode only."],
+  "/thin-film/adhesion-testing": ["Only the outputs of the chosen method are filled"],
+  "/thin-film/emissivity-control": ["The substrate is taken as opaque (ε = 1 − R)"],
+  "/thin-film/heat-mirror": ["Normal (not hemispherical) emittance over 2.5–50 µm"],
+  "/thin-film/ion-assisted-deposition": ["Singly charged ions; the current density is the one measured at the substrate"],
+  "/thin-film/metal-dielectric": ["n and k are held constant"],
+  "/thin-film/phase-shift-coating": ["Phases use e^(−iωt) (Born & Wolf)"],
+  "/thin-film/plasma-deposition": ["Argon carrier gas only; floating wall"],
+  "/thin-film/protected-silver": ["Ag is the template-stripped silver of Yang et al. (2015), the best case"],
+  "/thin-film/spectrophotometry": ["n and k are constant in wavelength"],
+  "/thin-film/wedge-film": ["Small-wedge model: the film thickness grows linearly"],
+  "/fiber-optics/fiber-optic-sensor": [
+    "Only the outputs of the chosen sensor type are computed", "Mach-Zehnder outputs apply only to", "EFPI outputs apply only to", "Evanescent outputs apply only to",
+  ],
+  "/fiber-optics/fiber-taper": ["The waist guide is multimode (V_clad above 2.405); an adiabatic taper still keeps the light in the fundamental mode."],
+  "/detectors/cooling-benefit": ["InGaAs dark current is modelled as pure diffusion"],
+  "/detectors/photodiode-speed": ["The drift share is at least 70.7 %, so the diffusion tail never pulls the response below −3 dB"],
+  "/imaging/afocal": ["The system is afocal (spacing within 1 µm of f₁ + f₂)"],
+  "/imaging/pupil-matching": ["The exit pupil is not larger than the eye pupil"],
+};
+
 const textOf = (example: (typeof examples)[number]) => {
   const run = runExample(example);
   return [example.title, example.scenario, ...run.steps, run.check.text].join("\n");
@@ -42,15 +83,21 @@ test("worked examples: the shared link reproduces the inputs through the same pa
   }
 });
 
-test("worked examples: every quoted result is finite, nothing warns, and the sanity check passes", () => {
+test("worked examples: every quoted result is finite, nothing warns beyond the fixed notes, and the sanity check passes", () => {
   for (const example of examples) {
     const run = runExample(example);
-    assert.deepEqual(run.run.warnings, [], `${example.href} warns`);
+    const notes = FIXED_NOTES[example.href] ?? [];
+    assert.deepEqual(run.run.warnings.filter((w) => !notes.some((note) => w.startsWith(note))), [], `${example.href} warns`);
+    assert.deepEqual(notes.filter((note) => !run.run.warnings.some((w) => w.startsWith(note))), [], `${example.href}: a fixed note it no longer gives`);
     assert.ok(example.results.length >= 1, example.href);
     for (const { key } of run.results) assert.ok(Number.isFinite(run.context.out(key)), `${example.href} ${key}`);
     assert.ok(run.steps.length >= 2 && run.steps.length <= 5, `${example.href}: 2 to 5 steps`);
     assert.ok(run.check.pass, `${example.href}: sanity check fails: ${run.check.text}`);
   }
+});
+
+test("worked examples: fixed notes are allowed only on pages that have an example", () => {
+  for (const href of Object.keys(FIXED_NOTES)) assert.ok(findExample(href), href);
 });
 
 test("worked examples: the rendered section shows each result as the calculator computes it", () => {

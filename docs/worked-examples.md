@@ -30,10 +30,18 @@ If a model changes, the example's numbers change with it.
 
 - the page or schema is missing, or an input key or output key is unknown;
 - an input is out of range, or the link does not reproduce the same results through the API parser;
-- a quoted result is null or not finite, or the run warns;
+- a quoted result is null or not finite, or the run gives a warning that is not a fixed note (below);
 - the sanity check is false;
 - the rendered section does not show each result as the calculator formats it;
 - the text uses filler words, the first person, or a hyphen for a minus sign.
+
+## Fixed notes
+
+Some calculators add a note to every result. It says how the model works ("n and k are held constant") or why an output is empty ("the Airy FWHM applies to the Fabry-Pérot mode only"). An example may carry such a note if `FIXED_NOTES` in `tests/worked-examples.test.ts` lists it for that page.
+
+- A warning about the case never goes on the list: a limit exceeded, inputs outside the model, a rough result. Choose other inputs instead.
+- If the note limits what the quoted results mean, the example says so in its own words. A note about an output the example doesn't use needs no mention.
+- The test also fails if a listed note no longer appears.
 
 ## Voice
 
@@ -44,7 +52,7 @@ If a model changes, the example's numbers change with it.
 
 ## Adding an example
 
-1. Write `src/examples/<category>/<slug>.ts` with `defineExample({...})`. Pick inputs that give no warnings.
+1. Write `src/examples/<category>/<slug>.ts` with `defineExample({...})`. Pick inputs that give no warnings, or only fixed notes.
 2. Add it to `src/examples/index.ts`.
 3. Run `npx tsx --test tests/worked-examples.test.ts`.
 4. Read the page in the browser. The example renders server-side and adds no client JS.
