@@ -249,44 +249,6 @@ export function exposureLimitEnergy(lambda: number, t: number, alpha = 0): Limit
   return best;
 }
 
-export interface StricterIecUv {
-  /** IEC's limit as a radiant exposure at t, J/m², where it is below ICNIRP's; null: it isn't. */
-  readonly radiantExposure: number | null;
-  /** Largest power of a beam inside IEC's stop, W, where it is below ICNIRP's; null: it isn't. */
-  readonly power: number | null;
-  /** ICNIRP's largest power of the same beam, W. */
-  readonly icnirpPower: number;
-  /** IEC's stop, m. */
-  readonly stop: number;
-}
-
-/** Closer than this the two standards are called equal: just below a whole nanometre they differ by under 1 %. */
-const IEC_UV_MARGIN = 0.01;
-
-/**
- * Where IEC 60825-1:2014's ultraviolet eye limit (Tables A.1 and A.6, over 1 mm) is stricter than the ICNIRP 2013 one, for
- * a point source and one exposure of t (s): below 315 nm by its continuous C₂ against ICNIRP's 1 nm steps, and from 0.35 s
- * by its stop, 1 mm against up to 3.5 mm. The Class 1 AEL is this limit over the stop, but allows 10 W/m² beyond 10³ s at
- * 315–400 nm, where the limit stays 10⁴ J/m². Null outside 180–400 nm or where IEC is nowhere stricter (short pulses).
- */
-export function stricterIecUv(lambda: number, t: number): StricterIecUv | null {
-  if (!(toNm(lambda) < 400)) return null;
-  const [icnirp] = eyeLimits(lambda);
-  if (!icnirp) return null;
-  const { energy, stop } = aelEnergy("1", lambda, t);
-  const H = toNm(lambda) < 315 ? energy / area(stop) : Math.min(energy / area(stop), 1e4);
-  const power = (H * area(stop)) / t;
-  const icnirpPower = limitMaxPower({ ...icnirp, apertures: averagedOnly(icnirp.apertures) }, 0, t);
-  const below = (iec: number, other: number) => (iec < other * (1 - IEC_UV_MARGIN) ? iec : null);
-  const result = {
-    radiantExposure: below(H, exposureLimit(icnirp, t)),
-    power: below(power, icnirpPower),
-    icnirpPower,
-    stop,
-  };
-  return result.radiantExposure === null && result.power === null ? null : result;
-}
-
 export interface CwClassLimit {
   /** Largest CW power of the beam within every AEL of the class, W; NaN where the class doesn't exist. */
   readonly power: number;
