@@ -1278,8 +1278,28 @@ test("pupils of two 4× objectives with a 180 mm tube lens: Neurophotonics 5, 02
   near(objective(0.5, 22).backAperture, 45, 0.05, "mm");
 });
 
-test("imaging bundle of 4500 fibres of 7.5 µm: Appl. Opt. 59, 536 (2020), 0.53 mm across; 0.59 mm here", () => {
-  // doi 10.1364/AO.59.000536. The page counts full hexagonal rings and the circle around their corners; the real bundle is filled to a round edge.
-  const r = run("/fiber-optics/fiber-bundle", { fiberCount: 4500, fiberCladDia: 7.5, fiberCoreDia: 6 });
-  near(r.D, 0.5925, 0.0001, "mm");
+test("imaging bundle of 4500 fibres of 7.5 µm: Appl. Opt. 59, 536 (2020), 0.53 mm across; 0.54 mm with a round edge, 0.59 mm in full rings", () => {
+  // doi 10.1364/AO.59.000536. Full hexagonal rings take the circle around their corners; the real bundle is filled to a round edge.
+  const across = (packing: string) => run("/fiber-optics/fiber-bundle", { fiberCount: 4500, fiberCladDia: 7.5, fiberCoreDia: 6, packing }).D;
+  near(across("round"), 0.535, 0.001, "mm with a round edge");
+  near(across("hexagonal"), 0.5925, 0.0001, "mm in full rings");
+});
+
+// University of Alberta, Office of Environmental Health & Safety, Laser Safety Manual (April 2003),
+// www.chem.ualberta.ca/~klassen/index_files/MSDS/laser.pdf. Its limits are those of ANSI Z136.1-2000.
+test("eyewear for 0.5 W at 532 nm: University of Alberta manual (2003), optical density 2.7", () => {
+  // 0.25 s; all the power is taken to enter the 7 mm pupil. This is the density for one direct exposure, not a choice of eyewear.
+  near(run("/laser-safety/diode-laser-safety", { power: 500, wavelength: 532, exposureTime: 0.25 }).opticalDensity, 2.7, 0.05, "optical density");
+});
+
+test("ruby pulse of 0.1 J on a matt surface: University of Alberta manual (2003), 95 cm at 45° with the 2000 limit, 1.78 m here", () => {
+  // 20 ns, 694 nm, reflectance 0.2, beam 7 mm and 1 mrad. The manual's limit is 5e-7 J/cm²; the page's is 2e-7 J/cm² (ICNIRP 2013),
+  // and the page views the surface along its normal.
+  const ruby = { power: 0.1 / 20e-9, wavelength: 694, exposureTime: 20e-9, materialReflectivity: 20, beamDia: 7, divergence: 1 };
+  const r = run("/laser-safety/industrial-laser-safety", ruby);
+  near(r.diffuseDistance, 1.784, 0.002, "m");
+  near(100 * r.diffuseDistance * Math.sqrt((2e-7 / 5e-7) * Math.cos(Math.PI / 4)), 95, 0.5, "cm with the manual's limit and angle");
+  // Direct beam: the manual spreads the pulse evenly over the beam; the page reads the diameter as 1/e² and uses the peak, twice as high.
+  near(r.nohdDirect / 1000, 11.28, 0.01, "km");
+  near((r.nohdDirect / 1000) * Math.sqrt(2e-7 / 5e-7 / 2), 5.04, 0.02, "km with the manual's limit and an even beam");
 });

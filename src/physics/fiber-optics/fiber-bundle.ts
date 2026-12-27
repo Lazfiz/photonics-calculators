@@ -1,11 +1,13 @@
 /**
  * Fibre bundles and tapered-fibre-bundle pump combiners. SI units: diameters in m, étendue in m²·sr.
- * Model tier: textbook (equal round fibres in touching hexagonal rings or a square grid; étendue π·A·NA² of a fibre in
+ * Model tier: textbook (equal round fibres in touching hexagonal rings, a hexagonal array cut to a circle, or a square grid; étendue π·A·NA² of a fibre in
  * air; adiabatic taper that scales NA by the taper ratio).
  *
  * Sources:
  * - Hexagonal bundles: n full rings hold 3n(n + 1) + 1 fibres (1, 7, 19, 37, …) and the outermost fibre centres sit at
  *   n·d, so the bundle spans (2n + 1)·d. The infinite-array packing fraction is π/(2√3) ≈ 0.9069.
+ * - Round edge: fibre centres of the hexagonal array lie at r² = (a² + ab + b²)·d² from a central fibre (the Löschian
+ *   numbers, OEIS A003136), so N fibres fit in a circle of 2r + d, with r the N-th smallest distance.
  * - Étendue G = π·A·NA² and its conservation in an N×1 combiner, N·(d_p·NA_p)² ≤ (d_out·NA_out)²; the taper of ratio
  *   D_bundle/d_out raises the pump NA by the same ratio, which must stay ≤ NA_out (A. Kosterin, V. Temyanko,
  *   M. Fallahi, M. Mansuripur, Appl. Opt. 43, 3893 (2004), doi:10.1364/AO.43.003893).
@@ -29,6 +31,28 @@ export function hexFiberCount(rings: number): number {
 /** Diameter (2n + 1)·d of the circle around a hexagonal bundle of N fibres of outer diameter d. */
 export function hexBundleDiameter(fiberCount: number, fiberDiameter: number): number {
   return fiberDiameter > 0 ? (2 * hexRingCount(fiberCount) + 1) * fiberDiameter : NaN;
+}
+
+/**
+ * Diameter 2r + d of the circle around the N fibres nearest a central fibre of a hexagonal array of pitch d. Equal to the
+ * full-ring diameter for 7, 19, 37, 61, … fibres and never larger; tends to d·√(N/(π/(2√3))) for large N.
+ */
+export function roundBundleDiameter(fiberCount: number, fiberDiameter: number): number {
+  const n = hexRingCount(fiberCount);
+  if (!Number.isFinite(n) || !(fiberDiameter > 0)) return NaN;
+  // A circle of radius n·d holds the n full rings, so r²/d² ≤ n² and |a|, |b| ≤ 2n/√3.
+  const perShell = new Array<number>(n * n + 1).fill(0);
+  const reach = Math.floor((2 * n) / Math.sqrt(3));
+  for (let a = -reach; a <= reach; a++) {
+    for (let b = -reach; b <= reach; b++) {
+      const shell = a * a + a * b + b * b;
+      if (shell <= n * n) perShell[shell]++;
+    }
+  }
+  let held = 0;
+  let shell = -1;
+  while (held < Math.ceil(fiberCount)) held += perShell[++shell];
+  return (2 * Math.sqrt(shell) + 1) * fiberDiameter;
 }
 
 /** Diameter (m − 1)√2·d + d of the circle around an m × m square grid, m = ⌈√N⌉. */
@@ -60,16 +84,22 @@ export function taperedPumpNA(pumpNA: number, bundleDiameter: number, outputDiam
   return bundleDiameter > 0 && outputDiameter > 0 ? pumpNA * Math.max(1, bundleDiameter / outputDiameter) : NaN;
 }
 
-export type BundlePacking = "hexagonal" | "square";
+export type BundlePacking = "hexagonal" | "round" | "square";
+
+/** Circumscribing diameter of N fibres of outer diameter d in the chosen packing. */
+export function bundleDiameter(fiberCount: number, fiberDiameter: number, packing: BundlePacking): number {
+  if (packing === "square") return squareBundleDiameter(fiberCount, fiberDiameter);
+  return (packing === "round" ? roundBundleDiameter : hexBundleDiameter)(fiberCount, fiberDiameter);
+}
 
 /**
  * Bundle summary used by the fibre-bundle page and its API schema. Fibre count (rounded up to a whole number), core and
- * cladding diameters in m, NA dimensionless; packing "hexagonal" or "square".
+ * cladding diameters in m, NA dimensionless; packing "hexagonal", "round" or "square".
  * Returns the circumscribing diameter D (m), ring count, full-ring fibre count, cladding fill, core fill, packing loss
  * -10 log10(core fill) in dB, total étendue N·π·A_core·NA² (m²·sr) and the infinite-array core fill.
  */
 export function bundleSummary(fiberCount: number, coreDiameter: number, claddingDiameter: number, na: number, packing: BundlePacking) {
-  const D = packing === "hexagonal" ? hexBundleDiameter(fiberCount, claddingDiameter) : squareBundleDiameter(fiberCount, claddingDiameter);
+  const D = bundleDiameter(fiberCount, claddingDiameter, packing);
   const rings = hexRingCount(fiberCount);
   const coreFill = bundleFill(fiberCount, coreDiameter, D);
   return {
