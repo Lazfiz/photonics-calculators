@@ -181,7 +181,7 @@ export const laserSafety: CalculatorEntry[] = [
     description: "Which part of the eye limits a laser exposure (180 nm–1 mm): largest safe power on ICNIRP 2013 retinal and corneal limits, image size, cornea-to-retina gain.",
     lede: "Which part of the eye limits a laser exposure from 180 nm to 1 mm: the largest safe power under the ICNIRP 2013 retinal and corneal limits, the retinal image size and the cornea-to-retina gain.",
     tier: "textbook",
-    modelNote: "Limits: ICNIRP 2013, point source (exact). Retinal image: a 17 mm eye focusing a TEM₀₀ beam to 4λf/(πd), at least 25.5 µm (α_min); no absorption in the eye. Pulse trains not covered." + STILL_EYE,
+    modelNote: "Limits: ICNIRP 2013, point source (exact). Retinal image: a 17 mm eye focusing a TEM₀₀ beam to 4λf/(πd), at least 25.5 µm (α_min); no absorption in the eye. Not covered: pulse trains, and the extra limit for instruments people look into for more than 100 s (ANSI Z136.1-2014, 8.3.3)." + STILL_EYE,
     references: [
       {
         citation: "ICNIRP (2013). Guidelines on limits of exposure to laser radiation of wavelengths between 180 nm and 1,000 µm. Health Phys. 105(3), 271–295. Tables 2, 3, 5 and 8.",

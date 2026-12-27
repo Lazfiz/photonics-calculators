@@ -1045,3 +1045,96 @@ test("silicon expansion: recommended values (Swenson 1983) 2.555 at 298 K and 3.
   near(r.siAlphaStart, 2.555, 0.005, "×10⁻⁶/K");
   near(r.siAlphaEnd, 3.453, 0.03, "×10⁻⁶/K");
 });
+
+test("class 1 limit and light on the retina: Ophthalmic Physiol. Opt. (2024), 0.385 mW through 7 mm, 25.5 µm image, 88.2 W/cm²", () => {
+  // doi 10.1111/opo.13272, after ANSI Z136.1-2014. A device of 0.2 mW at 654 nm is class 1; one of 0.889 mW at 650 nm exceeds it.
+  // The paper also applies a limit for looking into an instrument for longer than 100 s, which these pages do not have:
+  // under it, three minutes of the 0.2 mW device is too long. Class 1 is no clearance for that.
+  const enclosure = (laserPower: number, wavelength: number) =>
+    run("/laser-safety/enclosure-class", { laserPower, wavelength, beamDia: 1, divergence: 0, apertureSize: 7, windowOD: 0 });
+  near(enclosure(0.2, 654).class1Limit, 0.385, 0.0005, "mW");
+  assert.equal(enclosure(0.2, 654).classRank, 1);
+  assert.ok(enclosure(0.889, 650).classRank > 1);
+  const eye = run("/laser-safety/corneal-vs-retinal", { wavelength: 654, exposureTime: 180, beamDiam: 1 });
+  near(eye.retinaMaxPower, 0.385, 0.0005, "mW");
+  near(eye.retinalImageDiameter, 25.5, 1e-9, "µm");
+  near(1.17e-3 * eye.retinalGain, 88.2, 0.05, "W/cm² from 1.17 mW/cm² at a 7 mm pupil");
+});
+
+test("laboratory with 250 mW at 693 nm: Nebraska guide, pp. 7-10, 111.58 m and an optical density of 2.4", () => {
+  // The guide's 1 mm and 1 mrad are 1/e values; the page takes 1/e².
+  const r = run(`${SAFETY}research-lab-safety`, { power: 250, wavelength: 693, beamDia: Math.SQRT2, divergence: Math.SQRT2, exposureTime: 0.25 });
+  near(r.nohd, 111.58, 0.2, "m");
+  near(r.od, 2.4, 0.05, "OD");
+});
+
+test("third-harmonic images of a 150 nm gold bead: Biomed. Opt. Express (2024), 0.5 × 1.7 µm and 0.6 × 2.3 µm; 0.41 × 1.47 and 0.45 × 1.90 here", () => {
+  // doi 10.1364/BOE.527357. 1300 nm in water, effective NA about 1.0 and 0.9. The bead's size is in the measured widths.
+  const at = (na: number) => run("/imaging/third-harmonic-microscopy", { wavelength: 1300, na, refractiveIndex: 1.33 });
+  near(at(1).thgLateral, 406, 0.5, "nm wide, NA 1.0");
+  near(at(1).thgAxial, 1.467, 0.001, "µm deep, NA 1.0");
+  near(at(0.9).thgLateral, 447, 0.5, "nm wide, NA 0.9");
+  near(at(0.9).thgAxial, 1.895, 0.001, "µm deep, NA 0.9");
+});
+
+test("lensless hologram: Sensors 26, 2821 (2026), NA 0.0306, 676 µm of depth, 11.05 µm lines resolved; 10.3 µm here", () => {
+  // doi 10.3390/s26092821. 632.8 nm, 3552 pixels of 2 µm, reconstructed at 116 mm. The next finer lines on the target are 9.84 µm wide.
+  const r = run("/imaging/digital-holography", { wavelengthNm: 632.8, pixelSizeUm: 2, sensorWidth: 3552, propagationDistanceMm: 116 });
+  near(r.na, 0.0306, 0.00005, "NA");
+  near(r.depthOfFocus, 676, 1, "µm");
+  near(r.resolution, 10.34, 0.005, "µm");
+});
+
+test("structured illumination: J. Vis. Exp. (2016), 100 nm beads 89 nm wide at 488 nm and 116 nm at 640 nm; 85 to 87 and 113 to 114 here", () => {
+  // doi 10.3791/53988. NA 1.49, stripes 172 and 229 nm apart, finest possible at 488 nm 164 nm. The emission wavelengths are not
+  // printed: 500 to 525 nm and 660 to 680 nm cover the usual dyes.
+  const at = (wavelength: number, period: number, emission: number) =>
+    run("/imaging/structured-illumination", { na: 1.49, wavelength, emission, pattern: (100 * wavelength) / (2 * 1.49) / period });
+  near(run("/imaging/structured-illumination", { na: 1.49, wavelength: 488, pattern: 100 }).patternPeriod, 164, 0.5, "nm");
+  near(at(488, 172, 500).simResolution, 84.9, 0.1, "nm");
+  near(at(488, 172, 525).simResolution, 87.0, 0.1, "nm");
+  near(at(640, 229, 660).simResolution, 112.6, 0.1, "nm");
+  near(at(640, 229, 680).simResolution, 114.3, 0.1, "nm");
+});
+
+test("sharpness at the Nyquist frequency: Ultramicroscopy 109, 1126 (2009), 63.7 % for perfect pixels, 49 % with charge spreading", () => {
+  // doi 10.1016/j.ultramic.2009.04.002. The paper's spread is a Gaussian exp(−r²/λ²), so σ = λ/√2; the page's Gaussian term
+  // is used for it. λ in pixels, then 8.1 µm on 25 µm pixels.
+  const at = (lambda: number) =>
+    run("/detectors/modulation-transfer", { pixelPitch: 25, diffusionLength: 0, fillFactor: 1, opticalBlur: (25 * lambda) / Math.SQRT2 }).mtfNyquist;
+  for (const [lambda, percent] of [[0, 63.7], [0.1, 62.1], [0.3, 51.0], [0.5, 34.4], [1, 5.4]]) near(at(lambda), percent, 0.06, `% at ${lambda}`);
+  near(at(8.1 / 25), 49, 0.5, "%");
+});
+
+test("gold wire grid at 3.5 µm: Nanoscale Adv. (2023), 0.91 % of the blocked light and a ratio of 90; 0.90 % and 111 here", () => {
+  // doi 10.1039/d2na00679k. Strips 200 nm wide and 50 nm thick every 400 nm, on sapphire. The page has no substrate: the
+  // paper simulates 17 for the strips straight on sapphire and 158 with 650 nm of silica in between.
+  const r = run("/polarization/wire-grid", { wavelength: 3.5, wireSpacing: 0.4, stripWidth: 0.2, stripThickness: 0.05 });
+  near(100 * r.tPar, 0.896, 0.001, "%");
+  near(r.tPerp / r.tPar, 110.9, 0.1, "extinction ratio");
+});
+
+test("calcite beam displacer: Sci. Rep. 4, 4825 (2014), 3 mm in 28.165 mm at 800 nm; 2.99 mm here", () => {
+  // doi 10.1038/srep04825. The cut is not printed; displacers are cut near the largest shift, which the page puts at 42°.
+  const r = run("/polarization/double-refraction", { wavelength: 800, thickness: 28.165, axisAngle: 45 });
+  near(r.separation, 2.995, 0.001, "mm");
+  near(28.165 * Math.tan((r.maxWalkoff * Math.PI) / 180), 3.01, 0.005, "mm at most");
+});
+
+test("Glan-Taylor prism: Heliyon 8, e11754 (2022), the ordinary ray is blocked head-on and leaves at 86.92° when tilted 1.2°", () => {
+  // doi 10.1016/j.heliyon.2022.e11754. Calcite at 795 nm, wedge 52° (the page takes the other angle, 38°), air gap.
+  const r = run("/polarization/glans-prism", { wavelength: 795, cutAngleDeg: 90 - 52 });
+  near(r.windowLower, -1.10, 0.005, "° of tilt where it starts to pass");
+  const rad = Math.PI / 180;
+  const exit = (tilt: number) =>
+    Math.asin(Math.sin(38 * rad - Math.asin(Math.sin(tilt * rad) / r.nOrdinary)) / Math.sin(r.criticalO * rad)) / rad;
+  for (const [tilt, angle] of [[1.2, 86.92], [1.4, 84.73], [1.6, 83.21]]) near(exit(tilt), angle, 0.1, `° at ${tilt}°`);
+});
+
+test("counting DNA fragments: Biomol. Detect. Quantif. (2019), 22159 counts in 1200 s, 19.4309 s blocked, factor 1.0165", () => {
+  // doi 10.1016/j.bdq.2019.100083. Each count blocks the detector for the mean pulse width.
+  const deadTime = (19.4309 / 22159) * 1e9;
+  const r = run("/detectors/photon-counting", { meanCounts: 22159, deadTime, countRate: (22159 * 1.0165) / 1200, integrationTime: 1200 });
+  near(r.recordedCounts, 22159, 1, "counts");
+  near(1 / (1 - r.countLoss / 100), 1.0165, 0.00005, "factor");
+});

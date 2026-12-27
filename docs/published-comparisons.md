@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**188 of 381** calculators that can be compared have been compared: 47 with a measurement and 141 with a published calculation or table. 193 are not compared yet. The other 34 are definitions or conversions and are left out.
+**199 of 381** calculators that can be compared have been compared: 51 with a measurement and 148 with a published calculation or table. 182 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -15,18 +15,18 @@ Every calculator, and whether one of its results has been compared with a value 
 
 | Category | Measurement | Published calculation | Not compared yet | Definition | Pages |
 |---|---|---|---|---|---|
-| laser-safety | 0 | 28 | 10 | 2 | 40 |
+| laser-safety | 0 | 31 | 7 | 2 | 40 |
 | fiber-optics | 9 | 10 | 26 | 2 | 47 |
 | thin-film | 1 | 12 | 30 | 2 | 45 |
-| imaging | 8 | 18 | 30 | 5 | 61 |
+| imaging | 11 | 18 | 27 | 5 | 61 |
 | spectroscopy | 4 | 16 | 15 | 6 | 41 |
-| detectors | 6 | 13 | 33 | 2 | 54 |
+| detectors | 6 | 15 | 31 | 2 | 54 |
 | materials | 12 | 10 | 5 | 0 | 27 |
 | wave-optics | 5 | 12 | 16 | 4 | 37 |
-| polarization | 2 | 4 | 16 | 11 | 33 |
+| polarization | 3 | 6 | 13 | 11 | 33 |
 | free-space-comms | 0 | 14 | 12 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 47 | 141 | 193 | 34 | 415 |
+| all | 51 | 148 | 182 | 34 | 415 |
 
 ## laser-safety
 
@@ -40,10 +40,10 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/laser-safety/beam-expander` | definition | width times magnification, divergence over magnification | |
 | `/laser-safety/blue-light-hazard` | published calculation | ICNIRP 2013 (incoherent), Table 2; IEC 62471 risk groups | laser-safety-hazard-weighting |
 | `/laser-safety/classification` | published calculation | Ostrin and Schill 2024, 0.385 mW at 654 nm; Vollmerhausen 2013, 1.38 mW at 975 nm | published-examples |
-| `/laser-safety/corneal-vs-retinal` | not compared yet | | |
+| `/laser-safety/corneal-vs-retinal` | published calculation | Ophthalmic Physiol. Opt. 44, 241 (2024), 25.5 µm image and 88.2 W/cm² on the retina at 654 nm | published-examples |
 | `/laser-safety/diffuse-reflection` | published calculation | Nebraska guide, pp. 7–8, 250 mW at 693 nm | published-examples |
 | `/laser-safety/diode-laser-safety` | not compared yet | | |
-| `/laser-safety/enclosure-class` | not compared yet | | |
+| `/laser-safety/enclosure-class` | published calculation | Ophthalmic Physiol. Opt. 44, 241 (2024), class 1 up to 0.385 mW at 654 nm | published-examples |
 | `/laser-safety/exposure-duration` | published calculation | Schwarz et al. 2016, 0.4 and about 6 s | published-examples |
 | `/laser-safety/extended-source` | published calculation | Schwarz et al. 2016, Table 3; 1.9 times higher here at 300 s, for a moving eye | published-examples |
 | `/laser-safety/eye-safe-wavelength` | published calculation | Sensors 23, 8262 (2023), UV lidar at 240, 85 and 20 m; half the energy allowed here | published-examples |
@@ -62,7 +62,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/laser-safety/peak-power` | published calculation | Electron. Lett. 28, 1480 (1992), 1.9 W | published-examples |
 | `/laser-safety/power-density` | published calculation | Trinity College Dublin guide, p. 47, 8·10⁵ W/m² | published-examples |
 | `/laser-safety/pulsed-mpe` | published calculation | Nebraska guide, p. 6, one 0.8 ns pulse at 500 nm; ICNIRP 2013, Table 5 energies through 7 mm | published-examples |
-| `/laser-safety/research-lab-safety` | not compared yet | | |
+| `/laser-safety/research-lab-safety` | published calculation | University of Nebraska guide, 250 mW at 693 nm, 111.58 m and an optical density of 2.4 | published-examples |
 | `/laser-safety/retinal-hazard` | published calculation | Ostrin and Schill 2024, irradiance behind 2 and 7 mm pupils | published-examples |
 | `/laser-safety/retinal-image-size` | not compared yet | | |
 | `/laser-safety/scanning-mpe` | not compared yet | | |
@@ -192,7 +192,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/contrast-methods` | not compared yet | | |
 | `/imaging/deconvolution` | not compared yet | | |
 | `/imaging/denoising-algorithms` | not compared yet | | |
-| `/imaging/digital-holography` | not compared yet | | |
+| `/imaging/digital-holography` | measurement | Sensors 26, 2821 (2026), 11.05 µm lines resolved at 116 mm; 10.3 µm here | published-examples |
 | `/imaging/dof` | published calculation | Liang and Yang 2022, 0.65 µm at NA 0.95 | published-examples |
 | `/imaging/dynamic-range` | not compared yet | | |
 | `/imaging/expansion-microscopy` | measurement | EMBO Rep. 19 (2018), 25.2 nm at 9.5 times; 31.9 nm here | published-examples |
@@ -232,11 +232,11 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/stimulated-raman-microscopy` | not compared yet | | |
 | `/imaging/stitching` | not compared yet | | |
 | `/imaging/strehl-ratio` | published calculation | Palomar adaptive optics, exp(−σ²) | published-examples |
-| `/imaging/structured-illumination` | not compared yet | | |
+| `/imaging/structured-illumination` | measurement | J. Vis. Exp. 111, e53988 (2016), beads 89 nm wide at 488 nm; 85 to 87 nm here | published-examples |
 | `/imaging/sum-frequency-microscopy` | not compared yet | | |
 | `/imaging/super-resolution` | not compared yet | | |
 | `/imaging/telecentricity` | not compared yet | | |
-| `/imaging/third-harmonic-microscopy` | not compared yet | | |
+| `/imaging/third-harmonic-microscopy` | measurement | Biomed. Opt. Express 15, 4513 (2024), gold bead at 1300 nm, 0.5 × 1.7 µm; 0.41 × 1.47 µm here | published-examples |
 | `/imaging/three-photon-microscopy` | measurement | Nat. Commun. 10 (2019) and Opt. Lett. 43 (2018), beads at 1300 nm; 1.36 and 1.39 times the calculated axial width | published-examples |
 | `/imaging/tirf` | measurement | Fish 2022, 82.8 and 107.7 nm calculated, same here; 164 nm measured on beads, twice the calculation | published-examples |
 | `/imaging/two-photon-microscopy` | published calculation | Zipfel et al. 2003, 0.113 µm³ | imaging-multiphoton-focus |
@@ -318,11 +318,11 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/linear-mode-avalanche` | published calculation | Gray Cancer Institute note, p. 3 | published-examples |
 | `/detectors/lockin-amplifier` | published calculation | SR830 manual | published-examples |
 | `/detectors/microchannel-plate` | not compared yet | | |
-| `/detectors/modulation-transfer` | not compared yet | | |
+| `/detectors/modulation-transfer` | published calculation | Ultramicroscopy 109, 1126 (2009), 63.7 % at the Nyquist frequency, 49 % with charge spreading | published-examples |
 | `/detectors/nep` | published calculation | Gray Cancer Institute note, p. 3 | published-examples |
 | `/detectors/photodiode-speed` | not compared yet | | |
 | `/detectors/photodiode-tia-noise` | published calculation | Gray Cancer Institute note, p. 3 | published-examples |
-| `/detectors/photon-counting` | not compared yet | | |
+| `/detectors/photon-counting` | published calculation | Biomol. Detect. Quantif. 17 (2019), 22159 counts with 19.4309 s of dead time, factor 1.0165 | published-examples |
 | `/detectors/photon-transfer` | not compared yet | | |
 | `/detectors/pixel-crosstalk` | not compared yet | | |
 | `/detectors/pmt` | measurement | Tagg et al. 2005, noise factor 1.18; 1.48 here for equal stages, 1.18 with its own first stage | published-examples |
@@ -433,9 +433,9 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/polarization/degree-polarization` | definition | ratio of Stokes parameters | |
 | `/polarization/depolarization` | not compared yet | | |
 | `/polarization/dichroic-polarizer` | not compared yet | | |
-| `/polarization/double-refraction` | not compared yet | | |
+| `/polarization/double-refraction` | published calculation | Sci. Rep. 4, 4825 (2014), calcite, 3 mm in 28.165 mm at 800 nm; 2.99 mm here | published-examples |
 | `/polarization/fresnel-polarization` | measurement | Hanot et al. 2007, ZnSe rhomb, 88.8 ± 1.5° | published-examples |
-| `/polarization/glans-prism` | not compared yet | | |
+| `/polarization/glans-prism` | published calculation | Heliyon 8, e11754 (2022), calcite at 795 nm, ordinary ray leaving at 86.92° for a tilt of 1.2° | published-examples |
 | `/polarization/jones-calculus` | definition | matrix product | |
 | `/polarization/jones-chain` | definition | matrix product | |
 | `/polarization/liquid-crystal-polarizer` | not compared yet | | |
@@ -456,7 +456,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/polarization/stokes` | definition | definition of the Stokes parameters | |
 | `/polarization/waveplate-order` | published calculation | Hecht, Table 8.1 (same crystal data) | polarization-uniaxial |
 | `/polarization/waveplate-thickness` | measurement | Bryan et al. 2010, sapphire plate, 3.05 mm | published-examples |
-| `/polarization/wire-grid` | not compared yet | | |
+| `/polarization/wire-grid` | measurement | Nanoscale Adv. 5, 633 (2023), gold strips at 3.5 µm, extinction ratio 90; 111 here, without a substrate | published-examples |
 
 ## free-space-comms
 

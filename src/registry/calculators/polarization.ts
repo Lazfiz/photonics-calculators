@@ -476,7 +476,7 @@ export const polarization: CalculatorEntry[] = [
     description: "Wire-grid polarizers as a grating of metal strips finer than the wavelength: transmission for E across and along the strips, reflection, ohmic loss, extinction.",
     lede: "Model wire-grid polarizers as a grating of metal strips much finer than the wavelength: transmission for E across and along the strips, reflection, ohmic loss and extinction ratio.",
     tier: "textbook",
-    modelNote: "Quasi-static shunt sheet for p ≪ λ: Marcuvitz strip reactances (capacitive by Babinet), normal incidence, free-standing; loss from DC conductivity. Not modelled: strip height, substrate.",
+    modelNote: "Quasi-static shunt sheet for p ≪ λ: Marcuvitz strip reactances (capacitive by Babinet), normal incidence, free-standing; loss from DC conductivity. Not modelled: strip height, and the substrate, which can lower the extinction ratio several times (gold strips on sapphire: doi 10.1039/d2na00679k).",
     references: [marcuvitz, ulrich1967],
   },
 ];
