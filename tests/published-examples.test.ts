@@ -1537,3 +1537,76 @@ test("Wollaston prism of α-BBO cut at 45°: Swadling and Katz 2022, beams about
 test("dynamic range of a pixel of 103,448 e⁻ and 24.7 e⁻: Kim et al. 2019, Table 1, 72.4 dB measured", () => {
   near(run("/imaging/sensor-cmos", { wellCapacity: 103448, readNoise: 24.7, quantumEfficiency: 0.684, pixelPitch: 6.5 }).dynamicRangeDatasheet, 72.4, 0.05, "dB");
 });
+
+test("half-pitch resolution of Fourier ptychography at NA 0.4 + 0.93 and 0.4 + 1.2: Sun et al. 2017, theory and measurement", () => {
+  // Measured on a resolution target; the shortest wavelength at NA 1.6 falls 13 % short of the limit.
+  const halfPitch = (naIll: number, wavelength: number) => run("/imaging/computational-imaging", { na: 0.4, naIll, wavelength }).periodSynthetic / 2;
+  near(run("/imaging/computational-imaging", { na: 0.4, naIll: 1.2 }).syntheticNa, 1.6, 1e-9, "");
+  for (const [naIll, theory, measured] of [[0.93, 164, 173], [1.2, 136, 154]]) {
+    near(halfPitch(naIll, 435), theory, 0.6, "nm");
+    near(halfPitch(naIll, 435), measured, 0.13 * measured, "nm");
+  }
+});
+
+test("bandwidth of a 40 mm fibre Bragg grating with a 37.7 dB dip: Chen et al. 2022, 92 pm measured", () => {
+  // The index modulation is not printed. It follows from the depth of the dip, T = 1/cosh²(κL). The page gives 75 pm, 19 % less.
+  const L = 0.04, wavelength = 1549.2e-9;
+  const kappaL = Math.acosh(10 ** (37.7 / 20));
+  const r = run("/fiber-optics/fiber-bragg-grating", {
+    braggWavelength: 1549.2, effectiveIndex: 1549.2 / 1070, gratingLength: 40, indexModulation: (kappaL / L) * wavelength / Math.PI,
+  });
+  near(r.period, 535, 0.01, "nm");
+  near(-10 * Math.log10(1 - r.peak / 100), 37.7, 0.05, "dB");
+  near(r.fwhm, 0.0747, 0.0005, "nm");
+  near(r.fwhm, 0.092, 0.018, "nm");
+});
+
+test("reflection of a flat fibre end in air: Wei et al. 2024, 3.5 % or −14.5 dB; Du et al. 2026, 3.3 to 3.5 %", () => {
+  const r = run("/fiber-optics/connector-return-loss", { n1: 1.444, n2: 1 });
+  near(r.reflectedPower, 3.4, 0.11, "%");
+  near(r.returnLoss, 14.5, 0.35, "dB");
+});
+
+test("splice of a 2.34 µm mode to a 10 µm mode at 1550 nm: Chen et al. 2025, 7.06 dB", () => {
+  // The page takes the beam by its NA, λ/(π·w₀) with w₀ = 1.17 µm.
+  near(run("/fiber-optics/coupling-efficiency", { sourceNa: 1.55 / (Math.PI * 1.17), mfd: 10, wavelength: 1550 }).lossDb, 7.06, 0.005, "dB");
+});
+
+test("Raman enhancement at a silver sphere of 15.5 nm radius: Mueller and Reich 2019, 2×10⁴ with a measured resonance width", () => {
+  // Medium 2.31, Raman shift 0.3 eV. The page uses bulk silver, so its resonance is sharper and its maximum 13 times higher.
+  let max = 0;
+  for (let laserWavelength = 395; laserWavelength <= 440; laserWavelength++)
+    max = Math.max(max, run("/spectroscopy/surface-enhanced-raman", { radius: 15.5, distance: 0, mediumIndex: Math.sqrt(2.31), ramanShift: 2420, laserWavelength }).efMax);
+  near(max / 1e5, 2.75, 0.1, "×10⁵");
+  // The same dipole formula with a Drude silver that resonates at their 2.87 eV and has their full width of 0.216 eV.
+  const intensity = (w: number) => {
+    const d = w * w + 0.216 ** 2, re = 5 - 8.9 ** 2 / d, im = (8.9 ** 2 * 0.216) / (w * d);
+    return (9 * (re * re + im * im)) / ((re + 4.62) ** 2 + im * im);
+  };
+  near((intensity(2.87) * intensity(2.57)) / 1e4, 2, 0.7, "×10⁴");
+});
+
+test("mixing angle of an excitonic dimer: Azaz et al. 2026, 31° at J = ΔE = 112 cm⁻¹ and 11° at 70 and 330 cm⁻¹", () => {
+  const angle = (coupling: number, siteDifference: number) => run("/spectroscopy/two-dimensional", { coupling, siteDifference }).mixingAngle;
+  near(angle(112, 112), 31, 0.8, "°");
+  near(angle(70, 330), 11, 0.5, "°");
+  near(Math.cos((angle(70, 330) * Math.PI) / 180) ** 2, 0.96, 0.005, "");
+});
+
+test("work of adhesion of water: Bîrleanu et al. 2023, Tables 3 and 4, five polymers before and after plasma", () => {
+  const page = (contactAngle: number) => run("/thin-film/anti-fog", { contactAngle, waterTemp: 20 }).workOfAdhesion;
+  const printed = [
+    [100.2, 59.9], [102.5, 57.0], [109.0, 49.0], [103.2, 56.2], [63.3, 105.5], [64.7, 103.9], [64.1, 104.6],
+    [42.5, 126.5], [58.5, 110.8], [59.4, 109.8], [57.9, 111.5], [59.3, 110.0], [40.3, 128.3],
+  ];
+  for (const [angle, w] of printed) near(page(angle), w, 0.15, "mJ/m²");
+  // Two printed values, 68.7 at 91.5° and 106.5 at 65.4°, do not follow from the printed angles: γ(1 + cos θ) is 70.9 and 103.1.
+  near(page(91.5), 70.9, 0.15, "mJ/m²");
+  near(page(65.4), 103.1, 0.15, "mJ/m²");
+});
+
+test("photons in a one for an error ratio of 10⁻⁹: Zimmermann et al. 2017, 21", () => {
+  // Half of the ones that arrive empty are errors: exp(−N)/2 = 10⁻⁹ gives 20.03, and 21 is the next whole number.
+  near(2 * run("/free-space-comms/ber", { darkCount: 0 }).requiredOok1e9, 20.03, 0.01, "");
+  assert.equal(Math.ceil(2 * run("/free-space-comms/ber", { darkCount: 0 }).requiredOok1e9), 21);
+});

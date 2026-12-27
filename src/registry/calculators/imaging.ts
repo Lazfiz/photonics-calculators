@@ -166,6 +166,10 @@ export const imaging: CalculatorEntry[] = [
         citation: "Zheng G., Horstmeyer R., Yang C. (2013). Wide-field, high-resolution Fourier ptychographic microscopy. Nat. Photonics 7, 739–745. Objective NA 0.08; maximum synthetic NA 0.5, set by the outermost LED angle (illumination NA ≈ 0.42, implied, not stated).",
         url: "https://doi.org/10.1038/nphoton.2013.187",
       },
+      {
+        citation: "Sun J. et al. (2017). Resolution-enhanced Fourier ptychographic microscopy based on high-numerical-aperture illuminations. Sci. Rep. 7, 1187. Objective NA 0.4 with illumination NA 0.93 and 1.2: measured half-pitch resolution of 218 to 154 nm.",
+        url: "https://doi.org/10.1038/s41598-017-01346-7",
+      },
     ],
   },
   {

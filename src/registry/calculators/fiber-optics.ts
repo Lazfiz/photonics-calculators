@@ -145,6 +145,10 @@ export const fiberOptics: CalculatorEntry[] = [
         citation: "Kolesar P. (2013). IEC single-mode connection performance grades (IEC 61753-1), slide 6. IEEE 802.3bm SMF ad hoc, 30 April 2013.",
         url: "https://grouper.ieee.org/groups/802/3/bm/public/smfadhoc/meetings/apr30_13/kolesar_01a_0413_smf.pdf",
       },
+      {
+        citation: "Wei X. et al. (2024). Extraction of Attenuation and Backscattering Coefficient along Hollow-Core Fiber Length Using Two-Way Optical Time Domain Backscattering. ACS Photonics 11 (10). A flat-cleaved single-mode fibre reflects 3.5 %, −14.5 dB.",
+        url: "https://doi.org/10.1021/acsphotonics.4c00859",
+      },
     ],
   },
   {
@@ -179,6 +183,10 @@ export const fiberOptics: CalculatorEntry[] = [
       {
         citation: "Kogelnik H., Li T. (1966). Laser beams and resonators. Appl. Opt. 5, 1550. Waist from far-field divergence, w₀ = λ/(π·NA).",
         url: "https://doi.org/10.1364/AO.5.001550",
+      },
+      {
+        citation: "Chen N. et al. (2025). Design and Simulation of a Simple-Structure and High-Performance Plasmonic Polarization Filter Based on Gold Layers Deposited on Photonic Crystal Fiber. Micromachines 16, 1088. Modes of 2.34 and 10 µm: 7.06 dB.",
+        url: "https://doi.org/10.3390/mi16101088",
       },
     ],
   },
@@ -345,6 +353,10 @@ export const fiberOptics: CalculatorEntry[] = [
       {
         citation: "Ouellette F. (1987). Dispersion cancellation using linearly chirped Bragg grating filters in optical waveguides. Opt. Lett. 12, 847. Chirped-grating dispersion.",
         url: "https://doi.org/10.1364/OL.12.000847",
+      },
+      {
+        citation: "Chen R. et al. (2022). High-Quality Fiber Bragg Gratings Inscribed by Femtosecond Laser Point-by-Point Technology. Micromachines 13, 1808. A 40 mm grating at 1549.2 nm: 37.7 dB dip, measured 3 dB bandwidth 92 pm.",
+        url: "https://doi.org/10.3390/mi13111808",
       },
     ],
   },

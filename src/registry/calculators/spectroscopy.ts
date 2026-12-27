@@ -628,7 +628,7 @@ export const spectroscopy: CalculatorEntry[] = [
     keywords: ["SERS Enhancement Factor", "Plasmonic Enhancement", "Localized Surface Plasmon"],
     related: [{ href: "/spectroscopy/raman-shift" }],
     tier: "textbook",
-    modelNote: "Quasistatic (dipole) silver sphere with measured silver permittivity (Yang et al. 2015) and the |E|⁴ approximation, maximised over the polar angle and averaged over the surface. Not modelled: retardation and radiation damping (spheres above about λ/10), surface damping in very small spheres, particle gaps (hot spots) and chemical enhancement.",
+    modelNote: "Quasistatic (dipole) silver sphere with measured silver permittivity (Yang et al. 2015) and the |E|⁴ approximation, maximised over the polar angle and averaged over the surface. Not modelled: retardation and radiation damping (spheres above about λ/10), surface damping (with the resonance width measured on a silver sphere 31 nm across the maximum is about ten times lower), particle gaps (hot spots) and chemical enhancement.",
     references: [
       {
         citation: "Bohren C. F., Huffman D. R. (1983). Absorption and Scattering of Light by Small Particles, ch. 5. Wiley. Field of a sphere small compared with the wavelength.",
@@ -645,6 +645,10 @@ export const spectroscopy: CalculatorEntry[] = [
       {
         citation: "Yang H. U. et al. (2015). Optical dielectric function of silver. Phys. Rev. B 91, 235137. Silver permittivity.",
         url: "https://doi.org/10.1103/PhysRevB.91.235137",
+      },
+      {
+        citation: "Mueller N. S., Reich S. (2019). Modeling Surface-Enhanced Spectroscopy With Perturbation Theory. Front. Chem. 7, 470. Silver sphere of 15.5 nm radius with a measured resonance width: enhancement 2×10⁴ at the surface.",
+        url: "https://doi.org/10.3389/fchem.2019.00470",
       },
     ],
   },
@@ -685,6 +689,10 @@ export const spectroscopy: CalculatorEntry[] = [
     references: [
       { citation: "Hamm P., Zanni M. (2011). Concepts and Methods of 2D Infrared Spectroscopy. Cambridge University Press.", url: "https://doi.org/10.1017/CBO9780511675935" },
       { citation: "Jonas D. M. (2003). Two-dimensional femtosecond spectroscopy. Annu. Rev. Phys. Chem. 54, 425–463.", url: "https://doi.org/10.1146/annurev.physchem.54.011002.103907" },
+      {
+        citation: "Azaz T. et al. (2026). Synthesizing Covalent L-Shaped Bacteriochlorin Dimers To Isolate Purely Coulombic Excitonic Coupling. ACS Omega 11 (39). Mixing angles of 31° and 11° from coupling and site-energy difference.",
+        url: "https://doi.org/10.1021/acsomega.6c08104",
+      },
     ],
   },
   {
