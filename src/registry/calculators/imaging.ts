@@ -600,7 +600,7 @@ export const imaging: CalculatorEntry[] = [
     title: "Multiphoton Imaging Depth Calculator",
     description: "Two-photon excitation depth penetration, resolution, and laser parameters.",
     tier: "textbook",
-    modelNote: "Zipfel's Gaussian focus fit plus exp(−µz) attenuation with one extinction coefficient, counting ballistic photons only. The default µ_s = 6 mm⁻¹ is a typical cortex value near 800 nm; µ does not follow the wavelength.",
+    modelNote: "Zipfel's Gaussian focus fit plus exp(−µz) attenuation with one extinction coefficient, counting ballistic photons only. The focus is ideal; aberrations and an underfilled objective widen it. The default µ_s = 6 mm⁻¹ is a typical cortex value near 800 nm; µ does not follow the wavelength.",
     references: [
       {
         citation: "Zipfel W. R., Williams R. M., Webb W. W. (2003). Nonlinear magic: multiphoton microscopy in the biosciences. Nat. Biotechnol. 21, 1369–1377. Gaussian fit to the squared illumination PSF. Fig. 4c (p. 1372); eq. (2), p. 1371.",
@@ -899,7 +899,7 @@ export const imaging: CalculatorEntry[] = [
     description: "SHWFS design: spot size, centroid precision, sensitivity, dynamic range, and sub-aperture layout.",
     keywords: ["Wavefront Sensing", "Shack-Hartmann Wavefront Sensor"],
     tier: "textbook",
-    modelNote: "Diffraction-limited lenslet spots; dynamic range is the tilt at which a spot stays inside its own sub-aperture. Centroid noise is the photon limit for a Gaussian spot; read noise, background and pixelation are neglected. Maréchal's Strehl holds for S ≳ 0.3.",
+    modelNote: "Diffraction-limited lenslet spots; dynamic range is the tilt at which the whole spot stays inside its own sub-aperture. Papers often quote d/2f, where its centre reaches the edge; that is larger. Centroid noise is the photon limit for a Gaussian spot; read noise, background and pixelation are neglected. Maréchal's Strehl holds for S ≳ 0.3.",
     references: [
       {
         citation: "Akondi V., Dubra A. (2021). Shack-Hartmann wavefront sensor optical dynamic range. Opt. Express 29, 8417. Eq. 2 (lenslet-bound dynamic range).",

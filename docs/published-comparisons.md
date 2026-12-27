@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**178 of 381** calculators that can be compared have been compared: 43 with a measurement and 135 with a published calculation or table. 203 are not compared yet. The other 34 are definitions or conversions and are left out.
+**188 of 381** calculators that can be compared have been compared: 47 with a measurement and 141 with a published calculation or table. 193 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -16,17 +16,17 @@ Every calculator, and whether one of its results has been compared with a value 
 | Category | Measurement | Published calculation | Not compared yet | Definition | Pages |
 |---|---|---|---|---|---|
 | laser-safety | 0 | 28 | 10 | 2 | 40 |
-| fiber-optics | 9 | 9 | 27 | 2 | 47 |
-| thin-film | 1 | 11 | 31 | 2 | 45 |
-| imaging | 6 | 17 | 33 | 5 | 61 |
-| spectroscopy | 3 | 16 | 16 | 6 | 41 |
+| fiber-optics | 9 | 10 | 26 | 2 | 47 |
+| thin-film | 1 | 12 | 30 | 2 | 45 |
+| imaging | 8 | 18 | 30 | 5 | 61 |
+| spectroscopy | 4 | 16 | 15 | 6 | 41 |
 | detectors | 6 | 13 | 33 | 2 | 54 |
-| materials | 12 | 9 | 6 | 0 | 27 |
-| wave-optics | 4 | 12 | 17 | 4 | 37 |
+| materials | 12 | 10 | 5 | 0 | 27 |
+| wave-optics | 5 | 12 | 16 | 4 | 37 |
 | polarization | 2 | 4 | 16 | 11 | 33 |
-| free-space-comms | 0 | 12 | 14 | 0 | 26 |
+| free-space-comms | 0 | 14 | 12 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 43 | 135 | 203 | 34 | 415 |
+| all | 47 | 141 | 193 | 34 | 415 |
 
 ## laser-safety
 
@@ -107,7 +107,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/fiber-optics/micro-bend` | not compared yet | | |
 | `/fiber-optics/mode-coupling` | not compared yet | | |
 | `/fiber-optics/mode-field-diameter` | not compared yet | | |
-| `/fiber-optics/multi-core` | not compared yet | | |
+| `/fiber-optics/multi-core` | published calculation | Sci. Rep. 11 (2021), seven coupled cores, fringes 13.9, 13.6 and 12.3 nm apart; 12.4, 12.0 and 11.0 here | published-examples |
 | `/fiber-optics/nonlinear-effects` | published calculation | Agrawal, about 1 mW in 20 km | fiber-nonlinear |
 | `/fiber-optics/nonzero-dispersion` | not compared yet | | |
 | `/fiber-optics/otdr-analysis` | published calculation | Corning SMF-28 Ultra, −82 dB | fiber-otdr |
@@ -131,7 +131,7 @@ Every calculator, and whether one of its results has been compared with a value 
 |---|---|---|---|
 | `/thin-film/adhesion-testing` | not compared yet | | |
 | `/thin-film/amplitude-splitting` | definition | sum of two waves | |
-| `/thin-film/angle-shift` | not compared yet | | |
+| `/thin-film/angle-shift` | published calculation | Appl. Opt. 56, 3155 (2017), 404.6 nm filter at 11.5° and 27.3°, 403 and 396 nm | published-examples |
 | `/thin-film/angle-tuning` | not compared yet | | |
 | `/thin-film/anti-fog` | not compared yet | | |
 | `/thin-film/bandpass-filter` | not compared yet | | |
@@ -208,12 +208,12 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/low-coherence` | not compared yet | | |
 | `/imaging/magnification` | definition | ratio of image and object distances | |
 | `/imaging/mtf` | not compared yet | | |
-| `/imaging/multiphoton-depth` | not compared yet | | |
+| `/imaging/multiphoton-depth` | measurement | Opt. Express 18, 13720 (2010), beads at 800 nm, 1.9 µm deep and 0.55 × 0.58 µm wide; 1.87 and 0.375 µm here | published-examples |
 | `/imaging/na-fnumber` | definition | conversion between numerical aperture and f-number | |
 | `/imaging/optical-coherence` | not compared yet | | |
 | `/imaging/optical-power` | published calculation | Gullstrand eye, 58.64 D | imaging-gaussian-optics |
 | `/imaging/optical-sectioning-thickness` | not compared yet | | |
-| `/imaging/palm-storm` | not compared yet | | |
+| `/imaging/palm-storm` | measurement | J. Cell Biol. 222 (2023), 38 ± 1.7 nm at 34 photons; 41.6 nm here | published-examples |
 | `/imaging/photoacoustic` | published calculation | Appl. Opt. 36, 136 (1997), Tables 1 and 2 | published-examples |
 | `/imaging/pixel-fov` | published calculation | telescope fields of 1.24° and 1.5″ | published-examples |
 | `/imaging/plenoptic-camera` | not compared yet | | |
@@ -223,7 +223,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/resolution` | published calculation | Zhang et al. 2012; Zheng et al. 2013 | published-examples |
 | `/imaging/second-harmonic-generation` | not compared yet | | |
 | `/imaging/sensor-cmos` | not compared yet | | |
-| `/imaging/shack-hartmann` | not compared yet | | |
+| `/imaging/shack-hartmann` | published calculation | Light Sci. Appl. 15 (2026), 0.0142 rad; 0.0100 rad here, which keeps the whole spot in its cell | published-examples |
 | `/imaging/signal-to-noise` | measurement | Kulas et al. 2012, read noise falls as 1/√N to about 16 reads | published-examples |
 | `/imaging/simultaneous-multicolor` | not compared yet | | |
 | `/imaging/speckle-imaging` | not compared yet | | |
@@ -277,7 +277,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/spectroscopy/spectral-deconvolution` | not compared yet | | |
 | `/spectroscopy/spectral-line-broadening` | published calculation | Libbrecht and Libbrecht 2006, 0.31 GHz | published-examples |
 | `/spectroscopy/spectral-range` | not compared yet | | |
-| `/spectroscopy/spectral-resolution` | not compared yet | | |
+| `/spectroscopy/spectral-resolution` | measurement | Sci. Rep. 9 (2019), 0.012 nm per pixel; mercury lines 0.034 to 0.035 nm wide, 3.1 times the slit image here | published-examples |
 | `/spectroscopy/stokes-shift` | definition | difference of two wavenumbers | |
 | `/spectroscopy/stray-light` | not compared yet | | |
 | `/spectroscopy/sum-frequency-gen` | not compared yet | | |
@@ -373,7 +373,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/materials/rare-earth-absorption` | measurement | Le Gouët et al. 2020, holmium fibre, 425 ± 5 dB/m | materials-dopant-absorption |
 | `/materials/semiconductor-bandgap` | measurement | Seshadri et al. 2006, InGaAs cut-off at 140 K | published-examples |
 | `/materials/thermal-conductivity-optics` | measurement | Peterson and Yariv 1966, 11 ± 2 fringes for 33 °C | published-examples |
-| `/materials/thermal-expansion` | not compared yet | | |
+| `/materials/thermal-expansion` | published calculation | Swenson 1983, silicon at 298 and 450 K, 2.555 and 3.453 ×10⁻⁶/K; 2.553 and 3.427 here | published-examples |
 | `/materials/transparency-range` | published calculation | Bruker guide, p. 8, index and reflection loss at 5 µm | published-examples |
 | `/materials/two-photon-absorption` | measurement | Beyer et al. 2005; Bristow et al., silicon, 2.1 ± 0.4 cm/GW | published-examples |
 | `/materials/x-ray-optics` | published calculation | CXRO index calculator | api-schemas |
@@ -393,7 +393,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/wave-optics/diode-laser-resonator` | not compared yet | | |
 | `/wave-optics/dye-laser-resonator` | not compared yet | | |
 | `/wave-optics/filamentation` | measurement | Giuliano et al. 1972, 0.51 to 1.23 MW in sapphire | published-examples |
-| `/wave-optics/four-wave-mixing` | not compared yet | | |
+| `/wave-optics/four-wave-mixing` | measurement | Laser Photonics Rev. 9, 50 (2015), 20 dB on-off gain from 500 m; 22.1 dB here | published-examples |
 | `/wave-optics/free-electron-laser` | published calculation | Huang and Kim 2007, Table I; Xie 1995, Table 1 | wave-optics-pulsed |
 | `/wave-optics/gas-laser-resonator` | published calculation | Akutsu et al. 2023, waist of 2.3887 mm | published-examples |
 | `/wave-optics/gaussian-beam` | published calculation | RP Photonics, beam parameter product | api-schemas |
@@ -476,11 +476,11 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/free-space-comms/fade-probability` | published calculation | Rodenburg et al. 2014, log-amplitude variance 0.197 | published-examples |
 | `/free-space-comms/fog-attenuation` | published calculation | Kim et al. 2001 | api-schemas |
 | `/free-space-comms/geometric-loss` | not compared yet | | |
-| `/free-space-comms/lasercom-link` | not compared yet | | |
+| `/free-space-comms/lasercom-link` | published calculation | Sci. Rep. 14 (2024), uplink to a geostationary satellite, −43.94 dBm (−42.6 dBm measured); −44.03 here | published-examples |
 | `/free-space-comms/link-budget` | not compared yet | | |
 | `/free-space-comms/optical-antenna` | published calculation | Klein and Degnan 1974 | fso-link-budget |
 | `/free-space-comms/point-ahead` | published calculation | Carrasco-Casado and Mata-Calvo 2020 | api-schemas |
-| `/free-space-comms/pointing-loss` | not compared yet | | |
+| `/free-space-comms/pointing-loss` | published calculation | Sci. Rep. 14 (2024), 8.4757 µrad of beam wander, 2.0726 dB; 2.067 here | published-examples |
 | `/free-space-comms/quantum-key-distribution` | published calculation | Ma et al. 2005 | api-schemas |
 | `/free-space-comms/rain-attenuation` | published calculation | ITU-R P.1814-1, Tables 4 and 5 | fso-precipitation |
 | `/free-space-comms/receiver-fov` | not compared yet | | |
