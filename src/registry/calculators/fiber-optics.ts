@@ -369,14 +369,18 @@ export const fiberOptics: CalculatorEntry[] = [
   {
     slug: "fiber-bundle",
     title: "Fiber Bundle Design Calculator",
-    description: "Calculate bundle diameter, cladding and core fill, packing-fraction loss and étendue for hexagonal or square fiber bundles.",
+    description: "Calculate bundle diameter, cladding and core fill, packing-fraction loss and étendue for hexagonal, round or square fiber bundles.",
     heading: "Fiber Bundle Design",
     tier: "textbook",
-    modelNote: "Equal touching round fibres in full-diameter hexagonal rings or a square grid, no adhesive or buffer; packing loss for a uniform spot filling the bundle circle. A large bundle filled to a round edge is smaller: 4500 fibres of 7.5 µm take 0.53 mm (doi 10.1364/AO.59.000536), against 0.59 mm here.",
+    modelNote: "Equal touching round fibres in full-diameter hexagonal rings, a hexagonal array cut to a round edge, or a square grid, no adhesive or buffer; packing loss for a uniform spot filling the bundle circle. Use the round edge for large round bundles: 4500 fibres of 7.5 µm come to 0.54 mm, against 0.59 mm in full rings and 0.53 mm stated for a real bundle (doi 10.1364/AO.59.000536).",
     references: [
       {
         citation: "OEIS A003215. Hex (centered hexagonal) numbers 3n(n + 1) + 1: fibres in n full hexagonal rings.",
         url: "https://oeis.org/A003215",
+      },
+      {
+        citation: "OEIS A003136. Löschian numbers x² + xy + y²: squared distances between fibre centres in a hexagonal array.",
+        url: "https://oeis.org/A003136",
       },
       {
         citation: "Kosterin A., Temyanko V., Fallahi M., Mansuripur M. (2004). Tapered fiber bundles for combining high-power diode lasers. Appl. Opt. 43, 3893. Étendue conservation, taper NA.",

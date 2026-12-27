@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**219 of 381** calculators that can be compared have been compared: 56 with a measurement and 163 with a published calculation or table. 162 are not compared yet. The other 34 are definitions or conversions and are left out.
+**221 of 381** calculators that can be compared have been compared: 56 with a measurement and 165 with a published calculation or table. 160 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -15,7 +15,7 @@ Every calculator, and whether one of its results has been compared with a value 
 
 | Category | Measurement | Published calculation | Not compared yet | Definition | Pages |
 |---|---|---|---|---|---|
-| laser-safety | 0 | 31 | 7 | 2 | 40 |
+| laser-safety | 0 | 33 | 5 | 2 | 40 |
 | fiber-optics | 9 | 11 | 25 | 2 | 47 |
 | thin-film | 1 | 12 | 30 | 2 | 45 |
 | imaging | 13 | 23 | 20 | 5 | 61 |
@@ -26,7 +26,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | polarization | 4 | 7 | 11 | 11 | 33 |
 | free-space-comms | 0 | 14 | 12 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 56 | 163 | 162 | 34 | 415 |
+| all | 56 | 165 | 160 | 34 | 415 |
 
 ## laser-safety
 
@@ -42,14 +42,14 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/laser-safety/classification` | published calculation | Ostrin and Schill 2024, 0.385 mW at 654 nm; Vollmerhausen 2013, 1.38 mW at 975 nm | published-examples |
 | `/laser-safety/corneal-vs-retinal` | published calculation | Ophthalmic Physiol. Opt. 44, 241 (2024), 25.5 µm image and 88.2 W/cm² on the retina at 654 nm | published-examples |
 | `/laser-safety/diffuse-reflection` | published calculation | Nebraska guide, pp. 7–8, 250 mW at 693 nm | published-examples |
-| `/laser-safety/diode-laser-safety` | not compared yet | | |
+| `/laser-safety/diode-laser-safety` | published calculation | University of Alberta, Laser Safety Manual (2003), 0.5 W at 532 nm, optical density 2.7; 2.71 here | published-examples |
 | `/laser-safety/enclosure-class` | published calculation | Ophthalmic Physiol. Opt. 44, 241 (2024), class 1 up to 0.385 mW at 654 nm | published-examples |
 | `/laser-safety/exposure-duration` | published calculation | Schwarz et al. 2016, 0.4 and about 6 s | published-examples |
 | `/laser-safety/extended-source` | published calculation | Schwarz et al. 2016, Table 3; 1.9 times higher here at 300 s, for a moving eye | published-examples |
 | `/laser-safety/eye-safe-wavelength` | published calculation | Sensors 23, 8262 (2023), UV lidar at 240, 85 and 20 m; half the energy allowed here | published-examples |
 | `/laser-safety/fiber-laser-safety` | published calculation | Cancers 16, 3238 (2024), 17.3 cm; 17.2 cm here | published-examples |
 | `/laser-safety/green-laser-pointer` | not compared yet | | |
-| `/laser-safety/industrial-laser-safety` | not compared yet | | |
+| `/laser-safety/industrial-laser-safety` | published calculation | University of Alberta, Laser Safety Manual (2003), 0.1 J ruby pulse on a matt surface, 95 cm at 45° with the limit of 2000; 1.78 m here on the normal with the lower limit of 2013 | published-examples |
 | `/laser-safety/infrared-hazard` | published calculation | ICNIRP 2013, Table 5 (same eye limits as the MPE page) | laser-safety-eye-exposure-limits |
 | `/laser-safety/interlock-design` | published calculation | EU guide to Directive 2006/25/EC, section D.2, 0.38 µs at 500 mW; 0.18 µs here with the lower ICNIRP 2013 limit | published-examples |
 | `/laser-safety/lidar-safety` | published calculation | Di Girolamo et al. 2023, 240, 85 and 20 m; 265, 109 and 39 m here, from a different rule for how the beam grows | published-examples |
@@ -92,7 +92,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/fiber-optics/fiber-bandwidth` | not compared yet | | |
 | `/fiber-optics/fiber-bragg-grating` | not compared yet | | |
 | `/fiber-optics/fiber-bragg-grating-sensor` | measurement | Chah et al. 2016, 1.20 pm/µε; 1.264 here | fiber-bragg-grating |
-| `/fiber-optics/fiber-bundle` | published calculation | Appl. Opt. 59, 536 (2020), 4500 fibres of 7.5 µm, stated as 0.53 mm; 0.59 mm here | published-examples |
+| `/fiber-optics/fiber-bundle` | published calculation | Appl. Opt. 59, 536 (2020), 4500 fibres of 7.5 µm, stated as 0.53 mm; 0.54 mm here with a round edge, 0.59 mm in full rings | published-examples |
 | `/fiber-optics/fiber-characterization` | measurement | Liang et al. 2005, etched fibre, 71.2 nm per unit index; 12 % higher here | published-examples |
 | `/fiber-optics/fiber-coupler` | not compared yet | | |
 | `/fiber-optics/fiber-delay-line` | published calculation | Dawson et al. 1992, 18.2 kHz | published-examples |
