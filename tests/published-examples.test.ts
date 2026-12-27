@@ -1463,3 +1463,77 @@ test("parametric gain of 18 mm of BBO at 320 MW/cm²: Zhang et al. 2000, 6600 ±
   });
   near(r.gain, 6600, 660, "");
 });
+
+test("focal volume and diffusion by fluorescence correlation: Hauck et al. 2018, 1.049 fL and 45.0, 41.6 and 40.1 µm²/s", () => {
+  // κ = 4.59 and the volume are printed; w0 = 0.345 µm follows from them. The volume is π^1.5·w0²·z0.
+  const w0 = 0.345, z0 = 4.59 * w0;
+  const at = (tauD: number) => run("/imaging/fcs", { w0, z0, tauD });
+  near(at(0.66).volume, 1.049, 0.002, "fL");
+  for (const [ms, d] of [[0.66, 45.0], [0.73, 41.6], [0.75, 40.1], [0.082, 363]]) near(at(ms).diffusionCoefficient, d, d * 0.022, "µm²/s");
+});
+
+test("dispersion on a camera behind 1800 lines/mm and 750 mm: Tu et al. 2021, 0.0098 nm per pixel measured", () => {
+  // Littrow mount, 13.5 µm pixels; the mercury lines at 365.015 and 366.328 nm stand 134 pixels apart. The page gives 139, 4 % more.
+  const at = (centreWL: number) => run("/spectroscopy/spectral-range", {
+    grooveDensity: 1800, order: 1, deviation: 0, focalLength: 750, centreWL, detectorWidth: 2048 * 0.0135, detectorPixels: 2048,
+  });
+  near(at(365.67).range / 2048, 0.0098, 0.0004, "nm/px");
+  near(at(478.35).incidence, 25.5, 0.005, "°");
+});
+
+test("gain of a microchannel plate at 600 and 1000 V: Wu et al., DOE/NV/25946--400, 77 and 1.2e4 simulated", () => {
+  // 10 µm channels, 0.46 mm long; their simulation, started with three electrons, is fitted to measured sensitivities.
+  // With the usual A = 0.2 and V₀ = 1 eV the page gives 42 and 715. A alone cannot repair both: the slope with voltage needs V₀ too.
+  const gain = (appliedVoltage: number, fit = {}) =>
+    run("/detectors/microchannel-plate", { numPlates: 1, channelDiameter: 10, channelLength: 0.46, appliedVoltage, ...fit }).plateGain;
+  near(gain(600), 42.4, 0.1, "");
+  near(gain(1000), 715, 1, "");
+  const both = { yieldConstant: 0.234, emissionEnergy: 1.57 };
+  near(gain(600, both), 77, 2, "");
+  near(gain(1000, both), 12000, 300, "");
+  assert.ok(gain(600, { yieldConstant: 0.28 }) > 4000 && Math.abs(gain(1000, { yieldConstant: 0.28 }) - 12000) < 500);
+});
+
+test("effective read noise of 30 e⁻ behind a gain of 100: Stuurman and Vale 2016, 0.3 e⁻, noise factor about 1.41", () => {
+  const r = run("/detectors/em-gain", { emGain: 100, readNoise: 30 });
+  near(r.effectiveRead, 0.3, 0.001, "e⁻");
+  near(Math.sqrt(r.enf2), 1.41, 0.01, "");
+});
+
+test("modes of a 200 µm slab of index 1.460 in air at 532 nm: Chen and Andrews 2024, about 800 TE", () => {
+  near(run("/wave-optics/optical-waveguide", { nCore: 1.46, nClad: 1, wavelength: 532, coreWidth: 200 }).modes, 800, 5, "");
+});
+
+test("compensating fibre of −80 ps/(nm·km) for 49.36 km at 17.24: Cho et al. 2022, Table 1, 10.64 km", () => {
+  near(run("/fiber-optics/dispersion-comp", { dispersion: 17.24, fiberLength: 49.36, compDispersion: -80 }).dcfLength, 10.64, 0.005, "km");
+});
+
+test("net dispersion of a link: Yen et al. 2016, 16 ps/nm; Cho et al. 2022, Table 1, 0 to 240 ps/nm", () => {
+  const net = (lengthSMF: number, dispSMF: number, lengthDCF: number, dcfDispersion: number) =>
+    run("/fiber-optics/dispersion-map", { lengthSMF, dispSMF, lengthDCF, dcfDispersion }).netDispersion;
+  near(net(10, 17, 4, -38.5), 16, 0.01, "ps/nm");
+  for (const [smf, dcf, printed] of [[49.36, 10.64, 0], [49.98, 10.02, 60], [51.83, 8.17, 240]]) near(net(smf, 17.24, dcf, -80), printed, 0.5, "ps/nm");
+});
+
+test("true zero-order quarter-wave plate of quartz at 633 nm: Ermolaev et al. 2026, 17.5 µm", () => {
+  near(run("/polarization/retarder-types", { wavelength: 633, retardance: 0.25 }).zeroThickness, 17.5, 0.1, "µm");
+});
+
+test("Wollaston prism of α-BBO cut at 45°: Swadling and Katz 2022, beams about 20° apart and 0.5° off centre", () => {
+  // Indices from the Sellmeier equations printed there. They quote a smallest angle of 15.9°; the same equations give 15.5° at 3.5 µm.
+  const at = (um: number) => {
+    const w = um * um;
+    return run("/polarization/birefringent-polarizer", {
+      crystal: "custom", type: "wollaston", prismAngleDeg: 45, wavelength: um * 1000,
+      nO: Math.sqrt(2.7471 + 0.01878 / (w - 0.01667) - 0.01516 * w), nE: Math.sqrt(2.3174 + 0.01224 / (w - 0.01822) - 0.01354 * w),
+    });
+  };
+  const r = at(0.23);
+  near(r.separation, 20, 0.2, "°");
+  near((r.sExit + r.pExit) / 2, 0.5, 0.05, "°");
+  near(at(3.5).separation, 15.9, 0.5, "°");
+});
+
+test("dynamic range of a pixel of 103,448 e⁻ and 24.7 e⁻: Kim et al. 2019, Table 1, 72.4 dB measured", () => {
+  near(run("/imaging/sensor-cmos", { wellCapacity: 103448, readNoise: 24.7, quantumEfficiency: 0.684, pixelPitch: 6.5 }).dynamicRangeDatasheet, 72.4, 0.05, "dB");
+});

@@ -383,6 +383,10 @@ export const imaging: CalculatorEntry[] = [
         citation: "Koppel D. E. (1974). Statistical accuracy in fluorescence correlation spectroscopy. Phys. Rev. A 10, 1938–1945. SNR set by the counts per molecule, independent of N.",
         url: "https://doi.org/10.1103/PhysRevA.10.1938",
       },
+      {
+        citation: "Hauck N. et al. (2018). Droplet-Assisted Microfluidic Fabrication and Characterization of Multifunctional Polysaccharide Microgels Formed by Multicomponent Reactions. Polymers 10, 1055. Table 6: 0.66 ms and 45.0 µm²/s in 1.049 fL.",
+        url: "https://doi.org/10.3390/polym10101055",
+      },
     ],
   },
   {
@@ -890,6 +894,10 @@ export const imaging: CalculatorEntry[] = [
       {
         citation: "Janesick J. R. (2001). Scientific Charge-Coupled Devices. SPIE Press. Dark current temperature dependence and dark shot noise.",
         url: "https://doi.org/10.1117/3.374903",
+      },
+      {
+        citation: "Kim W.-T. et al. (2019). A High Full Well Capacity CMOS Image Sensor for Space Applications. Sensors 19, 1505. 103,448 e⁻ and 24.7 e⁻: 72.4 dB.",
+        url: "https://doi.org/10.3390/s19071505",
       },
     ],
   },
