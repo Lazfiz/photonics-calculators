@@ -140,6 +140,16 @@ test("Classes 2, 3R and 3B", () => {
   assertRel(aelEnergy("3B", nm(905), 0.1).energy, 0.03 * Math.pow(10, 0.41), 1e-12, "3B 905 nm, 0.1 s");
 });
 
+test("exactly 700 nm counts as infrared (IEC 60825-1:2014, Table 9, note 4: a range holds its lower end only)", () => {
+  const beam = { d: 1e-3, phi: 1e-3 };
+  assert.deepEqual([699.9, 700, 700.1].map((l) => classifyCw(nm(l), 1e-3, beam).laserClass), ["2", "3R", "3R"]);
+  assert.ok(Number.isNaN(cwClassLimit("2", nm(700), 0).power), "no Class 2 at 700 nm");
+  // Class 3R: 5 × Class 1 over 100 s, 5 × 10 W/m² × A₇ = 1.92 mW (Table 6: 2.0 mW); just below 700 nm 5 mW.
+  assertRel(cwClassLimit("3R", nm(700), 0).power, 50 * A7, 1e-12, "3R at 700 nm");
+  assert.equal(timeBase("3R", nm(700)), 100);
+  assert.equal(classifyCw(nm(400), 1e-3, beam).laserClass, "2", "400 nm is in the range");
+});
+
 test("time bases (IEC 60825-1 4.3 e)", () => {
   assert.equal(timeBase("2", nm(633)), 0.25);
   assert.equal(timeBase("3R", nm(633)), 0.25);
