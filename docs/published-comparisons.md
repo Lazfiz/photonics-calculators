@@ -405,7 +405,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/wave-optics/mode-locked-laser` | published calculation | Electron. Lett. 28, 1480 (1992), 0.6 pJ in 0.33 ps | published-examples |
 | `/wave-optics/mode-matching` | not compared yet | | |
 | `/wave-optics/optical-frequency-comb` | definition | line n is the offset plus n times the repetition rate | |
-| `/wave-optics/optical-parametric-amplifier` | measurement | JAERI-Conf 2000-006 (2000), 18 mm of BBO at 320 MW/cm², gain 6600 ± 10 %; 6080 here | published-examples |
+| `/wave-optics/optical-parametric-amplifier` | measurement | JAERI-Conf 2000-006 (2000), 18 mm of BBO at 320 MW/cm², gain 6600 ± 10 %; 6005 here | published-examples |
 | `/wave-optics/optical-parametric-oscillator` | not compared yet | | |
 | `/wave-optics/optical-waveguide` | not compared yet | | |
 | `/wave-optics/q-switched-laser` | not compared yet | | |
