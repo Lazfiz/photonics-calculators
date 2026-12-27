@@ -11,6 +11,9 @@
  *   §2.1, §3.2).
  * - Photon-noise limit at the ±π/2 bias point: σ_φ = √(2hν/(η·P_d)) rad/√Hz in a 1 Hz (one-sided) bandwidth, P_d the
  *   mean detected power (Lefèvre §3.1). Counting photons over τ gives the same: σ_φ(τ) = 1/√n = √(hν/(η·P_d·τ)).
+ * - Intensity noise of a broadband source: one-sided relative intensity noise 1/Δν, Δν = cΔλ/λ² the spectral width (M. Miranda,
+ *   N. Takei, Y. Miyazawa, M. Kozuma, Sensors 23, 4442 (2023), doi:10.3390/s23094442, eq. 13a with η = 1). For a square-wave bias of
+ *   depth φ the phase noise is √(1/Δν)·(1 + cos φ)/sin φ, so √(1/Δν) at ±π/2. It does not depend on the power.
  * - Angle random walk N is defined by the Allan variance σ²(τ) = N²/τ, i.e. N² is the two-sided rate PSD (IEEE Std
  *   952-1997, Annex C, doi:10.1109/IEEESTD.1998.86153). From a one-sided ASD: N = ASD/√2; in °/√h, (°/h)/√Hz ÷ 60.
  * - Loop mirror with a lossless coupler of power coupling k: R = 4k(1 − k), T = (1 − 2k)² (D. B. Mortimore,
@@ -51,6 +54,11 @@ export function shotNoisePhase(detectedPower: number, lambda: number, quantumEff
     : NaN;
 }
 
+/** Phase noise at the ±π/2 bias point from the intensity noise of a broadband source, √(λ²/(cΔλ)), rad/√Hz; Δλ its spectral width, m. */
+export function sourceNoisePhase(lambda: number, spectralWidth: number): number {
+  return lambda > 0 && spectralWidth > 0 ? lambda / Math.sqrt(c * spectralWidth) : NaN;
+}
+
 /** Noise-equivalent rotation rate σ_φ/S, (rad/s)/√Hz. */
 export function noiseEquivalentRate(phaseNoise: number, scaleFactor: number): number {
   return phaseNoise / scaleFactor;
@@ -89,17 +97,19 @@ export function loopCombPeriod(birefringence: number, length: number, lambda: nu
   return birefringence > 0 && length > 0 ? (lambda * lambda) / (birefringence * length) : NaN;
 }
 
-/** Every figure of the I-FOG page: S, detected power, shot-noise phase, Earth-rate phase, rate noise, ARW, τ, f_p, turns, π/2 rate. */
+/** Every figure of the I-FOG page: S, detected power, phase noise (shot noise, plus source noise if a spectral width is given), Earth-rate phase, rate noise, ARW, τ, f_p, turns, π/2 rate. */
 export function gyroSummary(
   fiberLength: number, coilDiameter: number, lambda: number, groupIndex: number,
-  sourcePower: number, lossDb: number, quantumEfficiency: number,
+  sourcePower: number, lossDb: number, quantumEfficiency: number, spectralWidth?: number,
 ) {
   const S = sagnacScaleFactor(fiberLength, coilDiameter, lambda);
   const Pd = sourcePower * 10 ** (-lossDb / 10);
-  const sigma = shotNoisePhase(Pd, lambda, quantumEfficiency);
+  const shot = shotNoisePhase(Pd, lambda, quantumEfficiency);
+  const source = spectralWidth === undefined ? 0 : sourceNoisePhase(lambda, spectralWidth);
+  const sigma = Math.hypot(shot, source);
   const rate = noiseEquivalentRate(sigma, S);
   return {
-    S, Pd, sigma,
+    S, Pd, sigma, source,
     phaseEarth: S * EARTH_ROTATION_RATE,
     rateDegH: rate * RAD_PER_S_TO_DEG_PER_H,
     arw: angleRandomWalkDegPerRootHour(rate),

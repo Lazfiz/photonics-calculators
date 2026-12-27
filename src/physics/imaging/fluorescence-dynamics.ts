@@ -18,6 +18,9 @@
  *   Gaussian beam of 1/e² radius w, first-order bleach depth K:
  *   F(t)/F_i = Σₙ (−K)ⁿ/n! · 1/(1 + n(1 + 2t/τ_D)), F(0)/F_i = (1 − e^(−K))/K
  *   (D. Axelrod et al., Biophys. J. 16, 1055 (1976), doi:10.1016/S0006-3495(76)85755-4).
+ * Confocal bleach that spreads before the first image, to a Gaussian profile of 1/e² radius r_e seen through a beam of radius r_n:
+ *   f(t) = 2u/(1 + (r_n/r_e)² + 2u), u = t/τ_D, τ_D = r_e²/(4D), so D = (r_e² + r_n²)/(8τ½)
+ *   (M. Kang, C. A. Day, A. K. Kenworthy, E. DiBenedetto, Traffic 13, 1589 (2012), doi:10.1111/tra.12008, eqs. 3–5).
  * The half-recovery time is τ½ = γ τ_D, so D = γ w²/(4 τ½); γ = 0.8946 for the disk, 1.097 for the beam at K = 1.
  */
 import { N_A } from "../constants";
@@ -114,6 +117,12 @@ export function axelrodRecovery(u: number, K: number): number {
   return (axelrodFluorescence(u, K) - F0) / (1 - F0);
 }
 
+/** Kang fractional recovery 2u/(1 + q² + 2u) of a bleach spread to the radius r_e, u = t/τ_D with τ_D = r_e²/(4D), q = r_n/r_e. */
+export function spreadBleachRecovery(u: number, q: number): number {
+  if (!(u >= 0 && q >= 0)) return NaN;
+  return u === Infinity ? 1 : (2 * u) / (1 + q * q + 2 * u);
+}
+
 /** γ = τ½/τ_D, where the fractional recovery reaches ½ (bisection, relative tolerance 1e-13). */
 export function frapHalfTimeRatio(model: "disk" | "gaussian", K = 1): number {
   const f = model === "disk" ? soumpasisRecovery : (u: number) => axelrodRecovery(u, K);
@@ -179,14 +188,16 @@ export function fcsSummary(i: FcsSummaryInputs) {
 }
 
 export interface FrapSummaryInputs {
-  model: "disk" | "gaussian";
-  /** Disk radius or 1/e² beam radius, m. */
+  model: "disk" | "gaussian" | "spread";
+  /** Disk radius or 1/e² beam radius, m. For "spread", the nominal radius r_n set on the microscope. */
   w: number;
+  /** "spread" only: 1/e² radius r_e of the bleached profile in the first image, m; at least w. */
+  spreadRadius?: number;
   /** Half-recovery time, s. */
   tHalf: number;
   /** Mobile fraction M. */
   mobile: number;
-  /** Disk: post-bleach F(0)/F_i. */
+  /** Disk and spread: post-bleach F(0)/F_i. */
   postBleach: number;
   /** Gaussian: bleach depth K. */
   bleachK: number;
@@ -195,9 +206,11 @@ export interface FrapSummaryInputs {
 /** The FRAP page's results: γ = τ½/τ_D, τ_D (s), D (m²/s), F(0)/F_i, F(∞)/F_i and the immobile fraction. */
 export function frapSummary(i: FrapSummaryInputs) {
   const F0 = i.model === "gaussian" ? axelrodPostBleach(i.bleachK) : i.postBleach;
-  const gamma = frapHalfTimeRatio(i.model, i.bleachK);
+  // The diffusion time belongs to the radius of the bleached profile: w, or r_e once it has spread.
+  const radius = i.model === "spread" ? (i.spreadRadius ?? NaN) : i.w;
+  const gamma = i.model === "spread" ? (radius >= i.w ? (1 + (i.w / radius) ** 2) / 2 : NaN) : frapHalfTimeRatio(i.model, i.bleachK);
   const tauD = i.tHalf / gamma;
-  const D = frapDiffusionCoefficient(i.w, i.tHalf, gamma);
+  const D = frapDiffusionCoefficient(radius, i.tHalf, gamma);
   const plateau = F0 + i.mobile * (1 - F0);
   return { F0, gamma, tauD, D, plateau, immobile: 1 - i.mobile };
 }

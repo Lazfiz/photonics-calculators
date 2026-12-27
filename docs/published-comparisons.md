@@ -96,7 +96,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/fiber-optics/fiber-characterization` | measurement | Liang et al. 2005, etched fibre, 71.2 nm per unit index; 12 % higher here | published-examples |
 | `/fiber-optics/fiber-coupler` | not compared yet | | |
 | `/fiber-optics/fiber-delay-line` | published calculation | Dawson et al. 1992, 18.2 kHz | published-examples |
-| `/fiber-optics/fiber-gyroscope` | measurement | Jaroszewicz et al. 2019; the measured noise is 12 and 22 times the shot noise given here | published-examples |
+| `/fiber-optics/fiber-gyroscope` | measurement | Jaroszewicz et al. 2019; measured noise 1.5 and 5.2 times the value here with source noise; Miranda et al. 2023, 8.09 µ°/√h from the source, 8.28 here | published-examples |
 | `/fiber-optics/fiber-laser` | not compared yet | | |
 | `/fiber-optics/fiber-loop-mirror` | measurement | Lee et al. 2013, comb of 4.5 nm; 4.46 nm here | published-examples |
 | `/fiber-optics/fiber-optic-sensor` | not compared yet | | |
@@ -199,7 +199,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/fcs` | not compared yet | | |
 | `/imaging/fluorescence-spectra` | published calculation | FPbase, peaks and overlap | imaging-fluorophores-unmixing |
 | `/imaging/fov-calculator` | definition | sensor size over magnification or focal length | |
-| `/imaging/frap` | measurement | Kang et al. 2012, Table 4; D is 4 to 24 times too low here with the nominal radius | published-examples |
+| `/imaging/frap` | measurement | Kang et al. 2012, Table 4; D is 4 to 24 times too low with the nominal radius, within 11 % with the confocal model | published-examples |
 | `/imaging/hyperspectral-microscopy` | not compared yet | | |
 | `/imaging/illumination` | not compared yet | | |
 | `/imaging/image-distance` | published calculation | OpenStax College Physics 2e, §25.6 | api-schemas |

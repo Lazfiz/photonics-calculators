@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import ChartPanel from "../../../components/chart-panel";
+import ChartPair from "../../../components/chart-pair";
 
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
@@ -89,7 +89,7 @@ export default function SpliceLossPage() {
       </div>
 
       <div className="bg-module rounded-lg p-4 mb-6">
-        <ChartPanel data={chartData} layout={{
+        <ChartPair data={chartData} layout={{
           paper_bgcolor: "transparent", plot_bgcolor: "transparent",
           font: { color: "#9ca3af" },
           xaxis: { title: "Lateral Offset (µm)", gridcolor: "#374151", domain: [0, 0.47] },

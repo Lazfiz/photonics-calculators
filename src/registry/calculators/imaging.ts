@@ -424,7 +424,7 @@ export const imaging: CalculatorEntry[] = [
     title: "FRAP Diffusion Coefficient Calculator",
     description: "Calculate diffusion coefficients from Fluorescence Recovery After Photobleaching data.",
     tier: "textbook",
-    modelNote: "Free 2D diffusion after an instantaneous bleach, with an immobile fraction. Bleaching during the pulse, flow, binding and the finite size of the cell are not included. On a confocal microscope molecules spread during the bleach: in cells the set radius r_n gave D 4 to 24 times too low, and (r_e² + r_n²)/(8τ½), with r_e the radius in the first image after the bleach, came within 11 % of a full fit (Kang et al. 2012).",
+    modelNote: "Free 2D diffusion after an instantaneous bleach, or from the spread profile of the first image (confocal model), with an immobile fraction. Flow, binding and the finite size of the cell are not included. On a confocal microscope molecules spread during the bleach: in cells the disk model with the radius set on the microscope gave D 4 to 24 times too low; the confocal model came within 11 % of a full fit (Kang et al. 2012).",
     references: [
       {
         citation: "Soumpasis D. M. (1983). Theoretical analysis of fluorescence photobleaching recovery experiments. Biophys. J. 41, 95–97. Closed-form recovery of a uniformly bleached disk, D = 0.224 w²/τ½.",
@@ -433,6 +433,10 @@ export const imaging: CalculatorEntry[] = [
       {
         citation: "Axelrod D., Koppel D. E., Schlessinger J., Elson E., Webb W. W. (1976). Mobility measurement by analysis of fluorescence photobleaching recovery kinetics. Biophys. J. 16, 1055–1069. Gaussian-beam series in the bleach depth K and the mobile fraction.",
         url: "https://doi.org/10.1016/S0006-3495(76)85755-4",
+      },
+      {
+        citation: "Kang M., Day C. A., Kenworthy A. K., DiBenedetto E. (2012). Simplified equation to extract diffusion coefficients from confocal FRAP data. Traffic 13, 1589–1600. D = (r_e² + r_n²)/(8τ½) for a bleach that spreads before the first image.",
+        url: "https://doi.org/10.1111/tra.12008",
       },
     ],
   },
