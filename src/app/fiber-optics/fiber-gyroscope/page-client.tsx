@@ -94,7 +94,8 @@ export default function FiberGyroscopePage() {
         </div>
         <p className="text-xs text-legend-2 mt-3">
           The loss includes the 3 dB of the ±π/2 bias point, the coupler passes, the polarizer and splices.
-          Datasheets that divide the one-sided ASD by 60 alone quote an ARW √2 higher. Ideal shot-noise limit. Broadband sources add excess intensity noise, often the larger term, and the
+          Datasheets that divide the one-sided ASD by 60 alone quote an ARW √2 higher. Ideal shot-noise limit. Broadband sources add excess intensity noise, often the larger term: two
+          measured gyroscopes with 5 km of fibre had 12 and 22 times the noise given here (Jaroszewicz et al. 2019). The
           length trade-off with fibre attenuation is left to the loss input.
         </p>
       </div>

@@ -94,6 +94,8 @@ export default function SBSThresholdPage() {
             </div>
           ))}
           <p className="text-xs text-legend-3">
+            Enter the measured gain of your fibre if you have it: it sets the threshold directly. The default is for bulk
+            silica. In one 6 km fibre 20 mW was measured, where the default gives 10.7 mW and 2.7·10⁻¹¹ m/W gives 20 mW (White et al. 2012).
             The Brillouin gain bandwidth Δν_B is your value at this wavelength (it scales ≈ 1/λ²); the wavelength itself only sets the Brillouin shift.
           </p>
         </div>

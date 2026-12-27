@@ -95,6 +95,8 @@ export default function CoolingBenefitPage() {
       <p className="mb-6 text-sm text-legend-2">
         The silicon figure is for ideal depletion generation; a real sensor can gain much less when cold. A measured CMOS sensor
         gained ×84 between −33 °C and −73 °C, where this model gives ×414 (Greffe et al. 2021, arXiv:2112.01691, read from Fig. 11).
+        If the slope of your sensor is known, choose the fixed gap and enter twice its activation energy: the 0.42 eV of that sensor,
+        entered as 0.84 eV, gives ×76.
       </p>
       <ChartPanel data={chartData} layout={{ xaxis: { title: "Temperature (°C)", gridcolor: "#374151" }, yaxis: { title: "Dark Current (e⁻/s)", gridcolor: "#374151", type: "log" }, yaxis2: { title: "SNR", gridcolor: "#374151", overlaying: "y", side: "right" } }} />
     </>

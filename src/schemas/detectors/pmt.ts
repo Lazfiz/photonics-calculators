@@ -10,21 +10,28 @@ export default defineSchema({
   inputs: [
     { key: "numDynodes", label: "Number of dynodes", unit: "", toSI: 1, siUnit: "", default: 10, min: 4, max: 14 },
     { key: "secondaryEmission", label: "Secondary emission ratio δ", unit: "", toSI: 1, siUnit: "", default: 3.5, min: 1.5, max: 6 },
+    { key: "firstEmission", label: "Secondary emission ratio δ₁ of the first dynode (used when it has its own)", unit: "", toSI: 1, siUnit: "", default: 6, min: 1.5, max: 50 },
     { key: "qe", label: "Photocathode quantum efficiency", unit: "", toSI: 1, siUnit: "", default: 0.25, min: 0.01, max: 0.5 },
     { key: "darkCurrent", label: "Anode dark current", unit: "nA", toSI: 1e-9, siUnit: "A", default: 1, min: 0, max: 1e4 },
     { key: "photonRate", label: "Photon rate", unit: "photons/s", toSI: 1, siUnit: "1/s", default: 1e6, min: 0, max: 1e12 },
     { key: "bandwidth", label: "Bandwidth", unit: "MHz", toSI: 1e6, siUnit: "Hz", default: 100, min: 1, max: 1e4 },
   ],
+  choices: [
+    {
+      key: "firstStage", label: "First dynode",
+      options: [{ value: "same", label: "Same δ as the others" }, { value: "own", label: "Its own δ₁" }], default: "same",
+    },
+  ],
   outputs: [
-    { key: "gain", label: "Gain δⁿ", unit: "", toSI: 1, siUnit: "" },
+    { key: "gain", label: "Gain δⁿ, or δ₁·δⁿ⁻¹", unit: "", toSI: 1, siUnit: "" },
     { key: "signalCurrent", label: "Signal current", unit: "A", toSI: 1, siUnit: "A" },
     { key: "photoelectronRate", label: "Photoelectrons per second", unit: "1/s", toSI: 1, siUnit: "1/s" },
     { key: "excessNoise", label: "Excess noise factor F", unit: "", toSI: 1, siUnit: "" },
     { key: "darkElectrons", label: "Dark electrons per second at the cathode", unit: "1/s", toSI: 1, siUnit: "1/s" },
     { key: "snr", label: "SNR", unit: "", toSI: 1, siUnit: "" },
   ],
-  compute({ numDynodes, secondaryEmission, qe, darkCurrent, photonRate, bandwidth }) {
-    const r = pmtSummary({ numDynodes, delta: secondaryEmission, quantumEff: qe, darkCurrent, photonRate, bandwidth });
+  compute({ numDynodes, secondaryEmission, firstStage, firstEmission, qe, darkCurrent, photonRate, bandwidth }) {
+    const r = pmtSummary({ numDynodes, delta: secondaryEmission, firstDelta: firstStage === "own" ? firstEmission : undefined, quantumEff: qe, darkCurrent, photonRate, bandwidth });
     return {
       values: {
         gain: r.gain, signalCurrent: r.signalCurrent, photoelectronRate: r.signalElectrons, excessNoise: r.excessNoise,
@@ -58,6 +65,14 @@ export default defineSchema({
         darkElectrons: 47618.935199438194, snr: 0.7488137818462888,
       },
       tolerance: 1e-8,
+    },
+    {
+      // Its own first dynode: n = 4, δ₁ = 8, δ = 4. G = 8·4³ = 512; F = 1 + 1/8 + 1/32 + 1/128 + 1/512 = 1.166015625.
+      source: HAMAMATSU,
+      basis: "computed",
+      inputs: { numDynodes: 4, secondaryEmission: 4, firstStage: "own", firstEmission: 8 },
+      expect: { gain: 512, excessNoise: 1.166015625 },
+      tolerance: 1e-12,
     },
   ],
 });

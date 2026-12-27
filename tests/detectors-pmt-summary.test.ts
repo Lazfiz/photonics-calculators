@@ -28,6 +28,17 @@ test("pmtSummary: a non-integer dynode count is rounded; no signal and no dark c
   assert.ok(Number.isNaN(pmtSummary({ numDynodes: 8, delta: 4, quantumEff: 0.3, darkCurrent: 0, photonRate: 0, bandwidth: 1e7 }).snr));
 });
 
+test("a first dynode with its own emission ratio", () => {
+  // n = 4, δ₁ = 8, δ = 4: G = 8·4³ = 512; F = 1 + 1/8 + 1/32 + 1/128 + 1/512 = 1.166015625; limit 1 + (4/3)/8 = 7/6.
+  const p = { numDynodes: 4, delta: 4, quantumEff: 0.25, darkCurrent: 0, photonRate: 1e6, bandwidth: 1e6 };
+  const own = pmtSummary({ ...p, firstDelta: 8 });
+  assertRel(own.gain, 512, 1e-12, "G");
+  assertRel(own.excessNoise, 1.166015625, 1e-12, "F");
+  assertRel(own.excessNoiseLimit, 7 / 6, 1e-12, "limit of F");
+  assertRel(pmtSnrAtDelta(4, 4, own.signalElectrons, 0, 1e6, 8), own.snr, 1e-12, "SNR on the curve");
+  assert.deepEqual(pmtSummary({ ...p, firstDelta: 4 }), pmtSummary(p));
+});
+
 test("pmtSnrAtDelta: the cathode dark rate is held, so only F changes with δ", () => {
   // δ = 4, n = 8: F = 1.3333282470703125, R_s = 1.5e7, R_d = 47618.9352: SNR = 0.74881378.
   assertRel(pmtSnrAtDelta(4, 8, 1.5e7, 47618.935199438194, 1e7), 0.7488137818462888, 1e-8, "SNR");

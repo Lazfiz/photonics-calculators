@@ -484,6 +484,9 @@ test("silicon dark current: Greffe et al., arXiv:2112.01691, Fig. 11, a CMOS sen
   near(ratio(220), 1.85, 0.1, "at 220 K");
   near(ratio(210), 3.0, 0.2, "at 210 K");
   near(ratio(200), 4.9, 0.3, "at 200 K");
+  // The page's advice for a known slope: a fixed gap of twice 0.42 eV gives 76 times.
+  const fixed = (T: number) => run("/detectors/cooling-benefit", { coolTemp: T - 273.15, siGap: "fixed", egSi: 0.84 }).siDarkCooled;
+  near(fixed(240) / fixed(200), 76.3, 0.1, "fixed gap of 0.84 eV");
 });
 
 test("HgCdTe dark current: Smith et al., Proc. SPIE 5499 (2004), Fig. 8, 79 to 99 K follows n_i with a 0.402 eV gap", () => {
@@ -613,6 +616,7 @@ test("Brillouin threshold: White et al., Opt. Express 20, 15872 (2012), 20 mW me
   }).thresholdStandard;
   near(threshold(5e-11), 10.7, 0.05, "mW, default gain");
   near(threshold(1.5e-11), 35.6, 0.1, "mW, their separate gain");
+  near(threshold(2.7e-11), 20, 0.3, "mW, the gain that gives the measured threshold");
 });
 
 test("Brillouin shift: Li et al., Optica 4, 346 (2017), 10.872 GHz between Stokes lines in a silica disk, 11.15 GHz here", () => {
@@ -647,14 +651,19 @@ test("mode cleaner waist: Akutsu et al., Prog. Theor. Exp. Phys. 2023, 023F01, 2
   near(r.waistPosition, 0, 1e-9, "at the flat mirrors");
 });
 
-test("photomultiplier noise: Tagg et al., Nucl. Instrum. Methods A 539, 668 (2005), 1.18 measured, 1.48 here", () => {
+test("photomultiplier noise: Tagg et al., Nucl. Instrum. Methods A 539, 668 (2005), 1.18 measured and with its own first stage", () => {
   // doi 10.1016/j.nima.2004.11.003. 12 stages, mean gain 0.8·10⁶. The single-electron peak is 43 ± 6 % wide (rms), so
-  // F = 1 + 0.43² = 1.18. Equal stages of that gain have δ = 3.1. This tube has three times the voltage on its first stage,
-  // which sets most of the noise; a fit of the peak gives an effective 5.4 for it.
+  // F = 1 + 0.43² = 1.18 (1.14 to 1.24). Equal stages of that gain have δ = 3.1 and give 1.48. The divider is 3:2:2:1:…:1:2:5,
+  // three times the voltage on the first stage. The gain rises by 1.5 %/V near 813 V, the mean operating voltage: 12.2 %
+  // per 1 % for 12 stages, so δ is in proportion to the voltage and δ₁ = 3δ. Their ε = 5.4 is this width again, not δ₁.
   const r = run("/detectors/pmt", { numDynodes: 12, secondaryEmission: 0.8e6 ** (1 / 12) });
   near(r.gain, 0.8e6, 1, "gain");
   near(r.excessNoise, 1.475, 0.005, "equal stages");
-  near(r.excessNoise / (1 + 0.43 ** 2), 1.245, 0.005, "calculated/measured");
+  near((0.015 * 812.7) / 12, 1, 0.02, "power of the voltage per stage");
+  const delta = (0.8e6 / 3) ** (1 / 12);
+  const own = run("/detectors/pmt", { numDynodes: 12, secondaryEmission: delta, firstStage: "own", firstEmission: 3 * delta });
+  near(own.gain, 0.8e6, 1, "gain");
+  near(own.excessNoise, 1 + 0.43 ** 2, 0.005, "first stage with three times the voltage");
 });
 
 test("CCD output node: Chandler et al., Proc. SPIE 1242 (1990), Eq. 5, 89 µm² of gate for 500,000 electrons", () => {
@@ -770,4 +779,73 @@ test("damage threshold with pulse duration: silicon measured from 26 to 500 ns; 
 test("diamond window: Shi et al., Materials 14, 7435 (2021), 71 % measured from 8 to 12 µm at 298 K", () => {
   // doi 10.3390/ma14237435. A bulk crystal grown from vapour, uncoated; both faces reflect.
   for (const wavelength of [8000, 10000, 12000]) near(run("/materials/diamond-optics", { wavelength }).transmission, 71, 0.6, `${wavelength} nm, %`);
+});
+
+test("cut-off time for a laser show: EU guide to Directive 2006/25/EC (2011), section D.2, 0.38 µs at 500 mW", () => {
+  // Non-binding guide, European Commission. 500 mW through 7 mm is 13,000 W/m²; the limit of 5·10⁻³ J/m² (1 ns to 18 µs) is reached
+  // after 0.38 µs. The page uses the ICNIRP 2013 limit, 2·10⁻³ J/m², so its time is 2.5 times shorter for the same light in the eye.
+  const r = run("/laser-safety/interlock-design", { laserPower: 500, wavelength: 532, beamDiam: 7 });
+  const throughPupil = 1 - Math.exp(-2); // a Gaussian beam of 7 mm (1/e²) behind 7 mm; the guide counts all of it
+  near(r.tMax * throughPupil * (5 / 2) * 1e6, 0.38, 0.006, "µs with the limit of the guide");
+  near(r.tMax * 1e6, 0.178, 0.0005, "µs");
+});
+
+test("fibre loop mirror: Lee et al., Meas. Sci. Technol. 24, 065101 (2013), a comb of 4.5 nm measured", () => {
+  // doi 10.1088/0957-0233/24/6/065101. 1.4 m of polarization-maintaining fibre, birefringence 3.8·10⁻⁴, near 1540 nm.
+  const r = run("/fiber-optics/fiber-loop-mirror", { wavelength: 1540, fiberLength: 1.4, birefringence: 3.8e-4 });
+  near(r.combPeriod, 4.5, 0.05, "nm");
+});
+
+test("beat length: Wu et al., Sensors 20, 4772 (2020), 4.74 mm from two Bragg peaks at 1549.62 and 1549.27 nm", () => {
+  // doi 10.3390/s20174772. Grating period 535.10 nm, so the measured birefringence is 0.35/(2·535.10) = 3.27·10⁻⁴.
+  const B = (1549.62 - 1549.27) / (2 * 535.1);
+  near(B * 1e4, 3.27, 0.005, "birefringence, 10⁻⁴");
+  const wavelength = (1549.62 + 1549.27) / 2;
+  near(run("/fiber-optics/polarization-maintaining", { birefringence: B * 1e4, wavelength }).beatLength, 4.74, 0.005, "mm");
+  near(run("/fiber-optics/birefringence-fiber", { ellipticity: 1, stressB: B * 1e4, wavelength }).beatLength, 4.74, 0.005, "mm");
+});
+
+test("fibre gyroscope: Jaroszewicz et al., Sensors 19, 2699 (2019), measured noise 22 and 12 times the shot noise", () => {
+  // doi 10.3390/s19122699, Table 1 (optical table): 8.66·10⁻⁸ and 2.45·10⁻⁸ rad/√s with 5 km of fibre in a loop of 0.1075 m radius,
+  // 1313.1 nm, 10 mW, losses of 24.68 and 19.02 dB. The page has shot noise only.
+  const noise = (losses: number) => run("/fiber-optics/fiber-gyroscope", {
+    coilDiameter: 215, fiberLength: 5000, wavelength: 1313.1, sourcePower: 10, losses,
+  });
+  const arw = (losses: number) => (noise(losses).arw * Math.PI) / 180 / 60;
+  near(8.66e-8 / arw(24.68), 22.3, 0.1, "measured/calculated, first unit");
+  near(2.45e-8 / arw(19.02), 12.1, 0.1, "measured/calculated, second unit");
+  // The intensity noise of the source, 1/Δν with Δν from its 37.9 nm of bandwidth, is 1.6·10⁻⁸ rad/√s: most of the second.
+  const bandwidth = (299792458 * 37.9e-9) / 1313.1e-9 ** 2;
+  near((1e8 * Math.sqrt(1 / bandwidth / 2)) / noise(19.02).scaleFactor, 1.6, 0.05, "source noise, 10⁻⁸ rad/√s");
+});
+
+test("FRAP in cells: Kang et al., Traffic 13, 1589 (2012), Table 4: the nominal radius gives 4 to 24 times too little", () => {
+  // doi 10.1111/tra.12008. Bleached radius set to 1.1 µm; the spot had spread to r_e by the first image. D is from a full fit.
+  const cells = [
+    { name: "CTxB", re: 2.7, tauHalf: 4.1, D: 0.26, nominal: 3.9, spread: 1.53 },
+    { name: "DiIC16", re: 3.0, tauHalf: 0.43, D: 2.7, nominal: 4.3, spread: 1.73 },
+    { name: "EGFP", re: 7.1, tauHalf: 0.16, D: 41.3, nominal: 24.4, spread: 1.71 },
+  ];
+  for (const { name, re, tauHalf, D, nominal, spread } of cells) {
+    const page = (w0: number) => run("/imaging/frap", { w0, tauHalf }).diffusionCoefficient;
+    near(D / page(1.1), nominal, 0.1, `${name}, measured/calculated, nominal radius`);
+    near(page(re) / D, spread, 0.02, `${name}, calculated/measured, spread radius`);
+    // Their rule (r_e² + r_n²)/(8τ½) lies between the two.
+    near((re ** 2 + 1.1 ** 2) / (8 * tauHalf) / D, 1, 0.11, `${name}, their rule/fit`);
+  }
+});
+
+test("evanescent depth: Fish, Curr. Protoc. 2, e517 (2022), 82.78 and 107.72 nm calculated; beads show twice the depth", () => {
+  // doi 10.1002/cpz1.517. 68.1°, indices 1.52 and 1.33, 488 and 635 nm. At 68.2° beads of 1 µm gave 164 nm against 82.3 nm calculated.
+  const depth = (wavelength: number, theta: number) => run("/imaging/tirf", { na: 1.45, n1: 1.52, n2: 1.33, wavelength, theta }).depth;
+  near(depth(488, 68.1), 82.78, 0.005, "nm, 488 nm");
+  near(depth(635, 68.1), 107.72, 0.01, "nm, 635 nm");
+  near(164 / depth(488, 68.2), 2, 0.02, "measured/calculated");
+});
+
+test("light sheet: Panier et al., Front. Neural Circuits 7, 65 (2013), 2.3 µm at the waist and 7 µm at 80 µm from it", () => {
+  // doi 10.3389/fncir.2013.00065. Measured on beads in agarose gel (index of water), 488 nm. The aperture is set to give the 2.3 µm.
+  const r = run("/imaging/light-sheet", { naIll: 0.0795, wavelength: 488, n: 1.33 });
+  near(r.sheetFwhm, 2.3, 0.005, "µm at the waist");
+  near(r.sheetFwhm * Math.hypot(1, 80 / r.rayleighRange), 6.1, 0.05, "µm at 80 µm; 7 measured");
 });
