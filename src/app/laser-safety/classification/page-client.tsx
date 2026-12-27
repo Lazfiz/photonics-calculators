@@ -10,7 +10,7 @@ import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { axisDiameterAt } from "../../../physics/laser-safety/hazard-distance";
 import {
-  classifyCw, CONDITION1_WARNING, condition1MayRaiseClass, condition1Modelled, condition3Distance, cwClassLimit, type AelClass, type ClassOptions,
+  classifyCw, condition1Applies, condition3Distance, cwClassLimit, type AelClass, type ClassOptions,
 } from "../../../physics/laser-safety/laser-classes";
 
 const NAMES: Record<AelClass, string> = { "1": "Class 1 (1M)", "2": "Class 2 (2M)", "3R": "Class 3R", "3B": "Class 3B" };
@@ -40,12 +40,6 @@ export default function ClassificationPage() {
   const result = useMemo(() => classifyCw(lambda, P, beam, opts), [lambda, P, beam, opts]);
   // EU: EN 60825-1:2014/A11:2021 adds the skin AEL at 1250–1400 nm.
   const resultA11 = useMemo(() => classifyCw(lambda, P, beam, { ...opts, euA11: true }), [lambda, P, beam, opts]);
-  // Condition 1 isn't modelled outside 400–1400 nm: warn when a telescope could collect more than the Condition 3 stop.
-  const c1Unassessed = useMemo(
-    () => opts.condition1 && condition1MayRaiseClass(lambda, result.diameter3, opts),
-    [lambda, opts, result.diameter3],
-  );
-
   const chartData = useMemo(() => {
     const wls = Array.from({ length: 401 }, (_, i) => 180 * Math.pow(20000 / 180, i / 400));
     const traces: Record<string, unknown>[] = (["1", "2", "3R", "3B"] as const).flatMap((cls) =>
@@ -64,7 +58,7 @@ export default function ClassificationPage() {
   }, [beam, opts, P, wavelength]);
 
   const selectClass = "mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend";
-  const c1Applies = opts.condition1 && condition1Modelled(lambda);
+  const c1Applies = opts.condition1 && condition1Applies(lambda);
   // The standard rounds its AELs to two figures (up to 4 % from the ICNIRP-derived limits here).
   const nearLimit = result.checks.some((c) =>
     [c.condition3.power, c.condition1?.power ?? NaN].some((p) => Number.isFinite(p) && Math.abs(P / p - 1) < 0.04),
@@ -119,15 +113,10 @@ export default function ClassificationPage() {
             <ResultCard
               label="Beam at the telescope stop (Condition 1)"
               value={result.diameter1 !== null ? `${fmtNum(result.diameter1 * 1e3)} mm` : "not applied"}
-              subtext={result.diameter1 !== null ? "50 mm stop, 2 m from the waist" : condition1Modelled(lambda) ? "indoor-only product" : "modelled at 400–1400 nm only"}
+              subtext={result.diameter1 !== null ? `${wavelength < 400 ? "7 mm" : wavelength < 1400 ? "50 mm" : "7 → 24.5 mm"} stop, 2 m from the waist` : condition1Applies(lambda) ? "indoor-only product" : "applies at 302.5 nm – 4 µm"}
 
             />
           </div>
-          {c1Unassessed && (
-            <p className="text-signal text-sm mb-4">
-              {CONDITION1_WARNING}
-            </p>
-          )}
           {nearLimit && (
             <p className="text-signal text-sm mb-4">
               Within 4 % of a class limit: the standard&apos;s tables round to two figures, so check this power against them.
@@ -158,7 +147,7 @@ export default function ClassificationPage() {
             </table>
             <p className="text-xs text-legend-3 mt-2">
               Largest power of this beam within each class. 1M or 2M: within Class 1 or 2 for the naked eye but not
-              through a telescope{c1Applies ? "" : " (not assessed here)"}, and within Class 3B for both.
+              through a telescope{c1Applies ? "" : " (not applied here)"}, and within Class 3B for both.
             </p>
           </ScrollRegion>
         </>
@@ -176,7 +165,7 @@ export default function ClassificationPage() {
         }} />
         <p className="text-xs text-legend-3 mt-2">
           Largest CW power of this beam in each class, naked eye (Condition 3), 180 nm to 20 µm; the marker is this
-          laser. Class 2 exists at 400–700 nm only, Class 3R is modelled from 302.5 nm (IEC 60825-1:2014 also has one below).
+          laser. Class 2 exists at 400–700 nm only.
         </p>
       </div>
 
@@ -186,8 +175,9 @@ export default function ClassificationPage() {
           and 3R the AEL is the eye&apos;s exposure limit times the area of the measurement stop: 7 mm at 400–1400 nm,
           the corneal stop (1 → 3.5 mm) in the infrared, IEC&apos;s 1 mm stop in the UV. Class 2 is C₆ × 1 mW (visible
           only), Class 3R five times Class 1 or 2, Class 3B 0.5 W (less in the UV). Each beam is measured as the power
-          inside the stop: naked eye 100 mm from the beam waist (Condition 3), telescope with a 50 mm stop at 2 m
-          (Condition 1). Classes 1, 1M and 3R never exceed the Class 3B limit here, so a beam above it is Class 4. The
+          inside the stop: naked eye 100 mm from the beam waist (Condition 3; at the output below 302.5 nm and above 4 µm), and through a
+          telescope at 2 m (Condition 1, 302.5 nm – 4 µm), whose stop is 50 mm at 400–1400 nm and 7 times the naked-eye
+          stop elsewhere. Classes 1, 1M and 3R never exceed the Class 3B limit here, so a beam above it is Class 4. The
           standard&apos;s tables state that cap for 1250–1400 nm, instead of ICNIRP&apos;s anterior-eye limit; at other
           wavelengths it follows from clause 5.3, which puts any emission above the Class 3B limit in Class 4, and it matters for
           large sources (about 10 mrad and more) at about 1160–1250 nm. At 1250–1400 nm in the EU the amendment A11 also caps them at the skin limit, about 0.1 W, Class 3R too at 1× (as
@@ -198,9 +188,7 @@ export default function ClassificationPage() {
           The AELs are rebuilt from the limits they come from (ICNIRP 2013 from 400 nm), so they differ from the
           standard&apos;s tables by its rounding to two figures (up to 4 %), and a power that close to a class boundary needs the
           tables. Not covered: pulsed and modulated lasers (pulse trains, N^−0.25), scanning beams, Class 1C,
-          Condition 1 at 302.5–400 nm and 1400–4000 nm (a warning shows when the beam is wider than the Condition 3 stop there), the
-          extended-source field of view, the standard&apos;s 11 mm stop above 100 µm for Class 3B (7 mm here, which
-          is too lenient for a wide beam). Classification for a product needs the
+          the extended-source field of view. Classification for a product needs the
           full procedure of IEC 60825-1, with measurements.
         </p>
       </div>

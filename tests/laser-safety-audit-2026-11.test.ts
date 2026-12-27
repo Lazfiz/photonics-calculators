@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { AVERSION_TIME, unintendedExposureTime } from "../src/physics/laser-safety/aversion-response";
-import { classifyCw, condition1MayRaiseClass } from "../src/physics/laser-safety/laser-classes";
+import { classifyCw } from "../src/physics/laser-safety/laser-classes";
 import { schemas } from "../src/schemas";
 import { parseInputs, runSchema } from "../src/schemas/run";
 import type { CalculatorSchema } from "../src/schemas/types";
@@ -258,42 +258,33 @@ test("U2: the EU A11 class is reported next to IEC's", () => {
   assert.ok(!d.warnings.some((w) => w.includes("In the EU")));
 });
 
-test("E1 stopgap: Condition 1 not evaluated outside 400–1400 nm is flagged for a beam wider than the Condition 3 stop", () => {
+test("E1: the telescope measurement at 302.5–400 nm and 1400–4000 nm (IEC 60825-1:2014, Table 10)", () => {
   const cls = schema("/laser-safety/classification");
-  // 1550 nm, 30 mm, 0.1 mrad (audit E1): d3 = 30.0 mm on the 3.5 mm corneal stop from 10 s, which passes
-  // 1 − exp(−2(3.5/30)²) = 2.686 % of it, so Class 1 allows 9.6211 mW / 0.02686 = 358 mW. A telescope would collect
-  // far more: 100 mW is Class 1 here and 1 W Class 3R, both with the warning.
-  const pass = -Math.expm1(-2 * (3.5 / 30) ** 2);
-  const at100 = run(cls, { power: 100, wavelength: 1550, beamDia: 30, divergence: 0.1 });
-  assert.equal(at100.outputs.classRank, 1);
-  assertRel(at100.outputs.class1Max as number, (1e3 * Math.PI * 3.5e-3 ** 2) / 4 / pass * 1e3, 1e-6, "Class 1 limit, mW");
-  assert.ok(at100.warnings.some((w) => w.startsWith("Condition 1 (telescope viewing) not evaluated")), at100.warnings.join(" | "));
-  const at1W = run(cls, { power: 1000, wavelength: 1550, beamDia: 30, divergence: 0.1 });
-  assert.equal(at1W.outputs.classRank, 5);
-  assert.ok(at1W.warnings.some((w) => w.includes("class may be higher")), "3R gets the warning too");
-  // The default 1 mm beam fits the stop: no warning. Indoor-only (no Condition 1): no warning. 532 nm: Condition 1 is
-  // modelled, so the class already includes it.
-  assert.ok(!run(cls, {}).warnings.some((w) => w.includes("Condition 1")));
-  assert.ok(!run(cls, { power: 100, wavelength: 1550, beamDia: 30, divergence: 0.1, telescopes: 0 }).warnings.some((w) => w.includes("Condition 1")));
-  assert.equal(condition1MayRaiseClass(532e-9, 30e-3), false);
-  // Edge: a beam just over 2/3 of the 3.5 mm stop raises the limit by more than 1 %; just under, not.
-  assert.equal(condition1MayRaiseClass(1550e-9, 2.5e-3), true);
-  assert.equal(condition1MayRaiseClass(1550e-9, 2.0e-3), false);
-  // UV (350 nm, IEC's 1 mm stop): a 1 mm beam already loses 13.5 % to it.
-  assert.equal(condition1MayRaiseClass(350e-9, 1e-3), true);
-  // IEC 60825-1:2014 Table 10 has no Condition 1 below 302.5 nm or from 4 µm.
-  assert.equal(condition1MayRaiseClass(266e-9, 5e-3), false);
-  assert.equal(condition1MayRaiseClass(10.6e-6, 30e-3), false);
-  // 20 mW in a 3 mm beam is Class 3R with and without a telescope: nothing to warn about.
-  assert.ok(!run(schema("/laser-safety/research-lab-safety"), { power: 20, wavelength: 1550, beamDia: 3, divergence: 2 }).warnings.some((w) => w.includes("class may be higher")));
-  // Every page that gives a class says so, not only the classification page.
+  // 1550 nm, 30 mm, 0.1 mrad: at 2 m the telescope's stop, 7 × 3.5 = 24.5 mm from 10 s, takes 1 − exp(−2(24.5/30)²) = 73.65 %
+  // of it, so Class 1 allows 9.6211 mW / 0.7365 = 13.06 mW. The naked eye's 3.5 mm takes 2.686 %.
+  const share = (D: number) => -Math.expm1((-2 * D * D) / (30 ** 2 + 0.2 ** 2));
+  const A35 = (Math.PI * 3.5e-3 ** 2) / 4;
+  const at = (power: number, more: Record<string, number> = {}) => run(cls, { power, wavelength: 1550, beamDia: 30, divergence: 0.1, ...more });
+  assertRel(at(100).outputs.class1Max as number, (1e6 * A35) / share(24.5), 2e-3, "Class 1 limit, mW");
+  assertRel(at(100).outputs.class3BMax as number, 500 / share(7 * 1.5 * 10 ** 0.375), 1e-9, "Class 3B limit, mW, with the stop just below 10 s");
+  assert.equal(at(10).outputs.classRank, 1);
+  assert.equal(at(100).outputs.classRank, 2, "1M: within Class 1 for the naked eye only");
+  assert.equal(at(1000).outputs.classRank, 7, "737 mW through the telescope is above Class 3B: Class 4 (5.3 f)");
+  assert.equal(at(100, { telescopes: 0 }).outputs.classRank, 1, "indoor-only: no Condition 1 (5.4.1)");
+  // 355 nm: 7 mm at 2 m takes a 3 mm beam whole; the naked eye's 1 mm stop takes 19.9 %. Class 1 is 7.9 µW.
+  const uv = (power: number) => run(cls, { power, wavelength: 355, beamDia: 3, divergence: 0 });
+  assertRel(uv(0.02).outputs.class1Max as number, 7.854e-3, 1e-3, "355 nm Class 1 limit, mW");
+  assert.equal(uv(0.02).outputs.classRank, 2);
+  // No Condition 1 below 302.5 nm or from 4 µm: telescopes change nothing.
+  for (const wavelength of [266, 10600]) {
+    const input = { power: 1, wavelength, beamDia: 30, divergence: 0 };
+    assert.deepEqual(run(cls, input).outputs, run(cls, { ...input, telescopes: 0 }).outputs, `${wavelength} nm`);
+  }
+  // Every page that gives a class uses it.
   const wide = { wavelength: 1550, beamDia: 10, divergence: 0.1 };
   for (const [href, input] of [
     ["/laser-safety/enclosure-class", { ...wide, laserPower: 20, apertureSize: 50, windowOD: 0 }],
     ["/laser-safety/research-lab-safety", { ...wide, power: 20 }],
     ["/laser-safety/green-laser-pointer", { ...wide, power: 20 }],
-  ] as const) {
-    assert.ok(run(schema(href), input).warnings.some((w) => w.includes("class may be higher")), href);
-    assert.ok(!run(schema(href), { ...input, wavelength: 1064 }).warnings.some((w) => w.includes("class may be higher")), href);
-  }
+  ] as const) assert.equal(run(schema(href), input).outputs.classRank, 2, href);
 });

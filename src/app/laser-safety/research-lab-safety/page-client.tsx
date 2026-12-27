@@ -11,7 +11,7 @@ import { eyeLimits, limitMaxPower, T_MAX, T_MIN } from "../../../physics/laser-s
 import {
   diffuseHazardDistance, effectiveDiameterAt, nominalOcularHazardDistance, requiredOpticalDensity, roundBeam,
 } from "../../../physics/laser-safety/hazard-distance";
-import { classifyCw, classMayBeHigher, CONDITION1_WARNING } from "../../../physics/laser-safety/laser-classes";
+import { classifyCw } from "../../../physics/laser-safety/laser-classes";
 import { peakIrradiance } from "../../../physics/laser-safety/visual-interference";
 
 export default function ResearchLabSafetyPage() {
@@ -72,7 +72,6 @@ export default function ResearchLabSafetyPage() {
 
       {valid && cls.laserClass ? (
         <>
-          {classMayBeHigher(lambda, P, cls.diameter3) ? <p role="alert" className="text-sm text-signal mb-4">{CONDITION1_WARNING}</p> : null}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-4">
             <ResultCard label="Class (IEC 60825-1:2014)" value={`Class ${cls.laserClass}`} status={CLASS_TONES[cls.laserClass]} />
             <ResultCard
@@ -114,7 +113,7 @@ export default function ResearchLabSafetyPage() {
 
       <div className="text-sm text-legend-2 space-y-2">
         <p>
-          Class: IEC 60825-1:2014 for a CW beam (naked eye, and binoculars at 400–1400 nm). NOHD: the distance beyond which the direct
+          Class: IEC 60825-1:2014 for a CW beam (naked eye and binoculars). NOHD: the distance beyond which the direct
           beam stays within the ICNIRP 2013 eye limits for the exposure time, averaged over each limit&apos;s aperture,
           with the beam spreading as √(d² + (rφ)²) (a Gaussian beam with its waist at the output, the beam of ANSI Z136.1&apos;s NOHD formula). If it exceeds the room diagonal, the
           nominal hazard zone is the whole room wherever the beam can go, including after a specular reflection

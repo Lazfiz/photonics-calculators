@@ -1,6 +1,6 @@
 import { apertureIrradiance } from "../../physics/laser-safety/eye-exposure-limits";
 import { effectiveDiameterAt, nominalOcularHazardDistance, roundBeam } from "../../physics/laser-safety/hazard-distance";
-import { classifyCw, classMayBeHigher, CONDITION1_WARNING, type LaserClass } from "../../physics/laser-safety/laser-classes";
+import { classifyCw, type LaserClass } from "../../physics/laser-safety/laser-classes";
 import { ICAO_LEVELS, peakIrradiance, pointerEyeExposure, rangeToIrradiance } from "../../physics/laser-safety/visual-interference";
 import { defineSchema } from "../types";
 import { ICNIRP_2013, WAVELENGTH } from "./common";
@@ -48,7 +48,6 @@ export default defineSchema({
       if (cls.laserClass === null) reasons.classRank = noLimits;
       if (Number.isNaN(nohd)) reasons.nohd = noLimits;
     }
-    if (cls.laserClass !== null && classMayBeHigher(wavelength, power, cls.diameter3)) warnings.push(CONDITION1_WARNING);
     if (outsideRule) warnings.push("Outside 400–1400 nm ICNIRP 2013 uses the longest exposure expected; 10 s is assumed.");
     if (!visible) {
       const visibleOnly = "Dazzle levels apply to visible beams only.";

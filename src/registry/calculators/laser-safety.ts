@@ -152,7 +152,7 @@ export const laserSafety: CalculatorEntry[] = [
     lede: "Class of a CW laser product from 180 nm to 1 mm: the accessible emission limits rebuilt from the eye limits, with the beam measured through the naked-eye and binocular stops.",
     keywords: ["laser class calculator", "IEC 60825-1 classification"],
     tier: "textbook",
-    modelNote: "CW AELs rebuilt from ICNIRP 2013 (IEC's UV values) over each stop: 100 mm from the waist (Condition 3), 50 mm at 2 m (Condition 1, 400–1400 nm only); within IEC's rounding. Classes 1 and 3R capped at the Class 3B AEL (IEC 60825-1:2014, Tables 3–7 at 1250–1400 nm, 5.3 f elsewhere). Not modelled: pulses, scanning, Class 1C.",
+    modelNote: "CW AELs rebuilt from ICNIRP 2013 (IEC's UV values) over each stop: 100 mm from the waist (Condition 3), telescope stop at 2 m (Condition 1, 302.5 nm – 4 µm); within IEC's rounding. Classes 1 and 3R capped at the Class 3B AEL (IEC 60825-1:2014, Tables 3–7 at 1250–1400 nm, 5.3 f elsewhere). Not modelled: pulses, scanning, Class 1C.",
     references: [
       {
         citation: "IEC 60825-1:2014. Safety of laser products – Part 1: Equipment classification and requirements. 4.3 (rules and time bases), 5.3 (classes), Tables 3–8 (AELs), Table 10 (measurement conditions), Annex B.3 (examples).",

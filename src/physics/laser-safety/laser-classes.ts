@@ -13,7 +13,7 @@
  *   C₁ = 5.6×10³ t^0.25 J/m² up to T₁ = 10^(0.8(λ − 295)) × 10⁻¹⁵ s, then C₂ = 10^(0.2(λ − 295)) J/m²; at 315–400 nm C₁ to
  *   10 s, 10⁴ J/m² to 10³ s, then 10 W/m². (ICNIRP 2013's 1 nm steps, constant 10⁴ J/m² from 10 s and 1 → 3.5 mm
  *   aperture are exposure limits, not class limits.)
- * - Classes 1, 1M and 3R are capped at the Class 3B AEL, through its 7 mm stop, at every wavelength. The notes to Tables 3,
+ * - Classes 1, 1M and 3R are capped at the Class 3B AEL, through its stop, at every wavelength. The notes to Tables 3,
  *   4, 6 and 7 set the cap at 1250–1400 nm, where it replaces ICNIRP's anterior-segment limit and binds from 1310 nm for a
  *   point source. Elsewhere the tables have no cap, but 5.3 f) puts every emission above the Class 3B AEL in Class 4, and
  *   4.3 takes the highest class that applies; so the class is the same, and the AEL shown is the lower of the two. For CW it binds
@@ -25,9 +25,10 @@
  *   0.1 W; not ICNIRP's 3.5 mm skin aperture at every duration). It is "added to the AEL tables for Class 1, 1M and
  *   Class 3R", one table and no factor for 3R, so 3R takes it 1× here. The A11 text itself is unread. Optional here.
  * - Class 2, 400–700 nm: the Class 1 AEL below 0.25 s, then C₆ × 1 mW (C₆ = C_E at 0.25 s), through 7 mm.
- * - Class 3R: 5 × Class 1 (5 × Class 2 at 400–700 nm). The caps (Class 3B, A11) stay 1×. None below 302.5 nm here, as in
- *   the 2001 edition; Table 6 of the 2014 edition has 150 J/m² there (5 × Class 1), so such a beam comes out as 3B: safe.
- * - Class 3B, through 7 mm (IEC 60825-1:2014 Table 8; the same as the 2001 edition's Table 4, as Schulmeister 2017 notes
+ * - Class 3R: 5 × Class 1 (5 × Class 2 at 400–700 nm), below 302.5 nm too (Table 6: 150 J/m²; the 2001 edition had none
+ *   there). The caps (Class 3B, A11) stay 1×.
+ * - Class 3B, through the stops of Table 10: 1 mm in the UV, 7 mm at 400–1400 nm, the corneal stop (1 → 3.5 mm) to 0.1 mm,
+ *   then 11 mm (IEC 60825-1:2014 Table 8; the same as the 2001 edition's Table 4, as Schulmeister 2017 notes
  *   the 3B values didn't change): 180–302.5 nm 3.8×10⁻⁴ J to 0.25 s, then 1.5 mW; 302.5–315 nm 1.25×10⁻⁵ C₂ J, then
  *   5×10⁻⁵ C₂ W; 315–400 nm and 1400 nm – 1 mm 0.125 J, then 0.5 W; 400–1050 nm 0.03 C₄ J up to 0.06 C₄ s (C₄ = C_A),
  *   then 0.5 W; 1050–1400 nm 0.15 J to 0.25 s, then 0.5 W.
@@ -37,21 +38,15 @@
  *   the CW Class 2 limit as C₆ × 1 mW, while the Class 1 AEL just below 0.25 s is 0.98 mW (0.99 mW with IEC's rounded
  *   7×10⁻⁴ t^0.75 J), so a CW beam is held to Classes 2 and 3R from 0.25 s on.
  * - Measurement (Table 10, simplified): Condition 3, the naked eye, uses each AEL's own stop, 100 mm from the beam waist
- *   at 302.5 nm – 4 µm and at the output elsewhere; Condition 1, a telescope, a 50 mm stop 2 m from the waist, modelled
- *   at 400–1400 nm only. The beam is a round TEM₀₀ beam with its waist at the output.
+ *   at 302.5 nm – 4 µm and at the output elsewhere; Condition 1, a telescope, 2 m from the waist at 302.5 nm – 4 µm: a 7 mm
+ *   stop to 400 nm, 50 mm to 1400 nm, then 7 × the Condition 3 stop at each duration. The beam is a round TEM₀₀ beam with its waist at the output.
  *
- * Not modelled: repetitive pulses (C₅), Class 1C, the photochemical field of view γ_ph, Condition 1 outside 400–1400 nm
- * (the 2001 edition used a 25 mm stop there), sources larger than α_max = 100 mrad. The 2001 edition measured the UV and
+ * Not modelled: repetitive pulses (C₅), Class 1C, the photochemical field of view γ_ph, sources larger than α_max = 100 mrad. The 2001 edition measured the UV and
  * IR power AELs through a 7 mm stop, more restrictive than each AEL's own stop for beams wider than it.
  *
- * Differences from IEC 60825-1:2014, read in 2026-12 (review 2026-11, laser-safety audit E1, M6–M8):
- * - E1: Condition 1 also applies at 302.5–400 nm (7 mm stop) and 1400–4000 nm (7 × the Condition 3 stop), at 2 m (Table 10).
- *   Here a beam gets only the `condition1MayRaiseClass` warning, and its class can be too low: 20 mW at 1550 nm in a
- *   collimated 10 mm beam is Class 1 here and 1M in the standard. Elsewhere outside 400–1400 nm there is no Condition 1.
- * - M6: Class 3B is measured through 7 mm at every wavelength; Table 10 gives 1 mm in the UV, 1 to 3.5 mm at 1.4–100 µm and
- *   11 mm above. 7 mm collects more of a wide beam up to 100 µm (errs safe) and less above it (up to 2.5 times too lenient).
- * - M7, settled: a beam within Class 1 for the naked eye but above Class 3B through a telescope is Class 4 (5.3 f).
- * - M8, settled: Condition 2 is no longer used for classification (5.4.1, note 1; Table 10 refers to IEC 60825-2).
+ * Settled by the text of the 2014 edition (review 2026-11, laser-safety audit E1, M6–M8): Condition 1 at 302.5–400 nm and
+ * 1400–4000 nm, and the Class 3B stops (Table 10); a beam within Class 1 for the naked eye but above Class 3B through a
+ * telescope is Class 4 (5.3 f); Condition 2 is no longer used for classification (5.4.1, note 1).
  *
  * Sources: IEC 60825-1:2014 (4.3, 5.3, 5.4, Tables 3–11; the AELs agree with Tables 3–8 within their rounding, up to 4 %);
  * IEC 60825-1:1993+A1:1997+A2:2001, Tables 1–4 and 10 (the
@@ -74,8 +69,11 @@ const area = (D: number) => (Math.PI * D * D) / 4;
 export const STOP_7MM = 7e-3;
 /** Diameter, m, of IEC's UV stop. */
 export const STOP_UV = 1e-3;
-/** Condition 1 (telescope): a 50 mm stop 2 m from the beam waist. */
+/** Diameter, m, of the stop above 0.1 mm wavelength. */
+const STOP_FAR_IR = 11e-3;
+/** Condition 1 (telescope), 2 m from the beam waist: a 50 mm stop at 400–1400 nm, 7 × the Condition 3 stop elsewhere. */
 export const CONDITION1_STOP = 50e-3;
+const CONDITION1_MAGNIFICATION = 7;
 export const CONDITION1_DISTANCE = 2;
 
 /** Time bases, s (IEC 60825-1:2014 4.3 e). */
@@ -136,9 +134,8 @@ function ultravioletClass1(nm: number): Ael {
   return { kind: "ultraviolet", pieces: pieces(joints, forms), apertures: fixedAperture(STOP_UV) };
 }
 
-/** Class 3B AEL (Table 8) as a radiant exposure over the 7 mm stop. */
+/** Class 3B AEL (Table 8) as a radiant exposure over the stop of Table 10. */
 function class3B(nm: number, ca: number): Ael {
-  const A = area(STOP_7MM);
   let joint = 0.25;
   let pulse: number; // J, up to the joint
   let cw: number; // W, from the joint
@@ -152,7 +149,17 @@ function class3B(nm: number, ca: number): Ael {
     joint = Math.min(0.06 * ca, 0.25);
     [pulse, cw] = [0.03 * ca, 0.5];
   } else [pulse, cw] = [0.15, 0.5];
-  return { kind: "class3B", pieces: pieces([T_MIN, joint, T_MAX], [[pulse / A, 0], [cw / A, 1]]), apertures: fixedAperture(STOP_7MM) };
+  if (nm >= 1400 && nm < 1e5) {
+    // The corneal stop grows as 1.5 t^0.375 mm from 0.35 s to 10 s, so its area takes t^0.75 off the radiant exposure.
+    const [small, growing, wide] = CORNEAL_APERTURE.map((ap) => area(ap.d));
+    return {
+      kind: "class3B",
+      pieces: pieces([T_MIN, joint, 0.35, 10, T_MAX], [[pulse / small, 0], [cw / small, 1], [cw / growing, 0.25], [cw / wide, 1]]),
+      apertures: CORNEAL_APERTURE,
+    };
+  }
+  const D = nm < 400 ? STOP_UV : nm < 1400 ? STOP_7MM : STOP_FAR_IR;
+  return { kind: "class3B", pieces: pieces([T_MIN, joint, T_MAX], [[pulse / area(D), 0], [cw / area(D), 1]]), apertures: fixedAperture(D) };
 }
 
 function class1(lambda: number, nm: number, opts: ClassOptions): Ael[] {
@@ -179,7 +186,7 @@ function class2(lambda: number, alpha: number): Ael {
 
 /**
  * The AELs of a class at λ (m), 180 nm – 1 mm, each of which applies (dual limits): empty where the class doesn't exist
- * (Class 2 outside 400–700 nm, Class 3R below 302.5 nm) or outside 180 nm – 1 mm.
+ * (Class 2 outside 400–700 nm) or outside 180 nm – 1 mm.
  */
 export function classAels(cls: AelClass, lambda: number, opts: ClassOptions = {}): Ael[] {
   const nm = toNm(lambda);
@@ -190,7 +197,6 @@ export function classAels(cls: AelClass, lambda: number, opts: ClassOptions = {}
     case "2":
       return isVisible(nm) ? [class2(lambda, opts.alpha ?? 0)] : [];
     case "3R":
-      if (nm < 302.5) return [];
       if (isVisible(nm)) return [scaled(class2(lambda, opts.alpha ?? 0), 5)];
       return class1(lambda, nm, opts).map((l) => (l.kind === "class3B" || l.kind === "skinA11" ? l : scaled(l, 5)));
     case "3B":
@@ -305,49 +311,20 @@ export function cwClassLimit(cls: AelClass, lambda: number, d: number, opts: Cla
 /** Distance, m, of the Condition 3 stop from the beam waist: 100 mm at 302.5 nm – 4 µm, else at the output (0). */
 export function condition3Distance(lambda: number): number {
   const nm = toNm(lambda);
-  return nm >= 302.5 && nm <= 4000 ? 0.1 : 0;
+  return nm >= 302.5 && nm < 4000 ? 0.1 : 0;
 }
 
-/** Condition 1 is modelled at 400–1400 nm. */
-export function condition1Modelled(lambda: number): boolean {
+/** Condition 1 (telescopes) applies at 302.5 nm – 4 µm (Table 10). */
+export function condition1Applies(lambda: number): boolean {
   const nm = toNm(lambda);
-  return nm >= 400 && nm <= 1400;
+  return nm >= 302.5 && nm < 4000;
 }
-
-/**
- * Stopgap for Condition 1 at 302.5–400 nm and 1400–4000 nm, where IEC 60825-1:2014 Table 10 has it but it isn't modelled: true
- * when the beam, of 1/e² diameter d3 (m) at the Condition 3 stop, is wider than a stop that sets a class limit, i.e. the
- * stop lets through less of it than the whole beam, raising some class's Condition 3 limit by more than 1 % (a Gaussian
- * beam wider than about 2/3 of the stop). A telescope's larger stop then collects more, so the class may be higher.
- */
-export function condition1MayRaiseClass(lambda: number, d3: number, opts: ClassOptions = {}): boolean {
-  const nm = toNm(lambda);
-  if (condition1Modelled(lambda) || nm < 302.5 || nm >= 4000) return false;
-  return (["1", "2", "3R", "3B"] as const).some(
-    (cls) => cwClassLimit(cls, lambda, d3, opts).power > cwClassLimit(cls, lambda, 0, opts).power * 1.01,
-  );
-}
-
-/**
- * True when `condition1MayRaiseClass` holds and a telescope that collected all of the power P (W) would put the beam above
- * a limit of a class that the naked-eye stop meets: the class given may then be too low.
- */
-export function classMayBeHigher(lambda: number, P: number, d3: number, opts: ClassOptions = {}): boolean {
-  if (!condition1MayRaiseClass(lambda, d3, opts)) return false;
-  return (["1", "2", "3R", "3B"] as const).some(
-    (cls) => P <= cwClassLimit(cls, lambda, d3, opts).power && P > cwClassLimit(cls, lambda, 0, opts).power,
-  );
-}
-
-/** Shown with a class wherever `classMayBeHigher` is true. */
-export const CONDITION1_WARNING = "Condition 1 (telescope viewing) not evaluated, so the class may be higher: at 302.5–400 nm and " +
-  "1400–4000 nm IEC 60825-1 also measures the beam through a telescope's larger stop, which isn't modelled here.";
 
 export interface ClassCheck {
   readonly cls: AelClass;
   /** Largest CW power within the class under Condition 3 (naked eye). */
   readonly condition3: CwClassLimit;
-  /** The same under Condition 1 (telescope, 50 mm stop at 2 m); null where it isn't applied. */
+  /** The same under Condition 1 (telescope, at 2 m); null where it isn't applied. */
   readonly condition1: CwClassLimit | null;
 }
 
@@ -380,19 +357,21 @@ export interface CwBeam {
 
 /**
  * IEC 60825-1:2014 class of a CW laser of power P (W) at λ (m) with a round Gaussian beam: the lowest class whose AELs
- * hold under both measurement conditions (Condition 1 only where modelled and `condition1` is true, i.e. telescopic
+ * hold under both measurement conditions (Condition 1 only where it applies and `condition1` is true, i.e. telescopic
  * viewing is foreseeable); 1M and 2M when Condition 3 meets Class 1 or 2 and Condition 1 doesn't, but stays within
- * Class 3B. Under Condition 1 the 50 mm stop collects P(1 − exp(−2D²/d²)), compared with each AEL as a power. A beam
+ * Class 3B. Under Condition 1 the 50 mm stop collects P(1 − exp(−2D²/d²)), compared with each AEL as a power; outside
+ * 400–1400 nm the stop is 7 × the AEL's own at every duration, so the beam counts as one 7 times narrower. A beam
  * within a relative 1e-9 of a limit counts as within it.
  */
 export function classifyCw(lambda: number, P: number, beam: CwBeam, opts: ClassOptions & { condition1?: boolean } = {}): Classification {
   const nm = toNm(lambda);
   const d3 = axisDiameterAt(beam.d, beam.phi, condition3Distance(lambda), "gaussian");
-  const useC1 = (opts.condition1 ?? true) && condition1Modelled(lambda);
+  const useC1 = (opts.condition1 ?? true) && condition1Applies(lambda);
   const d1 = useC1 ? axisDiameterAt(beam.d, beam.phi, CONDITION1_DISTANCE, "gaussian") : null;
   const checks: ClassCheck[] = (["1", "2", "3R", "3B"] as const).map((cls) => {
     const condition3 = cwClassLimit(cls, lambda, d3, opts);
     if (d1 === null) return { cls, condition3, condition1: null };
+    if (nm < 400 || nm >= 1400) return { cls, condition3, condition1: cwClassLimit(cls, lambda, d1 / CONDITION1_MAGNIFICATION, opts) };
     const asPower = cwClassLimit(cls, lambda, 0, opts);
     const collected = -Math.expm1((-2 * CONDITION1_STOP * CONDITION1_STOP) / (d1 * d1));
     return { cls, condition3, condition1: { ...asPower, power: asPower.power / collected } };
