@@ -7,6 +7,7 @@ import { darkCurrentRatio } from "../src/physics/detectors/dark-current";
 import { multipleWavelengthExposure } from "../src/physics/laser-safety/multiple-wavelength";
 import { biaxialIndices } from "../src/physics/materials/biaxial-data";
 import { KERR_MEDIA, kerrValuesAt } from "../src/physics/materials/kerr-index";
+import { SHG_CRYSTALS } from "../src/physics/materials/nonlinear-crystals";
 import { findSchema } from "../src/schemas";
 import { parseInputs, runSchema } from "../src/schemas/run";
 
@@ -1391,4 +1392,74 @@ test("array of 20 emitters: IEC 60825-1:2014, interpretation sheet 1 (2017), Cla
 test("haze at 20 km visibility and 550 nm: IEC 60825-1 (2001), example A.5-3, 0.195 per km", () => {
   // The page adds the aerosol (0.184) and the air's own scattering (0.011).
   near(run("/laser-safety/atmospheric-attenuation", { wavelength: 550, visibility: 20 }).extinction, 0.195, 0.001, "per km");
+});
+
+test("thermal relaxation of blood vessels: Patil 2023, Table 1, 1.2 ms at 50 µm to 42.6 ms at 300 µm", () => {
+  // The table is adapted from Anderson and Parrish, whose d²/(16κ) the page uses; it rounds to two or three figures.
+  for (const [diameter, ms] of [[10, 0.048], [20, 0.19], [50, 1.2], [100, 4.8], [200, 19.0], [300, 42.6]]) {
+    near(run("/laser-safety/medical-laser-safety", { targetSize: diameter, targetShape: "cylinder" }).relaxationTime, ms, ms * 0.017, "ms");
+  }
+});
+
+test("dynamic range of a sensor with 40,000 e⁻ and 1.1 e⁻ of noise: Takayanagi et al. 2018, 91 dB", () => {
+  near(run("/detectors/saturation", { fullWellCapacity: 40000, readNoise: 1.1, bitDepth: 16 }).dynamicRange, 91, 0.5, "dB");
+});
+
+test("dynamic range by photon transfer: Qu et al. 2010, 52.8 ± 0.7 dB", () => {
+  near(run("/detectors/photon-transfer", { gain: 11.3, readNoise: 71.5, wellCapacity: 31300 }).dynamicRange, 52.8, 0.1, "dB");
+});
+
+test("shot-noise detectivity of a Schottky diode: Abubakr et al. 2026, 4.7e9 Jones at 4 mA/W, 0.21 µA and 0.096 cm²", () => {
+  // 4 mA/W at 1.2 µm is a quantum efficiency of 0.4 %, below the page's 1 %, so D* is scaled by the responsivity. R₀A is set high: the paper counts shot noise only.
+  const r = run("/detectors/detectivity", { wavelength: 1200, cutoff: 2000, qe: 0.01, darkCurrent: 210, area: 9.6, r0a: 1e14 });
+  near((r.detectorDStar * 0.004) / r.responsivity / 1e9, 4.7, 0.1, "1e9 Jones");
+});
+
+test("excess noise of avalanche photodiodes: Kopytko et al. 2022, Table 3", () => {
+  // The table's 4.58 stands under M = 10, but k = 0.097 gives it at that detector's largest gain, 29 (2.69 at 10).
+  const f = (kFactor: number, gain: number) => run("/detectors/excess-noise", { gain, kFactor }).excessNoise;
+  for (const [k, gain, printed] of [[0.15, 10, 3.11], [0.3, 10, 4.33], [0.4, 10, 5.14], [0.5, 10, 5.95], [0.04, 10, 2.25], [0.27, 6, 2.95], [0.097, 29, 4.58]]) {
+    near(f(k, gain), printed, printed * 0.013, "");
+  }
+});
+
+test("streak camera with a 44 ps pulse: Lerche et al. 2004, Table 3, 45, 54 and 93 ps measured", () => {
+  // Static line of 12 pixels, 10 ps of transit-time spread. The page takes the line as a rectangle, the report adds widths in quadrature
+  // (46, 54 and 94 ps), so the page reads low where the line dominates: 45.4, 49.6 and 84.3 ps. The pixel size cancels.
+  const width = (psPerPixel: number) => run("/detectors/streak-camera", {
+    sweepSpeed: 10 / psPerPixel, slitWidth: 120, magnification: 1, ccdPixelSize: 10, temporalResolution: 10, jitter: 44, lpmm: 1000,
+  }).resolution;
+  near(width(0.6), 45, 1, "ps");
+  near(width(2.4), 54, 5, "ps");
+  near(width(6.9), 93, 9, "ps");
+});
+
+test("mode-field mismatch of 2.34 and 10 µm: Chen et al. 2025, 7.06 dB", () => {
+  near(run("/fiber-optics/splice-loss", { lateralOffset: 0, angularMisalign: 0, gap: 0, coreDiam: 2.34, mfd2: 10 }).mismatchLoss, 7.06, 0.005, "dB");
+});
+
+test("pulse of 7.7 nm at 800 nm stretched by ±0.11 ps²: Durst et al. 2019, 111 fs to 2.41 ps measured", () => {
+  // The paper's own calculation gives 122 fs and 2.56 ps; its dispersion is printed as 1.1e5 fs².
+  const r = run("/wave-optics/chirped-pulse", { wavelength: 800, inputBandwidth: 7.7, stretchRatio: 2560 / 122 });
+  near(r.transformLimited, 122, 0.5, "fs");
+  near(r.transformLimited, 111, 12, "fs");
+  near(r.stretchedDuration, 2.41, 0.17, "ps");
+  near(r.stretcherGdd, 0.11, 0.005, "ps²");
+});
+
+test("locking range at an injection ratio of 0.03 and α = 3: Sun et al. 2025, about 26 GHz", () => {
+  // Their eq. (2) takes the laser's frequency over its quality factor, 4000, as the coupling rate, and is the lower edge of the page's range.
+  const couplingRate = 299792.458 / 1550 / 4000 * 1000;
+  near(-run("/wave-optics/injection-locking", { masterPower: 0.3, slavePower: 10, alpha: 3, couplingRate }).lowerEdge, 26, 0.6, "GHz");
+});
+
+test("parametric gain of 18 mm of BBO at 320 MW/cm²: Zhang et al. 2000, 6600 ± 10 % measured", () => {
+  // Pump at 532 nm and signal at 1056 nm, both collinear. d_eff and the indices are not printed: they are those of the crystal page.
+  const power = 320e6 * Math.PI * 0.1 ** 2 / 2 / 1000; // kW, for 320 MW/cm² on the axis of a beam of 1 mm radius
+  const { nOmega } = SHG_CRYSTALS.bbo;
+  const r = run("/wave-optics/optical-parametric-amplifier", {
+    pumpWavelength: 532, signalWavelength: 1056, crystalLength: 18, dEff: SHG_CRYSTALS.bbo.deff * 1e12, nPump: nOmega, nSignal: nOmega, nIdler: nOmega,
+    peakPower: power, beamRadius: 1000,
+  });
+  near(r.gain, 6600, 660, "");
 });

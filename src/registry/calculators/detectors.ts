@@ -281,6 +281,10 @@ export const detectors: CalculatorEntry[] = [
         citation: "Sze S. M., Ng K. K. (2007). Physics of Semiconductor Devices, 3rd ed. Wiley. p–n junction depletion capacitance (abrupt m = 1/2, linearly graded m = 1/3), n_i(T), generation and diffusion currents.",
         url: "https://doi.org/10.1002/0470068329",
       },
+      {
+        citation: "Abubakr E., Saito S., Suzuki H., Kan T. (2026). Filter-Array-Free Broadband NIR Reconstructive Spectroscopy via a Titanium-Engineered Self-Powered Plasmonic Photodetector. Biosensors 16, 658. Shot-noise D* of 4.7×10⁹ Jones.",
+        url: "https://doi.org/10.3390/bios16110658",
+      },
     ],
   },
   {
@@ -335,6 +339,10 @@ export const detectors: CalculatorEntry[] = [
       {
         citation: "Excelitas Technologies. C30902EH and C30921EH avalanche photodiodes, datasheet Rev. 2022.02. k_eff = 0.02; V_br = 225 V at 22 °C, 0.7 V/°C; M = 150; dark current 7 nA.",
         url: "https://www.excelitas.com/sites/default/files/assets/product/document/24781.pdf",
+      },
+      {
+        citation: "Kopytko M., Sobieski J., Gawron W., Martyniuk P. (2022). Study of HgCdTe (100) and HgCdTe (111)B Heterostructures Grown by MOCVD. Sensors 22, 924. Table 3: k and F of avalanche photodiodes.",
+        url: "https://doi.org/10.3390/s22030924",
       },
     ],
   },
@@ -669,6 +677,10 @@ export const detectors: CalculatorEntry[] = [
         citation: "EMVA Standard 1288, Release 3.1 (2016). Standard for Characterization of Image Sensors and Cameras, Eq. (11) and (48). Quantization noise σ_q² = 1/12 DN² and the total SNR with PRNU.",
         url: "https://www.emva.org/wp-content/uploads/EMVA1288-3.1a.pdf",
       },
+      {
+        citation: "Qu B. et al. (2010). Quantum Performance Analysis of an EMCCD-based X-ray Detector Using Photon Transfer Technique. IEEE Nucl. Sci. Symp. Conf. Rec. 11.3 e⁻/DN, 71.5 e⁻ and 31,300 e⁻: 52.8 dB.",
+        url: "https://doi.org/10.1109/NSSMIC.2010.5874445",
+      },
     ],
   },
   {
@@ -796,6 +808,10 @@ export const detectors: CalculatorEntry[] = [
       {
         citation: "Janesick J. R. (2007). Photon Transfer: DN → λ. SPIE Press. Full well, linearity, quantization noise and dynamic range.",
         url: "https://doi.org/10.1117/3.725073",
+      },
+      {
+        citation: "Takayanagi I. et al. (2018). An Over 90 dB Intra-Scene Single-Exposure Dynamic Range CMOS Image Sensor Using a 3.0 µm Triple-Gain Pixel. Sensors 18, 203. 40,000 e⁻ and 1.1 e⁻: 91 dB.",
+        url: "https://doi.org/10.3390/s18010203",
       },
     ],
   },
@@ -990,7 +1006,7 @@ export const detectors: CalculatorEntry[] = [
     heading: "Streak Camera",
     lede: "Temporal resolution of a streak camera: the slit image, one pixel and screen blur (lengths converted to time by the sweep speed), the tube's own spread and trigger jitter, convolved; and the time window on the screen.",
     tier: "textbook",
-    modelNote: "Slit image and pixel are rectangles, tube, blur and jitter Gaussians; exact FWHM of their convolution. Blur: 5 % Gaussian MTF at the cathode limit, × M. Trigger jitter is entered as FWHM. Defaults: C16910, 60 ps sweep.",
+    modelNote: "Slit image and pixel are rectangles, tube, blur and jitter Gaussians; exact FWHM of their convolution. Blur: 5 % Gaussian MTF at the cathode limit, × M. Trigger jitter is entered as FWHM. A measured static line has soft edges: entered as the slit it reads up to 9 % low where it dominates (Lerche et al. 2004). Defaults: C16910, 60 ps sweep.",
     references: [
       {
         citation: "Hamamatsu Photonics (2008). Guide to Streak Cameras, cat. no. SHSS0006E. Temporal resolution as the FWHM of the streak image of a delta pulse; trigger jitter in summed sweeps.",
@@ -1011,6 +1027,10 @@ export const detectors: CalculatorEntry[] = [
       {
         citation: "Chang Z., Rundquist A., Zhou J., et al. (1996). Demonstration of a sub-picosecond x-ray streak camera. Appl. Phys. Lett. 69, 133. Source of the 2.63·√Δε/E transit-time estimate.",
         url: "https://doi.org/10.1063/1.118099",
+      },
+      {
+        citation: "Lerche R. A. et al. (2004). Comparison of Streak Tube Performance. Lawrence Livermore National Laboratory, UCRL-TR-208078. Table 3: a 44 ps pulse at three sweep speeds.",
+        url: "https://www.osti.gov/servlets/purl/15011417",
       },
     ],
   },
