@@ -814,7 +814,7 @@ test("fibre gyroscope: Jaroszewicz et al., Sensors 19, 2699 (2019), measured noi
   const arw = (losses: number) => (noise(losses).arw * Math.PI) / 180 / 60;
   near(8.66e-8 / arw(24.68), 22.3, 0.1, "measured/calculated, first unit");
   near(2.45e-8 / arw(19.02), 12.1, 0.1, "measured/calculated, second unit");
-  // The intensity noise of the source, 1/Δν with Δν from its 37.9 nm of bandwidth, is 1.6·10⁻⁸ rad/√s: most of the second.
+  // The intensity noise of the source, 1/Δν with Δν from its 37.9 nm of bandwidth, is 1.6·10⁻⁸ rad/√s: 43 % of the second unit's noise power.
   const bandwidth = (299792458 * 37.9e-9) / 1313.1e-9 ** 2;
   near((1e8 * Math.sqrt(1 / bandwidth / 2)) / noise(19.02).scaleFactor, 1.6, 0.05, "source noise, 10⁻⁸ rad/√s");
 });
