@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import {
   HEX_PACKING_LIMIT, bundleFill, combinerEtendueRatio, fiberEtendue, hexBundleDiameter, hexFiberCount, hexRingCount,
-  squareBundleDiameter, taperedPumpNA,
+  roundBundleDiameter, squareBundleDiameter, taperedPumpNA,
 } from "../src/physics/fiber-optics/fiber-bundle";
 
 function assertRel(actual: number, expected: number, tol: number, label: string) {
@@ -24,6 +24,19 @@ test("hexagonal bundle rings and diameter (hand geometry)", () => {
   assertRel(bundleFill(hexFiberCount(200), 1, hexBundleDiameter(hexFiberCount(200), 1)), 0.75, 0.01, "large-n fill");
   assertRel(HEX_PACKING_LIMIT, 0.906900, 1e-6, "π/(2√3)");
   assert.ok(Number.isNaN(hexRingCount(0)));
+});
+
+test("round-edge bundle: the hexagonal array cut to a circle (hand geometry)", () => {
+  // Shells at r² = 0, 1, 3, 4, 7, 9 hold 1, 7, 13, 19, 31, 37 fibres.
+  for (const [n, r2] of [[1, 0], [2, 1], [7, 1], [8, 3], [13, 3], [14, 4], [19, 4], [20, 7], [31, 7], [32, 9], [37, 9]])
+    assertRel(roundBundleDiameter(n, 125e-6), (2 * Math.sqrt(r2) + 1) * 125e-6, 1e-12, `D(${n})`);
+  // Never larger than full rings, never denser than the infinite array, and close to it for many fibres.
+  for (let n = 1; n <= 10000; n += 37) {
+    assert.ok(roundBundleDiameter(n, 1) <= hexBundleDiameter(n, 1) + 1e-9, `rings at ${n}`);
+    assert.ok(bundleFill(n, 1, roundBundleDiameter(n, 1)) < HEX_PACKING_LIMIT + 0.1 / Math.sqrt(n), `fill at ${n}`);
+  }
+  assertRel(bundleFill(10000, 1, roundBundleDiameter(10000, 1)), HEX_PACKING_LIMIT, 0.03, "fill of 10 000");
+  assert.ok(Number.isNaN(roundBundleDiameter(0, 1)) && Number.isNaN(roundBundleDiameter(7, 0)));
 });
 
 test("square bundle diameter (hand geometry)", () => {

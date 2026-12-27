@@ -2,6 +2,7 @@ import { bundleSummary, type BundlePacking } from "../../physics/fiber-optics/fi
 import { defineSchema } from "../types";
 
 const BUNDLE_MODEL = "Hexagonal ring bundles: n full rings hold 3n(n + 1) + 1 fibres and span (2n + 1)·d_clad; core fill N·(d_core/D)², " +
+  "round edge: the N fibres of the hexagonal array nearest a central one, centres at r² = (a² + ab + b²)·d_clad², D = 2r + d_clad; " +
   "infinite-array packing fraction π/(2√3) (textbook close-packing geometry of equal discs, e.g. Conway J. H., Sloane N. J. A. (1999). " +
   "Sphere Packings, Lattices and Groups, 3rd ed., Springer, ch. 1); étendue G = π·A·NA² per fibre in air " +
   "(Kosterin A., Temyanko V., Fallahi M., Mansuripur M. (2004). Tapered fiber bundles for combining high-power diode lasers. " +
@@ -18,7 +19,7 @@ export default defineSchema({
   choices: [
     {
       key: "packing", label: "Packing geometry", default: "hexagonal",
-      options: [{ value: "hexagonal", label: "Hexagonal rings" }, { value: "square", label: "Square grid" }],
+      options: [{ value: "hexagonal", label: "Hexagonal rings" }, { value: "round", label: "Hexagonal array, round edge (large bundles)" }, { value: "square", label: "Square grid" }],
     },
   ],
   outputs: [
@@ -34,10 +35,11 @@ export default defineSchema({
   validate: ({ fiberCoreDia, fiberCladDia }) =>
     fiberCoreDia > fiberCladDia ? "The core diameter cannot exceed the cladding diameter." : undefined,
   compute({ fiberCount, fiberCoreDia, fiberCladDia, na, packing }) {
-    const kind: BundlePacking = packing === "square" ? "square" : "hexagonal";
+    const kind: BundlePacking = packing === "square" || packing === "round" ? packing : "hexagonal";
     const r = bundleSummary(Math.round(fiberCount), fiberCoreDia, fiberCladDia, na, kind);
     const warnings: string[] = [];
     if (kind === "square") warnings.push("The ring count and full-ring fibre count describe hexagonal packing only; the diameter and fills use the square grid.");
+    if (kind === "round") warnings.push("The ring count and full-ring fibre count describe full hexagonal rings; the diameter and fills use the round edge.");
     return { values: r, warnings };
   },
   checks: [
@@ -63,6 +65,15 @@ export default defineSchema({
       inputs: { packing: "square" },
       expect: { D: 1.1856601717798216, coreFill: 10.281140539111014 },
       tolerance: 1e-8,
+    },
+    {
+      // Round edge, N = 50: shells r²/d² = 0, 1, 3, 4, 7, 9, 12, 13 hold 1 + 6 + 6 + 6 + 12 + 6 + 6 + 12 = 55 ≥ 50 (43 without the last),
+      // so D = (2√13 + 1)·125 µm = 8.2111026·125 µm = 1.0263878 mm. Core fill = 50·0.25/(2√13 + 1)² = 12.5/67.422205 = 18.539886 %.
+      source: BUNDLE_MODEL,
+      basis: "computed",
+      inputs: { fiberCount: 50, packing: "round" },
+      expect: { D: 1.0263878188659974, coreFill: 18.539886 },
+      tolerance: 1e-6,
     },
   ],
 });
