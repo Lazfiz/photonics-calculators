@@ -3,6 +3,7 @@
 import { useCallback, useMemo } from "react";
 import { fmtDistance, fmtNum, LIMIT_LABELS } from "../../../components/eye-limit-labels";
 import HazardRatioChart from "../../../components/hazard-ratio-chart";
+import IecUvNote from "../../../components/iec-uv-note";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
@@ -97,6 +98,8 @@ export default function DiodeLaserSafetyPage() {
           </p>
         </div>
       </div>
+
+      <IecUvNote lambda={lambda} t={exposureTime} />
 
       {valid ? (
         <>

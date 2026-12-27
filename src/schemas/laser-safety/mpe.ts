@@ -1,3 +1,4 @@
+import { iecUvNotes } from "../../physics/laser-safety/iec-uv-note";
 import {
   averagedOnly, exposureLimit, eyeLimits, limitingAperture, limitMaxPower,
 } from "../../physics/laser-safety/eye-exposure-limits";
@@ -41,6 +42,7 @@ export default defineSchema({
         aperture: mpe.D,
         maxPowerNarrowBeam: Math.min(...rows.map((r) => r.pMax)),
       },
+      warnings: iecUvNotes(wavelength, exposure),
     };
   },
   checks: [

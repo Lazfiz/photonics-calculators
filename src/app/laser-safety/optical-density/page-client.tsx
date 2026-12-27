@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import SimpleLineChart from "../../../components/simple-line-chart";
 import { fmtNum, fmtPower, LIMIT_LABELS } from "../../../components/eye-limit-labels";
 import LaserSafetyBeamDefinition, { parseBeamDefinition } from "../../../components/laser-safety-beam-definition";
+import IecUvNote from "../../../components/iec-uv-note";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import LaserSafetySuiteLinks from "../../../components/laser-safety-suite-links";
 import ResultCard from "../../../components/result-card";
@@ -71,6 +72,8 @@ export default function OpticalDensityPage() {
       </div>
 
       {shortTime && <p className="text-signal mb-4"><WarningIcon className="mr-1.5" />{shortTime}</p>}
+
+      <IecUvNote lambda={lambda} t={exposure} />
 
       {covered ? (
         <>

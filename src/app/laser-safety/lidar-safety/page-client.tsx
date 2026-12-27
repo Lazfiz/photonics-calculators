@@ -3,6 +3,7 @@
 import { useCallback, useMemo } from "react";
 import { fmtDistance, fmtEnergy, fmtNum, fmtPower, fmtTime, LIMIT_LABELS } from "../../../components/eye-limit-labels";
 import HazardRatioChart from "../../../components/hazard-ratio-chart";
+import IecUvNote from "../../../components/iec-uv-note";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import PulseTrainTable from "../../../components/pulse-train-table";
 import ResultCard from "../../../components/result-card";
@@ -11,7 +12,7 @@ import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { effectiveDiameterAt } from "../../../physics/laser-safety/hazard-distance";
 import { lidarSafety } from "../../../physics/laser-safety/lidar-safety";
-import { pulseTrainLimits } from "../../../physics/laser-safety/pulse-train";
+import { pulseCount, pulseTrainLimits } from "../../../physics/laser-safety/pulse-train";
 import { scannedPulseLimits, type ScannedPulseLevel } from "../../../physics/laser-safety/scanned-pulse-train";
 
 const RULE_NAMES = { 1: "single pulse", 2: "average power", 3: "C_P × single pulse" } as const;
@@ -153,6 +154,7 @@ export default function LidarSafetyPage() {
                   : "The exposure is shorter than one pass: the beam is treated as stationary."}
             </p>
           ) : null}
+          <IecUvNote lambda={lambda} t={pulseCount(train) > 1 ? T : tau} />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
             <ResultCard label="Average power" value={fmtPower(Q * prf)} subtext={`Peak power E/τ: ${fmtPower(Q / tau)}`} />
             {scanOn ? (

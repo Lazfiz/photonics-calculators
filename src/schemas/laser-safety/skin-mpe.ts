@@ -1,3 +1,4 @@
+import { iecUvNotes } from "../../physics/laser-safety/iec-uv-note";
 import { skinMpeResult } from "../../physics/laser-safety/skin-exposure-limits";
 import { defineSchema } from "../types";
 import { ICNIRP_2013, WAVELENGTH } from "./common";
@@ -27,7 +28,7 @@ export default defineSchema({
         warnings: ["The skin limits cover 180 nm to 1 mm."],
       };
     }
-    const warnings: string[] = [];
+    const warnings: string[] = iecUvNotes(wavelength, exposureTime, "exposure");
     if (beamDiameter / Math.SQRT2 < 1e-3) {
       warnings.push("The beam is under 1 mm (1/e diameter): its peak irradiance is compared, not the 3.5 mm average (Table 7 note b).");
     }

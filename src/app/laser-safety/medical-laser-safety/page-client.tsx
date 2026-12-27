@@ -3,6 +3,7 @@
 import { useCallback, useMemo } from "react";
 import { fmtDistance, fmtNum, fmtTime, LIMIT_LABELS } from "../../../components/eye-limit-labels";
 import HazardRatioChart from "../../../components/hazard-ratio-chart";
+import IecUvNote from "../../../components/iec-uv-note";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
@@ -125,6 +126,8 @@ export default function MedicalLaserSafetyPage() {
           </p>
         </div>
       </div>
+      <IecUvNote lambda={lambda} t={eyeExposure} />
+
       {valid ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-6">
           <ResultCard

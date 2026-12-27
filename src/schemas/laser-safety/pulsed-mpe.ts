@@ -1,3 +1,4 @@
+import { iecUvNotes } from "../../physics/laser-safety/iec-uv-note";
 import { T_MAX } from "../../physics/laser-safety/eye-exposure-limits";
 import { pulseTrainLimits, trainFromInputs } from "../../physics/laser-safety/pulse-train";
 import { defineSchema } from "../types";
@@ -40,7 +41,7 @@ export default defineSchema({
     const train1 = !(prf > 0 && result.pulses > 1);
     const singlePulse = "The exposure holds a single pulse, so no average-power limit applies; the maximum pulse energy is the limit for that one pulse.";
     return {
-      warnings: train1 ? [singlePulse] : [],
+      warnings: [...(train1 ? [singlePulse] : []), ...iecUvNotes(wavelength, train1 ? pulseDuration : train.exposure)],
       reasons: train1 ? { maxAveragePower: singlePulse } : {},
       values: {
         maxPulseEnergy: result.qMax,

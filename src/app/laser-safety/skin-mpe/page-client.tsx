@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import ChartPanel from "../../../components/chart-panel";
 import { finiteXY, fmtNum as fmt, fmtPower } from "../../../components/eye-limit-labels";
+import IecUvNote from "../../../components/iec-uv-note";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
@@ -62,6 +63,8 @@ export default function SkinMpePage() {
         <ValidatedNumberInput label="Beam Diameter, 1/e² (mm)" value={beamDiameter} onChange={setBeamDiameter} min={0.01} max={1e4} step="any" />
         <ValidatedNumberInput label="Exposure Time (s)" value={exposureTime} onChange={setExposureTime} min={1e-9} max={30000} step="any" />
       </div>
+
+      <IecUvNote lambda={lambda} t={exposureTime} scope="exposure" />
 
       {r ? (
         <>

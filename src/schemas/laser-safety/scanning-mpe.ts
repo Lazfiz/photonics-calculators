@@ -1,3 +1,4 @@
+import { iecUvNotes } from "../../physics/laser-safety/iec-uv-note";
 import { AVERSION_TIME, unintendedExposureTime, unintendedTimeWarning } from "../../physics/laser-safety/aversion-response";
 import { exposureDuration, T_MAX } from "../../physics/laser-safety/eye-exposure-limits";
 import { axisDiameterAt } from "../../physics/laser-safety/hazard-distance";
@@ -73,7 +74,7 @@ export default defineSchema({
     const covered = Number.isFinite(stationary);
     const ok = result.status === "ok" && Number.isFinite(result.pMax);
     const binding = result.limits.find((l) => l.kind === result.limiting) ?? result.limits[0];
-    const warnings: string[] = [];
+    const warnings: string[] = iecUvNotes(wavelength, T);
     const reasons: Partial<
       Record<"maxPowerScanned" | "powerOverMax" | "bindingRule" | "passDuration" | "passes" | "scanningGain" | "stopTime", string>
     > = {};
