@@ -143,6 +143,10 @@ export const freeSpaceComms: CalculatorEntry[] = [
         citation: "Caplan D. O. (2008). Laser communication transmitter and receiver design. In Majumdar A. K., Ricklin J. C. (eds.), Free-Space Laser Communications, pp. 109–246. Springer. Photon-counting quantum limits of OOK and DPSK.",
         url: "https://doi.org/10.1007/978-0-387-28677-8_4",
       },
+      {
+        citation: "Zimmermann H. et al. (2017). Integrated fiber optical receiver reducing the gap to the quantum limit. Sci. Rep. 7, 2652. 21 photons in a one for an error ratio of 10⁻⁹.",
+        url: "https://doi.org/10.1038/s41598-017-02870-2",
+      },
     ],
   },
   {

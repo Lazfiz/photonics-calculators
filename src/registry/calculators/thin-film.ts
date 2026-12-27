@@ -142,7 +142,16 @@ export const thinFilm: CalculatorEntry[] = [
     lede: "Fog scatters because condensed water forms droplets. A hydrophilic coating lowers the contact angle so the water spreads into a film, which costs only a weak, flat reflection.",
     tier: "textbook",
     modelNote: "Coating and a thick water film added incoherently (transfer matrix, normal incidence, lossless layers, constant indices). Droplets: spherical caps in geometric optics, TIR share of the footprint for θ ≤ 90°.",
-    references: [macleod("ch. 2 (thick incoherent layers)"), hecht("ch. 4 (total internal reflection)"), iapwsSurface, vargaftik],
+    references: [
+      macleod("ch. 2 (thick incoherent layers)"),
+      hecht("ch. 4 (total internal reflection)"),
+      iapwsSurface,
+      vargaftik,
+      {
+        citation: "Bîrleanu E. et al. (2023). Adhesion Properties and Stability of Non-Polar Polymers Treated by Air Atmospheric-Pressure Plasma. Polymers 15, 2443. Contact angles and work of adhesion of water, Tables 3 and 4.",
+        url: "https://doi.org/10.3390/polym15112443",
+      },
+    ],
   },
   {
     slug: "bandpass-filter",
