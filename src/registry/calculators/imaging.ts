@@ -695,6 +695,10 @@ export const imaging: CalculatorEntry[] = [
       {
         citation: "Born M., Wolf E. (1999). Principles of Optics, 7th ed., §8.8. Cambridge University Press. Widefield depth of field 2nλ/NA².",
       },
+      {
+        citation: "Wang Y. L. et al. (2021). Confocal imaging capacity on a widefield microscope using a spatial light modulator. PLoS ONE 16, e0244034. Section measured on a thin fluorescent film at NA 1.4: 0.85 ± 0.04 µm, 0.83 µm in theory.",
+        url: "https://doi.org/10.1371/journal.pone.0244034",
+      },
     ],
   },
   {

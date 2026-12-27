@@ -266,6 +266,10 @@ export const fiberOptics: CalculatorEntry[] = [
         citation: "Agrawal G. P. (2010). Fiber-Optic Communication Systems, 4th ed., §2.3–2.4. Wiley.",
         url: "https://doi.org/10.1002/9780470918524",
       },
+      {
+        citation: "Zakrzewski Z. (2021). Optical Channel Selection Avoiding DIPP in DSB-RFoF Fronthaul Interface. Entropy 23, 1554. Dispersion of a G.655.D fibre over 1460–1625 nm, eq. (2).",
+        url: "https://doi.org/10.3390/e23111554",
+      },
     ],
   },
   {
@@ -804,6 +808,10 @@ export const fiberOptics: CalculatorEntry[] = [
       {
         citation: "Agrawal G. P. (2010). Fiber-Optic Communication Systems, 4th ed., §2.3 (β₂). Wiley.",
         url: "https://doi.org/10.1002/9780470918524",
+      },
+      {
+        citation: "Zakrzewski Z. (2021). Optical Channel Selection Avoiding DIPP in DSB-RFoF Fronthaul Interface. Entropy 23, 1554. Dispersion of a G.655.D fibre over 1460–1625 nm, eq. (2).",
+        url: "https://doi.org/10.3390/e23111554",
       },
     ],
   },
