@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**199 of 381** calculators that can be compared have been compared: 51 with a measurement and 148 with a published calculation or table. 182 are not compared yet. The other 34 are definitions or conversions and are left out.
+**209 of 381** calculators that can be compared have been compared: 54 with a measurement and 155 with a published calculation or table. 172 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -18,15 +18,15 @@ Every calculator, and whether one of its results has been compared with a value 
 | laser-safety | 0 | 31 | 7 | 2 | 40 |
 | fiber-optics | 9 | 10 | 26 | 2 | 47 |
 | thin-film | 1 | 12 | 30 | 2 | 45 |
-| imaging | 11 | 18 | 27 | 5 | 61 |
-| spectroscopy | 4 | 16 | 15 | 6 | 41 |
-| detectors | 6 | 15 | 31 | 2 | 54 |
+| imaging | 13 | 20 | 23 | 5 | 61 |
+| spectroscopy | 5 | 18 | 12 | 6 | 41 |
+| detectors | 6 | 17 | 29 | 2 | 54 |
 | materials | 12 | 10 | 5 | 0 | 27 |
-| wave-optics | 5 | 12 | 16 | 4 | 37 |
+| wave-optics | 5 | 13 | 15 | 4 | 37 |
 | polarization | 3 | 6 | 13 | 11 | 33 |
 | free-space-comms | 0 | 14 | 12 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 51 | 148 | 182 | 34 | 415 |
+| all | 54 | 155 | 172 | 34 | 415 |
 
 ## laser-safety
 
@@ -187,14 +187,14 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/coherent-raman` | published calculation | 535 and 853 nm are 105 and 7070 cm⁻¹ from 532 nm | published-examples |
 | `/imaging/computational-imaging` | not compared yet | | |
 | `/imaging/computer-generated-holography` | not compared yet | | |
-| `/imaging/confocal-pin-hole` | not compared yet | | |
+| `/imaging/confocal-pin-hole` | measurement | Sci. Rep. 8, 13770 (2018), beads at 980 nm, 0.6 ± 0.1 µm deep; 0.56 µm here | published-examples |
 | `/imaging/confocal-resolution` | published calculation | Wilhelm, Carl Zeiss | api-schemas |
 | `/imaging/contrast-methods` | not compared yet | | |
 | `/imaging/deconvolution` | not compared yet | | |
 | `/imaging/denoising-algorithms` | not compared yet | | |
 | `/imaging/digital-holography` | measurement | Sensors 26, 2821 (2026), 11.05 µm lines resolved at 116 mm; 10.3 µm here | published-examples |
 | `/imaging/dof` | published calculation | Liang and Yang 2022, 0.65 µm at NA 0.95 | published-examples |
-| `/imaging/dynamic-range` | not compared yet | | |
+| `/imaging/dynamic-range` | published calculation | IEEE NSS Conf. Rec. 2010, 3438, 31.3 ke⁻ over 71.5 e⁻, 52.8 dB; Sci. Rep. 12, 13869 (2022), 95 dB | published-examples |
 | `/imaging/expansion-microscopy` | measurement | EMBO Rep. 19 (2018), 25.2 nm at 9.5 times; 31.9 nm here | published-examples |
 | `/imaging/fcs` | not compared yet | | |
 | `/imaging/fluorescence-spectra` | published calculation | FPbase, peaks and overlap | imaging-fluorophores-unmixing |
@@ -221,7 +221,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/pupil-matching` | definition | ratio of two pupil diameters | |
 | `/imaging/registration` | not compared yet | | |
 | `/imaging/resolution` | published calculation | Zhang et al. 2012; Zheng et al. 2013 | published-examples |
-| `/imaging/second-harmonic-generation` | not compared yet | | |
+| `/imaging/second-harmonic-generation` | published calculation | Biomed. Opt. Express 4, 909 (2013), 340 nm wide and 860 nm deep at 1040 nm, NA 1.2 | published-examples |
 | `/imaging/sensor-cmos` | not compared yet | | |
 | `/imaging/shack-hartmann` | published calculation | Light Sci. Appl. 15 (2026), 0.0142 rad; 0.0100 rad here, which keeps the whole spot in its cell | published-examples |
 | `/imaging/signal-to-noise` | measurement | Kulas et al. 2012, read noise falls as 1/√N to about 16 reads | published-examples |
@@ -229,7 +229,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/speckle-imaging` | not compared yet | | |
 | `/imaging/spectral-unmixing` | published calculation | MATLAB lsqnonneg example | imaging-fluorophores-unmixing |
 | `/imaging/spinning-disk` | published calculation | Tanaami et al. 2002, 1 frame per ms | imaging-confocal |
-| `/imaging/stimulated-raman-microscopy` | not compared yet | | |
+| `/imaging/stimulated-raman-microscopy` | measurement | Sci. Adv. 12, eaec0523 (2026), 80 nm beads at NA 1.2, 323 ± 34 nm wide; 288 nm here | published-examples |
 | `/imaging/stitching` | not compared yet | | |
 | `/imaging/strehl-ratio` | published calculation | Palomar adaptive optics, exp(−σ²) | published-examples |
 | `/imaging/structured-illumination` | measurement | J. Vis. Exp. 111, e53988 (2016), beads 89 nm wide at 488 nm; 85 to 87 nm here | published-examples |
@@ -263,8 +263,8 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/spectroscopy/infrared-spectroscopy` | published calculation | Bruker guide, p. 14, HCl and CO | published-examples |
 | `/spectroscopy/jacquinot` | not compared yet | | |
 | `/spectroscopy/lambert-beer-law` | definition | definition of absorbance | |
-| `/spectroscopy/libs-analysis` | not compared yet | | |
-| `/spectroscopy/michelson-interferometer` | not compared yet | | |
+| `/spectroscopy/libs-analysis` | published calculation | RSC Adv. 10, 39553 (2020), McWhirter limit 8.85 × 10¹⁵ cm⁻³ at 10 000 K; 8.92 here | published-examples |
+| `/spectroscopy/michelson-interferometer` | measurement | Sensors 16, 1611 (2016), 860 µm of path difference, 0.55 nm at 531.9 nm; the ideal 0.33 nm here and in the paper | published-examples |
 | `/spectroscopy/microwave-spectroscopy` | published calculation | NIST and JPL, carbon monoxide lines | spectroscopy-molecular |
 | `/spectroscopy/near-infrared` | published calculation | Segelstein 1981, water absorption | api-schemas |
 | `/spectroscopy/optical-density` | definition | definition of optical density | |
@@ -280,7 +280,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/spectroscopy/spectral-resolution` | measurement | Sci. Rep. 9 (2019), 0.012 nm per pixel; mercury lines 0.034 to 0.035 nm wide, 3.1 times the slit image here | published-examples |
 | `/spectroscopy/stokes-shift` | definition | difference of two wavenumbers | |
 | `/spectroscopy/stray-light` | not compared yet | | |
-| `/spectroscopy/sum-frequency-gen` | not compared yet | | |
+| `/spectroscopy/sum-frequency-gen` | published calculation | PNAS 121, e2402550121 (2024), 445 and 617 nm from 532 and 800 nm with 3700 cm⁻¹ | published-examples |
 | `/spectroscopy/surface-enhanced-raman` | not compared yet | | |
 | `/spectroscopy/terahertz-spectroscopy` | measurement | Liebe et al. 1991, Table I, water at 100 and 264 GHz | spectroscopy-molecular |
 | `/spectroscopy/time-resolved` | not compared yet | | |
@@ -306,7 +306,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/dark-current` | measurement | Sensors 23, 9109 (2023), doubles every 12.4 K; 8.3 K here for generation current | published-examples |
 | `/detectors/dark-noise-temperature` | measurement | Smith et al. 2004, HgCdTe from 79 to 99 K | published-examples |
 | `/detectors/detectivity` | not compared yet | | |
-| `/detectors/electron-multiplying` | not compared yet | | |
+| `/detectors/electron-multiplying` | published calculation | Sci. Rep. 7, 1542 (2017), sCMOS ahead of an EMCCD above 7 photons per pixel | published-examples |
 | `/detectors/em-gain` | not compared yet | | |
 | `/detectors/excess-noise` | not compared yet | | |
 | `/detectors/flicker-noise` | not compared yet | | |
@@ -328,7 +328,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/pmt` | measurement | Tagg et al. 2005, noise factor 1.18; 1.48 here for equal stages, 1.18 with its own first stage | published-examples |
 | `/detectors/quantum-efficiency` | published calculation | Green 2008; Green and Keevers 1995, silicon absorption | detectors-silicon-qe |
 | `/detectors/readout-noise` | not compared yet | | |
-| `/detectors/reset-noise` | not compared yet | | |
+| `/detectors/reset-noise` | published calculation | Sensors 17, 2704 (2017), 1.34 fF, 14 electrons; 14.7 here at 300 K | published-examples |
 | `/detectors/responsivity` | published calculation | Hamamatsu SD-12 | published-examples |
 | `/detectors/saturation` | not compared yet | | |
 | `/detectors/shot-noise` | published calculation | Willke et al. 1998, 50 mA | published-examples |
@@ -400,7 +400,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/wave-optics/gires-tournois` | not compared yet | | |
 | `/wave-optics/hermite-gaussian` | definition | definition of the mode shapes | |
 | `/wave-optics/injection-locking` | not compared yet | | |
-| `/wave-optics/kerr-lens` | not compared yet | | |
+| `/wave-optics/kerr-lens` | published calculation | Sensors 23, 9163 (2023), critical power 1.761 MW in water and 0.917 MW in ethanol at 800 nm | published-examples |
 | `/wave-optics/m2-factor` | published calculation | Arbabi et al. 2015, 0.36° half angle | published-examples |
 | `/wave-optics/mode-locked-laser` | published calculation | Electron. Lett. 28, 1480 (1992), 0.6 pJ in 0.33 ps | published-examples |
 | `/wave-optics/mode-matching` | not compared yet | | |

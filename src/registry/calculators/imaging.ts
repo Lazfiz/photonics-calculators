@@ -1030,7 +1030,7 @@ export const imaging: CalculatorEntry[] = [
     description: "Shot-noise-limited SNR, detection limit, Stokes wavelength, resolution and frame time for stimulated Raman scattering microscopy.",
     keywords: ["Stimulated Raman Scattering (SRS)"],
     tier: "textbook",
-    modelNote: "SNR = δ√N (amplitude ratio; Ozeki's Eq. 12 is its square, δ²N), shot noise of the detected beam only. δ is an input or a small-signal (δ ≪ 1), steady-state (pulses longer than T₂) estimate from g_R over paraxial Gaussian foci in a thick sample. Excess laser noise and lock-in losses aren't modelled.",
+    modelNote: "SNR = δ√N (amplitude ratio; Ozeki's Eq. 12 is its square, δ²N), shot noise of the detected beam only. δ is an input or a small-signal (δ ≪ 1), steady-state (pulses longer than T₂) estimate from g_R over paraxial Gaussian foci in a thick sample. Excess laser noise and lock-in losses aren't modelled. Focus sizes are for ideal paraxial foci; at NA 1.2 a published simulation gives about 1 µm of depth, against 0.74 µm here (doi 10.1126/sciadv.aec0523).",
     references: [
       {
         citation: "Ozeki Y. et al. (2009). Analysis and experimental assessment of the sensitivity of stimulated Raman scattering microscopy. Opt. Express 17, 3651–3658. Shot-noise-limited SRS sensitivity, Eq. 12.",
