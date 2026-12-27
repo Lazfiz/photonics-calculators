@@ -305,7 +305,7 @@ export const laserSafety: CalculatorEntry[] = [
     title: "Fiber Laser Safety Calculator",
     description: "Output power, NOHD and eyewear OD of a bare fiber end (single-mode or multimode), on the ICNIRP 2013 eye limits.",
     tier: "textbook",
-    modelNote: "Fiber end as a Gaussian waist: single-mode diffracts at λ/(πw₀), multimode fills the NA; ICNIRP 2013 eye limits averaged over each aperture (its peak if under 1 mm (1/e) on the cornea below 0.35 s, ICNIRP Table 5 note c), one exposure up to t. Real multimode profiles aren't Gaussian.",
+    modelNote: "Fiber end as a Gaussian waist: single-mode diffracts at λ/(πw₀), multimode fills the NA; ICNIRP 2013 eye limits averaged over each aperture (its peak if under 1 mm (1/e) on the cornea below 0.35 s, ICNIRP Table 5 note c), one exposure up to t. Real multimode profiles aren't Gaussian. The NA is taken at the 1/e² edge; if it is quoted at 5 % of the peak, the hazard distance is about 1.22 times longer: enter NA/1.22.",
     references: [
       {
         citation: "ICNIRP (2013). Guidelines on limits of exposure to laser radiation of wavelengths between 180 nm and 1,000 µm. Health Phys. 105(3), 271–295. Tables 5 and 8.",
