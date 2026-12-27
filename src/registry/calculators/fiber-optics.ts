@@ -521,7 +521,7 @@ export const fiberOptics: CalculatorEntry[] = [
     description: "Strain and temperature response of FBG and Mach-Zehnder fiber sensors, fringes of an air-gap Fabry-Pérot cavity, and the evanescent penetration depth.",
     lede: "Calculate the strain and temperature response of FBG and Mach-Zehnder fiber sensors, the fringes of an air-gap Fabry-Pérot cavity, and the evanescent penetration depth.",
     tier: "textbook",
-    modelNote: "FBG, MZI: linear (1 − p_e)ε + K_T·ΔT, free fibre. EFPI: lossless plane-wave Airy cavity, no gap diffraction loss (d ≤ 50 µm), gap carries ε. Evanescent: planar decay; water dn/dT −1e-4/K near 25 °C.",
+    modelNote: "FBG, MZI: linear (1 − p_e)ε + K_T·ΔT, free fibre; gratings at 1550 nm have measured 10 to 11.9 pm/K against 9.6 here, so calibrate the one you use. EFPI: lossless plane-wave Airy cavity, no gap diffraction loss (d ≤ 50 µm), gap carries ε. Evanescent: planar decay; water dn/dT −1e-4/K near 25 °C.",
     references: [
       {
         citation: "Kersey A. D. et al. (1997). Fiber grating sensors. J. Lightwave Technol. 15, 1442. Strain and temperature response.",

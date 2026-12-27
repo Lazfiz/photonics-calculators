@@ -352,7 +352,7 @@ export const imaging: CalculatorEntry[] = [
     title: "Expansion Microscopy Calculator",
     description: "Expansion microscopy effective resolution with pre- or post-expansion labelling, field of view and expanded gel size.",
     tier: "illustrative",
-    modelNote: "The microscope's resolution divided by the expansion factor, combined in quadrature with the label displacement, which only post-expansion labelling divides by E. Assumes isotropic expansion; distortion and labelling density are not included.",
+    modelNote: "The microscope's resolution divided by the expansion factor, combined in quadrature with the label displacement, which only post-expansion labelling divides by E. Assumes isotropic expansion; distortion and labelling density are not included. The displacement counts in full, so it errs high for antibodies that point in random directions: 25.2 nm was measured at 9.5×, against 31.9 nm here.",
     references: [
       {
         citation: "Chen F., Tillberg P. W., Boyden E. S. (2015). Expansion microscopy. Science 347, 543–548. Physical expansion of the specimen, effective resolution d/E and the measured distortion.",
@@ -1204,7 +1204,7 @@ export const imaging: CalculatorEntry[] = [
     title: "Three-Photon Microscopy Calculator",
     description: "Calculate resolution, excitation volume, and depth penetration for three-photon excitation microscopy at 1300+ nm.",
     tier: "textbook",
-    modelNote: "The I³ profile is extended from Zipfel's I² Gaussian fit (Fig. 4c); its lateral FWHM is about 1.5 % wide against the Airy pattern. Ballistic depth model only; aberrations and out-of-focus background are not included.",
+    modelNote: "The I³ profile is extended from Zipfel's I² Gaussian fit (Fig. 4c); its lateral FWHM is about 1.5 % wide against the Airy pattern. Ballistic depth model only; aberrations and out-of-focus background are not included. Two microscopes at 1300 nm measured an axial FWHM about 1.4 times the ideal one given here (1.9 µm against 1.4 µm at NA 1.02).",
     references: [
       {
         citation: "Zipfel W. R., Williams R. M., Webb W. W. (2003). Nonlinear magic: multiphoton microscopy in the biosciences. Nat. Biotechnol. 21, 1369–1377. Gaussian fit to the squared illumination PSF (Fig. 4c, p. 1372; eq. (2), p. 1371); the I³ profile is extended here from that I² fit, Zipfel gives no I³ fit.",

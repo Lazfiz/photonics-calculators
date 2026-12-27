@@ -51,6 +51,10 @@ export default defineSchema({
     if (!multimode && fiberModeNonParaxial(wavelength, fiberCoreDia)) {
       warnings.push("MFD close to the wavelength: the paraxial divergence λ/(πw₀) overstates the spread, so the NOHD is understated.");
     }
+    if (multimode) {
+      // Gaussian: the 5 % edge is √(ln 20/2) = 1.22 times as far out as the 1/e² edge.
+      warnings.push("The NA is taken at the 1/e² edge. If it is quoted at 5 % of the peak, the hazard distance is about 1.22 times longer: enter NA/1.22.");
+    }
     if (Number.isNaN(nohd.distance) || Number.isNaN(od.od)) {
       warnings.push("The eye limits cover 180 nm to 1 mm.");
       return { values: { outputPower: P, lossDb, divergence: phi, nohd: NaN, peakIrradiance: NaN, opticalDensity: NaN }, warnings };

@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**168 of 381** calculators that can be compared have been compared: 38 with a measurement and 130 with a published calculation or table. 213 are not compared yet. The other 34 are definitions or conversions and are left out.
+**178 of 381** calculators that can be compared have been compared: 43 with a measurement and 135 with a published calculation or table. 203 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -15,18 +15,18 @@ Every calculator, and whether one of its results has been compared with a value 
 
 | Category | Measurement | Published calculation | Not compared yet | Definition | Pages |
 |---|---|---|---|---|---|
-| laser-safety | 0 | 26 | 12 | 2 | 40 |
-| fiber-optics | 8 | 9 | 28 | 2 | 47 |
+| laser-safety | 0 | 28 | 10 | 2 | 40 |
+| fiber-optics | 9 | 9 | 27 | 2 | 47 |
 | thin-film | 1 | 11 | 31 | 2 | 45 |
-| imaging | 4 | 17 | 35 | 5 | 61 |
-| spectroscopy | 3 | 15 | 17 | 6 | 41 |
-| detectors | 5 | 13 | 34 | 2 | 54 |
+| imaging | 6 | 17 | 33 | 5 | 61 |
+| spectroscopy | 3 | 16 | 16 | 6 | 41 |
+| detectors | 6 | 13 | 33 | 2 | 54 |
 | materials | 12 | 9 | 6 | 0 | 27 |
-| wave-optics | 3 | 10 | 20 | 4 | 37 |
+| wave-optics | 4 | 12 | 17 | 4 | 37 |
 | polarization | 2 | 4 | 16 | 11 | 33 |
 | free-space-comms | 0 | 12 | 14 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 38 | 130 | 213 | 34 | 415 |
+| all | 43 | 135 | 203 | 34 | 415 |
 
 ## laser-safety
 
@@ -46,8 +46,8 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/laser-safety/enclosure-class` | not compared yet | | |
 | `/laser-safety/exposure-duration` | published calculation | Schwarz et al. 2016, 0.4 and about 6 s | published-examples |
 | `/laser-safety/extended-source` | published calculation | Schwarz et al. 2016, Table 3; 1.9 times higher here at 300 s, for a moving eye | published-examples |
-| `/laser-safety/eye-safe-wavelength` | not compared yet | | |
-| `/laser-safety/fiber-laser-safety` | not compared yet | | |
+| `/laser-safety/eye-safe-wavelength` | published calculation | Sensors 23, 8262 (2023), UV lidar at 240, 85 and 20 m; half the energy allowed here | published-examples |
+| `/laser-safety/fiber-laser-safety` | published calculation | Cancers 16, 3238 (2024), 17.3 cm; 14.0 cm here with the aperture at the 1/e² edge | published-examples |
 | `/laser-safety/green-laser-pointer` | not compared yet | | |
 | `/laser-safety/industrial-laser-safety` | not compared yet | | |
 | `/laser-safety/infrared-hazard` | published calculation | ICNIRP 2013, Table 5 (same eye limits as the MPE page) | laser-safety-eye-exposure-limits |
@@ -99,7 +99,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/fiber-optics/fiber-gyroscope` | measurement | Jaroszewicz et al. 2019; measured noise 1.5 and 5.2 times the value here with source noise; Miranda et al. 2023, 8.09 µ°/√h from the source, 8.28 here | published-examples |
 | `/fiber-optics/fiber-laser` | not compared yet | | |
 | `/fiber-optics/fiber-loop-mirror` | measurement | Lee et al. 2013, comb of 4.5 nm; 4.46 nm here | published-examples |
-| `/fiber-optics/fiber-optic-sensor` | not compared yet | | |
+| `/fiber-optics/fiber-optic-sensor` | measurement | Sensors 17, 251 and 374 (2017), 11.9 and about 10 pm/K; 9.56 here | published-examples |
 | `/fiber-optics/fiber-taper` | published calculation | Birks and Li 1992 | fiber-taper |
 | `/fiber-optics/link-budget` | published calculation | Fiber Optic Association, loss budget example | api-schemas |
 | `/fiber-optics/low-water-peak` | published calculation | Humbach et al. 1996, Tables 2 and 3 | fiber-silica-attenuation |
@@ -195,7 +195,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/digital-holography` | not compared yet | | |
 | `/imaging/dof` | published calculation | Liang and Yang 2022, 0.65 µm at NA 0.95 | published-examples |
 | `/imaging/dynamic-range` | not compared yet | | |
-| `/imaging/expansion-microscopy` | not compared yet | | |
+| `/imaging/expansion-microscopy` | measurement | EMBO Rep. 19 (2018), 25.2 nm at 9.5 times; 31.9 nm here | published-examples |
 | `/imaging/fcs` | not compared yet | | |
 | `/imaging/fluorescence-spectra` | published calculation | FPbase, peaks and overlap | imaging-fluorophores-unmixing |
 | `/imaging/fov-calculator` | definition | sensor size over magnification or focal length | |
@@ -237,7 +237,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/super-resolution` | not compared yet | | |
 | `/imaging/telecentricity` | not compared yet | | |
 | `/imaging/third-harmonic-microscopy` | not compared yet | | |
-| `/imaging/three-photon-microscopy` | not compared yet | | |
+| `/imaging/three-photon-microscopy` | measurement | Nat. Commun. 10 (2019) and Opt. Lett. 43 (2018), beads at 1300 nm; 1.36 and 1.39 times the calculated axial width | published-examples |
 | `/imaging/tirf` | measurement | Fish 2022, 82.8 and 107.7 nm calculated, same here; 164 nm measured on beads, twice the calculation | published-examples |
 | `/imaging/two-photon-microscopy` | published calculation | Zipfel et al. 2003, 0.113 µm³ | imaging-multiphoton-focus |
 
@@ -269,7 +269,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/spectroscopy/near-infrared` | published calculation | Segelstein 1981, water absorption | api-schemas |
 | `/spectroscopy/optical-density` | definition | definition of optical density | |
 | `/spectroscopy/optical-path-length` | definition | index times length | |
-| `/spectroscopy/penetration-depth` | not compared yet | | |
+| `/spectroscopy/penetration-depth` | published calculation | J. Res. NIST 95, 549 (1990), silicon at 633 nm, 3105 per cm | published-examples |
 | `/spectroscopy/phase-correction` | not compared yet | | |
 | `/spectroscopy/pump-probe` | not compared yet | | |
 | `/spectroscopy/raman-shift` | published calculation | 1576 cm⁻¹ is 887 nm with 1031.2 nm | published-examples |
@@ -303,7 +303,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/channel-photomultiplier` | not compared yet | | |
 | `/detectors/cooling-benefit` | measurement | Greffe et al. 2021, silicon from 240 to 200 K falls 84 times; 414 times here | published-examples |
 | `/detectors/cosmic-rays` | not compared yet | | |
-| `/detectors/dark-current` | not compared yet | | |
+| `/detectors/dark-current` | measurement | Sensors 23, 9109 (2023), doubles every 12.4 K; 8.3 K here for generation current | published-examples |
 | `/detectors/dark-noise-temperature` | measurement | Smith et al. 2004, HgCdTe from 79 to 99 K | published-examples |
 | `/detectors/detectivity` | not compared yet | | |
 | `/detectors/electron-multiplying` | not compared yet | | |
@@ -383,8 +383,8 @@ Every calculator, and whether one of its results has been compared with a value 
 | Page | Status | Source or reason | Test file |
 |---|---|---|---|
 | `/wave-optics/abcd-matrix` | definition | matrix product | |
-| `/wave-optics/attosecond-pulse` | not compared yet | | |
-| `/wave-optics/bessel-beam` | not compared yet | | |
+| `/wave-optics/attosecond-pulse` | published calculation | Sci. Adv. 8, eadd7482 (2022), cutoff of about 129 eV | published-examples |
+| `/wave-optics/bessel-beam` | published calculation | Neurophotonics 10, 035002 (2023), core radius 1.28 µm; 1.25 here | published-examples |
 | `/wave-optics/cavity-dumped` | definition | pulse energy is stored energy times the dumped share | |
 | `/wave-optics/cavity-mode-spacing` | published calculation | 7.32 m is 20.49 MHz | published-examples |
 | `/wave-optics/chirped-pulse` | not compared yet | | |
@@ -410,7 +410,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/wave-optics/optical-waveguide` | not compared yet | | |
 | `/wave-optics/q-switched-laser` | not compared yet | | |
 | `/wave-optics/ring-cavity` | published calculation | Willke et al. 1998, 42 cm is 713 MHz | published-examples |
-| `/wave-optics/self-phase-modulation` | not compared yet | | |
+| `/wave-optics/self-phase-modulation` | measurement | Sci. Rep. 6, 39234 (2016), GeSbS waveguide, 1.5π at about 83 W; 1.85π here | published-examples |
 | `/wave-optics/slab-laser` | not compared yet | | |
 | `/wave-optics/slow-light` | measurement | Poon et al. 2006, 110 to 140 ps in 12 rings | published-examples |
 | `/wave-optics/solid-state-laser-resonator` | not compared yet | | |

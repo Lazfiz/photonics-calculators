@@ -865,3 +865,91 @@ test("light sheet: Panier et al., Front. Neural Circuits 7, 65 (2013), 2.3 µm a
   near(r.sheetFwhm, 2.3, 0.005, "µm at the waist");
   near(r.sheetFwhm * Math.hypot(1, 80 / r.rayleighRange), 6.1, 0.05, "µm at 80 µm; 7 measured");
 });
+
+test("silicon at 633 nm: Geist et al., J. Res. NIST 95, 549 (1990), k = 0.01564 and 3105 ± 62 per cm from one transmission measurement", () => {
+  // doi 10.6028/jres.095.043. The index only enters away from normal incidence.
+  near(run("/spectroscopy/penetration-depth", { wavelengthNm: 633, refractiveIndexN: 3.88, extinctionCoeffK: 0.01564 }).alpha, 3105, 0.5, "per cm");
+});
+
+test("three-photon spot: two microscopes at 1300 nm measure an axial width 1.36 and 1.39 times the calculated one", () => {
+  // doi 10.1038/s41467-018-08179-6: effective aperture 1.02, 20 beads of 100 nm: 0.45 ± 0.05 µm and 1.9 ± 0.2 µm.
+  const beads = run("/imaging/three-photon-microscopy", { wavelength: 1300, na: 1.02 });
+  near(450 / beads.lateral3, 1.13, 0.005, "measured/calculated, lateral");
+  near(1.9 / beads.axial3, 1.36, 0.005, "measured/calculated, axial");
+  // doi 10.1364/OL.43.001914: aperture 1.05, back aperture overfilled: about 1.8 µm.
+  near(1.8 / run("/imaging/three-photon-microscopy", { wavelength: 1300, na: 1.05 }).axial3, 1.39, 0.005, "measured/calculated, axial, 1.05");
+});
+
+test("Bragg grating sensor at 1550 nm: 11.9 (± 5 %) and about 10 pm/K measured, 9.56 here; 1.21 pm/µε calculated, 1.24 here", () => {
+  // doi 10.3390/s17020251 (bare fibre in an oven to 250 °C, and the strain value) and doi 10.3390/s17020374 (in a metal jacket).
+  const r = run("/fiber-optics/fiber-optic-sensor", { wavelength: 1550 });
+  near(r.fbgTempSens, 9.56, 0.005, "pm/K");
+  near(11.9 / r.fbgTempSens, 1.25, 0.01, "measured/calculated");
+  near(r.fbgStrainSens, 1.21, 0.03, "pm/µε");
+});
+
+test("self-phase modulation: GeSbS waveguide, Sci. Rep. 6, 39234 (2016), 1.5π at about 83 W; 1.85π here", () => {
+  // doi 10.1038/srep39234. 1.55 µm, 1.8 ps, n₂ = 3.71·10⁻¹⁸ m²/W, mode area 2.15 µm², "around 10 mm" long; the phase is read from the
+  // number of peaks. The page's on-axis intensity 2P/(πw²) equals P/A for πw² = 2A. A Gaussian pulse has P₀ = 0.9394 E/τ.
+  const phase = (peakW: number) => run("/wave-optics/self-phase-modulation", {
+    wavelength: 1550, pulseEnergy: (peakW * 1.8e-12 / 0.9394) * 1e9, pulseDuration: 1800,
+    beamWaist: Math.sqrt((2 * 2.15) / Math.PI), n2: 371, mediumLength: 10, n0: 2.17,
+  }).peakPhase / Math.PI;
+  near(phase(83), 1.85, 0.01, "π");
+  // Three peaks at about 100 W: between 1.5π and 2.5π.
+  near(phase(100), 2.23, 0.01, "π at 100 W");
+});
+
+test("multimode fibre end: Cancers 16, 3238 (2024), hazard distance 17.3 cm; 14.0 cm here with the aperture at the 1/e² edge", () => {
+  // doi 10.3390/cancers16183238. 50 mW, 785 nm, aperture 0.22, 0.5 s, calculated with a program for IEC 60825-1 and -2. Its divergence of
+  // 14.7° is that of a Gaussian whose 5 % edge is at the aperture, taken at 1/e: 2 asin(0.22/√ln 20) = 14.6°.
+  const nohd = (na: number) => run("/laser-safety/fiber-laser-safety", {
+    fiberType: "multi", power: 50, wavelength: 785, fiberCoreDia: 100, fiberLength: 0, na, exposureTime: 0.5,
+  }).nohd * 100;
+  near((2 * Math.asin(0.22 / Math.sqrt(Math.log(20))) * 180) / Math.PI, 14.7, 0.1, "degrees");
+  near(nohd(0.22), 14.0, 0.05, "cm");
+  near(nohd(0.22 / Math.sqrt(Math.log(20) / 2)), 17.3, 0.1, "cm with the 5 % edge at the aperture");
+});
+
+test("UV lidar: Sensors 23, 8262 (2023), 250 µJ at 20 kHz allowed from 240, 85 and 20 m for 10, 1 and 0.1 s; half of it here", () => {
+  // doi 10.3390/s23198262. 355 nm, 12 ns, 8 mm beam, 0.3 mrad. The paper spreads the power evenly over the beam diameter; the page
+  // takes the peak of a Gaussian beam of that 1/e² diameter, which is twice the mean, so it allows half the energy.
+  const cases = [{ t: 10, range: 240, ratio: 1.99 }, { t: 1, range: 85, ratio: 2.02 }, { t: 0.1, range: 20, ratio: 2.05 }];
+  for (const { t, range, ratio } of cases) {
+    const r = run("/laser-safety/eye-safe-wavelength", { pulseEnergy: 0.25, pulseWidth: 12, prf: 20000, exposureTime: t, beamDiam: 8 + 0.3 * range });
+    near(r.pulseOverMax355, ratio, 0.03, `pulse/limit, ${t} s`);
+  }
+});
+
+test("dark current of a CMOS sensor: Sensors 23, 9109 (2023), 15.31 e⁻/s at 0 °C and 247.95 at 50 °C: it doubles every 12.4 K", () => {
+  // doi 10.3390/s23229109. The page gives 8.3 K for generation current in silicon and 4.2 K for diffusion current. The paper's fits:
+  // 0.11 per K (6.3 K) for diffusion, dominant when warm, and 0.017 per K (41 K) below 30 °C.
+  const doubling = 50 / Math.log2(247.95 / 15.31);
+  near(doubling, 12.4, 0.05, "K, measured");
+  const r = run("/detectors/dark-current", { tempFactor: doubling, tempMin: 0, tempMax: 50 });
+  near(r.ratio, 247.95 / 15.31, 0.01, "ratio");
+  near(doubling / r.siGenTd, 1.5, 0.01, "measured/generation");
+  near(Math.LN2 / 0.11 / r.siDiffTd, 1.52, 0.01, "measured/diffusion");
+});
+
+test("Bessel beam: Neurophotonics 10, 035002 (2023), core radius 1.28 µm; 1.25 here", () => {
+  // doi 10.1117/1.NPh.10.3.035002. 800 nm; a 2.5° axicon of index 1.4533, a 200 mm lens, 2.78 times larger, then a 45 mm objective.
+  const axicon = (2.5 * Math.PI) / 180;
+  const ring = 200 * Math.tan(Math.asin(1.4533 * Math.sin(axicon)) - axicon) * 2.78;
+  const r = run("/wave-optics/bessel-beam", { wavelength: 800, alpha: Math.asin(ring / 45) });
+  near(r.coreRadius, 1.25, 0.01, "µm");
+});
+
+test("harmonic cutoff in argon: Sci. Adv. 8, eadd7482 (2022), about 129 eV at 360 TW/cm² and 1030 nm", () => {
+  // doi 10.1126/sciadv.add7482.
+  near(run("/wave-optics/attosecond-pulse", { wavelength: 1030, duration: 9, intensity: 3.6e14 }).cutoff, 129, 0.5, "eV");
+});
+
+test("expansion microscopy: 65 nm at 4 times, and 25.2 nm measured at 9.5 times (EMBO Rep. 19, e45836, 2018); 31.9 here", () => {
+  // doi 10.15252/embr.201845836, membranes of 653 peroxisomes; antibodies of 10 to 15 nm. Its simulation with randomly turned
+  // antibodies gives 22.8 nm. The page's label term is the full displacement, so it is the cautious one.
+  const at = (magnification: number) => run("/imaging/expansion-microscopy", { magnification, originalRes: 250, probeSize: 10, labelLinkerLen: 15 });
+  near(at(9.5).opticalTerm, 26.3, 0.05, "nm without the label");
+  near(at(9.5).effective, 31.9, 0.05, "nm");
+  near(at(4).effective, 65, 0.5, "nm at 4 times; doi 10.1038/nmeth.3833 estimates 65");
+});
