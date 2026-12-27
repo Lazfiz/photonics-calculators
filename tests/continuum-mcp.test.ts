@@ -221,6 +221,25 @@ test("Continuum MCP: the highly nonlinear fibre has its maker's values, and assu
   assert.deepEqual([trapping.unverified_parameters, trapping.assumed_parameters], [2, 2]);
 });
 
+test("Continuum MCP: a fibre's stated range ends where its source's does, and a run past it is flagged", async () => {
+  const range = async (args: Record<string, unknown>) =>
+    (await call("get_fibre", args)).structuredContent.valid_range_nm as [number, number];
+  // Malitson 1965 measured fused silica from 0.21 to 3.71 µm; the range was stated to 6.7 µm.
+  assert.deepEqual(await range({ id: "large-core-silica", wavelength_m: 1.55e-6 }), [210, 3710]);
+  // Saitoh & Koshiba 2005: V > 0.85 and W > 0.1, which small holes leave well before λ = 2Λ.
+  const small = await range({ id: "generic-silica-pcf", wavelength_m: 1e-6, params: { pitch_um: 2, d_over_pitch: 0.2 } });
+  assert.ok(Math.abs(small[1] - 1504) < 5, `d/Λ = 0.2: to ${small[1]} nm`);
+  assert.equal((await range({ id: "generic-silica-pcf", wavelength_m: 1e-6 }))[1], 3200);
+  const { structuredContent, isError, content } = await call("run_simulation", { request: {
+    fibre: { id: "large-core-silica", length_m: 0.01 },
+    pulse: { shape: "sech", wavelength_m: 3600e-9, fwhm_s: 50e-15, peak_power_W: 1e5 },
+    numerics: { preset: "standard", frame: "auto", save_planes: 2 },
+  }, spectrum_points: 64 });
+  assert.notEqual(isError, true, content[0].text);
+  const { checks } = structuredContent.trust as { checks: { id: string; flag: string }[] };
+  assert.equal(checks.find((c) => c.id === "dispersion-range")?.flag, "red");
+});
+
 test("Continuum MCP: validation cases of its SPEC §3 pass in the vendored build", async () => {
   const report = await call("get_validation_report", { cases: ["3.1", "3.7"] });
   assert.notEqual(report.isError, true, report.content[0].text);
