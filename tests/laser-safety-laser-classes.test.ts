@@ -77,7 +77,7 @@ test("1250–1400 nm: the Class 3B cap and the EU A11 skin AEL", () => {
 });
 
 // Class 3B AEL, IEC 60825-1:2014 Table 8 (the same as the 2001 edition's Table 4): 0.5 W from 0.25 s, 0.125 J below it at
-// 1400 nm – 1 mm. The cap on Classes 1 and 3R is Schulmeister 2017 for 1250–1400 nm; elsewhere our cautious choice
+// 1400 nm – 1 mm. The cap on Classes 1 and 3R: notes to Tables 3, 4, 6 and 7 at 1250–1400 nm, clause 5.3 f elsewhere
 // (docs/audit/review-2026-12-physics.md, D1).
 test("Classes 1 and 3R are capped at the Class 3B AEL at every wavelength", () => {
   const large = { alpha: 100e-3 };
@@ -113,15 +113,25 @@ test("Classes 2, 3R and 3B", () => {
   assertRel(cwClassLimit("2", nm(633), 0, { alpha: 15e-3 }).power, 1e-2, 1e-12, "C₆ = 10");
   assert.equal(cwClassLimit("2", nm(633), 0).timeBase, 0.25);
   assert.ok(Number.isNaN(cwClassLimit("2", nm(1550), 0).power), "no Class 2 outside 400–700 nm");
-  // Class 3R: 5 mW visible; 5 × Class 1 elsewhere (1550 nm: IEC 5.0×10⁻² W); none below 302.5 nm.
+  // Class 3R: 5 mW visible; 5 × Class 1 elsewhere (1550 nm: IEC 5.0×10⁻² W); below 302.5 nm Table 6 gives 150 J/m² over 1 mm.
   assertRel(cwClassLimit("3R", nm(633), 0).power, 5e-3, 1e-12, "3R visible");
   assertRel(cwClassLimit("3R", nm(1550), 0).power, 5e3 * A35, 1e-12, "3R 1550 nm");
   assert.equal(timeBase("3R", nm(1550)), 100);
-  assert.ok(Number.isNaN(cwClassLimit("3R", nm(250), 0).power), "no Class 3R below 302.5 nm");
+  assertRel(aelEnergy("3R", nm(250), 1).energy, 150 * A1, 1e-12, "3R 250 nm");
+  assertRel(cwClassLimit("3R", nm(250), 0).power, (150 * A1) / 3e4, 1e-12, "3R 250 nm, CW over 30 000 s");
+  assert.equal(classifyCw(nm(266), 2e-9, { d: 1e-3, phi: 1e-3 }).laserClass, "3R", "2 nW: Class 1 ends at 0.9 nW");
   // Class 3B, CW: 0.5 W from 315 nm, 1.5 mW below 302.5 nm, 5×10⁻⁵ C₂ W between (50 mW at 310 nm).
   assertRel(cwClassLimit("3B", nm(1064), 0).power, 0.5, 1e-12, "3B");
   assertRel(cwClassLimit("3B", nm(250), 0).power, 1.5e-3, 1e-12, "3B UV-C");
   assertRel(cwClassLimit("3B", nm(310), 0).power, 5e-2, 1e-12, "3B 310 nm");
+  // Its stops (Table 10): 1 mm in the UV, 7 mm at 400–1400 nm, 1 → 3.5 mm to 0.1 mm, 11 mm above.
+  for (const [l, t, mm] of [[250, 1, 1], [355, 1, 1], [633, 1, 7], [1550, 0.1, 1], [1550, 1, 1.5], [10600, 100, 3.5], [119e3, 1, 11]]) {
+    assertRel(aelEnergy("3B", nm(l), t).stop, mm * 1e-3, 1e-12, `3B stop, ${l} nm, ${t} s`);
+    assertRel(aelEnergy("3B", nm(l), t).energy, l < 302.5 ? 1.5e-3 * t : t < 0.25 ? 0.125 : 0.5 * t, 1e-12, `3B energy, ${l} nm, ${t} s`);
+  }
+  // 119 µm, 20 mm beam: 11 mm takes 1 − exp(−2·121/400) = 45.4 % of it, so 1.5 W is Class 4 (7 mm would pass 0.33 W).
+  assert.equal(classifyCw(nm(119e3), 1.5, { d: 20e-3, phi: 0 }).laserClass, "4");
+  assert.equal(classifyCw(nm(119e3), 1.05, { d: 20e-3, phi: 0 }).laserClass, "3B");
   // Class 3B, one pulse: 0.03 J visible, 0.03 C₄ J at 700–1050 nm, 0.15 J at 1050–1400 nm.
   assertRel(aelEnergy("3B", nm(532), 1e-8).energy, 0.03, 1e-12, "3B pulse 532 nm");
   assertRel(aelEnergy("3B", nm(905), 1e-7).energy, 0.03 * Math.pow(10, 0.41), 1e-12, "3B pulse 905 nm");
@@ -178,8 +188,10 @@ test("classification of CW beams", () => {
   assert.equal(classifyCw(nm(1350), 0.3, pointer, { euA11: true }).laserClass, "3B");
   // 1550 nm, 30 mW: above 9.62 mW, within 48.1 mW.
   assert.equal(classifyCw(nm(1550), 30e-3, pointer).laserClass, "3R");
-  // A beam wider than the stop: 20 mW at 1550 nm in a 10 mm beam puts 21.7 % through 3.5 mm (100 s), 4.3 mW: Class 1.
-  assert.equal(classifyCw(nm(1550), 20e-3, { d: 10e-3, phi: 0 }).laserClass, "1");
+  // A beam wider than the stop: 20 mW at 1550 nm in a 10 mm beam puts 21.7 % through 3.5 mm (100 s), 4.3 mW, but all of it
+  // through a telescope's 24.5 mm: Class 1M, and Class 1 without telescopes.
+  assert.equal(classifyCw(nm(1550), 20e-3, { d: 10e-3, phi: 0 }).laserClass, "1M");
+  assert.equal(classifyCw(nm(1550), 20e-3, { d: 10e-3, phi: 0 }, { condition1: false }).laserClass, "1");
   // A diverging beam (0.1 mm, 100 mrad) is 10.0 mm wide at the Condition 3 stop, 100 mm out: 21.7 % of it through
   // 3.5 mm, so Class 1 allows 9.62 mW / 0.217 = 44.3 mW; 50 mW is 3R.
   const fibre = classifyCw(nm(1550), 50e-3, { d: 0.1e-3, phi: 0.1 });

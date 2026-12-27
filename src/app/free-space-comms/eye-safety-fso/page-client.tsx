@@ -9,7 +9,7 @@ import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import { eyeLimits, limitMaxPower, T_MAX, T_MIN } from "../../../physics/laser-safety/eye-exposure-limits";
 import { effectiveDiameterAt, nominalOcularHazardDistance, roundBeam } from "../../../physics/laser-safety/hazard-distance";
-import { classifyCw } from "../../../physics/laser-safety/laser-classes";
+import { classifyCw, condition1Applies } from "../../../physics/laser-safety/laser-classes";
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(Math.max(x, lo), hi);
 const PRESETS: readonly [string, number, number][] = [["1550 nm, 100 mW", 1550, 100], ["850 nm, 10 mW", 850, 10], ["1064 nm, 50 mW", 1064, 50]];
@@ -95,7 +95,7 @@ export default function EyeSafetyFsoPage() {
               <ResultCard label="NOHD" value={fmtDistance(nohd.distance)}
                 subtext={nohd.limiting ? `set by the ${LIMIT_LABELS[nohd.limiting]} limit` : "within every limit at the aperture"} />
               <ResultCard label="Laser class (IEC 60825-1)" value={laserClass ? `Class ${laserClass}` : "—"}
-                status={laserClass ? CLASS_TONES[laserClass] : "gray"} subtext="CW, Conditions 1 and 3" />
+                status={laserClass ? CLASS_TONES[laserClass] : "gray"} subtext={condition1Applies(lambda) ? "CW, Conditions 1 and 3" : "CW, naked eye (Condition 3)"} />
               <ResultCard label={`Margin at ${fmtNum(distance)} m`} value={Number.isFinite(atRange.margin) ? `${fmtNum(atRange.margin)}×` : "∞"}
                 status={safe ? "green" : "red"}
                 subtext={atRange.worst ? `${safe ? "within" : "exceeds"} the ${LIMIT_LABELS[atRange.worst.kind]} limit; P_max ${fmtPower(atRange.worst.pMax)}` : undefined} />
@@ -108,7 +108,7 @@ export default function EyeSafetyFsoPage() {
             <p>Limits: ICNIRP 2013 eye exposure limits, the irradiance averaged over each limit&apos;s aperture (7 mm retinal, 3.5 mm or larger corneal).</p>
             <p>Margin = largest power within every limit at that distance ÷ TX power; below 1 the exposure exceeds a limit.</p>
             <p>NOHD: the distance where the Gaussian beam, growing as √(a² + (rφ)²) from its waist at the aperture (the beam of ANSI Z136.1&apos;s NOHD formula), falls within every limit for exposures up to t.</p>
-            <p>Not modelled: atmospheric attenuation (which only shortens the NOHD), binoculars or telescopes, scintillation hot spots, pulsed modulation.</p>
+            <p>Not modelled in the NOHD and margin: atmospheric attenuation (which only shortens the NOHD), binoculars or telescopes (the class includes them), scintillation hot spots, pulsed modulation.</p>
           </div>
           {valid && (
             <div className="bg-module border border-seam rounded-xl p-4">

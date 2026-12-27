@@ -1,5 +1,5 @@
 import {
-  classAels, classifyCw, condition1MayRaiseClass, type ClassCheck, type ClassOptions, type LaserClass,
+  classifyCw, type ClassCheck, type ClassOptions, type LaserClass,
 } from "../../physics/laser-safety/laser-classes";
 import { defineSchema } from "../types";
 import { WAVELENGTH } from "./common";
@@ -9,10 +9,6 @@ const IEC_CLASSES = "IEC 60825-1:2014, Safety of laser products, Part 1: Equipme
   "Tables 3–9 (AELs of Classes 1, 2, 3R and 3B, rebuilt from the ICNIRP 2013 eye limits), measurement Conditions 1 and 3";
 const A11 = "EN 60825-1:2014/A11:2021 (EU): the skin AEL through the corneal stop also caps Classes 1, 1M and 3R at " +
   "1250–1400 nm, 0.1 W from 0.35 s (K. Schulmeister, \"The European Amendment A11:2021 to EN 60825-1\", white paper, 2022)";
-
-/** E1 stopgap: Condition 1 outside 400–1400 nm isn't modelled. */
-const CONDITION1_WARNING = "Condition 1 (telescope viewing) not evaluated: outside 400–1400 nm it isn't modelled, and the beam " +
-  "is wider than the Condition 3 stop, so a telescope collects more of it and the class may be higher.";
 
 /** The class as a number, in the order of the standard's classes. */
 const RANK: Record<LaserClass, number> = { "1": 1, "1M": 2, "2": 3, "2M": 4, "3R": 5, "3B": 6, "4": 7 };
@@ -57,10 +53,6 @@ export default defineSchema({
     }
     const [c1, , c3R, c3B] = r.checks;
     const warnings: string[] = [];
-    if (opts.condition1 && condition1MayRaiseClass(wavelength, r.diameter3, opts)) warnings.push(CONDITION1_WARNING);
-    const no3R = "No Class 3R below 302.5 nm in this model (the Class 3R AELs start there): class3RMax is null.";
-    const has3R = classAels("3R", wavelength, opts).length > 0;
-    if (!has3R) warnings.push(no3R);
     if (eu.laserClass !== r.laserClass) {
       warnings.push(`In the EU (EN 60825-1:2014/A11:2021) this laser is Class ${eu.laserClass}, not ${r.laserClass}: the skin AEL ` +
         "caps Classes 1 and 3R at about 0.1 W at 1250–1400 nm, as Schulmeister's 2022 white paper describes A11 (unverified: " +
@@ -77,7 +69,6 @@ export default defineSchema({
         diameter3: r.diameter3,
       },
       warnings,
-      reasons: has3R ? {} : { class3RMax: no3R },
     };
   },
   checks: [

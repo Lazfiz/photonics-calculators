@@ -93,7 +93,7 @@ export default function EnclosureClassPage() {
           emission (IEC 60825-1:2014). Here that is the beam escaping through one opening, attenuated by a window or
           filter over it; the product class follows from the class limits for that beam: for the naked eye a stop
           100 mm away at 302.5 nm – 4 µm and at the opening elsewhere (7 mm at 400–1400 nm; the corneal stop in the
-          infrared, 1 mm in the UV), and for binoculars a 50 mm stop at 2 m (modelled at 400–1400 nm), over a 100 s
+          infrared, 1 mm in the UV), and for binoculars a larger stop at 2 m (50 mm at 400–1400 nm, 7 times the naked-eye stop elsewhere up to 4 µm), over a 100 s
           time base (30 000 s in the UV). A Class 1 product keeps the emission below the
           Class 1 limit in normal operation; panels that open onto the stronger beam need safety interlocks, or tools
           to remove them and warning labels (IEC 60825-1).

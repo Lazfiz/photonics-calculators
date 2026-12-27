@@ -67,7 +67,7 @@ export default defineSchema({
     const warnings: string[] = [];
     const reasons: Record<string, string> = {};
     if (missing.length > 0) {
-      const undefinedHere = `Not defined at this wavelength: ${missing.join(", ")} (Class 2 exists only at 400–700 nm, Class 3R from 302.5 nm).`;
+      const undefinedHere = `Not defined at this wavelength: ${missing.join(", ")} (Class 2 exists only at 400–700 nm).`;
       warnings.push(undefinedHere);
       // Each output of a class that does not exist here, and its A11 twin, names that warning (null reasons, #292).
       for (const c of CLASSES) {

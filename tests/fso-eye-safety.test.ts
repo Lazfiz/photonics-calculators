@@ -31,7 +31,8 @@ test("page default: 1550 nm, 100 mW, 10 mm, 0.5 mrad, 10 s", () => {
   assert.equal(nohd.limiting, "cornealIr");
   // Large-beam form √(8P/(πE) − a²)/φ of ANSI Z136.1 gives 24.87 m; averaging over the 3.5 mm aperture lowers it.
   assert.ok(nohd.distance < Math.sqrt((8 * P) / (Math.PI * E) - a * a) / phi);
-  assert.equal(classifyCw(lambda, P, { d: a, phi }).laserClass, "3R");
+  // A telescope at 2 m collects all of the 100 mW, above Class 3R's 48 mW (IEC 60825-1:2014, Table 10).
+  assert.equal(classifyCw(lambda, P, { d: a, phi }).laserClass, "3B");
   // Margin at 2 m: the largest power within the corneal limit at that beam diameter.
   const pMax = Math.min(...eyeLimits(lambda).map((l) => limitMaxPower(l, effectiveDiameterAt(beam, 2), t)));
   const d2 = Math.hypot(a, 2 * phi);

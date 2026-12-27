@@ -25,7 +25,7 @@
  *       α_max(τ) < α < 100 mrad; 1 from 100 mrad. α is the full subtense, not cut at α_max.
  *    c. Pulses of T_i or shorter: 1 for T ≤ 0.25 s; beyond, 5 n^−0.25 for more than 600 pulses (here min(1, 5 n^−0.25)).
  *       ICNIRP applies this in the visible only to intentional viewing, i.e. a T chosen above 0.25 s. IEC 60825-1:2014
- *       floors it at 0.4 (Schulmeister 2017); ICNIRP states no floor, so none here.
+ *       floors it at 0.4 (4.3 f and A.3); ICNIRP states no floor, so none here.
  *    Pulses closer than T_i also count as one (IEC 60825-1:2014 4.3 f; ANSI Z136.1 applies C_P to "pulses and pulse
  *    groups"): the k pulses that fit in T_i are one pulse of duration T_i and energy kQ, so the energy per pulse is
  *    C_P·G(T_i)/k with n the number of groups. ICNIRP counts single pulses, and below 10 ps G(T_i)/k can exceed G(τ)
