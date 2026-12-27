@@ -91,6 +91,10 @@ export const waveOptics: CalculatorEntry[] = [
       { citation: "Treacy E. B. (1969). Optical pulse compression with diffraction gratings. IEEE J. Quantum Electron. 5, 454–458.", url: "https://doi.org/10.1109/JQE.1969.1076303" },
       { citation: "Strickland D., Mourou G. (1985). Compression of amplified chirped optical pulses. Opt. Commun. 56, 219–221.", url: "https://doi.org/10.1016/0030-4018(85)90120-8" },
       { citation: "Diels J.-C., Rudolph W. (2006). Ultrashort Laser Pulse Phenomena, 2nd ed., ch. 1. Academic Press." },
+      {
+        citation: "Durst M. E., Turcios A., Laurence C., Moskovitz E. (2019). Dispersion compensation by a liquid lens (DisCoBALL). Appl. Opt. 58, 428. Measured widths of a stretched 111 fs pulse.",
+        url: "https://doi.org/10.1364/AO.58.000428",
+      },
     ],
   },
   {
@@ -354,6 +358,10 @@ export const waveOptics: CalculatorEntry[] = [
         citation: "Wenzel H., Kantner M., Radziunas M., Bandelow U. (2021). Semiconductor Laser Linewidth Theory Revisited. Appl. Sci. 11, 6004. Table I: group index 3.9.",
         url: "https://doi.org/10.3390/app11136004",
       },
+      {
+        citation: "Sun X. et al. (2025). Narrow-linewidth monolithic topological interface state extended laser with optical injection locking. Sci. Adv. 11, eady8963. Eq. (2): about 26 GHz at an injection ratio of 0.03.",
+        url: "https://doi.org/10.1126/sciadv.ady8963",
+      },
     ],
   },
   {
@@ -457,6 +465,10 @@ export const waveOptics: CalculatorEntry[] = [
       {
         citation: "Shoji I., Kondo T., Kitamoto A., Shirane M., Ito R. (1997). Absolute scale of second-order nonlinear-optical coefficients. J. Opt. Soc. Am. B 14, 2268. Table 10: congruent LiNbO₃ d₃₃ = 19.5 pm/V (SHG of 1.313 µm), 25.2 pm/V (1.064 µm); default d_eff = 2d₃₃/π.",
         url: "https://doi.org/10.1364/JOSAB.14.002268",
+      },
+      {
+        citation: "Zhang S. K. et al. (2000). Study on High Gain Broadband Optical Parametric Chirped Pulse Amplification. JAERI-Conf 2000-006. Measured gain of 6600 in 18 mm of BBO at 320 MW/cm².",
+        url: "https://www.osti.gov/etdeweb/servlets/purl/20133156",
       },
     ],
     keywords: ["OPA / OPO Design", "Parametric Amplification"],

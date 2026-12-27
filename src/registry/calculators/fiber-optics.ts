@@ -1043,6 +1043,10 @@ export const fiberOptics: CalculatorEntry[] = [
         citation: "Joyce W. B., DeLoach B. C. (1984). Alignment of Gaussian beams. Appl. Opt. 23, 4187. Combined offset, tilt, gap and waist mismatch.",
         url: "https://doi.org/10.1364/AO.23.004187",
       },
+      {
+        citation: "Chen N. et al. (2025). Design and Simulation of a Simple-Structure and High-Performance Plasmonic Polarization Filter Based on Gold Layers Deposited on Photonic Crystal Fiber. Micromachines 16, 1088. Mode fields of 2.34 and 10 µm: 7.06 dB.",
+        url: "https://doi.org/10.3390/mi16101088",
+      },
     ],
   },
   {

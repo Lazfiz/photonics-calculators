@@ -432,6 +432,10 @@ export const laserSafety: CalculatorEntry[] = [
         citation: "Anderson, R. R. & Parrish, J. A. (1983). Selective photothermolysis: precise microsurgery by selective absorption of pulsed radiation. Science 220, 524–527.",
         url: "https://doi.org/10.1126/science.6836297",
       },
+      {
+        citation: "Patil U. A. (2023). Application of Lasers in Vascular Anomalies. Indian J. Plast. Surg. 56, 395. Table 1: relaxation times of vessels of 10 to 300 µm.",
+        url: "https://doi.org/10.1055/s-0043-1775871",
+      },
     ],
   },
   {

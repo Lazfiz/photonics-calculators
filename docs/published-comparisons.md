@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**223 of 381** calculators that can be compared have been compared: 56 with a measurement and 167 with a published calculation or table. 158 are not compared yet. The other 34 are definitions or conversions and are left out.
+**233 of 381** calculators that can be compared have been compared: 59 with a measurement and 174 with a published calculation or table. 148 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -15,18 +15,18 @@ Every calculator, and whether one of its results has been compared with a value 
 
 | Category | Measurement | Published calculation | Not compared yet | Definition | Pages |
 |---|---|---|---|---|---|
-| laser-safety | 0 | 35 | 3 | 2 | 40 |
-| fiber-optics | 9 | 11 | 25 | 2 | 47 |
+| laser-safety | 0 | 36 | 2 | 2 | 40 |
+| fiber-optics | 9 | 12 | 24 | 2 | 47 |
 | thin-film | 1 | 12 | 30 | 2 | 45 |
 | imaging | 13 | 23 | 20 | 5 | 61 |
 | spectroscopy | 5 | 19 | 11 | 6 | 41 |
-| detectors | 7 | 18 | 27 | 2 | 54 |
+| detectors | 8 | 22 | 22 | 2 | 54 |
 | materials | 12 | 10 | 5 | 0 | 27 |
-| wave-optics | 5 | 14 | 14 | 4 | 37 |
+| wave-optics | 7 | 15 | 11 | 4 | 37 |
 | polarization | 4 | 7 | 11 | 11 | 33 |
 | free-space-comms | 0 | 14 | 12 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 56 | 167 | 158 | 34 | 415 |
+| all | 59 | 174 | 148 | 34 | 415 |
 
 ## laser-safety
 
@@ -53,7 +53,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/laser-safety/infrared-hazard` | published calculation | ICNIRP 2013, Table 5 (same eye limits as the MPE page) | laser-safety-eye-exposure-limits |
 | `/laser-safety/interlock-design` | published calculation | EU guide to Directive 2006/25/EC, section D.2, 0.38 µs at 500 mW; 0.18 µs here with the lower ICNIRP 2013 limit | published-examples |
 | `/laser-safety/lidar-safety` | published calculation | Di Girolamo et al. 2023, 240, 85 and 20 m; 265, 109 and 39 m here, from a different rule for how the beam grows | published-examples |
-| `/laser-safety/medical-laser-safety` | not compared yet | | |
+| `/laser-safety/medical-laser-safety` | published calculation | Indian J. Plast. Surg. 56, 395 (2023), vessels of 10 to 300 µm, 0.048 to 42.6 ms; 43.3 ms here at 300 µm | published-examples |
 | `/laser-safety/mpe` | published calculation | Nebraska laser safety guide, pp. 5–6; Trinity College Dublin guide, Annex 3; ICNIRP 2013, Table 5 | published-examples |
 | `/laser-safety/multiple-wavelength` | published calculation | Strzelecki et al. 2017, limits at 532, 808 and 1064 nm | published-examples |
 | `/laser-safety/nohd` | published calculation | Nebraska guide, pp. 7–8, 111.58 m; LaserPointerSafety.com examples | published-examples |
@@ -120,7 +120,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/fiber-optics/sbs-threshold` | measurement | White et al. 2012, 20 mW in 6 km; 10.7 mW here | published-examples |
 | `/fiber-optics/side-polished` | not compared yet | | |
 | `/fiber-optics/specialty-fiber` | not compared yet | | |
-| `/fiber-optics/splice-loss` | not compared yet | | |
+| `/fiber-optics/splice-loss` | published calculation | Micromachines 16, 1088 (2025), mode fields of 2.34 and 10 µm, 7.06 dB | published-examples |
 | `/fiber-optics/srs-threshold` | measurement | AuYeung and Yariv 1978, 70 W in 175 m | published-examples |
 | `/fiber-optics/v-number` | definition | definition of V | |
 | `/fiber-optics/wdm-coupler` | definition | ratios of the powers entered, in decibels | |
@@ -305,10 +305,10 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/cosmic-rays` | measurement | Nat. Commun. 16, 6428 (2025), silicon chip, one muon per 592 s; 1.03 here at the measured flux, 1.29 at the default | published-examples |
 | `/detectors/dark-current` | measurement | Sensors 23, 9109 (2023), doubles every 12.4 K; 8.3 K here for generation current | published-examples |
 | `/detectors/dark-noise-temperature` | measurement | Smith et al. 2004, HgCdTe from 79 to 99 K | published-examples |
-| `/detectors/detectivity` | not compared yet | | |
+| `/detectors/detectivity` | published calculation | Biosensors 16, 658 (2026), 4.7×10⁹ Jones; 4.78 here | published-examples |
 | `/detectors/electron-multiplying` | published calculation | Sci. Rep. 7, 1542 (2017), sCMOS ahead of an EMCCD above 7 photons per pixel | published-examples |
 | `/detectors/em-gain` | not compared yet | | |
-| `/detectors/excess-noise` | not compared yet | | |
+| `/detectors/excess-noise` | published calculation | Sensors 22, 924 (2022), Table 3, k from 0.04 to 0.5 | published-examples |
 | `/detectors/flicker-noise` | not compared yet | | |
 | `/detectors/gain-bandwidth` | definition | product of gain and bandwidth | |
 | `/detectors/gain-temperature` | not compared yet | | |
@@ -323,14 +323,14 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/photodiode-speed` | not compared yet | | |
 | `/detectors/photodiode-tia-noise` | published calculation | Gray Cancer Institute note, p. 3 | published-examples |
 | `/detectors/photon-counting` | published calculation | Biomol. Detect. Quantif. 17 (2019), 22159 counts with 19.4309 s of dead time, factor 1.0165 | published-examples |
-| `/detectors/photon-transfer` | not compared yet | | |
+| `/detectors/photon-transfer` | published calculation | IEEE Nucl. Sci. Symp. (2010), 31,300 e⁻ and 71.5 e⁻, 52.8 dB | published-examples |
 | `/detectors/pixel-crosstalk` | not compared yet | | |
 | `/detectors/pmt` | measurement | Tagg et al. 2005, noise factor 1.18; 1.48 here for equal stages, 1.18 with its own first stage | published-examples |
 | `/detectors/quantum-efficiency` | published calculation | Green 2008; Green and Keevers 1995, silicon absorption | detectors-silicon-qe |
 | `/detectors/readout-noise` | not compared yet | | |
 | `/detectors/reset-noise` | published calculation | Sensors 17, 2704 (2017), 1.34 fF, 14 electrons; 14.7 here at 300 K | published-examples |
 | `/detectors/responsivity` | published calculation | Hamamatsu SD-12 | published-examples |
-| `/detectors/saturation` | not compared yet | | |
+| `/detectors/saturation` | published calculation | Sensors 18, 203 (2018), 40,000 e⁻ and 1.1 e⁻, 91 dB | published-examples |
 | `/detectors/shot-noise` | published calculation | Willke et al. 1998, 50 mA | published-examples |
 | `/detectors/si-vs-ingaas` | not compared yet | | |
 | `/detectors/silicon-photodiode` | not compared yet | | |
@@ -339,7 +339,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/spad` | measurement | Otte et al. 2017, dark counts double every 5.3 °C; 5.24 °C here | detectors-spad |
 | `/detectors/spad-dead-time` | published calculation | Excelitas SPCM-AQRH (same dead-time law) | detectors-spad |
 | `/detectors/spectral-response` | published calculation | Green 2008 (same silicon data) | detectors-silicon-qe |
-| `/detectors/streak-camera` | not compared yet | | |
+| `/detectors/streak-camera` | measurement | UCRL-TR-208078 (2004), a 44 ps pulse read as 45, 54 and 93 ps; 45.4, 49.6 and 84.3 here | published-examples |
 | `/detectors/temporal-noise` | not compared yet | | |
 | `/detectors/thermal-noise` | published calculation | SR830 manual | published-examples |
 | `/detectors/uniformity` | not compared yet | | |
@@ -387,7 +387,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/wave-optics/bessel-beam` | published calculation | Neurophotonics 10, 035002 (2023), core radius 1.28 µm; 1.25 here | published-examples |
 | `/wave-optics/cavity-dumped` | definition | pulse energy is stored energy times the dumped share | |
 | `/wave-optics/cavity-mode-spacing` | published calculation | 7.32 m is 20.49 MHz | published-examples |
-| `/wave-optics/chirped-pulse` | not compared yet | | |
+| `/wave-optics/chirped-pulse` | measurement | Appl. Opt. 58, 428 (2019), 111 fs stretched to 2.41 ps; 122 fs and 2.57 ps here, as in its own calculation | published-examples |
 | `/wave-optics/difference-frequency` | measurement | Pu et al. 2007, KTP poling period of 46.1 µm; 45.0 µm here | published-examples |
 | `/wave-optics/diffraction-integral` | not compared yet | | |
 | `/wave-optics/diode-laser-resonator` | published calculation | Sci. Rep. 12, 5010 (2022), 1.99 mm cavity, facets of 0.346, mirror loss 5.33 cm⁻¹ | published-examples |
@@ -399,13 +399,13 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/wave-optics/gaussian-beam` | published calculation | RP Photonics, beam parameter product | api-schemas |
 | `/wave-optics/gires-tournois` | not compared yet | | |
 | `/wave-optics/hermite-gaussian` | definition | definition of the mode shapes | |
-| `/wave-optics/injection-locking` | not compared yet | | |
+| `/wave-optics/injection-locking` | published calculation | Sci. Adv. 11, eady8963 (2025), about 26 GHz; 26.5 here | published-examples |
 | `/wave-optics/kerr-lens` | published calculation | Sensors 23, 9163 (2023), critical power 1.761 MW in water and 0.917 MW in ethanol at 800 nm | published-examples |
 | `/wave-optics/m2-factor` | published calculation | Arbabi et al. 2015, 0.36° half angle | published-examples |
 | `/wave-optics/mode-locked-laser` | published calculation | Electron. Lett. 28, 1480 (1992), 0.6 pJ in 0.33 ps | published-examples |
 | `/wave-optics/mode-matching` | not compared yet | | |
 | `/wave-optics/optical-frequency-comb` | definition | line n is the offset plus n times the repetition rate | |
-| `/wave-optics/optical-parametric-amplifier` | not compared yet | | |
+| `/wave-optics/optical-parametric-amplifier` | measurement | JAERI-Conf 2000-006 (2000), 18 mm of BBO at 320 MW/cm², gain 6600 ± 10 %; 6080 here | published-examples |
 | `/wave-optics/optical-parametric-oscillator` | not compared yet | | |
 | `/wave-optics/optical-waveguide` | not compared yet | | |
 | `/wave-optics/q-switched-laser` | not compared yet | | |
