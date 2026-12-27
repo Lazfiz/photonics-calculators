@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import ChartPanel from "../../../components/chart-panel";
+import ChartPair from "../../../components/chart-pair";
 
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
@@ -75,7 +75,7 @@ export default function ApodizationComparisonPage() {
         <p className="text-legend-3">On the buttons: the highest sidelobe (dB) and the equivalent noise bandwidth N·Σw²/(Σw)² in bins (boxcar = 1), measured from these windows at N = 512. Window definitions: Harris, Proc. IEEE 66, 51 (1978); Nuttall, IEEE Trans. ASSP 29, 84 (1981).</p>
       </div>
 
-      <ChartPanel data={chartData} layout={{
+      <ChartPair data={chartData} layout={{
         paper_bgcolor: "#111827", plot_bgcolor: "#111827", font: { color: "#9ca3af" },
         grid: { rows: 1, columns: 2, pattern: "independent" },
         xaxis: { title: "Sample Point", gridcolor: "#374151", domain: [0, 0.47] },

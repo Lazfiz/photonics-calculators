@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import ChartPanel from "../../../components/chart-panel";
+import ChartPair from "../../../components/chart-pair";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import {
@@ -28,6 +28,8 @@ export default function FiberGyroscopePage() {
   const [sourcePowerRaw, setSourcePower] = useURLState("sourcePower", 10); // mW
   const [lossesRaw, setLosses] = useURLState("losses", 10); // dB, source to detector at the bias point
   const [qeRaw, setQe] = useURLState("qe", 1); // detector quantum efficiency
+  const [sourceNoiseRaw, setSourceNoise] = useURLState("sourceNoise", "shot");
+  const [sourceWidthRaw, setSourceWidth] = useURLState("sourceWidth", 40); // nm, FWHM
 
   const D_mm = clamp(coilDiameterRaw, 1, 1000);
   const L = clamp(fiberLengthRaw, 1, 10000);
@@ -36,10 +38,12 @@ export default function FiberGyroscopePage() {
   const P_mW = clamp(sourcePowerRaw, 0.001, 1000);
   const loss_dB = clamp(lossesRaw, 0, 60);
   const qe = clamp(qeRaw, 0.01, 1);
+  const broadband = sourceNoiseRaw === "broadband";
+  const width_nm = clamp(sourceWidthRaw, 1, 200);
 
   const calc = useMemo(() => {
-    return gyroSummary(L, D_mm * 1e-3, lambda_nm * 1e-9, nG, P_mW * 1e-3, loss_dB, qe);
-  }, [D_mm, L, lambda_nm, nG, P_mW, loss_dB, qe]);
+    return gyroSummary(L, D_mm * 1e-3, lambda_nm * 1e-9, nG, P_mW * 1e-3, loss_dB, qe, broadband ? width_nm * 1e-9 : undefined);
+  }, [D_mm, L, lambda_nm, nG, P_mW, loss_dB, qe, broadband, width_nm]);
 
   const chartData = useMemo(() => {
     // ARW against coil length at the same detected power (fibre loss lumped into the loss input).
@@ -49,7 +53,7 @@ export default function FiberGyroscopePage() {
     const sigma = calc.sigma;
     const arw = lengths.map(len =>
       angleRandomWalkDegPerRootHour(noiseEquivalentRate(sigma, sagnacScaleFactor(len, D_mm * 1e-3, lambda_nm * 1e-9))));
-    const rMax = Math.min(20, 1.2 * calc.maxRateDegS); // °/s, never far past the unambiguous range
+    const rMax = calc.maxRateDegS; // °/s, up to the end of the unambiguous range
     const rates = Array.from({ length: 101 }, (_, i) => (i * rMax) / 100);
     const phases = rates.map(r => (calc.S * r * Math.PI) / 180);
     return [
@@ -70,13 +74,23 @@ export default function FiberGyroscopePage() {
         <ValidatedNumberInput label="Source Power (mW)" value={sourcePowerRaw} onChange={setSourcePower} min={0.001} max={1000} step="any" />
         <ValidatedNumberInput label="Loss, Source to Detector at Bias (dB)" value={lossesRaw} onChange={setLosses} min={0} max={60} step="any" />
         <ValidatedNumberInput label="Detector Quantum Efficiency" value={qeRaw} onChange={setQe} min={0.01} max={1} step="any" />
+        <label className="space-y-1 text-sm text-legend">
+          Noise Included
+          <select value={broadband ? "broadband" : "shot"} onChange={(e) => setSourceNoise(e.target.value)} className="w-full rounded bg-raised border border-legend-3/35 px-3 py-2 text-legend">
+            <option value="shot">Shot noise only</option>
+            <option value="broadband">Shot noise and broadband source</option>
+          </select>
+        </label>
+        {broadband && (
+          <ValidatedNumberInput label="Source Spectral Width, FWHM (nm)" value={sourceWidthRaw} onChange={setSourceWidth} min={1} max={200} step="any" />
+        )}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4 mb-8">
         <Card label="Scale Factor S" value={`${calc.S.toPrecision(5)} s`} sub="Δφ per rad/s" tone="text-legend" />
-        <Card label="ARW (shot noise)" value={`${calc.arw.toExponential(3)} °/√h`} sub={`Allan N; one-sided rate ASD ${calc.rateDegH.toExponential(3)} (°/h)/√Hz`} tone="text-legend" />
+        <Card label={broadband ? "ARW (shot and source noise)" : "ARW (shot noise)"} value={`${calc.arw.toExponential(3)} °/√h`} sub={`Allan N; one-sided rate ASD ${calc.rateDegH.toExponential(3)} (°/h)/√Hz`} tone="text-legend" />
         <Card label="Earth-Rate Phase" value={`${calc.phaseEarth.toExponential(3)} rad`} sub="Ω_E = 15.04 °/h, axis at the pole" tone="text-legend" />
-        <Card label="Phase Noise σ_φ" value={`${(calc.sigma * 1e9).toPrecision(4)} nrad/√Hz`} sub={`P_d = ${(calc.Pd * 1e3).toPrecision(4)} mW at ±π/2 bias`} tone="text-legend" />
+        <Card label="Phase Noise σ_φ" value={`${(calc.sigma * 1e9).toPrecision(4)} nrad/√Hz`} sub={`P_d = ${(calc.Pd * 1e3).toPrecision(4)} mW at ±π/2 bias${broadband ? `; ${(calc.source * 1e9).toPrecision(4)} from the source` : ""}`} tone="text-legend" />
         <Card label="Transit Time" value={`${(calc.tau * 1e6).toPrecision(4)} µs`} sub="n_g·L/c" tone="text-legend" />
         <Card label="Proper Frequency" value={`${(calc.fp / 1e3).toPrecision(4)} kHz`} sub="1/(2τ): bias modulation" tone="text-legend" />
         <Card label="Max unambiguous rate" value={`${calc.maxRateDegS.toPrecision(4)} °/s`} sub="Sagnac phase reaches π/2: π/(2S)" tone="text-legend" />
@@ -88,19 +102,26 @@ export default function FiberGyroscopePage() {
         <div className="text-sm text-legend space-y-2 font-mono">
           <p>Sagnac phase: Δφ = S·Ω, S = 2πLD/(λc) (no dependence on the fibre index)</p>
           <p>Shot noise at ±π/2 bias: σ_φ = √(2hν/(η·P_d)) rad/√Hz, P_d = P_source·10^(−loss/10)</p>
+          <p>Broadband source: adds √(1/Δν) rad/√Hz in quadrature, Δν = cΔλ/λ²</p>
           <p>Rate noise (one-sided ASD): σ_Ω = σ_φ/S</p>
           <p>ARW (Allan, σ²(τ) = N²/τ): N [°/√h] = σ_Ω [(°/h)/√Hz] / (60·√2) (IEEE Std 952)</p>
           <p>Transit time τ = n_g·L/c; proper frequency f_p = 1/(2τ)</p>
         </div>
         <p className="text-xs text-legend-2 mt-3">
           The loss includes the 3 dB of the ±π/2 bias point, the coupler passes, the polarizer and splices.
-          Datasheets that divide the one-sided ASD by 60 alone quote an ARW √2 higher. Ideal shot-noise limit. Broadband sources add excess intensity noise, often the larger term: two
-          measured gyroscopes with 5 km of fibre had 12 and 22 times the noise given here (Jaroszewicz et al. 2019). The
+          Datasheets that divide the one-sided ASD by 60 alone quote an ARW √2 higher. The
           length trade-off with fibre attenuation is left to the loss input.
+        </p>
+        <p className="text-sm text-legend-2 mt-3">
+          A broadband source adds intensity noise that more power does not reduce, and it is often the larger term. With 5 km of
+          fibre and a source of 37.9 nm, two gyroscopes had 12 and 22 times the shot noise, but 1.5 and 5.2 times the noise with the
+          source included (Jaroszewicz et al. 2019). A source can also be quieter than 1/Δν: after a saturated optical amplifier,
+          15 % of this noise amplitude was left (Miranda et al. 2023). Not included: thermal noise of the fibre, electronics,
+          backscatter and drift.
         </p>
       </div>
 
-      <ChartPanel data={chartData} layout={{
+      <ChartPair data={chartData} layout={{
         paper_bgcolor: "transparent", plot_bgcolor: "transparent",
         font: { color: "#9ca3af" },
         xaxis: { title: "Fiber Length (m)", gridcolor: "#374151", domain: [0, 0.45], type: "log" },

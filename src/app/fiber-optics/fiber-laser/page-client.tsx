@@ -1,6 +1,6 @@
 "use client";
 
-import ChartPanel from "../../../components/chart-panel";
+import ChartPair from "../../../components/chart-pair";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import { rigrodOutput } from "../../../physics/fiber-optics/doped-fiber-gain";
@@ -127,7 +127,7 @@ export default function FiberLaserCalculator() {
         </p>
       </div>
 
-      <ChartPanel data={calc.data} layout={{
+      <ChartPair data={calc.data} layout={{
         paper_bgcolor: "transparent", plot_bgcolor: "transparent",
         font: { color: "#9ca3af" },
         xaxis: { title: "Pump Power (W)", gridcolor: "#374151", domain: [0, 0.45] },

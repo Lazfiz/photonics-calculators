@@ -455,7 +455,7 @@ export const fiberOptics: CalculatorEntry[] = [
     title: "Fiber Optic Gyroscope (FOG)",
     description: "Sagnac scale factor, shot-noise angle random walk, Earth-rate phase, transit time and proper frequency of an interferometric fiber optic gyroscope.",
     tier: "textbook",
-    modelNote: "Ideal reciprocal I-FOG at the ±π/2 bias point, shot-noise limit only (no source excess noise, backscatter or Kerr bias): two measured gyroscopes with 5 km of fibre and a broadband source had 12 and 22 times this noise (Jaroszewicz et al. 2019). ARW is the Allan N: one-sided rate ASD/√2.",
+    modelNote: "Ideal reciprocal I-FOG at the ±π/2 bias point, shot noise, and on request the intensity noise 1/Δν of a broadband source. No thermal noise of the fibre, backscatter or Kerr bias: two measured gyroscopes with 5 km of fibre had 12 and 22 times the shot noise and 1.5 and 5.2 times the noise with the source included (Jaroszewicz et al. 2019). ARW is the Allan N: one-sided rate ASD/√2.",
     references: [
       {
         citation: "Arditty H. J., Lefèvre H. C. (1981). Sagnac effect in fiber gyroscopes. Opt. Lett. 6, 401. Δφ = 2πLDΩ/(λc), independent of the index.",
@@ -467,6 +467,10 @@ export const fiberOptics: CalculatorEntry[] = [
       {
         citation: "IEEE Std 952-1997. Specification format guide and test procedure for single-axis interferometric fiber optic gyros. Annex C: angle random walk from the Allan variance.",
         url: "https://doi.org/10.1109/IEEESTD.1998.86153",
+      },
+      {
+        citation: "Miranda M., Takei N., Miyazawa Y., Kozuma M. (2023). Multi-harmonic modulation in a fiber-optic gyroscope. Sensors 23, 4442. Relative intensity noise 1/Δν of a broadband source.",
+        url: "https://doi.org/10.3390/s23094442",
       },
     ],
   },

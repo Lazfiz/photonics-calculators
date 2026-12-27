@@ -17,33 +17,38 @@ export default defineSchema({
       options: [
         { value: "disk", label: "Uniform disk (Soumpasis 1983)" },
         { value: "gaussian", label: "Gaussian beam (Axelrod 1976)" },
+        { value: "spread", label: "Confocal microscope, spread during the bleach (Kang 2012)" },
       ],
       default: "disk",
     },
   ],
   inputs: [
-    { key: "w0", label: "Bleach disk radius or beam 1/e² radius w", unit: "µm", toSI: 1e-6, siUnit: "m", default: 1, min: 0.1, max: 50 },
+    { key: "w0", label: "Bleach disk radius or beam 1/e² radius w (confocal: the radius set, r_n)", unit: "µm", toSI: 1e-6, siUnit: "m", default: 1, min: 0.1, max: 50 },
+    { key: "spreadRadius", label: "1/e² radius r_e in the first image after the bleach (confocal only)", unit: "µm", toSI: 1e-6, siUnit: "m", default: 2, min: 0.1, max: 50 },
     { key: "tauHalf", label: "Half-recovery time τ½", unit: "s", toSI: 1, siUnit: "s", default: 2, min: 0.001, max: 10000 },
     { key: "mobileFrac", label: "Mobile fraction", unit: "", toSI: 1, siUnit: "", default: 0.7, min: 0, max: 1 },
-    { key: "postBleach", label: "Post-bleach intensity F(0)/F_i (disk only)", unit: "", toSI: 1, siUnit: "", default: 0.3, min: 0, max: 0.99 },
+    { key: "postBleach", label: "Post-bleach intensity F(0)/F_i (disk and confocal)", unit: "", toSI: 1, siUnit: "", default: 0.3, min: 0, max: 0.99 },
     { key: "bleachK", label: "Bleach depth K (Gaussian only)", unit: "", toSI: 1, siUnit: "", default: 1, min: 0.01, max: 20 },
   ],
   outputs: [
     { key: "diffusionCoefficient", label: "Diffusion coefficient D", unit: "µm²/s", toSI: 1e-12, siUnit: "m²/s" },
     { key: "gamma", label: "γ = τ½/τ_D", unit: "", toSI: 1, siUnit: "" },
-    { key: "diffusionTime", label: "Diffusion time τ_D = w²/(4D)", unit: "s", toSI: 1, siUnit: "s" },
+    { key: "diffusionTime", label: "Diffusion time τ_D = w²/(4D), or r_e²/(4D)", unit: "s", toSI: 1, siUnit: "s" },
     { key: "postBleachOut", label: "Post-bleach F(0)/F_i", unit: "", toSI: 1, siUnit: "" },
     { key: "plateau", label: "Plateau F(∞)/F_i", unit: "", toSI: 1, siUnit: "" },
     { key: "immobile", label: "Immobile fraction", unit: "%", toSI: 0.01, siUnit: "" },
   ],
-  compute({ model, w0, tauHalf, mobileFrac, postBleach, bleachK }) {
+  compute({ model, w0, spreadRadius, tauHalf, mobileFrac, postBleach, bleachK }) {
     const r = frapSummary({
-      model: model === "gaussian" ? "gaussian" : "disk", w: w0, tHalf: tauHalf, mobile: mobileFrac, postBleach, bleachK,
+      model: model === "gaussian" || model === "spread" ? model : "disk", w: w0, spreadRadius, tHalf: tauHalf, mobile: mobileFrac, postBleach, bleachK,
     });
     return {
       values: {
         diffusionCoefficient: r.D, gamma: r.gamma, diffusionTime: r.tauD, postBleachOut: r.F0, plateau: r.plateau, immobile: r.immobile,
       },
+      ...(model === "spread" && spreadRadius < w0
+        ? { warnings: ["The radius after the bleach, r_e, cannot be smaller than the radius set, r_n."] }
+        : {}),
     };
   },
   checks: [

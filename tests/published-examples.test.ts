@@ -805,18 +805,34 @@ test("beat length: Wu et al., Sensors 20, 4772 (2020), 4.74 mm from two Bragg pe
   near(run("/fiber-optics/birefringence-fiber", { ellipticity: 1, stressB: B * 1e4, wavelength }).beatLength, 4.74, 0.005, "mm");
 });
 
-test("fibre gyroscope: Jaroszewicz et al., Sensors 19, 2699 (2019), measured noise 22 and 12 times the shot noise", () => {
+test("fibre gyroscope: Jaroszewicz et al., Sensors 19, 2699 (2019), measured noise against shot and source noise", () => {
   // doi 10.3390/s19122699, Table 1 (optical table): 8.66·10⁻⁸ and 2.45·10⁻⁸ rad/√s with 5 km of fibre in a loop of 0.1075 m radius,
-  // 1313.1 nm, 10 mW, losses of 24.68 and 19.02 dB. The page has shot noise only.
-  const noise = (losses: number) => run("/fiber-optics/fiber-gyroscope", {
-    coilDiameter: 215, fiberLength: 5000, wavelength: 1313.1, sourcePower: 10, losses,
+  // 1313.1 nm, 37.9 nm wide, 10 mW, losses of 24.68 and 19.02 dB.
+  const arw = (losses: number, sourceNoise: string) => (run("/fiber-optics/fiber-gyroscope", {
+    coilDiameter: 215, fiberLength: 5000, wavelength: 1313.1, sourcePower: 10, losses, sourceNoise, sourceWidth: 37.9,
+  }).arw * Math.PI) / 180 / 60;
+  near(8.66e-8 / arw(24.68, "shot"), 22.3, 0.1, "measured/shot noise, first unit");
+  near(2.45e-8 / arw(19.02, "shot"), 12.1, 0.1, "measured/shot noise, second unit");
+  near(8.66e-8 / arw(24.68, "broadband"), 5.24, 0.01, "measured/calculated with source noise, first unit");
+  near(2.45e-8 / arw(19.02, "broadband"), 1.52, 0.01, "measured/calculated with source noise, second unit");
+});
+
+test("source noise of a fibre gyroscope: Miranda et al., Sensors 23, 4442 (2023), Table 2, 8.09 µ°/√h; 8.28 here", () => {
+  // doi 10.3390/s23094442. 4920 m on a radius of 115 mm, 1544 nm, 52 nm wide; 0.15 of the noise amplitude is left after an amplifier.
+  // They modulate with a sine of depth 2.53, not at ±π/2: noise² ∝ 4⟨I² sin²⟩ and signal 2⟨I' sin⟩, with I = (1 + cos(φ sin t))/2.
+  const r = run("/fiber-optics/fiber-gyroscope", {
+    coilDiameter: 230, fiberLength: 4920, wavelength: 1544, sourceNoise: "broadband", sourceWidth: 52,
   });
-  const arw = (losses: number) => (noise(losses).arw * Math.PI) / 180 / 60;
-  near(8.66e-8 / arw(24.68), 22.3, 0.1, "measured/calculated, first unit");
-  near(2.45e-8 / arw(19.02), 12.1, 0.1, "measured/calculated, second unit");
-  // The intensity noise of the source, 1/Δν with Δν from its 37.9 nm of bandwidth, is 1.6·10⁻⁸ rad/√s: 43 % of the second unit's noise power.
-  const bandwidth = (299792458 * 37.9e-9) / 1313.1e-9 ** 2;
-  near((1e8 * Math.sqrt(1 / bandwidth / 2)) / noise(19.02).scaleFactor, 1.6, 0.05, "source noise, 10⁻⁸ rad/√s");
+  const n = 2000, depth = 2.53;
+  let noise = 0, signal = 0;
+  for (let i = 0; i < n; i++) {
+    const s = Math.sin((2 * Math.PI * i) / n);
+    noise += (2 * ((1 + Math.cos(depth * s)) / 2) ** 2 * s * s) / n;
+    signal += (Math.sin(depth * s) * s) / n;
+  }
+  const sine = Math.sqrt(noise) / (signal / Math.SQRT2);
+  const sourceArw = r.arw * (r.sourcePhaseNoise / r.phaseNoise);
+  near(0.15 * sine * sourceArw * 1e6, 8.28, 0.01, "µ°/√h; 8.09 printed, 8.5 ± 0.2 measured with all noise");
 });
 
 test("FRAP in cells: Kang et al., Traffic 13, 1589 (2012), Table 4: the nominal radius gives 4 to 24 times too little", () => {
@@ -830,8 +846,8 @@ test("FRAP in cells: Kang et al., Traffic 13, 1589 (2012), Table 4: the nominal 
     const page = (w0: number) => run("/imaging/frap", { w0, tauHalf }).diffusionCoefficient;
     near(D / page(1.1), nominal, 0.1, `${name}, measured/calculated, nominal radius`);
     near(page(re) / D, spread, 0.02, `${name}, calculated/measured, spread radius`);
-    // Their rule (r_e² + r_n²)/(8τ½) lies between the two.
-    near((re ** 2 + 1.1 ** 2) / (8 * tauHalf) / D, 1, 0.11, `${name}, their rule/fit`);
+    const confocal = run("/imaging/frap", { model: "spread", w0: 1.1, spreadRadius: re, tauHalf }).diffusionCoefficient;
+    near(confocal / D, 1, 0.11, `${name}, confocal model/fit`);
   }
 });
 
