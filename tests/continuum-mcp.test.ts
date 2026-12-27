@@ -203,6 +203,24 @@ test("Continuum MCP: ZBLAN has a Raman response, which moves a strong pulse to t
   assert.ok(on - off > 10 && on - off < 25, `strongest pulse at ${on} nm with Raman, ${off} nm without`);
 });
 
+test("Continuum MCP: the highly nonlinear fibre has its maker's values, and assumptions are told from unverified sources", async () => {
+  // Lightera (formerly OFS), Standard Highly-Non-Linear Optical Fiber: slope 0.019 ps/(nm²·km), 11.5 /(W·km), 0.8 dB/km
+  const fibre = (await call("get_fibre", { id: "hnlf-1550", wavelength_m: 1.55e-6 })).structuredContent as {
+    gamma_per_W_m: number; loss_dB_per_km: number; zero_dispersion_nm: number[]; sources_unverified: number; sources_assumed: number;
+    dispersion_curve: { wavelength_nm: number; D_ps_per_nm_km: number }[];
+  };
+  assert.ok(Math.abs(fibre.gamma_per_W_m - 0.0115) < 1e-9 && fibre.loss_dB_per_km === 0.8, `γ ${fibre.gamma_per_W_m}, loss ${fibre.loss_dB_per_km}`);
+  const curve = fibre.dispersion_curve;
+  const [first, last] = [curve[0], curve[curve.length - 1]];
+  const slope = (last.D_ps_per_nm_km - first.D_ps_per_nm_km) / (last.wavelength_nm - first.wavelength_nm);
+  assert.ok(Math.abs(slope - 0.019) < 1e-5, `slope ${slope}`);
+  assert.ok(Math.abs(fibre.zero_dispersion_nm[0] - 1550) < 0.1, `zero dispersion at ${fibre.zero_dispersion_nm} nm`);
+  assert.deepEqual([fibre.sources_unverified, fibre.sources_assumed], [0, 2]);
+  const presets = (await call("list_presets", {})).structuredContent.presets as { id: string; unverified_parameters: number; assumed_parameters: number }[];
+  const trapping = presets.find((x) => x.id === "soliton-trapping")!;
+  assert.deepEqual([trapping.unverified_parameters, trapping.assumed_parameters], [2, 2]);
+});
+
 test("Continuum MCP: validation cases of its SPEC §3 pass in the vendored build", async () => {
   const report = await call("get_validation_report", { cases: ["3.1", "3.7"] });
   assert.notEqual(report.isError, true, report.content[0].text);
