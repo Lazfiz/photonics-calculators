@@ -1,5 +1,10 @@
 import type { CalculatorEntry } from "../types";
 
+// Published ANSI Z136.1 calculations for an eye held still let the retinal thermal limit fall as t^-0.25 past 10 s, where
+// ICNIRP's stays level (tests/published-examples.test.ts: Schwarz et al. 2016, Ramírez-Ramírez et al. 2026).
+const STILL_EYE = " Beyond 10 s the retinal thermal limit assumes normal eye movement; for an eye held still at an instrument it is " +
+  "lower (published ANSI Z136.1 calculations: for a small source about 1.8 times at 100 s and 5 times at 2 h).";
+
 export const laserSafety: CalculatorEntry[] = [
   {
     slug: "ael-limits",
@@ -176,7 +181,7 @@ export const laserSafety: CalculatorEntry[] = [
     description: "Which part of the eye limits a laser exposure (180 nm–1 mm): largest safe power on ICNIRP 2013 retinal and corneal limits, image size, cornea-to-retina gain.",
     lede: "Which part of the eye limits a laser exposure from 180 nm to 1 mm: the largest safe power under the ICNIRP 2013 retinal and corneal limits, the retinal image size and the cornea-to-retina gain.",
     tier: "textbook",
-    modelNote: "Limits: ICNIRP 2013, point source (exact). Retinal image: a 17 mm eye focusing a TEM₀₀ beam to 4λf/(πd), at least 25.5 µm (α_min); no absorption in the eye. Pulse trains not covered.",
+    modelNote: "Limits: ICNIRP 2013, point source (exact). Retinal image: a 17 mm eye focusing a TEM₀₀ beam to 4λf/(πd), at least 25.5 µm (α_min); no absorption in the eye. Pulse trains not covered." + STILL_EYE,
     references: [
       {
         citation: "ICNIRP (2013). Guidelines on limits of exposure to laser radiation of wavelengths between 180 nm and 1,000 µm. Health Phys. 105(3), 271–295. Tables 2, 3, 5 and 8.",
@@ -254,7 +259,7 @@ export const laserSafety: CalculatorEntry[] = [
     description: "Calculate the maximum safe exposure time for a CW laser beam based on MPE limits.",
     keywords: ["Maximum Exposure Duration"],
     tier: "exact",
-    modelNote: "ICNIRP point-source eye limits (180 nm – 1 mm, 1 ns – 30 ks) for a CW round TEM₀₀ beam centred on the averaging aperture (its peak if under 1 mm (1/e) on the cornea below 0.35 s, ICNIRP Table 5 note c). Not modelled: extended sources, pulses.",
+    modelNote: "ICNIRP point-source eye limits (180 nm – 1 mm, 1 ns – 30 ks) for a CW round TEM₀₀ beam centred on the averaging aperture (its peak if under 1 mm (1/e) on the cornea below 0.35 s, ICNIRP Table 5 note c). Not modelled: extended sources, pulses." + STILL_EYE,
     references: [
       {
         citation: "ICNIRP (2013). Guidelines on limits of exposure to laser radiation of wavelengths between 180 nm and 1,000 µm. Health Phys. 105(3), 271–295. Tables 3, 5, 7 and 8.",
@@ -272,7 +277,7 @@ export const laserSafety: CalculatorEntry[] = [
     lede: "ICNIRP 2013 extended-source correction C_E (C₆ in IEC 60825-1), α_max and T₂, and the retinal thermal limit of a source larger than 1.5 mrad against a point source.",
     keywords: ["Extended Source Correction (C₆)"],
     tier: "exact",
-    modelNote: "ICNIRP 2013 C_E with γ = α_max, the time-dependent α_max and T₂, on the retinal thermal limit (400–1400 nm). Not modelled: the photochemical field of view and the radiance limits.",
+    modelNote: "ICNIRP 2013 C_E with γ = α_max, the time-dependent α_max and T₂, on the retinal thermal limit (400–1400 nm). Not modelled: the photochemical field of view and the radiance limits." + STILL_EYE,
     references: [
       {
         citation: "ICNIRP (2013). Guidelines on limits of exposure to laser radiation of wavelengths between 180 nm and 1,000 µm. Health Phys. 105(3), 271–295. Tables 2, 3, 4 and 5.",
@@ -361,7 +366,7 @@ export const laserSafety: CalculatorEntry[] = [
     lede: "ICNIRP 2013 eye exposure limits at any wavelength from 180 nm to 1 mm: corneal, anterior-eye and retinal limits with their apertures, and the largest safe power for an exposure time.",
     keywords: ["Corneal Exposure Limits", "IR Corneal Exposure", "Infrared Thermal Limits", "Infrared Hazard Calculator"],
     tier: "exact",
-    modelNote: "ICNIRP 2013 point-source eye limits (180 nm – 1 mm, 1 ns – 30 ks) for a round TEM₀₀ beam centred on each averaging aperture (its peak if under 1 mm (1/e) on the cornea below 0.35 s, ICNIRP Table 5 note c). Not modelled: pulse trains, extended sources.",
+    modelNote: "ICNIRP 2013 point-source eye limits (180 nm – 1 mm, 1 ns – 30 ks) for a round TEM₀₀ beam centred on each averaging aperture (its peak if under 1 mm (1/e) on the cornea below 0.35 s, ICNIRP Table 5 note c). Not modelled: pulse trains, extended sources." + STILL_EYE,
     references: [
       {
         citation: "ICNIRP (2013). Guidelines on limits of exposure to laser radiation of wavelengths between 180 nm and 1,000 µm. Health Phys. 105(3), 271–295. Tables 3, 5, 7 and 8.",
@@ -434,7 +439,7 @@ export const laserSafety: CalculatorEntry[] = [
     keywords: ["maximum permissible exposure"],
     priority: 92,
     tier: "exact",
-    modelNote: "ICNIRP 2013 point-source eye limits (180 nm – 1 mm, 1 ns – 30 ks) and their apertures, for one exposure of duration t; the power fills the aperture (a beam under 1 mm (1/e) on the cornea below 0.35 s is held to its peak, ICNIRP Table 5 note c). Not modelled: pulse trains, extended sources, skin.",
+    modelNote: "ICNIRP 2013 point-source eye limits (180 nm – 1 mm, 1 ns – 30 ks) and their apertures, for one exposure of duration t; the power fills the aperture (a beam under 1 mm (1/e) on the cornea below 0.35 s is held to its peak, ICNIRP Table 5 note c). Not modelled: pulse trains, extended sources, skin." + STILL_EYE,
     references: [
       {
         citation: "ICNIRP (2013). Guidelines on limits of exposure to laser radiation of wavelengths between 180 nm and 1,000 µm. Health Phys. 105(3), 271–295. Tables 3, 5 and 8.",
@@ -452,7 +457,7 @@ export const laserSafety: CalculatorEntry[] = [
     description: "Eye MPE for a laser with several wavelengths on the ICNIRP 2013 limits: lines absorbed in the same tissue add; retina and cornea count separately.",
     lede: "Eye exposure to a beam with several wavelengths on the ICNIRP 2013 limits: lines absorbed in the same tissue add, while the retina and the cornea count independently.",
     tier: "exact",
-    modelNote: "ICNIRP 2013 eye limits per line (point source, averaged over each aperture or, under 1 mm (1/e) on the cornea below 0.35 s, the peak (Table 5 note c), exposures up to t); shares add per tissue (retina; cornea and lens) as on p. 279. Not modelled: skin, pulses, lines of different beam size.",
+    modelNote: "ICNIRP 2013 eye limits per line (point source, averaged over each aperture or, under 1 mm (1/e) on the cornea below 0.35 s, the peak (Table 5 note c), exposures up to t); shares add per tissue (retina; cornea and lens) as on p. 279. Not modelled: skin, pulses, lines of different beam size." + STILL_EYE,
     references: [
       {
         citation: "ICNIRP (2013). Guidelines on limits of exposure to laser radiation of wavelengths between 180 nm and 1,000 µm. Health Phys. 105(3), 271–295. p. 279 (multiple wavelengths), Tables 5 and 8.",
@@ -555,7 +560,7 @@ export const laserSafety: CalculatorEntry[] = [
     lede: "Eye exposure limit of a pulse train, 180 nm to 1 mm: the three repetitive-pulse rules, which one binds, and the eyewear OD needed.",
     keywords: ["Multiple Pulse Correction", "PRF Correction Factor", "repetitive pulse MPE", "C_P correction factor"],
     tier: "exact",
-    modelNote: "ICNIRP 2013 repetitive-pulse rules 1–3 (C_P with T_i grouping) on the eye limits, sub-ns rows included; regular train, round Gaussian beam over each aperture. Not modelled: bursts, scanning, skin.",
+    modelNote: "ICNIRP 2013 repetitive-pulse rules 1–3 (C_P with T_i grouping) on the eye limits, sub-ns rows included; regular train, round Gaussian beam over each aperture. Not modelled: bursts, scanning, skin." + STILL_EYE,
     references: [
       {
         citation: "ICNIRP (2013). Guidelines on limits of exposure to laser radiation of wavelengths between 180 nm and 1,000 µm. Health Phys. 105(3), 271–295. Repetitive pulse exposures (p. 287), Tables 4, 5 and 8.",
@@ -594,7 +599,7 @@ export const laserSafety: CalculatorEntry[] = [
     description: "Retinal image size and irradiance of a directly viewed laser beam from its wavelength, power, diameter and the pupil, against the ICNIRP 2013 retinal limits.",
     lede: "Retinal image size and irradiance of a laser beam viewed directly, from its wavelength, power, diameter and the pupil, compared with the ICNIRP 2013 retinal limits.",
     tier: "textbook",
-    modelNote: "A 17 mm eye focusing a TEM₀₀ beam to 4λf/(πd), at least 25.5 µm (α_min); retinal irradiance before absorption. Limits: ICNIRP 2013 retinal and anterior-segment, point source, 400–1400 nm.",
+    modelNote: "A 17 mm eye focusing a TEM₀₀ beam to 4λf/(πd), at least 25.5 µm (α_min); retinal irradiance before absorption. Limits: ICNIRP 2013 retinal and anterior-segment, point source, 400–1400 nm." + STILL_EYE,
     references: [
       {
         citation: "ICNIRP (2013). Guidelines on limits of exposure to laser radiation of wavelengths between 180 nm and 1,000 µm. Health Phys. 105(3), 271–295. Tables 2, 3, 5 and 8.",
@@ -686,7 +691,7 @@ export const laserSafety: CalculatorEntry[] = [
     lede: "The two ICNIRP 2013 retinal limits at 400–600 nm against exposure time, for a point or an extended source, and the time from which the blue-light (photochemical) limit governs.",
     keywords: ["Thermal vs Photochemical MPE"],
     tier: "exact",
-    modelNote: "ICNIRP 2013 retinal thermal (with C_E and T₂) and photochemical limits, 400–600 nm, as corneal exposure over 7 mm. The photochemical field of view of an extended source is not applied.",
+    modelNote: "ICNIRP 2013 retinal thermal (with C_E and T₂) and photochemical limits, 400–600 nm, as corneal exposure over 7 mm. The photochemical field of view of an extended source is not applied." + STILL_EYE,
     references: [
       {
         citation: "ICNIRP (2013). Guidelines on limits of exposure to laser radiation of wavelengths between 180 nm and 1,000 µm. Health Phys. 105(3), 271–295. Tables 2, 3, 4 and 5.",
@@ -700,7 +705,7 @@ export const laserSafety: CalculatorEntry[] = [
     description: "Eye safety of femtosecond and picosecond lasers (ICNIRP 2013): sub-ns single-pulse limits, the average-power rule for MHz trains, eyewear OD and NOHD.",
     lede: "Eye safety of femtosecond and picosecond lasers on the ICNIRP 2013 limits: sub-ns single-pulse limits, the average-power rule that governs MHz trains, eyewear OD and NOHD.",
     tier: "textbook",
-    modelNote: "ICNIRP 2013 repetitive-pulse rules with the sub-ns rows (1 mJ/m² from 100 fs to 10 ps; the cornea and the 700–1400 nm anterior segment below 10 % of their 1 ns limits, p. 287); round Gaussian beam over each aperture, NOHD with √(a² + (rφ)²). Not modelled: bursts, harmonics, eyewear saturation.",
+    modelNote: "ICNIRP 2013 repetitive-pulse rules with the sub-ns rows (1 mJ/m² from 100 fs to 10 ps; the cornea and the 700–1400 nm anterior segment below 10 % of their 1 ns limits, p. 287); round Gaussian beam over each aperture, NOHD with √(a² + (rφ)²). Not modelled: bursts, harmonics, eyewear saturation." + STILL_EYE,
     references: [
       {
         citation: "ICNIRP (2013). Guidelines on limits of exposure to laser radiation of wavelengths between 180 nm and 1,000 µm. Health Phys. 105(3), 271–295. Repetitive pulse exposures (p. 287), Tables 4, 5 and 8.",

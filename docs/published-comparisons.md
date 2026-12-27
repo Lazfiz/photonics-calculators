@@ -1,0 +1,499 @@
+# Calculators compared with published values
+
+Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
+
+**160 of 381** calculators that can be compared have been compared: 33 with a measurement and 127 with a published calculation or table. 221 are not compared yet. The other 34 are definitions or conversions and are left out.
+
+## What the words mean
+
+- **measurement**: a result, or the function that gives it, is compared with a measured value.
+- **published calculation**: the same with a worked example, a table of values, a data sheet or a standard.
+- **not compared yet**: tested by hand calculation, limits or a second method only. Inputs copied from a source do not count, and neither does a formula worked out again by us.
+- **definition**: the page applies a definition or converts units, so a comparison would test arithmetic only.
+
+"Compared" does not mean "agrees". Where the two differ, the row gives both numbers. "Same … as" means the comparison was made on another page that uses the same function or data. One comparison covers one case, not the whole range of a page. For laser safety it is a check of the calculation, never a clearance for use.
+
+| Category | Measurement | Published calculation | Not compared yet | Definition | Pages |
+|---|---|---|---|---|---|
+| laser-safety | 0 | 25 | 13 | 2 | 40 |
+| fiber-optics | 6 | 7 | 32 | 2 | 47 |
+| thin-film | 1 | 11 | 31 | 2 | 45 |
+| imaging | 1 | 17 | 38 | 5 | 61 |
+| spectroscopy | 3 | 15 | 17 | 6 | 41 |
+| detectors | 5 | 13 | 34 | 2 | 54 |
+| materials | 12 | 9 | 6 | 0 | 27 |
+| wave-optics | 3 | 10 | 20 | 4 | 37 |
+| polarization | 2 | 4 | 16 | 11 | 33 |
+| free-space-comms | 0 | 12 | 14 | 0 | 26 |
+| spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
+| all | 33 | 127 | 221 | 34 | 415 |
+
+## laser-safety
+
+| Page | Status | Source or reason | Test file |
+|---|---|---|---|
+| `/laser-safety/ael-limits` | published calculation | IEC 60825-1 values in Vollmerhausen 2013, 28 and 5.7 µJ at 975 nm; printed 308 nm limit | published-examples |
+| `/laser-safety/ansi-iec-comparison` | published calculation | Trinity College Dublin guide, Annex 3 (same eye limits) | published-examples |
+| `/laser-safety/atmospheric-attenuation` | published calculation | Kim et al. 2001 (same visibility law as the fog page) | api-schemas |
+| `/laser-safety/aversion-response` | published calculation | ICNIRP 2013, Table 5, 1 mW for 0.25 s | laser-safety-eye-exposure-limits |
+| `/laser-safety/beam-diameter-conversion` | definition | converts between beam width definitions | |
+| `/laser-safety/beam-expander` | definition | width times magnification, divergence over magnification | |
+| `/laser-safety/blue-light-hazard` | published calculation | ICNIRP 2013 (incoherent), Table 2; IEC 62471 risk groups | laser-safety-hazard-weighting |
+| `/laser-safety/classification` | published calculation | Ostrin and Schill 2024, 0.385 mW at 654 nm; Vollmerhausen 2013, 1.38 mW at 975 nm | published-examples |
+| `/laser-safety/corneal-vs-retinal` | not compared yet | | |
+| `/laser-safety/diffuse-reflection` | published calculation | Nebraska guide, pp. 7–8, 250 mW at 693 nm | published-examples |
+| `/laser-safety/diode-laser-safety` | not compared yet | | |
+| `/laser-safety/enclosure-class` | not compared yet | | |
+| `/laser-safety/exposure-duration` | published calculation | Schwarz et al. 2016, 0.4 and about 6 s | published-examples |
+| `/laser-safety/extended-source` | published calculation | Schwarz et al. 2016, Table 3; 1.9 times higher here at 300 s, for a moving eye | published-examples |
+| `/laser-safety/eye-safe-wavelength` | not compared yet | | |
+| `/laser-safety/fiber-laser-safety` | not compared yet | | |
+| `/laser-safety/green-laser-pointer` | not compared yet | | |
+| `/laser-safety/industrial-laser-safety` | not compared yet | | |
+| `/laser-safety/infrared-hazard` | published calculation | ICNIRP 2013, Table 5 (same eye limits as the MPE page) | laser-safety-eye-exposure-limits |
+| `/laser-safety/interlock-design` | not compared yet | | |
+| `/laser-safety/lidar-safety` | published calculation | Di Girolamo et al. 2023, 240, 85 and 20 m; 265, 109 and 39 m here, from a different rule for how the beam grows | published-examples |
+| `/laser-safety/medical-laser-safety` | not compared yet | | |
+| `/laser-safety/mpe` | published calculation | Nebraska laser safety guide, pp. 5–6; Trinity College Dublin guide, Annex 3; ICNIRP 2013, Table 5 | published-examples |
+| `/laser-safety/multiple-wavelength` | published calculation | Strzelecki et al. 2017, limits at 532, 808 and 1064 nm | published-examples |
+| `/laser-safety/nohd` | published calculation | Nebraska guide, pp. 7–8, 111.58 m; LaserPointerSafety.com examples | published-examples |
+| `/laser-safety/od-requirements` | published calculation | OSHA Technical Manual, intrabeam optical density | api-schemas |
+| `/laser-safety/optical-density` | published calculation | Nebraska guide, p. 10, density 2.4 | published-examples |
+| `/laser-safety/peak-power` | published calculation | Electron. Lett. 28, 1480 (1992), 1.9 W | published-examples |
+| `/laser-safety/power-density` | published calculation | Trinity College Dublin guide, p. 47, 8·10⁵ W/m² | published-examples |
+| `/laser-safety/pulsed-mpe` | published calculation | Nebraska guide, p. 6, one 0.8 ns pulse at 500 nm; ICNIRP 2013, Table 5 energies through 7 mm | published-examples |
+| `/laser-safety/research-lab-safety` | not compared yet | | |
+| `/laser-safety/retinal-hazard` | published calculation | Ostrin and Schill 2024, irradiance behind 2 and 7 mm pupils | published-examples |
+| `/laser-safety/retinal-image-size` | not compared yet | | |
+| `/laser-safety/scanning-mpe` | not compared yet | | |
+| `/laser-safety/skin-mpe` | published calculation | ICNIRP 2013, Table 7 | api-schemas |
+| `/laser-safety/thermal-lens-hazard` | not compared yet | | |
+| `/laser-safety/thermal-vs-photochemical` | published calculation | ICNIRP 2013, Table 4, crossover time | laser-safety-eye-exposure-limits |
+| `/laser-safety/ultrafast-laser-safety` | published calculation | Ramírez-Ramírez et al. 2026; the average limit is 5 times higher here at 7200 s, for a moving eye | published-examples |
+| `/laser-safety/uv-exposure` | published calculation | ICNIRP 2004, Table 1 | laser-safety-hazard-weighting |
+| `/laser-safety/uv-hazard` | published calculation | ICNIRP 2004, Table 1 | laser-safety-hazard-weighting |
+
+## fiber-optics
+
+| Page | Status | Source or reason | Test file |
+|---|---|---|---|
+| `/fiber-optics/attenuation` | measurement | Humbach et al. 1996, OH bands | fiber-silica-attenuation |
+| `/fiber-optics/bend-insensitive` | not compared yet | | |
+| `/fiber-optics/birefringence-fiber` | not compared yet | | |
+| `/fiber-optics/chromatic-dispersion` | measurement | Peral et al. 1998, −20 ps²/km at 1.54 µm | published-examples |
+| `/fiber-optics/connector-insertion-loss` | not compared yet | | |
+| `/fiber-optics/connector-return-loss` | not compared yet | | |
+| `/fiber-optics/coupling-efficiency` | not compared yet | | |
+| `/fiber-optics/d-shaped-fiber` | not compared yet | | |
+| `/fiber-optics/dispersion-comp` | not compared yet | | |
+| `/fiber-optics/dispersion-map` | not compared yet | | |
+| `/fiber-optics/dispersion-shifted` | not compared yet | | |
+| `/fiber-optics/fiber-amplifier` | not compared yet | | |
+| `/fiber-optics/fiber-bandwidth` | not compared yet | | |
+| `/fiber-optics/fiber-bragg-grating` | not compared yet | | |
+| `/fiber-optics/fiber-bragg-grating-sensor` | measurement | Chah et al. 2016, 1.20 pm/µε; 1.264 here | fiber-bragg-grating |
+| `/fiber-optics/fiber-bundle` | not compared yet | | |
+| `/fiber-optics/fiber-characterization` | measurement | Liang et al. 2005, etched fibre, 71.2 nm per unit index; 12 % higher here | published-examples |
+| `/fiber-optics/fiber-coupler` | not compared yet | | |
+| `/fiber-optics/fiber-delay-line` | published calculation | Dawson et al. 1992, 18.2 kHz | published-examples |
+| `/fiber-optics/fiber-gyroscope` | not compared yet | | |
+| `/fiber-optics/fiber-laser` | not compared yet | | |
+| `/fiber-optics/fiber-loop-mirror` | not compared yet | | |
+| `/fiber-optics/fiber-optic-sensor` | not compared yet | | |
+| `/fiber-optics/fiber-taper` | published calculation | Birks and Li 1992 | fiber-taper |
+| `/fiber-optics/link-budget` | published calculation | Fiber Optic Association, loss budget example | api-schemas |
+| `/fiber-optics/low-water-peak` | published calculation | Humbach et al. 1996, Tables 2 and 3 | fiber-silica-attenuation |
+| `/fiber-optics/macro-bending-loss` | not compared yet | | |
+| `/fiber-optics/micro-bend` | not compared yet | | |
+| `/fiber-optics/mode-coupling` | not compared yet | | |
+| `/fiber-optics/mode-field-diameter` | not compared yet | | |
+| `/fiber-optics/multi-core` | not compared yet | | |
+| `/fiber-optics/nonlinear-effects` | published calculation | Agrawal, about 1 mW in 20 km | fiber-nonlinear |
+| `/fiber-optics/nonzero-dispersion` | not compared yet | | |
+| `/fiber-optics/otdr-analysis` | published calculation | Corning SMF-28 Ultra, −82 dB | fiber-otdr |
+| `/fiber-optics/photonic-crystal` | published calculation | Saitoh et al. 2005; Rahmani et al. 2019; NKT LMA-5 | fiber-photonic-crystal |
+| `/fiber-optics/polarization-controller` | not compared yet | | |
+| `/fiber-optics/polarization-maintaining` | not compared yet | | |
+| `/fiber-optics/polarization-mode-dispersion` | not compared yet | | |
+| `/fiber-optics/pump-combiner` | not compared yet | | |
+| `/fiber-optics/rare-earth-doped` | not compared yet | | |
+| `/fiber-optics/sbs-threshold` | measurement | White et al. 2012, 20 mW in 6 km; 10.7 mW here | published-examples |
+| `/fiber-optics/side-polished` | not compared yet | | |
+| `/fiber-optics/specialty-fiber` | not compared yet | | |
+| `/fiber-optics/splice-loss` | not compared yet | | |
+| `/fiber-optics/srs-threshold` | measurement | AuYeung and Yariv 1978, 70 W in 175 m | published-examples |
+| `/fiber-optics/v-number` | definition | definition of V | |
+| `/fiber-optics/wdm-coupler` | definition | ratios of the powers entered, in decibels | |
+
+## thin-film
+
+| Page | Status | Source or reason | Test file |
+|---|---|---|---|
+| `/thin-film/adhesion-testing` | not compared yet | | |
+| `/thin-film/amplitude-splitting` | definition | sum of two waves | |
+| `/thin-film/angle-shift` | not compared yet | | |
+| `/thin-film/angle-tuning` | not compared yet | | |
+| `/thin-film/anti-fog` | not compared yet | | |
+| `/thin-film/bandpass-filter` | not compared yet | | |
+| `/thin-film/beamsplitter` | not compared yet | | |
+| `/thin-film/bragg-reflector` | published calculation | Wyant, multilayer notes, §8.3 | api-schemas |
+| `/thin-film/coating-stress` | not compared yet | | |
+| `/thin-film/cold-mirror` | not compared yet | | |
+| `/thin-film/dichroic` | not compared yet | | |
+| `/thin-film/dielectric-high-reflector` | measurement | Hood et al. 2001; Agresti et al. 2006, 16.20 and 235.46 ppm | published-examples |
+| `/thin-film/dielectric-stack` | published calculation | Wyant, multilayer notes, §8.3 (same stack calculation) | api-schemas |
+| `/thin-film/double-layer-ar` | published calculation | Defrance et al. 2018, Table 1, 216 and 122 µm | published-examples |
+| `/thin-film/dual-band-ar` | not compared yet | | |
+| `/thin-film/edge-filter` | not compared yet | | |
+| `/thin-film/ellipsometry-measurement` | published calculation | Archer 1968, fig. 13, quoted by a second source | quoted-textbook-values |
+| `/thin-film/emissivity-control` | not compared yet | | |
+| `/thin-film/enhanced-aluminum` | not compared yet | | |
+| `/thin-film/environmental-stability` | not compared yet | | |
+| `/thin-film/fabry-perot-filter` | published calculation | Peterson and Yariv 1966, finesse of 30 | published-examples |
+| `/thin-film/gradient-index` | not compared yet | | |
+| `/thin-film/hard-coating` | not compared yet | | |
+| `/thin-film/heat-mirror` | not compared yet | | |
+| `/thin-film/interference-conditions` | definition | path difference in wavelengths | |
+| `/thin-film/ion-assisted-deposition` | not compared yet | | |
+| `/thin-film/ir-blocking` | not compared yet | | |
+| `/thin-film/metal-dielectric` | not compared yet | | |
+| `/thin-film/narrow-bandpass` | not compared yet | | |
+| `/thin-film/notch-filter` | not compared yet | | |
+| `/thin-film/partial-reflector` | published calculation | coating on silicon, 30 % uncoated and 2 % coated | published-examples |
+| `/thin-film/phase-shift-coating` | not compared yet | | |
+| `/thin-film/plasma-deposition` | published calculation | Lieberman and Lichtenberg, Table 3.3 and the argon example | thin-film-plasma-global-model |
+| `/thin-film/protected-silver` | not compared yet | | |
+| `/thin-film/quarter-wave` | published calculation | coating on silicon, 54 µm at 0.85 THz | published-examples |
+| `/thin-film/single-ar` | published calculation | Willey 2016 | api-schemas |
+| `/thin-film/solar-protection` | not compared yet | | |
+| `/thin-film/spectrophotometry` | not compared yet | | |
+| `/thin-film/sputtering-deposition` | published calculation | Westwood 1978, Fig. 5, 13.9 cm | thin-film-sputtering |
+| `/thin-film/stress-measurement` | not compared yet | | |
+| `/thin-film/thermal-evaporation` | published calculation | vapour pressures, Alcock et al. data | thin-film-thermal-evaporation |
+| `/thin-film/uv-blocking` | not compared yet | | |
+| `/thin-film/wavelength-separation` | not compared yet | | |
+| `/thin-film/wedge-film` | not compared yet | | |
+| `/thin-film/wide-bandpass` | not compared yet | | |
+
+## imaging
+
+| Page | Status | Source or reason | Test file |
+|---|---|---|---|
+| `/imaging/3d-reconstruction` | not compared yet | | |
+| `/imaging/adaptive-optics` | published calculation | Noll 1976, Table IV | imaging-ao-speckle |
+| `/imaging/afocal` | definition | ratio of two focal lengths | |
+| `/imaging/airy-disk` | published calculation | Born and Wolf, §8.5.2 | api-schemas |
+| `/imaging/cleared-tissue` | not compared yet | | |
+| `/imaging/coherent-raman` | published calculation | 535 and 853 nm are 105 and 7070 cm⁻¹ from 532 nm | published-examples |
+| `/imaging/computational-imaging` | not compared yet | | |
+| `/imaging/computer-generated-holography` | not compared yet | | |
+| `/imaging/confocal-pin-hole` | not compared yet | | |
+| `/imaging/confocal-resolution` | published calculation | Wilhelm, Carl Zeiss | api-schemas |
+| `/imaging/contrast-methods` | not compared yet | | |
+| `/imaging/deconvolution` | not compared yet | | |
+| `/imaging/denoising-algorithms` | not compared yet | | |
+| `/imaging/digital-holography` | not compared yet | | |
+| `/imaging/dof` | published calculation | Liang and Yang 2022, 0.65 µm at NA 0.95 | published-examples |
+| `/imaging/dynamic-range` | not compared yet | | |
+| `/imaging/expansion-microscopy` | not compared yet | | |
+| `/imaging/fcs` | not compared yet | | |
+| `/imaging/fluorescence-spectra` | published calculation | FPbase, peaks and overlap | imaging-fluorophores-unmixing |
+| `/imaging/fov-calculator` | definition | sensor size over magnification or focal length | |
+| `/imaging/frap` | not compared yet | | |
+| `/imaging/hyperspectral-microscopy` | not compared yet | | |
+| `/imaging/illumination` | not compared yet | | |
+| `/imaging/image-distance` | published calculation | OpenStax College Physics 2e, §25.6 | api-schemas |
+| `/imaging/light-field` | published calculation | Levoy et al. 2006, Table 1 | imaging-light-field |
+| `/imaging/light-sheet` | not compared yet | | |
+| `/imaging/low-coherence` | not compared yet | | |
+| `/imaging/magnification` | definition | ratio of image and object distances | |
+| `/imaging/mtf` | not compared yet | | |
+| `/imaging/multiphoton-depth` | not compared yet | | |
+| `/imaging/na-fnumber` | definition | conversion between numerical aperture and f-number | |
+| `/imaging/optical-coherence` | not compared yet | | |
+| `/imaging/optical-power` | published calculation | Gullstrand eye, 58.64 D | imaging-gaussian-optics |
+| `/imaging/optical-sectioning-thickness` | not compared yet | | |
+| `/imaging/palm-storm` | not compared yet | | |
+| `/imaging/photoacoustic` | published calculation | Appl. Opt. 36, 136 (1997), Tables 1 and 2 | published-examples |
+| `/imaging/pixel-fov` | published calculation | telescope fields of 1.24° and 1.5″ | published-examples |
+| `/imaging/plenoptic-camera` | not compared yet | | |
+| `/imaging/psf-calculator` | published calculation | Zhang et al. 2012, 0.43 µm at NA 0.63 | published-examples |
+| `/imaging/pupil-matching` | definition | ratio of two pupil diameters | |
+| `/imaging/registration` | not compared yet | | |
+| `/imaging/resolution` | published calculation | Zhang et al. 2012; Zheng et al. 2013 | published-examples |
+| `/imaging/second-harmonic-generation` | not compared yet | | |
+| `/imaging/sensor-cmos` | not compared yet | | |
+| `/imaging/shack-hartmann` | not compared yet | | |
+| `/imaging/signal-to-noise` | measurement | Kulas et al. 2012, read noise falls as 1/√N to about 16 reads | published-examples |
+| `/imaging/simultaneous-multicolor` | not compared yet | | |
+| `/imaging/speckle-imaging` | not compared yet | | |
+| `/imaging/spectral-unmixing` | published calculation | MATLAB lsqnonneg example | imaging-fluorophores-unmixing |
+| `/imaging/spinning-disk` | published calculation | Tanaami et al. 2002, 1 frame per ms | imaging-confocal |
+| `/imaging/stimulated-raman-microscopy` | not compared yet | | |
+| `/imaging/stitching` | not compared yet | | |
+| `/imaging/strehl-ratio` | published calculation | Palomar adaptive optics, exp(−σ²) | published-examples |
+| `/imaging/structured-illumination` | not compared yet | | |
+| `/imaging/sum-frequency-microscopy` | not compared yet | | |
+| `/imaging/super-resolution` | not compared yet | | |
+| `/imaging/telecentricity` | not compared yet | | |
+| `/imaging/third-harmonic-microscopy` | not compared yet | | |
+| `/imaging/three-photon-microscopy` | not compared yet | | |
+| `/imaging/tirf` | not compared yet | | |
+| `/imaging/two-photon-microscopy` | published calculation | Zipfel et al. 2003, 0.113 µm³ | imaging-multiphoton-focus |
+
+## spectroscopy
+
+| Page | Status | Source or reason | Test file |
+|---|---|---|---|
+| `/spectroscopy/absorption-cross-section` | definition | absorption coefficient over number density | |
+| `/spectroscopy/absorption-depth` | published calculation | Green 2008, silicon; published water values | spectroscopy-depths |
+| `/spectroscopy/apodization-comparison` | published calculation | Harris 1978, Table I; Nuttall 1981 | spectroscopy-apodization-comparison |
+| `/spectroscopy/blackbody` | published calculation | Incropera and DeWitt, blackbody functions | api-schemas |
+| `/spectroscopy/cavity-ring-down` | measurement | Rempe et al. 1992, 8.2 µs; Hood et al. 2001; Anderson et al. | published-examples |
+| `/spectroscopy/conc-mirror` | not compared yet | | |
+| `/spectroscopy/dispersive-element` | not compared yet | | |
+| `/spectroscopy/dual-comb-spectroscopy` | published calculation | Suh et al. 2016 | published-examples |
+| `/spectroscopy/electron-spectroscopy` | published calculation | NIST SRD 71 example | spectroscopy-molecular |
+| `/spectroscopy/etalon-fsr` | measurement | PIKE Application Note 0501, 6 fringes in a 0.0539 mm cell; Hood et al. 2001 | published-examples |
+| `/spectroscopy/fluorescence-lifetime` | published calculation | Durrell et al. 2012, yield of 0.27 | published-examples |
+| `/spectroscopy/fluorescence-quantum-yield` | definition | ratio of rates or of signals, by definition | |
+| `/spectroscopy/fourier-transform` | published calculation | Harris 1978, Table I, scalloping loss | spectroscopy-ftir |
+| `/spectroscopy/ftir-resolution` | published calculation | Herres and Gronholz, pp. 9–10; Griffiths and de Haseth | published-examples |
+| `/spectroscopy/grating-efficiency` | published calculation | Proc. SPIE 5492 (2004), Bragg angles | published-examples |
+| `/spectroscopy/infrared-spectroscopy` | published calculation | Bruker guide, p. 14, HCl and CO | published-examples |
+| `/spectroscopy/jacquinot` | not compared yet | | |
+| `/spectroscopy/lambert-beer-law` | definition | definition of absorbance | |
+| `/spectroscopy/libs-analysis` | not compared yet | | |
+| `/spectroscopy/michelson-interferometer` | not compared yet | | |
+| `/spectroscopy/microwave-spectroscopy` | published calculation | NIST and JPL, carbon monoxide lines | spectroscopy-molecular |
+| `/spectroscopy/near-infrared` | published calculation | Segelstein 1981, water absorption | api-schemas |
+| `/spectroscopy/optical-density` | definition | definition of optical density | |
+| `/spectroscopy/optical-path-length` | definition | index times length | |
+| `/spectroscopy/penetration-depth` | not compared yet | | |
+| `/spectroscopy/phase-correction` | not compared yet | | |
+| `/spectroscopy/pump-probe` | not compared yet | | |
+| `/spectroscopy/raman-shift` | published calculation | 1576 cm⁻¹ is 887 nm with 1031.2 nm | published-examples |
+| `/spectroscopy/spectral-calibration` | not compared yet | | |
+| `/spectroscopy/spectral-deconvolution` | not compared yet | | |
+| `/spectroscopy/spectral-line-broadening` | published calculation | Libbrecht and Libbrecht 2006, 0.31 GHz | published-examples |
+| `/spectroscopy/spectral-range` | not compared yet | | |
+| `/spectroscopy/spectral-resolution` | not compared yet | | |
+| `/spectroscopy/stokes-shift` | definition | difference of two wavenumbers | |
+| `/spectroscopy/stray-light` | not compared yet | | |
+| `/spectroscopy/sum-frequency-gen` | not compared yet | | |
+| `/spectroscopy/surface-enhanced-raman` | not compared yet | | |
+| `/spectroscopy/terahertz-spectroscopy` | measurement | Liebe et al. 1991, Table I, water at 100 and 264 GHz | spectroscopy-molecular |
+| `/spectroscopy/time-resolved` | not compared yet | | |
+| `/spectroscopy/two-dimensional` | not compared yet | | |
+| `/spectroscopy/wavenumber-converter` | published calculation | NIST CODATA 2022 | api-schemas |
+
+## detectors
+
+| Page | Status | Source or reason | Test file |
+|---|---|---|---|
+| `/detectors/afterpulsing` | not compared yet | | |
+| `/detectors/amplifier-noise` | not compared yet | | |
+| `/detectors/antiblooming` | not compared yet | | |
+| `/detectors/avalanche-gain` | not compared yet | | |
+| `/detectors/back-illumination` | not compared yet | | |
+| `/detectors/bandwidth` | not compared yet | | |
+| `/detectors/boxcar-integrator` | not compared yet | | |
+| `/detectors/capacitance` | not compared yet | | |
+| `/detectors/ccd-vs-cmos` | not compared yet | | |
+| `/detectors/channel-photomultiplier` | not compared yet | | |
+| `/detectors/cooling-benefit` | measurement | Greffe et al. 2021, silicon from 240 to 200 K falls 84 times; 414 times here | published-examples |
+| `/detectors/cosmic-rays` | not compared yet | | |
+| `/detectors/dark-current` | not compared yet | | |
+| `/detectors/dark-noise-temperature` | measurement | Smith et al. 2004, HgCdTe from 79 to 99 K | published-examples |
+| `/detectors/detectivity` | not compared yet | | |
+| `/detectors/electron-multiplying` | not compared yet | | |
+| `/detectors/em-gain` | not compared yet | | |
+| `/detectors/excess-noise` | not compared yet | | |
+| `/detectors/flicker-noise` | not compared yet | | |
+| `/detectors/gain-bandwidth` | definition | product of gain and bandwidth | |
+| `/detectors/gain-temperature` | not compared yet | | |
+| `/detectors/geiger-mode-avalanche` | measurement | Otte et al. 2017 (same dark-count law) | detectors-spad |
+| `/detectors/ingaas-parameters` | published calculation | Hamamatsu SD-12, cut-off at 1.7 µm | published-examples |
+| `/detectors/intensified-ccd` | not compared yet | | |
+| `/detectors/linear-mode-avalanche` | published calculation | Gray Cancer Institute note, p. 3 | published-examples |
+| `/detectors/lockin-amplifier` | published calculation | SR830 manual | published-examples |
+| `/detectors/microchannel-plate` | not compared yet | | |
+| `/detectors/modulation-transfer` | not compared yet | | |
+| `/detectors/nep` | published calculation | Gray Cancer Institute note, p. 3 | published-examples |
+| `/detectors/photodiode-speed` | not compared yet | | |
+| `/detectors/photodiode-tia-noise` | published calculation | Gray Cancer Institute note, p. 3 | published-examples |
+| `/detectors/photon-counting` | not compared yet | | |
+| `/detectors/photon-transfer` | not compared yet | | |
+| `/detectors/pixel-crosstalk` | not compared yet | | |
+| `/detectors/pmt` | measurement | Tagg et al. 2005, noise factor 1.18; 1.48 here | published-examples |
+| `/detectors/quantum-efficiency` | published calculation | Green 2008; Green and Keevers 1995, silicon absorption | detectors-silicon-qe |
+| `/detectors/readout-noise` | not compared yet | | |
+| `/detectors/reset-noise` | not compared yet | | |
+| `/detectors/responsivity` | published calculation | Hamamatsu SD-12 | published-examples |
+| `/detectors/saturation` | not compared yet | | |
+| `/detectors/shot-noise` | published calculation | Willke et al. 1998, 50 mA | published-examples |
+| `/detectors/si-vs-ingaas` | not compared yet | | |
+| `/detectors/silicon-photodiode` | not compared yet | | |
+| `/detectors/single-photon-counting-module` | published calculation | Excelitas SPCM-AQRH, correction of 1.02 at 1 Mc/s | detectors-spad |
+| `/detectors/sndr` | definition | sum of noise and distortion powers, and bits from decibels | |
+| `/detectors/spad` | measurement | Otte et al. 2017, dark counts double every 5.3 °C; 5.24 °C here | detectors-spad |
+| `/detectors/spad-dead-time` | published calculation | Excelitas SPCM-AQRH (same dead-time law) | detectors-spad |
+| `/detectors/spectral-response` | published calculation | Green 2008 (same silicon data) | detectors-silicon-qe |
+| `/detectors/streak-camera` | not compared yet | | |
+| `/detectors/temporal-noise` | not compared yet | | |
+| `/detectors/thermal-noise` | published calculation | SR830 manual | published-examples |
+| `/detectors/uniformity` | not compared yet | | |
+| `/detectors/vacuum-photodiode` | not compared yet | | |
+| `/detectors/well-capacity` | published calculation | Chandler et al. 1990, Eq. 5 | published-examples |
+
+## materials
+
+| Page | Status | Source or reason | Test file |
+|---|---|---|---|
+| `/materials/acousto-optic` | published calculation | Yariv 1973, eq. 94, 20 W/cm² | published-examples |
+| `/materials/birefringent-crystals` | published calculation | Hecht, Table 8.1, quartz, calcite and rutile | polarization-uniaxial |
+| `/materials/brillouin-scattering` | measurement | Li et al. 2017, 10.872 GHz; 11.15 GHz here | published-examples |
+| `/materials/chromatic-dispersion` | published calculation | SCHOTT catalogue, N-BK7 | api-schemas |
+| `/materials/color-centers` | published calculation | Doherty et al. 2013 | api-schemas |
+| `/materials/crystal-properties` | measurement | quartz rotation, Lowry and Coode-Adams, 21.72 °/mm | materials-crystals |
+| `/materials/damage-threshold` | measurement | Li et al. 2023, silicon, 24.84 J/cm² at 500 ns from 5.63 J/cm² at 26 ns; 24.69 here | published-examples |
+| `/materials/diamond-optics` | measurement | Shi et al. 2021, 71 % through a window at 8–12 µm; 71.5 % here | published-examples |
+| `/materials/electro-optic` | published calculation | Yariv 1973, eq. 73, GaAs half-wave voltage | published-examples |
+| `/materials/heat-capacity` | measurement | Desai 1986, silicon from 200 to 1000 K; NIST-JANAF tables | materials-thermal-damage |
+| `/materials/infrared-glass` | measurement | Rodney et al. 1958, As₂S₃; Rodney 1955, CsI | materials-windows |
+| `/materials/magneto-optic` | measurement | Tran et al. 2024, fused silica, 310 ± 3 °/(T·m) | materials-field-effects |
+| `/materials/nonlinear-crystals` | not compared yet | | |
+| `/materials/nonlinear-index` | published calculation | Dubietis et al. 2017, Table 1; Agrawal | api-schemas |
+| `/materials/optical-glass-catalog` | published calculation | SCHOTT catalogue (same index data as the dispersion page) | api-schemas |
+| `/materials/photoelastic` | not compared yet | | |
+| `/materials/photorefractive` | not compared yet | | |
+| `/materials/polymer-optics` | measurement | Sultanova et al., indices within ±0.001 | materials-polymer-optics |
+| `/materials/radiation-damage` | not compared yet | | |
+| `/materials/raman-scattering` | not compared yet | | |
+| `/materials/rare-earth-absorption` | measurement | Le Gouët et al. 2020, holmium fibre, 425 ± 5 dB/m | materials-dopant-absorption |
+| `/materials/semiconductor-bandgap` | measurement | Seshadri et al. 2006, InGaAs cut-off at 140 K | published-examples |
+| `/materials/thermal-conductivity-optics` | measurement | Peterson and Yariv 1966, 11 ± 2 fringes for 33 °C | published-examples |
+| `/materials/thermal-expansion` | not compared yet | | |
+| `/materials/transparency-range` | published calculation | Bruker guide, p. 8, index and reflection loss at 5 µm | published-examples |
+| `/materials/two-photon-absorption` | measurement | Beyer et al. 2005; Bristow et al., silicon, 2.1 ± 0.4 cm/GW | published-examples |
+| `/materials/x-ray-optics` | published calculation | CXRO index calculator | api-schemas |
+
+## wave-optics
+
+| Page | Status | Source or reason | Test file |
+|---|---|---|---|
+| `/wave-optics/abcd-matrix` | definition | matrix product | |
+| `/wave-optics/attosecond-pulse` | not compared yet | | |
+| `/wave-optics/bessel-beam` | not compared yet | | |
+| `/wave-optics/cavity-dumped` | definition | pulse energy is stored energy times the dumped share | |
+| `/wave-optics/cavity-mode-spacing` | published calculation | 7.32 m is 20.49 MHz | published-examples |
+| `/wave-optics/chirped-pulse` | not compared yet | | |
+| `/wave-optics/difference-frequency` | measurement | Pu et al. 2007, KTP poling period of 46.1 µm; 45.0 µm here | published-examples |
+| `/wave-optics/diffraction-integral` | not compared yet | | |
+| `/wave-optics/diode-laser-resonator` | not compared yet | | |
+| `/wave-optics/dye-laser-resonator` | not compared yet | | |
+| `/wave-optics/filamentation` | measurement | Giuliano et al. 1972, 0.51 to 1.23 MW in sapphire | published-examples |
+| `/wave-optics/four-wave-mixing` | not compared yet | | |
+| `/wave-optics/free-electron-laser` | published calculation | Huang and Kim 2007, Table I; Xie 1995, Table 1 | wave-optics-pulsed |
+| `/wave-optics/gas-laser-resonator` | published calculation | Akutsu et al. 2023, waist of 2.3887 mm | published-examples |
+| `/wave-optics/gaussian-beam` | published calculation | RP Photonics, beam parameter product | api-schemas |
+| `/wave-optics/gires-tournois` | not compared yet | | |
+| `/wave-optics/hermite-gaussian` | definition | definition of the mode shapes | |
+| `/wave-optics/injection-locking` | not compared yet | | |
+| `/wave-optics/kerr-lens` | not compared yet | | |
+| `/wave-optics/m2-factor` | published calculation | Arbabi et al. 2015, 0.36° half angle | published-examples |
+| `/wave-optics/mode-locked-laser` | published calculation | Electron. Lett. 28, 1480 (1992), 0.6 pJ in 0.33 ps | published-examples |
+| `/wave-optics/mode-matching` | not compared yet | | |
+| `/wave-optics/optical-frequency-comb` | definition | line n is the offset plus n times the repetition rate | |
+| `/wave-optics/optical-parametric-amplifier` | not compared yet | | |
+| `/wave-optics/optical-parametric-oscillator` | not compared yet | | |
+| `/wave-optics/optical-waveguide` | not compared yet | | |
+| `/wave-optics/q-switched-laser` | not compared yet | | |
+| `/wave-optics/ring-cavity` | published calculation | Willke et al. 1998, 42 cm is 713 MHz | published-examples |
+| `/wave-optics/self-phase-modulation` | not compared yet | | |
+| `/wave-optics/slab-laser` | not compared yet | | |
+| `/wave-optics/slow-light` | measurement | Poon et al. 2006, 110 to 140 ps in 12 rings | published-examples |
+| `/wave-optics/solid-state-laser-resonator` | not compared yet | | |
+| `/wave-optics/soliton` | published calculation | Tsang and Psaltis 2003, 67 W | published-examples |
+| `/wave-optics/spatial-filter` | not compared yet | | |
+| `/wave-optics/sum-frequency` | published calculation | 792 nm with 1584 nm gives 528 nm | published-examples |
+| `/wave-optics/supercontinuum` | published calculation | Dudley et al. 2006, 835 nm fibre case | wave-optics-solitons |
+| `/wave-optics/thin-disk-laser` | not compared yet | | |
+
+## polarization
+
+| Page | Status | Source or reason | Test file |
+|---|---|---|---|
+| `/polarization/birefringence` | published calculation | Hecht, Table 8.1 (same crystal data) | polarization-uniaxial |
+| `/polarization/birefringence-imaging` | not compared yet | | |
+| `/polarization/birefringent-polarizer` | not compared yet | | |
+| `/polarization/brewster-polarizer` | published calculation | OpenStax College Physics 2e, §27.8 | api-schemas |
+| `/polarization/circular-dichroism` | definition | unit conversion between absorbance difference and ellipticity | |
+| `/polarization/conoscopic` | not compared yet | | |
+| `/polarization/degree-polarization` | definition | ratio of Stokes parameters | |
+| `/polarization/depolarization` | not compared yet | | |
+| `/polarization/dichroic-polarizer` | not compared yet | | |
+| `/polarization/double-refraction` | not compared yet | | |
+| `/polarization/fresnel-polarization` | measurement | Hanot et al. 2007, ZnSe rhomb, 88.8 ± 1.5° | published-examples |
+| `/polarization/glans-prism` | not compared yet | | |
+| `/polarization/jones-calculus` | definition | matrix product | |
+| `/polarization/jones-chain` | definition | matrix product | |
+| `/polarization/liquid-crystal-polarizer` | not compared yet | | |
+| `/polarization/microscope-polarizer` | not compared yet | | |
+| `/polarization/mueller-matrix` | definition | matrix product | |
+| `/polarization/mueller-polarimetry` | definition | matrix solved from the powers entered | |
+| `/polarization/optical-activity` | published calculation | NIST SRM 17e, sugar solution | polarization-optical-activity |
+| `/polarization/orthoconoscopic` | not compared yet | | |
+| `/polarization/poincare-sphere` | definition | angles of a Stokes vector | |
+| `/polarization/polarimetry` | definition | Stokes parameters from measured powers, by definition | |
+| `/polarization/polarization-scrambling` | not compared yet | | |
+| `/polarization/polarizer-extinction` | definition | ratio of two transmissions | |
+| `/polarization/polarizer-types` | not compared yet | | |
+| `/polarization/polarizing-beamsplitter` | not compared yet | | |
+| `/polarization/polymer-polarizer` | not compared yet | | |
+| `/polarization/retarder` | definition | retardance is path difference over wavelength | |
+| `/polarization/retarder-types` | not compared yet | | |
+| `/polarization/stokes` | definition | definition of the Stokes parameters | |
+| `/polarization/waveplate-order` | published calculation | Hecht, Table 8.1 (same crystal data) | polarization-uniaxial |
+| `/polarization/waveplate-thickness` | measurement | Bryan et al. 2010, sapphire plate, 3.05 mm | published-examples |
+| `/polarization/wire-grid` | not compared yet | | |
+
+## free-space-comms
+
+| Page | Status | Source or reason | Test file |
+|---|---|---|---|
+| `/free-space-comms/acquisition-tracking` | not compared yet | | |
+| `/free-space-comms/adaptive-optics` | published calculation | Rodenburg et al. 2014, r₀ of 24.4 mm | published-examples |
+| `/free-space-comms/aperture-averaging` | published calculation | arXiv:2607.12837, app. D.4 | fso-turbulence |
+| `/free-space-comms/atmospheric-loss` | published calculation | Kim et al. 2001 (same visibility law) | api-schemas |
+| `/free-space-comms/background-noise` | published calculation | Giggenbach 2022, Table 1 | api-schemas |
+| `/free-space-comms/beam-wander` | not compared yet | | |
+| `/free-space-comms/ber` | not compared yet | | |
+| `/free-space-comms/bpsk-qpsk` | published calculation | Proakis and Salehi 2008; Ip et al. 2008, Table 1 | api-schemas |
+| `/free-space-comms/channel-capacity` | not compared yet | | |
+| `/free-space-comms/diversity-reception` | not compared yet | | |
+| `/free-space-comms/eye-safety-fso` | not compared yet | | |
+| `/free-space-comms/fade-probability` | published calculation | Rodenburg et al. 2014, log-amplitude variance 0.197 | published-examples |
+| `/free-space-comms/fog-attenuation` | published calculation | Kim et al. 2001 | api-schemas |
+| `/free-space-comms/geometric-loss` | not compared yet | | |
+| `/free-space-comms/lasercom-link` | not compared yet | | |
+| `/free-space-comms/link-budget` | not compared yet | | |
+| `/free-space-comms/optical-antenna` | published calculation | Klein and Degnan 1974 | fso-link-budget |
+| `/free-space-comms/point-ahead` | published calculation | Carrasco-Casado and Mata-Calvo 2020 | api-schemas |
+| `/free-space-comms/pointing-loss` | not compared yet | | |
+| `/free-space-comms/quantum-key-distribution` | published calculation | Ma et al. 2005 | api-schemas |
+| `/free-space-comms/rain-attenuation` | published calculation | ITU-R P.1814-1, Tables 4 and 5 | fso-precipitation |
+| `/free-space-comms/receiver-fov` | not compared yet | | |
+| `/free-space-comms/scintillation` | published calculation | Rodenburg et al. 2014, log-amplitude variance 0.197 | published-examples |
+| `/free-space-comms/security` | not compared yet | | |
+| `/free-space-comms/snow-attenuation` | not compared yet | | |
+| `/free-space-comms/wavelength-selection` | not compared yet | | |
+
+## spatial-light-modulators
+
+| Page | Status | Source or reason | Test file |
+|---|---|---|---|
+| `/spatial-light-modulators/dmd-diffraction` | published calculation | Brown et al. 2021, Table 1 | spatial-light-modulators-dmd-diffraction |
+| `/spatial-light-modulators/dmd-holography` | published calculation | Goorden et al. 2014, Fig. 2; Gutiérrez-Cuevas and Popoff 2024 | spatial-light-modulators-dmd-holography |
+| `/spatial-light-modulators/dmd-timing` | published calculation | Texas Instruments DLPS037H, Table 6-4 | api-schemas |
+| `/spatial-light-modulators/lcos-beam-steering` | published calculation | Wang et al. 1998, 3.6° and 7.2° | published-examples |

@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { darkCurrentRatio } from "../src/physics/detectors/dark-current";
+import { multipleWavelengthExposure } from "../src/physics/laser-safety/multiple-wavelength";
 import { biaxialIndices } from "../src/physics/materials/biaxial-data";
 import { KERR_MEDIA, kerrValuesAt } from "../src/physics/materials/kerr-index";
 import { findSchema } from "../src/schemas";
@@ -680,4 +681,93 @@ test("fused silica with temperature: Peterson and Yariv, Appl. Opt. 5, 985 (1966
   const fringes = ((2 * 0.011) / 632.8e-9) * (dndT + 1.457 * 0.6e-6) * 33;
   near(fringes, 11.2, 0.1, "fringes");
   near(fringes, 11, 2, "measured");
+});
+
+// Third set: laser safety and laser damage. The published limits below are for the stated case only; agreement with them is
+// a check of the calculation, not a clearance for any use.
+
+test("lidar hazard distance: Di Girolamo et al., Sensors 23, 8262 (2023), 240, 85 and 20 m for 10, 1 and 0.1 s", () => {
+  // doi 10.3390/s23198262. 355 nm, 250 µJ at 20 kHz (5 W), 8 mm and 0.3 mrad full angle, limit 5600 t^0.25 J/m² (IEC 60825-1).
+  // Their distances follow from 4P/(πd²) with the beam growing as a + rφ, so a and φ are 1/e values; the page takes 1/e² ones and
+  // grows the beam as √(a² + (rφ)²), which gives 265, 109 and 39 m. The beam diameters at the limit agree.
+  for (const [exposureTime, printed, here] of [[10, 240, 265], [1, 85, 109.1], [0.1, 20, 39.1]]) {
+    const r = run("/laser-safety/lidar-safety", {
+      pulseEnergy: 250, repRate: 20, wavelength: 355, beamDia: 8 * Math.SQRT2, divergence: 0.3 * Math.SQRT2, exposureTime,
+    });
+    near(r.nohdStationary, here, 0.1, `${exposureTime} s, m`);
+    near(Math.hypot(8, 0.3 * r.nohdStationary), 8 + 0.3 * printed, 0.3, `${exposureTime} s, beam at the limit, mm`);
+  }
+});
+
+test("light on the retina: Ostrin and Schill, Ophthalmic Physiol. Opt. 44, 241 (2024), a 25.5 µm image", () => {
+  // doi 10.1111/opo.13272. 654 nm. Image area 5.11·10⁻⁶ cm²; 1.17 mW/cm² at the cornea is 7.2 W/cm² behind a 2 mm pupil and
+  // 88.2 W/cm² behind 7 mm. A wide beam makes the irradiance even over the pupil, as they assume.
+  const gain = (pupil: number) => {
+    const r = run("/laser-safety/retinal-hazard", { wavelength: 654, power: 10, beamDiam: 1000, pupil, exposureTime: 10 });
+    near((Math.PI / 4) * (r.imageDiameter * 1e-4) ** 2, 5.11e-6, 0.005e-6, "image area, cm²");
+    return r.retinalIrradiance / r.cornealIrradiance;
+  };
+  near(1.17e-3 * gain(2), 7.2, 0.05, "W/cm², 2 mm pupil");
+  near(1.17e-3 * gain(7), 88.2, 0.1, "W/cm², 7 mm pupil");
+});
+
+test("Class 1 limits: Ostrin and Schill 2024, 0.385 mW at 654 nm; Vollmerhausen 2013, 1.38 mW at 975 nm", () => {
+  // doi 10.1111/opo.13272 (1 mW/cm² over 0.385 cm², ANSI Z136.1; their 0.2 mW beam is Class 1) and 10.1155/2013/604538
+  // (IEC 60825-1: 3.9·10⁻⁴ · 10^(0.002(975 − 700)) W; per pulse 28 µJ in 2.5 ms and 5.7 µJ in 0.3 ms).
+  const red = run("/laser-safety/classification", { power: 0.2, wavelength: 654, beamDia: 7 });
+  near(red.class1Max, 0.385, 0.0005, "mW, 654 nm");
+  assert.equal(red.classRank, 1);
+  near(run("/laser-safety/classification", { power: 1, wavelength: 975, beamDia: 0.5 }).class1Max, 1.38, 0.02, "mW, 975 nm");
+  const energy = (emissionDuration: number) => run("/laser-safety/ael-limits", { wavelength: 975, emissionDuration }).energy1 * 1e6;
+  near(energy(2.5e-3), 28, 0.6, "µJ, 2.5 ms");
+  near(energy(0.3e-3), 5.7, 0.1, "µJ, 0.3 ms");
+});
+
+test("three lines at once: Strzelecki et al., Health Phys. 2017, Class 3R limits at 532, 808 and 1064 nm for 0.25 s", () => {
+  // doi 10.1097/HP.0000000000000714. 5 mW, 2.03 mJ and 6.36 mJ; a fifth of each is the limit for the eye. Each line at its own
+  // limit uses one share, so the three together must give 3. The infrared limits here are 1 and 4 % lower.
+  const lines: [number, number][] = [[532, 5e-3 / 5], [808, 2.03e-3 / 0.25 / 5], [1064, 6.36e-3 / 0.25 / 5]];
+  const r = multipleWavelengthExposure(lines.map(([nm, P]) => ({ lambda: nm * 1e-9, P })), 2e-3, 0.25);
+  r.lines.forEach((l, i) => near(l.sites.retina, 1, 0.045, `${lines[i][0]} nm`));
+  near(r.sites.retina, 3, 0.08, "sum of the shares");
+});
+
+test("wide sources and safe times: Schwarz et al., Biomed. Opt. Express 7, 5148 (2016), Table 3 and Eq. 8", () => {
+  // doi 10.1364/BOE.7.005148, ANSI Z136.1-2014. A source of 38.4 × 34.9 mrad has C_E = 24.44, and 6.33 mW for 300 s at 796 nm.
+  // Their limit falls as t^−0.25 at every time, for an eye held still. The page's does so up to T₂ (22.7 s here) and then stays
+  // level, for an eye that moves normally: the same 14.8 mW at 10 s, but 12.1 mW at 300 s.
+  const wide = (exposureTime: number) => run("/laser-safety/extended-source", { wavelength: 796, alpha: (38.4 + 34.9) / 2, exposureTime });
+  near(wide(10).ce, 24.44, 0.01, "C_E");
+  near(1000 * wide(10).extendedPower, 6.33 * (300 / 10) ** 0.25, 0.02, "mW, 10 s");
+  near((1000 * wide(300).extendedPower) / 6.33, 1.905, 0.005, "here/printed, 300 s");
+  // A still 730 nm beam: 1 mW is within the limit for 0.4 s, 0.5 mW for about 6 s.
+  const time = (power: number) => run("/laser-safety/exposure-duration", { wavelength: 730, power, beamDiameter: 0.5 }).maxTime;
+  near(time(1), 0.4, 0.005, "s at 1 mW");
+  near(time(0.5), 6, 0.5, "s at 0.5 mW");
+});
+
+test("picosecond pulse train: Ramírez-Ramírez et al., Biomed. Opt. Express 17, 5623 (2026), 2 µJ/cm² per pulse; 376 µW for an eye held still", () => {
+  // doi 10.1364/BOE.614093, ANSI Z136.1-2014. 1064 nm, 100 ps, 100 MHz, 7200 s, 7 mm pupil (0.385 cm²). They halve the single-pulse
+  // limit for a special case the page does not have. The average limit is 9·10⁻³ t^0.75 J/cm² over the full 7200 s; the page
+  // stops that at 10 s, for normal eye movement, and gives 1.92 mW.
+  const inputs = { pulseEnergy: 2e-6, pulseWidth: 1e5, wavelength: 1064, beamDia: 2 };
+  const one = run("/laser-safety/ultrafast-laser-safety", { ...inputs, repRate: 0, exposureTime: 10 });
+  near(one.maxPulseEnergy / 0.385, 2, 0.005, "µJ/cm²");
+  const average = (exposureTime: number) => 1e8 * run("/laser-safety/ultrafast-laser-safety", { ...inputs, repRate: 100, exposureTime }).maxPulseEnergy;
+  near(average(9.99), (9e-3 * 9.99 ** 0.75 * 0.385 * 1e6) / 9.99, 30, "µW, just under 10 s");
+  near(average(7200) / 376, 5.12, 0.01, "here/printed, 7200 s");
+});
+
+test("damage threshold with pulse duration: silicon measured from 26 to 500 ns; a coating converted from 7 to 3 ns", () => {
+  // Li et al., Micromachines 14, 119 (2023), doi 10.3390/mi14010119: ablation from 5.63 J/cm² at 26 ns to 24.84 J/cm² at 500 ns, near infrared.
+  // The page's √τ law gives 24.69. The melting threshold of the same wafers stops rising at 200 ns, which √τ does not follow.
+  const silicon = run("/materials/damage-threshold", { fRef: 5.63, tauRef: 26, tau: 500, exponent: 0.5 }).lidt;
+  near(silicon, 24.84, 0.2, "J/cm², silicon");
+  // Shen et al., Micromachines 16, 1191 (2025), doi 10.3390/mi16111191: 43.21 J/cm² at 7 ns becomes 32.12 J/cm² at 3 ns with an exponent of 0.35.
+  near(run("/materials/damage-threshold", { fRef: 43.21, tauRef: 7, tau: 3, exponent: 0.35 }).lidt, 32.12, 0.005, "J/cm², coating");
+});
+
+test("diamond window: Shi et al., Materials 14, 7435 (2021), 71 % measured from 8 to 12 µm at 298 K", () => {
+  // doi 10.3390/ma14237435. A bulk crystal grown from vapour, uncoated; both faces reflect.
+  for (const wavelength of [8000, 10000, 12000]) near(run("/materials/diamond-optics", { wavelength }).transmission, 71, 0.6, `${wavelength} nm, %`);
 });
