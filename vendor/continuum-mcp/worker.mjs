@@ -885,6 +885,20 @@ var OPGAP_PARAMS = [
   { name: "Grid and tolerance", value: "the slab grid chooser's (zero frequency to the third harmonic), tol 1e-7", status: "assumed", note: "plan C6: the paper gives no grid. Measured in session 13 (docs/session-13.md \xA73): N = 16384, \u0394t = 1.10 fs; tol 1e-7 is within 0.01 dB of tol 1e-8 above \u221240 dB, and its energy drift of 1.5e-4 shows amber in the trust panel" },
   { name: "Raman, TPA", value: "none", status: "assumed", note: "plan C7: as in the paper's model" }
 ];
+var andi = (energy_J) => ({
+  fibre: { id: "generic-silica-pcf", length_m: 0.5, params: { pitch_um: 1.44, d_over_pitch: 0.39 } },
+  pulse: { shape: "gaussian", wavelength_m: 105e-8, fwhm_s: 5e-14, energy_J },
+  numerics: { preset: "standard", frame: "centred", grid: { n: 32768, window_s: 35e-12 }, save_planes: 200 }
+});
+var ANDI_PARAMS = [
+  { name: "Fibre", value: "photonic crystal fibre A: pitch 1.44 \xB5m, d/\u039B = 0.39, no loss", status: "verified", note: "p. 3777 and Fig. 1; the loss is left out as in the paper's simulation (p. 3780). Read 2026-12-27" },
+  { name: "Dispersion, \u03B3 and Raman", value: "from our silica fibre model: D = \u221216 ps/(nm\xB7km) and \u03B3 = 33 /(W\xB7km) at 1050 nm, Blow\u2013Wood Raman", status: "assumed", note: "the paper has the curve only as a figure: about \u221212 ps/(nm\xB7km) and a mode 3.0 \xB5m wide, for which \u03B3 would be 22. The two differences partly cancel" },
+  { name: "Pulse", value: "Gaussian, 50 fs FWHM, 1050 nm; 7.8 nJ, variant 2.1 nJ", status: "verified", note: 'pp. 3778 and 3779, Figs. 2 and 3; "ca. 50 fs"' },
+  { name: "Energy in the fibre", value: "all of the quoted pulse energy", status: "assumed", note: "the paper does not say whether its figures are before or after coupling (at best 40 %), but its simulation at the quoted 2.1 nJ lies on its measurement. With 40 % of 7.8 nJ the width would be 714 nm, not 942" },
+  { name: "Chirp", value: "none", status: "assumed", note: "the paper's 42 nm bandwidth at 50 fs means a chirp of about 0.8; it moves the edges by 1 nm or less" },
+  { name: "Length", value: "0.5 m", status: "verified", note: '"ca. 0.5 m", p. 3778. The spectrum is finished well before: 0.25 m gives the same' },
+  { name: "Grid", value: "32,768 points over 35 ps", status: "assumed", note: "the paper gives none; 65,536 points over 115 ps, and a tolerance of 1e-8, give the same edges" }
+];
 var PRESETS = [
   {
     id: "soliton-fission",
@@ -1013,10 +1027,11 @@ var PRESETS = [
     id: "all-normal-supercontinuum",
     title: "All-normal-dispersion supercontinuum",
     references: ["heidt2011"],
-    shows: "smooth, fully coherent octave",
-    parameters: [{ name: "Pulse", value: "1050 nm, 50 fs", status: "spec-verify" }, { name: "Fibre", value: "all-normal PCF (NL-1050-NEG-1)", status: "missing" }],
-    request: null,
-    missing: "the all-normal fibre needs its datasheet dispersion"
+    shows: "smooth, fully coherent, more than an octave: \u221220 dB from 610 to 1552 nm (942 nm wide), where the paper measured 905 nm",
+    parameters: ANDI_PARAMS,
+    label: "7.8 nJ",
+    request: andi(78e-10),
+    variants: [{ label: "2.1 nJ", request: andi(21e-10) }]
   },
   {
     id: "rogue-waves",
@@ -1041,18 +1056,26 @@ var PRESETS = [
     title: "Mid-infrared in chalcogenide",
     references: ["petersen2014"],
     shows: "1.4 to 13.3 \xB5m",
-    parameters: [{ name: "Pulse and length", value: "6.3 \xB5m, 100 fs, 85 mm", status: "spec-verify" }, { name: "Fibre", value: "As\u2082Se\u2083 step-index, 16 \xB5m core, NA 1.0", status: "missing", note: "no As\u2082Se\u2083 Sellmeier data in the database" }],
+    parameters: [
+      { name: "Pulse and length", value: "6.3 \xB5m, about 100 fs, 2.29 MW in the fibre, 85 mm", status: "verified", note: "pp. 2 and 3; read 2026-12-27" },
+      { name: "Fibre", value: "As\u2084\u2080Se\u2086\u2080 core about 16 \xB5m wide in Ge\u2081\u2080As\u2082\u2083.\u2084Se\u2086\u2086.\u2086, NA close to 1, \u03B3 = 0.04 /(W\xB7m)", status: "verified", note: "pp. 2 and 3; n2 = 4.893e-18 m\xB2/W; zero dispersion at 5.83 \xB5m" },
+      { name: "Index of the two glasses", value: "only as curves (Fig. 1a)", status: "missing", note: "a formula or a table is needed" }
+    ],
     request: null,
-    missing: "the As\u2082Se\u2083 glass and fibre records"
+    missing: "the index of the two glasses, which the paper shows only as curves"
   },
   {
     id: "zblan",
     title: "ZBLAN",
     references: ["qin2009"],
     shows: "ultraviolet to 6 \xB5m",
-    parameters: [{ name: "Pulse and length", value: "1450 nm, 2 cm", status: "spec-verify" }, { name: "Fibre", value: "the paper's ZBLAN fibre (core, NA)", status: "missing" }],
+    parameters: [
+      { name: "Pulse and length", value: "sech\xB2, about 180 fs FWHM, 1450 nm, 2 cm", status: "verified", note: "read 2026-12-27" },
+      { name: "Fibre", value: "step-index ZBLAN, 9 \xB5m core, NA 0.2, zero dispersion at 1.65 \xB5m", status: "verified", note: "the defaults of the generic ZBLAN record" },
+      { name: "Peak power", value: `0.4 MW in the paper's simulation, later "several MW"; about 50 MW in the experiment`, status: "missing", note: "at 0.4 MW our run spans 1277 to 1620 nm, not the 0.8 to 7.5 \xB5m the paper shows. 50 MW is above the power at which the beam collapses, about 10 MW, which a single-mode model leaves out" }
+    ],
     request: null,
-    missing: "the fibre's core and NA"
+    missing: "a peak power that gives the paper's spectrum: it states 0.4 MW, then several MW, and used 50 MW"
   },
   {
     id: "silicon-nitride-chip",
