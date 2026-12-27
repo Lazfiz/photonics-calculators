@@ -3,6 +3,7 @@
 import { useCallback, useMemo } from "react";
 import { CLASS_TONES, fmtDistance, fmtNum, LIMIT_LABELS } from "../../../components/eye-limit-labels";
 import HazardRatioChart from "../../../components/hazard-ratio-chart";
+import IecUvNote from "../../../components/iec-uv-note";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
@@ -69,6 +70,8 @@ export default function ResearchLabSafetyPage() {
         <ValidatedNumberInput label="Lab length (m)" value={labLength} onChange={setLabLength} min={0} max={1e6} step="any" />
         <ValidatedNumberInput label="Lab width (m)" value={labWidth} onChange={setLabWidth} min={0} max={1e6} step="any" />
       </div>
+
+      <IecUvNote lambda={lambda} t={t} />
 
       {valid && cls.laserClass ? (
         <>

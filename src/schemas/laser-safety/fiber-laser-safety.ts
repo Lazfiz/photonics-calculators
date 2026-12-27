@@ -1,3 +1,4 @@
+import { iecUvNotes } from "../../physics/laser-safety/iec-uv-note";
 import {
   effectiveDiameterAt, fiberModeNonParaxial, fiberOutputDivergence, nominalOcularHazardDistance, requiredOpticalDensity, roundBeam,
 } from "../../physics/laser-safety/hazard-distance";
@@ -47,7 +48,7 @@ export default defineSchema({
     const beam = roundBeam(fiberCoreDia, phi, "gaussian");
     const nohd = nominalOcularHazardDistance(wavelength, P, beam, exposureTime);
     const od = requiredOpticalDensity(wavelength, P, effectiveDiameterAt(beam, viewingDistance), exposureTime);
-    const warnings: string[] = [];
+    const warnings: string[] = iecUvNotes(wavelength, exposureTime);
     if (!multimode && fiberModeNonParaxial(wavelength, fiberCoreDia)) {
       warnings.push("MFD close to the wavelength: the paraxial divergence λ/(πw₀) overstates the spread, so the NOHD is understated.");
     }

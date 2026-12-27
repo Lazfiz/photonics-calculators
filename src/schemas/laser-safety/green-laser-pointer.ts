@@ -1,3 +1,4 @@
+import { iecUvNotes } from "../../physics/laser-safety/iec-uv-note";
 import { apertureIrradiance } from "../../physics/laser-safety/eye-exposure-limits";
 import { effectiveDiameterAt, nominalOcularHazardDistance, roundBeam } from "../../physics/laser-safety/hazard-distance";
 import { classifyCw, type LaserClass } from "../../physics/laser-safety/laser-classes";
@@ -40,7 +41,7 @@ export default defineSchema({
     const cls = classifyCw(wavelength, power, { d: beamDia, phi: divergence });
     const nohd = nominalOcularHazardDistance(wavelength, power, beam, t).distance;
     const dAtR = effectiveDiameterAt(beam, distance);
-    const warnings: string[] = [];
+    const warnings: string[] = iecUvNotes(wavelength, t);
     const reasons: Partial<Record<"classRank" | "nohd" | "flashBlindRange" | "glareRange" | "distractionRange", string>> = {};
     if (cls.laserClass === null || Number.isNaN(nohd)) {
       const noLimits = "The limits cover 180 nm to 1 mm.";

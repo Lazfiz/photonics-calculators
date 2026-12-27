@@ -1,3 +1,4 @@
+import { iecUvNotes } from "../../physics/laser-safety/iec-uv-note";
 import { eyeLimits } from "../../physics/laser-safety/eye-exposure-limits";
 import {
   retinalGain, retinalImageDiameter, retinalIrradiance, tissueMaxPower,
@@ -27,7 +28,7 @@ export default defineSchema({
     const limits = eyeLimits(wavelength);
     const retina = tissueMaxPower(limits, true, beamDiam, exposureTime);
     const front = tissueMaxPower(limits, false, beamDiam, exposureTime);
-    const warnings: string[] = [];
+    const warnings: string[] = iecUvNotes(wavelength, exposureTime);
     const reasons: Partial<Record<"retinaMaxPower" | "retinalImageDiameter" | "retinalGain" | "retinalIrradiance", string>> = {};
     if (!retina) {
       const noRetina = "The retina is not reached at this wavelength (absorbed in front); no retinal limit, image or gain.";

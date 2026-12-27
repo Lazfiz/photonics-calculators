@@ -1,3 +1,4 @@
+import { iecUvNotes } from "../../physics/laser-safety/iec-uv-note";
 import { unintendedTimeWarning } from "../../physics/laser-safety/aversion-response";
 import { eyeLimits } from "../../physics/laser-safety/eye-exposure-limits";
 import {
@@ -45,7 +46,7 @@ export default defineSchema({
     const result = nominalOcularHazardDistance(wavelength, P, roundBeam(d, phi, beamGrowth as BeamGrowth), exposure);
     const governing = eyeLimits(wavelength).find((limit) => limit.kind === result.limiting);
     const nohd = result.distance;
-    const warnings: string[] = [];
+    const warnings: string[] = iecUvNotes(wavelength, exposure);
     const reasons: Partial<Record<"diameterAtNohd", string>> = {};
     if (Number.isNaN(nohd)) {
       const noLimit = "No ICNIRP limit applies at this wavelength and time.";

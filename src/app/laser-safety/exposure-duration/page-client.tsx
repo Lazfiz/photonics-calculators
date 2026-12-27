@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import ExposureTimeChart from "../../../components/exposure-time-chart";
 import { fmtNum, fmtTime, LIMIT_LABELS } from "../../../components/eye-limit-labels";
+import IecUvNote from "../../../components/iec-uv-note";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 
 import ValidatedNumberInput from "../../../components/validated-number-input";
@@ -29,6 +30,8 @@ export default function ExposureDurationPage() {
         <ValidatedNumberInput label="Power (mW)" value={power} onChange={setPower} min={0.001} max={1e12} step="any" />
         <ValidatedNumberInput label="Beam Diameter, 1/e² (mm)" value={beamDiameter} onChange={setBeamDiameter} min={0.01} max={1e6} step="any" />
       </div>
+
+      <IecUvNote lambda={lambda} t={result.tMax} />
 
       <div className="grid gap-4 sm:grid-cols-2 mb-4">
         <div className="bg-module border border-seam rounded-lg p-4">

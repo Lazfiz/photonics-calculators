@@ -1,3 +1,4 @@
+import { iecUvNotes } from "../../physics/laser-safety/iec-uv-note";
 import { correctionCE } from "../../physics/laser-safety/eye-exposure-limits";
 import { diffuseExposure, diffuseHazardDistance, NEAR_POINT } from "../../physics/laser-safety/hazard-distance";
 import { defineSchema } from "../types";
@@ -28,7 +29,7 @@ export default defineSchema({
     const reflected = surfaceReflectance * power;
     const at = diffuseExposure(wavelength, reflected, beamDiameter, viewingDistance, exposureTime);
     const haz = diffuseHazardDistance(wavelength, reflected, beamDiameter, exposureTime);
-    const warnings: string[] = [];
+    const warnings: string[] = iecUvNotes(wavelength, exposureTime, "exposure");
     if (at.limits.length === 0 || Number.isNaN(haz.distance)) {
       warnings.push("The eye limits cover 180 nm to 1 mm.");
       return { values: { irradiance: NaN, alpha: NaN, correctionCE: NaN, ratio: NaN, hazardDistance: NaN, opticalDensity: NaN }, warnings };

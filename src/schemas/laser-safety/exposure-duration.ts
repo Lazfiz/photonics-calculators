@@ -1,3 +1,4 @@
+import { iecUvNotes } from "../../physics/laser-safety/iec-uv-note";
 import { exposureDuration } from "../../physics/laser-safety/eye-exposure-limits";
 import { defineSchema } from "../types";
 import { ICNIRP_2013, WAVELENGTH } from "./common";
@@ -29,7 +30,7 @@ export default defineSchema({
         warnings: [Number.isNaN(r.tMax) ? "The beam exceeds a limit already at 1 ns." : "No limit is reached in 30 000 s."],
       };
     }
-    const warnings: string[] = [];
+    const warnings: string[] = iecUvNotes(wavelength, r.tMax);
     const reasons: Partial<Record<"maxTime", string>> = {};
     if (Number.isNaN(r.tMax)) {
       const exceeded = "The beam exceeds a limit already at 1 ns, the shortest time the limits cover: no maximum duration.";

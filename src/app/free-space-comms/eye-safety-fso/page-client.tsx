@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
+import IecUvNote from "../../../components/iec-uv-note";
 import { CLASS_TONES, fmtDistance, fmtNum, fmtPower, LIMIT_LABELS } from "../../../components/eye-limit-labels";
 import HazardRatioChart from "../../../components/hazard-ratio-chart";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
@@ -90,6 +91,7 @@ export default function EyeSafetyFsoPage() {
         </div>
 
         <div className="space-y-4">
+          <IecUvNote lambda={lambda} t={exposure} />
           {valid ? (
             <div className="grid gap-4 sm:grid-cols-2">
               <ResultCard label="NOHD" value={fmtDistance(nohd.distance)}

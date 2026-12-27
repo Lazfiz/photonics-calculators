@@ -1,3 +1,4 @@
+import { iecUvNotes } from "../../physics/laser-safety/iec-uv-note";
 import { T_MAX, T_MIN } from "../../physics/laser-safety/eye-exposure-limits";
 import {
   diffuseHazardDistance, effectiveDiameterAt, nominalOcularHazardDistance, requiredOpticalDensity, roundBeam,
@@ -36,7 +37,7 @@ export default defineSchema({
     const beam = roundBeam(beamDia, divergence);
     const cls = classifyCw(wavelength, power, { d: beamDia, phi: divergence });
     const nohd = nominalOcularHazardDistance(wavelength, power, beam, t);
-    const warnings: string[] = [];
+    const warnings: string[] = iecUvNotes(wavelength, t);
     const reasons: Partial<Record<"nohd", string>> = {};
     if (cls.laserClass === null || Number.isNaN(nohd.distance)) warnings.push("The eye limits cover 180 nm to 1 mm.");
     else if (nohd.distance > diagonal) {

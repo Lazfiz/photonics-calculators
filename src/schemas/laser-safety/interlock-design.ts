@@ -1,3 +1,4 @@
+import { iecUvNotes } from "../../physics/laser-safety/iec-uv-note";
 import { interlockTiming } from "../../physics/laser-safety/interlock";
 import { defineSchema } from "../types";
 import { ICNIRP_2013 } from "./common";
@@ -26,7 +27,7 @@ export default defineSchema({
   ],
   compute({ laserPower, wavelength, beamDiam, shutterTime, accessDistance, approachSpeed }) {
     const r = interlockTiming(wavelength, laserPower, beamDiam, shutterTime, accessDistance, approachSpeed);
-    const warnings: string[] = [];
+    const warnings: string[] = iecUvNotes(wavelength, r.tMax);
     const reasons: Partial<Record<"tMax" | "latestStop", string>> = {};
     const setReason = (text: string) => {
       warnings.push(text);

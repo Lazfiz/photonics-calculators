@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import ChartPanel from "../../../components/chart-panel";
 import { CLASS_TONES, fmtDistance, fmtNum, fmtPower, LIMIT_LABELS } from "../../../components/eye-limit-labels";
+import IecUvNote from "../../../components/iec-uv-note";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
@@ -72,6 +73,8 @@ export default function GreenLaserPointerPage() {
         <ValidatedNumberInput label="Divergence, 1/e² full angle (mrad)" value={divergence} onChange={setDivergence} min={0} max={1e6} step="any" />
         <ValidatedNumberInput label="Viewing distance (m)" value={distance} onChange={setDistance} min={0} max={1e9} step="any" />
       </div>
+
+      <IecUvNote lambda={lambda} t={tEye} />
 
       {valid && cls.laserClass ? (
         <>

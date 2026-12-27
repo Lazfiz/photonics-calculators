@@ -2,8 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  aelEnergy, classAels, classifyCw, cwClassLimit, escapingBeam, exposureLimitEnergy, stricterIecUv, timeBase,
+  aelEnergy, classAels, classifyCw, cwClassLimit, escapingBeam, exposureLimitEnergy, timeBase,
 } from "../src/physics/laser-safety/laser-classes";
+import { stricterIecUv } from "../src/physics/laser-safety/iec-uv-note";
 
 // Tabulated values: IEC 60825-1:1993+A1:1997+A2:2001, Tables 1 (Class 1), 2 (Class 2), 3 (Class 3R), 4 (Class 3B),
 // 4.3 e) (time bases); unchanged in IEC 60825-1:2014 for CW below 1250 nm and for Class 3B (K. Schulmeister, "The new
@@ -274,9 +275,14 @@ test("where IEC's ultraviolet limit is stricter than ICNIRP's", () => {
     assert.equal(r?.radiantExposure, null, `${λ} nm`);
     assertRel(r?.power ?? NaN, (H / 10) * A1, 1e-9, `${λ} nm, W`);
   }
-  // Equal for a short pulse (5.6×10³ t^0.25 over 1 mm in both), looser in IEC at 355 nm and 30 000 s, and no note
-  // outside the ultraviolet.
+  // Equal for a short pulse (5.6×10³ t^0.25 over 1 mm in both), and no note outside the ultraviolet.
   assert.equal(stricterIecUv(nm(355), 1e-8), null);
-  assert.equal(stricterIecUv(nm(355), 3e4), null);
+  // 355 nm, 30 000 s: the exposure limit stays 10⁴ J/m² (IEC 60825-1:2014, Table A.1), though the Class 1 AEL allows 10 W/m².
+  assertRel(stricterIecUv(nm(355), 3e4)?.power ?? NaN, (1e4 / 3e4) * A1, 1e-9, "355 nm, 30 000 s");
   for (const λ of [170, 400, 532, 1550]) assert.equal(stricterIecUv(nm(λ), 10), null, `${λ} nm`);
+  // The Class 1 AEL up to 10³ s is this limit over the same 1 mm: the two modules agree wherever a note is shown.
+  for (const λ of [250, 302.2, 302.5, 305, 310.4, 314.9, 316, 355, 399]) for (const t of [1e-6, 0.1, 1, 9, 10, 300, 1000]) {
+    const r = stricterIecUv(nm(λ), t);
+    if (r?.power) assertRel(r.power * t, aelEnergy("1", nm(λ), t).energy, 1e-9, `${λ} nm, ${t} s`);
+  }
 });
