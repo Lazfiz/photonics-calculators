@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**209 of 381** calculators that can be compared have been compared: 54 with a measurement and 155 with a published calculation or table. 172 are not compared yet. The other 34 are definitions or conversions and are left out.
+**219 of 381** calculators that can be compared have been compared: 56 with a measurement and 163 with a published calculation or table. 162 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -16,17 +16,17 @@ Every calculator, and whether one of its results has been compared with a value 
 | Category | Measurement | Published calculation | Not compared yet | Definition | Pages |
 |---|---|---|---|---|---|
 | laser-safety | 0 | 31 | 7 | 2 | 40 |
-| fiber-optics | 9 | 10 | 26 | 2 | 47 |
+| fiber-optics | 9 | 11 | 25 | 2 | 47 |
 | thin-film | 1 | 12 | 30 | 2 | 45 |
-| imaging | 13 | 20 | 23 | 5 | 61 |
-| spectroscopy | 5 | 18 | 12 | 6 | 41 |
-| detectors | 6 | 17 | 29 | 2 | 54 |
+| imaging | 13 | 23 | 20 | 5 | 61 |
+| spectroscopy | 5 | 19 | 11 | 6 | 41 |
+| detectors | 7 | 18 | 27 | 2 | 54 |
 | materials | 12 | 10 | 5 | 0 | 27 |
-| wave-optics | 5 | 13 | 15 | 4 | 37 |
-| polarization | 3 | 6 | 13 | 11 | 33 |
+| wave-optics | 5 | 14 | 14 | 4 | 37 |
+| polarization | 4 | 7 | 11 | 11 | 33 |
 | free-space-comms | 0 | 14 | 12 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 54 | 155 | 172 | 34 | 415 |
+| all | 56 | 163 | 162 | 34 | 415 |
 
 ## laser-safety
 
@@ -92,7 +92,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/fiber-optics/fiber-bandwidth` | not compared yet | | |
 | `/fiber-optics/fiber-bragg-grating` | not compared yet | | |
 | `/fiber-optics/fiber-bragg-grating-sensor` | measurement | Chah et al. 2016, 1.20 pm/µε; 1.264 here | fiber-bragg-grating |
-| `/fiber-optics/fiber-bundle` | not compared yet | | |
+| `/fiber-optics/fiber-bundle` | published calculation | Appl. Opt. 59, 536 (2020), 4500 fibres of 7.5 µm, stated as 0.53 mm; 0.59 mm here | published-examples |
 | `/fiber-optics/fiber-characterization` | measurement | Liang et al. 2005, etched fibre, 71.2 nm per unit index; 12 % higher here | published-examples |
 | `/fiber-optics/fiber-coupler` | not compared yet | | |
 | `/fiber-optics/fiber-delay-line` | published calculation | Dawson et al. 1992, 18.2 kHz | published-examples |
@@ -186,7 +186,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/cleared-tissue` | not compared yet | | |
 | `/imaging/coherent-raman` | published calculation | 535 and 853 nm are 105 and 7070 cm⁻¹ from 532 nm | published-examples |
 | `/imaging/computational-imaging` | not compared yet | | |
-| `/imaging/computer-generated-holography` | not compared yet | | |
+| `/imaging/computer-generated-holography` | published calculation | Sci. Rep. 12, 6649 (2022), 6.4 µm pixels at 532 nm, ± 2.38° | published-examples |
 | `/imaging/confocal-pin-hole` | measurement | Sci. Rep. 8, 13770 (2018), beads at 980 nm, 0.6 ± 0.1 µm deep; 0.56 µm here | published-examples |
 | `/imaging/confocal-resolution` | published calculation | Wilhelm, Carl Zeiss | api-schemas |
 | `/imaging/contrast-methods` | not compared yet | | |
@@ -201,7 +201,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/fov-calculator` | definition | sensor size over magnification or focal length | |
 | `/imaging/frap` | measurement | Kang et al. 2012, Table 4; D is 4 to 24 times too low with the nominal radius, within 11 % with the confocal model | published-examples |
 | `/imaging/hyperspectral-microscopy` | not compared yet | | |
-| `/imaging/illumination` | not compared yet | | |
+| `/imaging/illumination` | published calculation | Neurophotonics 5, 025001 (2018), objective pupils of 25.2 and 45 mm | published-examples |
 | `/imaging/image-distance` | published calculation | OpenStax College Physics 2e, §25.6 | api-schemas |
 | `/imaging/light-field` | published calculation | Levoy et al. 2006, Table 1 | imaging-light-field |
 | `/imaging/light-sheet` | measurement | Panier et al. 2013, 2.3 µm growing to 7 µm at 80 µm; 6.1 µm here | published-examples |
@@ -226,7 +226,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/shack-hartmann` | published calculation | Light Sci. Appl. 15 (2026), 0.0142 rad; 0.0100 rad here, which keeps the whole spot in its cell | published-examples |
 | `/imaging/signal-to-noise` | measurement | Kulas et al. 2012, read noise falls as 1/√N to about 16 reads | published-examples |
 | `/imaging/simultaneous-multicolor` | not compared yet | | |
-| `/imaging/speckle-imaging` | not compared yet | | |
+| `/imaging/speckle-imaging` | published calculation | Neurophotonics 12, 015006 (2025), 785 nm at f/8, 20.2 and 21.9 µm | published-examples |
 | `/imaging/spectral-unmixing` | published calculation | MATLAB lsqnonneg example | imaging-fluorophores-unmixing |
 | `/imaging/spinning-disk` | published calculation | Tanaami et al. 2002, 1 frame per ms | imaging-confocal |
 | `/imaging/stimulated-raman-microscopy` | measurement | Sci. Adv. 12, eaec0523 (2026), 80 nm beads at NA 1.2, 323 ± 34 nm wide; 288 nm here | published-examples |
@@ -279,7 +279,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/spectroscopy/spectral-range` | not compared yet | | |
 | `/spectroscopy/spectral-resolution` | measurement | Sci. Rep. 9 (2019), 0.012 nm per pixel; mercury lines 0.034 to 0.035 nm wide, 3.1 times the slit image here | published-examples |
 | `/spectroscopy/stokes-shift` | definition | difference of two wavenumbers | |
-| `/spectroscopy/stray-light` | not compared yet | | |
+| `/spectroscopy/stray-light` | published calculation | HardwareX 9, e00161 (2021), 0.1 % of stray light, absorbance 1 reads 0.9957 and 2 reads 1.959 | published-examples |
 | `/spectroscopy/sum-frequency-gen` | published calculation | PNAS 121, e2402550121 (2024), 445 and 617 nm from 532 and 800 nm with 3700 cm⁻¹ | published-examples |
 | `/spectroscopy/surface-enhanced-raman` | not compared yet | | |
 | `/spectroscopy/terahertz-spectroscopy` | measurement | Liebe et al. 1991, Table I, water at 100 and 264 GHz | spectroscopy-molecular |
@@ -298,11 +298,11 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/back-illumination` | not compared yet | | |
 | `/detectors/bandwidth` | not compared yet | | |
 | `/detectors/boxcar-integrator` | not compared yet | | |
-| `/detectors/capacitance` | not compared yet | | |
+| `/detectors/capacitance` | published calculation | Sensors 25, 2841 (2025), 70 fF with 50 and 40 Ω, about 25 GHz | published-examples |
 | `/detectors/ccd-vs-cmos` | not compared yet | | |
 | `/detectors/channel-photomultiplier` | not compared yet | | |
 | `/detectors/cooling-benefit` | measurement | Greffe et al. 2021, silicon from 240 to 200 K falls 84 times; 414 times here | published-examples |
-| `/detectors/cosmic-rays` | not compared yet | | |
+| `/detectors/cosmic-rays` | measurement | Nat. Commun. 16, 6428 (2025), silicon chip, one muon per 592 s; 1.03 here at the measured flux, 1.29 at the default | published-examples |
 | `/detectors/dark-current` | measurement | Sensors 23, 9109 (2023), doubles every 12.4 K; 8.3 K here for generation current | published-examples |
 | `/detectors/dark-noise-temperature` | measurement | Smith et al. 2004, HgCdTe from 79 to 99 K | published-examples |
 | `/detectors/detectivity` | not compared yet | | |
@@ -390,7 +390,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/wave-optics/chirped-pulse` | not compared yet | | |
 | `/wave-optics/difference-frequency` | measurement | Pu et al. 2007, KTP poling period of 46.1 µm; 45.0 µm here | published-examples |
 | `/wave-optics/diffraction-integral` | not compared yet | | |
-| `/wave-optics/diode-laser-resonator` | not compared yet | | |
+| `/wave-optics/diode-laser-resonator` | published calculation | Sci. Rep. 12, 5010 (2022), 1.99 mm cavity, facets of 0.346, mirror loss 5.33 cm⁻¹ | published-examples |
 | `/wave-optics/dye-laser-resonator` | not compared yet | | |
 | `/wave-optics/filamentation` | measurement | Giuliano et al. 1972, 0.51 to 1.23 MW in sapphire | published-examples |
 | `/wave-optics/four-wave-mixing` | measurement | Laser Photonics Rev. 9, 50 (2015), 20 dB on-off gain from 500 m; 22.1 dB here | published-examples |
@@ -429,7 +429,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/polarization/birefringent-polarizer` | not compared yet | | |
 | `/polarization/brewster-polarizer` | published calculation | OpenStax College Physics 2e, §27.8 | api-schemas |
 | `/polarization/circular-dichroism` | definition | unit conversion between absorbance difference and ellipticity | |
-| `/polarization/conoscopic` | not compared yet | | |
+| `/polarization/conoscopic` | measurement | Acta Cryst. B 74, 362 (2018), nollmotzite, 2V = 37 ± 1° measured and 34.6° from the indices; 34.6° here | published-examples |
 | `/polarization/degree-polarization` | definition | ratio of Stokes parameters | |
 | `/polarization/depolarization` | not compared yet | | |
 | `/polarization/dichroic-polarizer` | not compared yet | | |
@@ -438,7 +438,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/polarization/glans-prism` | published calculation | Heliyon 8, e11754 (2022), calcite at 795 nm, ordinary ray leaving at 86.92° for a tilt of 1.2° | published-examples |
 | `/polarization/jones-calculus` | definition | matrix product | |
 | `/polarization/jones-chain` | definition | matrix product | |
-| `/polarization/liquid-crystal-polarizer` | not compared yet | | |
+| `/polarization/liquid-crystal-polarizer` | published calculation | Sci. Rep. 8, 16869 (2018), 4.15 µm of 5CB at 458 nm, second Gooch-Tarry minimum, 2Δn·d/λ = 3.82 | published-examples |
 | `/polarization/microscope-polarizer` | not compared yet | | |
 | `/polarization/mueller-matrix` | definition | matrix product | |
 | `/polarization/mueller-polarimetry` | definition | matrix solved from the powers entered | |

@@ -1217,3 +1217,69 @@ test("dynamic range from well and read noise: 31.3 ke⁻ and 71.5 e⁻, 52.8 dB;
   near(range(31300, 71.5), 52.8, 0.05, "dB");
   near(range(20000, 0.35), 95, 0.2, "dB");
 });
+
+test("nollmotzite: Acta Cryst. B 74, 362 (2018), 2V = 37 ± 1° measured, 34.6° calculated from the indices, optically negative", () => {
+  // doi 10.1107/S2052520618007321. Indices 1.615, 1.750 and 1.765 in white light.
+  const r = run("/polarization/conoscopic", { crystal: "biaxial", nAlpha: 1.615, nBeta: 1.75, nGamma: 1.765 });
+  near(r.twoV, 34.6, 0.05, "°");
+  assert.equal(r.sign, -1);
+});
+
+test("muons in a 5 × 5 × 0.35 mm silicon chip: Nat. Commun. 16, 6428 (2025), one per 592 s measured, flux 0.80 cm⁻² min⁻¹", () => {
+  // doi 10.1038/s41467-025-61385-x. The cross-section of the upright chip is 0.131 cm²; the flux measured in the laboratory is 0.0133 s⁻¹ cm⁻².
+  // The page's default flux of 1 cm⁻² min⁻¹ is 25 % higher and gives 1.29.
+  const hits = (flux: number) => run("/detectors/cosmic-rays", { sensorArea: 0.131, exposureTime: 592, flux }).hits;
+  near(hits(0.0133 * 60), 1.03, 0.005, "muons");
+  near(hits(1), 1.29, 0.005, "muons at the default flux");
+});
+
+test("speckle on a camera at 785 nm and f/8: Neurophotonics 12, 015006 (2025), 20.2 µm at 0.32×, 21.9 µm at 0.43×", () => {
+  // doi 10.1117/1.NPh.12.1.015006. The paper takes the full width 2.44λ(1 + M)f/#; the page gives the radius to the first zero, half of it.
+  const width = (magnification: number) => 2 * run("/imaging/speckle-imaging", { wavelengthNm: 785, fNumber: 8, magnification }).subjectiveFirstZero;
+  near(width(0.32), 20.2, 0.05, "µm");
+  near(width(0.43), 21.9, 0.05, "µm");
+});
+
+test("photodiode with 70 fF, 50 Ω load and 40 Ω contacts: Sensors 25, 2841 (2025), RC bandwidth about 25 GHz", () => {
+  // doi 10.3390/s25092841. The 70 fF are measured beyond −1 V, so the page's own bias dependence is switched off.
+  const r = run("/detectors/capacitance", { zeroBiasCap: 0.07, reverseBias: 0, loadResistance: 50, seriesResistance: 40 });
+  near(r.rcBw / 1000, 25.3, 0.05, "GHz");
+});
+
+test("0.1 % of stray light: HardwareX 9, e00161 (2021), absorbance 1 reads 0.99568 and 2 reads 1.959", () => {
+  // doi 10.1016/j.ohx.2020.e00161. The paper leaves the stray light out of the reference beam; the page includes it and gives 0.99611.
+  const reads = (absorbance: number) => run("/spectroscopy/stray-light", { strayLightRatio: 0.001, absorbance }).measuredAbsorbance;
+  near(reads(1), 0.99568, 0.0005, "at 1");
+  near(reads(2), 1.959, 0.0005, "at 2");
+});
+
+test("second Gooch-Tarry minimum of 4.15 µm of 5CB at 458 nm: Sci. Rep. 8, 16869 (2018), 2Δn·d/λ = 3.82", () => {
+  // doi 10.1038/s41598-018-35095-y, nₑ = 1.763 and nₒ = 1.552. The ideal minimum is √15 = 3.87.
+  const r = run("/polarization/liquid-crystal-polarizer", { wavelength: 458, neNo: 1.763 - 1.552, cellThickness: 4.15, twistAngle: 90, polarizer: 0, analyzer: 0 });
+  near(2 * r.dndOverLambda, 3.82, 0.005, "");
+  assert.ok(r.transmission < 0.1);
+});
+
+test("mirror loss of a 1.99 mm InGaAs laser with cleaved facets of 0.346: Sci. Rep. 12, 5010 (2022), 5.33 cm⁻¹", () => {
+  // doi 10.1038/s41598-022-09136-6.
+  near(run("/wave-optics/diode-laser-resonator", { cavityLength: 1990, mirrorR1: 0.346, mirrorR2: 0.346 }).mirrorLoss, 5.33, 0.005, "cm⁻¹");
+});
+
+test("largest diffraction angle of a 6.4 µm modulator at 532 nm: Sci. Rep. 12, 6649 (2022), ± 2.38°", () => {
+  // doi 10.1038/s41598-022-10355-0.
+  near(run("/imaging/computer-generated-holography", { wavelengthNm: 532, pixelPitchUm: 6.4 }).maxAngle, 2.38, 0.005, "°");
+});
+
+test("pupils of two 4× objectives with a 180 mm tube lens: Neurophotonics 5, 025001 (2018), 25.2 and 45 mm, field 6.63 mm", () => {
+  // doi 10.1117/1.NPh.5.2.025001. Numerical apertures 0.28 and 0.5; field number 26.5 for the first.
+  const objective = (objNa: number, fieldNumber: number) => run("/imaging/illumination", { objMag: 4, objNa, tubeFocal: 180, fieldNumber });
+  near(objective(0.28, 26.5).backAperture, 25.2, 0.05, "mm");
+  near(objective(0.28, 26.5).fieldOfView / 1000, 6.63, 0.006, "mm");
+  near(objective(0.5, 22).backAperture, 45, 0.05, "mm");
+});
+
+test("imaging bundle of 4500 fibres of 7.5 µm: Appl. Opt. 59, 536 (2020), 0.53 mm across; 0.59 mm here", () => {
+  // doi 10.1364/AO.59.000536. The page counts full hexagonal rings and the circle around their corners; the real bundle is filled to a round edge.
+  const r = run("/fiber-optics/fiber-bundle", { fiberCount: 4500, fiberCladDia: 7.5, fiberCoreDia: 6 });
+  near(r.D, 0.5925, 0.0001, "mm");
+});
