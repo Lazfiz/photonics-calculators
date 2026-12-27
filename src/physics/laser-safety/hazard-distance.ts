@@ -318,12 +318,17 @@ export function diffuseHazardDistance(lambda: number, reflectedPower: number, d:
 }
 
 /**
+ * Sine of the angle at which a Gaussian far field falls to 5 % of its peak over that at which it falls to 1/e²: √(ln 20/2) = 1.2239.
+ */
+const FIVE_PERCENT_EDGE = Math.sqrt(Math.log(20) / 2);
+
+/**
  * 1/e² full-angle divergence, rad, of the light leaving a fiber of mode-field (single-mode) or core (multimode)
  * 1/e² diameter d (m) at λ (m): a TEM₀₀ mode diffracting from its waist w₀ = d/2, φ = 2λ/(πw₀) (paraxial), or the
- * multimode output filling the numerical aperture, φ = 2 tan(asin NA).
+ * multimode output as a Gaussian that falls to 5 % of its peak at the numerical aperture, φ = 2 tan(asin(NA/1.2239)).
  */
 export function fiberOutputDivergence(lambda: number, d: number, na: number, multimode: boolean): number {
-  return multimode ? 2 * Math.tan(Math.asin(na)) : 2 * divergenceHalfAngle({ lambda, w0: d / 2 });
+  return multimode ? 2 * Math.tan(Math.asin(na / FIVE_PERCENT_EDGE)) : 2 * divergenceHalfAngle({ lambda, w0: d / 2 });
 }
 
 /** True once λ/(πw₀) exceeds ≈ 0.3 rad (MFD close to λ), where the paraxial single-mode divergence fails. */
