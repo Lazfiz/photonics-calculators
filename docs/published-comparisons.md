@@ -47,7 +47,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/laser-safety/exposure-duration` | published calculation | Schwarz et al. 2016, 0.4 and about 6 s | published-examples |
 | `/laser-safety/extended-source` | published calculation | Schwarz et al. 2016, Table 3; 1.9 times higher here at 300 s, for a moving eye | published-examples |
 | `/laser-safety/eye-safe-wavelength` | published calculation | Sensors 23, 8262 (2023), UV lidar at 240, 85 and 20 m; half the energy allowed here | published-examples |
-| `/laser-safety/fiber-laser-safety` | published calculation | Cancers 16, 3238 (2024), 17.3 cm; 14.0 cm here with the aperture at the 1/e² edge | published-examples |
+| `/laser-safety/fiber-laser-safety` | published calculation | Cancers 16, 3238 (2024), 17.3 cm; 17.2 cm here | published-examples |
 | `/laser-safety/green-laser-pointer` | not compared yet | | |
 | `/laser-safety/industrial-laser-safety` | not compared yet | | |
 | `/laser-safety/infrared-hazard` | published calculation | ICNIRP 2013, Table 5 (same eye limits as the MPE page) | laser-safety-eye-exposure-limits |

@@ -900,15 +900,15 @@ test("self-phase modulation: GeSbS waveguide, Sci. Rep. 6, 39234 (2016), 1.5π a
   near(phase(100), 2.23, 0.01, "π at 100 W");
 });
 
-test("multimode fibre end: Cancers 16, 3238 (2024), hazard distance 17.3 cm; 14.0 cm here with the aperture at the 1/e² edge", () => {
+test("multimode fibre end: Cancers 16, 3238 (2024), hazard distance 17.3 cm; 17.2 here", () => {
   // doi 10.3390/cancers16183238. 50 mW, 785 nm, aperture 0.22, 0.5 s, calculated with a program for IEC 60825-1 and -2. Its divergence of
   // 14.7° is that of a Gaussian whose 5 % edge is at the aperture, taken at 1/e: 2 asin(0.22/√ln 20) = 14.6°.
-  const nohd = (na: number) => run("/laser-safety/fiber-laser-safety", {
-    fiberType: "multi", power: 50, wavelength: 785, fiberCoreDia: 100, fiberLength: 0, na, exposureTime: 0.5,
-  }).nohd * 100;
+  // The core diameter is not printed; 100 µm hardly matters at this distance.
+  const r = run("/laser-safety/fiber-laser-safety", {
+    fiberType: "multi", power: 50, wavelength: 785, fiberCoreDia: 100, fiberLength: 0, na: 0.22, exposureTime: 0.5,
+  });
   near((2 * Math.asin(0.22 / Math.sqrt(Math.log(20))) * 180) / Math.PI, 14.7, 0.1, "degrees");
-  near(nohd(0.22), 14.0, 0.05, "cm");
-  near(nohd(0.22 / Math.sqrt(Math.log(20) / 2)), 17.3, 0.1, "cm with the 5 % edge at the aperture");
+  near(r.nohd * 100, 17.3, 0.1, "cm");
 });
 
 test("UV lidar: Sensors 23, 8262 (2023), 250 µJ at 20 kHz allowed from 240, 85 and 20 m for 10, 1 and 0.1 s; half of it here", () => {

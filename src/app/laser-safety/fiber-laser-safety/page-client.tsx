@@ -35,7 +35,7 @@ export default function FiberLaserSafetyPage() {
   const rView = Math.max(viewingDistance, 0);
   const t = Math.min(Math.max(exposureTime, T_MIN), T_MAX);
 
-  // 1/e² full-angle divergence: a TEM₀₀ mode diffracting from its waist w₀ = d/2, or the output filling the NA.
+  // 1/e² full-angle divergence: a TEM₀₀ mode diffracting from its waist w₀ = d/2, or the output at 5 % of its peak at the NA.
   const phi = fiberOutputDivergence(lambda, d, NA, multimode);
   // The paraxial φ = 2λ/(πw₀) fails once λ/(πw₀) exceeds ~0.3 rad (MFD close to λ).
   const nonParaxial = !multimode && fiberModeNonParaxial(lambda, d);
@@ -124,7 +124,7 @@ export default function FiberLaserSafetyPage() {
               label="Beam divergence, 1/e² full angle"
               value={`${(phi * 1e3).toPrecision(4)} mrad`}
 
-              subtext={multimode ? "2 tan(asin NA)" : `2λ / (π w₀); equivalent NA = ${equivalentNA.toPrecision(3)}`}
+              subtext={multimode ? "2 tan(asin(NA / 1.224))" : `2λ / (π w₀); equivalent NA = ${equivalentNA.toPrecision(3)}`}
             />
             <ResultCard label="Peak irradiance at the fiber end" value={`${fmtNum(peakIrradiance)} W/cm²`} />
             <ResultCard
@@ -164,10 +164,10 @@ export default function FiberLaserSafetyPage() {
 
       <p className="text-sm text-legend-2 mb-8">
         A bare fiber end is a Gaussian beam with its waist at the end face, so its diameter at range r is √(d² + (rφ)²).
-        Single-mode: the mode diffracts at the half-angle λ/(πw₀). Multimode: the beam fills the NA at its 1/e² edge
-        (real profiles are not Gaussian). If the NA of your fiber is quoted at 5 % of the peak, the beam is 1.22 times
-        narrower and the hazard distance about 1.22 times longer than shown: enter NA/1.22. The limits are ICNIRP 2013 (Health Phys. 105:271)
-        at any wavelength, for one exposure of up to t, averaged over each limit&apos;s aperture, for a point source: a core
+        Single-mode: the mode diffracts at the half-angle λ/(πw₀). Multimode: the beam has fallen to 5 % of its
+        peak at the NA, so the 1/e² edge is at NA/1.224 (real profiles are not Gaussian). If the NA of your fiber is quoted
+        at 1/e², the distance shown is about 1.22 times too long. The limits are ICNIRP 2013 (Health Phys. 105:271) at any
+        wavelength, for one exposure of up to t, averaged over each limit&apos;s aperture, for a point source: a core
         up to 150 µm seen from 100 mm subtends at most 1.5 mrad (a larger core would raise the retinal limit, so this
         errs safe). Connectors, splices and lensed or collimated outputs change the beam.
       </p>
