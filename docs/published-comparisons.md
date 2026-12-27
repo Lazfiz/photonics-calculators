@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**251 of 381** calculators that can be compared have been compared: 64 with a measurement and 187 with a published calculation or table. 130 are not compared yet. The other 34 are definitions or conversions and are left out.
+**257 of 381** calculators that can be compared have been compared: 68 with a measurement and 189 with a published calculation or table. 124 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -16,17 +16,17 @@ Every calculator, and whether one of its results has been compared with a value 
 | Category | Measurement | Published calculation | Not compared yet | Definition | Pages |
 |---|---|---|---|---|---|
 | laser-safety | 0 | 36 | 2 | 2 | 40 |
-| fiber-optics | 10 | 16 | 19 | 2 | 47 |
+| fiber-optics | 10 | 18 | 17 | 2 | 47 |
 | thin-film | 1 | 13 | 29 | 2 | 45 |
-| imaging | 16 | 23 | 17 | 5 | 61 |
-| spectroscopy | 6 | 21 | 8 | 6 | 41 |
-| detectors | 8 | 24 | 20 | 2 | 54 |
+| imaging | 17 | 23 | 16 | 5 | 61 |
+| spectroscopy | 7 | 21 | 7 | 6 | 41 |
+| detectors | 10 | 24 | 18 | 2 | 54 |
 | materials | 12 | 10 | 5 | 0 | 27 |
 | wave-optics | 7 | 16 | 10 | 4 | 37 |
 | polarization | 4 | 9 | 9 | 11 | 33 |
 | free-space-comms | 0 | 15 | 11 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 64 | 187 | 130 | 34 | 415 |
+| all | 68 | 189 | 124 | 34 | 415 |
 
 ## laser-safety
 
@@ -87,7 +87,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/fiber-optics/d-shaped-fiber` | not compared yet | | |
 | `/fiber-optics/dispersion-comp` | published calculation | Nat. Commun. 13, 785 (2022), Table 1, 10.64 km of compensating fibre | published-examples |
 | `/fiber-optics/dispersion-map` | published calculation | Sensors 16, 1440 (2016), 16 ps/nm; Nat. Commun. 13, 785 (2022), Table 1 | published-examples |
-| `/fiber-optics/dispersion-shifted` | not compared yet | | |
+| `/fiber-optics/dispersion-shifted` | published calculation | Entropy 23, 1554 (2021), G.655.D fibre over 1460 to 1625 nm; within 0.46 ps/(nm·km) here | published-examples |
 | `/fiber-optics/fiber-amplifier` | not compared yet | | |
 | `/fiber-optics/fiber-bandwidth` | not compared yet | | |
 | `/fiber-optics/fiber-bragg-grating` | measurement | Micromachines 13, 1808 (2022), 40 mm grating with a 37.7 dB dip, 92 pm wide; 75 pm here | published-examples |
@@ -109,7 +109,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/fiber-optics/mode-field-diameter` | not compared yet | | |
 | `/fiber-optics/multi-core` | published calculation | Sci. Rep. 11 (2021), seven coupled cores, fringes 13.9, 13.6 and 12.3 nm apart; 12.4, 12.0 and 11.0 here | published-examples |
 | `/fiber-optics/nonlinear-effects` | published calculation | Agrawal, about 1 mW in 20 km | fiber-nonlinear |
-| `/fiber-optics/nonzero-dispersion` | not compared yet | | |
+| `/fiber-optics/nonzero-dispersion` | published calculation | Entropy 23, 1554 (2021), G.655.D fibre, 3.40 and 5.30 ps/(nm·km) at 1530 and 1565 nm; 3.50 and 5.25 here | published-examples |
 | `/fiber-optics/otdr-analysis` | published calculation | Corning SMF-28 Ultra, −82 dB | fiber-otdr |
 | `/fiber-optics/photonic-crystal` | published calculation | Saitoh et al. 2005; Rahmani et al. 2019; NKT LMA-5 | fiber-photonic-crystal |
 | `/fiber-optics/polarization-controller` | not compared yet | | |
@@ -212,7 +212,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/na-fnumber` | definition | conversion between numerical aperture and f-number | |
 | `/imaging/optical-coherence` | not compared yet | | |
 | `/imaging/optical-power` | published calculation | Gullstrand eye, 58.64 D | imaging-gaussian-optics |
-| `/imaging/optical-sectioning-thickness` | not compared yet | | |
+| `/imaging/optical-sectioning-thickness` | measurement | PLoS ONE 16, e0244034 (2021), 0.85 ± 0.04 µm on a thin film; 0.82 µm here. Sensors 25, 7183 (2025), 1.93 µm at NA 0.85; 1.84 µm here | published-examples |
 | `/imaging/palm-storm` | measurement | J. Cell Biol. 222 (2023), 38 ± 1.7 nm at 34 photons; 41.6 nm here | published-examples |
 | `/imaging/photoacoustic` | published calculation | Appl. Opt. 36, 136 (1997), Tables 1 and 2 | published-examples |
 | `/imaging/pixel-fov` | published calculation | telescope fields of 1.24° and 1.5″ | published-examples |
@@ -251,7 +251,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/spectroscopy/blackbody` | published calculation | Incropera and DeWitt, blackbody functions | api-schemas |
 | `/spectroscopy/cavity-ring-down` | measurement | Rempe et al. 1992, 8.2 µs; Hood et al. 2001; Anderson et al. | published-examples |
 | `/spectroscopy/conc-mirror` | not compared yet | | |
-| `/spectroscopy/dispersive-element` | not compared yet | | |
+| `/spectroscopy/dispersive-element` | measurement | Micromachines 9, 478 (2018), 250 lines/mm, a turn of ±4° for 800 to 1800 nm, 3.9 nm through a 50 µm slit; ±3.99° and 3.9 nm here | published-examples |
 | `/spectroscopy/dual-comb-spectroscopy` | published calculation | Suh et al. 2016 | published-examples |
 | `/spectroscopy/electron-spectroscopy` | published calculation | NIST SRD 71 example | spectroscopy-molecular |
 | `/spectroscopy/etalon-fsr` | measurement | PIKE Application Note 0501, 6 fringes in a 0.0539 mm cell; Hood et al. 2001 | published-examples |
@@ -311,7 +311,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/excess-noise` | published calculation | Sensors 22, 924 (2022), Table 3, k from 0.04 to 0.5 | published-examples |
 | `/detectors/flicker-noise` | not compared yet | | |
 | `/detectors/gain-bandwidth` | definition | product of gain and bandwidth | |
-| `/detectors/gain-temperature` | not compared yet | | |
+| `/detectors/gain-temperature` | measurement | Sensors 24, 8016 (2024), silicon APD at a fixed bias, −1.9 %/°C at 25 °C and a gain of 143 at −20 °C; −1.5 %/°C and 189 here | published-examples |
 | `/detectors/geiger-mode-avalanche` | measurement | Otte et al. 2017 (same dark-count law) | detectors-spad |
 | `/detectors/ingaas-parameters` | published calculation | Hamamatsu SD-12, cut-off at 1.7 µm | published-examples |
 | `/detectors/intensified-ccd` | not compared yet | | |
@@ -342,7 +342,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/streak-camera` | measurement | UCRL-TR-208078 (2004), a 44 ps pulse read as 45, 54 and 93 ps; 45.4, 49.6 and 84.3 here | published-examples |
 | `/detectors/temporal-noise` | not compared yet | | |
 | `/detectors/thermal-noise` | published calculation | SR830 manual | published-examples |
-| `/detectors/uniformity` | not compared yet | | |
+| `/detectors/uniformity` | measurement | Sensors 18, 305 (2018), noise of 325 at 30 000 charges, 39 dB, and 32 dB measured; 327, 39.2 dB and 32.2 dB here | published-examples |
 | `/detectors/vacuum-photodiode` | not compared yet | | |
 | `/detectors/well-capacity` | published calculation | Chandler et al. 1990, Eq. 5 | published-examples |
 

@@ -385,7 +385,7 @@ export const detectors: CalculatorEntry[] = [
     title: "Gain vs Temperature",
     description: "APD gain drift at fixed bias from the breakdown-voltage temperature coefficient, and PMT gain drift.",
     tier: "textbook",
-    modelNote: "APD at fixed bias: Miller's law with n fitted through the entered operating point and a breakdown voltage linear in temperature. The defaults are the Excelitas C30662 InGaAs APD (M = 10 at 4 V below a 50 V breakdown, 0.14 V/°C), which reaches breakdown below −6.6 °C; V_br(T) scales the whole Miller curve (M = 1/[1 − (V/V_br(T))^n]); a bias that tracks γ·ΔT still leaves a residual drift of order (V_br − V)/V_br. The PMT branch applies an entered constant coefficient; the −0.3 %/°C default is a mid value between about −0.1 %/°C (CuBe dynodes, Photonis 2002) and −0.5 %/°C (nine Cs-Sb stages at −0.06 %/°C each, Burle 1980).",
+    modelNote: "APD at fixed bias: Miller's law with n fitted through the entered operating point and a breakdown voltage linear in temperature. The defaults are the Excelitas C30662 InGaAs APD (M = 10 at 4 V below a 50 V breakdown, 0.14 V/°C), which reaches breakdown below −6.6 °C; V_br(T) scales the whole Miller curve (M = 1/[1 − (V/V_br(T))^n]); a bias that tracks γ·ΔT still leaves a residual drift of order (V_br − V)/V_br. The law is a rough fit for silicon: an APD with a gain of about 50 at 25 °C and V_br = 433 V was measured to lose 1.9 % per °C where this page gives 1.5 %, and at −20 °C its gain was 143 where this page gives 189. The PMT branch applies an entered constant coefficient; the −0.3 %/°C default is a mid value between about −0.1 %/°C (CuBe dynodes, Photonis 2002) and −0.5 %/°C (nine Cs-Sb stages at −0.06 %/°C each, Burle 1980).",
     references: [
       {
         citation: "Miller S. L. (1955). Avalanche breakdown in germanium. Phys. Rev. 99, 1234–1241. Empirical gain M = 1/[1 − (V/V_br)^n].",
@@ -413,6 +413,10 @@ export const detectors: CalculatorEntry[] = [
       {
         citation: "Burle Industries (1980). Photomultiplier Handbook TP-136, p. 48, Fig. 53. Stage gain of Cs-Sb dynodes changes by about −0.06 %/°C.",
         url: "https://psec.uchicago.edu/links/Photomultiplier_Handbook.pdf",
+      },
+      {
+        citation: "Alimenti A. et al. (2024). Design and Test of a Calibration System for Avalanche Photodiodes Used in X-Ray Compton Polarimeters for Space. Sensors 24, 8016. Gain of a silicon APD from −20 to 60 °C.",
+        url: "https://doi.org/10.3390/s24248016",
       },
     ],
   },
@@ -1095,6 +1099,10 @@ export const detectors: CalculatorEntry[] = [
       {
         citation: "Janesick J. R. (2007). Photon Transfer: DN → λ. SPIE Press, ch. 5. Fixed-pattern noise σ_FPN = P_N·S, shot = FPN at S = 1/P_N², and its removal by flat-fielding.",
         url: "https://doi.org/10.1117/3.725073",
+      },
+      {
+        citation: "Lalanne F. et al. (2018). A 750 K Photocharge Linear Full Well in a 3.2 µm HDR Pixel with Complementary Carrier Collection. Sensors 18, 305. Noise at 30 000 charges with a PRNU of 0.6 %: 325, or 39 dB.",
+        url: "https://doi.org/10.3390/s18010305",
       },
     ],
   },

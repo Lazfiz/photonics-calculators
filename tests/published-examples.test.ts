@@ -1610,3 +1610,76 @@ test("photons in a one for an error ratio of 10⁻⁹: Zimmermann et al. 2017, 2
   near(2 * run("/free-space-comms/ber", { darkCount: 0 }).requiredOok1e9, 20.03, 0.01, "");
   assert.equal(Math.ceil(2 * run("/free-space-comms/ber", { darkCount: 0 }).requiredOok1e9), 21);
 });
+
+test("grating spectrometer with 250 lines/mm and 48° between the beams: Huang et al. 2018, ±4° for 800 to 1800 nm", () => {
+  // α − β = 48° fixes the incidence at each wavelength. The grating then turns by half the change of α + β.
+  const grating = (wavelength: number) => {
+    const rotation = Math.asin(wavelength / (2 * 4000 * Math.cos((24 * Math.PI) / 180))) * (180 / Math.PI);
+    const r = run("/spectroscopy/dispersive-element", {
+      grooveDensity: 250, incidentAngle: 24 + rotation, wavelengthMin: wavelength - 0.1, wavelengthMax: wavelength + 0.1, focalLength: 50,
+    });
+    near(24 + rotation - r.betaCentre, 48, 1e-3, "°");
+    return { betaCentre: r.betaCentre, reciprocalDispersion: r.reciprocalDispersion, rotation: (24 + rotation + r.betaCentre) / 2 };
+  };
+  near(grating(1800).rotation - grating(800).rotation, 8, 0.05, "°");
+  // At 1300 nm the beam from the 50 mm collimator meets the grating at a printed 14°. Its 50 µm slit then covers a printed 3.9 nm.
+  near(-grating(1300).betaCentre, 14, 0.3, "°");
+  near(grating(1300).reciprocalDispersion * 0.05, 3.9, 0.05, "nm");
+});
+
+test("noise of an image sensor at 30 000 charges: Lalanne et al. 2018, 325 or 39 dB in theory, 32 dB measured", () => {
+  // Printed terms: shot 173, kTC 163, converter and source follower 135, PRNU of 0.6 % 180.
+  const input = { meanSignal: 30000, darkSignal: 0, prnuPercent: 0.6, dsnu: 0, readNoise: Math.hypot(163, 135) };
+  const ideal = run("/detectors/uniformity", input);
+  near(ideal.spatialNoise, 180, 1e-6, "e⁻");
+  near(ideal.totalNoise, 325, 3, "e⁻");
+  near(ideal.snrDb, 39, 0.3, "dB");
+  // The real sensor adds a dark-signal non-uniformity of 515, and its PRNU rises to 1.5 % near this signal.
+  near(run("/detectors/uniformity", { ...input, dsnu: 515, prnuPercent: 1.5 }).snrDb, 32, 0.3, "dB");
+});
+
+test("gain of a silicon avalanche photodiode from −20 to 60 °C: Alimenti et al. 2024, measured at a fixed 382.3 V", () => {
+  // Their fit to the measured gains, eq. (2). At 25 °C it gives 54.5; the certificate of their reference diode says 50 ± 1.
+  const c = 0.0367, d = -0.0265;
+  const measured = (T: number) => 16.2 + 6.0e-5 * Math.exp(c * 382.3 + d * T);
+  // The bias that keeps the gain constant rises by −d/c = 0.72 V/°C. In the page's law it is a fixed share of V_br, which gives the drift of V_br.
+  const input = { gainRef: measured(25), tempRef: 25, breakdownVoltage: 433, margin: 433 - 382.3, vbrCoeff: (-d / c) * (433 / 382.3) };
+  const cold = run("/detectors/gain-temperature", { ...input, tempMin: -20, tempMax: 60 });
+  const cool = run("/detectors/gain-temperature", { ...input, tempMin: 0, tempMax: 60 });
+  near(measured(0), 90.6, 0.1, "");
+  near(cool.gainAtMin, measured(0), 0.03 * measured(0), "");
+  near(cool.gainAtMax, measured(60), 0.16 * measured(60), "");
+  near(measured(-20), 143, 0.5, "");
+  near(cold.gainAtMin, 189, 1, "");
+  near((100 * d * (measured(25) - 16.2)) / measured(25), -1.86, 0.01, "%/°C");
+  near(cold.gainCoefficient, -1.5, 0.01, "%/°C");
+});
+
+test("optical section of a thin fluorescent film: Wang et al. 2021 at NA 1.4, Hagen et al. 2025 at NA 0.85 and 1.42", () => {
+  const section = (wavelength: number, na: number, refractiveIndex: number, pinhole: number) =>
+    run("/imaging/optical-sectioning-thickness", { wavelength, na, refractiveIndex, pinholeAU: pinhole / ((1.22 * wavelength) / 1000 / na) });
+  // Pinhole of 0.43 µm in the sample: 0.83 µm in theory, 0.85 ± 0.04 µm measured.
+  near(section(525, 1.4, 1.515, 0.43).confocal, 0.83, 0.006, "µm");
+  near(section(525, 1.4, 1.515, 0.43).confocal, 0.85, 0.04, "µm");
+  // Spinning disk (Sensors 25, 7183, https://doi.org/10.3390/s25237183): 18 µm pinholes, emission filter at 575 nm.
+  near(section(575, 0.85, 1, 18 / 20).confocal, 1.932, 0.1, "µm");
+  // 60×/1.42 is 0.6 Airy units, below the range of the geometric formula: 0.522 µm lies between the two models.
+  const oil = section(575, 1.42, 1.518, 18 / 60);
+  near(oil.waveOptical, 0.426, 0.002, "µm");
+  near(oil.confocal, 0.688, 0.002, "µm");
+  assert.ok(oil.waveOptical < 0.5219 && 0.5219 < oil.confocal);
+});
+
+test("dispersion of a G.655.D fibre: Zakrzewski 2021, eq. (2), against the typical values of two pages", () => {
+  const printed = (nm: number) => (nm <= 1550 ? (4.955 / 90) * (nm - 1460) - 0.455 : (4.015 / 75) * (nm - 1550) + 4.5);
+  const band = run("/fiber-optics/nonzero-dispersion", {});
+  near(band.cBandMin, printed(1530), 0.11, "ps/(nm·km)");
+  near(band.cBandMax, printed(1565), 0.06, "ps/(nm·km)");
+  for (const wavelength of [1460, 1500, 1530, 1550, 1565, 1600, 1625])
+    near(run("/fiber-optics/dispersion-shifted", { fiberType: "NZDSF_PLUS", wavelength }).dispersion, printed(wavelength), 0.46, "ps/(nm·km)");
+});
+
+test("accumulated dispersion 15 nm from the zero of a dispersion-shifted fibre: Mechels et al. 1997, 10.5 ps/nm", () => {
+  // J. Res. Natl. Inst. Stand. Technol. 102, https://doi.org/10.6028/jres.102.023: typical slope 0.070 ps/(nm²·km), 10 km.
+  near(run("/fiber-optics/nonzero-dispersion", { wavelength: 1565, dispAt1550: 0, dispSlope: 0.07, length: 10 }).totalDispersion, 10.5, 1e-6, "ps/nm");
+});

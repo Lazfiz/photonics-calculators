@@ -128,6 +128,10 @@ export const spectroscopy: CalculatorEntry[] = [
         citation: "Casini R., Nelson P. G. (2014). On the intensity distribution function of blazed reflective diffraction gratings. J. Opt. Soc. Am. A 31, 2179–2184 (eqs. 18–25).",
         url: "https://doi.org/10.1364/JOSAA.31.002179",
       },
+      {
+        citation: "Huang J. et al. (2018). Miniaturized NIR Spectrometer Based on Novel MOEMS Scanning Tilted Grating. Micromachines 9, 478. 250 lines/mm at a fixed 48° between the beams: a turn of ±4° covers 800 to 1800 nm.",
+        url: "https://doi.org/10.3390/mi9100478",
+      },
     ],
   },
   {
