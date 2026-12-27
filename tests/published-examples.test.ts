@@ -1138,3 +1138,82 @@ test("counting DNA fragments: Biomol. Detect. Quantif. (2019), 22159 counts in 1
   near(r.recordedCounts, 22159, 1, "counts");
   near(1 / (1 - r.countLoss / 100), 1.0165, 0.00005, "factor");
 });
+
+test("critical power for self-focusing at 800 nm: Sensors 23, 9163 (2023), 1.761 MW in water, 0.917 in ethanol, 1.725 in salt water", () => {
+  // doi 10.3390/s23229163, Table 1; n₂ in 10⁻¹⁶ cm²/W. The threshold measured for a filament with 50 fs pulses is 12 to 24 MW:
+  // the pulses spread in the liquid, which the page leaves out.
+  const critical = (n0: number, n2: number) => run("/wave-optics/kerr-lens", { wavelength: 800, n0, n2 }).criticalPower;
+  for (const [n0, n2, power] of [[1.33, 4.1, 1.761], [1.36, 7.7, 0.917], [1.3585, 7.52, 0.94], [1.3501, 4.125, 1.725]])
+    near(critical(n0, n2), power, 0.0015, `MW at n₂ = ${n2}`);
+});
+
+test("confocal beads at 980 nm, NA 1.49, 60 µm pinhole: Sci. Rep. 8, 13770 (2018), 0.6 ± 0.1 µm deep; 0.56 here", () => {
+  // doi 10.1038/s41598-018-31928-y. 150×, so 120 µm at the pinhole is 1 AU. The oil index is not printed: 1.515, the page's default.
+  // The measured width of 0.5 ± 0.1 µm is about twice the ideal 0.26 µm; the paper blames aberrations and index mismatch.
+  const r = run("/imaging/confocal-pin-hole", { wavelength: 980, na: 1.49, magnification: 150, nImmersion: 1.515, pinholeAU: 0.5 });
+  near(r.airyPinhole, 120, 0.5, "µm for 1 AU");
+  near(r.pinholeDiameter, 60, 0.5, "µm");
+  near(r.lateral, 260, 5, "nm wide");
+  near(r.section, 560, 0.5, "nm deep");
+});
+
+test("second-harmonic microscope at 1040 nm, NA 1.2: Biomed. Opt. Express 4, 909 (2013), 340 and 860 nm", () => {
+  // doi 10.1364/BOE.4.000909, water immersion.
+  const r = run("/imaging/second-harmonic-generation", { wavelength: 1040, na: 1.2, n: 1.33 });
+  near(r.lateral, 340, 5, "nm wide");
+  near(r.axial, 0.86, 0.005, "µm deep");
+});
+
+test("stimulated Raman microscope at 793 and 1030 nm, NA 1.2: Sci. Adv. 12, eaec0523 (2026), 80 nm beads 323 ± 34 nm wide; 288 here", () => {
+  // doi 10.1126/sciadv.aec0523. The paper simulates about 300 nm and about 1 µm for this focus; the page's paraxial depth is 0.74 µm.
+  const r = run("/imaging/stimulated-raman-microscopy", { pumpWavelength: 793, ramanShift: 1e7 / 793 - 1e7 / 1030, na: 1.2, n: 1.33 });
+  near(r.stokesWavelength, 1030, 0.01, "nm");
+  near(r.lateral, 288, 0.5, "nm wide");
+  near(r.axial, 0.736, 0.001, "µm deep");
+});
+
+test("lowest electron density for local equilibrium: RSC Adv. 10, 39553 (2020), 8.85 × 10¹⁵ cm⁻³ at 10 000 K and 3.82 eV; 8.92 here", () => {
+  // doi 10.1039/d0ra06582j. Its own formula, 1.6 × 10¹² √T ΔE³, gives 8.92 with the printed inputs.
+  near(run("/spectroscopy/libs-analysis", { temperature: 10000, deltaE: 3.82 }).mcWhirterLimit, 8.92e15, 0.005e15, "cm⁻³");
+});
+
+test("Fourier spectrometer with 860 µm of path difference: Sensors 16, 1611 (2016), 0.33 nm at 531.9 nm, 0.55 nm measured", () => {
+  // doi 10.3390/s16101611. The paper puts the measured 19.4 cm⁻¹ down to mirror tilt, vibration and noise.
+  const r = run("/spectroscopy/michelson-interferometer", { wavelength: 0.5319, maxOPD: 860 });
+  near(r.resolution, 11.63, 0.005, "cm⁻¹");
+  near(531.9 / r.resolvingPower, 0.33, 0.002, "nm");
+});
+
+test("reset noise of a 1.34 fF pixel: Sensors 17, 2704 (2017), 14 electrons and 120 µV per electron; 14.7 and 119.6 here", () => {
+  // doi 10.3390/s17122704. The temperature is not printed: 300 K, the page's default. 14.0 electrons would need 272 K.
+  const r = run("/detectors/reset-noise", { capacitance: 1.34e-15, temperature: 300 });
+  near(r.noiseElectrons, 14.7, 0.05, "electrons");
+  near(r.conversionGain, 119.6, 0.05, "µV per electron");
+});
+
+test("sum frequency of 532 and 800 nm with 3700 cm⁻¹: PNAS 121, e2402550121 (2024), 445 and 617 nm", () => {
+  // doi 10.1073/pnas.2402550121.
+  const shortest = (visWavelength: number) => run("/spectroscopy/sum-frequency-gen", { visWavelength, irMaxCm: 3700 }).sfgWavelengthMin;
+  near(shortest(532), 445, 0.51, "nm");
+  near(shortest(800), 617, 0.5, "nm");
+});
+
+test("EMCCD against sCMOS: Sci. Rep. 7, 1542 (2017), sCMOS is ahead above 7 photons per pixel", () => {
+  // doi 10.1038/s41598-017-01606-6. Efficiency 95 % and 72 %, read noise 0.5 (already divided by the gain, hence × 1000) and 1.6 electrons.
+  const lead = (photons: number) => {
+    const at = (signalElectrons: number) =>
+      run("/detectors/electron-multiplying", { signalElectrons, darkCurrent: 0, emGain: 1000, emccdReadNoise: 500, scmosReadNoise: 1.6 });
+    return at(0.72 * photons).scmosSnr - at(0.95 * photons).emccdSnr;
+  };
+  assert.ok(lead(6) < 0);
+  assert.ok(lead(7) > 0);
+});
+
+test("dynamic range from well and read noise: 31.3 ke⁻ and 71.5 e⁻, 52.8 dB; 20 ke⁻ and 0.35 e⁻, 95 dB", () => {
+  // IEEE Nucl. Sci. Symp. Conf. Rec. 2010, 3438, doi 10.1109/NSSMIC.2010.5874445, and Sci. Rep. 12, 13869 (2022), doi 10.1038/s41598-022-17952-z.
+  // Both take well over read noise, so the page's converter steps and dark charge are switched off (24 bits, no dark current).
+  const range = (fullWellCapacity: number, readNoise: number) =>
+    run("/imaging/dynamic-range", { fullWellCapacity, readNoise, darkCurrent: 0, bitDepth: 24 }).dynamicRange;
+  near(range(31300, 71.5), 52.8, 0.05, "dB");
+  near(range(20000, 0.35), 95, 0.2, "dB");
+});
