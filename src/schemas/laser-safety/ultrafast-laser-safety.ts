@@ -1,3 +1,4 @@
+import { iecUvNotes } from "../../physics/laser-safety/iec-uv-note";
 import { T_MAX } from "../../physics/laser-safety/eye-exposure-limits";
 import { rangeToDiameter, roundBeam } from "../../physics/laser-safety/hazard-distance";
 import { pulseTrainLimits, pulseTrainSafeDiameter } from "../../physics/laser-safety/pulse-train";
@@ -53,7 +54,7 @@ export default defineSchema({
     const nohd = rangeToDiameter(roundBeam(beamDia, divergence), dSafe);
     const anyRange = "The beam doesn't spread (φ = 0): the hazard extends to any range.";
     return {
-      warnings: nohd === Infinity ? [anyRange] : [],
+      warnings: [...(nohd === Infinity ? [anyRange] : []), ...iecUvNotes(wavelength, result.pulses > 1 ? T : pulseWidth)],
       reasons: nohd === Infinity ? { nohd: anyRange } : {},
       values: {
         averagePower: pulseEnergy * repRate,

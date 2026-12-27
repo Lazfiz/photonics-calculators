@@ -274,9 +274,9 @@ test("where IEC's ultraviolet limit is stricter than ICNIRP's", () => {
     assert.equal(r?.radiantExposure, null, `${λ} nm`);
     assertRel(r?.power ?? NaN, (H / 10) * A1, 1e-9, `${λ} nm, W`);
   }
-  // Equal for a short pulse (5.6×10³ t^0.25 over 1 mm in both), looser in IEC at 355 nm and 30 000 s, and no note
-  // outside the ultraviolet.
+  // Equal for a short pulse (5.6×10³ t^0.25 over 1 mm in both), and no note outside the ultraviolet.
   assert.equal(stricterIecUv(nm(355), 1e-8), null);
-  assert.equal(stricterIecUv(nm(355), 3e4), null);
+  // 355 nm, 30 000 s: the exposure limit stays 10⁴ J/m² (IEC 60825-1:2014, Table A.1), though the Class 1 AEL allows 10 W/m².
+  assertRel(stricterIecUv(nm(355), 3e4)?.power ?? NaN, (1e4 / 3e4) * A1, 1e-9, "355 nm, 30 000 s");
   for (const λ of [170, 400, 532, 1550]) assert.equal(stricterIecUv(nm(λ), 10), null, `${λ} nm`);
 });

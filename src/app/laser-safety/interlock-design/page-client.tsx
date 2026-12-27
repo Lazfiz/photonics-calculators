@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import ExposureTimeChart from "../../../components/exposure-time-chart";
 import { fmtDistance, fmtTime, LIMIT_LABELS } from "../../../components/eye-limit-labels";
+import IecUvNote from "../../../components/iec-uv-note";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
@@ -62,6 +63,7 @@ export default function InterlockDesignPage() {
             </p>
           </div>
 
+          <IecUvNote lambda={lambda} t={r.tMax} />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
             <ResultCard
               label="Limit reached after (beam held on the eye)"

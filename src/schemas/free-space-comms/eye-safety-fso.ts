@@ -1,3 +1,4 @@
+import { iecUvNotes } from "../../physics/laser-safety/iec-uv-note";
 import { eyeLimits, limitMaxPower, T_MAX, T_MIN } from "../../physics/laser-safety/eye-exposure-limits";
 import { effectiveDiameterAt, nominalOcularHazardDistance, roundBeam } from "../../physics/laser-safety/hazard-distance";
 import { defineSchema } from "../types";
@@ -31,7 +32,7 @@ export default defineSchema({
     const perLimit = limits.map((limit) => limitMaxPower(limit, dr, exposureTime));
     const pMax = perLimit.length > 0 ? Math.min(...perLimit) : NaN;
     const margin = perLimit.length > 0 && txPower > 0 ? pMax / txPower : Infinity;
-    const warnings: string[] = [];
+    const warnings: string[] = iecUvNotes(wavelength, exposureTime);
     const reasons: Partial<Record<"nohd" | "margin", string>> = {};
     const noLimit = "No ICNIRP eye limit applies at this wavelength and time.";
     const noSpread = "The beam doesn't spread (φ = 0): the hazard extends to any range.";

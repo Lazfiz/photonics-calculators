@@ -3,6 +3,7 @@
 import { useCallback, useMemo } from "react";
 import { fmtDistance, fmtNum, fmtPower, LIMIT_LABELS } from "../../../components/eye-limit-labels";
 import HazardRatioChart from "../../../components/hazard-ratio-chart";
+import IecUvNote from "../../../components/iec-uv-note";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
@@ -113,6 +114,8 @@ export default function FiberLaserSafetyPage() {
           MFD close to the wavelength: the paraxial divergence λ/(πw₀) overstates the spread, so the NOHD is understated.
         </p>
       ) : null}
+
+      <IecUvNote lambda={lambda} t={exposureTime} />
 
       {valid ? (
         <>

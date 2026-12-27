@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { fmtEnergy, fmtNum, fmtPower, LIMIT_LABELS } from "../../../components/eye-limit-labels";
+import IecUvNote from "../../../components/iec-uv-note";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import PulseTrainChart from "../../../components/pulse-train-chart";
 import PulseTrainTable from "../../../components/pulse-train-table";
@@ -57,6 +58,7 @@ export default function PulsedMPEPage() {
         <p className="text-signal mb-4">The eye limits cover 180 nm to 1 mm.</p>
       ) : (
         <>
+          <IecUvNote lambda={lambda} t={result.pulses > 1 ? T : tau} />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">
             <ResultCard main="safety"
               label="Max energy per pulse"

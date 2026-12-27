@@ -1,3 +1,4 @@
+import { iecUvNotes } from "../../physics/laser-safety/iec-uv-note";
 import { FWHM_PER_D1E2 } from "../../physics/laser-safety/beam-diameter";
 import {
   axisDiameterAt, nominalOcularHazardDistance, requiredOpticalDensity, type BeamGeometry,
@@ -45,7 +46,7 @@ export default defineSchema({
     const beam: BeamGeometry = { d: [beamDia, beamDia], phi: [phiSlow, phiFast], growth: "gaussian" };
     const nohd = nominalOcularHazardDistance(wavelength, power, beam, exposureTime);
     const od = requiredOpticalDensity(wavelength, power, beamDia, exposureTime);
-    const warnings: string[] = [];
+    const warnings: string[] = iecUvNotes(wavelength, exposureTime);
     if (Number.isNaN(nohd.distance) || Number.isNaN(od.od)) {
       warnings.push("The eye limits cover 180 nm to 1 mm.");
       return { values: { nohd: NaN, slowSizeAtNohd: NaN, fastSizeAtNohd: NaN, opticalDensity: NaN, peakIrradiance: NaN }, warnings };

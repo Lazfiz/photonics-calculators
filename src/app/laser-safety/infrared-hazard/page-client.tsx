@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import ChartPanel from "../../../components/chart-panel";
 import { finiteXY, fmtNum, fmtPower, LIMIT_COLORS, LIMIT_LABELS } from "../../../components/eye-limit-labels";
+import IecUvNote from "../../../components/iec-uv-note";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
@@ -50,6 +51,8 @@ export default function InfraredHazardPage() {
         <ValidatedNumberInput label="Beam Diameter, 1/e² (mm)" value={beamDiameter} onChange={setBeamDiameter} min={0.01} max={1e6} step="any" />
         <ValidatedNumberInput label="Exposure Time (s)" value={exposureTime} onChange={setExposureTime} min={1e-9} max={30000} step="any" />
       </div>
+
+      <IecUvNote lambda={lambda} t={exposureTime} />
 
       {governing ? (
         <>

@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { SCOPE, SERIES } from "../../../components/chart-colors";
 import { fmtNum, fmtPower, LIMIT_LABELS } from "../../../components/eye-limit-labels";
+import IecUvNote from "../../../components/iec-uv-note";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
@@ -84,6 +85,8 @@ export default function MultipleWavelengthPage() {
       </div>
 
       {listError ? <p className="text-signal mb-8">{listError}</p> : null}
+
+      {valid && <IecUvNote lambda={wls.map((nm) => nm * 1e-9)} t={t} />}
 
       {valid ? (
         <>

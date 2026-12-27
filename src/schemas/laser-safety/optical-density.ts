@@ -1,3 +1,4 @@
+import { iecUvNotes } from "../../physics/laser-safety/iec-uv-note";
 import { unintendedTimeWarning } from "../../physics/laser-safety/aversion-response";
 import { requiredOpticalDensity } from "../../physics/laser-safety/hazard-distance";
 import { defineSchema } from "../types";
@@ -32,6 +33,7 @@ export default defineSchema({
       warnings: [
         Number.isNaN(result.od) ? "No ICNIRP limit applies at this wavelength and time." : undefined,
         unintendedTimeWarning(wavelength, exposure),
+        ...iecUvNotes(wavelength, exposure),
       ].filter((w) => w !== undefined),
     };
   },

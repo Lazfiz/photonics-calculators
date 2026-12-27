@@ -1,3 +1,4 @@
+import { iecUvNotes } from "../../physics/laser-safety/iec-uv-note";
 import { eyeLimits, T_MAX, T_MIN } from "../../physics/laser-safety/eye-exposure-limits";
 import { nominalOcularHazardDistance, requiredOpticalDensity, roundBeam } from "../../physics/laser-safety/hazard-distance";
 import {
@@ -57,7 +58,7 @@ export default defineSchema({
       minSpot,
       divergence: phi,
     };
-    const warnings: string[] = [];
+    const warnings: string[] = iecUvNotes(wavelength, eyeExposure);
     if (spotSize < minSpot * (1 - 1e-9)) warnings.push("The spot is smaller than the diffraction limit of this beam and lens.");
     const nohd = nominalOcularHazardDistance(wavelength, power, roundBeam(spotSize, phi), eyeExposure);
     const odFocus = requiredOpticalDensity(wavelength, power, spotSize, eyeExposure);

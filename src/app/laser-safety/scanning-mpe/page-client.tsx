@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import ChartPanel from "../../../components/chart-panel";
 import { fmtDistance, fmtNum, fmtPower, fmtTime, LIMIT_LABELS, segmentedLine } from "../../../components/eye-limit-labels";
+import IecUvNote from "../../../components/iec-uv-note";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import PulseTrainTable from "../../../components/pulse-train-table";
 import ResultCard from "../../../components/result-card";
@@ -123,6 +124,8 @@ export default function ScanningMPEPage() {
       {custom && customT < standardT ? (
         <p className="text-signal mb-4">{unintendedTimeWarning(lambda, customT)}</p>
       ) : null}
+
+      <IecUvNote lambda={lambda} t={T} />
 
       {result.status === "noClearance" ? (
         <p className="text-signal mb-4">

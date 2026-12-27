@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import ChartPanel from "../../../components/chart-panel";
 import { fmtNum, fmtPower, LIMIT_LABELS, segmentedLine } from "../../../components/eye-limit-labels";
+import IecUvNote from "../../../components/iec-uv-note";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
@@ -57,6 +58,8 @@ export default function CornealVsRetinalPage() {
         <ValidatedNumberInput label="Exposure Time (s)" value={exposureTime} onChange={setExposureTime} min={1e-9} max={30000} step="any" />
         <ValidatedNumberInput label="Beam Diameter, 1/e² (mm)" value={beamDiam} onChange={setBeamDiam} min={0.01} max={1e4} step="any" />
       </div>
+
+      <IecUvNote lambda={lambda} t={exposureTime} />
 
       {governing ? (
         <div className="grid gap-4 sm:grid-cols-3 mb-4">

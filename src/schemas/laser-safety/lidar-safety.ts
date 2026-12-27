@@ -1,5 +1,7 @@
+import { iecUvNotes } from "../../physics/laser-safety/iec-uv-note";
 import { T_MAX } from "../../physics/laser-safety/eye-exposure-limits";
 import { lidarSafety } from "../../physics/laser-safety/lidar-safety";
+import { pulseCount } from "../../physics/laser-safety/pulse-train";
 import { defineSchema } from "../types";
 import { ICNIRP_2013, WAVELENGTH } from "./common";
 
@@ -76,7 +78,7 @@ export default defineSchema({
         warnings: ["The eye limits cover 180 nm to 1 mm."],
       };
     }
-    const warnings: string[] = [];
+    const warnings: string[] = iecUvNotes(wavelength, pulseCount(r.train) > 1 ? r.T : r.tau);
     const reasons: Partial<Record<"nohdStationary" | "nohdScanned", string>> = {};
     if (mode !== "scanned") {
       const scannedOnly = "The scanned-beam NOHD is given only in scanned mode.";

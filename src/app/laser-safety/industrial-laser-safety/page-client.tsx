@@ -3,6 +3,7 @@
 import { useCallback, useMemo } from "react";
 import { fmtDistance, fmtNum, fmtPower, LIMIT_LABELS } from "../../../components/eye-limit-labels";
 import HazardRatioChart from "../../../components/hazard-ratio-chart";
+import IecUvNote from "../../../components/iec-uv-note";
 import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
@@ -81,6 +82,8 @@ export default function IndustrialLaserSafetyPage() {
         <ValidatedNumberInput label="Viewing distance from the spot (m)" value={workingDistance} onChange={setWorkingDistance} min={0.01} max={1e4} step="any" />
         <ValidatedNumberInput label="Exposure time (s)" value={exposureTime} onChange={setExposureTime} min={1e-9} max={30000} step="any" />
       </div>
+
+      <IecUvNote lambda={lambda} t={exposureTime} />
 
       {valid ? (
         <>

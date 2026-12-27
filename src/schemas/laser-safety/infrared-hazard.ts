@@ -1,3 +1,4 @@
+import { iecUvNotes } from "../../physics/laser-safety/iec-uv-note";
 import { infraredHazard } from "../../physics/laser-safety/eye-exposure-limits";
 import { defineSchema } from "../types";
 import { ICNIRP_2013 } from "./common";
@@ -28,7 +29,7 @@ export default defineSchema({
       };
     }
     const g = r.governing;
-    return { values: { maxPower: g.pMax, powerRatio: r.ratio, aperture: g.D, radiantExposure: g.H } };
+    return { values: { maxPower: g.pMax, powerRatio: r.ratio, aperture: g.D, radiantExposure: g.H }, warnings: iecUvNotes(wavelength, exposureTime) };
   },
   checks: [
     {
