@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**221 of 381** calculators that can be compared have been compared: 56 with a measurement and 165 with a published calculation or table. 160 are not compared yet. The other 34 are definitions or conversions and are left out.
+**223 of 381** calculators that can be compared have been compared: 56 with a measurement and 167 with a published calculation or table. 158 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -15,7 +15,7 @@ Every calculator, and whether one of its results has been compared with a value 
 
 | Category | Measurement | Published calculation | Not compared yet | Definition | Pages |
 |---|---|---|---|---|---|
-| laser-safety | 0 | 33 | 5 | 2 | 40 |
+| laser-safety | 0 | 35 | 3 | 2 | 40 |
 | fiber-optics | 9 | 11 | 25 | 2 | 47 |
 | thin-film | 1 | 12 | 30 | 2 | 45 |
 | imaging | 13 | 23 | 20 | 5 | 61 |
@@ -26,30 +26,30 @@ Every calculator, and whether one of its results has been compared with a value 
 | polarization | 4 | 7 | 11 | 11 | 33 |
 | free-space-comms | 0 | 14 | 12 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 56 | 165 | 160 | 34 | 415 |
+| all | 56 | 167 | 158 | 34 | 415 |
 
 ## laser-safety
 
 | Page | Status | Source or reason | Test file |
 |---|---|---|---|
-| `/laser-safety/ael-limits` | published calculation | IEC 60825-1 values in Vollmerhausen 2013, 28 and 5.7 µJ at 975 nm; printed 308 nm limit | published-examples |
+| `/laser-safety/ael-limits` | published calculation | IEC 60825-1 values in Vollmerhausen 2013, 28 and 5.7 µJ at 975 nm; IEC 60825-1:2014, examples B.3.2, B.3.3 and B.3.5 | published-examples |
 | `/laser-safety/ansi-iec-comparison` | published calculation | Trinity College Dublin guide, Annex 3 (same eye limits) | published-examples |
 | `/laser-safety/atmospheric-attenuation` | published calculation | Kim et al. 2001 (same visibility law as the fog page) | api-schemas |
 | `/laser-safety/aversion-response` | published calculation | ICNIRP 2013, Table 5, 1 mW for 0.25 s | laser-safety-eye-exposure-limits |
 | `/laser-safety/beam-diameter-conversion` | definition | converts between beam width definitions | |
 | `/laser-safety/beam-expander` | definition | width times magnification, divergence over magnification | |
 | `/laser-safety/blue-light-hazard` | published calculation | ICNIRP 2013 (incoherent), Table 2; IEC 62471 risk groups | laser-safety-hazard-weighting |
-| `/laser-safety/classification` | published calculation | Ostrin and Schill 2024, 0.385 mW at 654 nm; Vollmerhausen 2013, 1.38 mW at 975 nm | published-examples |
+| `/laser-safety/classification` | published calculation | Ostrin and Schill 2024, 0.385 mW at 654 nm; Vollmerhausen 2013, 1.38 mW at 975 nm; IEC 60825-1:2014, examples B.3.1, B.3.2 and B.3.4 | published-examples |
 | `/laser-safety/corneal-vs-retinal` | published calculation | Ophthalmic Physiol. Opt. 44, 241 (2024), 25.5 µm image and 88.2 W/cm² on the retina at 654 nm | published-examples |
 | `/laser-safety/diffuse-reflection` | published calculation | Nebraska guide, pp. 7–8, 250 mW at 693 nm | published-examples |
-| `/laser-safety/diode-laser-safety` | published calculation | University of Alberta, Laser Safety Manual (2003), 0.5 W at 532 nm, optical density 2.7; 2.71 here | published-examples |
+| `/laser-safety/diode-laser-safety` | published calculation | University of Alberta, Laser Safety Manual (2017), 0.5 W at 532 nm, optical density 2.7; 2.71 here | published-examples |
 | `/laser-safety/enclosure-class` | published calculation | Ophthalmic Physiol. Opt. 44, 241 (2024), class 1 up to 0.385 mW at 654 nm | published-examples |
 | `/laser-safety/exposure-duration` | published calculation | Schwarz et al. 2016, 0.4 and about 6 s | published-examples |
 | `/laser-safety/extended-source` | published calculation | Schwarz et al. 2016, Table 3; 1.9 times higher here at 300 s, for a moving eye | published-examples |
 | `/laser-safety/eye-safe-wavelength` | published calculation | Sensors 23, 8262 (2023), UV lidar at 240, 85 and 20 m; half the energy allowed here | published-examples |
 | `/laser-safety/fiber-laser-safety` | published calculation | Cancers 16, 3238 (2024), 17.3 cm; 17.2 cm here | published-examples |
-| `/laser-safety/green-laser-pointer` | not compared yet | | |
-| `/laser-safety/industrial-laser-safety` | published calculation | University of Alberta, Laser Safety Manual (2003), 0.1 J ruby pulse on a matt surface, 95 cm at 45° with the limit of 2000; 1.78 m here on the normal with the lower limit of 2013 | published-examples |
+| `/laser-safety/green-laser-pointer` | published calculation | SAND2004-1111 (2004), 8 W argon laser, 511 m, 2.55, 11.4 and 114 km; 506 m here for the first | published-examples |
+| `/laser-safety/industrial-laser-safety` | published calculation | University of Alberta, Laser Safety Manual (2017), 0.1 J ruby pulse, 8.0 km direct and 150 cm at 45° from a matt surface | published-examples |
 | `/laser-safety/infrared-hazard` | published calculation | ICNIRP 2013, Table 5 (same eye limits as the MPE page) | laser-safety-eye-exposure-limits |
 | `/laser-safety/interlock-design` | published calculation | EU guide to Directive 2006/25/EC, section D.2, 0.38 µs at 500 mW; 0.18 µs here with the lower ICNIRP 2013 limit | published-examples |
 | `/laser-safety/lidar-safety` | published calculation | Di Girolamo et al. 2023, 240, 85 and 20 m; 265, 109 and 39 m here, from a different rule for how the beam grows | published-examples |
@@ -65,7 +65,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/laser-safety/research-lab-safety` | published calculation | University of Nebraska guide, 250 mW at 693 nm, 111.58 m and an optical density of 2.4 | published-examples |
 | `/laser-safety/retinal-hazard` | published calculation | Ostrin and Schill 2024, irradiance behind 2 and 7 mm pupils | published-examples |
 | `/laser-safety/retinal-image-size` | not compared yet | | |
-| `/laser-safety/scanning-mpe` | not compared yet | | |
+| `/laser-safety/scanning-mpe` | published calculation | SAND2004-6417 (2005), 8 mW scanner at 780 nm, 104.4 µs a pass and 9.9 mW for a single pass; hazard distance 214 cm there and 111 cm here, without the older reduction for repeated passes | published-examples |
 | `/laser-safety/skin-mpe` | published calculation | ICNIRP 2013, Table 7 | api-schemas |
 | `/laser-safety/thermal-lens-hazard` | not compared yet | | |
 | `/laser-safety/thermal-vs-photochemical` | published calculation | ICNIRP 2013, Table 4, crossover time | laser-safety-eye-exposure-limits |

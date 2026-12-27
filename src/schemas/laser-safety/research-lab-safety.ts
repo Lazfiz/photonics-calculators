@@ -2,7 +2,7 @@ import { T_MAX, T_MIN } from "../../physics/laser-safety/eye-exposure-limits";
 import {
   diffuseHazardDistance, effectiveDiameterAt, nominalOcularHazardDistance, requiredOpticalDensity, roundBeam,
 } from "../../physics/laser-safety/hazard-distance";
-import { classifyCw, type LaserClass } from "../../physics/laser-safety/laser-classes";
+import { classifyCw, classMayBeHigher, CONDITION1_WARNING, type LaserClass } from "../../physics/laser-safety/laser-classes";
 import { defineSchema } from "../types";
 import { ICNIRP_2013, WAVELENGTH } from "./common";
 
@@ -44,6 +44,7 @@ export default defineSchema({
       warnings.push(everyWall);
       reasons.nohd = everyWall;
     }
+    if (cls.laserClass !== null && classMayBeHigher(wavelength, power, cls.diameter3)) warnings.push(CONDITION1_WARNING);
     return {
       values: {
         classRank: cls.laserClass === null ? NaN : RANK[cls.laserClass],

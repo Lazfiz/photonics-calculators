@@ -1,4 +1,4 @@
-import { classifyCw, escapingBeam, type ClassCheck, type LaserClass } from "../../physics/laser-safety/laser-classes";
+import { classifyCw, classMayBeHigher, CONDITION1_WARNING, escapingBeam, type ClassCheck, type LaserClass } from "../../physics/laser-safety/laser-classes";
 import { defineSchema } from "../types";
 import { WAVELENGTH } from "./common";
 
@@ -47,7 +47,7 @@ export default defineSchema({
         class1Limit,
         odClass1: Math.max(0, Math.log10(throughOpening / class1Limit)),
       },
-      warnings: [],
+      warnings: classMayBeHigher(wavelength, accessible, r.diameter3) ? [CONDITION1_WARNING] : [],
     };
   },
   checks: [

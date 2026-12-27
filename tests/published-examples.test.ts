@@ -1285,21 +1285,110 @@ test("imaging bundle of 4500 fibres of 7.5 µm: Appl. Opt. 59, 536 (2020), 0.53 
   near(across("hexagonal"), 0.5925, 0.0001, "mm in full rings");
 });
 
-// University of Alberta, Office of Environmental Health & Safety, Laser Safety Manual (April 2003),
-// www.chem.ualberta.ca/~klassen/index_files/MSDS/laser.pdf. Its limits are those of ANSI Z136.1-2000.
-test("eyewear for 0.5 W at 532 nm: University of Alberta manual (2003), optical density 2.7", () => {
+// University of Alberta, Department of Environment, Health & Safety, Laser Safety Manual (revised November 2017). Limits of ANSI Z136.1-2014.
+test("eyewear for 0.5 W at 532 nm: University of Alberta manual (2017), optical density 2.7", () => {
   // 0.25 s; all the power is taken to enter the 7 mm pupil. This is the density for one direct exposure, not a choice of eyewear.
   near(run("/laser-safety/diode-laser-safety", { power: 500, wavelength: 532, exposureTime: 0.25 }).opticalDensity, 2.7, 0.05, "optical density");
 });
 
-test("ruby pulse of 0.1 J on a matt surface: University of Alberta manual (2003), 95 cm at 45° with the 2000 limit, 1.78 m here", () => {
-  // 20 ns, 694 nm, reflectance 0.2, beam 7 mm and 1 mrad. The manual's limit is 5e-7 J/cm²; the page's is 2e-7 J/cm² (ICNIRP 2013),
-  // and the page views the surface along its normal.
-  const ruby = { power: 0.1 / 20e-9, wavelength: 694, exposureTime: 20e-9, materialReflectivity: 20, beamDia: 7, divergence: 1 };
+test("ruby pulse of 0.1 J: University of Alberta manual (2017), 8.0 km direct and 150 cm at 45° from a matt surface", () => {
+  // 20 ns, 694 nm, reflectance 0.2. The manual spreads the pulse evenly over 7 mm and 1 mrad; the page takes 1/e² sizes, √2 larger for the
+  // same irradiance on the axis. The page views the surface along its normal, 1.78 m; cos 45° gives the manual's distance.
+  const ruby = { power: 0.1 / 20e-9, wavelength: 694, exposureTime: 20e-9, materialReflectivity: 20, beamDia: 7 * Math.SQRT2, divergence: Math.SQRT2 };
   const r = run("/laser-safety/industrial-laser-safety", ruby);
+  near(r.nohdDirect / 1000, 8.0, 0.05, "km");
   near(r.diffuseDistance, 1.784, 0.002, "m");
-  near(100 * r.diffuseDistance * Math.sqrt((2e-7 / 5e-7) * Math.cos(Math.PI / 4)), 95, 0.5, "cm with the manual's limit and angle");
-  // Direct beam: the manual spreads the pulse evenly over the beam; the page reads the diameter as 1/e² and uses the peak, twice as high.
-  near(r.nohdDirect / 1000, 11.28, 0.01, "km");
-  near((r.nohdDirect / 1000) * Math.sqrt(2e-7 / 5e-7 / 2), 5.04, 0.02, "km with the manual's limit and an even beam");
+  near(100 * r.diffuseDistance * Math.sqrt(Math.cos(Math.PI / 4)), 150, 0.5, "cm at 45°");
+});
+
+test("argon laser of 8 W in the sky: SAND2004-1111 (2004), example 1, 511 m, 2.55, 11.4 and 114 km", () => {
+  // osti.gov/servlets/purl/918747. 514 nm, 0.8 cm, 1.25 mrad at 1/e (√2 larger at 1/e²). The report rounds the eye limit to 2.5 mW/cm²; 2.55 here.
+  const r = run("/laser-safety/green-laser-pointer", { power: 8000, wavelength: 514, beamDia: 8 * Math.SQRT2, divergence: 1.25 * Math.SQRT2 });
+  near(r.nohd, 511, 6, "m");
+  near(r.flashBlindRange / 1000, 2.55, 0.005, "km");
+  near(r.glareRange / 1000, 11.4, 0.05, "km");
+  near(r.distractionRange / 1000, 114, 0.5, "km");
+});
+
+test("3D scanner of 8 mW at 780 nm: SAND2004-6417 (2005), two passes at 266.7 cm, 104.4 µs and 1.035 µJ per pass", () => {
+  // osti.gov/servlets/purl/920773. Mirror at 4 turns per second, 2.5 mm, 0.5 mrad. The report's 0.8355 µJ enters the pupil in a pass, so its
+  // single-pass limit, 2.688 µJ/cm² over 0.385 cm², allows 9.9 mW. The pass is timed at half power here: 102.3 µs.
+  const at = (workingDistance: number, passes: number) => run("/laser-safety/scanning-mpe", {
+    wavelength: 780, power: 8, beamDiam: 2.5, divergence: 0.5, workingDistance, scanAngle: 360, scanRate: 4,
+    exposureTime: 0.25 * passes, scanDirection: "one", exposureBasis: "custom",
+  });
+  near(at(266.7, 2).passDuration, 104.4, 2.2, "µs");
+  assert.equal(at(266.7, 2).passes, 2);
+  near(at(266.7, 2).maxPowerScanned, (8 * 2.688 * 0.385) / 0.8355, 0.06, "mW");
+  // ANSI Z136.1-2000 also lowers the limit by N^(-1/4), here to 8.33 mW; ICNIRP 2013 and IEC 60825-1:2014 (A.3) do not for a point source. The hazard distance is
+  // 214 cm in the report and 111 cm here.
+  assert.equal(at(266.7, 2).bindingRule, 1);
+  assert.ok(at(110, 5).powerOverMax > 1 && at(112, 5).powerOverMax < 1);
+});
+
+// IEC 60825-1, edition 1.2 (2001): 1993 with amendments 1 and 2, Annex A. Since replaced by the 2014 edition; only results that rest on
+// geometry or on limits that have not changed are compared, and the others are given with both numbers.
+test("hazard distances: IEC 60825-1 (2001), examples A.5-1, A.5-2 and A.5-4, 1.018 km, 7.07 km and 65.4 m", () => {
+  const nohd = (power: number, wavelength: number, mm: number, mrad: number) => run("/laser-safety/nohd", {
+    power, wavelength, exposure: 180, beamDia: mm * Math.SQRT2, divergence: mrad * Math.SQRT2, beamGrowth: "linear",
+  }).nohd;
+  near(nohd(4000, 550, 1, 0.7), 1018, 1, "m");
+  near(nohd(4000, 550, 7, 0.1), 7070, 5, "m");
+  // The standard compares the irradiance on the axis with the limit; the page averages it over the 7 mm pupil, which this 19 mm beam overfills.
+  near(nohd(3, 633, 13, 0.1), 58.9, 0.1, "m");
+});
+
+test("light from a fibre end: IEC 60825-1 (2001), examples A.6-1 and A.6-3, 4.94 mm at 14 mm and 11.7 mm at 100 mm", () => {
+  // Diameters at 1/e. The standard takes the numerical aperture at 5 % of the peak, rounds the ratio to 1.7 and writes NA for the tangent.
+  const width = (input: Record<string, number | string>, mm: number) =>
+    (run("/laser-safety/fiber-laser-safety", input).divergence / 1000) * mm / Math.SQRT2;
+  near(width({ fiberType: "multi", wavelength: 850, fiberCoreDia: 100, na: 0.3 }, 14), 4.94, 0.08, "mm");
+  near(width({ fiberType: "single", wavelength: 1300, fiberCoreDia: 10 }, 100), 11.7, 0.05, "mm");
+});
+
+test("fibre of NA 0.3 at 850 nm: IEC 60825-1 (2001), example A.6-1, 20 mW through 7 mm at 100 mm", () => {
+  // The 2001 edition calls this Class 1M; the 2014 edition measures Class 1 in the same place, so the page gives it as the Class 1 limit.
+  const { divergence } = run("/laser-safety/fiber-laser-safety", { fiberType: "multi", wavelength: 850, fiberCoreDia: 100, na: 0.3 });
+  near(run("/laser-safety/classification", { power: 19, wavelength: 850, beamDia: 0.1, divergence }).class1Max, 20, 0.5, "mW");
+});
+
+test("Nd:YAG pulses of 1 ms at 20 Hz: IEC 60825-1 (2001), example A.4-2, 0.506 J/m² for one pulse", () => {
+  // Through 7 mm. The 2001 edition then lowers it by N^(-1/4) to 0.135 J/m² for 200 pulses; ICNIRP 2013 does not for a point source.
+  const r = run("/laser-safety/pulsed-mpe", { wavelength: 1060, pulseDuration: 1e6, prf: 20, exposureTime: 10, beamDiam: 2 });
+  near(r.maxPulseEnergy / (Math.PI * 3.5 ** 2), 0.506, 0.001, "J/m²");
+  assert.equal(r.pulses, 200);
+});
+
+// IEC 60825-1:2014, Annex B.3. The standard multiplies limits rounded to two figures.
+test("classes of five lasers: IEC 60825-1:2014, examples B.3.1 to B.3.5", () => {
+  const cls = (input: Record<string, number>) => run("/laser-safety/classification", input);
+  const ael = (input: Record<string, number>) => run("/laser-safety/ael-limits", input);
+  // B.3.1: HeNe laser of 50 mW, 3 mm, 1 mrad: above 5 mW (3R), below 0.5 W: Class 3B.
+  const hene = cls({ power: 50, wavelength: 633, beamDia: 3, divergence: 1 });
+  assert.equal(hene.classRank, 6);
+  near(hene.class3RMax, 5, 0.01, "mW");
+  near(hene.class3BMax, 500, 1, "mW");
+  // B.3.2: diode of 12 mW at 900 nm, 0.5 rad: Class 1, whose limit is 0.98 mW through 7 mm (0.967 unrounded).
+  assert.equal(cls({ power: 12, wavelength: 900, beamDia: 0.001, divergence: 500 }).classRank, 1);
+  near(ael({ wavelength: 900, emissionDuration: 1 }).cw1, 0.98, 0.015, "mW");
+  // B.3.3: 25 ns pulses, Class 3B limits 150 mJ at 1060 nm and 30 mJ at 530 nm.
+  near(1000 * ael({ wavelength: 1060, emissionDuration: 25e-9 }).energy3B, 150, 0.01, "mJ");
+  near(1000 * ael({ wavelength: 530, emissionDuration: 25e-9 }).energy3B, 30, 0.01, "mJ");
+  // B.3.4: CO₂ laser of 0.4 W, 2 mm, 1 mrad: Class 3B.
+  assert.equal(cls({ power: 400, wavelength: 10600, beamDia: 2, divergence: 1 }).classRank, 6);
+  // B.3.5: 694 nm, 1 µs at 500 Hz: 0.03 J for one pulse, 0.5 W on average, so 1 mJ a pulse.
+  const ruby = ael({ wavelength: 694, emissionDuration: 1e-6 });
+  near(ruby.energy3B, 0.03, 1e-5, "J");
+  near(ruby.cw3B / 500, 1, 0.001, "mJ");
+});
+
+test("array of 20 emitters: IEC 60825-1:2014, interpretation sheet 1 (2017), Class 2 at 1.23, 1.66 and 19.2 mW", () => {
+  for (const [alpha, limit] of [[1.85, 1.23], [2.5, 1.66], [28.9, 19.2]]) {
+    near(run("/laser-safety/ael-limits", { wavelength: 550, emissionDuration: 1, alpha }).cw2, limit, limit * 0.005, "mW");
+  }
+});
+
+test("haze at 20 km visibility and 550 nm: IEC 60825-1 (2001), example A.5-3, 0.195 per km", () => {
+  // The page adds the aerosol (0.184) and the air's own scattering (0.011).
+  near(run("/laser-safety/atmospheric-attenuation", { wavelength: 550, visibility: 20 }).extinction, 0.195, 0.001, "per km");
 });

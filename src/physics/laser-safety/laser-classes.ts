@@ -13,10 +13,10 @@
  *   C₁ = 5.6×10³ t^0.25 J/m² up to T₁ = 10^(0.8(λ − 295)) × 10⁻¹⁵ s, then C₂ = 10^(0.2(λ − 295)) J/m²; at 315–400 nm C₁ to
  *   10 s, 10⁴ J/m² to 10³ s, then 10 W/m². (ICNIRP 2013's 1 nm steps, constant 10⁴ J/m² from 10 s and 1 → 3.5 mm
  *   aperture are exposure limits, not class limits.)
- * - Classes 1, 1M and 3R are capped at the Class 3B AEL, through its 7 mm stop, at every wavelength. Schulmeister 2017
- *   states the cap for 1250–1400 nm, where it replaces ICNIRP's anterior-segment limit and binds from 1310 nm for a point
- *   source. Elsewhere it is our cautious choice, as the text of IEC 60825-1:2014 (4.3) is unread: without it a beam above
- *   the Class 3B AEL could come out as Class 1 or 3R. For CW it binds
+ * - Classes 1, 1M and 3R are capped at the Class 3B AEL, through its 7 mm stop, at every wavelength. The notes to Tables 3,
+ *   4, 6 and 7 set the cap at 1250–1400 nm, where it replaces ICNIRP's anterior-segment limit and binds from 1310 nm for a
+ *   point source. Elsewhere the tables have no cap, but 5.3 f) puts every emission above the Class 3B AEL in Class 4, and
+ *   4.3 takes the highest class that applies; so the class is the same, and the AEL shown is the lower of the two. For CW it binds
  *   at about 1160–1250 nm for sources of about 10 mrad and more; for a single emission also from 795 nm (3R, 100 mrad) and,
  *   at any source size, above 0.1 mm for 5 µs – 9 s (docs/audit/review-2026-12-physics.md, D1).
  * - 1250–1400 nm: EN 60825-1:2014/A11:2021 (EU only) adds the skin limit through the corneal stop (1 mm to 0.35 s, 1.5 t^0.375 mm to 10 s, then 3.5 mm): 0.1 W from
@@ -25,7 +25,8 @@
  *   0.1 W; not ICNIRP's 3.5 mm skin aperture at every duration). It is "added to the AEL tables for Class 1, 1M and
  *   Class 3R", one table and no factor for 3R, so 3R takes it 1× here. The A11 text itself is unread. Optional here.
  * - Class 2, 400–700 nm: the Class 1 AEL below 0.25 s, then C₆ × 1 mW (C₆ = C_E at 0.25 s), through 7 mm.
- * - Class 3R: 5 × Class 1 (5 × Class 2 at 400–700 nm); none below 302.5 nm. The caps (Class 3B, A11) stay 1×.
+ * - Class 3R: 5 × Class 1 (5 × Class 2 at 400–700 nm). The caps (Class 3B, A11) stay 1×. None below 302.5 nm here, as in
+ *   the 2001 edition; Table 6 of the 2014 edition has 150 J/m² there (5 × Class 1), so such a beam comes out as 3B: safe.
  * - Class 3B, through 7 mm (IEC 60825-1:2014 Table 8; the same as the 2001 edition's Table 4, as Schulmeister 2017 notes
  *   the 3B values didn't change): 180–302.5 nm 3.8×10⁻⁴ J to 0.25 s, then 1.5 mW; 302.5–315 nm 1.25×10⁻⁵ C₂ J, then
  *   5×10⁻⁵ C₂ W; 315–400 nm and 1400 nm – 1 mm 0.125 J, then 0.5 W; 400–1050 nm 0.03 C₄ J up to 0.06 C₄ s (C₄ = C_A),
@@ -43,17 +44,17 @@
  * (the 2001 edition used a 25 mm stop there), sources larger than α_max = 100 mrad. The 2001 edition measured the UV and
  * IR power AELs through a 7 mm stop, more restrictive than each AEL's own stop for beams wider than it.
  *
- * TODO, needs IEC 60825-1:2014 Table 10 (not available here; review 2026-11, laser-safety audit E1, M6–M8):
- * - E1: Condition 1 at 302.5–400 nm and 1400–4000 nm. There it gets only the `condition1MayRaiseClass` warning; take
- *   the stop sizes and distances from Table 10 and apply them as at 400–1400 nm.
- * - M6: Class 3B is measured through 7 mm at every wavelength; Table 10 gives 1 mm in the UV and up to 3.5 mm above
- *   1400 nm. 7 mm collects more of a wide beam, so this errs safe.
- * - M7: a beam within Class 1 for the naked eye but above Class 3B through a telescope falls through to Class 4 (the
- *   safe direction); check 5.3 for the intended class.
- * - M8: Condition 2 (the eye loupe, a 7 mm stop close to the source; the distance is unverified) is not modelled;
- *   check whether the 2014 edition still has it for strongly diverging sources.
+ * Differences from IEC 60825-1:2014, read in 2026-12 (review 2026-11, laser-safety audit E1, M6–M8):
+ * - E1: Condition 1 also applies at 302.5–400 nm (7 mm stop) and 1400–4000 nm (7 × the Condition 3 stop), at 2 m (Table 10).
+ *   Here a beam gets only the `condition1MayRaiseClass` warning, and its class can be too low: 20 mW at 1550 nm in a
+ *   collimated 10 mm beam is Class 1 here and 1M in the standard. Elsewhere outside 400–1400 nm there is no Condition 1.
+ * - M6: Class 3B is measured through 7 mm at every wavelength; Table 10 gives 1 mm in the UV, 1 to 3.5 mm at 1.4–100 µm and
+ *   11 mm above. 7 mm collects more of a wide beam up to 100 µm (errs safe) and less above it (up to 2.5 times too lenient).
+ * - M7, settled: a beam within Class 1 for the naked eye but above Class 3B through a telescope is Class 4 (5.3 f).
+ * - M8, settled: Condition 2 is no longer used for classification (5.4.1, note 1; Table 10 refers to IEC 60825-2).
  *
- * Sources: IEC 60825-1:2014 (4.3 e, Tables 3–8 and 10); IEC 60825-1:1993+A1:1997+A2:2001, Tables 1–4 and 10 (the
+ * Sources: IEC 60825-1:2014 (4.3, 5.3, 5.4, Tables 3–11; the AELs agree with Tables 3–8 within their rounding, up to 4 %);
+ * IEC 60825-1:1993+A1:1997+A2:2001, Tables 1–4 and 10 (the
  * values checked here); ICNIRP, Health Phys. 105(3), 271–295 (2013); K. Schulmeister, "The new edition of the
  * international laser product safety standard IEC 60825-1" (white paper, Seibersdorf Laboratories, 2017) and "The
  * European Amendment A11:2021 to EN 60825-1" (white paper, 2022).
@@ -314,17 +315,33 @@ export function condition1Modelled(lambda: number): boolean {
 }
 
 /**
- * Stopgap for Condition 1 outside 400–1400 nm, where it isn't modelled (IEC 60825-1:2014 Table 10 not yet checked): true
+ * Stopgap for Condition 1 at 302.5–400 nm and 1400–4000 nm, where IEC 60825-1:2014 Table 10 has it but it isn't modelled: true
  * when the beam, of 1/e² diameter d3 (m) at the Condition 3 stop, is wider than a stop that sets a class limit, i.e. the
  * stop lets through less of it than the whole beam, raising some class's Condition 3 limit by more than 1 % (a Gaussian
  * beam wider than about 2/3 of the stop). A telescope's larger stop then collects more, so the class may be higher.
  */
 export function condition1MayRaiseClass(lambda: number, d3: number, opts: ClassOptions = {}): boolean {
-  if (condition1Modelled(lambda)) return false;
+  const nm = toNm(lambda);
+  if (condition1Modelled(lambda) || nm < 302.5 || nm >= 4000) return false;
   return (["1", "2", "3R", "3B"] as const).some(
     (cls) => cwClassLimit(cls, lambda, d3, opts).power > cwClassLimit(cls, lambda, 0, opts).power * 1.01,
   );
 }
+
+/**
+ * True when `condition1MayRaiseClass` holds and a telescope that collected all of the power P (W) would put the beam above
+ * a limit of a class that the naked-eye stop meets: the class given may then be too low.
+ */
+export function classMayBeHigher(lambda: number, P: number, d3: number, opts: ClassOptions = {}): boolean {
+  if (!condition1MayRaiseClass(lambda, d3, opts)) return false;
+  return (["1", "2", "3R", "3B"] as const).some(
+    (cls) => P <= cwClassLimit(cls, lambda, d3, opts).power && P > cwClassLimit(cls, lambda, 0, opts).power,
+  );
+}
+
+/** Shown with a class wherever `classMayBeHigher` is true. */
+export const CONDITION1_WARNING = "Condition 1 (telescope viewing) not evaluated, so the class may be higher: at 302.5–400 nm and " +
+  "1400–4000 nm IEC 60825-1 also measures the beam through a telescope's larger stop, which isn't modelled here.";
 
 export interface ClassCheck {
   readonly cls: AelClass;

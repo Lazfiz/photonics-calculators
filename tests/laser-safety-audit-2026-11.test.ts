@@ -281,4 +281,19 @@ test("E1 stopgap: Condition 1 not evaluated outside 400–1400 nm is flagged for
   assert.equal(condition1MayRaiseClass(1550e-9, 2.0e-3), false);
   // UV (350 nm, IEC's 1 mm stop): a 1 mm beam already loses 13.5 % to it.
   assert.equal(condition1MayRaiseClass(350e-9, 1e-3), true);
+  // IEC 60825-1:2014 Table 10 has no Condition 1 below 302.5 nm or from 4 µm.
+  assert.equal(condition1MayRaiseClass(266e-9, 5e-3), false);
+  assert.equal(condition1MayRaiseClass(10.6e-6, 30e-3), false);
+  // 20 mW in a 3 mm beam is Class 3R with and without a telescope: nothing to warn about.
+  assert.ok(!run(schema("/laser-safety/research-lab-safety"), { power: 20, wavelength: 1550, beamDia: 3, divergence: 2 }).warnings.some((w) => w.includes("class may be higher")));
+  // Every page that gives a class says so, not only the classification page.
+  const wide = { wavelength: 1550, beamDia: 10, divergence: 0.1 };
+  for (const [href, input] of [
+    ["/laser-safety/enclosure-class", { ...wide, laserPower: 20, apertureSize: 50, windowOD: 0 }],
+    ["/laser-safety/research-lab-safety", { ...wide, power: 20 }],
+    ["/laser-safety/green-laser-pointer", { ...wide, power: 20 }],
+  ] as const) {
+    assert.ok(run(schema(href), input).warnings.some((w) => w.includes("class may be higher")), href);
+    assert.ok(!run(schema(href), { ...input, wavelength: 1064 }).warnings.some((w) => w.includes("class may be higher")), href);
+  }
 });

@@ -10,7 +10,7 @@ import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import { axisDiameterAt } from "../../../physics/laser-safety/hazard-distance";
 import {
-  classifyCw, condition1MayRaiseClass, condition1Modelled, condition3Distance, cwClassLimit, type AelClass, type ClassOptions,
+  classifyCw, CONDITION1_WARNING, condition1MayRaiseClass, condition1Modelled, condition3Distance, cwClassLimit, type AelClass, type ClassOptions,
 } from "../../../physics/laser-safety/laser-classes";
 
 const NAMES: Record<AelClass, string> = { "1": "Class 1 (1M)", "2": "Class 2 (2M)", "3R": "Class 3R", "3B": "Class 3B" };
@@ -125,9 +125,7 @@ export default function ClassificationPage() {
           </div>
           {c1Unassessed && (
             <p className="text-signal text-sm mb-4">
-              Condition 1 (telescope viewing) not evaluated, so the class may be higher: outside 400–1400 nm it isn&apos;t
-              modelled here, and this beam is wider than the Condition 3 stop, so a telescope&apos;s larger stop collects more
-              of it.
+              {CONDITION1_WARNING}
             </p>
           )}
           {nearLimit && (
@@ -178,7 +176,7 @@ export default function ClassificationPage() {
         }} />
         <p className="text-xs text-legend-3 mt-2">
           Largest CW power of this beam in each class, naked eye (Condition 3), 180 nm to 20 µm; the marker is this
-          laser. Class 2 exists at 400–700 nm only, Class 3R from 302.5 nm.
+          laser. Class 2 exists at 400–700 nm only, Class 3R is modelled from 302.5 nm (IEC 60825-1:2014 also has one below).
         </p>
       </div>
 
@@ -189,9 +187,9 @@ export default function ClassificationPage() {
           the corneal stop (1 → 3.5 mm) in the infrared, IEC&apos;s 1 mm stop in the UV. Class 2 is C₆ × 1 mW (visible
           only), Class 3R five times Class 1 or 2, Class 3B 0.5 W (less in the UV). Each beam is measured as the power
           inside the stop: naked eye 100 mm from the beam waist (Condition 3), telescope with a 50 mm stop at 2 m
-          (Condition 1). Classes 1, 1M and 3R never exceed the Class 3B limit here, so a beam above it is Class 4. IEC
-          states that cap for 1250–1400 nm (Schulmeister 2017), instead of ICNIRP&apos;s anterior-eye limit; at other
-          wavelengths it is our cautious choice, as we have not read the standard&apos;s text on it, and it matters for
+          (Condition 1). Classes 1, 1M and 3R never exceed the Class 3B limit here, so a beam above it is Class 4. The
+          standard&apos;s tables state that cap for 1250–1400 nm, instead of ICNIRP&apos;s anterior-eye limit; at other
+          wavelengths it follows from clause 5.3, which puts any emission above the Class 3B limit in Class 4, and it matters for
           large sources (about 10 mrad and more) at about 1160–1250 nm. At 1250–1400 nm in the EU the amendment A11 also caps them at the skin limit, about 0.1 W, Class 3R too at 1× (as
           Schulmeister&apos;s 2022 white paper reads A11; unverified: A11 text not read). Both classes are shown; the
           table and chart are IEC&apos;s.
@@ -200,8 +198,9 @@ export default function ClassificationPage() {
           The AELs are rebuilt from the limits they come from (ICNIRP 2013 from 400 nm), so they differ from the
           standard&apos;s tables by its rounding to two figures (up to 4 %), and a power that close to a class boundary needs the
           tables. Not covered: pulsed and modulated lasers (pulse trains, N^−0.25), scanning beams, Class 1C,
-          Condition 1 outside 400–1400 nm (a warning shows when the beam is wider than the Condition 3 stop there), the
-          extended-source field of view. Classification for a product needs the
+          Condition 1 at 302.5–400 nm and 1400–4000 nm (a warning shows when the beam is wider than the Condition 3 stop there), the
+          extended-source field of view, the standard&apos;s 11 mm stop above 100 µm for Class 3B (7 mm here, which
+          is too lenient for a wide beam). Classification for a product needs the
           full procedure of IEC 60825-1, with measurements.
         </p>
       </div>

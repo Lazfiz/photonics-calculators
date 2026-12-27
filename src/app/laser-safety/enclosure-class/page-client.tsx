@@ -6,7 +6,7 @@ import LaserSafetyDisclaimer from "../../../components/laser-safety-disclaimer";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
-import { classifyCw, escapingBeam, type ClassCheck } from "../../../physics/laser-safety/laser-classes";
+import { classifyCw, classMayBeHigher, CONDITION1_WARNING, escapingBeam, type ClassCheck } from "../../../physics/laser-safety/laser-classes";
 
 /** Largest power of the beam within a class under every applied condition, W. */
 const classMax = (c: ClassCheck) => Math.min(c.condition3.power, c.condition1?.power ?? Infinity);
@@ -48,6 +48,7 @@ export default function EnclosureClassPage() {
 
       {r.laserClass ? (
         <>
+          {classMayBeHigher(lambda, accessible, r.diameter3) ? <p role="alert" className="text-sm text-signal mb-4">{CONDITION1_WARNING}</p> : null}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-4">
             <ResultCard
               label="Accessible emission"

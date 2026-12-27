@@ -12,7 +12,7 @@ export const laserSafety: CalculatorEntry[] = [
     description: "IEC 60825-1:2014 accessible emission limits (AEL) of Classes 1, 2, 3R and 3B from 180 nm to 1 mm, for one emission or a CW laser over the class time base.",
     lede: "IEC 60825-1:2014 accessible emission limits of Classes 1, 2, 3R and 3B from 180 nm to 1 mm: for one emission of a given duration, and for a CW laser over the class time base.",
     tier: "textbook",
-    modelNote: "AELs rebuilt from the limits they come from (ICNIRP 2013 from 400 nm, IEC's UV values over 1 mm), so within IEC's two-figure rounding; Classes 1 and 3R capped at the Class 3B AEL (IEC at 1250–1400 nm; elsewhere our cautious choice), EU A11 skin AEL for Classes 1 and 3R (1×, the cautious reading) through the corneal stop per Schulmeister 2022 (A11 text not read). Not modelled: pulse trains, Class 1C, below 1 ns.",
+    modelNote: "AELs rebuilt from the limits they come from (ICNIRP 2013 from 400 nm, IEC's UV values over 1 mm), so within IEC's two-figure rounding; Classes 1 and 3R capped at the Class 3B AEL (IEC 60825-1:2014, Tables 3–7 at 1250–1400 nm, 5.3 f elsewhere), EU A11 skin AEL for Classes 1 and 3R (1×, the cautious reading) through the corneal stop per Schulmeister 2022 (A11 text not read). Not modelled: pulse trains, Class 1C, below 1 ns.",
     references: [
       {
         citation: "IEC 60825-1:2014. Safety of laser products – Part 1: Equipment classification and requirements. 4.3 e) (time bases), Tables 3–8 (AELs), Table 10 (measurement conditions).",
@@ -152,10 +152,10 @@ export const laserSafety: CalculatorEntry[] = [
     lede: "Class of a CW laser product from 180 nm to 1 mm: the accessible emission limits rebuilt from the eye limits, with the beam measured through the naked-eye and binocular stops.",
     keywords: ["laser class calculator", "IEC 60825-1 classification"],
     tier: "textbook",
-    modelNote: "CW AELs rebuilt from ICNIRP 2013 (IEC's UV values) over each stop: 100 mm from the waist (Condition 3), 50 mm at 2 m (Condition 1, 400–1400 nm only); within IEC's rounding. Classes 1 and 3R capped at the Class 3B AEL (IEC at 1250–1400 nm; elsewhere our cautious choice). Not modelled: pulses, scanning, Class 1C.",
+    modelNote: "CW AELs rebuilt from ICNIRP 2013 (IEC's UV values) over each stop: 100 mm from the waist (Condition 3), 50 mm at 2 m (Condition 1, 400–1400 nm only); within IEC's rounding. Classes 1 and 3R capped at the Class 3B AEL (IEC 60825-1:2014, Tables 3–7 at 1250–1400 nm, 5.3 f elsewhere). Not modelled: pulses, scanning, Class 1C.",
     references: [
       {
-        citation: "IEC 60825-1:2014. Safety of laser products – Part 1: Equipment classification and requirements. 4.3 e) (time bases), 5.3 (classes), Tables 3–8 (AELs), Table 10 (measurement conditions).",
+        citation: "IEC 60825-1:2014. Safety of laser products – Part 1: Equipment classification and requirements. 4.3 (rules and time bases), 5.3 (classes), Tables 3–8 (AELs), Table 10 (measurement conditions), Annex B.3 (examples).",
         url: "https://webstore.iec.ch/en/publication/3587",
       },
       {
@@ -305,7 +305,7 @@ export const laserSafety: CalculatorEntry[] = [
     title: "Fiber Laser Safety Calculator",
     description: "Output power, NOHD and eyewear OD of a bare fiber end (single-mode or multimode), on the ICNIRP 2013 eye limits.",
     tier: "textbook",
-    modelNote: "Fiber end as a Gaussian waist: single-mode diffracts at λ/(πw₀), multimode falls to 5 % of its peak at the NA; ICNIRP 2013 eye limits averaged over each aperture (its peak if under 1 mm (1/e) on the cornea below 0.35 s, ICNIRP Table 5 note c), one exposure up to t. Real multimode profiles aren't Gaussian. If the NA is quoted at 1/e² instead, the distance is about 1.22 times too long.",
+    modelNote: "Fiber end as a Gaussian waist: single-mode diffracts at λ/(πw₀), multimode falls to 5 % of its peak at the NA (IEC 60825-1); ICNIRP 2013 eye limits averaged over each aperture (its peak if under 1 mm (1/e) on the cornea below 0.35 s, ICNIRP Table 5 note c), one exposure up to t. Real multimode profiles aren't Gaussian. If the NA is quoted at 1/e² instead, the distance is about 1.22 times too long.",
     references: [
       {
         citation: "ICNIRP (2013). Guidelines on limits of exposure to laser radiation of wavelengths between 180 nm and 1,000 µm. Health Phys. 105(3), 271–295. Tables 5 and 8.",
@@ -316,6 +316,9 @@ export const laserSafety: CalculatorEntry[] = [
       },
       {
         citation: "IEC TR 60825-14:2004, Safety of laser products – Part 14: A user's guide. Hazard distances and protective eyewear.",
+      },
+      {
+        citation: "IEC 60825-1, edition 1.2 (2001), Safety of laser products – Part 1. Annex A.6: numerical aperture at 5 % of the peak, beam widths of multimode and single-mode fibres. Replaced by the 2014 edition; its limits are not used here.",
       },
     ],
   },
@@ -484,6 +487,9 @@ export const laserSafety: CalculatorEntry[] = [
       },
       {
         citation: "IEC TR 60825-14:2004, Safety of laser products – Part 14: A user's guide. Hazard distances and protective eyewear.",
+      },
+      {
+        citation: "IEC 60825-1, edition 1.2 (2001), Safety of laser products – Part 1. Annex A.5: range equation and worked examples. Replaced by the 2014 edition; its limits are not used here.",
       },
     ],
   },

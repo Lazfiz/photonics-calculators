@@ -9,7 +9,7 @@ import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import { eyeLimits, limitMaxPower, T_MAX, T_MIN } from "../../../physics/laser-safety/eye-exposure-limits";
 import { effectiveDiameterAt, nominalOcularHazardDistance, roundBeam } from "../../../physics/laser-safety/hazard-distance";
-import { classifyCw } from "../../../physics/laser-safety/laser-classes";
+import { classifyCw, classMayBeHigher, condition1Modelled, CONDITION1_WARNING } from "../../../physics/laser-safety/laser-classes";
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(Math.max(x, lo), hi);
 const PRESETS: readonly [string, number, number][] = [["1550 nm, 100 mW", 1550, 100], ["850 nm, 10 mW", 850, 10], ["1064 nm, 50 mW", 1064, 50]];
@@ -39,7 +39,8 @@ export default function EyeSafetyFsoPage() {
   const beam = useMemo(() => roundBeam(d, phi), [d, phi]);
   const limits = useMemo(() => eyeLimits(lambda), [lambda]);
   const nohd = useMemo(() => nominalOcularHazardDistance(lambda, P, beam, exposure), [lambda, P, beam, exposure]);
-  const laserClass = useMemo(() => classifyCw(lambda, P, { d, phi }).laserClass, [lambda, P, d, phi]);
+  const { laserClass, diameter3 } = useMemo(() => classifyCw(lambda, P, { d, phi }), [lambda, P, d, phi]);
+  const classMayBeLow = classMayBeHigher(lambda, P, diameter3);
 
   const atRange = useMemo(() => {
     const dr = effectiveDiameterAt(beam, distance);
@@ -90,12 +91,13 @@ export default function EyeSafetyFsoPage() {
         </div>
 
         <div className="space-y-4">
+          {valid && classMayBeLow ? <p role="alert" className="text-sm text-signal">{CONDITION1_WARNING}</p> : null}
           {valid ? (
             <div className="grid gap-4 sm:grid-cols-2">
               <ResultCard label="NOHD" value={fmtDistance(nohd.distance)}
                 subtext={nohd.limiting ? `set by the ${LIMIT_LABELS[nohd.limiting]} limit` : "within every limit at the aperture"} />
               <ResultCard label="Laser class (IEC 60825-1)" value={laserClass ? `Class ${laserClass}` : "—"}
-                status={laserClass ? CLASS_TONES[laserClass] : "gray"} subtext="CW, Conditions 1 and 3" />
+                status={laserClass ? CLASS_TONES[laserClass] : "gray"} subtext={condition1Modelled(lambda) ? "CW, Conditions 1 and 3" : "CW, naked eye (Condition 3)"} />
               <ResultCard label={`Margin at ${fmtNum(distance)} m`} value={Number.isFinite(atRange.margin) ? `${fmtNum(atRange.margin)}×` : "∞"}
                 status={safe ? "green" : "red"}
                 subtext={atRange.worst ? `${safe ? "within" : "exceeds"} the ${LIMIT_LABELS[atRange.worst.kind]} limit; P_max ${fmtPower(atRange.worst.pMax)}` : undefined} />

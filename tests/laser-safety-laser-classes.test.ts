@@ -77,7 +77,7 @@ test("1250–1400 nm: the Class 3B cap and the EU A11 skin AEL", () => {
 });
 
 // Class 3B AEL, IEC 60825-1:2014 Table 8 (the same as the 2001 edition's Table 4): 0.5 W from 0.25 s, 0.125 J below it at
-// 1400 nm – 1 mm. The cap on Classes 1 and 3R is Schulmeister 2017 for 1250–1400 nm; elsewhere our cautious choice
+// 1400 nm – 1 mm. The cap on Classes 1 and 3R: notes to Tables 3, 4, 6 and 7 at 1250–1400 nm, clause 5.3 f elsewhere
 // (docs/audit/review-2026-12-physics.md, D1).
 test("Classes 1 and 3R are capped at the Class 3B AEL at every wavelength", () => {
   const large = { alpha: 100e-3 };
@@ -113,7 +113,7 @@ test("Classes 2, 3R and 3B", () => {
   assertRel(cwClassLimit("2", nm(633), 0, { alpha: 15e-3 }).power, 1e-2, 1e-12, "C₆ = 10");
   assert.equal(cwClassLimit("2", nm(633), 0).timeBase, 0.25);
   assert.ok(Number.isNaN(cwClassLimit("2", nm(1550), 0).power), "no Class 2 outside 400–700 nm");
-  // Class 3R: 5 mW visible; 5 × Class 1 elsewhere (1550 nm: IEC 5.0×10⁻² W); none below 302.5 nm.
+  // Class 3R: 5 mW visible; 5 × Class 1 elsewhere (1550 nm: IEC 5.0×10⁻² W); none modelled below 302.5 nm.
   assertRel(cwClassLimit("3R", nm(633), 0).power, 5e-3, 1e-12, "3R visible");
   assertRel(cwClassLimit("3R", nm(1550), 0).power, 5e3 * A35, 1e-12, "3R 1550 nm");
   assert.equal(timeBase("3R", nm(1550)), 100);

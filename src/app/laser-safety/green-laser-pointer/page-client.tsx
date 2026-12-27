@@ -9,7 +9,7 @@ import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import { apertureIrradiance } from "../../../physics/laser-safety/eye-exposure-limits";
 import { effectiveDiameterAt, nominalOcularHazardDistance, roundBeam } from "../../../physics/laser-safety/hazard-distance";
-import { classifyCw } from "../../../physics/laser-safety/laser-classes";
+import { classifyCw, classMayBeHigher, CONDITION1_WARNING } from "../../../physics/laser-safety/laser-classes";
 import { ICAO_LEVELS, peakIrradiance, pointerEyeExposure, rangeToIrradiance } from "../../../physics/laser-safety/visual-interference";
 
 export default function GreenLaserPointerPage() {
@@ -72,6 +72,7 @@ export default function GreenLaserPointerPage() {
         <ValidatedNumberInput label="Divergence, 1/e² full angle (mrad)" value={divergence} onChange={setDivergence} min={0} max={1e6} step="any" />
         <ValidatedNumberInput label="Viewing distance (m)" value={distance} onChange={setDistance} min={0} max={1e9} step="any" />
       </div>
+      {classMayBeHigher(lambda, P, cls.diameter3) ? <p role="alert" className="text-sm text-signal mb-4">{CONDITION1_WARNING}</p> : null}
 
       {valid && cls.laserClass ? (
         <>
