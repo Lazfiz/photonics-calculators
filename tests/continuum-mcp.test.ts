@@ -240,6 +240,24 @@ test("Continuum MCP: a fibre's stated range ends where its source's does, and a 
   assert.equal(checks.find((c) => c.id === "dispersion-range")?.flag, "red");
 });
 
+test("Continuum MCP: the all-normal preset runs, with a width within 10 % of the measured one, and says what it assumes", async () => {
+  // Heidt et al., Opt. Express 19, 3775 (2011): 905 nm wide at −20 dB with 7.8 nJ (p. 3779); about 650 nm with 2.1 nJ (read off Fig. 2a)
+  type Request = { numerics: Record<string, unknown> };
+  const preset = (await call("get_preset", { id: "all-normal-supercontinuum" })).structuredContent as {
+    runnable: boolean; parameters: { name: string; status: string }[]; request: Request; variants: { request: Request }[];
+  };
+  assert.equal(preset.runnable, true);
+  assert.equal(preset.parameters.find((p) => p.name === "Energy in the fibre")?.status, "assumed");
+  for (const [request, measured] of [[preset.request, 905], [preset.variants[0].request, 650]] as const) {
+    const run = await call("run_simulation", { request: { ...request, numerics: { ...request.numerics, save_planes: 2 } }, spectrum_points: 64 });
+    assert.notEqual(run.isError, true, run.content[0].text);
+    const out = run.structuredContent as { metrics: { edges_nm: Record<string, [number, number]> }; trust: { checks: { flag: string }[] } };
+    const [from, to] = out.metrics.edges_nm["-20dB"];
+    assert.ok(Math.abs((to - from) / measured - 1) < 0.1, `${from} to ${to} nm`);
+    assert.ok(out.trust.checks.every((c) => c.flag === "green"));
+  }
+});
+
 test("Continuum MCP: validation cases of its SPEC §3 pass in the vendored build", async () => {
   const report = await call("get_validation_report", { cases: ["3.1", "3.7"] });
   assert.notEqual(report.isError, true, report.content[0].text);
