@@ -953,3 +953,95 @@ test("expansion microscopy: 65 nm at 4 times, and 25.2 nm measured at 9.5 times 
   near(at(9.5).effective, 31.9, 0.05, "nm");
   near(at(4).effective, 65, 0.5, "nm at 4 times; doi 10.1038/nmeth.3833 estimates 65");
 });
+
+test("laser uplink to a geostationary satellite: Sci. Rep. 14 (2024), −43.94 dBm calculated and −42.6 dBm measured; −44.03 here", () => {
+  // doi 10.1038/s41598-024-59198-x, table 2. 50 W, 1064 nm, beam radius 15.6 mm, 38,367.8 km, 135 mm telescope. A Gaussian beam of
+  // radius W has the on-axis gain of an even aperture 2√2 W wide. The printed terms add up to −43.94 dBm without the scintillation
+  // margin and with the transmitter efficiency of −1.5 dB. The other losses (0.68, 5.16, 4.50 and 0.36 dB) are the paper's.
+  const r = run("/free-space-comms/lasercom-link", {
+    txPower: 46.99, txAperture: 2 * Math.SQRT2 * 1.56, rxAperture: 13.5, wavelength: 1064, range: 38367.8,
+    txEfficiency: 10 ** -0.15, rxEfficiency: 1, pointingLoss: 0.68 + 5.16 + 4.5, atmosLoss: 0.36,
+  });
+  near(r.fspl, 293.13, 0.01, "dB path loss");
+  near(r.rxGain, 112.01, 0.01, "dB receiver gain");
+  near(r.txGain + 1.5, 102.38, 0.1, "dB transmitter gain");
+  near(r.receivedPower, -43.94, 0.1, "dBm");
+});
+
+test("beam wander on the same uplink: Sci. Rep. 14 (2024), 8.4757 µrad costs 2.0726 dB; 2.067 here", () => {
+  // doi 10.1038/s41598-024-59198-x, table 3. The paper prints the beam radius as 15.6 mm.
+  const r = run("/free-space-comms/pointing-loss", { wavelength: 1064, txBeamWaist: 1.56, jitterRMS: 8.4757, misalign: 0, rxAperture: 13.5, range: 38367.8 });
+  near(r.pointingLoss, 2.0726, 0.006, "dB");
+});
+
+test("fibre parametric amplifier: Laser Photonics Rev. 9, 50 (2015), 20 dB on-off gain; 22.1 here", () => {
+  // doi 10.1002/lpor.201400087. 500 m, γ = 10.7 /(W·km), 0.7 dB/km, 28 dBm at the fibre input. The page's gain is net of the loss.
+  const n2 = 2.6;
+  const coreArea = (2 * Math.PI * n2 * 1e-20) / (1560e-9 * 10.7e-3) * 1e12;
+  const r = run("/wave-optics/four-wave-mixing", {
+    wavelengthPump: 1560, wavelengthSignal: 1570, pumpPower: 10 ** 2.8, n2, coreArea, fiberLength: 500, fiberLoss: 0.7,
+  });
+  near(r.nonlinearCoefficient, 10.7, 0.001, "1/(W·km)");
+  near(10 * Math.log10(r.peakGain) + 0.7 * 0.5, 22.1, 0.1, "dB on-off");
+});
+
+test("tilted interference filter: Appl. Opt. 56, 3155 (2017), 403 nm at 11.5° and 396 nm at 27.3°", () => {
+  // doi 10.1364/AO.56.003155. Centre 404.6 nm, effective index 2.223.
+  const at = (angle: number) => run("/thin-film/angle-shift", { nFilm: 2.223, designWl: 404.6, angle }).effectiveWavelength;
+  near(at(11.5), 403, 0.1, "nm");
+  near(at(27.3), 396, 0.15, "nm");
+});
+
+test("grating spectrometer: Sci. Rep. 9 (2019), 0.012 nm per pixel; mercury lines measured 0.034 to 0.035 nm wide", () => {
+  // doi 10.1038/s41598-019-46792-7. 1800 lines/mm, 500 mm, 11 µm pixels, 10 µm slit. The paper takes cos θ = 1. The lines cover
+  // three pixels, which the page does not model: it gives the image of the slit.
+  const at = (slitWidth: number) => run("/spectroscopy/spectral-resolution", { grooveDensity: 1800, focalLength: 500, slitWidth, gratingWL: 404.654, centralAngle: 0 });
+  near(at(11).slitLimit, 0.0122, 0.0001, "nm per pixel");
+  near(0.0345 / at(10).resolution, 3.1, 0.05, "measured/slit image");
+});
+
+test("two-photon spot: Opt. Express 18, 13720 (2010), 0.375 µm in theory, 0.55 × 0.58 µm and 1.9 µm deep measured", () => {
+  // doi 10.1364/OE.18.013720. NA 0.8 in water, 800 nm, 200 nm beads. Both were measured through an acousto-optic lens, the
+  // width with a laser spectrum 7 nm wide, the depth after correcting the lens's astigmatism.
+  const r = run("/imaging/multiphoton-depth", { na: 0.8, wavelength: 800, n: 1.33 });
+  near(r.lateral, 375, 0.5, "nm");
+  near(0.565 / (r.lateral / 1000), 1.51, 0.01, "measured/ideal width");
+  near(r.axial, 1.87, 0.01, "µm deep");
+});
+
+test("single dye molecules: J. Cell Biol. 222 (2023), 38 ± 1.7 nm at 34 photons and 20 ± 0.7 nm at about 100; 41.6 and 23.7 here", () => {
+  // doi 10.1083/jcb.202110160. Cy3 on glass, spot σ 123 nm, 55.1 nm pixels, background 0.035 and 0.038 photons per pixel. The camera has an
+  // image intensifier with an excess noise factor of 1.2 to 1.4; the page's EMCCD setting is √2.
+  const at = (photons: number, background: number) => run("/imaging/palm-storm", {
+    wavelength: 570, na: (0.21 * 570) / 123, photons, background, pixelSize: 55.1, camera: "emccd", estimator: "ls",
+  });
+  near(at(34, 0.035).psfSigma, 123, 0.01, "nm");
+  near(at(34, 0.035).sigmaLoc, 41.6, 0.1, "nm");
+  near(at(100, 0.038).sigmaLoc, 23.7, 0.1, "nm");
+});
+
+test("seven coupled cores: Sci. Rep. 11 (2021), fringes 13.9, 13.6 and 12.3 nm apart; 12.4, 12.0 and 11.0 here", () => {
+  // doi 10.1038/s41598-021-97646-0. Indices 1.45 and 1.444, cores 9 µm wide, 11.86 µm apart; the light varies as cos(2√7 κL).
+  // The paper approximates the mode parameter, U = 2.405 exp(−(1 − δ/2)/V); the page solves for it. With its U: 13.7, 13.4 and 12.2 nm.
+  const kappa = (wavelength: number) => run("/fiber-optics/multi-core", { corePitch: 11.86, coreRadius: 4.5, coreIndex: 1.45, claddingIndex: 1.444, wavelength }).kappa;
+  const slope = (kappa(1560) - kappa(1540)) / 20;
+  const spacing = (length: number) => Math.PI / (Math.sqrt(7) * length * slope);
+  near(spacing(0.093), 12.4, 0.05, "nm, 9.30 cm");
+  near(spacing(0.0957), 12.0, 0.05, "nm, 9.57 cm");
+  near(spacing(0.105), 11.0, 0.05, "nm, 10.5 cm");
+});
+
+test("range of a wavefront sensor: Light Sci. Appl. (2026), 0.0142 rad; 0.0100 here", () => {
+  // doi 10.1038/s41377-026-02273-x. Lenslets 150 µm apart, sensor 5.28 mm behind them. The paper lets the centre of the spot
+  // reach the edge of its cell; the page keeps the whole spot inside. The wavelength is not printed: 632.8 nm.
+  const r = run("/imaging/shack-hartmann", { lensletPitchUm: 150, lensletFocalMm: 5.28, detectorPixelUm: 5.86, wavelengthNm: 632.8 });
+  near(r.thetaMax, 9.99, 0.01, "mrad");
+  near(r.thetaMax + r.spotDiameter / 2 / 5.28, 14.2, 0.01, "mrad to the centre of the spot");
+});
+
+test("silicon expansion: recommended values (Swenson 1983) 2.555 at 298 K and 3.453 at 450 K; 2.553 and 3.427 here", () => {
+  // Quoted in Sensors 17, 1191 (2017), doi 10.3390/s17061191. NIST used 2.56 near 22.5 °C (doi 10.6028/jres.099.002).
+  const r = run("/materials/thermal-expansion", { t0: 24.85, dT: 152 });
+  near(r.siAlphaStart, 2.555, 0.005, "×10⁻⁶/K");
+  near(r.siAlphaEnd, 3.453, 0.03, "×10⁻⁶/K");
+});
