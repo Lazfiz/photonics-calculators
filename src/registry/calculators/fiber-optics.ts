@@ -372,7 +372,7 @@ export const fiberOptics: CalculatorEntry[] = [
     description: "Calculate bundle diameter, cladding and core fill, packing-fraction loss and étendue for hexagonal or square fiber bundles.",
     heading: "Fiber Bundle Design",
     tier: "textbook",
-    modelNote: "Equal touching round fibres in full-diameter hexagonal rings or a square grid, no adhesive or buffer; packing loss for a uniform spot filling the bundle circle.",
+    modelNote: "Equal touching round fibres in full-diameter hexagonal rings or a square grid, no adhesive or buffer; packing loss for a uniform spot filling the bundle circle. A large bundle filled to a round edge is smaller: 4500 fibres of 7.5 µm take 0.53 mm (doi 10.1364/AO.59.000536), against 0.59 mm here.",
     references: [
       {
         citation: "OEIS A003215. Hex (centered hexagonal) numbers 3n(n + 1) + 1: fibres in n full hexagonal rings.",
