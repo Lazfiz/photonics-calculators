@@ -319,6 +319,10 @@ export const detectors: CalculatorEntry[] = [
         citation: "Basden A. G., Haniff C. A., Mackay C. D. (2003). Photon counting strategies with low-light-level CCDs. Mon. Not. R. Astron. Soc. 345, 985–991. Thresholding removes the multiplication noise at low flux.",
         url: "https://doi.org/10.1046/j.1365-8711.2003.07020.x",
       },
+      {
+        citation: "Stuurman N., Vale R. D. (2016). Impact of New Camera Technologies on Discoveries in Cell Biology. Biol. Bull. 231, 5–13. 30 e⁻ behind a gain of 100: 0.3 e⁻.",
+        url: "https://doi.org/10.1086/689587",
+      },
     ],
   },
   {
@@ -546,11 +550,15 @@ export const detectors: CalculatorEntry[] = [
     title: "Microchannel Plate",
     description: "MCP gain, spatial resolution, and effective QE for photon detectors.",
     tier: "textbook",
-    modelNote: "Schagen's model: secondaries leave the wall normally at V₀ and yield A·√V_c per strike. With A = 0.2 a 1 kV plate of L/d 50 gives 10³ where real plates give about 10⁴, so fit A to a measured curve. Stacks multiply unsaturated against the one-channel space-charge limit; chevrons saturate near 10⁷. Saturation is flagged against the one-channel limit. No ion feedback.",
+    modelNote: "Schagen's model: secondaries leave the wall normally at V₀ and yield A·√V_c per strike. With A = 0.2 a 1 kV plate of L/d 50 gives 10³ where real plates give about 10⁴, so fit A and V₀ together to a measured curve: A alone gives too weak a rise with voltage. Stacks multiply unsaturated against the one-channel space-charge limit; chevrons saturate near 10⁷. Saturation is flagged against the one-channel limit. No ion feedback.",
     references: [
       {
         citation: "Wiza J. L. (1979). Microchannel plate detectors. Nucl. Instrum. Methods 162, 587–601, eq. (1)–(4) and §2.2. Schagen's channel-gain model (eq. 1) with A ≈ 0.2 and V₀ ≈ 1 eV, exponential pulse heights below saturation, saturated gain proportional to the channel diameter (10⁸ for 1 mm).",
         url: "https://doi.org/10.1016/0029-554X(79)90734-1",
+      },
+      {
+        citation: "Wu M., Kruschwitz C. A., Morgan D. V., Morgan J. Monte Carlo simulations of microchannel plate detectors I: steady-state voltage bias results. DOE/NV/25946--400. Mean gain 77 at 600 V and 1.2×10⁴ at 1000 V.",
+        url: "https://www.osti.gov/servlets/purl/935745",
       },
     ],
   },

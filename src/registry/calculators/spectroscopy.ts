@@ -560,6 +560,10 @@ export const spectroscopy: CalculatorEntry[] = [
     modelNote: "Exact grating geometry for a flat detector normal to the central ray at a fixed deviation angle (α < 90° needs mλ_c < d(1 + cos D_v)); the resolution is the largest of the slit, two-pixel and diffraction limits, without aberrations or focal-plane tilt.",
     references: [
       { citation: "Palmer C., Loewen E. (2005). Diffraction Grating Handbook, 6th ed., ch. 2. Newport." },
+      {
+        citation: "Tu H.-T. et al. (2021). A coma-free super-high resolution optical spectrometer using 44 high dispersion sub-gratings. Sci. Rep. 11, 1093. Mercury lines 1.313 nm apart measured 134 pixels apart.",
+        url: "https://doi.org/10.1038/s41598-020-80307-z",
+      },
     ],
   },
   {

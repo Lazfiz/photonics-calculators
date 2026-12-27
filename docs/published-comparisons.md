@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**233 of 381** calculators that can be compared have been compared: 59 with a measurement and 174 with a published calculation or table. 148 are not compared yet. The other 34 are definitions or conversions and are left out.
+**243 of 381** calculators that can be compared have been compared: 62 with a measurement and 181 with a published calculation or table. 138 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -16,17 +16,17 @@ Every calculator, and whether one of its results has been compared with a value 
 | Category | Measurement | Published calculation | Not compared yet | Definition | Pages |
 |---|---|---|---|---|---|
 | laser-safety | 0 | 36 | 2 | 2 | 40 |
-| fiber-optics | 9 | 12 | 24 | 2 | 47 |
+| fiber-optics | 9 | 14 | 22 | 2 | 47 |
 | thin-film | 1 | 12 | 30 | 2 | 45 |
-| imaging | 13 | 23 | 20 | 5 | 61 |
-| spectroscopy | 5 | 19 | 11 | 6 | 41 |
-| detectors | 8 | 22 | 22 | 2 | 54 |
+| imaging | 15 | 23 | 18 | 5 | 61 |
+| spectroscopy | 6 | 19 | 10 | 6 | 41 |
+| detectors | 8 | 24 | 20 | 2 | 54 |
 | materials | 12 | 10 | 5 | 0 | 27 |
-| wave-optics | 7 | 15 | 11 | 4 | 37 |
-| polarization | 4 | 7 | 11 | 11 | 33 |
+| wave-optics | 7 | 16 | 10 | 4 | 37 |
+| polarization | 4 | 9 | 9 | 11 | 33 |
 | free-space-comms | 0 | 14 | 12 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 59 | 174 | 148 | 34 | 415 |
+| all | 62 | 181 | 138 | 34 | 415 |
 
 ## laser-safety
 
@@ -85,8 +85,8 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/fiber-optics/connector-return-loss` | not compared yet | | |
 | `/fiber-optics/coupling-efficiency` | not compared yet | | |
 | `/fiber-optics/d-shaped-fiber` | not compared yet | | |
-| `/fiber-optics/dispersion-comp` | not compared yet | | |
-| `/fiber-optics/dispersion-map` | not compared yet | | |
+| `/fiber-optics/dispersion-comp` | published calculation | Nat. Commun. 13, 785 (2022), Table 1, 10.64 km of compensating fibre | published-examples |
+| `/fiber-optics/dispersion-map` | published calculation | Sensors 16, 1440 (2016), 16 ps/nm; Nat. Commun. 13, 785 (2022), Table 1 | published-examples |
 | `/fiber-optics/dispersion-shifted` | not compared yet | | |
 | `/fiber-optics/fiber-amplifier` | not compared yet | | |
 | `/fiber-optics/fiber-bandwidth` | not compared yet | | |
@@ -196,7 +196,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/dof` | published calculation | Liang and Yang 2022, 0.65 µm at NA 0.95 | published-examples |
 | `/imaging/dynamic-range` | published calculation | IEEE NSS Conf. Rec. 2010, 3438, 31.3 ke⁻ over 71.5 e⁻, 52.8 dB; Sci. Rep. 12, 13869 (2022), 95 dB | published-examples |
 | `/imaging/expansion-microscopy` | measurement | EMBO Rep. 19 (2018), 25.2 nm at 9.5 times; 31.9 nm here | published-examples |
-| `/imaging/fcs` | not compared yet | | |
+| `/imaging/fcs` | measurement | Polymers 10, 1055 (2018), Table 6, diffusion times of 0.66 to 0.75 ms, 45.0 to 40.1 µm²/s | published-examples |
 | `/imaging/fluorescence-spectra` | published calculation | FPbase, peaks and overlap | imaging-fluorophores-unmixing |
 | `/imaging/fov-calculator` | definition | sensor size over magnification or focal length | |
 | `/imaging/frap` | measurement | Kang et al. 2012, Table 4; D is 4 to 24 times too low with the nominal radius, within 11 % with the confocal model | published-examples |
@@ -222,7 +222,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/registration` | not compared yet | | |
 | `/imaging/resolution` | published calculation | Zhang et al. 2012; Zheng et al. 2013 | published-examples |
 | `/imaging/second-harmonic-generation` | published calculation | Biomed. Opt. Express 4, 909 (2013), 340 nm wide and 860 nm deep at 1040 nm, NA 1.2 | published-examples |
-| `/imaging/sensor-cmos` | not compared yet | | |
+| `/imaging/sensor-cmos` | measurement | Sensors 19, 1505 (2019), 103,448 e⁻ and 24.7 e⁻, 72.4 dB | published-examples |
 | `/imaging/shack-hartmann` | published calculation | Light Sci. Appl. 15 (2026), 0.0142 rad; 0.0100 rad here, which keeps the whole spot in its cell | published-examples |
 | `/imaging/signal-to-noise` | measurement | Kulas et al. 2012, read noise falls as 1/√N to about 16 reads | published-examples |
 | `/imaging/simultaneous-multicolor` | not compared yet | | |
@@ -276,7 +276,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/spectroscopy/spectral-calibration` | not compared yet | | |
 | `/spectroscopy/spectral-deconvolution` | not compared yet | | |
 | `/spectroscopy/spectral-line-broadening` | published calculation | Libbrecht and Libbrecht 2006, 0.31 GHz | published-examples |
-| `/spectroscopy/spectral-range` | not compared yet | | |
+| `/spectroscopy/spectral-range` | measurement | Sci. Rep. 11, 1093 (2021), mercury lines 134 pixels apart; 139 here | published-examples |
 | `/spectroscopy/spectral-resolution` | measurement | Sci. Rep. 9 (2019), 0.012 nm per pixel; mercury lines 0.034 to 0.035 nm wide, 3.1 times the slit image here | published-examples |
 | `/spectroscopy/stokes-shift` | definition | difference of two wavenumbers | |
 | `/spectroscopy/stray-light` | published calculation | HardwareX 9, e00161 (2021), 0.1 % of stray light, absorbance 1 reads 0.9957 and 2 reads 1.959 | published-examples |
@@ -307,7 +307,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/dark-noise-temperature` | measurement | Smith et al. 2004, HgCdTe from 79 to 99 K | published-examples |
 | `/detectors/detectivity` | published calculation | Biosensors 16, 658 (2026), 4.7×10⁹ Jones; 4.78 here | published-examples |
 | `/detectors/electron-multiplying` | published calculation | Sci. Rep. 7, 1542 (2017), sCMOS ahead of an EMCCD above 7 photons per pixel | published-examples |
-| `/detectors/em-gain` | not compared yet | | |
+| `/detectors/em-gain` | published calculation | Biol. Bull. 231, 5 (2016), 30 e⁻ behind a gain of 100, 0.3 e⁻ | published-examples |
 | `/detectors/excess-noise` | published calculation | Sensors 22, 924 (2022), Table 3, k from 0.04 to 0.5 | published-examples |
 | `/detectors/flicker-noise` | not compared yet | | |
 | `/detectors/gain-bandwidth` | definition | product of gain and bandwidth | |
@@ -317,7 +317,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/intensified-ccd` | not compared yet | | |
 | `/detectors/linear-mode-avalanche` | published calculation | Gray Cancer Institute note, p. 3 | published-examples |
 | `/detectors/lockin-amplifier` | published calculation | SR830 manual | published-examples |
-| `/detectors/microchannel-plate` | not compared yet | | |
+| `/detectors/microchannel-plate` | published calculation | DOE/NV/25946--400, gain 77 at 600 V and 1.2×10⁴ at 1000 V; 42 and 715 here with the usual constants | published-examples |
 | `/detectors/modulation-transfer` | published calculation | Ultramicroscopy 109, 1126 (2009), 63.7 % at the Nyquist frequency, 49 % with charge spreading | published-examples |
 | `/detectors/nep` | published calculation | Gray Cancer Institute note, p. 3 | published-examples |
 | `/detectors/photodiode-speed` | not compared yet | | |
@@ -407,7 +407,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/wave-optics/optical-frequency-comb` | definition | line n is the offset plus n times the repetition rate | |
 | `/wave-optics/optical-parametric-amplifier` | measurement | JAERI-Conf 2000-006 (2000), 18 mm of BBO at 320 MW/cm², gain 6600 ± 10 %; 6005 here | published-examples |
 | `/wave-optics/optical-parametric-oscillator` | not compared yet | | |
-| `/wave-optics/optical-waveguide` | not compared yet | | |
+| `/wave-optics/optical-waveguide` | published calculation | Biosensors 14, 409 (2024), about 800 TE modes in a 200 µm slab | published-examples |
 | `/wave-optics/q-switched-laser` | not compared yet | | |
 | `/wave-optics/ring-cavity` | published calculation | Willke et al. 1998, 42 cm is 713 MHz | published-examples |
 | `/wave-optics/self-phase-modulation` | measurement | Sci. Rep. 6, 39234 (2016), GeSbS waveguide, 1.5π at about 83 W; 1.85π here | published-examples |
@@ -426,7 +426,7 @@ Every calculator, and whether one of its results has been compared with a value 
 |---|---|---|---|
 | `/polarization/birefringence` | published calculation | Hecht, Table 8.1 (same crystal data) | polarization-uniaxial |
 | `/polarization/birefringence-imaging` | not compared yet | | |
-| `/polarization/birefringent-polarizer` | not compared yet | | |
+| `/polarization/birefringent-polarizer` | published calculation | Rev. Sci. Instrum. 93, 013501 (2022), α-BBO prism, about 20° between the beams; 20.1° here at 230 nm | published-examples |
 | `/polarization/brewster-polarizer` | published calculation | OpenStax College Physics 2e, §27.8 | api-schemas |
 | `/polarization/circular-dichroism` | definition | unit conversion between absorbance difference and ellipticity | |
 | `/polarization/conoscopic` | measurement | Acta Cryst. B 74, 362 (2018), nollmotzite, 2V = 37 ± 1° measured and 34.6° from the indices; 34.6° here | published-examples |
@@ -452,7 +452,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/polarization/polarizing-beamsplitter` | not compared yet | | |
 | `/polarization/polymer-polarizer` | not compared yet | | |
 | `/polarization/retarder` | definition | retardance is path difference over wavelength | |
-| `/polarization/retarder-types` | not compared yet | | |
+| `/polarization/retarder-types` | published calculation | ACS Nano 20 (40), 27221 (2026), quartz quarter-wave plate of 17.5 µm at 633 nm | published-examples |
 | `/polarization/stokes` | definition | definition of the Stokes parameters | |
 | `/polarization/waveplate-order` | published calculation | Hecht, Table 8.1 (same crystal data) | polarization-uniaxial |
 | `/polarization/waveplate-thickness` | measurement | Bryan et al. 2010, sapphire plate, 3.05 mm | published-examples |

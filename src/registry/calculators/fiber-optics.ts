@@ -215,6 +215,10 @@ export const fiberOptics: CalculatorEntry[] = [
       {
         citation: "NPTEL, Optical Communication, Module 12, “System degradation and power penalty”. Tabulated power-penalty values used as a check.",
       },
+      {
+        citation: "Cho J. et al. (2022). Shaping lightwaves in time and frequency for optical fiber communication. Nat. Commun. 13, 785. Table 1: 10.64 km of compensating fibre for 49.36 km.",
+        url: "https://doi.org/10.1038/s41467-022-28349-x",
+      },
     ],
   },
   {
@@ -225,6 +229,10 @@ export const fiberOptics: CalculatorEntry[] = [
     modelNote: "Linear D(λ) per segment: net dispersion L_s D_s + L_c D_c and residual slope L_s S_s + L_c S_c. Not modelled: dispersion curvature (strong in DCF), loss, nonlinearity, PMD.",
     references: [
       { citation: "Agrawal G. P. (2010). Fiber-Optic Communication Systems, 4th ed. Wiley. Dispersion-management chapter.", url: "https://doi.org/10.1002/9780470918524" },
+      {
+        citation: "Yen C.-T., Chen W.-B. (2016). A Study of Dispersion Compensation of Polarization Multiplexing-Based OFDM-OCDMA for Radio-over-Fiber Transmissions. Sensors 16, 1440. 10 km and 4 km leave 16 ps/nm.",
+        url: "https://doi.org/10.3390/s16091440",
+      },
     ],
   },
   {

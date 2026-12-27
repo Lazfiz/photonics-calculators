@@ -209,7 +209,16 @@ export const polarization: CalculatorEntry[] = [
     description: "Compare Glan-Taylor, Wollaston, Rochon and Sénarmont prism polarizers: exact beam deviations and the Glan field of view from crystal dispersion data.",
     tier: "exact",
     modelNote: "Normal incidence on two-wedge splitters: tangential wave vector kept at each face, e waves on the index ellipsoid; Glan field from total reflection at the gap. Not modelled: off-axis rays in splitters, losses.",
-    references: [bornWolfCrystals, shurcliffBirefringence, archardTaylor1948, ...crystalData],
+    references: [
+      bornWolfCrystals,
+      shurcliffBirefringence,
+      archardTaylor1948,
+      ...crystalData,
+      {
+        citation: "Swadling G. F., Katz J. (2022). Novel design for a polarizing DUV spectrometer using a Wollaston prism. Rev. Sci. Instrum. 93, 013501. An α-BBO prism cut at 45°: about 20° between the beams.",
+        url: "https://doi.org/10.1063/5.0075505",
+      },
+    ],
   },
   {
     slug: "brewster-polarizer",
@@ -434,7 +443,18 @@ export const polarization: CalculatorEntry[] = [
     description: "Compare zero-order, multi-order, compound, achromatic and Fresnel-rhomb retarders: retardance against wavelength and tilt.",
     tier: "exact",
     modelNote: "Ideal plates, Γ = 2πΔn·d/λ (tilted: k₀d(k_z,e − k_z,o)), Δn(λ) from Sellmeier fits; rhomb phase from total internal reflection in N-BK7. Not modelled: temperature, reflections, coatings.",
-    references: [hechtRetarders, veiras2010, bornWolfTir, ghosh1999, dodge1984, schottBk7],
+    references: [
+      hechtRetarders,
+      veiras2010,
+      bornWolfTir,
+      ghosh1999,
+      dodge1984,
+      schottBk7,
+      {
+        citation: "Ermolaev G. et al. (2026). Deep-Subwavelength and Broadband Quarter-Wave Retardation in Ultrathin Hyperbolic MoOCl2. ACS Nano 20 (40), 27221. A true zero-order quartz plate: 17.5 µm at 633 nm.",
+        url: "https://doi.org/10.1021/acsnano.6c10350",
+      },
+    ],
   },
   {
     slug: "stokes",

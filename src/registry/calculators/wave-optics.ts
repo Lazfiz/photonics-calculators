@@ -515,6 +515,10 @@ export const waveOptics: CalculatorEntry[] = [
     modelNote: "Exact eigenvalue equations of a symmetric step-index slab (TE and TM), solved by bisection. Asymmetric slabs, graded profiles and channel (2D) waveguides are not covered.",
     references: [
       { citation: "Kogelnik H., Ramaswamy V. (1974). Scaling rules for thin-film optical waveguides. Appl. Opt. 13, 1857.", url: "https://doi.org/10.1364/AO.13.001857" },
+      {
+        citation: "Chen X., Andrews M. P. (2024). Polarized and Evanescent Guided Wave Surface-Enhanced Raman Spectroscopy of Ligand Interactions on a Plasmonic Nanoparticle Optical Chemical Bench. Biosensors 14, 409. A 200 µm slab at 532 nm: about 800 TE modes.",
+        url: "https://doi.org/10.3390/bios14090409",
+      },
     ],
   },
   {
