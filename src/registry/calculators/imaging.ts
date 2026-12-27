@@ -424,7 +424,7 @@ export const imaging: CalculatorEntry[] = [
     title: "FRAP Diffusion Coefficient Calculator",
     description: "Calculate diffusion coefficients from Fluorescence Recovery After Photobleaching data.",
     tier: "textbook",
-    modelNote: "Free 2D diffusion after an instantaneous bleach, with an immobile fraction. Bleaching during the pulse, flow, binding and the finite size of the cell are not included.",
+    modelNote: "Free 2D diffusion after an instantaneous bleach, with an immobile fraction. Bleaching during the pulse, flow, binding and the finite size of the cell are not included. On a confocal microscope molecules spread during the bleach: in cells the set radius r_n gave D 4 to 24 times too low, and (r_e² + r_n²)/(8τ½), with r_e the radius in the first image after the bleach, came within 11 % of a full fit (Kang et al. 2012).",
     references: [
       {
         citation: "Soumpasis D. M. (1983). Theoretical analysis of fluorescence photobleaching recovery experiments. Biophys. J. 41, 95–97. Closed-form recovery of a uniformly bleached disk, D = 0.224 w²/τ½.",
@@ -1216,7 +1216,7 @@ export const imaging: CalculatorEntry[] = [
     title: "TIRF Penetration Depth Calculator",
     description: "Evanescent intensity penetration depth, critical angle, objective angle limit and interface intensity for TIRF microscopy.",
     tier: "exact",
-    modelNote: "Plane-wave Fresnel optics at a single planar interface. Objective-type TIRF also carries scattered, non-evanescent light, so measured decays are often longer.",
+    modelNote: "Plane-wave Fresnel optics at a single planar interface. Objective-type TIRF also carries scattered, non-evanescent light, so measured decays are often longer: 164 nm on beads where 82.3 nm was calculated (Fish 2022).",
     references: [
       {
         citation: "Axelrod D. (2001). Total internal reflection fluorescence microscopy in cell biology. Traffic 2, 764–774. Penetration depth (eq. 2) and interface intensities for s and p polarisation (eqs. 4–5).",

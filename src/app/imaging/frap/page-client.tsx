@@ -102,6 +102,12 @@ export default function FRAPPage() {
           where γ grows with the bleach depth K. Bleaching during the bleach pulse, flow, binding reactions and loss of
           fluorescence during the recovery imaging are not included; the bleached area must be small next to the cell.
         </p>
+        <p className="text-sm text-legend-2 mt-3">
+          On a confocal microscope, molecules spread while the spot is being bleached. In cells, the radius set on the microscope
+          then gave D 4 to 24 times too low, most for the fastest molecule (Kang et al. 2012). Their rule
+          D = (r_e² + r_n²)/(8τ½) came within 11 % of a full fit; r_n is the radius set, r_e the radius seen in the first image
+          after the bleach.
+        </p>
       </div>
     </>
   );

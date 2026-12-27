@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**160 of 381** calculators that can be compared have been compared: 33 with a measurement and 127 with a published calculation or table. 221 are not compared yet. The other 34 are definitions or conversions and are left out.
+**168 of 381** calculators that can be compared have been compared: 38 with a measurement and 130 with a published calculation or table. 213 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -15,10 +15,10 @@ Every calculator, and whether one of its results has been compared with a value 
 
 | Category | Measurement | Published calculation | Not compared yet | Definition | Pages |
 |---|---|---|---|---|---|
-| laser-safety | 0 | 25 | 13 | 2 | 40 |
-| fiber-optics | 6 | 7 | 32 | 2 | 47 |
+| laser-safety | 0 | 26 | 12 | 2 | 40 |
+| fiber-optics | 8 | 9 | 28 | 2 | 47 |
 | thin-film | 1 | 11 | 31 | 2 | 45 |
-| imaging | 1 | 17 | 38 | 5 | 61 |
+| imaging | 4 | 17 | 35 | 5 | 61 |
 | spectroscopy | 3 | 15 | 17 | 6 | 41 |
 | detectors | 5 | 13 | 34 | 2 | 54 |
 | materials | 12 | 9 | 6 | 0 | 27 |
@@ -26,7 +26,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | polarization | 2 | 4 | 16 | 11 | 33 |
 | free-space-comms | 0 | 12 | 14 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 33 | 127 | 221 | 34 | 415 |
+| all | 38 | 130 | 213 | 34 | 415 |
 
 ## laser-safety
 
@@ -51,7 +51,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/laser-safety/green-laser-pointer` | not compared yet | | |
 | `/laser-safety/industrial-laser-safety` | not compared yet | | |
 | `/laser-safety/infrared-hazard` | published calculation | ICNIRP 2013, Table 5 (same eye limits as the MPE page) | laser-safety-eye-exposure-limits |
-| `/laser-safety/interlock-design` | not compared yet | | |
+| `/laser-safety/interlock-design` | published calculation | EU guide to Directive 2006/25/EC, section D.2, 0.38 µs at 500 mW; 0.18 µs here with the lower ICNIRP 2013 limit | published-examples |
 | `/laser-safety/lidar-safety` | published calculation | Di Girolamo et al. 2023, 240, 85 and 20 m; 265, 109 and 39 m here, from a different rule for how the beam grows | published-examples |
 | `/laser-safety/medical-laser-safety` | not compared yet | | |
 | `/laser-safety/mpe` | published calculation | Nebraska laser safety guide, pp. 5–6; Trinity College Dublin guide, Annex 3; ICNIRP 2013, Table 5 | published-examples |
@@ -79,7 +79,7 @@ Every calculator, and whether one of its results has been compared with a value 
 |---|---|---|---|
 | `/fiber-optics/attenuation` | measurement | Humbach et al. 1996, OH bands | fiber-silica-attenuation |
 | `/fiber-optics/bend-insensitive` | not compared yet | | |
-| `/fiber-optics/birefringence-fiber` | not compared yet | | |
+| `/fiber-optics/birefringence-fiber` | published calculation | Wu et al. 2020, beat length of 4.74 mm | published-examples |
 | `/fiber-optics/chromatic-dispersion` | measurement | Peral et al. 1998, −20 ps²/km at 1.54 µm | published-examples |
 | `/fiber-optics/connector-insertion-loss` | not compared yet | | |
 | `/fiber-optics/connector-return-loss` | not compared yet | | |
@@ -96,9 +96,9 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/fiber-optics/fiber-characterization` | measurement | Liang et al. 2005, etched fibre, 71.2 nm per unit index; 12 % higher here | published-examples |
 | `/fiber-optics/fiber-coupler` | not compared yet | | |
 | `/fiber-optics/fiber-delay-line` | published calculation | Dawson et al. 1992, 18.2 kHz | published-examples |
-| `/fiber-optics/fiber-gyroscope` | not compared yet | | |
+| `/fiber-optics/fiber-gyroscope` | measurement | Jaroszewicz et al. 2019; the measured noise is 12 and 22 times the shot noise given here | published-examples |
 | `/fiber-optics/fiber-laser` | not compared yet | | |
-| `/fiber-optics/fiber-loop-mirror` | not compared yet | | |
+| `/fiber-optics/fiber-loop-mirror` | measurement | Lee et al. 2013, comb of 4.5 nm; 4.46 nm here | published-examples |
 | `/fiber-optics/fiber-optic-sensor` | not compared yet | | |
 | `/fiber-optics/fiber-taper` | published calculation | Birks and Li 1992 | fiber-taper |
 | `/fiber-optics/link-budget` | published calculation | Fiber Optic Association, loss budget example | api-schemas |
@@ -113,7 +113,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/fiber-optics/otdr-analysis` | published calculation | Corning SMF-28 Ultra, −82 dB | fiber-otdr |
 | `/fiber-optics/photonic-crystal` | published calculation | Saitoh et al. 2005; Rahmani et al. 2019; NKT LMA-5 | fiber-photonic-crystal |
 | `/fiber-optics/polarization-controller` | not compared yet | | |
-| `/fiber-optics/polarization-maintaining` | not compared yet | | |
+| `/fiber-optics/polarization-maintaining` | published calculation | Wu et al. 2020, beat length of 4.74 mm | published-examples |
 | `/fiber-optics/polarization-mode-dispersion` | not compared yet | | |
 | `/fiber-optics/pump-combiner` | not compared yet | | |
 | `/fiber-optics/rare-earth-doped` | not compared yet | | |
@@ -199,12 +199,12 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/fcs` | not compared yet | | |
 | `/imaging/fluorescence-spectra` | published calculation | FPbase, peaks and overlap | imaging-fluorophores-unmixing |
 | `/imaging/fov-calculator` | definition | sensor size over magnification or focal length | |
-| `/imaging/frap` | not compared yet | | |
+| `/imaging/frap` | measurement | Kang et al. 2012, Table 4; D is 4 to 24 times too low here with the nominal radius | published-examples |
 | `/imaging/hyperspectral-microscopy` | not compared yet | | |
 | `/imaging/illumination` | not compared yet | | |
 | `/imaging/image-distance` | published calculation | OpenStax College Physics 2e, §25.6 | api-schemas |
 | `/imaging/light-field` | published calculation | Levoy et al. 2006, Table 1 | imaging-light-field |
-| `/imaging/light-sheet` | not compared yet | | |
+| `/imaging/light-sheet` | measurement | Panier et al. 2013, 2.3 µm growing to 7 µm at 80 µm; 6.1 µm here | published-examples |
 | `/imaging/low-coherence` | not compared yet | | |
 | `/imaging/magnification` | definition | ratio of image and object distances | |
 | `/imaging/mtf` | not compared yet | | |
@@ -238,7 +238,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/telecentricity` | not compared yet | | |
 | `/imaging/third-harmonic-microscopy` | not compared yet | | |
 | `/imaging/three-photon-microscopy` | not compared yet | | |
-| `/imaging/tirf` | not compared yet | | |
+| `/imaging/tirf` | measurement | Fish 2022, 82.8 and 107.7 nm calculated, same here; 164 nm measured on beads, twice the calculation | published-examples |
 | `/imaging/two-photon-microscopy` | published calculation | Zipfel et al. 2003, 0.113 µm³ | imaging-multiphoton-focus |
 
 ## spectroscopy
@@ -325,7 +325,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/photon-counting` | not compared yet | | |
 | `/detectors/photon-transfer` | not compared yet | | |
 | `/detectors/pixel-crosstalk` | not compared yet | | |
-| `/detectors/pmt` | measurement | Tagg et al. 2005, noise factor 1.18; 1.48 here | published-examples |
+| `/detectors/pmt` | measurement | Tagg et al. 2005, noise factor 1.18; 1.48 here for equal stages, 1.18 with its own first stage | published-examples |
 | `/detectors/quantum-efficiency` | published calculation | Green 2008; Green and Keevers 1995, silicon absorption | detectors-silicon-qe |
 | `/detectors/readout-noise` | not compared yet | | |
 | `/detectors/reset-noise` | not compared yet | | |

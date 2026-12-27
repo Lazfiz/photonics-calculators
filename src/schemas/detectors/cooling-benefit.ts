@@ -50,7 +50,7 @@ export default defineSchema({
     return {
       values: r,
       warnings: [
-        "Si dark current is modelled as ideal depletion generation (∝ n_i): a real sensor can gain much less from cooling (one measured CMOS sensor: 84 times from 240 K to 200 K, 414 times here; arXiv:2112.01691, Fig. 11).",
+        "Si dark current is modelled as ideal depletion generation (∝ n_i): a real sensor can gain much less from cooling (one measured CMOS sensor: 84 times from 240 K to 200 K, 414 times here; arXiv:2112.01691, Fig. 11). For a known activation energy, set siGap to fixed and egSi to twice its value.",
         "InGaAs dark current is modelled as pure diffusion (∝ n_i²): the cooling reduction is an upper bound (generation current takes over when cold).",
       ],
     };

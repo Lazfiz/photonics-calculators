@@ -695,7 +695,7 @@ export const detectors: CalculatorEntry[] = [
     description: "PMT gain, signal current, excess noise factor, and SNR from dynode parameters.",
     keywords: ["PMT Gain & SNR"],
     tier: "textbook",
-    modelNote: "Equal dynodes, Poisson secondary emission, full interstage collection and shot noise only. All anode dark current is taken as cathode emission (no leakage) and the dark level as known, with no subtraction term.",
+    modelNote: "Equal dynodes, or a first one with its own emission ratio; Poisson secondary emission, full interstage collection and shot noise only. All anode dark current is taken as cathode emission (no leakage) and the dark level as known, with no subtraction term.",
     references: [
       {
         citation: "Hamamatsu Photonics (2017). Photomultiplier Tubes: Basics and Applications, 4th ed., §4.3.7, Eq. 4-25 to 4-32. Noise figure of a dynode chain, F = 1 + 1/δ₁ + 1/(δ₁δ₂) + … → δ/(δ − 1), and the shot-noise SNR.",

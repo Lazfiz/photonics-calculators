@@ -455,7 +455,7 @@ export const fiberOptics: CalculatorEntry[] = [
     title: "Fiber Optic Gyroscope (FOG)",
     description: "Sagnac scale factor, shot-noise angle random walk, Earth-rate phase, transit time and proper frequency of an interferometric fiber optic gyroscope.",
     tier: "textbook",
-    modelNote: "Ideal reciprocal I-FOG at the ±π/2 bias point, shot-noise limit only (no source excess noise, backscatter or Kerr bias). ARW is the Allan N: one-sided rate ASD/√2.",
+    modelNote: "Ideal reciprocal I-FOG at the ±π/2 bias point, shot-noise limit only (no source excess noise, backscatter or Kerr bias): two measured gyroscopes with 5 km of fibre and a broadband source had 12 and 22 times this noise (Jaroszewicz et al. 2019). ARW is the Allan N: one-sided rate ASD/√2.",
     references: [
       {
         citation: "Arditty H. J., Lefèvre H. C. (1981). Sagnac effect in fiber gyroscopes. Opt. Lett. 6, 401. Δφ = 2πLDΩ/(λc), independent of the index.",
@@ -944,7 +944,7 @@ export const fiberOptics: CalculatorEntry[] = [
     title: "SBS Threshold Power",
     description: "Calculate Stimulated Brillouin Scattering threshold for optical fibers.",
     tier: "textbook",
-    modelNote: "Smith critical power 21·K·A_eff·(1 + Δν_s/Δν_B)/(g_B·L_eff) for a CW pump: K = 1 co-polarized, 1.5 standard fibre, 2 scrambled; Lorentzian source linewidth. Undepleted pump. ν_B = 2n·v_A/λ.",
+    modelNote: "Smith critical power 21·K·A_eff·(1 + Δν_s/Δν_B)/(g_B·L_eff) for a CW pump: K = 1 co-polarized, 1.5 standard fibre, 2 scrambled; Lorentzian source linewidth. Undepleted pump. The threshold is inversely proportional to the gain entered: use the measured gain of the fibre where known (one 6 km fibre: 20 mW measured, 10.7 mW with the default gain; White et al. 2012). ν_B = 2n·v_A/λ.",
     references: [
       {
         citation: "Smith R. G. (1972). Optical power handling capacity of low loss optical fibers as determined by stimulated Raman and Brillouin scattering. Appl. Opt. 11, 2489. Critical powers 16 (SRS) and 21 (SBS).",
