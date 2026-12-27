@@ -2609,6 +2609,8 @@ function validateSources(x, errors) {
     if (typeof s.verified !== "boolean") errors.push(`sources[${i}].verified: boolean required`);
     if (!(s.checked_on === null || typeof s.checked_on === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.checked_on))) errors.push(`sources[${i}].checked_on: null or YYYY-MM-DD`);
     if (s.verified === true && s.checked_on === null) errors.push(`sources[${i}]: verified sources need checked_on`);
+    if (s.assumption !== void 0 && s.assumption !== true) errors.push(`sources[${i}].assumption: true, or left out`);
+    if (s.assumption === true && s.verified === true) errors.push(`sources[${i}]: an assumption has no source to verify`);
     if (s.doi !== void 0 && !(typeof s.doi === "string" && /^10\.\d{4,9}\/\S+$/.test(s.doi))) errors.push(`sources[${i}].doi: not a DOI`);
     if (s.url !== void 0 && !(typeof s.url === "string" && /^https:\/\//.test(s.url))) errors.push(`sources[${i}].url: https URL`);
   });
@@ -2690,6 +2692,10 @@ function fsToPs(fs) {
 }
 function isVerified(r) {
   return r.sources.every((s) => s.verified);
+}
+function openSources(r) {
+  const open = r.sources.filter((s) => !s.verified), assumed = open.filter((s) => s.assumption).length;
+  return { unverified: open.length - assumed, assumed };
 }
 function sellmeierOf(id, materials) {
   const m = materials[id];
@@ -3158,6 +3164,8 @@ function validateCrystalRecord(x) {
     if (typeof s.verified !== "boolean") e.push(`sources[${i}].verified: boolean required`);
     if (!(s.checked_on === null || typeof s.checked_on === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.checked_on))) e.push(`sources[${i}].checked_on: null or YYYY-MM-DD`);
     if (s.verified === true && s.checked_on === null) e.push(`sources[${i}]: verified sources need checked_on`);
+    if (s.assumption !== void 0 && s.assumption !== true) e.push(`sources[${i}].assumption: true, or left out`);
+    if (s.assumption === true && s.verified === true) e.push(`sources[${i}]: an assumption has no source to verify`);
     if (s.doi !== void 0 && !(typeof s.doi === "string" && /^10\.\d{4,9}\/\S+$/.test(s.doi))) e.push(`sources[${i}].doi: not a DOI`);
   });
   return e;
@@ -4688,7 +4696,7 @@ var synthetic_chi2_crystal_default = {
   n2_m2_per_W: 1e-18,
   third_harmonic: true,
   sources: [
-    { citation: "Session 11's synthetic test crystal (docs/session-11.md; packages/engine/test/chi2.test.ts)", what_it_supports: "every value: chosen round numbers for the \u03C7\u207D\xB2\u207E module's tests, not measured; the valid range is a choice (the Taylor polynomial is a test model)", verified: false, checked_on: null }
+    { citation: "Session 11's synthetic test crystal (docs/session-11.md; packages/engine/test/chi2.test.ts)", what_it_supports: "every value: chosen round numbers for the \u03C7\u207D\xB2\u207E module's tests, not measured; the valid range is a choice (the Taylor polynomial is a test model)", verified: false, assumption: true, checked_on: null }
   ]
 };
 
@@ -4798,9 +4806,9 @@ var dudley_2006_pcf_default = {
   loss_dB_per_km: 0,
   sources: [
     { citation: "J. M. Dudley, G. Genty and S. Coen, Rev. Mod. Phys. 78, 1135 (2006)", doi: "10.1103/RevModPhys.78.1135", what_it_supports: "\u03B22 \u2026 \u03B210 at 835 nm (p. 1148, Table I); \u03B3 = 0.11 /(W\xB7m) at 835 nm (p. 1147, Sec. V.A); no loss (p. 1144, after Eq. 2); fR = 0.18 and the Blow\u2013Wood form as an equivalent choice (p. 1144); \u03C4_shock = 0.56 fs (p. 1148, from its Eq. 3). Read by the owner: docs/check-dudley-2006.md", verified: true, checked_on: "2026-11-22" },
-    { citation: "K. J. Blow and D. Wood, IEEE J. Quantum Electron. 25, 2665 (1989)", doi: "10.1109/3.40655", what_it_supports: "the Raman response's \u03C41 = 12.2 fs and \u03C42 = 32 fs (the Blow\u2013Wood model; Dudley et al. 2006 name it but give no \u03C4 values)", verified: true, checked_on: "2026-11-22" },
-    { citation: "gnlse-python, examples/test_Dudley.py (WUST-FOG, arXiv:2110.00298)", url: "https://arxiv.org/abs/2110.00298", what_it_supports: "the coefficients as transcribed", verified: false, checked_on: null },
-    { citation: "Continuum session 3 (assumption)", what_it_supports: "valid_range_nm: the paper states no fit range; 450 to 1400 nm is the span of its Fig. 3 spectrum", verified: false, checked_on: null }
+    { citation: "D. Hollenbeck and C. D. Cantrell, J. Opt. Soc. Am. B 19, 2886 (2002), which gives the Blow and Wood (1989) form", doi: "10.1364/JOSAB.19.002886", what_it_supports: "the Raman response's \u03C41 = 12.2 fs and \u03C42 = 32 fs, with fR = 0.18 (the Blow\u2013Wood model; Dudley et al. 2006 name it but give no \u03C4 values)", verified: true, checked_on: "2026-12-26" },
+    { citation: "gnlse-python, examples/test_Dudley.py (WUST-FOG, arXiv:2110.00298)", url: "https://arxiv.org/abs/2110.00298", what_it_supports: "a second transcription: the same nine coefficients, digit for digit, 835 nm, \u03B3 = 0.11 /(W\xB7m), no loss (repository commit 214af17). Its example differs from this record in one value: the self-steepening time is 1/\u03C90", verified: true, checked_on: "2026-12-27" },
+    { citation: "Continuum session 3 (assumption)", what_it_supports: "valid_range_nm: the paper states no fit range; 450 to 1400 nm is the span of its Fig. 3 spectrum", verified: false, assumption: true, checked_on: null }
   ]
 };
 
@@ -4818,7 +4826,7 @@ var generic_silica_pcf_default = {
     { citation: "K. Saitoh and M. Koshiba, Opt. Express 13, 267 (2005)", doi: "10.1364/OPEX.13.000267", what_it_supports: "effective index (V and W fits), valid for 0.2 \u2264 d/\u039B \u2264 0.8 and \u03BB/\u039B \u2264 2 (as transcribed in photonics-calculators photonic-crystal.ts)", verified: false, checked_on: null },
     { citation: "M. D. Nielsen et al., mode-field radius of photonic crystal fibres (as transcribed in photonics-calculators photonic-crystal.ts)", what_it_supports: "effective area \u03C0w\xB2 from the mode-field radius", verified: false, checked_on: null },
     { citation: "Continuum source check, docs/source-check-constants.md, row 1", what_it_supports: "n2 = 2.6e-20 m\xB2/W: a textbook value; a 2023 compilation lists 1.8 to 2.8e-20 from 1 to 1.6 \xB5m", verified: false, checked_on: null },
-    { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value. Pitch 1.6 \xB5m and d/\u039B 0.6: illustrative defaults", verified: false, checked_on: null },
+    { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value. Pitch 1.6 \xB5m and d/\u039B 0.6: illustrative defaults", verified: false, assumption: true, checked_on: null },
     { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "n2 = 2.6e-20 m\xB2/W kept: within the published spread. Femtosecond values in bulk glass near 1 \xB5m are about 2.2e-20", verified: false, checked_on: null }
   ]
 };
@@ -4835,9 +4843,9 @@ var generic_step_index_default = {
   loss_dB_per_km: 0,
   sources: [
     { citation: "LP01 eigenvalue equation, weak guidance (textbook; solved by photonics-calculators macro-bending-loss.ts lp01Mode)", what_it_supports: "n_eff(\u03BB) from V; effective area from the Petermann II radius", verified: false, checked_on: null },
-    { citation: "Continuum session 3 (assumption)", what_it_supports: "valid_range_nm 600 to 2000 nm: single-mode, weakly guiding, inside the silica Sellmeier range", verified: false, checked_on: null },
+    { citation: "Continuum session 3 (assumption)", what_it_supports: "valid_range_nm 600 to 2000 nm: single-mode, weakly guiding, inside the silica Sellmeier range", verified: false, assumption: true, checked_on: null },
     { citation: "Continuum source check, docs/source-check-constants.md, rows 1, 9 and 10", what_it_supports: "core radius 4.1 \xB5m: Corning PI1463 prints an 8.2 \xB5m core. NA 0.12: a typical value, not from a data sheet (Corning prints 0.14, measured in the far field). n2 = 2.6e-20 m\xB2/W: a textbook value", verified: false, checked_on: null },
-    { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value", verified: false, checked_on: null },
+    { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value", verified: false, assumption: true, checked_on: null },
     { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "n2 = 2.6e-20 m\xB2/W kept: within the published spread. Femtosecond values in bulk glass near 1 \xB5m are about 2.2e-20", verified: false, checked_on: null }
   ]
 };
@@ -4847,19 +4855,19 @@ var hnlf_1550_default = {
   id: "hnlf-1550",
   name: "Highly nonlinear fibre (1550 nm)",
   kind: "smf",
-  description: "A dispersion-flattened highly nonlinear fibre as a D(\u03BB) table: zero dispersion at 1550 nm, slope 0.02 ps/(nm\xB2\xB7km), \u03B3 = 10 /(W\xB7km). Typical values, not a specific product: real slopes run from about 0.02 to 0.03.",
+  description: "A maker's standard highly nonlinear fibre (Lightera, formerly OFS), the version with zero dispersion at 1550 nm, as a D(\u03BB) table: slope 0.019 ps/(nm\xB2\xB7km), \u03B3 = 11.5 /(W\xB7km), loss 0.8 dB/km. These are the sheet's typical values: a real length has a dispersion within \xB1 1 ps/(nm\xB7km) and a slope within \xB1 0.004. The slope is taken as constant from 1300 to 1800 nm, and the Raman response is pure silica's.",
   dispersion: {
     type: "d_table",
     wavelength_nm: [1300, 1350, 1400, 1450, 1500, 1550, 1600, 1650, 1700, 1750, 1800],
-    d_ps_per_nm_km: [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+    d_ps_per_nm_km: [-4.75, -3.8, -2.85, -1.9, -0.95, 0, 0.95, 1.9, 2.85, 3.8, 4.75]
   },
-  nonlinearity: { gamma_per_W_m: 0.01, wavelength_nm: 1550 },
+  nonlinearity: { gamma_per_W_m: 0.0115, wavelength_nm: 1550 },
   raman: "blowwood",
-  loss_dB_per_km: 1,
+  loss_dB_per_km: 0.8,
   sources: [
-    { citation: "Highly nonlinear fibre, typical supplier datasheet values (SPEC \xA74.5)", what_it_supports: "D near zero at 1550 nm, slope \u2248 0.02 ps/(nm\xB2\xB7km), \u03B3 \u2248 10 /(W\xB7km), loss \u2248 1 dB/km (verify)", verified: false, checked_on: null },
-    { citation: "Continuum source check, docs/source-check-constants.md, rows 11, 12, 13 and 16", what_it_supports: "typical values, not from one data sheet. \u03B3 and the zero dispersion match maker's values quoted in papers; the slope is below them (0.026 and 0.03 ps/(nm\xB2\xB7km)); no source prints the loss, 1.0 dB/km", verified: false, checked_on: null },
-    { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "slope 0.02 ps/(nm\xB2\xB7km) kept: real products run from about 0.02 to 0.03", verified: false, checked_on: null }
+    { citation: "Lightera (formerly OFS), Standard Highly-Non-Linear Optical Fiber, product page, lightera.com/p/standard-highly-non-linear-optical-fiber/", what_it_supports: "Dispersion at 1550 nm 0.0 \xB1 1.0 ps/(nm\xB7km) (item 80412z0), slope 0.019 \xB1 0.004 ps/(nm\xB2\xB7km), non-linear coefficient 11.5 /(W\xB7km) typical, attenuation 0.8 dB/km typical and at most 0.90, effective area 11.6 \xB5m\xB2 typical, cutoff below 1300 nm. Read from the owner's screenshots of the page", verified: true, checked_on: "2026-12-27" },
+    { citation: "Continuum assumption", what_it_supports: "The slope is the same from 1300 to 1800 nm, and the sheet's slope, non-linear coefficient and loss, given without a wavelength, hold at 1550 nm", verified: false, assumption: true, checked_on: null },
+    { citation: "Continuum assumption", what_it_supports: "Raman response of pure silica (Blow and Wood). The sheet gives none, and says that the core is doped with GeO2, which changes the Raman gain", verified: false, assumption: true, checked_on: null }
   ]
 };
 
@@ -4875,9 +4883,9 @@ var large_core_silica_default = {
   loss_dB_per_km: 0,
   sources: [
     { citation: "I. H. Malitson, J. Opt. Soc. Am. 55, 1205 (1965)", doi: "10.1364/JOSA.55.001205", what_it_supports: "the material dispersion (through data/materials/fused-silica.json)", verified: false, checked_on: null },
-    { citation: "Continuum session 3 (assumption)", what_it_supports: "effective area 700 \xB5m\xB2: an illustrative large-mode-area value", verified: false, checked_on: null },
+    { citation: "Continuum session 3 (assumption)", what_it_supports: "effective area 700 \xB5m\xB2: an illustrative large-mode-area value", verified: false, assumption: true, checked_on: null },
     { citation: "Continuum source check, docs/source-check-constants.md, row 1", what_it_supports: "n2 = 2.6e-20 m\xB2/W: a textbook value; a 2023 compilation lists 1.8 to 2.8e-20 from 1 to 1.6 \xB5m", verified: false, checked_on: null },
-    { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value", verified: false, checked_on: null },
+    { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value", verified: false, assumption: true, checked_on: null },
     { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "n2 = 2.6e-20 m\xB2/W kept: within the published spread. Femtosecond values in bulk glass near 1 \xB5m are about 2.2e-20", verified: false, checked_on: null }
   ]
 };
@@ -4893,7 +4901,7 @@ var ideal_kerr_fibre_default = {
   raman: null,
   loss_dB_per_km: 0,
   sources: [
-    { citation: "SPEC \xA73.1 (a normalised test case)", what_it_supports: "|\u03B22| = 20 ps\xB2/km and \u03B3 = 1.3 /(W\xB7km) are what \xA73.1's L_D = 50 m and P1 = 15.385 W at T0 = 1 ps imply; the wavelength (1550 nm) is a choice: the cases are wavelength-free", verified: false, checked_on: null }
+    { citation: "SPEC \xA73.1 (a normalised test case)", what_it_supports: "|\u03B22| = 20 ps\xB2/km and \u03B3 = 1.3 /(W\xB7km) are what \xA73.1's L_D = 50 m and P1 = 15.385 W at T0 = 1 ps imply; the wavelength (1550 nm) is a choice: the cases are wavelength-free", verified: false, assumption: true, checked_on: null }
   ]
 };
 
@@ -4909,10 +4917,10 @@ var generic_zblan_step_index_default = {
   loss_dB_per_km: 0,
   sources: [
     { citation: "LP01 eigenvalue equation, weak guidance (textbook; solved by photonics-calculators macro-bending-loss.ts lp01Mode)", what_it_supports: "n_eff(\u03BB) from V; effective area from the Petermann II radius", verified: false, checked_on: null },
-    { citation: "Continuum session 5 (assumption)", what_it_supports: "core radius 4.5 \xB5m, NA 0.2 at 2000 nm: illustrative defaults, not a product; valid_range_nm 1000 to 3500 nm, inside the Gan Sellmeier range", verified: false, checked_on: null },
+    { citation: "Continuum session 5 (assumption)", what_it_supports: "core radius 4.5 \xB5m, NA 0.2 at 2000 nm: illustrative defaults, not a product; valid_range_nm 1000 to 3500 nm, inside the Gan Sellmeier range", verified: false, assumption: true, checked_on: null },
     { citation: "the ZBLAN material record", what_it_supports: "n2 = 2.1e-20 m\xB2/W and the Raman response (Agger et al. 2012, pp. 637 to 639)", verified: false, checked_on: null },
     { citation: "Continuum source check, docs/source-check-constants.md, row 5", what_it_supports: "n2 = 2.1e-20 m\xB2/W: printed in papers that take it from elsewhere; others use 2.55e-20 and 2.93e-20", verified: false, checked_on: null },
-    { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value", verified: false, checked_on: null },
+    { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value", verified: false, assumption: true, checked_on: null },
     { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "no Raman until Agger et al. 2012 was read; added after that, on the owner's word of 26 Dec 2026", verified: false, checked_on: null }
   ]
 };
@@ -5491,10 +5499,10 @@ var DUDLEY_CONVERGED_REQUEST = {
 };
 var SECH = 2 * Math.acosh(Math.SQRT2);
 var DEFAULT_PARAMS = [
-  { name: "Fibre: \u03B22 \u2026 \u03B210 at 835 nm, \u03B3 = 0.11 /(W\xB7m), no loss, Blow\u2013Wood Raman, \u03C4_shock = 0.56 fs", value: "Dudley et al. 2006: Table I (p. 1148), Sec. V.A (p. 1147), p. 1144, \u03C4_shock p. 1148 (its Eq. 3); \u03C41 = 12.2 fs, \u03C42 = 32 fs: Blow & Wood 1989", status: "verified", note: "read 2026-11-22; the paper's Fig. 3 itself used the measured Raman response and the full dispersion curve, which it calls equivalent" },
+  { name: "Fibre: \u03B22 \u2026 \u03B210 at 835 nm, \u03B3 = 0.11 /(W\xB7m), no loss, Blow\u2013Wood Raman, \u03C4_shock = 0.56 fs", value: "Dudley et al. 2006: Table I (p. 1148), Sec. V.A (p. 1147), p. 1144, \u03C4_shock p. 1148 (its Eq. 3); \u03C41 = 12.2 fs, \u03C42 = 32 fs: the Blow & Wood (1989) form, as Hollenbeck & Cantrell (2002) print it", status: "verified", note: "read 2026-11-22; the paper's Fig. 3 itself used the measured Raman response and the full dispersion curve, which it calls equivalent" },
   { name: "Pulse", value: "sech\xB2, 50 fs FWHM (T0 = 28.4 fs), 835 nm, 10 kW", status: "verified", note: "p. 1148 and the Fig. 3 caption; read 2026-11-22" },
   { name: "Length", value: "15 cm", status: "verified", note: "p. 1147, Sec. V.A; read 2026-11-22" },
-  { name: "Grid", value: "2^13 points over 12.5 ps", status: "verified", note: "checked 2026-11-22: the paper states no grid for Fig. 3; this one is this project's (gnlse-python's test_Dudley.py uses it), smaller than the paper's general advice (p. 1145)" }
+  { name: "Grid", value: "2^13 points over 12.5 ps", status: "assumed", note: "checked 2026-11-22: the paper states no grid for Fig. 3; this one is this project's choice (gnlse-python's test_Dudley.py has the same 12.5 ps with 2^14 points), smaller than the paper's general advice (p. 1145)" }
 ];
 var DUDLEY_PARAMS = [
   { name: "Fibre: \u03B22 \u2026 \u03B210 about 835 nm, \u03B3 = 0.11 /(W\xB7m), Blow\u2013Wood Raman, \u03C4_shock = 0.56 fs", value: "SPEC \xA73.5", status: "from-spec", note: "the fibre was read in Dudley et al. 2006 for the default preset (2026-11-22); this preset's use of it is SPEC's" },
@@ -5722,6 +5730,10 @@ var PRESETS = [
 function presetBadges(p) {
   const label = { verified: "", "from-spec": "from SPEC, not yet checked against the paper", "spec-verify": "SPEC: verify", assumed: "assumption", missing: "missing" };
   return p.parameters.filter((q2) => q2.status !== "verified").map((q2) => `${q2.name}: ${label[q2.status]}`);
+}
+function openParameters(p) {
+  const assumed = p.parameters.filter((q2) => q2.status === "assumed").length;
+  return { unverified: presetBadges(p).length - assumed, assumed };
 }
 function doiStatus(key) {
   const ref = REFERENCES.find((r) => r.key === key);
@@ -6485,7 +6497,7 @@ function requestOfRunId(id) {
 var listFibres = {
   name: "list_fibres",
   title: "List the fibres",
-  description: "Lists the fibre records of the database (SPEC \xA74.5): id, name, kind, dispersion model, nonlinearity, Raman model, loss, and whether every source is verified (records with unverified sources carry a badge in the app); then the crystals for crystal slabs (SPEC \xA71.11: index model, d_eff, n2, validity range). get_fibre gives one in full.",
+  description: "Lists the fibre records of the database (SPEC \xA74.5): id, name, kind, dispersion model, nonlinearity, Raman model, loss, whether every source is verified, and how many are not: sources_unverified (nobody has confirmed them) and sources_assumed (this project's own choices, which no source can confirm); then the crystals for crystal slabs (SPEC \xA71.11: index model, d_eff, n2, validity range). get_fibre gives one in full.",
   inputSchema: { type: "object", properties: {} },
   annotations: { readOnlyHint: true, openWorldHint: false },
   inline: true,
@@ -6501,7 +6513,9 @@ var listFibres = {
       raman: f.raman,
       loss_dB_per_km: f.loss_dB_per_km,
       sources_verified: f.sources.every((s) => s.verified),
-      sources: f.sources.length
+      sources: f.sources.length,
+      sources_unverified: openSources(f).unverified,
+      sources_assumed: openSources(f).assumed
     })),
     crystals: CRYSTAL_RECORDS.map((c2) => ({
       id: c2.id,
@@ -6515,6 +6529,8 @@ var listFibres = {
       third_harmonic: c2.third_harmonic ?? true,
       sources_verified: c2.sources.every((s) => s.verified),
       sources: c2.sources.length,
+      sources_unverified: openSources(c2).unverified,
+      sources_assumed: openSources(c2).assumed,
       use: "as fibre.id with fibre.slab {spot_radius_m, qpm_period_m?, duty?}"
     }))
   }))
@@ -6551,7 +6567,9 @@ function crystalOut(id, pumpArg) {
     dispersion_curve: curve,
     note: "A crystal is run as a slab: the request's fibre.slab gives the spot radius (A_eff = \u03C0w\xB2/2) and the QPM grating (SPEC \xA71.11).",
     sources: rec.sources.map((s, i) => ({ ...s, doi_check: s.doi ? checks[`crystals/${rec.id}#${i}`]?.status ?? "not checked" : null })),
-    sources_verified: f.verified
+    sources_verified: f.verified,
+    sources_unverified: openSources(rec).unverified,
+    sources_assumed: openSources(rec).assumed
   };
 }
 var getFibre = {
@@ -6615,7 +6633,9 @@ var getFibre = {
       aeff_fit_end_nm: fitEnd ? sig(fitEnd, 6) : null,
       dispersion_curve: curve,
       sources: rec.sources.map((s, i) => ({ ...s, doi_check: s.doi ? checks[`fibres/${rec.id}#${i}`]?.status ?? "not checked" : null })),
-      sources_verified: f.verified
+      sources_verified: f.verified,
+      sources_unverified: openSources(rec).unverified,
+      sources_assumed: openSources(rec).assumed
     };
   })
 };
@@ -6632,7 +6652,8 @@ var presetOut = (p, full) => {
     shows: p.shows,
     references: refs,
     runnable: !!p.request,
-    unverified_parameters: presetBadges(p).length,
+    unverified_parameters: openParameters(p).unverified,
+    assumed_parameters: openParameters(p).assumed,
     ...p.missing ? { missing: p.missing } : {},
     ...full ? {
       parameters: p.parameters,
@@ -6654,7 +6675,7 @@ var presetOut = (p, full) => {
 var listPresets = {
   name: "list_presets",
   title: "List the classic experiments",
-  description: "The presets of SPEC \xA75.3: what each shows, its references with the DOI's state, whether it can run, and how many of its parameters are not yet read from the paper (each is a badge in the app). get_preset gives one with its full request.",
+  description: "The presets of SPEC \xA75.3: what each shows, its references with the DOI's state, whether it can run, and how many of its parameters are not yet read from the paper (unverified_parameters) or are this project's assumptions (assumed_parameters). get_preset gives one with its full request.",
   inputSchema: { type: "object", properties: {} },
   annotations: { readOnlyHint: true, openWorldHint: false },
   inline: true,
