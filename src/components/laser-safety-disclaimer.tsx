@@ -11,6 +11,7 @@ function Body({ onPlacard = false }: { onPlacard?: boolean }) {
       <ul className={`mt-3 list-disc space-y-1 pl-5 text-sm leading-6 ${onPlacard ? "marker:text-ink" : "text-legend-2 marker:text-signal"}`}>
         <li>Do not use these results alone for PPE selection, NHZ / NOHD approval, controlled-area sign-off, enclosure/interlock approval, or formal classification.</li>
         <li>Always verify against ANSI Z136.1, IEC 60825-1, your local procedures, and the responsible laser safety officer / CLSO.</li>
+        <li>Exposures over 10 s assume normal eye movement. For an eye held still at an instrument, the retinal limits are lower.</li>
       </ul>
     </>
   );
