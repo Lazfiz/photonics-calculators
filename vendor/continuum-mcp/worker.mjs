@@ -65,10 +65,11 @@ var fused_silica_default = {
   id: "fused-silica",
   name: "Fused silica (SiO\u2082)",
   sellmeier: "fusedSilica",
+  index_range_nm: [210, 3710],
   n2_m2_per_W: 26e-21,
   raman: ["blowwood", "linagrawal", "hollenbeck"],
   sources: [
-    { citation: "I. H. Malitson, J. Opt. Soc. Am. 55, 1205 (1965)", doi: "10.1364/JOSA.55.001205", what_it_supports: "Sellmeier formula, 0.21 to 6.7 \xB5m (as transcribed in photonics-calculators sellmeier-data.ts; SPEC \xA73.7 checks \u03B22, \u03B23 and the zero-dispersion wavelength)", verified: false, checked_on: null },
+    { citation: "I. H. Malitson, J. Opt. Soc. Am. 55, 1205 (1965)", doi: "10.1364/JOSA.55.001205", what_it_supports: "Sellmeier formula: all six constants (p. 1205), fitted to 60 wavelengths from 0.21 to 3.71 \xB5m at 20 \xB0C. The vendored copy is evaluated to 6.7 \xB5m, a limit the paper does not give; past 3.71 \xB5m it is an extrapolation", verified: true, checked_on: "2026-12-27" },
     { citation: "G. P. Agrawal, Nonlinear Fiber Optics (Academic Press), the value used in photonics-calculators fiber-nonlinear.ts (SILICA_N2)", what_it_supports: "n2 = 2.6e-20 m\xB2/W", verified: false, checked_on: null },
     { citation: "K. J. Blow and D. Wood, IEEE J. Quantum Electron. 25, 2665 (1989)", doi: "10.1109/3.40655", what_it_supports: "Raman response, single oscillator (SPEC \xA71.5)", verified: false, checked_on: null },
     { citation: "Q. Lin and G. P. Agrawal, Opt. Lett. 31, 3086 (2006)", doi: "10.1364/OL.31.003086", what_it_supports: "Raman response with the boson peak (SPEC \xA71.5): \u03C41 = 12.2 fs, \u03C42 = 32 fs, \u03C4b = 96 fs, fa = 0.75, fb = 0.21, fc = 0.04 and fR = 0.245, chosen in the paper for n2 = 2.6e-20 m\xB2/W (p. 3087)", verified: true, checked_on: "2026-12-26" },
@@ -104,7 +105,7 @@ var zblan_default = {
   n2_m2_per_W: 21e-21,
   raman: { fR: 0.062, gain_bands: [{ shift_THz: 17.4, width_THz: 0.68, gain: 0.54 }, { shift_THz: 12.4, width_THz: 3.5, gain: 0.25 }] },
   sources: [
-    { citation: "F. Gan, J. Non-Cryst. Solids 184, 9 (1995)", doi: "10.1016/0022-3093(94)00592-3", what_it_supports: "Sellmeier formula, 0.365 to 3.5 \xB5m (as transcribed in photonics-calculators sellmeier-data.ts, with this DOI)", verified: false, checked_on: null },
+    { citation: "F. Gan, J. Non-Cryst. Solids 184, 9 (1995)", doi: "10.1016/0022-3093(94)00592-3", what_it_supports: "Sellmeier formula: all four constants (Eq. 1, p. 11; Table 2, p. 12). The measurements run from 0.365 to 5.6 \xB5m over five glasses; the points for ZBLAN end near 3.3 \xB5m, read by eye from Fig. 6, and the formula is used to 3.5 \xB5m. It gives zero dispersion at 1.709 \xB5m where Table 3 prints 1.724", verified: true, checked_on: "2026-12-27" },
     { citation: "SPEC \xA74.5 (no citation given there; marked verify)", what_it_supports: "n2 = 2.1e-20 m\xB2/W", verified: false, checked_on: null },
     { citation: "C. Agger et al., J. Opt. Soc. Am. B 29, 635 (2012)", doi: "10.1364/JOSAB.29.000635", what_it_supports: "n2 = 2.1e-20 m\xB2/W, which the paper calls the generally accepted value (p. 637), and fR \u2248 0.062 from the gain measured in a ZBLAN fibre at 1650 nm (p. 639). The Raman response is that gain: two Gaussians at 17.4 and 12.4 THz, widths 0.68 and 3.5 THz, gains 0.54 and 0.25e-11 cm/W at 1060 nm (Eq. 11, Table 1)", verified: true, checked_on: "2026-12-26" },
     { citation: "Continuum source check, docs/source-check-constants.md, rows 5 and 6", what_it_supports: "n2: printed in papers that take it from elsewhere; others use 2.55e-20 and 2.93e-20 m\xB2/W. fR: other papers print 0.097 and 0.193", verified: false, checked_on: null },
@@ -169,8 +170,8 @@ var generic_silica_pcf_default = {
   raman: "blowwood",
   loss_dB_per_km: 0,
   sources: [
-    { citation: "K. Saitoh and M. Koshiba, Opt. Express 13, 267 (2005)", doi: "10.1364/OPEX.13.000267", what_it_supports: "effective index (V and W fits), valid for 0.2 \u2264 d/\u039B \u2264 0.8 and \u03BB/\u039B \u2264 2 (as transcribed in photonics-calculators photonic-crystal.ts)", verified: false, checked_on: null },
-    { citation: "M. D. Nielsen et al., mode-field radius of photonic crystal fibres (as transcribed in photonics-calculators photonic-crystal.ts)", what_it_supports: "effective area \u03C0w\xB2 from the mode-field radius", verified: false, checked_on: null },
+    { citation: "K. Saitoh and M. Koshiba, Opt. Express 13, 267 (2005)", doi: "10.1364/OPEX.13.000267", what_it_supports: "effective index: all 56 numbers of the V and W fits (Tables 1 and 2), for 0.2 \u2264 d/\u039B \u2264 0.8, \u03BB/\u039B < 2, V > 0.85 and W > 0.1. The paper takes 1.45 for the glass and adds its dispersion apart; here the glass has its own index, which moves the zero-dispersion wavelength by 2 to 3 nm", verified: true, checked_on: "2026-12-27" },
+    { citation: "M. D. Nielsen, N. A. Mortensen and J. R. Folkenberg, Mode-field radius of photonic crystal fibers expressed by the V-parameter, arXiv:physics/0309030 (2003)", url: "https://arxiv.org/abs/physics/0309030", what_it_supports: "effective area \u03C0w\xB2 from the mode-field radius: the fit's three constants, 0.7078, 0.2997 and 0.0037, within 1 % of the paper's own data", verified: true, checked_on: "2026-12-27" },
     { citation: "Continuum source check, docs/source-check-constants.md, row 1", what_it_supports: "n2 = 2.6e-20 m\xB2/W: a textbook value; a 2023 compilation lists 1.8 to 2.8e-20 from 1 to 1.6 \xB5m", verified: false, checked_on: null },
     { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value. Pitch 1.6 \xB5m and d/\u039B 0.6: illustrative defaults", verified: false, assumption: true, checked_on: null },
     { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "n2 = 2.6e-20 m\xB2/W kept: within the published spread. Femtosecond values in bulk glass near 1 \xB5m are about 2.2e-20", verified: false, checked_on: null }
@@ -228,7 +229,7 @@ var large_core_silica_default = {
   raman: "blowwood",
   loss_dB_per_km: 0,
   sources: [
-    { citation: "I. H. Malitson, J. Opt. Soc. Am. 55, 1205 (1965)", doi: "10.1364/JOSA.55.001205", what_it_supports: "the material dispersion (through data/materials/fused-silica.json)", verified: false, checked_on: null },
+    { citation: "I. H. Malitson, J. Opt. Soc. Am. 55, 1205 (1965)", doi: "10.1364/JOSA.55.001205", what_it_supports: "the material dispersion (through data/materials/fused-silica.json), measured from 0.21 to 3.71 \xB5m", verified: true, checked_on: "2026-12-27" },
     { citation: "Continuum session 3 (assumption)", what_it_supports: "effective area 700 \xB5m\xB2: an illustrative large-mode-area value", verified: false, assumption: true, checked_on: null },
     { citation: "Continuum source check, docs/source-check-constants.md, row 1", what_it_supports: "n2 = 2.6e-20 m\xB2/W: a textbook value; a 2023 compilation lists 1.8 to 2.8e-20 from 1 to 1.6 \xB5m", verified: false, checked_on: null },
     { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value", verified: false, assumption: true, checked_on: null },
@@ -2254,6 +2255,27 @@ function pcfCurve(pitch, dOverPitch, omega0) {
   const hiNm = Math.min(2 * pitch * 1e9, 6700), loNm = 210;
   return curveFromBeta(betaFromIndex((l) => effectiveIndex(pitch, hole, l)), omega0, [nmToOmega(hiNm), nmToOmega(loNm)]);
 }
+var PCF_FIT_MIN_V = 0.85;
+var PCF_FIT_MIN_W = 0.1;
+function pcfFitEndNm(pitch, dOverPitch) {
+  const holds = (x) => saitohKoshibaV(x, dOverPitch) > PCF_FIT_MIN_V && saitohKoshibaW(x, dOverPitch) > PCF_FIT_MIN_W;
+  const STEP = 0.01;
+  let lo = 0;
+  for (let i = 1; i <= 200; i++) {
+    if (holds(i * STEP)) {
+      lo = i * STEP;
+      continue;
+    }
+    let hi = i * STEP;
+    for (let k = 0; k < 40; k++) {
+      const mid = (lo + hi) / 2;
+      if (holds(mid)) lo = mid;
+      else hi = mid;
+    }
+    return lo * pitch * 1e9;
+  }
+  return 2 * pitch * 1e9;
+}
 function pcfIndex(pitch, dOverPitch) {
   return (l) => effectiveIndex(pitch, pitch * dOverPitch, l);
 }
@@ -3865,6 +3887,10 @@ function resolveFibre(record, materials, pumpNm) {
     range = [Math.max(range[0], d.valid_range_nm[0]), Math.min(range[1], d.valid_range_nm[1])];
     curve = { ...curve, validOmega: [omegaFromWavelengthNm(range[1]), omegaFromWavelengthNm(range[0])] };
   }
+  const glass = d.type === "sellmeier" ? d.material : d.type === "step_index" ? d.cladding : d.type === "pcf_saitoh_koshiba" ? "fused-silica" : null;
+  const measured = glass !== null ? materials[glass]?.index_range_nm : void 0;
+  const fitEnd = d.type === "pcf_saitoh_koshiba" ? pcfFitEndNm(d.pitch_um * 1e-6, d.d_over_pitch) : Infinity;
+  const supported = [Math.max(range[0], measured?.[0] ?? 0), Math.min(range[1], measured?.[1] ?? Infinity, fitEnd)];
   const nl = record.nonlinearity;
   let gamma;
   if ("gamma_per_W_m" in nl) gamma = nl.gamma_per_W_m;
@@ -3883,7 +3909,7 @@ function resolveFibre(record, materials, pumpNm) {
     raman,
     shockTimePs: record.shock_time_fs !== void 0 ? fsToPs(record.shock_time_fs) : null,
     alphaPerM: record.loss_dB_per_km * Math.LN10 / 10 / 1e3,
-    validRangeNm: range,
+    validRangeNm: supported,
     verified: isVerified(record),
     mode
   };
