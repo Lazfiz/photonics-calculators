@@ -106,7 +106,8 @@ function pieces(joints: readonly number[], forms: readonly (readonly [number, nu
 
 const clampT = (t: number) => Math.min(Math.max(t, T_MIN), T_MAX);
 const scaled = (ael: Ael, k: number): Ael => ({ ...ael, pieces: ael.pieces.map((s) => ({ ...s, a: s.a * k })) });
-const isVisible = (nm: number) => nm >= 400 && nm <= 700;
+/** The tables' range "400 to 700" holds 400 nm but not 700 nm (IEC 60825-1:2014, Table 9, note 4). */
+const isVisible = (nm: number) => nm >= 400 && nm < 700;
 
 /** Time base, s, of a class at λ (m). */
 export function timeBase(cls: AelClass, lambda: number, opts: ClassOptions = {}): number {
