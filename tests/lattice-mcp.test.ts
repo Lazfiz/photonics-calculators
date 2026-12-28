@@ -145,6 +145,24 @@ test("Lattice MCP: edge_modes carries TE light along the edge of two crystals of
   assert.deepEqual(speeds.map(Math.sign), [-1, 1], "one curve each way");
 });
 
+test("Lattice MCP: slab_transmission in TE uses curved slices unless asked for the staircase, and edge_modes takes a sheet", async () => {
+  // Round rods at a resonance: 16 curved slices agree with 32, the staircase does not (lattice-sim SPEC §3.19).
+  const rods = { radius_over_a: 0.2, eps_in: 12, eps_out: 1, polarisation: "TE", rows: 4, omega_min_a_over_lambda: 0.5, omega_max_a_over_lambda: 0.55, omega_points: 8 };
+  const run = async (more: Record<string, unknown>) => {
+    const result = await call("slab_transmission", { ...rods, ...more });
+    assert.notEqual(result.isError, true, result.content[0].text);
+    return result.structuredContent as { request: { surface: string }; spectra: { T: number[] }[] };
+  };
+  const [curved, fine, stairs] = [await run({}), await run({ slices_per_row: 32 }), await run({ surface: "stairs" })];
+  assert.deepEqual([curved.request.surface, stairs.request.surface], ["curved", "stairs"]);
+  const apart = (a: typeof fine) => Math.max(...a.spectra[0].T.map((t, i) => Math.abs(t - fine.spectra[0].T[i])));
+  assert.ok(apart(curved) < 0.1 && apart(stairs) > 0.5, `${apart(curved)}, ${apart(stairs)}`);
+  const thick = await call("edge_modes", { in_each_cell: "triangles", radius_over_a: 0.15625, eps_in: 1, eps_out: 12.1104, circle_radius_over_a: 0.36375,
+    other_circle_radius_over_a: 0.30375, thickness_over_a: 0.275, rows: 5, plane_wave_order: 2 });
+  assert.notEqual(thick.isError, true, thick.content[0].text);
+  assert.equal((thick.structuredContent.request as { thickness_over_a: number }).thickness_over_a, 0.275);
+});
+
 /** Runs `fn` with the Resend env set and `fetch` replaced; returns the bodies posted to it. */
 async function withResend(fn: () => Promise<void>) {
   const saved = { fetch: globalThis.fetch, key: process.env.RESEND_API_KEY, to: process.env.REPORT_TO_EMAIL };
