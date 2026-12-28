@@ -2120,3 +2120,50 @@ test("dispersion of silica fibre: Saleh and Teich 1991, pp. 301 and 879, example
   near(laser.dispersion, 1, 0.01, "1321 nm, ps/(nm km)");
   near(laser.chromaticWidth / 1000, 0.2, 0.005, "ns");
 });
+
+test("one sheet of polarizer from two readings of a pair: US patent 4,591,512 (1986), table in columns 5 and 6", () => {
+  // Measured photopic transmittance in %: one sheet, two with axes parallel, two crossed. A and B are commercial films, C is the patent's.
+  // The two pair readings give k₁ and k₂, and so the two absorption inputs. The reading of one sheet is the test.
+  const face = 0.04; // n = 1.5
+  const absorbed = (k: number) => {
+    const b = (1 - face) ** 2, a = face ** 2 * k;
+    return -Math.log((Math.sqrt(b * b + 4 * a * k) - b) / (2 * a));
+  };
+  for (const [name, single, parallel, crossed] of [["A", 38.2, 29.3, 0.0015], ["B", 41.8, 34.5, 0.67], ["C", 41.8, 35, 0.0014]] as const) {
+    const sum = Math.sqrt((2 * parallel + 2 * crossed) / 100), difference = Math.sqrt((2 * parallel - 2 * crossed) / 100);
+    const pass = absorbed((sum + difference) / 2), block = absorbed((sum - difference) / 2);
+    const sheet = run("/polarization/polymer-polarizer", { thickness: 25, absorptionCoeff: block / 25, dichroicRatio: block / pass, n: 1.5 });
+    near(100 * sheet.parallel, parallel, 1e-6, `${name}, parallel pair, %`);
+    near(10 ** (2 + sheet.log10Crossed), crossed, 1e-6, `${name}, crossed pair, %`);
+    near(100 * sheet.single, single, 0.15, `${name}, one sheet, %`);
+  }
+  // "Approximately 46 %" for a perfect sheet in air. Here 1 % is absorbed along one axis and 99.3 % along the other.
+  near(100 * run("/polarization/polymer-polarizer", { thickness: 10, absorptionCoeff: 0.5, dichroicRatio: 500, n: 1.5 }).single, 46, 0.5, "%");
+});
+
+test("photons absorbed per quantum dot: Noh et al. 2025, Nat. Commun. 16, 2952, text to Fig. 4a", () => {
+  // https://doi.org/10.1038/s41467-025-58066-0. Cross-section 5.6e-16 cm² at 1.2 eV, 0.065 to 1.30 mJ/cm²: 0.19 to 3.8 photons per dot.
+  const epsilonPump = (5.6e-16 * 6.02214076e23) / (1000 * Math.LN10), pumpWavelength = 1239.84198 / 1.2;
+  for (const [fluence, photons] of [[65, 0.19], [1300, 3.8]]) {
+    const pump = run("/spectroscopy/pump-probe", { pumpWavelength, fluence, epsilonPump });
+    near(pump.crossSection * 1e16, 5.6, 1e-3, "1e-16 cm²");
+    near(pump.frontFaceFraction / 100, photons, 0.02 * photons, `${fluence} µJ/cm²`);
+  }
+});
+
+test("largest current of a streak tube: Lerche et al. 2004, Proc. SPIE 5210, 1, section 3.1", () => {
+  // https://doi.org/10.1117/12.508397, read as report UCRL-JC-151480. Photocathode and grid 7 mm apart: 0.59 and 0.43 A/cm².
+  for (const [anodeVoltage, limit] of [[2500, 0.59], [2000, 0.43]])
+    near(run("/detectors/vacuum-photodiode", { anodeVoltage, gap: 7, cathodeArea: 100 }).spaceChargeLimit, limit, 0.006, `${anodeVoltage} V, A/cm²`);
+});
+
+test("lens in front of a rod fibre: Liu et al. 2023, Micromachines 14, 450, sections 2.2 and 3", () => {
+  // https://doi.org/10.3390/mi14020450. 1030 nm, waist 0.4 mm to 32.5 µm (mode field 65 µm) with a 77 mm lens.
+  // Printed: 900 mm before the lens and 82.33 mm after it. The measured transmittance is also highest at 900 mm, in steps of 200 mm.
+  const lens = run("/wave-optics/mode-matching", { wavelength: 1030, w1: 400, w2: 32.5, f: 77, d: 900 + 82.33 });
+  near(lens.yourLensDistance, 900, 1, "mm, the 77 mm lens");
+  // The lens that fits this spacing exactly is 77.6 mm, 899.3 mm from one waist and 83.1 mm from the other.
+  near(lens.matchingFocalLength, 77, 0.7, "mm");
+  near(lens.lensToInputWaist, 900, 1, "mm");
+  near(lens.lensToTargetWaist, 82.33, 0.8, "mm");
+});
