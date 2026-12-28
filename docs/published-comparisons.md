@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**300 of 381** calculators that can be compared have been compared: 85 with a measurement and 215 with a published calculation or table. 81 are not compared yet. The other 34 are definitions or conversions and are left out.
+**304 of 381** calculators that can be compared have been compared: 86 with a measurement and 218 with a published calculation or table. 77 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -19,14 +19,14 @@ Every calculator, and whether one of its results has been compared with a value 
 | fiber-optics | 17 | 22 | 6 | 2 | 47 |
 | thin-film | 4 | 26 | 13 | 2 | 45 |
 | imaging | 18 | 24 | 14 | 5 | 61 |
-| spectroscopy | 7 | 21 | 7 | 6 | 41 |
-| detectors | 12 | 28 | 12 | 2 | 54 |
+| spectroscopy | 7 | 22 | 6 | 6 | 41 |
+| detectors | 12 | 29 | 11 | 2 | 54 |
 | materials | 13 | 10 | 4 | 0 | 27 |
-| wave-optics | 9 | 19 | 5 | 4 | 37 |
-| polarization | 4 | 10 | 8 | 11 | 33 |
+| wave-optics | 9 | 20 | 4 | 4 | 37 |
+| polarization | 5 | 10 | 7 | 11 | 33 |
 | free-space-comms | 1 | 15 | 10 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 85 | 215 | 81 | 34 | 415 |
+| all | 86 | 218 | 77 | 34 | 415 |
 
 ## laser-safety
 
@@ -271,7 +271,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/spectroscopy/optical-path-length` | definition | index times length | |
 | `/spectroscopy/penetration-depth` | published calculation | J. Res. NIST 95, 549 (1990), silicon at 633 nm, 3105 per cm | published-examples |
 | `/spectroscopy/phase-correction` | not compared yet | | |
-| `/spectroscopy/pump-probe` | not compared yet | | |
+| `/spectroscopy/pump-probe` | published calculation | Noh et al. 2025, Nat. Commun. 16, 2952, 0.19 and 3.8 photons absorbed per quantum dot; 0.19 and 3.79 here. The kinetics are not compared | published-examples |
 | `/spectroscopy/raman-shift` | published calculation | 1576 cm⁻¹ is 887 nm with 1031.2 nm | published-examples |
 | `/spectroscopy/spectral-calibration` | not compared yet | | |
 | `/spectroscopy/spectral-deconvolution` | not compared yet | | |
@@ -343,7 +343,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/temporal-noise` | published calculation | Janesick, Photon Transfer (2007), example 11.3, dark shot noise of 3.77 e⁻; 3.78 e⁻ here. The 1/f part is not compared | published-examples |
 | `/detectors/thermal-noise` | published calculation | SR830 manual | published-examples |
 | `/detectors/uniformity` | measurement | Sensors 18, 305 (2018), noise of 325 at 30 000 charges, 39 dB, and 32 dB measured; 327, 39.2 dB and 32.2 dB here | published-examples |
-| `/detectors/vacuum-photodiode` | not compared yet | | |
+| `/detectors/vacuum-photodiode` | published calculation | Lerche et al. 2004, Proc. SPIE 5210, 1, space-charge limit of 0.59 and 0.43 A/cm² in a streak tube; 0.595 and 0.426 A/cm² here. Bandwidth and noise are not compared | published-examples |
 | `/detectors/well-capacity` | published calculation | Chandler et al. 1990, Eq. 5 | published-examples |
 
 ## materials
@@ -403,7 +403,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/wave-optics/kerr-lens` | published calculation | Sensors 23, 9163 (2023), critical power 1.761 MW in water and 0.917 MW in ethanol at 800 nm | published-examples |
 | `/wave-optics/m2-factor` | published calculation | Arbabi et al. 2015, 0.36° half angle | published-examples |
 | `/wave-optics/mode-locked-laser` | published calculation | Electron. Lett. 28, 1480 (1992), 0.6 pJ in 0.33 ps | published-examples |
-| `/wave-optics/mode-matching` | not compared yet | | |
+| `/wave-optics/mode-matching` | published calculation | Liu et al. 2023, Micromachines 14, 450, 77 mm lens 900 mm from the waist and 82.3 mm from the fibre; 77.6, 899.3 and 83.1 mm here | published-examples |
 | `/wave-optics/optical-frequency-comb` | definition | line n is the offset plus n times the repetition rate | |
 | `/wave-optics/optical-parametric-amplifier` | measurement | JAERI-Conf 2000-006 (2000), 18 mm of BBO at 320 MW/cm², gain 6600 ± 10 %; 6005 here | published-examples |
 | `/wave-optics/optical-parametric-oscillator` | measurement | J. Opt. Soc. Am. B 12, 2102 (1995), threshold of 26 W measured and 23 W calculated; 24.3 W here | published-examples |
@@ -450,7 +450,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/polarization/polarizer-extinction` | definition | ratio of two transmissions | |
 | `/polarization/polarizer-types` | not compared yet | | |
 | `/polarization/polarizing-beamsplitter` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), pp. 427 and 429, glass of 1.55 and 1.66 at 45°, 1.6 % of p reflected by seven layers; 1.553, 1.655 and 1.5 % here | published-examples |
-| `/polarization/polymer-polarizer` | not compared yet | | |
+| `/polarization/polymer-polarizer` | measurement | US patent 4,591,512 (1986), table in columns 5 and 6, one sheet of three films, 38.2, 41.8 and 41.8 %; 38.3, 41.9 and 41.8 % here, from the readings of the same films in pairs | published-examples |
 | `/polarization/retarder` | definition | retardance is path difference over wavelength | |
 | `/polarization/retarder-types` | published calculation | ACS Nano 20 (40), 27221 (2026), quartz quarter-wave plate of 17.5 µm at 633 nm | published-examples |
 | `/polarization/stokes` | definition | definition of the Stokes parameters | |
