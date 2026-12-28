@@ -2001,3 +2001,82 @@ test("filter wavelength against temperature and moisture: Macleod 2010, pp. 397 
   // Drift in moist air: as high as 10 nm in the visible, sometimes more. Films are 0.8 to 0.95 dense; 0.9 taken here.
   near(filter.shiftWet, 10, 1, "nm");
 });
+
+// W. Koechner, Solid-State Laser Engineering, 6th ed. (Springer, 2006), https://doi.org/10.1007/0-387-29338-8, and
+// J. R. Janesick, Photon Transfer (SPIE Press, 2007), https://doi.org/10.1117/3.725073. Values read from a plot say so.
+test("Q-switched Nd:YAG laser: Koechner 2006, p. 492, worked example", () => {
+  // 5 mm beam, 30 cm resonator, round-trip loss 5 % (the page takes it per pass), 2g₀l = 35.4 × 0.05.
+  const laser = run("/wave-optics/q-switched-laser", {
+    pump: "gain", g0l: (35.4 * 0.05) / 2, internalLoss: 100 * (1 - Math.exp(-0.025)), R_oc: 0.65, modeDiameter: 5, cavityLength: 300, n_rod: 1,
+  });
+  near(laser.pulseEnergy, 100, 1.5, "mJ");
+  near(laser.optimumReflectance, 0.65, 0.005, "best coupler");
+  near(laser.pulseWidthEstimate, 11, 0.5, "ns, energy over peak power, as in the book");
+  near(laser.cavityPeakPower, 9000, 500, "kW");
+  // The full pulse shape gives a narrower half-maximum width than the book's estimate.
+  near(laser.pulseWidthFwhm / 11, 0.84, 0.02, "FWHM over the estimate");
+});
+
+test("diode-pumped Nd:YAG rods: Koechner 2006, pp. 139–147, measured", () => {
+  // 20 mm rod, pumped area 0.07 cm², 50 cm mirror and flat 90 % coupler 12 cm apart, round-trip loss 1.5 %, 200 µs pulses, Table 3.1.
+  const rod = (mJ: number) => run("/wave-optics/solid-state-laser-resonator", {
+    crystalLength: 20, crystalDiameter: 20 * Math.sqrt(0.07 / Math.PI), pump: mJ / 0.2, etaP: 0.99 * 0.91 * 0.95 * 0.95,
+    R1: 500, R2: 0, L_cav: 120, R_oc: 0.9, R_hr: 1, alpha_c: 0.015 / 4,
+  });
+  near(rod(50).slopeEfficiency, 54, 0.5, "slope, %. The book fitted its beam overlap to it");
+  near(rod(50).smallSignalGain, 15e-3 * 50, 0.02, "g₀l, eq. (3.88)");
+  // Threshold 5.8 mJ measured. The page assumes a steady state, so its output is about 1 mJ high throughout. Points read from Fig. 3.24.
+  near(rod(50).thresholdPump * 0.2, 5.8, 2, "threshold, mJ");
+  for (const [mJ, out] of [[8.9, 2.1], [17.8, 6.3], [26.3, 11], [34.6, 15.3], [43.8, 20.6], [48.3, 23.1], [53, 25.6]])
+    near(rod(mJ).outputPower * 0.2, out, 1.4, `output at ${mJ} mJ, mJ`);
+});
+
+test("laser output against coupler reflectance: Koechner 2006, Fig. 3.32, measured on Nd:YAG", () => {
+  // g₀l = 1.4 and a round-trip loss of 0.03. Output relative to that at R = 0.8, read from the plot (260 mJ).
+  const dB = 10 / Math.LN10;
+  const output = (R: number) => run("/fiber-optics/fiber-laser", { smallSignalGain: 1.4 * dB, cavityLoss: 0.03 * dB, outputCoupling: 100 * (1 - R) }).couplerOutput;
+  for (const [R, mJ] of [[0.5, 200], [0.67, 235], [0.85, 253], [0.9, 250]]) near(output(R) / output(0.8), mJ / 260, 0.13, `R = ${R}`);
+  // At R = 0.25 the laser gave 97 mJ, but the page, like the book's own curve (about 155 of 240 mJ), expects much more.
+  near(output(0.25) / output(0.8), 155 / 240, 0.05, "R = 0.25, calculated curve");
+  near(run("/fiber-optics/fiber-laser", { smallSignalGain: 1.4 * dB, cavityLoss: 0.03 * dB }).optimumCoupling, 20, 4, "best coupler, %");
+});
+
+test("mode of a holmium-doped fibre: Le Gouët 2020, p. 22308", () => {
+  // https://doi.org/10.1364/OE.394011. Core 8 µm, NA 0.17, 1950 nm.
+  near(run("/fiber-optics/fiber-laser", { coreDiameter: 8, NA: 0.17, laserWavelength: 1950 }).modeFieldDiameter, 9.4, 0.2, "µm");
+});
+
+test("glass slab cooled on two faces: Koechner 2006, p. 458, worked example", () => {
+  // 2 W/cm³ of heat in a slab 1 cm thick with a conductivity of 0.01 W/(cm K).
+  const slab = run("/wave-optics/slab-laser", { slabWidth: 100, slabHeight: 10, slabLength: 100, kappa: 1, pump: 250, heatFraction: 0.8 });
+  near(slab.heatDensity, 2, 1e-9, "W/cm³");
+  near(slab.centreRise, 25, 0.01, "K");
+});
+
+test("noise of a camera against its signal: Janesick 2007, pp. 56 and 179, measured and calculated", () => {
+  const noise = (en: number, gain: number, DN: number) => run("/detectors/amplifier-noise", { en, gain, signal: DN * gain }).totalNoise / gain;
+  // Example 5.2: 1.5 e⁻/DN and 5 DN of read noise. Signal and noise of the difference of two frames, in DN.
+  for (const [DN, sigma] of [[18.2, 6.15], [47.9, 7.93], [126, 10.5], [331, 15.7], [871, 24.6], [2290, 38.3], [6030, 64.1], [15800, 102]])
+    near(noise(7.5, 1.5, DN), sigma, 0.06 * sigma, `${DN} DN`);
+  // Table 11.2 leaves out the rounding of the converter, which the page adds as 1/√12 DN.
+  for (const [gain, DN, sigma] of [[2, 1, 1.2247], [2, 10, 2.4495], [10, 5, 0.7348], [100, 10, 0.3169]])
+    near(Math.sqrt(noise(2, gain, DN) ** 2 - 1 / 12), sigma, 1e-4, `${gain} e⁻/DN, ${DN} DN`);
+});
+
+test("dark current in a pixel: Janesick 2007, examples 11.3 and 11.4", () => {
+  // 178.3 e⁻/s for 0.08 s at 0 °C: 14.2 e⁻ with a noise of 3.77 e⁻.
+  const dark = { darkCurrent: 178.3, exposureTime: 0.08 };
+  near(run("/detectors/readout-noise", { ...dark, readNoise: 5 }).darkElectrons, 14.2, 0.1, "e⁻");
+  near(run("/detectors/temporal-noise", { ...dark, readNoise: 5 }).darkShotNoise, 3.77, 0.01, "e⁻");
+  // Fig. 11.4: noise floor in DN at 1.5 e⁻/DN with 3.33 DN of read noise, read from the plot. Dark current from eq. (11.16), 0.5 nA/cm² and 8 µm pixels.
+  for (const [celsius, DN] of [[50, 21], [40, 14.7], [30, 10.2], [20, 7.2], [10, 5.4]]) {
+    const T = celsius + 273, gap = 1.1557 - (7.021e-4 * T * T) / (1108 + T);
+    const darkCurrent = 2.55e15 * 64e-8 * 0.5 * T ** 1.5 * Math.exp(-gap / (2 * 8.62e-5 * T));
+    near(run("/detectors/readout-noise", { darkCurrent, exposureTime: 0.08, readNoise: 5 }).noiseFloor / 1.5, DN, 0.04 * DN, `${celsius} °C`);
+  }
+});
+
+test("reset noise of a pixel: Janesick 2007, example 11.2", () => {
+  // 1 µV per electron at 300 K is 0.16 pF: 1.6e-4 V.
+  near(run("/detectors/bandwidth", { capacitance: 0.16, temperature: 300 }).kTC * 1e4, 1.6, 0.02, "1e-4 V");
+});
