@@ -102,8 +102,7 @@ export default function EnclosureClassPage() {
           The opening passes the centred Gaussian beam&apos;s share 1 − exp(−2D²/d²). The escaping beam is classed as a
           Gaussian no wider than the opening, since all of its power lies within it: conservative near the opening, as
           a clipped beam diffracts more, which lowers the hazard only far from it. Not modelled:
-          scattered and diffuse leakage, several openings, pulses, and whether the window or guard survives the beam
-          (IEC 60825-4 tests laser guards).
+          scattered and diffuse leakage, several openings, pulses, and whether the window or guard survives the beam.
         </p>
       </div>
     </>

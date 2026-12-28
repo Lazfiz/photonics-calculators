@@ -4,7 +4,7 @@ import { diffuseExposure, diffuseHazardDistance, NEAR_POINT } from "../../physic
 import { defineSchema } from "../types";
 import { EXPOSURE, ICNIRP_2013, WAVELENGTH } from "./common";
 
-const DIFFUSE = "ANSI Z136.1-2007 and IEC TR 60825-14: Lambertian spot irradiance E = ρP/(πr²) at distance r on the normal, " +
+const DIFFUSE = "ANSI Z136.1-2007, Eqs B65 and B77: Lambertian spot irradiance E = ρP/(πr²) at distance r on the normal, " +
   `α = d₆₃/r with d₆₃ = d/√2 (IEC 60825-1); limits and C_E = α/α_min from ${ICNIRP_2013}, Table 2 and Table 5.`;
 
 export default defineSchema({

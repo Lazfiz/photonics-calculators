@@ -5,7 +5,7 @@ import {
 import { defineSchema } from "../types";
 import { EXPOSURE, ICNIRP_2013, WAVELENGTH } from "./common";
 
-const DIFFUSE = "ANSI Z136.1-2007 and IEC TR 60825-14: Lambertian reflected power ρP, α = d₆₃/r with d₆₃ = d/√2 " +
+const DIFFUSE = "ANSI Z136.1-2007, Eqs B65 and B77: Lambertian reflected power ρP, α = d₆₃/r with d₆₃ = d/√2 " +
   `(IEC 60825-1); limits from ${ICNIRP_2013}, Table 5.`;
 
 export default defineSchema({

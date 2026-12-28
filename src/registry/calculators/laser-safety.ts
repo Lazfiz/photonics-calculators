@@ -227,9 +227,6 @@ export const laserSafety: CalculatorEntry[] = [
       {
         citation: "ANSI Z136.1-2007, American National Standard for Safe Use of Lasers. Appendix B: Eqs B50–B54 (NOHD), B65 and B77 (diffuse reflection), B98 (optical density).",
       },
-      {
-        citation: "IEC TR 60825-14:2004, Safety of laser products – Part 14: A user's guide. Hazard distances and protective eyewear.",
-      },
     ],
   },
   {
@@ -247,9 +244,6 @@ export const laserSafety: CalculatorEntry[] = [
       {
         citation: "ICNIRP (2013). Guidelines on limits of exposure to laser radiation of wavelengths between 180 nm and 1,000 µm. Health Phys. 105(3), 271–295. Tables 2–5 and 8.",
         url: "https://doi.org/10.1097/HP.0b013e3182983fd4",
-      },
-      {
-        citation: "IEC 60825-4:2006+A1:2008+A2:2011. Safety of laser products – Part 4: Laser guards.",
       },
     ],
   },
@@ -315,9 +309,6 @@ export const laserSafety: CalculatorEntry[] = [
         citation: "ANSI Z136.1-2007, American National Standard for Safe Use of Lasers. Appendix B: Eqs B50–B54 (NOHD), B65 and B77 (diffuse reflection), B98 (optical density).",
       },
       {
-        citation: "IEC TR 60825-14:2004, Safety of laser products – Part 14: A user's guide. Hazard distances and protective eyewear.",
-      },
-      {
         citation: "IEC 60825-1, edition 1.2 (2001), Safety of laser products – Part 1. Annex A.6: numerical aperture at 5 % of the peak, beam widths of multimode and single-mode fibres. Replaced by the 2014 edition; its limits are not used here.",
       },
     ],
@@ -356,9 +347,6 @@ export const laserSafety: CalculatorEntry[] = [
       },
       {
         citation: "ANSI Z136.1-2007, American National Standard for Safe Use of Lasers. Appendix B: Eqs B50–B54 (NOHD), B65 and B77 (diffuse reflection), B98 (optical density).",
-      },
-      {
-        citation: "IEC TR 60825-14:2004, Safety of laser products – Part 14: A user's guide. Hazard distances and protective eyewear.",
       },
     ],
   },
@@ -490,9 +478,6 @@ export const laserSafety: CalculatorEntry[] = [
         citation: "ANSI Z136.1-2007, American National Standard for Safe Use of Lasers. Appendix B: Eqs B50–B54 (NOHD), B65 and B77 (diffuse reflection), B98 (optical density).",
       },
       {
-        citation: "IEC TR 60825-14:2004, Safety of laser products – Part 14: A user's guide. Hazard distances and protective eyewear.",
-      },
-      {
         citation: "IEC 60825-1, edition 1.2 (2001), Safety of laser products – Part 1. Annex A.5: range equation and worked examples. Replaced by the 2014 edition; its limits are not used here.",
       },
     ],
@@ -597,9 +582,6 @@ export const laserSafety: CalculatorEntry[] = [
       {
         citation: "IEC 60825-1:2014. Safety of laser products – Part 1: Equipment classification and requirements. Tables 3–8 (AELs).",
         url: "https://webstore.iec.ch/en/publication/3587",
-      },
-      {
-        citation: "IEC TR 60825-14:2004, Safety of laser products – Part 14: A user's guide. Hazard distances, protective eyewear, controls.",
       },
     ],
   },
