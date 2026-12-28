@@ -509,7 +509,7 @@ export const fiberOptics: CalculatorEntry[] = [
     lede: "Fiber laser output power, optical and Stokes efficiency, efficiency beyond the quantum defect, the Rigrod optimum output coupling from gain and cavity loss, and the signal core's V number, mode count and mode-field diameter.",
     keywords: ["Fiber Laser Resonator", "fiber laser V number", "single-mode fiber laser", "mode field diameter"],
     tier: "textbook",
-    modelNote: "Output from your slope and threshold. Optimum coupler from Rigrod's standing-wave model (four-level saturation, g₀ fixed), internal loss lumped into the rear mirror; output relative to the optimum. Core: weakly guiding step-index LP modes (Gloge), exact LP01 Petermann II diameter.",
+    modelNote: "Output from your slope and threshold. Optimum coupler from Rigrod's standing-wave model (four-level saturation, g₀ fixed), internal loss lumped into the rear mirror; output relative to the optimum. With strong output coupling the model is optimistic: a Nd:YAG laser with R = 0.25 gave 37 % of its best measured output (Koechner), 60 % here. Core: weakly guiding step-index LP modes (Gloge), exact LP01 Petermann II diameter.",
     references: [
       {
         citation: "Gloge D. (1971). Weakly guiding fibers. Appl. Opt. 10, 2252. V number, LP mode cutoffs and the LP01 field.",
