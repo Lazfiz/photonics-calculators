@@ -117,7 +117,7 @@ export const freeSpaceComms: CalculatorEntry[] = [
     title: "Beam Wander",
     description: "RMS turbulence-induced wander of a collimated Gaussian beam, its angular jitter and the mean on-axis loss versus Cn², path length and beam radius.",
     tier: "textbook",
-    modelNote: "Weak fluctuations (σ_R² < 1, 2W₀ < r₀), collimated Gaussian beam, constant Cn², infinite outer scale: ⟨r_c²⟩ = 2.42 Cn²L³W₀^(−1/3)·F, where F (our derivation) keeps the beam's diffraction along the path: F = 0.98 at L = 1.2 z_R, 0.74 at 12 z_R. Mean on-axis loss 10 log(1 + 2⟨r_c²⟩/W²), W the diffracted beam radius.",
+    modelNote: "Weak fluctuations (σ_R² < 1, 2W₀ < r₀), collimated Gaussian beam, constant Cn², infinite outer scale: ⟨r_c²⟩ = 2.42 Cn²L³W₀^(−1/3)·F, where F (our derivation) keeps the beam's diffraction along the path: F = 0.98 at L = 1.2 z_R, 0.74 at 12 z_R. The constant 2.42 follows the brightest point of the beam (Andrews & Phillips); for the centre of gravity Churnside & Lataitis give 1.52, an rms 0.79 times this one. Mean on-axis loss 10 log(1 + 2⟨r_c²⟩/W²), W the diffracted beam radius.",
     references: [
       {
         citation: "Churnside J. H., Lataitis R. J. (1990). Wander of an optical beam in the turbulent atmosphere. Appl. Opt. 29(7), 926.",

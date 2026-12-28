@@ -125,6 +125,11 @@ export default function BeamWanderPage() {
           range and falls as 2.025 (L/z_R)^(−1/3) far beyond it, where the wander grows as L^(8/3). A finite outer scale reduces the
           wander, so the value is an upper bound.
         </p>
+        <p>
+          The constant 2.42 follows the brightest point of the beam. For the beam&apos;s centre of gravity Churnside &amp; Lataitis
+          (Appl. Opt. 29, 926, 1990) obtain 1.52, so the rms wander of the centre of gravity is 0.79 times the value here. Their Fig. 3
+          shows the same F.
+        </p>
       </div>
     </>
   );
