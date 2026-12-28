@@ -1,6 +1,6 @@
 # Calculators compared with published values
 
-Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
+Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison and run `npx tsx scripts/comparison-stats.ts`; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
 **304 of 381** calculators that can be compared have been compared: 86 with a measurement and 218 with a published calculation or table. 77 are not compared yet. The other 34 are definitions or conversions and are left out.
 

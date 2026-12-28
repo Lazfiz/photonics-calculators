@@ -224,7 +224,7 @@ const getChecks: Tool = {
   title: "Reference cases of a calculator",
   description: "Lists a runnable calculator's reference cases: the inputs, the value a published source prints " +
     "(basis \"printed\") or that was worked by hand from its equations (\"computed\"), the accepted tolerance, and " +
-    "what this deployment computes. Use it to see what the model was checked against before relying on it.",
+    "what this deployment computes. Use it to see how the model was checked before relying on it.",
   inputSchema: { type: "object", properties: { slug: SLUG }, required: ["slug"] },
   annotations: { readOnlyHint: true, openWorldHint: false },
   call(args) {

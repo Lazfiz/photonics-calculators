@@ -18,8 +18,9 @@ export const SERVER_INFO = {
 const INSTRUCTIONS =
   "Optics and photonics calculators from photonicscalculators.com. find_calculator finds a page by topic; for the " +
   `${schemas.length} runnable ones it lists the inputs (page units, ranges, defaults). run_calculator computes with ` +
-  "your inputs and returns the model tier, the model's assumptions and its references; get_checks shows the published " +
-  "cases each model was checked against. Please verify results that matter against those references or your own " +
+  "your inputs and returns the model tier, the model's assumptions and its references; get_checks shows its " +
+  "reference cases, a few with a value printed in a source and most worked by hand from its equations. " +
+  "Please verify results that matter against those references or your own " +
   "calculation, and report a disagreement with report_problem.";
 
 type Id = string | number | null;

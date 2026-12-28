@@ -1,5 +1,6 @@
 // Textbook values quoted in the test suites of two open-source packages, against the calculators as the pages and the API run
-// them. We have not read the books, so these do not count as independent references (docs/unverified-sources.md).
+// them. Except for Hecht's Table 8.6, which we have read, these do not count as independent references
+// (docs/unverified-sources.md).
 // Examples from sources we did read are in tests/published-examples.test.ts.
 // - pypolar 1.3.0 (tests/test_ellipsometry.py, tests/test_mueller.py)
 // - ofiber 1.1.0 (tests/test_dispersion.py)
@@ -59,7 +60,7 @@ test("largest phase difference in total internal reflection, glass 1.5: 45.2°, 
   near(most, 45.2, 0.1, "max |δ_p − δ_s|");
 });
 
-test("Mueller matrices: Hecht, Optics (4th ed.), Table 8.6 and the example on p. 378 (pypolar)", () => {
+test("Mueller matrices: Hecht, Optics (4th ed.), Table 8.6 and the example on p. 378 (read in the book)", () => {
   const through = (element1: string, [s0, s1, s2, s3]: number[]) => {
     const r = run("/polarization/mueller-matrix", { element1, s0, s1, s2, s3 });
     return [r.out0, r.out1, r.out2, r.out3];

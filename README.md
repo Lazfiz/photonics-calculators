@@ -1,6 +1,6 @@
 # Photonics Calculators
 
-**411 free, interactive optics and photonics calculators**, each with its model tier and references:
+**415 free, interactive optics and photonics calculators**, each with its model tier and references:
 **[photonicscalculators.com](https://photonicscalculators.com)**
 
 [![CI](https://github.com/Lazfiz/photonics-calculators/actions/workflows/ci.yml/badge.svg)](https://github.com/Lazfiz/photonics-calculators/actions/workflows/ci.yml)
@@ -20,6 +20,7 @@
 | [Wave Optics](https://photonicscalculators.com/wave-optics) | 37 | Gaussian beams, cavities, diffraction, interferometers |
 | [Polarization](https://photonicscalculators.com/polarization) | 33 | Jones and Stokes calculus, Mueller matrices, retarders, birefringence |
 | [Free-Space Comms](https://photonicscalculators.com/free-space-comms) | 26 | Link budgets, pointing loss, scintillation, BER, weather attenuation |
+| [Spatial Light Modulators](https://photonicscalculators.com/spatial-light-modulators) | 4 | DMD diffraction, binary holograms, LCoS beam steering, DLP pattern timing |
 
 ## Accuracy
 
@@ -28,7 +29,9 @@
 - The physics lives in pure TypeScript functions in SI units (`src/physics/`), with CODATA 2022 constants and
   golden-value tests against published values or hand calculations (`tests/`).
 - A [blind audit](docs/audit/9b-blind-audit.md) of 30 randomly drawn pages (seeded, reproducible) found 0 wrong
-  results and 7 minor issues.
+  results and 7 minor issues. In a [second implementation](docs/audit/review-2026-12-physics.md) of every
+  calculator's formulas (some only in part), no result contradicted its cited source. AI models did both; no
+  independent human expert has audited the site.
 - [Published comparisons](docs/published-comparisons.md) lists every page and whether a result has been compared
   with a printed measurement, calculation or table.
 - [Unverified sources](docs/unverified-sources.md) lists the sources we know a page cites without having
@@ -38,8 +41,7 @@
 
 ## API and MCP
 
-Almost every calculator (410 of 411 on `main`; the live site gets them with each release; the full list is in
-`/openapi.json`) can also be run by programs and AI agents, with no key:
+Every calculator (the full list is in `/openapi.json`) can also be run by programs and AI agents, with no key:
 
 - REST: `https://photonicscalculators.com/api/v1/<category>/<slug>?<inputs>`, described in
   [`/openapi.json`](https://photonicscalculators.com/openapi.json).

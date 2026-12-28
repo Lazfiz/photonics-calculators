@@ -2,6 +2,7 @@ import WarningIcon from "@/components/warning-icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import ReportProblem from "../../components/report-problem";
+import comparisons from "../../lib/comparison-stats.json";
 import { totalCalculatorCount } from "../../lib/home-categories";
 import { REPO_URL, SITE_URL } from "../../lib/site";
 import testStats from "../../lib/test-stats.json";
@@ -22,9 +23,11 @@ const tierRows: (TierInfo & { count: number })[] = [
     count: calculators.filter((c) => c.tier === tier).length,
   })),
   { ...UNREVIEWED, count: calculators.filter((c) => !c.tier).length },
-];
+].filter((row) => row.count > 0);
 
 const tieredCount = calculators.filter((c) => c.tier).length;
+const compared = comparisons.measured + comparisons.calculated;
+const comparable = compared + comparisons.notCompared;
 const allReferences = calculators.flatMap((c) => c.references ?? []);
 const distinctReferences = [...new Map(allReferences.map((r) => [r.citation, r])).values()];
 const linkedReferences = distinctReferences.filter((r) => r.url).length;
@@ -77,8 +80,8 @@ export default function AboutPage() {
         <section id="model-tiers" className="panel scroll-mt-6 p-5 sm:p-6">
           <h2 className="font-mono text-lg font-bold text-legend">Model Tiers</h2>
           <p className="mt-4 text-sm text-legend-2">
-            Each calculator page shows how far its model can be trusted, and the references it was checked
-            against.
+            Each calculator page shows how far its model can be trusted, and the references its formulas
+            come from.
           </p>
           <dl className="mt-4 space-y-3 text-sm">
             {tierRows.map((row) => (
@@ -106,10 +109,39 @@ export default function AboutPage() {
               All {testStats.tests} tests must pass before any change is merged.
             </li>
             <li>
+              {compared} of the {comparable} calculators that can be compared with a published result have been:{" "}
+              {comparisons.measured} with a measurement and {comparisons.calculated} with a published calculation or
+              table. {comparisons.notCompared} have not been compared yet. The other {comparisons.definitions} only apply
+              a definition or convert units. One comparison covers one case, not the whole range of a page, and
+              where the two values differ the list gives both.{" "}
+              <a
+                href={`${REPO_URL}/blob/main/docs/published-comparisons.md`}
+                rel="noopener noreferrer"
+                className="text-legend hover:text-phosphor underline decoration-legend-3 underline-offset-2"
+              >
+                List of comparisons
+              </a>
+              .
+            </li>
+            <li>
+              In December 2026 the formulas of all 415 calculators were written a second time in Python, from the
+              model each page states and without the site&apos;s code, and the results compared at many inputs; some
+              pages were covered only in part. No result contradicted its cited source. This was done by AI
+              (Claude) too. It finds slips in the code, not a model that doesn&apos;t fit your case.{" "}
+              <a
+                href={`${REPO_URL}/blob/main/docs/audit/review-2026-12-physics.md`}
+                rel="noopener noreferrer"
+                className="text-legend hover:text-phosphor underline decoration-legend-3 underline-offset-2"
+              >
+                Method and coverage
+              </a>
+              .
+            </li>
+            <li>
               A blind audit (November 2026) drew 30 tiered pages at random, 3 per category, with a fixed seed
               (20261106) so anyone can redraw the same pages. Reviewers recomputed every displayed result from
-              the live page, at the default inputs and at a second input set, against the cited references,
-              before reading the code. No page had a wrong result, so the share of pages with a wrong result is
+              the live page, at the default inputs and at a second input set, before reading the code.
+              No page had a wrong result, so the share of pages with a wrong result is
               below 9.5 % at 95 % confidence (Clopper–Pearson); the audit can&apos;t show that it is zero. 7
               pages had a minor issue (a label, wording, a rounding gap); all 7 are fixed. Limits: the
               reviewers were AI models (Claude), the same family that wrote the code, not independent human
@@ -125,12 +157,25 @@ export default function AboutPage() {
               .
             </li>
             <li>
+              No laser safety officer has reviewed the laser safety pages, and no independent human expert has
+              audited the site. Some cited sources have not been read, or only in a preprint or a second
+              source; the ones we know of are listed.{" "}
+              <a
+                href={`${REPO_URL}/blob/main/docs/unverified-sources.md`}
+                rel="noopener noreferrer"
+                className="text-legend hover:text-phosphor underline decoration-legend-3 underline-offset-2"
+              >
+                Unverified sources
+              </a>
+              .
+            </li>
+            <li>
               The pages cite {distinctReferences.length} distinct references ({allReferences.length} citations in
               all); {linkedReferences} of them link to a DOI or an open copy.
             </li>
             <li>
-              AI assistants and scripts can check the results too. {schemas.length} calculators so far run with
-              any inputs through a JSON API (
+              AI assistants and scripts can check the results too. {schemas.length} of the {totalCalculatorCount}{" "}
+              calculators run with any inputs through a JSON API (
               <a href="/openapi.json" className="text-legend hover:text-phosphor underline decoration-legend-3 underline-offset-2">/openapi.json</a>) and an MCP
               server at <code className="break-words">{SITE_URL}/mcp</code>; their reference cases, with
               this deployment&apos;s result next to each expected value, are in{" "}
@@ -149,15 +194,15 @@ export default function AboutPage() {
         <section className="panel p-5 sm:p-6">
           <h2 className="font-mono text-lg font-bold text-legend">Physics References</h2>
           <p className="mt-4 text-sm text-legend-2">
-            The general textbooks and standards behind many pages; each page lists the specific sources it was
-            checked against:
+            The general textbooks and standards behind many pages. Each page lists the sources its own
+            formulas and values come from:
           </p>
           <ul className="mt-4 space-y-3 text-sm">
             <li>
               <span className="text-legend font-medium">
                 Saleh, B. E. A. & Teich, M. C.
               </span>{" "}
-              — <em>Fundamentals of Photonics</em>, 3rd Ed. (2023)
+              — <em>Fundamentals of Photonics</em>, 3rd Ed. (2019)
             </li>
             <li>
               <span className="text-legend font-medium">Hecht, E.</span> —{" "}
@@ -178,8 +223,20 @@ export default function AboutPage() {
               <em>Fiber-Optic Communication Systems</em>, 5th Ed. (2021)
             </li>
             <li>
-              <span className="text-legend font-medium">MacLeod, H. A.</span> —{" "}
+              <span className="text-legend font-medium">Macleod, H. A.</span> —{" "}
               <em>Thin-Film Optical Filters</em>, 4th Ed. (2010)
+            </li>
+            <li>
+              <span className="text-legend font-medium">Koechner, W.</span> —{" "}
+              <em>Solid-State Laser Engineering</em>, 6th Ed. (2006)
+            </li>
+            <li>
+              <span className="text-legend font-medium">Janesick, J. R.</span> —{" "}
+              <em>Photon Transfer</em> (2007)
+            </li>
+            <li>
+              <span className="text-legend font-medium">ICNIRP</span> — Guidelines on limits of exposure to laser
+              radiation of wavelengths between 180 nm and 1,000 µm, Health Phys. 105(3), 271–295 (2013)
             </li>
             <li>
               <span className="text-legend font-medium">IEC 60825-1</span> —{" "}
