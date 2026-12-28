@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**288 of 381** calculators that can be compared have been compared: 82 with a measurement and 206 with a published calculation or table. 93 are not compared yet. The other 34 are definitions or conversions and are left out.
+**296 of 381** calculators that can be compared have been compared: 85 with a measurement and 211 with a published calculation or table. 85 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -16,17 +16,17 @@ Every calculator, and whether one of its results has been compared with a value 
 | Category | Measurement | Published calculation | Not compared yet | Definition | Pages |
 |---|---|---|---|---|---|
 | laser-safety | 0 | 36 | 2 | 2 | 40 |
-| fiber-optics | 16 | 21 | 8 | 2 | 47 |
+| fiber-optics | 17 | 21 | 7 | 2 | 47 |
 | thin-film | 4 | 26 | 13 | 2 | 45 |
 | imaging | 18 | 23 | 15 | 5 | 61 |
 | spectroscopy | 7 | 21 | 7 | 6 | 41 |
-| detectors | 11 | 24 | 17 | 2 | 54 |
+| detectors | 12 | 27 | 13 | 2 | 54 |
 | materials | 13 | 10 | 4 | 0 | 27 |
-| wave-optics | 8 | 16 | 9 | 4 | 37 |
+| wave-optics | 9 | 18 | 6 | 4 | 37 |
 | polarization | 4 | 10 | 8 | 11 | 33 |
 | free-space-comms | 1 | 15 | 10 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 82 | 206 | 93 | 34 | 415 |
+| all | 85 | 211 | 85 | 34 | 415 |
 
 ## laser-safety
 
@@ -97,7 +97,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/fiber-optics/fiber-coupler` | measurement | IEEE J. Quantum Electron. 18, 746 (1982), 96 and 47 % coupled at 9.5 and 12 µm; 98 and 42 % here | published-examples |
 | `/fiber-optics/fiber-delay-line` | published calculation | Dawson et al. 1992, 18.2 kHz | published-examples |
 | `/fiber-optics/fiber-gyroscope` | measurement | Jaroszewicz et al. 2019; measured noise 1.5 and 5.2 times the value here with source noise; Miranda et al. 2023, 8.09 µ°/√h from the source, 8.28 here | published-examples |
-| `/fiber-optics/fiber-laser` | not compared yet | | |
+| `/fiber-optics/fiber-laser` | measurement | Koechner, Solid-State Laser Engineering, 6th ed. (2006), Fig. 3.32, output of a Nd:YAG laser against its coupler; within 13 % of the best output from R = 0.5 to 0.9, too high at 0.25 | published-examples |
 | `/fiber-optics/fiber-loop-mirror` | measurement | Lee et al. 2013, comb of 4.5 nm; 4.46 nm here | published-examples |
 | `/fiber-optics/fiber-optic-sensor` | measurement | Sensors 17, 251 and 374 (2017), 11.9 and about 10 pm/K; 9.56 here | published-examples |
 | `/fiber-optics/fiber-taper` | published calculation | Birks and Li 1992 | fiber-taper |
@@ -292,11 +292,11 @@ Every calculator, and whether one of its results has been compared with a value 
 | Page | Status | Source or reason | Test file |
 |---|---|---|---|
 | `/detectors/afterpulsing` | not compared yet | | |
-| `/detectors/amplifier-noise` | not compared yet | | |
+| `/detectors/amplifier-noise` | measurement | Janesick, Photon Transfer (2007), example 5.2, noise of a camera from 18 to 15 800 DN; within 6 % here | published-examples |
 | `/detectors/antiblooming` | not compared yet | | |
 | `/detectors/avalanche-gain` | not compared yet | | |
 | `/detectors/back-illumination` | not compared yet | | |
-| `/detectors/bandwidth` | not compared yet | | |
+| `/detectors/bandwidth` | published calculation | Janesick, Photon Transfer (2007), example 11.2, reset noise of 0.16 mV on 0.16 pF; 0.161 mV here. The load resistor noise is not compared | published-examples |
 | `/detectors/boxcar-integrator` | not compared yet | | |
 | `/detectors/capacitance` | published calculation | Sensors 25, 2841 (2025), 70 fF with 50 and 40 Ω, about 25 GHz | published-examples |
 | `/detectors/ccd-vs-cmos` | not compared yet | | |
@@ -327,7 +327,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/pixel-crosstalk` | not compared yet | | |
 | `/detectors/pmt` | measurement | Tagg et al. 2005, noise factor 1.18; 1.48 here for equal stages, 1.18 with its own first stage | published-examples |
 | `/detectors/quantum-efficiency` | published calculation | Green 2008; Green and Keevers 1995, silicon absorption | detectors-silicon-qe |
-| `/detectors/readout-noise` | not compared yet | | |
+| `/detectors/readout-noise` | published calculation | Janesick, Photon Transfer (2007), example 11.4 and Fig. 11.4, noise floor at 10 to 50 °C; within 4 % here | published-examples |
 | `/detectors/reset-noise` | published calculation | Sensors 17, 2704 (2017), 1.34 fF, 14 electrons; 14.7 here at 300 K | published-examples |
 | `/detectors/responsivity` | published calculation | Hamamatsu SD-12 | published-examples |
 | `/detectors/saturation` | published calculation | Sensors 18, 203 (2018), 40,000 e⁻ and 1.1 e⁻, 91 dB | published-examples |
@@ -340,7 +340,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/spad-dead-time` | published calculation | Excelitas SPCM-AQRH (same dead-time law) | detectors-spad |
 | `/detectors/spectral-response` | published calculation | Green 2008 (same silicon data) | detectors-silicon-qe |
 | `/detectors/streak-camera` | measurement | UCRL-TR-208078 (2004), a 44 ps pulse read as 45, 54 and 93 ps; 45.4, 49.6 and 84.3 here | published-examples |
-| `/detectors/temporal-noise` | not compared yet | | |
+| `/detectors/temporal-noise` | published calculation | Janesick, Photon Transfer (2007), example 11.3, dark shot noise of 3.77 e⁻; 3.78 e⁻ here. The 1/f part is not compared | published-examples |
 | `/detectors/thermal-noise` | published calculation | SR830 manual | published-examples |
 | `/detectors/uniformity` | measurement | Sensors 18, 305 (2018), noise of 325 at 30 000 charges, 39 dB, and 32 dB measured; 327, 39.2 dB and 32.2 dB here | published-examples |
 | `/detectors/vacuum-photodiode` | not compared yet | | |
@@ -408,12 +408,12 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/wave-optics/optical-parametric-amplifier` | measurement | JAERI-Conf 2000-006 (2000), 18 mm of BBO at 320 MW/cm², gain 6600 ± 10 %; 6005 here | published-examples |
 | `/wave-optics/optical-parametric-oscillator` | measurement | J. Opt. Soc. Am. B 12, 2102 (1995), threshold of 26 W measured and 23 W calculated; 24.3 W here | published-examples |
 | `/wave-optics/optical-waveguide` | published calculation | Biosensors 14, 409 (2024), about 800 TE modes in a 200 µm slab | published-examples |
-| `/wave-optics/q-switched-laser` | not compared yet | | |
+| `/wave-optics/q-switched-laser` | published calculation | Koechner, Solid-State Laser Engineering, 6th ed. (2006), p. 492, 100 mJ, coupler of 0.65, 11 ns and 9 MW; 100.9 mJ, 0.649, 10.8 ns and 9.3 MW here | published-examples |
 | `/wave-optics/ring-cavity` | published calculation | Willke et al. 1998, 42 cm is 713 MHz | published-examples |
 | `/wave-optics/self-phase-modulation` | measurement | Sci. Rep. 6, 39234 (2016), GeSbS waveguide, 1.5π at about 83 W; 1.85π here | published-examples |
-| `/wave-optics/slab-laser` | not compared yet | | |
+| `/wave-optics/slab-laser` | published calculation | Koechner, Solid-State Laser Engineering, 6th ed. (2006), p. 458, 25 K in a glass slab; 25 K here | published-examples |
 | `/wave-optics/slow-light` | measurement | Poon et al. 2006, 110 to 140 ps in 12 rings | published-examples |
-| `/wave-optics/solid-state-laser-resonator` | not compared yet | | |
+| `/wave-optics/solid-state-laser-resonator` | measurement | Koechner, Solid-State Laser Engineering, 6th ed. (2006), pp. 139 to 147, diode-pumped Nd:YAG rod, 25.6 mJ from 53 mJ; 26.5 mJ here | published-examples |
 | `/wave-optics/soliton` | published calculation | Tsang and Psaltis 2003, 67 W | published-examples |
 | `/wave-optics/spatial-filter` | not compared yet | | |
 | `/wave-optics/sum-frequency` | published calculation | 792 nm with 1584 nm gives 528 nm | published-examples |
