@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**296 of 381** calculators that can be compared have been compared: 85 with a measurement and 211 with a published calculation or table. 85 are not compared yet. The other 34 are definitions or conversions and are left out.
+**300 of 381** calculators that can be compared have been compared: 85 with a measurement and 215 with a published calculation or table. 81 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -16,17 +16,17 @@ Every calculator, and whether one of its results has been compared with a value 
 | Category | Measurement | Published calculation | Not compared yet | Definition | Pages |
 |---|---|---|---|---|---|
 | laser-safety | 0 | 36 | 2 | 2 | 40 |
-| fiber-optics | 17 | 21 | 7 | 2 | 47 |
+| fiber-optics | 17 | 22 | 6 | 2 | 47 |
 | thin-film | 4 | 26 | 13 | 2 | 45 |
-| imaging | 18 | 23 | 15 | 5 | 61 |
+| imaging | 18 | 24 | 14 | 5 | 61 |
 | spectroscopy | 7 | 21 | 7 | 6 | 41 |
-| detectors | 12 | 27 | 13 | 2 | 54 |
+| detectors | 12 | 28 | 12 | 2 | 54 |
 | materials | 13 | 10 | 4 | 0 | 27 |
-| wave-optics | 9 | 18 | 6 | 4 | 37 |
+| wave-optics | 9 | 19 | 5 | 4 | 37 |
 | polarization | 4 | 10 | 8 | 11 | 33 |
 | free-space-comms | 1 | 15 | 10 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 85 | 211 | 85 | 34 | 415 |
+| all | 85 | 215 | 81 | 34 | 415 |
 
 ## laser-safety
 
@@ -89,7 +89,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/fiber-optics/dispersion-map` | published calculation | Sensors 16, 1440 (2016), 16 ps/nm; Nat. Commun. 13, 785 (2022), Table 1 | published-examples |
 | `/fiber-optics/dispersion-shifted` | published calculation | Entropy 23, 1554 (2021), G.655.D fibre over 1460 to 1625 nm; within 0.46 ps/(nm·km) here | published-examples |
 | `/fiber-optics/fiber-amplifier` | published calculation | J. Lightwave Technol. 9, 271 (1991), Fig. 5, 14.2 dB at 4 mW; 14.1 dB here. 24 dB with spontaneous emission; 26.3 dB here | published-examples |
-| `/fiber-optics/fiber-bandwidth` | not compared yet | | |
+| `/fiber-optics/fiber-bandwidth` | published calculation | Saleh and Teich, Fundamentals of Photonics (1991), pp. 301 and 879, 17 ps/(nm km) at 1550 nm and 0.2 ns over 100 km; 17.5 and 0.20 here. Modal width and PMD are not compared | published-examples |
 | `/fiber-optics/fiber-bragg-grating` | measurement | Micromachines 13, 1808 (2022), 40 mm grating with a 37.7 dB dip, 92 pm wide; 75 pm here | published-examples |
 | `/fiber-optics/fiber-bragg-grating-sensor` | measurement | Chah et al. 2016, 1.20 pm/µε; 1.264 here | fiber-bragg-grating |
 | `/fiber-optics/fiber-bundle` | published calculation | Appl. Opt. 59, 536 (2020), 4500 fibres of 7.5 µm, stated as 0.53 mm; 0.54 mm here with a round edge, 0.59 mm in full rings | published-examples |
@@ -207,7 +207,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/light-sheet` | measurement | Panier et al. 2013, 2.3 µm growing to 7 µm at 80 µm; 6.1 µm here | published-examples |
 | `/imaging/low-coherence` | not compared yet | | |
 | `/imaging/magnification` | definition | ratio of image and object distances | |
-| `/imaging/mtf` | not compared yet | | |
+| `/imaging/mtf` | published calculation | Born and Wolf, Principles of Optics, 6th ed. (1980), p. 486, Fig. 9.13, defocused contrast curves; within 0.025 here | published-examples |
 | `/imaging/multiphoton-depth` | measurement | Opt. Express 18, 13720 (2010), beads at 800 nm, 1.9 µm deep and 0.55 × 0.58 µm wide; 1.87 and 0.375 µm here | published-examples |
 | `/imaging/na-fnumber` | definition | conversion between numerical aperture and f-number | |
 | `/imaging/optical-coherence` | not compared yet | | |
@@ -294,7 +294,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/afterpulsing` | not compared yet | | |
 | `/detectors/amplifier-noise` | measurement | Janesick, Photon Transfer (2007), example 5.2, noise of a camera from 18 to 15 800 DN; within 6 % here | published-examples |
 | `/detectors/antiblooming` | not compared yet | | |
-| `/detectors/avalanche-gain` | not compared yet | | |
+| `/detectors/avalanche-gain` | published calculation | Saleh and Teich, Fundamentals of Photonics (1991), example 17.5-2, excess noise factor of 11.8 at a gain of 100; 11.8 here. The gain against voltage is not compared | published-examples |
 | `/detectors/back-illumination` | not compared yet | | |
 | `/detectors/bandwidth` | published calculation | Janesick, Photon Transfer (2007), example 11.2, reset noise of 0.16 mV on 0.16 pF; 0.161 mV here. The load resistor noise is not compared | published-examples |
 | `/detectors/boxcar-integrator` | not compared yet | | |
@@ -389,7 +389,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/wave-optics/cavity-mode-spacing` | published calculation | 7.32 m is 20.49 MHz | published-examples |
 | `/wave-optics/chirped-pulse` | measurement | Appl. Opt. 58, 428 (2019), 111 fs stretched to 2.41 ps; 122 fs and 2.57 ps here, as in its own calculation | published-examples |
 | `/wave-optics/difference-frequency` | measurement | Pu et al. 2007, KTP poling period of 46.1 µm; 45.0 µm here | published-examples |
-| `/wave-optics/diffraction-integral` | not compared yet | | |
+| `/wave-optics/diffraction-integral` | published calculation | Hecht, Optics, 4th ed. (2002), p. 501, Table 10.2, intensity behind the middle of a slit; within 0.0003 here. The circular aperture is not compared | published-examples |
 | `/wave-optics/diode-laser-resonator` | published calculation | Sci. Rep. 12, 5010 (2022), 1.99 mm cavity, facets of 0.346, mirror loss 5.33 cm⁻¹ | published-examples |
 | `/wave-optics/dye-laser-resonator` | not compared yet | | |
 | `/wave-optics/filamentation` | measurement | Giuliano et al. 1972, 0.51 to 1.23 MW in sapphire | published-examples |
