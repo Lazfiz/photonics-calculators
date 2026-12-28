@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**272 of 381** calculators that can be compared have been compared: 80 with a measurement and 192 with a published calculation or table. 109 are not compared yet. The other 34 are definitions or conversions and are left out.
+**288 of 381** calculators that can be compared have been compared: 82 with a measurement and 206 with a published calculation or table. 93 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -17,16 +17,16 @@ Every calculator, and whether one of its results has been compared with a value 
 |---|---|---|---|---|---|
 | laser-safety | 0 | 36 | 2 | 2 | 40 |
 | fiber-optics | 16 | 21 | 8 | 2 | 47 |
-| thin-film | 2 | 13 | 28 | 2 | 45 |
+| thin-film | 4 | 26 | 13 | 2 | 45 |
 | imaging | 18 | 23 | 15 | 5 | 61 |
 | spectroscopy | 7 | 21 | 7 | 6 | 41 |
 | detectors | 11 | 24 | 17 | 2 | 54 |
 | materials | 13 | 10 | 4 | 0 | 27 |
 | wave-optics | 8 | 16 | 9 | 4 | 37 |
-| polarization | 4 | 9 | 9 | 11 | 33 |
+| polarization | 4 | 10 | 8 | 11 | 33 |
 | free-space-comms | 1 | 15 | 10 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 80 | 192 | 109 | 34 | 415 |
+| all | 82 | 206 | 93 | 34 | 415 |
 
 ## laser-safety
 
@@ -134,31 +134,31 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/thin-film/angle-shift` | published calculation | Appl. Opt. 56, 3155 (2017), 404.6 nm filter at 11.5° and 27.3°, 403 and 396 nm | published-examples |
 | `/thin-film/angle-tuning` | not compared yet | | |
 | `/thin-film/anti-fog` | published calculation | Polymers 15, 2443 (2023), Tables 3 and 4, work of adhesion of water, 13 of 15 values; two do not follow from the angles printed there | published-examples |
-| `/thin-film/bandpass-filter` | not compared yet | | |
-| `/thin-film/beamsplitter` | not compared yet | | |
+| `/thin-film/bandpass-filter` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), eqs. (8.23) and (8.24), half-width of 0.902 and 1.102 nm; 0.905 and 1.106 nm here | published-examples |
+| `/thin-film/beamsplitter` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), p. 202, one quarter wave, 32.3 % within 1.5 %; 32.3 % here | published-examples |
 | `/thin-film/bragg-reflector` | published calculation | Wyant, multilayer notes, §8.3 | api-schemas |
 | `/thin-film/coating-stress` | not compared yet | | |
-| `/thin-film/cold-mirror` | not compared yet | | |
-| `/thin-film/dichroic` | not compared yet | | |
+| `/thin-film/cold-mirror` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Fig. 7.8, 50 % at 557 nm; 556.6 nm here | published-examples |
+| `/thin-film/dichroic` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Fig. 7.30, the same stack at 40°, centre at 927 nm; 925 nm here | published-examples |
 | `/thin-film/dielectric-high-reflector` | measurement | Hood et al. 2001; Agresti et al. 2006, 16.20 and 235.46 ppm | published-examples |
 | `/thin-film/dielectric-stack` | published calculation | Wyant, multilayer notes, §8.3 (same stack calculation) | api-schemas |
 | `/thin-film/double-layer-ar` | published calculation | Defrance et al. 2018, Table 1, 216 and 122 µm | published-examples |
-| `/thin-film/dual-band-ar` | not compared yet | | |
-| `/thin-film/edge-filter` | not compared yet | | |
+| `/thin-film/dual-band-ar` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Fig. 4.56, quarter waves at 707 nm for 530 and 1060 nm; within 0.5 nm here | published-examples |
+| `/thin-film/edge-filter` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Figs. 6.7 and 7.8, zone half-width 0.174; 50 % at 557 nm; 0.174 and 556.6 nm here | published-examples |
 | `/thin-film/ellipsometry-measurement` | published calculation | Archer 1968, fig. 13, quoted by a second source | quoted-textbook-values |
 | `/thin-film/emissivity-control` | not compared yet | | |
-| `/thin-film/enhanced-aluminum` | not compared yet | | |
-| `/thin-film/environmental-stability` | not compared yet | | |
+| `/thin-film/enhanced-aluminum` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), p. 195, 96.4 and 99 % with one and two pairs; 96.8 and 98.8 % here | published-examples |
+| `/thin-film/environmental-stability` | measurement | Macleod, Thin-Film Optical Filters, 4th ed. (2010), pp. 397 and 578, 0.01 to 0.03 nm per °C and up to 10 nm of moisture drift; 0.02 and 9.7 nm here | published-examples |
 | `/thin-film/fabry-perot-filter` | published calculation | Peterson and Yariv 1966, finesse of 30 | published-examples |
-| `/thin-film/gradient-index` | not compared yet | | |
+| `/thin-film/gradient-index` | measurement | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Fig. 4.65, coated germanium plate, 0.66 transmitted at 10 µm; 0.665 here | published-examples |
 | `/thin-film/hard-coating` | not compared yet | | |
 | `/thin-film/heat-mirror` | measurement | Appl. Phys. Lett. 25, 693 (1974), 84, 45 and 18 % transmitted at 500, 700 and 1000 nm; 84, 47 and 20 % here | published-examples |
 | `/thin-film/interference-conditions` | definition | path difference in wavelengths | |
 | `/thin-film/ion-assisted-deposition` | not compared yet | | |
-| `/thin-film/ir-blocking` | not compared yet | | |
-| `/thin-film/metal-dielectric` | not compared yet | | |
-| `/thin-film/narrow-bandpass` | not compared yet | | |
-| `/thin-film/notch-filter` | not compared yet | | |
+| `/thin-film/ir-blocking` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Fig. 7.8, 50 % at 623 nm; 622.4 nm here | published-examples |
+| `/thin-film/metal-dielectric` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Table 5.1, 83.64, 91.86, 65.90 and 92.44 %; the same here | published-examples |
+| `/thin-film/narrow-bandpass` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Fig. 8.22, six cavities, 10.0 nm wide; 7.9 nm here, up to the ripple dips (see the note on the page) | published-examples |
+| `/thin-film/notch-filter` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Fig. 7.29, 51 layers, 889 to 1149 nm; 885 to 1149 nm here | published-examples |
 | `/thin-film/partial-reflector` | published calculation | coating on silicon, 30 % uncoated and 2 % coated | published-examples |
 | `/thin-film/phase-shift-coating` | not compared yet | | |
 | `/thin-film/plasma-deposition` | published calculation | Lieberman and Lichtenberg, Table 3.3 and the argon example | thin-film-plasma-global-model |
@@ -166,14 +166,14 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/thin-film/quarter-wave` | published calculation | coating on silicon, 54 µm at 0.85 THz | published-examples |
 | `/thin-film/single-ar` | published calculation | Willey 2016 | api-schemas |
 | `/thin-film/solar-protection` | not compared yet | | |
-| `/thin-film/spectrophotometry` | not compared yet | | |
+| `/thin-film/spectrophotometry` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Fig. 5.11, 46 and 18.5 % for s and p at 45°, mean 32.3 %; 32.4 % here | published-examples |
 | `/thin-film/sputtering-deposition` | published calculation | Westwood 1978, Fig. 5, 13.9 cm | thin-film-sputtering |
 | `/thin-film/stress-measurement` | not compared yet | | |
 | `/thin-film/thermal-evaporation` | published calculation | vapour pressures, Alcock et al. data | thin-film-thermal-evaporation |
 | `/thin-film/uv-blocking` | not compared yet | | |
 | `/thin-film/wavelength-separation` | not compared yet | | |
 | `/thin-film/wedge-film` | not compared yet | | |
-| `/thin-film/wide-bandpass` | not compared yet | | |
+| `/thin-film/wide-bandpass` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Fig. 8.2, 50 % at 482 and 565 nm for both stacks on one face; 496 and 555 nm here, on two faces | published-examples |
 
 ## imaging
 
@@ -449,7 +449,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/polarization/polarization-scrambling` | not compared yet | | |
 | `/polarization/polarizer-extinction` | definition | ratio of two transmissions | |
 | `/polarization/polarizer-types` | not compared yet | | |
-| `/polarization/polarizing-beamsplitter` | not compared yet | | |
+| `/polarization/polarizing-beamsplitter` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), pp. 427 and 429, glass of 1.55 and 1.66 at 45°, 1.6 % of p reflected by seven layers; 1.553, 1.655 and 1.5 % here | published-examples |
 | `/polarization/polymer-polarizer` | not compared yet | | |
 | `/polarization/retarder` | definition | retardance is path difference over wavelength | |
 | `/polarization/retarder-types` | published calculation | ACS Nano 20 (40), 27221 (2026), quartz quarter-wave plate of 17.5 µm at 633 nm | published-examples |
