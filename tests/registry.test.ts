@@ -136,6 +136,15 @@ test("the web app manifest gives the current number of calculators", () => {
   assert.ok(description.startsWith(`${totalCalculatorCount} `), description);
 });
 
+test("the README gives the current number of calculators, in all and per category", () => {
+  const readme = readFileSync("README.md", "utf8");
+  assert.ok(readme.includes(`**${totalCalculatorCount} free, interactive`));
+  for (const { id } of categories) {
+    const row = readme.match(new RegExp(`photonicscalculators\\.com/${id}\\) \\| (\\d+) \\|`));
+    assert.equal(Number(row?.[1]), calculators.filter((c) => c.category === id).length, id);
+  }
+});
+
 test("one favicon: an app/favicon.ico would compete with public/favicon.ico for the same address", () => {
   assert.ok(existsSync("public/favicon.ico"));
   assert.ok(!existsSync("src/app/favicon.ico"));

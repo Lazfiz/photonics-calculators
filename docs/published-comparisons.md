@@ -1,8 +1,8 @@
 # Calculators compared with published values
 
-Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
+Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison and run `npx tsx scripts/comparison-stats.ts`; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**304 of 381** calculators that can be compared have been compared: 86 with a measurement and 218 with a published calculation or table. 77 are not compared yet. The other 34 are definitions or conversions and are left out.
+**305 of 381** calculators that can be compared have been compared: 86 with a measurement and 219 with a published calculation or table. 76 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -24,9 +24,9 @@ Every calculator, and whether one of its results has been compared with a value 
 | materials | 13 | 10 | 4 | 0 | 27 |
 | wave-optics | 9 | 20 | 4 | 4 | 37 |
 | polarization | 5 | 10 | 7 | 11 | 33 |
-| free-space-comms | 1 | 15 | 10 | 0 | 26 |
+| free-space-comms | 1 | 16 | 9 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 86 | 218 | 77 | 34 | 415 |
+| all | 86 | 219 | 76 | 34 | 415 |
 
 ## laser-safety
 
@@ -47,16 +47,16 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/laser-safety/exposure-duration` | published calculation | Schwarz et al. 2016, 0.4 and about 6 s | published-examples |
 | `/laser-safety/extended-source` | published calculation | Schwarz et al. 2016, Table 3; 1.9 times higher here at 300 s, for a moving eye | published-examples |
 | `/laser-safety/eye-safe-wavelength` | published calculation | Sensors 23, 8262 (2023), UV lidar at 240, 85 and 20 m; half the energy allowed here | published-examples |
-| `/laser-safety/fiber-laser-safety` | published calculation | Cancers 16, 3238 (2024), 17.3 cm; 17.2 cm here | published-examples |
+| `/laser-safety/fiber-laser-safety` | published calculation | Cancers 16, 3238 (2024), 17.3 cm; 17.2 cm here; IEC 60825-2:2004 with A1:2007, Table D.1, 136 and 197 mW at 100 mm from a fibre end; 102 mm here | published-examples |
 | `/laser-safety/green-laser-pointer` | published calculation | SAND2004-1111 (2004), 8 W argon laser, 511 m, 2.55, 11.4 and 114 km; 506 m here for the first | published-examples |
-| `/laser-safety/industrial-laser-safety` | published calculation | University of Alberta, Laser Safety Manual (2017), 0.1 J ruby pulse, 8.0 km direct and 150 cm at 45° from a matt surface | published-examples |
+| `/laser-safety/industrial-laser-safety` | published calculation | University of Alberta, Laser Safety Manual (2017), 0.1 J ruby pulse, 8.0 km direct and 150 cm at 45° from a matt surface; ANSI Z136.1-2007, examples 54 and 55, 53.5 and 25 cm from a diffuse reflection | published-examples |
 | `/laser-safety/infrared-hazard` | published calculation | ICNIRP 2013, Table 5 (same eye limits as the MPE page) | laser-safety-eye-exposure-limits |
 | `/laser-safety/interlock-design` | published calculation | EU guide to Directive 2006/25/EC, section D.2, 0.38 µs at 500 mW; 0.18 µs here with the lower ICNIRP 2013 limit | published-examples |
 | `/laser-safety/lidar-safety` | published calculation | Di Girolamo et al. 2023, 240, 85 and 20 m; 265, 109 and 39 m here, from a different rule for how the beam grows | published-examples |
-| `/laser-safety/medical-laser-safety` | published calculation | Indian J. Plast. Surg. 56, 395 (2023), vessels of 10 to 300 µm, 0.048 to 42.6 ms; 43.3 ms here at 300 µm | published-examples |
+| `/laser-safety/medical-laser-safety` | published calculation | Indian J. Plast. Surg. 56, 395 (2023), vessels of 10 to 300 µm, 0.048 to 42.6 ms; 43.3 ms here at 300 µm; ANSI Z136.1-2007, examples 54 and 55, hazard distances of 11.3 and 5.65 m behind a lens | published-examples |
 | `/laser-safety/mpe` | published calculation | Nebraska laser safety guide, pp. 5–6; Trinity College Dublin guide, Annex 3; ICNIRP 2013, Table 5 | published-examples |
 | `/laser-safety/multiple-wavelength` | published calculation | Strzelecki et al. 2017, limits at 532, 808 and 1064 nm | published-examples |
-| `/laser-safety/nohd` | published calculation | Nebraska guide, pp. 7–8, 111.58 m; LaserPointerSafety.com examples | published-examples |
+| `/laser-safety/nohd` | published calculation | Nebraska guide, pp. 7–8, 111.58 m; LaserPointerSafety.com examples; ANSI Z136.1-2007, example 40, 13.9 m, 14.1 m here | published-examples |
 | `/laser-safety/od-requirements` | published calculation | OSHA Technical Manual, intrabeam optical density | api-schemas |
 | `/laser-safety/optical-density` | published calculation | Nebraska guide, p. 10, density 2.4 | published-examples |
 | `/laser-safety/peak-power` | published calculation | Electron. Lett. 28, 1480 (1992), 1.9 W | published-examples |
@@ -472,7 +472,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/free-space-comms/bpsk-qpsk` | published calculation | Proakis and Salehi 2008; Ip et al. 2008, Table 1 | api-schemas |
 | `/free-space-comms/channel-capacity` | not compared yet | | |
 | `/free-space-comms/diversity-reception` | not compared yet | | |
-| `/free-space-comms/eye-safety-fso` | not compared yet | | |
+| `/free-space-comms/eye-safety-fso` | published calculation | ANSI Z136.1-2007, example 40, 5 mW visible beam, 13.9 m; 14.1 m here. Only this visible case is compared, not 1550 nm | published-examples |
 | `/free-space-comms/fade-probability` | published calculation | Rodenburg et al. 2014, log-amplitude variance 0.197 | published-examples |
 | `/free-space-comms/fog-attenuation` | published calculation | Kim et al. 2001 | api-schemas |
 | `/free-space-comms/geometric-loss` | not compared yet | | |

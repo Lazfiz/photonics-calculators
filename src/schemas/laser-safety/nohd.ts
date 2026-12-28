@@ -7,8 +7,8 @@ import {
 import { defineSchema } from "../types";
 import { BEAM_DEFINITION, EXPOSURE, ICNIRP_2013, SAFETY_FACTOR, toOneOverESquared, WAVELENGTH } from "./common";
 
-const ANSI_NOHD = "ANSI Z136.1-2014, American National Standard for Safe Use of Lasers, Appendix B: " +
-  "NOHD = (1/φ)√(4P/(π MPE) − a²) with 1/e diameter a and divergence φ (Eq. B51 of the 2007 edition, quoted in A. L. Augustoni, Sandia report SAND2007-5052, p. 31); " + `limits from ${ICNIRP_2013}, Table 5.`;
+const ANSI_NOHD = "ANSI Z136.1-2007, American National Standard for Safe Use of Lasers, Appendix B: " +
+  "NOHD = (1/φ)√(4P/(π MPE) − a²) with 1/e diameter a and divergence φ (2007 edition, Eqs B50 and B53); " + `limits from ${ICNIRP_2013}, Table 5.`;
 
 export default defineSchema({
   href: "/laser-safety/nohd",
@@ -95,7 +95,7 @@ export default defineSchema({
     {
       // 10.6 µm, 10 W, 5 mm, 2 mrad, 10 s: the corneal 5.6×10³ t^0.25 J/m² at 10 s over 1.5 × 10^0.375 mm binds;
       // d = 0.15988 m (worked in tests/laser-safety-hazard-distance.test.ts), NOHD = √(d² − (5 mm)²)/2 mrad = 79.90 m.
-      source: `${ICNIRP_2013}, Tables 5 and 8; Gaussian growth √(a² + (rφ)²), ANSI Z136.1 Appendix B's NOHD (Eq. B51 of the 2007 edition, quoted in A. L. Augustoni, Sandia report SAND2007-5052, p. 31).`,
+      source: `${ICNIRP_2013}, Tables 5 and 8; Gaussian growth √(a² + (rφ)²), ANSI Z136.1 Appendix B's NOHD (2007 edition, Eqs B50 and B53).`,
       basis: "computed",
       inputs: { power: 1e4, wavelength: 10600, exposure: 10, beamDia: 5, divergence: 2 },
       expect: { nohd: 79.896, diameterAtNohd: 159.87 },

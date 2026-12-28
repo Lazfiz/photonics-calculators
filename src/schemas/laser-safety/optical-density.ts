@@ -41,7 +41,7 @@ export default defineSchema({
     {
       // 532 nm, 1 W, 2 mm (1/e²), 0.25 s: all of it inside 7 mm, P_max = 18 t^0.75/t · π(7 mm)²/4 / (1 − e^−24.5)
       // = 0.97966 mW, OD = log₁₀(1 W/P_max) = 3.0089 (ANSI Z136.1's OD = log₁₀(H/MPE)).
-      source: `${ICNIRP_2013}, Tables 5 and 8; OD = log₁₀(H₀/MPE) as in ANSI Z136.1-2014 Appendix B.`,
+      source: `${ICNIRP_2013}, Tables 5 and 8; OD = log₁₀(H₀/MPE) as in ANSI Z136.1-2007 Appendix B.`,
       basis: "computed",
       inputs: { wavelength: 532, power: 1000, beamDiam: 2, exposure: 0.25, safetyFactor: 1, beamDefinition: "1/e2" },
       expect: { od: 3.008926536, maxPower: 0.9796556879 },

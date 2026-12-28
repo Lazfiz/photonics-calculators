@@ -8,7 +8,7 @@ import {
 } from "../src/physics/laser-safety/surgical-laser";
 
 // Thermal relaxation time: Anderson & Parrish, Science 220, 524 (1983), doi:10.1126/science.6836297 (d²/(16κ) for a
-// vessel). Lens-on-laser hazard distance: ANSI Z136.1-2014 App. B, r = (f/b₀)√(4P/(πE)) with 1/e values. Limits:
+// vessel). Lens-on-laser hazard distance: ANSI Z136.1-2007 App. B, r = (f/b₀)√(4P/(πE)) with 1/e values. Limits:
 // ICNIRP, Health Phys. 105(3), 271–295 (2013), Table 5.
 
 function assertRel(actual: number, expected: number, tol: number, label: string) {

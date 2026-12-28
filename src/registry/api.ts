@@ -145,7 +145,7 @@ export function buildOpenApi() {
       version: "1.0.0",
       description: "Runs the site's calculators with your inputs. Each query parameter is the page's URL key in the " +
         "page's unit, so a page URL's query works here too. Responses carry the model tier, the model's " +
-        "assumptions and the references the model was checked against. Free, no key; about 60 requests per " +
+        "assumptions and the references its formulas come from. Free, no key; about 60 requests per " +
         "minute per address.",
     },
     servers: [{ url: SITE_URL }],

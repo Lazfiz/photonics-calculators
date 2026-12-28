@@ -7,7 +7,7 @@ import { classifyCw, type LaserClass } from "../../physics/laser-safety/laser-cl
 import { defineSchema } from "../types";
 import { ICNIRP_2013, WAVELENGTH } from "./common";
 
-const LAB_SOURCES = `${ICNIRP_2013}, Tables 5 and 8; OD = log₁₀(H₀/MPE) as in ANSI Z136.1-2014 Appendix B; ` +
+const LAB_SOURCES = `${ICNIRP_2013}, Tables 5 and 8; OD = log₁₀(H₀/MPE) as in ANSI Z136.1-2007 Appendix B; ` +
   "IEC 60825-1:2014 Tables 3–9 (class limits)";
 
 /** The class as a number, in the order of the standard's classes. */
@@ -70,7 +70,7 @@ export default defineSchema({
     {
       // Room 3 m × 4 m: diagonal 5 m; beam √(d² + (rφ)²) = √(1.5² + (5 m × 1.5 mrad)²) = √58.5 = 7.648529 mm.
       source: "Gaussian beam growth √(d² + (rφ)²), the beam diameter of ANSI Z136.1 Appendix B's NOHD (1/φ)√(4P/(π MPE) − a²) " +
-        "(Eq. B51 of the 2007 edition, quoted in Sandia report SAND2007-5052, p. 31)",
+        "(2007 edition, Eq. B50)",
       basis: "computed",
       inputs: { labLength: 3, labWidth: 4 },
       expect: { beamAtWall: 7.648529270 },

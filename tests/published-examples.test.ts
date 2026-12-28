@@ -2167,3 +2167,29 @@ test("lens in front of a rod fibre: Liu et al. 2023, Micromachines 14, 450, sect
   near(lens.lensToInputWaist, 900, 1, "mm");
   near(lens.lensToTargetWaist, 82.33, 0.8, "mm");
 });
+
+// ANSI Z136.1-2007, Appendix B (informative). Since replaced by later editions; only results whose limits are the same in ICNIRP 2013 are
+// compared. The standard takes beam sizes and divergences at 1/e, √2 smaller than the pages' 1/e².
+test("hazard distance of 5 mW visible: ANSI Z136.1-2007, example 40 (p. 156), 13.9 m", () => {
+  // 5 mm, 1 mrad, 0.25 s, power through 7 mm (Eq. B53). The example rounds the limit to 1 mW; 0.98 mW here gives 14.1 m.
+  const beam = { wavelength: 633, beamDia: 5 * Math.SQRT2 };
+  near(run("/laser-safety/nohd", { ...beam, power: 5, exposure: 0.25, divergence: Math.SQRT2 }).nohd, 13.9, 0.3, "m");
+  near(run("/free-space-comms/eye-safety-fso", { ...beam, txPower: 5, exposureTime: 0.25, beamDivergence: Math.SQRT2 }).nohd, 13.9, 0.3, "m");
+});
+
+test("lens on a laser and its diffuse reflection: ANSI Z136.1-2007, examples 54 and 55 (pp. 169–171)", () => {
+  // Nd:YAG handpiece, 50 W, 1 cm on a 10 cm lens: 11.3 m from the focus, and 53.5 cm from a surface of reflectance 0.9.
+  // CO₂ cutter, 1 kW, 2.5 cm on a 12.5 cm lens: 5.65 m, and √637 = 25 cm at reflectance 0.2. Both for 10 s.
+  for (const [watts, wavelength, cm, focalLength, percent, direct, diffuse] of [[50, 1064, 1, 100, 90, 11.3, 53.5], [1000, 10600, 2.5, 125, 20, 5.65, 25.2]]) {
+    near(run("/laser-safety/medical-laser-safety", { power: watts * 1000, wavelength, beamDia: 10 * cm * Math.SQRT2, focalLength, eyeExposure: 10 }).nohd, direct, 0.05, "m, lens");
+    const surface = run("/laser-safety/industrial-laser-safety", { power: watts, wavelength, materialReflectivity: percent, exposureTime: 10 });
+    near(100 * surface.diffuseDistance, diffuse, 0.1, "cm, surface");
+  }
+});
+
+test("open fibre end at 1550 nm: IEC 60825-2:2004 with A1:2007, Table D.1 and note 3, 136 and 197 mW at 100 mm", () => {
+  // The largest power that is still within the limit 100 mm from a fibre of 11 or 9.1 µm mode field. The table rounds the limit to 10 mW
+  // through 3.5 mm; 9.62 mW here gives 102 mm.
+  for (const [power, fiberCoreDia] of [[136, 11], [197, 9.1]])
+    near(1000 * run("/laser-safety/fiber-laser-safety", { power, wavelength: 1550, fiberCoreDia, attenuation: 0, exposureTime: 100 }).nohd, 100, 2.5, "mm");
+});

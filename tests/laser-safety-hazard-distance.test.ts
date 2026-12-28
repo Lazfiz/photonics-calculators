@@ -11,7 +11,7 @@ import { parseInputs, runSchema } from "../src/schemas/run";
 
 // Limits: ICNIRP, Health Phys. 105(3), 271–295 (2013), doi:10.1097/HP.0b013e3182983fd4, Table 5 (eye), Table 2 (C_E,
 // eqn 5 for an open field of view), Table 8 (apertures). NOHD formula: ANSI Z136.1 App. B, NOHD = (1/φ)√(4P/(πE) − a²)
-// with 1/e values (Eq. B51 of the 2007 edition, quoted in A. L. Augustoni, Sandia report SAND2007-5052, p. 31); OD = log10(H/EL) (ANSI Z136.1, EN 207). Diffuse: Lambertian
+// with 1/e values (2007 edition, Eq. B50); OD = log10(H/EL) (ANSI Z136.1, EN 207). Diffuse: Lambertian
 // ρP/(πr²); α from the 63 % (1/e) diameter (IEC 60825-1:2014 3.10); retinal limits from the 10 cm near point (ICNIRP p. 275).
 
 function assertRel(actual: number, expected: number, tol: number, label: string) {

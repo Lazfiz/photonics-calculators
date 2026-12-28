@@ -6,7 +6,7 @@ import { defineSchema } from "../types";
 const ICNIRP = "ICNIRP (2013). Guidelines on limits of exposure to laser radiation of wavelengths between 180 nm and " +
   "1,000 µm. Health Phys. 105(3), 271–295, Table 5 (1500–1800 nm: 10⁴ J/m² up to 10 s, 1000 W/m² beyond; corneal " +
   "aperture 1 mm, 1.5 t^0.375 mm, 3.5 mm) and Table 8; Gaussian beam averaged over the aperture, growing as √(a² + (rφ)²): ANSI Z136.1 Appendix B's NOHD " +
-  "(1/φ)√(4P/(π MPE) − a²) (Eq. B51 of the 2007 edition, quoted in Sandia report SAND2007-5052, p. 31).";
+  "(1/φ)√(4P/(π MPE) − a²) (2007 edition, Eq. B50).";
 
 export default defineSchema({
   href: "/free-space-comms/eye-safety-fso",

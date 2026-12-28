@@ -126,7 +126,7 @@ export default function ResearchLabSafetyPage() {
           The optical density brings the whole output beam within every limit (OD = log₁₀ of the exposure over the
           limit); the filter must also survive the beam (EN 207). The diffuse reflection is a white (Lambertian, ρ = 1)
           surface lit by the beam at its output size: a larger spot is a larger, safer extended source. Class 3B and 4
-          lasers need a laser safety officer, controlled area, interlocks and eyewear (IEC TR 60825-14, ANSI Z136.1).
+          lasers need a laser safety officer, controlled area, interlocks and eyewear (ANSI Z136.1).
           Not modelled: pulses, several beams at once (each beam has its own NOHD; they add only where they overlap),
           the skin.
         </p>

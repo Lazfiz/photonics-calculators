@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
+import { COMPARISON_STATS_FILE, countComparisons } from "../scripts/comparison-stats";
 import { calculators } from "../src/registry";
 
 const text = readFileSync("docs/published-comparisons.md", "utf8");
@@ -35,4 +36,11 @@ test("the totals match the rows", () => {
   assert.ok(text.includes(`**${measured + calculated} of ${rows.length - definitions}** calculators`));
   assert.ok(text.includes(`${measured} with a measurement and ${calculated} with a published calculation`));
   assert.ok(text.includes(`${open} are not compared yet. The other ${definitions} are definitions`));
+});
+
+test("comparison-stats.json, quoted on the About page and in llms.txt, matches the list", () => {
+  const [measured, calculated, notCompared, definitions] = STATUSES.map((s) => count(rows, s));
+  assert.deepEqual(countComparisons(text), { measured, calculated, notCompared, definitions });
+  assert.deepEqual(JSON.parse(readFileSync(COMPARISON_STATS_FILE, "utf8")), countComparisons(text),
+    "the comparisons changed: run `npx tsx scripts/comparison-stats.ts`");
 });

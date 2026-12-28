@@ -2,7 +2,7 @@
  * Beam geometry of a focusing surgical handpiece and the thermal relaxation time of a tissue target. SI units: lengths
  * in m, angles in rad, time in s, diffusivity in m²/s. Model tier: textbook.
  *
- * Handpiece ("lens on laser", ANSI Z136.1-2014 App. B, ANSI Z136.3): a beam of 1/e² diameter b₀ on a lens of focal
+ * Handpiece ("lens on laser", ANSI Z136.1-2007 App. B, ANSI Z136.3): a beam of 1/e² diameter b₀ on a lens of focal
  * length f converges to the focus and spreads again beyond it with the full angle b₀/f. The hazard distance beyond the
  * focus is then `nominalOcularHazardDistance` of a beam of the focal-spot diameter and that divergence (linear spread),
  * which for a spot much smaller than the safe diameter is the standards' (f/b₀)·√(4P/(πE)) with 1/e values. A Gaussian

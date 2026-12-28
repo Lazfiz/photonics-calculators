@@ -9,7 +9,7 @@ import { ICNIRP_2013, WAVELENGTH } from "./common";
 
 const ANDERSON_PARRISH = "Anderson & Parrish (1983). Selective photothermolysis: precise microsurgery by selective absorption of " +
   "pulsed radiation. Science 220(4596), 524–527. https://doi.org/10.1126/science.6836297 (τ = d²/(16κ) for a vessel)";
-const HANDPIECE = `ANSI Z136.1-2014, Appendix B (lens-on-laser: divergence b₀/f beyond the focus, NOHD (f/b₀)√(4P/(π MPE)); here the beam grows from the focal spot a as √(a² + (rφ)²)); limits from ` +
+const HANDPIECE = `ANSI Z136.1-2007, Appendix B (lens-on-laser: divergence b₀/f beyond the focus, NOHD (f/b₀)√(4P/(π MPE)); here the beam grows from the focal spot a as √(a² + (rφ)²)); limits from ` +
   `${ICNIRP_2013}, Table 5.`;
 
 export default defineSchema({

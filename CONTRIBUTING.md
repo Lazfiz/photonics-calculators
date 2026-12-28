@@ -55,7 +55,9 @@ CI runs `npm ci`, `npm run check` and `npm run build` on every pull request; a P
    calculation and cites the source (book and equation, or paper and DOI). Asserting `> 0` doesn't count.
 5. **Model tier and references:** each calculator is labelled Exact, Textbook approximation or Illustrative, and its
    registry entry lists the references the page shows. Cite only what you have checked in the source.
-6. Physics goes into `src/physics/`, not inline in a page.
+6. **Published comparisons:** a test that compares a result with a printed value also updates
+   `docs/published-comparisons.md`, then `npx tsx scripts/comparison-stats.ts` for the counts the site quotes.
+7. Physics goes into `src/physics/`, not inline in a page.
 
 ## UI rules
 
