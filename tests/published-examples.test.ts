@@ -4,7 +4,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { darkCurrentRatio } from "../src/physics/detectors/dark-current";
+import { seibCollection, seibDiffusionMtf } from "../src/physics/detectors/sensor-mtf";
 import { multipleWavelengthExposure } from "../src/physics/laser-safety/multiple-wavelength";
+import { beamWanderVariance, beamWanderVarianceDiffracting } from "../src/physics/free-space-comms/turbulence";
+import { medianVarianceFactor } from "../src/physics/imaging/denoising";
 import { biaxialIndices } from "../src/physics/materials/biaxial-data";
 import { KERR_MEDIA, kerrValuesAt } from "../src/physics/materials/kerr-index";
 import { SHG_CRYSTALS } from "../src/physics/materials/nonlinear-crystals";
@@ -2192,4 +2195,133 @@ test("open fibre end at 1550 nm: IEC 60825-2:2004 with A1:2007, Table D.1 and no
   // through 3.5 mm; 9.62 mW here gives 102 mm.
   for (const [power, fiberCoreDia] of [[136, 11], [197, 9.1]])
     near(1000 * run("/laser-safety/fiber-laser-safety", { power, wavelength: 1550, fiberCoreDia, attenuation: 0, exposureTime: 100 }).nohd, 100, 2.5, "mm");
+});
+
+test("fibre loops as λ/4 and λ/2 plates: Lefevre 1980, Electron. Lett. 16, 778, p. 779, one and two turns of 0.85 cm", () => {
+  // https://doi.org/10.1049/el:19800552. Built at 633 nm with a fibre of 40 µm radius.
+  const loops = run("/fiber-optics/polarization-controller", { wavelength: 633, claddingDiameter: 80, loopDiameter: 17, loops1: 1, loops2: 2, loops3: 1 });
+  near(loops.retardance1, 0.25, 0.003, "waves, one turn");
+  near(loops.retardance2, 0.5, 0.005, "waves, two turns");
+  near(loops.dQuarter / 20, 0.85, 0.01, "cm, radius for λ/4");
+});
+
+test("offset and tilt of two single-mode fibres: Marcuse 1977, Bell Syst. Tech. J. 56, 703, pp. 715–716", () => {
+  // https://doi.org/10.1002/j.1538-7305.1977.tb00534.x. 1 µm, index 1.457, mode radius 4.56 µm, fibres touching in the same index.
+  const joint = { wavelength: 1000, fiberCoreDiam: 9.12, refractiveIndex: 1.457, gapIndex: 1.457, numConnectors: 1, gapDistance: 0 };
+  for (const [offset, tilt, transmission] of [[1.5, 0, 0.9], [4.56, 0, 0.368], [0, 0.91, 0.9], [0, 2.7, 0.368]]) {
+    const loss = run("/fiber-optics/connector-insertion-loss", { ...joint, lateralOffset: offset, angularMisalign: tilt });
+    near(10 ** (-(loss.lateralLoss + loss.angularLoss) / 10), transmission, 0.013, `${offset} µm, ${tilt}°`);
+  }
+});
+
+test("beam wander over 1 km: Andrews & Phillips 2005, 2nd ed., ch. 6 example 4 (p. 216), 1.81 cm", () => {
+  // https://doi.org/10.1117/3.626196. 1.55 µm, 10 cm beam diameter, Cn² = 5e-14.
+  near(run("/free-space-comms/beam-wander", { wavelength: 1550, beamRadius: 5, pathLength: 1, cn2: 5e-14 }).rmsWander, 1.81, 0.01, "cm");
+});
+
+test("diffraction in beam wander: Churnside & Lataitis 1990, Appl. Opt. 29, 926, Fig. 3, collimated beam", () => {
+  // https://doi.org/10.1364/AO.29.000926. Variance over its value without diffraction, read from the curve at √(λL)/D = 10, D the 1/e
+  // diameter. They follow the centre of gravity: 1.52 in place of the 2.42 of Andrews & Phillips, an rms of 0.79 times the page's.
+  const W0 = 0.01, wavelength = 1e-6, L = (10 * Math.SQRT2 * W0) ** 2 / wavelength;
+  near(beamWanderVarianceDiffracting(1e-15, L, W0, wavelength) / beamWanderVariance(1e-15, L, W0), 0.48, 0.01, "ratio");
+});
+
+test("loss at 1550 nm in fog, haze and clear air: Kim et al. 2001, Proc. SPIE 4214, 26, Table 4 (p. 36)", () => {
+  // https://doi.org/10.1117/12.417512. Printed to one or two figures; only the losses are compared, not the page's ranking.
+  for (const [visibility, loss, tol] of [[0.05, 340, 0.5], [0.2, 85, 0.5], [0.5, 34, 0.5], [1, 10, 0.5], [2, 4, 0.5], [4, 2, 0.5], [10, 0.4, 0.05], [23, 0.2, 0.05]])
+    near(run("/free-space-comms/wavelength-selection", { range: 1, visibility }).loss1550, loss, tol, `dB/km at ${visibility} km`);
+});
+
+test("silicon array lit from the front: Seib 1974, IEEE Trans. Electron Devices 21, 210, Table I (p. 212)", () => {
+  // https://doi.org/10.1109/T-ED.1974.17898. Collected share for 40, 1000 and 5000 cm⁻¹ (1.06, 0.8 and 0.6 µm), depletion depth and
+  // diffusion length in µm. His 40 cm⁻¹ gives 12 % at 1.06 µm; the page's newer absorption data (about 11 cm⁻¹) gives 4 %.
+  for (const [depletion, diffusion, ...shares] of [[4.5, 30, 0.12, 0.84, 0.99], [4.5, 100, 0.3, 0.94, 1], [9, 30, 0.14, 0.9, 1]])
+    [4e3, 1e5, 5e5].forEach((alpha, i) =>
+      near(seibCollection(0, alpha, depletion * 1e-6, diffusion * 1e-6), shares[i], 0.006, `${alpha / 100} cm⁻¹, ${depletion} and ${diffusion} µm`));
+  near(seibDiffusionMtf(5e4, 4e3, 4.5e-6, 30e-6), 0.25, 0.01, "Fig. 2, 1.06 µm at 50 cycles/mm");
+  const page = run("/detectors/pixel-crosstalk", { wavelength: 800, depletionDepth: 4.5, diffusionLength: 30 });
+  near(page.collected, 84, 3.5, "% at 800 nm with the page's own absorption");
+});
+
+test("Gires–Tournois mirrors in a dye laser: Kuhl & Heppner 1986, IEEE J. Quantum Electron. 22, 182, p. 183", () => {
+  // https://doi.org/10.1109/JQE.1986.1072855. Reflectance 32 %, silica spacer (n = 1.45) of 5 and 10 half-waves at 635 nm. Printed: delay
+  // 3 to 36 fs and 6 to 72 fs. The model gives 38 and 76 fs at the top, 6 % more: r = √0.32 without the dispersion of the layers.
+  for (const [halfWaves, low, high] of [[5, 3, 36], [10, 6, 72]]) {
+    const thickness = (halfWaves * 635) / 2 / 1.45, page = { reflectivity: 0.32, n: 1.45, thickness };
+    near(run("/wave-optics/gires-tournois", { ...page, wavelength: 635 }).groupDelay, low, 0.15, "fs, lowest");
+    const top = run("/wave-optics/gires-tournois", { ...page, wavelength: (635 * halfWaves) / (halfWaves + 0.5) });
+    near(top.groupDelay, high, 0.065 * high, "fs, highest");
+  }
+});
+
+test("variance of the median of 3, 5 and 9 normal values: Teichroew 1956, Ann. Math. Stat. 27, 410, Table II (p. 417)", () => {
+  // https://doi.org/10.1214/aoms/1177728266. A correction to the paper (doi:10.1214/aoms/1177704880) was not read.
+  for (const [n, variance] of [[3, 0.4486711046], [5, 0.2868336616], [9, 0.1661012814]]) near(medianVarianceFactor(n), variance, 1e-6, `n = ${n}`);
+  near(run("/imaging/denoising-algorithms", { filter: "median", filterSize: 3 }).noiseRatio, Math.sqrt(0.1661012814), 1e-5, "3 × 3 median");
+});
+
+test("scratch test of aluminium on glass: Benjamin & Weaver 1960, Proc. R. Soc. Lond. A 254, 163, Table 5 (p. 174)", () => {
+  // https://doi.org/10.1098/rspa.1960.0012. Tip radius in cm and critical load in g; the shear stress at stripping in 1e8 dyn/cm² should
+  // not depend on the tip. Glass of 400 kg/mm². The printed equation divides by √(r² − a²), as here; Tables 4 and 6 follow a/r.
+  for (const [r, grams, contact, shear] of [[0.003, 3, 0.00015, 20], [0.04, 300, 0.0015, 15], [0.08, 1000, 0.0028, 14]]) {
+    const page = run("/thin-film/adhesion-testing", { tipRadius: r * 1e4, criticalLoad: grams * 9.80665e-3, hardness: 400 * 9.80665e-3 });
+    near(page.contactRadius / 1e4, contact, 0.00006, "cm");
+    near(page.shearStress / 10, shear, 0.5, "1e8 dyn/cm²");
+  }
+  // Fig. 2: the track of the same tip at 500 g measured about 22 µm in radius; the full-plastic contact radius is 20 µm.
+  near(run("/thin-film/adhesion-testing", { tipRadius: 300, criticalLoad: 0.5 * 9.80665, hardness: 400 * 9.80665e-3 }).contactRadius, 20, 2.5, "µm");
+});
+
+test("bent silica strip: Ennos 1966, Appl. Opt. 5, 51, pp. 52–53, one fringe is 570 dyn/cm", () => {
+  // https://doi.org/10.1364/AO.5.000051. Strip 4.45 cm long, about 0.18 mm thick, calibrated with weights to 1 %: one fringe (316 nm) at
+  // its centre is 0.57 N/m, or 57 kg/cm² in 100 nm. The silica is taken as 70 GPa and 0.17; the paper does not print them.
+  const strip = { radius: 22.25, substrateThickness: 0.18, youngsModulus: 70, poissonRatio: 0.17, thickness: 100, deflectionUm: 0.3164 };
+  const read = run("/thin-film/stress-measurement", strip);
+  near(Math.abs(read.forcePerWidth), 0.57, 0.02, "N/m");
+  near(Math.abs(read.stress), 57 * 0.0980665, 0.3, "MPa");
+  // The same calibration from the other side: the bow that 57 kg/cm² gives.
+  const bow = run("/thin-film/coating-stress", { sigmaFilm: 57 * 0.0980665, dFilm: 100, eSub: 70, nuSub: 0.17, tSub: 0.18 });
+  near((Math.abs(bow.curvature1) * 0.02225 ** 2) / 2 * 1e9, 316.4, 14, "nm");
+});
+
+test("bare silver, 100 nm: Song et al. 1985, Appl. Opt. 24, 1164, Fig. 8 (p. 1167)", () => {
+  // https://doi.org/10.1364/AO.24.001164. Measured with a spectrophotometer, copper beneath: about 5 % at 318 nm and 96 to 98 % from
+  // 450 to 650 nm, read from the curve.
+  const silver = run("/thin-film/protected-silver", { agThickness: 100, protectThick: 0, adhesionThick: 0 });
+  near(silver.minWavelength, 318, 5, "nm");
+  near(100 * silver.minR, 5, 2, "%");
+  near(100 * silver.visMean, 97, 1.5, "%");
+});
+
+test("fibre loss growing with dose: Griscom et al. 1994, IEEE Trans. Nucl. Sci. 41, 523, Fig. 3a (p. 525), exponent 0.64", () => {
+  // https://doi.org/10.1109/23.299793. Germanium-doped fibre at 1.3 µm, −55 °C, 28 rad/s. Points read from the plot: 4.2 dB/km at 100 rad
+  // (1 Gy) sets A₁; 18.5, 83 and 356 dB/km at 10, 100 and 1000 Gy are compared.
+  for (const [dose, loss] of [[10, 18.5], [100, 83], [1000, 356]])
+    near(1000 * run("/materials/radiation-damage", { a1: 0.0042, exponent: 0.64, dose }).attenuation, loss, 0.05 * loss, `dB/km at ${dose} Gy`);
+});
+
+test("stress-optic constant of vitreous silica: Primak & Post 1959, J. Appl. Phys. 30, 779, Table III (p. 781)", () => {
+  // https://doi.org/10.1063/1.1735231. Averages in 1e-12 per Pa. The page keeps 3.55 at every wavelength, 3 % low at 436 nm.
+  for (const [wavelength, constant, tol] of [[643.8, 3.51, 0.05], [589.2, 3.54, 0.02], [546.1, 3.56, 0.02], [435.8, 3.66, 0.12]])
+    near(run("/materials/photoelastic", { material: "silica", wavelength }).coefficient, constant, tol, `${wavelength} nm`);
+});
+
+test("beam coupling in barium titanate: Klein & Valley 1985, J. Appl. Phys. 57, 4901, Table I and Fig. 3 (p. 4903)", () => {
+  // https://doi.org/10.1063/1.335313, axis label as corrected in doi:10.1063/1.335877. 442 nm, ε = 168, n = 2.4. Trap density (1e16 cm⁻³)
+  // and coefficient (pm/V) are the printed fits; 1/(ΓΛ) in µm/cm is read from the plot at 1/Λ² in µm⁻². The four points of K2 are data.
+  const coupling = (traps: number, r: number, x: number) => {
+    const angle = (2 * Math.asin((0.442 * Math.sqrt(x)) / 2) * 180) / Math.PI;
+    const page = run("/materials/photorefractive", { material: "custom", wavelength: 442, angle, n: 2.4, epsilon: 168, r, traps });
+    return 1 / (page.gamma * page.period);
+  };
+  for (const [x, value] of [[2.2, 0.34], [3.65, 0.37], [5.65, 0.42], [9.75, 0.55]]) near(coupling(8.7, 12, x), value, 0.06 * value, `K2 at ${x}`);
+  for (const [name, traps, r, value] of [["G/L", 4.4, 7.3, 1.32], ["R1", 8.1, 9.5, 0.725], ["R2", 2.8, 7.9, 1.555], ["GB3", 6.1, 9.7, 0.805], ["SC", 4.2, 8.3, 1.225]] as const)
+    near(coupling(traps, r, 10), value, 0.08 * value, `line of ${name}`);
+});
+
+test("one-stage scrambler with a sine drive: Heismann 1996, J. Lightwave Technol. 14, 1801, Fig. 6a (p. 1806)", () => {
+  // https://doi.org/10.1109/50.532017. Measured degree of polarization: 0.03 at the first minimum, then maxima read as 0.40, 0.30 and 0.25.
+  // The page gives 0 at the minimum, where the drive is 2.405 rad, and the maxima of |J₀| at 3.832, 7.016 and 10.173 rad.
+  for (const [amplitude1, dop, tol] of [[2.4048, 0.03, 0.031], [3.8317, 0.4, 0.01], [7.0156, 0.3, 0.01], [10.1735, 0.25, 0.01]])
+    near(run("/polarization/polarization-scrambling", { stages: 1, axis1: 0, azimuth: 45, amplitude1 }).residualDop, dop, tol, `${amplitude1} rad`);
 });
