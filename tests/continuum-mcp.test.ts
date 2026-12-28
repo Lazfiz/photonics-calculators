@@ -258,6 +258,28 @@ test("Continuum MCP: the all-normal preset runs, with a width within 10 % of the
   }
 });
 
+test("Continuum MCP: the chalcogenide fibre has the paper's numbers and runs, and a pulse strong enough to collapse gets a warning", async () => {
+  // Petersen et al., Nat. Photonics 8, 830 (2014): zero dispersion at 5.83 µm and γ = 0.04 /(W·m) at 6.3 µm; 2.29 MW in the fibre
+  const id = "chalcogenide-step-index";
+  const fibre = (await call("get_fibre", { id, wavelength_m: 6.3e-6 })).structuredContent as { gamma_per_W_m: number; zero_dispersion_nm: number[]; collapse_power_W: number };
+  assert.ok(Math.abs(fibre.zero_dispersion_nm[0] / 5830 - 1) < 0.01, `${fibre.zero_dispersion_nm}`);
+  assert.ok(Math.abs(fibre.gamma_per_W_m / 0.04 - 1) < 0.02, `${fibre.gamma_per_W_m}`);
+  const request = (peak_power_W: number) => ({
+    fibre: { id, length_m: 0.085 }, pulse: { shape: "sech", wavelength_m: 6.3e-6, fwhm_s: 1e-13, peak_power_W }, numerics: { preset: "standard", frame: "auto", save_planes: 2 },
+  });
+  const result = await call("run_simulation", { request: request(2e4), spectrum_points: 64 });
+  assert.notEqual(result.isError, true, result.content[0].text);
+  const run = result.structuredContent as { high_power_warning?: string; metrics: { edges_nm: Record<string, [number, number]> }; trust: { checks: { flag: string }[] } };
+  assert.ok(run.trust.checks.every((c) => c.flag === "green"));
+  assert.equal(run.high_power_warning, undefined);
+  const [from, to] = run.metrics.edges_nm["-20dB"];
+  assert.ok(from < 3200 && to > 10_400, `${from} to ${to} nm`);
+  // 0.149 λ²/(n·n2) with n = 2.75 and n2 = 4.893e-18 m²/W
+  assert.ok(Math.abs(fibre.collapse_power_W / ((0.149 * 6.3e-6 ** 2) / (2.75 * 4.893e-18)) - 1) < 0.02);
+  const strong = (await call("analyse_scales", { request: request(2.29e6) })).structuredContent as { scales: { high_power_warning?: string } };
+  assert.match(strong.scales.high_power_warning ?? "", /self-focusing/);
+});
+
 test("Continuum MCP: validation cases of its SPEC §3 pass in the vendored build", async () => {
   const report = await call("get_validation_report", { cases: ["3.1", "3.7"] });
   assert.notEqual(report.isError, true, report.content[0].text);
