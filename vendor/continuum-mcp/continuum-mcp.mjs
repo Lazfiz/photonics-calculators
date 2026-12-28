@@ -899,6 +899,31 @@ function besselKScaled(nu, x) {
   }
   return h2 * sum;
 }
+function besselKScaled01(x) {
+  if (Number.isNaN(x) || x < 0) return [NaN, NaN];
+  if (x === 0) return [Infinity, Infinity];
+  if (x === Infinity) return [0, 0];
+  const h2 = Math.min(0.05, 0.5 / Math.sqrt(x));
+  let s0 = 0.5;
+  let s1 = 0.5;
+  for (let k = 1; k < 2e4; k++) {
+    const ch = Math.cosh(k * h2);
+    const e = Math.exp(-x * (ch - 1));
+    s0 += e;
+    s1 += e * ch;
+    if (e * ch <= 1e-17 * s1 && x * ch > 2) break;
+  }
+  return [h2 * s0, h2 * s1];
+}
+var GL8_X = [0.1834346424956498, 0.525532409916329, 0.7966664774136267, 0.9602898564975363];
+var GL8_W = [0.362683783378362, 0.3137066458778873, 0.2223810344533745, 0.1012285362903763];
+function integrateGaussLegendre8(f, a, b) {
+  const mid = (a + b) / 2;
+  const half = (b - a) / 2;
+  let sum = 0;
+  for (let i = 0; i < 4; i++) sum += GL8_W[i] * (f(mid - half * GL8_X[i]) + f(mid + half * GL8_X[i]));
+  return sum * half;
+}
 
 // ../../vendor/pc/src/physics/fiber-optics/macro-bending-loss.ts
 var LP11_CUTOFF_V = 2.404825557695773;
@@ -1106,10 +1131,17 @@ function sellmeierCurve(model, omega0) {
   return curveFromBeta(betaFromIndex((l) => refractiveIndex(model, l)), omega0, valid);
 }
 function stepIndexIndex(p) {
-  const n2a = refractiveIndex(p.cladding, p.naWavelength);
-  const dn = Math.sqrt(n2a * n2a + p.na * p.na) - n2a;
+  let coreIndex;
+  if (p.core) {
+    const glass = p.core;
+    coreIndex = (l) => refractiveIndex(glass, l);
+  } else {
+    const n2a = refractiveIndex(p.cladding, p.naWavelength);
+    const dn = Math.sqrt(n2a * n2a + p.na * p.na) - n2a;
+    coreIndex = (_, n2) => n2 + dn;
+  }
   return (l) => {
-    const n2 = refractiveIndex(p.cladding, l), n1 = n2 + dn;
+    const n2 = refractiveIndex(p.cladding, l), n1 = coreIndex(l, n2);
     const na = Math.sqrt(n1 * n1 - n2 * n2);
     const V = 2 * Math.PI * p.coreRadius * na / l;
     const m = lp01(V);
@@ -1118,8 +1150,24 @@ function stepIndexIndex(p) {
     return Math.sqrt(n2 * n2 + b * (n1 * n1 - n2 * n2));
   };
 }
+function lp01Area(V) {
+  const { U, W } = lp01(V);
+  if (!Number.isFinite(W) || !(W > 0)) return NaN;
+  const j0 = besselJ(0, U), j1 = besselJ(1, U), [k0, k1] = besselKScaled01(W);
+  const square = ((j1 / j0) ** 2 + (k1 / k0) ** 2) / 2;
+  let fourth = integrateGaussLegendre8((x) => (besselJ(0, U * x) / j0) ** 4 * x, 0, 1);
+  const step = 2.25 / W;
+  for (let i = 0; i < 4; i++) {
+    fourth += integrateGaussLegendre8((x) => (besselKScaled01(W * x)[0] / k0 * Math.exp(-W * (x - 1))) ** 4 * x, 1 + i * step, 1 + (i + 1) * step);
+  }
+  return 2 * Math.PI * square * square / fourth;
+}
 function stepIndexEffectiveArea(p, lambdaM) {
   const n2 = refractiveIndex(p.cladding, lambdaM);
+  if (p.core) {
+    const n12 = refractiveIndex(p.core, lambdaM);
+    return lp01Area(2 * Math.PI * p.coreRadius * Math.sqrt(n12 * n12 - n2 * n2) / lambdaM) * p.coreRadius * p.coreRadius;
+  }
   const n2a = refractiveIndex(p.cladding, p.naWavelength);
   const n1 = n2 + Math.sqrt(n2a * n2a + p.na * p.na) - n2a;
   const fibre = { a: p.coreRadius, n1, NA: Math.sqrt(n1 * n1 - n2 * n2) }, w = petermannIIRadius(fibre, lambdaM, lp01(vNumber(fibre, lambdaM)));
@@ -1127,7 +1175,7 @@ function stepIndexEffectiveArea(p, lambdaM) {
 }
 var stepIndexBetas = [];
 function stepIndexBeta(p) {
-  const key = JSON.stringify([p.coreRadius, p.na, p.naWavelength, p.cladding]);
+  const key = JSON.stringify([p.coreRadius, p.cladding, p.core ?? [p.na, p.naWavelength]]);
   const old = stepIndexBetas.find((x) => x.key === key);
   if (old) return old.beta;
   const solve = betaFromIndex(stepIndexIndex(p)), known = /* @__PURE__ */ new Map();
@@ -1145,7 +1193,7 @@ function stepIndexBeta(p) {
   return beta;
 }
 function stepIndexCurve(p, omega0, validNm) {
-  const range = validNm ?? [p.cladding.range[0] * 1e9, p.cladding.range[1] * 1e9];
+  const range = validNm ?? [Math.max(p.cladding.range[0], p.core?.range[0] ?? 0) * 1e9, Math.min(p.cladding.range[1], p.core?.range[1] ?? Infinity) * 1e9];
   return curveFromBeta(stepIndexBeta(p), omega0, [nmToOmega(range[1]), nmToOmega(range[0])]);
 }
 function pcfCurve(pitch, dOverPitch, omega0) {
@@ -2671,8 +2719,13 @@ function validateFibreRecord(x, materials = {}) {
         break;
       case "step_index":
         if (!isPos(d.core_radius_um)) e.push("dispersion.core_radius_um: positive");
-        if (!(isPos(d.na) && d.na < 1)) e.push("dispersion.na: 0 < NA < 1");
-        if (!isPos(d.na_wavelength_nm)) e.push("dispersion.na_wavelength_nm: positive");
+        if (d.core !== void 0) {
+          if (typeof d.core !== "string" || !(d.core in materials)) e.push("dispersion.core: a known material");
+          if (d.na !== void 0 || d.na_wavelength_nm !== void 0) e.push("dispersion.na: left out when the core has its own glass");
+        } else {
+          if (!(isPos(d.na) && d.na < 1)) e.push("dispersion.na: 0 < NA < 1");
+          if (!isPos(d.na_wavelength_nm)) e.push("dispersion.na_wavelength_nm: positive");
+        }
         if (typeof d.cladding !== "string" || !(d.cladding in materials)) e.push("dispersion.cladding: a known material");
         break;
       case "pcf_saitoh_koshiba":
@@ -2721,7 +2774,9 @@ function openSources(r) {
 function sellmeierOf(id, materials) {
   const m = materials[id];
   if (!m) throw new RangeError(`unknown material ${id}`);
-  return MATERIALS[m.sellmeier].model;
+  if (typeof m.sellmeier === "string") return MATERIALS[m.sellmeier].model;
+  const { a0, terms: terms2 } = m.sellmeier, [lo, hi] = m.index_range_nm;
+  return { A: 1 + a0, B: terms2.map((t) => t.a), C: terms2.map((t) => t.wavelength_um ** 2), range: [lo * 1e-9, hi * 1e-9] };
 }
 function rangeOf(c2) {
   const nm3 = (w) => 2 * Math.PI * C_NM_PS / w;
@@ -2756,11 +2811,15 @@ function resolveFibre(record, materials, pumpNm) {
       }
       break;
     }
-    case "sellmeier":
-      curve = sellmeierCurve(sellmeierOf(d.material, materials), w0);
+    case "sellmeier": {
+      const glass = sellmeierOf(d.material, materials);
+      curve = sellmeierCurve(glass, w0);
+      neffModel = (l) => refractiveIndex(glass, l);
       break;
+    }
     case "step_index": {
-      const siParams = { coreRadius: d.core_radius_um * 1e-6, na: d.na, naWavelength: d.na_wavelength_nm * 1e-9, cladding: sellmeierOf(d.cladding, materials) };
+      const size = { coreRadius: d.core_radius_um * 1e-6, cladding: sellmeierOf(d.cladding, materials) };
+      const siParams = d.core !== void 0 ? { ...size, core: sellmeierOf(d.core, materials) } : { ...size, na: d.na, naWavelength: d.na_wavelength_nm * 1e-9 };
       curve = stepIndexCurve(siParams, w0, d.valid_range_nm);
       const p = siParams;
       aeffModel = (l) => stepIndexEffectiveArea(p, l);
@@ -2785,10 +2844,10 @@ function resolveFibre(record, materials, pumpNm) {
     range = [Math.max(range[0], d.valid_range_nm[0]), Math.min(range[1], d.valid_range_nm[1])];
     curve = { ...curve, validOmega: [omegaFromWavelengthNm(range[1]), omegaFromWavelengthNm(range[0])] };
   }
-  const glass = d.type === "sellmeier" ? d.material : d.type === "step_index" ? d.cladding : d.type === "pcf_saitoh_koshiba" ? "fused-silica" : null;
-  const measured = glass !== null ? materials[glass]?.index_range_nm : void 0;
+  const glasses = d.type === "sellmeier" ? [d.material] : d.type === "step_index" ? [d.cladding, ...d.core !== void 0 ? [d.core] : []] : d.type === "pcf_saitoh_koshiba" ? ["fused-silica"] : [];
+  const measured = glasses.map((g) => materials[g]?.index_range_nm).filter((r2) => r2 !== void 0);
   const fitEnd = d.type === "pcf_saitoh_koshiba" ? pcfFitEndNm(d.pitch_um * 1e-6, d.d_over_pitch) : Infinity;
-  const supported = [Math.max(range[0], measured?.[0] ?? 0), Math.min(range[1], measured?.[1] ?? Infinity, fitEnd)];
+  const supported = [Math.max(range[0], ...measured.map((r2) => r2[0])), Math.min(range[1], ...measured.map((r2) => r2[1]), fitEnd)];
   const nl = record.nonlinearity;
   let gamma;
   if ("gamma_per_W_m" in nl) gamma = nl.gamma_per_W_m;
@@ -2799,6 +2858,8 @@ function resolveFibre(record, materials, pumpNm) {
   if (!(gamma >= 0 && Number.isFinite(gamma))) throw new RangeError(`fibre ${record.id}: \u03B3 is not defined at ${pumpNm} nm`);
   const r = record.raman;
   const raman = r === null ? null : typeof r === "string" ? r : "gain_bands" in r ? { kind: "bands", fR: r.fR, bands: r.gain_bands.map((b) => ({ shiftTHz: b.shift_THz, widthTHz: b.width_THz, gain: b.gain })) } : { kind: "oscillator", fR: r.fR, tau1: r.tau1_fs * 1e-3, tau2: r.tau2_fs * 1e-3 };
+  const nPump = neffModel?.(pumpNm * 1e-9) ?? NaN;
+  const collapsePowerW = "n2_m2_per_W" in nl && nPump > 0 ? 0.149 * (pumpNm * 1e-9) ** 2 / (nPump * nl.n2_m2_per_W) : null;
   const mode = "n2_m2_per_W" in nl && nl.aeff_um2 === "from_model" && aeffModel && neffModel ? { neff: neffModel, aeff: aeffModel, n2: nl.n2_m2_per_W, validNm: range } : null;
   return {
     record,
@@ -2809,6 +2870,7 @@ function resolveFibre(record, materials, pumpNm) {
     alphaPerM: record.loss_dB_per_km * Math.LN10 / 10 / 1e3,
     validRangeNm: supported,
     verified: isVerified(record),
+    collapsePowerW,
     mode
   };
 }
@@ -3910,18 +3972,28 @@ function applyParams(record, r) {
     }
     if (d.type === "step_index") {
       if (prm.core_radius_um) d.core_radius_um = prm.core_radius_um;
-      if (prm.na) d.na = prm.na;
+      if (prm.na && d.core === void 0) d.na = prm.na;
     }
     out = { ...record, dispersion: d };
   }
   if (r.fibre.raman) out = { ...out, raman: r.fibre.raman === "none" ? null : r.fibre.raman };
   return out;
 }
-var GEOMETRY = { pcf_saitoh_koshiba: ["pitch_um", "d_over_pitch"], step_index: ["core_radius_um", "na"] };
+function geometryOf(d) {
+  if (d.type === "pcf_saitoh_koshiba") return ["pitch_um", "d_over_pitch"];
+  if (d.type === "step_index") return d.core !== void 0 ? ["core_radius_um"] : ["core_radius_um", "na"];
+  return [];
+}
 function unusedGeometry(record, r) {
-  const own = GEOMETRY[record.dispersion.type] ?? [], unused = Object.keys(r.fibre.params ?? {}).filter((k) => !own.includes(k));
+  const own = geometryOf(record.dispersion), unused = Object.keys(r.fibre.params ?? {}).filter((k) => !own.includes(k));
   if (!unused.length) return null;
   return `${unused.map((k) => `fibre.params.${k}`).join(" and ")} ${unused.length > 1 ? "have" : "has"} no effect on ${record.id}: ${own.length ? `its geometry is ${own.join(" and ")}` : "it is not given by a geometry"}`;
+}
+function collapseWarning(fibre, scales) {
+  const limit = fibre.collapsePowerW, p = scales.peakPowerW;
+  if (limit === null || !(p > limit)) return null;
+  const show = (w) => w >= 995e3 ? `${Number((w / 1e6).toPrecision(2))} MW` : `${Number((w / 1e3).toPrecision(2))} kW`;
+  return `High power: the pulse's peak, ${show(p)}, is above about ${show(limit)}, where a beam in this glass is expected to collapse by self-focusing (an estimate, 0.149 \u03BB\xB2/(n\xB7n2)). The model keeps the light in one mode and leaves this out, so do not rely on this run's spectrum.`;
 }
 function aeffRefusal(fibre, r) {
   const { aeff_dispersion: on, shock_time_fs: st } = r.fibre, id = fibre.record.id;
@@ -4551,8 +4623,8 @@ function resampleSpectrum(axis, re, im, out) {
 var FIBRE_DISPLAY_NM = [250, 5e3];
 var SLAB_DISPLAY_NM = [340, 12e3];
 function displayRangeNm(bandNm, validRangeNm, limitsNm = FIBRE_DISPLAY_NM) {
-  const lo = Math.max(limitsNm[0], bandNm[0] * 0.9), hi = Math.min(limitsNm[1], bandNm[1] * 1.08);
-  void validRangeNm;
+  const end = validRangeNm[1], reach = limitsNm === FIBRE_DISPLAY_NM && Number.isFinite(end) && end > limitsNm[1] ? 1.1 * end : limitsNm[1];
+  const lo = Math.max(limitsNm[0], bandNm[0] * 0.9), hi = Math.min(reach, bandNm[1] * 1.08);
   return [Math.floor(lo / 10) * 10, Math.ceil(hi / 10) * 10];
 }
 function resampleWeighted(axis, values, weights, out) {
@@ -4736,6 +4808,35 @@ var as2s3_default = {
     { citation: "W. S. Rodney, I. H. Malitson and T. A. King, J. Opt. Soc. Am. 48, 633 (1958)", doi: "10.1364/JOSA.48.000633", what_it_supports: "Sellmeier formula, 0.57 to 11.8 \xB5m (as transcribed in photonics-calculators sellmeier-data.ts, with this DOI)", verified: false, checked_on: null },
     { citation: "SPEC \xA74.5 (no citation given there; marked verify)", what_it_supports: "n2 \u2248 3e-18 m\xB2/W; Raman fR \u2248 0.1, \u03C41 = 15.2 fs, \u03C42 = 230.5 fs", verified: false, checked_on: null },
     { citation: "Continuum source check, docs/source-check-constants.md, rows 7 and 8", what_it_supports: "n2 and the Raman values: printed in papers that take them from elsewhere; n2 ranges from 1.5e-18 to about 6e-18 m\xB2/W between papers", verified: false, checked_on: null }
+  ]
+};
+
+// ../../data/materials/as40se60.json
+var as40se60_default = {
+  id: "as40se60",
+  name: "Arsenic selenide glass (As\u2084\u2080Se\u2086\u2080, or As\u2082Se\u2083)",
+  sellmeier: { a0: 3.3344, terms: [{ a: 3.3105, wavelength_um: 0.43834 }, { a: 0.89672, wavelength_um: 41.395 }] },
+  index_range_nm: [700, 3e4],
+  n2_m2_per_W: 11e-18,
+  raman: { fR: 0.1, tau1_fs: 23.1, tau2_fs: 195 },
+  sources: [
+    { citation: "H. G. Dantanarayana et al., Opt. Mater. Express 4, 1444 (2014)", doi: "10.1364/OME.4.001444", what_it_supports: "the index: Eq. (4) and Table 1, Sellmeier II (1,1), within 0.1 % over the glass's transparent window, about 0.7 to 30 \xB5m (section 4.1)", verified: true, checked_on: "2026-12-27" },
+    { citation: "SPEC \xA74.5; docs/as2se3-and-hnlf-2026-12-27.md", what_it_supports: "n2 = 1.1e-17 m\xB2/W, the top of the range measured near 1.5 \xB5m, known to a factor of about two", verified: false, checked_on: null },
+    { citation: "B. Ung and M. Skorobogatiy, Opt. Express 18, 8647 (2010)", doi: "10.1364/OE.18.008647", what_it_supports: "Raman \u03C41 = 23.1 fs, \u03C42 = 195 fs; fR = 0.1, which they quote from Hu et al. (2008), not opened (their own is 0.115)", verified: false, checked_on: null }
+  ]
+};
+
+// ../../data/materials/ge10as23se67.json
+var ge10as23se67_default = {
+  id: "ge10as23se67",
+  name: "Germanium arsenic selenide glass (Ge\u2081\u2080As\u2082\u2083.\u2084Se\u2086\u2086.\u2086)",
+  sellmeier: { a0: 2.7742, terms: [{ a: 2.8928, wavelength_um: 0.4047 }, { a: 0.73204, wavelength_um: 38.537 }] },
+  index_range_nm: [700, 3e4],
+  n2_m2_per_W: null,
+  raman: null,
+  sources: [
+    { citation: "H. G. Dantanarayana et al., Opt. Mater. Express 4, 1444 (2014)", doi: "10.1364/OME.4.001444", what_it_supports: "the index: Eq. (4) and Table 1, Sellmeier II (1,1), within 0.1 % over the glass's transparent window, about 0.7 to 30 \xB5m (section 4.1)", verified: true, checked_on: "2026-12-27" },
+    { citation: "none read", what_it_supports: "n2 and the Raman response: no source has been read, so none is given; this glass is used as a cladding only", verified: false, checked_on: null }
   ]
 };
 
@@ -4948,6 +5049,25 @@ var generic_zblan_step_index_default = {
     { citation: "Continuum source check, docs/source-check-constants.md, row 5", what_it_supports: "n2 = 2.1e-20 m\xB2/W: printed in papers that take it from elsewhere; others use 2.55e-20 and 2.93e-20", verified: false, checked_on: null },
     { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value", verified: false, assumption: true, checked_on: null },
     { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "no Raman until Agger et al. 2012 was read; added after that, on the owner's word of 26 Dec 2026", verified: false, checked_on: null }
+  ]
+};
+
+// ../../data/fibres/chalcogenide-step-index.json
+var chalcogenide_step_index_default = {
+  id: "chalcogenide-step-index",
+  name: "Chalcogenide step-index fibre (As\u2084\u2080Se\u2086\u2080 core)",
+  kind: "chalcogenide",
+  description: "The mid-infrared fibre of Petersen et al. (2014): an As\u2084\u2080Se\u2086\u2080 core about 16 \xB5m across in Ge\u2081\u2080As\u2082\u2083.\u2084Se\u2086\u2086.\u2086, NA about 1, zero dispersion near 5.8 \xB5m. The index of both glasses is the formula of Dantanarayana et al. (2014). The LP01 mode is the weak-guidance one, though the NA is large: its zero dispersion is 0.05 \xB5m above an exact solution's. Use it below about 0.4 MW at 6.3 \xB5m: above that a beam is expected to collapse by self-focusing, which this model leaves out, so the paper's 2.29 MW run is not reproduced. Loss is set to 0, an assumption: the real fibre has absorption peaks at 2.9, 4.6 and 6.3 \xB5m and absorbs strongly past 12 \xB5m, which a run can take from a loss table. The stated range ends at 13.3 \xB5m, the longest wavelength the paper saw leave the fibre. Two-photon absorption, below about 1.4 \xB5m, is left out too.",
+  dispersion: { type: "step_index", core_radius_um: 8, core: "as40se60", cladding: "ge10as23se67", valid_range_nm: [700, 13300] },
+  nonlinearity: { n2_m2_per_W: 4893e-21, aeff_um2: "from_model" },
+  raman: { fR: 0.1, tau1_fs: 23.1, tau2_fs: 195 },
+  loss_dB_per_km: 0,
+  sources: [
+    { citation: "C. R. Petersen et al., Nat. Photonics 8, 830 (2014)", doi: "10.1038/nphoton.2014.213", what_it_supports: "the two glasses, a core of 15.67 by 16.48 \xB5m (p. 2), n2 = 4.893e-18 m\xB2/W (p. 3); their D = 3.24 ps/(nm\xB7km) and \u03B3 = 0.04 /(W\xB7m) at 6.3 \xB5m and zero dispersion at 5.83 \xB5m, which this record gives as 3.21, 0.0398 and 5.80", verified: true, checked_on: "2026-12-27" },
+    { citation: "H. G. Dantanarayana et al., Opt. Mater. Express 4, 1444 (2014)", doi: "10.1364/OME.4.001444", what_it_supports: "the index of both glasses (the material records)", verified: true, checked_on: "2026-12-27" },
+    { citation: "LP01 eigenvalue equation, weak guidance (textbook; solved by photonics-calculators macro-bending-loss.ts lp01Mode)", what_it_supports: "n_eff(\u03BB) from V; effective area (\u222B\u03C8\xB2dA)\xB2/\u222B\u03C8\u2074dA of the same mode. NA is about 1, so the mode is approximate", verified: false, checked_on: null },
+    { citation: "B. Ung and M. Skorobogatiy, Opt. Express 18, 8647 (2010)", doi: "10.1364/OE.18.008647", what_it_supports: "Raman \u03C41 = 23.1 fs, \u03C42 = 195 fs for As\u2082Se\u2083; fR = 0.1, which they quote from Hu et al. (2008), not opened (their own is 0.115)", verified: false, checked_on: null },
+    { citation: "Continuum, 27 Dec 2026 (assumption)", what_it_supports: "a round core of radius 8 \xB5m for the paper's slightly oval one; loss 0; one fixed mode, though the fibre guides several; valid_range_nm 700 to 13300 nm, inside the glasses' formulas, which reach 30 \xB5m", verified: false, assumption: true, checked_on: null }
   ]
 };
 
@@ -5738,10 +5858,11 @@ var PRESETS = [
     parameters: [
       { name: "Pulse and length", value: "6.3 \xB5m, about 100 fs, 2.29 MW in the fibre, 85 mm", status: "verified", note: "pp. 2 and 3; read 2026-12-27" },
       { name: "Fibre", value: "As\u2084\u2080Se\u2086\u2080 core about 16 \xB5m wide in Ge\u2081\u2080As\u2082\u2083.\u2084Se\u2086\u2086.\u2086, NA close to 1, \u03B3 = 0.04 /(W\xB7m)", status: "verified", note: "pp. 2 and 3; n2 = 4.893e-18 m\xB2/W; zero dispersion at 5.83 \xB5m" },
-      { name: "Index of the two glasses", value: "only as curves (Fig. 1a)", status: "missing", note: "a formula or a table is needed" }
+      { name: "Index of the two glasses", value: "Dantanarayana et al., Opt. Mater. Express 4, 1444 (2014), Table 1", status: "verified", note: "read 2026-12-27; the chalcogenide fibre record has both glasses, and its own pulse runs" },
+      { name: "What limits the light at 2.29 MW", value: "not modelled", status: "missing", note: "about five times the 0.44 MW at which we estimate a beam collapses in this glass; the fibre also guides many modes and absorbs two photons at once below about 1.4 \xB5m. Our single-mode trial spread to 0.9 \xB5m, where the paper stops at 1.4" }
     ],
     request: null,
-    missing: "the index of the two glasses, which the paper shows only as curves"
+    missing: "at the paper's 2.29 MW the beam is expected to collapse, which a single-mode model leaves out; the fibre itself is in the database for weaker pulses"
   },
   {
     id: "zblan",
@@ -5796,6 +5917,8 @@ var MATERIAL_RECORDS = {
   [fused_silica_default.id]: fused_silica_default,
   [zblan_default.id]: zblan_default,
   [as2s3_default.id]: as2s3_default,
+  [as40se60_default.id]: as40se60_default,
+  [ge10as23se67_default.id]: ge10as23se67_default,
   [silicon_default.id]: silicon_default
 };
 var FIBRE_RECORDS = [
@@ -5806,6 +5929,7 @@ var FIBRE_RECORDS = [
   generic_step_index_default,
   large_core_silica_default,
   generic_zblan_step_index_default,
+  chalcogenide_step_index_default,
   ideal_kerr_fibre_default
 ];
 var CRYSTAL_RECORDS = [gallium_phosphide_default, synthetic_chi2_crystal_default];
@@ -6534,6 +6658,10 @@ function runWithPeaks(setup, deadline, extra) {
   return { run, peaks };
 }
 var inputPhase = (r) => r.pulse.measured?.phase_assumed ? { input_phase: "not measured: taken as flat" } : {};
+var highPower = ({ fibre, scales }) => {
+  const w = "collapsePowerW" in fibre ? collapseWarning(fibre, scales) : null;
+  return w ? { high_power_warning: w } : {};
+};
 var runIdOf = (r) => `run1.${encodeRequest(r)}`;
 function requestOfRunId(id) {
   if (typeof id !== "string" || !id.startsWith("run1.")) throw new InputError('run_id must be a run_id returned by run_simulation ("run1.\u2026").');
@@ -6630,7 +6758,7 @@ var getFibre = {
     properties: {
       id: { type: "string", description: "A fibre id from list_fibres." },
       wavelength_m: { type: "number", description: "Pump wavelength, m 2e-7 to 2e-5 (default: the record's reference wavelength, or 1550 nm; for a crystal without one, the middle of its range)." },
-      params: { type: "object", description: "Geometry overrides for model records: pitch_um, d_over_pitch (PCF); core_radius_um, na (step-index)." }
+      params: { type: "object", description: "Geometry overrides for model records: pitch_um, d_over_pitch (PCF); core_radius_um, na (step-index; no na where the core has a glass of its own, as in chalcogenide-step-index)." }
     },
     required: ["id"]
   },
@@ -6680,6 +6808,7 @@ var getFibre = {
       zero_dispersion_nm: zeroDispersionWavelengthsNm(f.curve).map((x) => sig(x, 6)),
       frequency_dependent_aeff_available: !!f.mode,
       aeff_fit_end_nm: fitEnd ? sig(fitEnd, 6) : null,
+      collapse_power_W: f.collapsePowerW === null ? null : sig(f.collapsePowerW, 2),
       dispersion_curve: curve,
       sources: rec.sources.map((s, i) => ({ ...s, doi_check: s.doi ? checks[`fibres/${rec.id}#${i}`]?.status ?? "not checked" : null })),
       sources_verified: f.verified,
@@ -6798,7 +6927,8 @@ var analyseScalesTool = {
         mi_frequency_THz: s.miFrequencyTHz === null ? null : sig(s.miFrequencyTHz, 5),
         mi_gain_per_m: s.miGainPerM === null ? null : sig(s.miGainPerM, 5),
         zero_dispersion_nm: zeroDispersionWavelengthsNm(fibre.curve).map((x) => sig(x, 6)),
-        regime: s.regime
+        regime: s.regime,
+        ...slab ? {} : highPower({ fibre, scales: s })
       },
       suggested_grid: {
         n: choice2.n,
@@ -6840,6 +6970,7 @@ var runSimulation = {
       },
       ...run.request.noise?.power_rms_percent ? { pump_power_factor: sig(powerFactor(run.request.noise.seed, run.request.noise.power_rms_percent / 100), 6) } : {},
       ...inputPhase(run.request),
+      ...highPower(run.setup),
       metrics: metricsOf(run, peaks),
       output_spectrum: { unit: "dB of its peak, per unit wavelength", ...spectrumOut(grid, run.result.output, rangeOf2(run), points) },
       trust: trustOut(run.trust),
@@ -7089,6 +7220,7 @@ var runEnsemble = {
       trust: { worst, per_realisation: flags },
       model_limit: "One polarisation is modelled. In fibre that does not hold the polarisation, the real light can be less coherent than this.",
       ...inputPhase(base),
+      ...highPower(setup),
       ensemble_hash: sha256Float64(acc.sumRe, acc.sumIm),
       permalink: link,
       ...m === APP_REALISATIONS ? {} : { permalink_note: `The app opens with ${APP_REALISATIONS} realisations: set ${m} realisations there for this ensemble.` }
@@ -7183,7 +7315,7 @@ var sweepTool = {
         steps: m.steps
       };
       const share = metric === "soliton_centre_nm" ? { soliton_red_share: m.solitons[0]?.red_share ?? null } : {};
-      return { [parameter]: values[i], [metric]: value[metric], ...share, trust: run.trust.worst, grid_n: run.setup.grid.n, permalink: permalink(r) };
+      return { [parameter]: values[i], [metric]: value[metric], ...share, trust: run.trust.worst, ...highPower(run.setup), grid_n: run.setup.grid.n, permalink: permalink(r) };
     });
     return { request: base, ...inputPhase(base), parameter, metric, kernel: getKernel().name, seconds: sig((Date.now() - t0) / 1e3, 3), table: rows };
   })
