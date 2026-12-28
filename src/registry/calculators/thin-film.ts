@@ -288,8 +288,16 @@ export const thinFilm: CalculatorEntry[] = [
     description: "Thermal emittance of a coated opaque surface from Kirchhoff's law: low-e metal films and overcoats, Planck-weighted over a band at any temperature.",
     lede: "Kirchhoff's law: a surface emits as well as it absorbs. On an opaque substrate the absorptance is 1 − R, so a coating that reflects the thermal infrared, such as a thin metal film, lowers the emittance.",
     tier: "textbook",
-    modelNote: "Normal emittance 1 − R of a coated opaque substrate (transfer matrix), Planck-weighted over the band. Ag: Yang et al. 2015 data; Al, Cr: Rakić LD; lossless overcoat. Hemispherical ε differs.",
-    references: [yangAg, rakic, macleod("ch. 2 (absorbing layers)")],
+    modelNote: "Normal emittance 1 − R of a coated opaque substrate (transfer matrix), Planck-weighted over the band. Ag: Yang et al. 2015 data; Al, Cr: Rakić LD; lossless overcoat. Real films emit more: 0.025 to 0.031 in the infrared for 24 nm of sputtered silver, 0.016 here. Hemispherical ε differs.",
+    references: [
+      yangAg,
+      rakic,
+      macleod("ch. 2 (absorbing layers)"),
+      {
+        citation: "Campos C., Herguedas N., Carretero E. (2023). Optimizing sputter deposition conditions of silver thin films used in low-emissivity coatings in an in-line deposition system. Coatings 13, 1556. Table 2, emittance of 24 nm of silver.",
+        url: "https://doi.org/10.3390/coatings13091556",
+      },
+    ],
   },
   {
     slug: "enhanced-aluminum",
