@@ -8,6 +8,8 @@ import { multipleWavelengthExposure } from "../src/physics/laser-safety/multiple
 import { biaxialIndices } from "../src/physics/materials/biaxial-data";
 import { KERR_MEDIA, kerrValuesAt } from "../src/physics/materials/kerr-index";
 import { SHG_CRYSTALS } from "../src/physics/materials/nonlinear-crystals";
+import { crystalIndices } from "../src/physics/materials/uniaxial-data";
+import { heatMirrorCoating, paneResponse } from "../src/physics/thin-film/low-emissivity";
 import { findSchema } from "../src/schemas";
 import { parseInputs, runSchema } from "../src/schemas/run";
 
@@ -1682,4 +1684,184 @@ test("dispersion of a G.655.D fibre: Zakrzewski 2021, eq. (2), against the typic
 test("accumulated dispersion 15 nm from the zero of a dispersion-shifted fibre: Mechels et al. 1997, 10.5 ps/nm", () => {
   // J. Res. Natl. Inst. Stand. Technol. 102, https://doi.org/10.6028/jres.102.023: typical slope 0.070 ps/(nm²·km), 10 km.
   near(run("/fiber-optics/nonzero-dispersion", { wavelength: 1565, dispAt1550: 0, dispSlope: 0.07, length: 10 }).totalDispersion, 10.5, 1e-6, "ps/nm");
+});
+
+/** Every ratio site/printed lies between lo and hi, and the extremes are reached to 3 %. */
+function ratios(pairs: [number, number][], lo: number, hi: number, label: string) {
+  const r = pairs.map(([site, printed]) => site / printed);
+  near(Math.min(...r), lo, 0.03 * lo, `${label}, lowest ratio`);
+  near(Math.max(...r), hi, 0.03 * hi, `${label}, highest ratio`);
+}
+
+test("bend loss of SMF-28 and of a 25 µm core: Schermer and Cole 2007, Figs. 7 and 8, measured", () => {
+  // Core radius 4.1 µm, NA 0.117 (p. 902 and Appendix B). Bend radius in mm, dB/m read from the plot to about 5 %.
+  const smf: [number, [number, number][]][] = [
+    [1320, [[5, 275], [7.5, 13.2], [8.73, 3.53], [10, 2.62], [11.24, 0.25]]],
+    [1550, [[6.26, 509], [7.5, 89.8], [8.74, 43.4], [10, 30.1], [11.23, 24.4], [12.5, 3.42], [13.74, 1.54], [15, 1], [17.5, 0.121]]],
+  ];
+  const site = (wavelength: number, bendRadius: number) =>
+    run("/fiber-optics/macro-bending-loss", { bendRadius, wavelength, coreRadius: 4.1, coreNA: 0.117, coreIndex: 1.4489 });
+  near(site(1320, 10).V, 2.28, 0.005, "V at 1320 nm");
+  near(site(1550, 10).V, 1.94, 0.005, "V at 1550 nm");
+  // Too high by up to 2 times at 1320 nm and 4 times at 1550 nm.
+  const pairs = smf.map(([wavelength, points]) => points.map(([R, dB]): [number, number] => [site(wavelength, R).dBPerMetre, dB]));
+  ratios(pairs[0], 0.6, 1.98, "1320 nm");
+  ratios(pairs[1], 1.1, 4.2, "1550 nm");
+  // The other page gives the loss of one turn of the same fibre.
+  for (const [wavelength, points] of smf) for (const [radius] of points) {
+    const turn = run("/fiber-optics/bend-insensitive", { radius, wavelength, designRadius: 4.1, designNA: 0.117, coreIndex: 1.4489 });
+    near(turn.designLoss / (2 * Math.PI * radius * 1e-3) / site(wavelength, radius).dBPerMetre, 1, 1e-9, `${wavelength} nm, ${radius} mm`);
+  }
+  // LP01 of a 12.5 µm core, cladding index 1.46, NA 0.06: V is 7.44 and 5.67. The paper finds the same excess for this formula.
+  const thick = (wavelength: number, bendRadius: number) =>
+    run("/fiber-optics/macro-bending-loss", { bendRadius, wavelength, coreRadius: 12.5, coreNA: 0.06, coreIndex: Math.hypot(1.46, 0.06) });
+  near(thick(633, 16).V, 7.44, 0.01, "V at 633 nm");
+  near(thick(830, 16).V, 5.67, 0.01, "V at 830 nm");
+  ratios([[thick(633, 12.7).dBPerMetre, 101], [thick(633, 16).dBPerMetre, 25.6], [thick(633, 19.05).dBPerMetre, 2.11],
+    [thick(830, 16).dBPerMetre, 182], [thick(830, 19.06).dBPerMetre, 43.6]], 9.4, 183, "25 µm core");
+});
+
+test("mode-field diameter of SMF-28: Schermer and Cole 2007, Table I, for three numerical apertures", () => {
+  const rows: [number, number, number, number][] = [[0.117, 1250, 9.29, 10.66], [0.123, 1320, 8.98, 10.2], [0.128, 1370, 8.75, 9.86]];
+  for (const [na, cutoff, at1310, at1550] of rows) {
+    const mode = (wavelength: number) => run("/fiber-optics/mode-field-diameter", { wavelength, coreRadius: 4.1, na });
+    near(mode(1310).cutoff, cutoff, 5, `cutoff at NA ${na}, nm`);
+    near(mode(1310).mfdFit, at1310, 0.01, `1310 nm, NA ${na}, µm`);
+    near(mode(1550).mfdFit, at1550, 0.01, `1550 nm, NA ${na}, µm`);
+  }
+});
+
+test("fused bundles of 3 to 19 pump fibres: Kosterin et al. 2004, pp. 3894 and 3898", () => {
+  // 105/125 µm fibres of NA 0.22 into a 105 µm core. Printed taper ratios R, waist over bundle.
+  const bundle = (numPumpPorts: number) =>
+    run("/fiber-optics/pump-combiner", { numPumpPorts, pumpCore: 105, pumpClad: 125, pumpNA: 0.22, outputDiameter: 105, outputNA: 0.22, signalPort: "no" });
+  // Printed: the glass area is kept when the bundle fuses to a round rod. Here: full hexagonal rings, corner to corner.
+  const rows: [number, number, number][] = [[3, 0.49, 0.28], [4, 0.42, 0.28], [7, 0.317, 0.28], [19, 0.193, 0.168]];
+  for (const [n, printed, site] of rows) {
+    near(105 / (125 * Math.sqrt(n)), printed, 0.006, `${n} fibres, area rule`);
+    near(1 / bundle(n).taperRatio, site, 1e-9, `${n} fibres, site`);
+  }
+  // Sources that fill the fibre: 0.06 of each of 19 gets through, about one source in all.
+  near(19 * 0.06, bundle(19).maxPorts, 0.15, "sources that fit");
+});
+
+test("polarization-mode dispersion of a wound fibre: Poole 1989, Fig. 3, measured at 1.05 to 5.5 km", () => {
+  // Beat term 2.6 ps/km and coupling 3.3 per metre on the 15 cm spool give 2.6·√(2/(π·3.3 per metre)) = 0.0361 ps/√km.
+  const pmdCoeff = 2.6 * Math.sqrt(2 / (Math.PI * 3300));
+  near(pmdCoeff, 0.0361, 1e-4, "ps/√km");
+  const rows: [number, number, number][] = [[1.05, 0.037, 0.002], [3.39, 0.083, 0.018], [5.5, 0.091, 0.008]];
+  for (const [length, measured, tol] of rows)
+    near(run("/fiber-optics/polarization-mode-dispersion", { pmdCoeff, length }).meanDgd, measured, tol, `${length} km, ps`);
+});
+
+test("evanescent coupler of two polished fibres: Digonnet and Shaw 1982, Figs. 6 to 9", () => {
+  // Fig. 6, measured: 3.0 µm core radius, 1.458/1.4551, blocks of 25 cm, 1.15 µm. Core spacing in µm, coupled share in %.
+  const measured: [number, number][] = [[8, 68], [9.5, 96], [10, 86], [12, 47], [16, 7]];
+  for (const [spacing, percent] of measured) {
+    const polished = run("/fiber-optics/side-polished", {
+      remainingClad: spacing / 2 - 3, coreDia: 6, wavelength: 1150, n_core: 1.458, n_clad: 1.4551, n_overlay: 1.4551, blockRadius: 25,
+    });
+    near(polished.coupled, percent, 5, `${spacing} µm, %`);
+    const coupler = run("/fiber-optics/fiber-coupler", {
+      couplingLength: polished.effectiveLength, coreSpacing: spacing, coreRadius: 3, na: Math.sqrt(1.458 ** 2 - 1.4551 ** 2), coreIndex: 1.458, wavelength: 1150,
+    });
+    near(coupler.couplingRatio, percent, 5, `${spacing} µm on the coupler page, %`);
+  }
+  // Figs. 7 to 9: 2.0 µm core radius, 1.460. Wavelength, least core spacing, cladding index, coupled share.
+  for (const [wavelength, spacing, n_clad, percent] of [[514.5, 5.24, 1.4569, 70], [632.8, 5.4, 1.4567, 100], [632.8, 4.77, 1.4578, 12]])
+    near(run("/fiber-optics/side-polished", {
+      remainingClad: spacing / 2 - 2, coreDia: 4, wavelength, n_core: 1.46, n_clad, n_overlay: n_clad, blockRadius: 25,
+    }).coupled, percent, 1.5, `${wavelength} nm, ${spacing} µm, %`);
+});
+
+test("erbium amplifier pumped at 1480 nm: Giles and Desurvire 1991, Table I, Figs. 4(b) and 5", () => {
+  // Core and dopant radius 1.2 µm, index step 0.035. Absorption 1.6 and 2.6 dB/m, gain 0.5 and 3.6 dB/m at 1480 and 1550 nm, 10 ms.
+  const common = { coreRadius: 1.2, pumpWavelength: 1480, signalWavelength: 1550, tau: 10 };
+  const core = { coreIndex: 1.479, claddingIndex: 1.444, dopantConcentration: 100 };
+  const mode = run("/fiber-optics/rare-earth-doped", { ...common, ...core });
+  const perMetre = (dB: number) => (dB * Math.LN10) / 10;
+  const density = perMetre(2.6) / (3e-25 * mode.overlapSignal);
+  const sigma = (dB: number, overlap: number) => perMetre(dB) / (density * overlap) / 1e-25;
+  const ions = {
+    sigmaAPump: sigma(1.6, mode.overlapPump), sigmaEPump: sigma(0.5, mode.overlapPump), sigmaASignal: 3, sigmaESignal: sigma(3.6, mode.overlapSignal),
+  };
+  const amplifier = (pumpPower: number, fiberLength: number, inputPower: number) => run("/fiber-optics/fiber-amplifier",
+    { ...common, ...ions, dopantConc: density, overlapPump: mode.overlapPump, overlapSignal: mode.overlapSignal, pumpPower, fiberLength, inputPower }).gain;
+  const doped = (pumpPower: number, fiberLength: number, signalPower: number) => run("/fiber-optics/rare-earth-doped",
+    { ...common, ...core, ...ions, dopantConcentration: (100 * density) / mode.ionDensity, pumpPower, fiberLength, signalPower }).gain;
+  // Fig. 5: no amplified spontaneous emission, 50 µW in, best length. Pump in mW, length in m, gain in dB.
+  const input = 10 * Math.log10(0.05);
+  for (const [pump, length, gain] of [[2, 11.9, 7.5], [3, 15.8, 11.45], [4, 18.8, 14.2]]) {
+    near(amplifier(pump, length, input), gain, 0.5, `amplifier, ${pump} mW, dB`);
+    near(doped(pump, length, input), gain, 0.5, `doped fibre, ${pump} mW, dB`);
+  }
+  // Fig. 4(b): with it, 0.03 dB/m of other loss and 100 nW in, 18.8 m. The pages leave both out and are 1.5 to 2.6 dB higher.
+  for (const [pump, gain, excess] of [[3, 18.4, 1.5], [4, 24, 2.3], [6, 28.9, 2.5], [10, 32.4, 2.6]]) {
+    near(amplifier(pump, 18.8, -40) - gain, excess, 0.3, `amplifier, ${pump} mW, dB`);
+    near(doped(pump, 18.8, -40) - gain, excess, 0.3, `doped fibre, ${pump} mW, dB`);
+  }
+});
+
+test("visibility in dry snow: Rahm et al. 2021, Fig. 5, measured at 0.15 to 2.4 mm/h of water", () => {
+  // Precipitation in mm/h, visibility in km, and what the page gives for it.
+  const rows: [number, number, number][] = [
+    [0.151, 2.5, 41.5], [0.244, 1.55, 21.4], [0.351, 1.86, 12.9], [0.523, 1.77, 7.45], [0.673, 1.2, 5.26], [0.898, 2, 3.53], [1.8, 1.35, 1.35], [2.44, 1.145, 0.889],
+  ];
+  for (const [snowRate, , site] of rows)
+    near(run("/free-space-comms/snow-attenuation", { snowRate, type: "dry" }).visibility, site, 0.01 * site, `${snowRate} mm/h, km`);
+  // Agrees within 25 % above 1.8 mm/h. In light snow the page is 4 to 17 times too optimistic below 0.7 mm/h.
+  for (const [, measured, site] of rows.slice(6)) near(site / measured, 1, 0.25, "heavy");
+  for (const [, measured, site] of rows.slice(0, 5)) assert.ok(site / measured > 4 && site / measured < 17, `light: ${site / measured}`);
+});
+
+test("heat mirror of 18 nm TiO₂, silver and TiO₂ on glass: Fan et al. 1974, Fig. 2, measured", () => {
+  const coating = heatMirrorCoating(2.35, 18e-9, 18e-9, 18e-9);
+  const pane = (nm: number) => paneResponse(coating, 1.53, nm * 1e-9);
+  for (const [nm, T] of [[500, 84], [700, 45], [1000, 18], [2000, 3.5]]) near(100 * pane(nm).T, T, 2.5, `T at ${nm} nm, %`);
+  near(100 * pane(500).R, 6, 6.5, "R at 500 nm, %");
+  near(100 * pane(1000).R, 80, 2.5, "R at 1000 nm, %");
+  // 98 ± 1 % reflected at 10 µm.
+  near(run("/thin-film/heat-mirror", { nD: 2.35, dOuter: 18, dAg: 18, dInner: 18, nSub: 1.53 }).emittance, 0.02, 0.01, "emittance");
+});
+
+test("oscillator in periodically poled lithium niobate: Myers et al. 1995, p. 2112, 26 W measured and 23 W calculated", () => {
+  const index = (nm: number) => crystalIndices("linbo3", nm * 1e-9).ne;
+  const oscillator = (signalWavelength: number, wPump: number, wSignal: number, cavityLoss: number) => {
+    const idler = 1 / (1 / 1064 - 1 / signalWavelength);
+    // Their eq. (13) has w_p² + w_s² where the page has 2w².
+    return run("/wave-optics/optical-parametric-oscillator", {
+      pumpWavelength: 1064, signalWavelength, crystalLength: 15, dEff: 14.4, walkOff: 0, cavityLoss, pumpPower: 60,
+      beamRadius: Math.sqrt((wPump ** 2 + wSignal ** 2) / 2), nPump: index(1064), nSignal: index(signalWavelength), nIdler: index(idler),
+    });
+  };
+  const pulsed = oscillator(1670, 47, 63, 7);
+  near(pulsed.thresholdPower, 23, 1.5, "calculated, W");
+  near(pulsed.thresholdPower, 26, 2, "measured, W");
+  near(pulsed.idlerWavelength, 2930, 5, "idler, nm");
+  near(pulsed.qpmPeriod, 31, 0.3, "poling period, µm");
+  // p. 2114: 34 and 41 µm, 2 % loss, 1.54 µm signal.
+  near(oscillator(1540, 34, 41, 2).thresholdPower, 3, 0.5, "about 3 W");
+});
+
+test("STED resolution against the depletion intensity: Harke et al. 2008, Fig. 3(b), measured", () => {
+  // 735 nm depletion, effective NA 1.36. Saturation factor and full width in nm.
+  const width = (stedDepletion: number) => run("/imaging/super-resolution", { na: 1.36, wavelength: 635, stedWavelength: 735, stedDepletion }).sted;
+  near(width(0), 232, 2, "confocal, nm");
+  for (const [factor, nm] of [[3, 129], [6, 111], [12.5, 82], [18.5, 65], [31, 49], [98, 28], [142, 25]]) near(width(factor), nm, 0.22 * nm, `factor ${factor}, nm`);
+});
+
+test("transit-time bandwidth of GaInAs photodiodes: Bowers and Burrus 1987, Fig. 17 and pp. 1340 and 1348, measured", () => {
+  // Hole velocity 4.8e4 m/s, relative permittivity 14.1. The page takes the depletion width from the capacitance per area.
+  const transit = (micrometres: number) => run("/detectors/photodiode-speed", {
+    epsR: 14.1, capacitanceDensity: (8.8541878128 * 14.1) / micrometres, velocity: 4.8e4, wavelength: 1300, absorptionDepth: 1 / 1.16, diffusionLength: 0,
+  }).transitLimit / 1e9;
+  // 0.5 µm: 36 GHz, held back by the bias network and "somewhat lower than expected" from the transit time.
+  near(transit(0.5), 42.5, 0.1, "GHz");
+  // 2.7 µm: 12 GHz. The page lets every carrier cross the full width at the speed of the slower one, and is a third lower.
+  near(transit(2.7), 7.9, 0.1, "GHz");
+});
+
+test("Raman gain of fused silica at 1064 nm: Stegeman et al. 2006, Table 1, (0.9 ± 0.2)e-13 m/W measured", () => {
+  // The page's gain is Agrawal's 1e-13 m/W at 1 µm scaled as 1/λ; 1 cm/GW is 1e-11 m/W.
+  near(run("/materials/raman-scattering", { material: "fused-silica", pumpWl: 1064 }).gain * 100, 0.9, 0.2, "1e-13 m/W");
 });
