@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison and run `npx tsx scripts/comparison-stats.ts`; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**321 of 381** calculators that can be compared have been compared: 95 with a measurement and 226 with a published calculation or table. 60 are not compared yet. The other 34 are definitions or conversions and are left out.
+**326 of 381** calculators that can be compared have been compared: 97 with a measurement and 229 with a published calculation or table. 55 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -15,18 +15,18 @@ Every calculator, and whether one of its results has been compared with a value 
 
 | Category | Measurement | Published calculation | Not compared yet | Definition | Pages |
 |---|---|---|---|---|---|
-| laser-safety | 0 | 36 | 2 | 2 | 40 |
+| laser-safety | 0 | 37 | 1 | 2 | 40 |
 | fiber-optics | 18 | 23 | 4 | 2 | 47 |
-| thin-film | 8 | 26 | 9 | 2 | 45 |
-| imaging | 18 | 25 | 13 | 5 | 61 |
-| spectroscopy | 7 | 23 | 5 | 6 | 41 |
+| thin-film | 9 | 26 | 8 | 2 | 45 |
+| imaging | 18 | 26 | 12 | 5 | 61 |
+| spectroscopy | 8 | 23 | 4 | 6 | 41 |
 | detectors | 12 | 30 | 10 | 2 | 54 |
 | materials | 16 | 10 | 1 | 0 | 27 |
 | wave-optics | 9 | 21 | 3 | 4 | 37 |
 | polarization | 6 | 10 | 6 | 11 | 33 |
-| free-space-comms | 1 | 18 | 7 | 0 | 26 |
+| free-space-comms | 1 | 19 | 6 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 95 | 226 | 60 | 34 | 415 |
+| all | 97 | 229 | 55 | 34 | 415 |
 
 ## laser-safety
 
@@ -64,7 +64,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/laser-safety/pulsed-mpe` | published calculation | Nebraska guide, p. 6, one 0.8 ns pulse at 500 nm; ICNIRP 2013, Table 5 energies through 7 mm | published-examples |
 | `/laser-safety/research-lab-safety` | published calculation | University of Nebraska guide, 250 mW at 693 nm, 111.58 m and an optical density of 2.4 | published-examples |
 | `/laser-safety/retinal-hazard` | published calculation | Ostrin and Schill 2024, irradiance behind 2 and 7 mm pupils | published-examples |
-| `/laser-safety/retinal-image-size` | not compared yet | | |
+| `/laser-safety/retinal-image-size` | published calculation | Schulmeister 2005, Proc. SPIE 5688, 401, most hazardous position, image size and M² limits for a Gaussian beam | published-examples |
 | `/laser-safety/scanning-mpe` | published calculation | SAND2004-6417 (2005), 8 mW scanner at 780 nm, 104.4 µs a pass and 9.9 mW for a single pass; hazard distance 214 cm there and 111 cm here, without the older reduction for repeated passes | published-examples |
 | `/laser-safety/skin-mpe` | published calculation | ICNIRP 2013, Table 7 | api-schemas |
 | `/laser-safety/thermal-lens-hazard` | not compared yet | | |
@@ -146,7 +146,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/thin-film/dual-band-ar` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Fig. 4.56, quarter waves at 707 nm for 530 and 1060 nm; within 0.5 nm here | published-examples |
 | `/thin-film/edge-filter` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Figs. 6.7 and 7.8, zone half-width 0.174; 50 % at 557 nm; 0.174 and 556.6 nm here | published-examples |
 | `/thin-film/ellipsometry-measurement` | published calculation | Archer 1968, fig. 13, quoted by a second source | quoted-textbook-values |
-| `/thin-film/emissivity-control` | not compared yet | | |
+| `/thin-film/emissivity-control` | measurement | Coatings 13, 1556 (2023), Table 2, 24 nm of silver: 0.015 to 0.016 from the sheet resistance, 0.025 to 0.031 from the infrared reflectance, 0.016 here | published-examples |
 | `/thin-film/enhanced-aluminum` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), p. 195, 96.4 and 99 % with one and two pairs; 96.8 and 98.8 % here | published-examples |
 | `/thin-film/environmental-stability` | measurement | Macleod, Thin-Film Optical Filters, 4th ed. (2010), pp. 397 and 578, 0.01 to 0.03 nm per °C and up to 10 nm of moisture drift; 0.02 and 9.7 nm here | published-examples |
 | `/thin-film/fabry-perot-filter` | published calculation | Peterson and Yariv 1966, finesse of 30 | published-examples |
@@ -216,7 +216,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/palm-storm` | measurement | J. Cell Biol. 222 (2023), 38 ± 1.7 nm at 34 photons; 41.6 nm here | published-examples |
 | `/imaging/photoacoustic` | published calculation | Appl. Opt. 36, 136 (1997), Tables 1 and 2 | published-examples |
 | `/imaging/pixel-fov` | published calculation | telescope fields of 1.24° and 1.5″ | published-examples |
-| `/imaging/plenoptic-camera` | not compared yet | | |
+| `/imaging/plenoptic-camera` | published calculation | Ng et al. 2005, Stanford CTSR 2005-02, sampling, spacing tolerance and refocus range; the measured refocus gain is about half | published-examples |
 | `/imaging/psf-calculator` | published calculation | Zhang et al. 2012, 0.43 µm at NA 0.63 | published-examples |
 | `/imaging/pupil-matching` | definition | ratio of two pupil diameters | |
 | `/imaging/registration` | not compared yet | | |
@@ -273,7 +273,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/spectroscopy/phase-correction` | published calculation | Chase 1982, Appl. Spectrosc. 36, 240, synthetic spectrum: less than 0.18 % after several passes of Forman, 0.08 % here; for Mertz the size of the error agrees, 0.9 %, but not its shape | spectroscopy-ftir-phase-correction-demo |
 | `/spectroscopy/pump-probe` | published calculation | Noh et al. 2025, Nat. Commun. 16, 2952, 0.19 and 3.8 photons absorbed per quantum dot; 0.19 and 3.79 here. The kinetics are not compared | published-examples |
 | `/spectroscopy/raman-shift` | published calculation | 1576 cm⁻¹ is 887 nm with 1031.2 nm | published-examples |
-| `/spectroscopy/spectral-calibration` | not compared yet | | |
+| `/spectroscopy/spectral-calibration` | measurement | Liu & Hennelly 2022, Appl. Spectrosc. 76, 1283, residuals of twelve krypton lines: 0.57 nm for a straight line, 0.42 to 0.61 nm here for the two groove densities printed | published-examples |
 | `/spectroscopy/spectral-deconvolution` | not compared yet | | |
 | `/spectroscopy/spectral-line-broadening` | published calculation | Libbrecht and Libbrecht 2006, 0.31 GHz | published-examples |
 | `/spectroscopy/spectral-range` | measurement | Sci. Rep. 11, 1093 (2021), mercury lines 134 pixels apart; 139 here | published-examples |
@@ -475,7 +475,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/free-space-comms/eye-safety-fso` | published calculation | ANSI Z136.1-2007, example 40, 5 mW visible beam, 13.9 m; 14.1 m here. Only this visible case is compared, not 1550 nm | published-examples |
 | `/free-space-comms/fade-probability` | published calculation | Rodenburg et al. 2014, log-amplitude variance 0.197 | published-examples |
 | `/free-space-comms/fog-attenuation` | published calculation | Kim et al. 2001 | api-schemas |
-| `/free-space-comms/geometric-loss` | not compared yet | | |
+| `/free-space-comms/geometric-loss` | published calculation | Report ITU-R F.2106-1 (2010), §5.1.2, 20.70 dB for 4 mrad over 271 m | published-examples |
 | `/free-space-comms/lasercom-link` | published calculation | Sci. Rep. 14 (2024), uplink to a geostationary satellite, −43.94 dBm (−42.6 dBm measured); −44.03 here | published-examples |
 | `/free-space-comms/link-budget` | not compared yet | | |
 | `/free-space-comms/optical-antenna` | published calculation | Klein and Degnan 1974 | fso-link-budget |

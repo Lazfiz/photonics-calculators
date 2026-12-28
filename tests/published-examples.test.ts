@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { darkCurrentRatio } from "../src/physics/detectors/dark-current";
 import { seibCollection, seibDiffusionMtf } from "../src/physics/detectors/sensor-mtf";
 import { multipleWavelengthExposure } from "../src/physics/laser-safety/multiple-wavelength";
+import { czernyTurner, fitPolynomial, wavelengthToPixel } from "../src/physics/spectroscopy/spectral-calibration";
 import { beamWanderVariance, beamWanderVarianceDiffracting } from "../src/physics/free-space-comms/turbulence";
 import { medianVarianceFactor } from "../src/physics/imaging/denoising";
 import { biaxialIndices } from "../src/physics/materials/biaxial-data";
@@ -2324,4 +2325,82 @@ test("one-stage scrambler with a sine drive: Heismann 1996, J. Lightwave Technol
   // The page gives 0 at the minimum, where the drive is 2.405 rad, and the maxima of |J₀| at 3.832, 7.016 and 10.173 rad.
   for (const [amplitude1, dop, tol] of [[2.4048, 0.03, 0.031], [3.8317, 0.4, 0.01], [7.0156, 0.3, 0.01], [10.1735, 0.25, 0.01]])
     near(run("/polarization/polarization-scrambling", { stages: 1, axis1: 0, azimuth: 45, amplitude1 }).residualDop, dop, tol, `${amplitude1} rad`);
+});
+
+test("most hazardous viewing position: Schulmeister 2005, Proc. SPIE 5688, 401, pp. 405 to 408", () => {
+  // https://doi.org/10.1117/12.608423. Gaussian beam, eye accommodating from 10 cm, α is the 63 % diameter of the image.
+  // Middle region: the ratio of the power through 7 mm to α peaks where the beam at the eye is 8.8 mm wide, with 72 % through 7 mm.
+  const view = (beamDiam: number, viewingDistance: number) => run("/laser-safety/retinal-image-size", { wavelength: 1064, beamDiam, beamDivergence: 30, viewingDistance });
+  const through = (beam: number) => 1 - Math.exp(-2 * (7 / beam) ** 2);
+  let worst = view(1, 10);
+  for (let z = 10; z <= 60; z += 0.25) {
+    const page = view(1, z);
+    if (through(page.beamAtEye) / page.alpha > through(worst.beamAtEye) / worst.alpha) worst = page;
+  }
+  near(worst.beamAtEye, 8.8, 0.1, "mm at the eye");
+  near(100 * through(worst.beamAtEye), 72, 1, "% through 7 mm");
+  // The formulas are simpler and place it at 9.2 mm/θ, with α = d₀θ/(√2 · 9.2 mm).
+  for (const d0 of [0.5, 0.7, 1]) near(view(d0, 920 / 30).alpha, (d0 * 30) / (Math.SQRT2 * 9.2), 0.02, `mrad, ${d0} mm waist`);
+  // Divergence above 92 mrad: worst at 10 cm, α = d₀/(√2 · 10 cm). Waist above 9 mm: worst at the waist, α = θ/√2.
+  near(run("/laser-safety/retinal-image-size", { wavelength: 1064, beamDiam: 0.5, beamDivergence: 150, viewingDistance: 10 }).alpha, 3.536, 0.01, "mrad, wide");
+  near(run("/laser-safety/retinal-image-size", { wavelength: 1064, beamDiam: 10, beamDivergence: 5, viewingDistance: 1 }).alpha, 3.536, 0.01, "mrad, large");
+  // An image above 1.5 mrad needs a beam parameter product of 19.5 mm·mrad: M² of 29 at 532 nm and 14.4 at 1064 nm.
+  for (const [wavelength, m2, tol] of [[532, 29, 0.5], [1064, 14.4, 0.05]]) {
+    const limit = run("/laser-safety/retinal-image-size", { wavelength, beamDiam: 19.5 / 92, beamDivergence: 92, viewingDistance: 10 });
+    near(limit.beamQualityM2, m2, tol, `M² at ${wavelength} nm`);
+    near(limit.alpha, 1.5, 0.02, "mrad");
+  }
+});
+
+test("geometric loss of a 271 m link: Report ITU-R F.2106-1 (2010), §5.1.2 (pp. 22 to 23)", () => {
+  // Printed: 4 mrad, receiver of 0.00785 m² (10 cm across), beam 1.084 m wide, 20.70 dB. The report starts the beam from a point.
+  const link = run("/free-space-comms/geometric-loss", { txBeamDivergence: 4, range: 0.271, txAperture: 0.1, rxAperture: 10 });
+  near(link.beamDiameter, 1.084, 0.0005, "m");
+  near(link.topHatLoss, 20.7, 0.005, "dB");
+});
+
+test("plenoptic camera: Ng et al. 2005, Stanford CTSR 2005-02, §3.1 and §5.1", () => {
+  // Camera of 4000 × 4000 pixels of about 9 µm behind 125 µm lenslets of 500 µm focal length. Printed: lenslets of f/4, spacing to be held
+  // to about 36 µm, just under 14 pixels across a lenslet, 292 × 292 lenslets used. The page counts whole pixels (13) and so 288 lenslets
+  // on the nominal sensor. Theory in the report extends the depth of field 12 times; the prototype reached about half of that, the page 13.
+  const camera = run("/imaging/plenoptic-camera", { mainLensFocalMm: 140, mainFNumber: 4, microLensFocalMm: 0.5, microLensPitchUm: 125, pixelPitchUm: 9, sensorWidthPx: 4000, sensorHeightPx: 4000 });
+  near(camera.lensletFNumber, 4, 1e-9, "f-number");
+  near(camera.spacingTolerance, 36, 0.5, "µm");
+  near(camera.pixelsAcross, 13.9, 1, "pixels across");
+  near(camera.lensletsX, 292, 5, "lenslets");
+  near(camera.imageRefocusRange / camera.imageDofConventional, 12, 1, "times the depth of field");
+});
+
+test("wavelength calibration residuals: Liu & Hennelly 2022, Appl. Spectrosc. 76, 1283, transmission spectrometer, krypton lines", () => {
+  // https://doi.org/10.1177/00037028221111796. Focal length 85 mm, 1024 pixels of 26 µm, first order, light in and out at 45°, twelve lines.
+  // Measured rms residual of a fit of degree 1 and 2: 0.571 and 0.0197 nm. The paper prints both 2455 and 2615.8 lines/mm for the grating;
+  // the page gives 0.42 and 0.017 nm for the first (at 45°) and 0.61 and 0.021 nm for the second (centred on the printed 530 to 610 nm).
+  // At degree 3 the page has 0.001 nm left; the measured 0.004 nm includes the error of finding the peaks, which the page leaves out.
+  const lines = [556.2225, 557.0289, 558.0387, 564.9562, 567.2451, 570.7513, 583.2857, 587.0916, 587.99, 599.385, 601.2156, 605.6126].map((nm) => nm * 1e-9);
+  const residuals = (centre: number, grooves: number) => {
+    const setup = czernyTurner(centre, 1e-3 / grooves, 1, 0, 0.085, 26e-6, 1024);
+    const pixels = lines.map((l) => wavelengthToPixel(l, setup));
+    return [1, 2, 3].map((degree) => {
+      const fit = fitPolynomial(pixels, lines, degree, 511.5, 511.5);
+      assert.ok(fit, `degree ${degree}`);
+      return fit.rms * 1e9;
+    });
+  };
+  const low = residuals((2e-3 / 2455) * Math.SQRT1_2, 2455);
+  const high = residuals(570e-9, 2615.8);
+  near(low[0], 0.423, 0.001, "nm, degree 1, 2455 lines/mm");
+  near(high[0], 0.614, 0.001, "nm, degree 1, 2615.8 lines/mm");
+  assert.ok(low[0] < 0.57125 && 0.57125 < high[0], "degree 1: the measured value lies between the two");
+  assert.ok(low[1] < 0.01965 && 0.01965 < high[1], "degree 2: the measured value lies between the two");
+  assert.ok(low[2] < 0.0043 && high[2] < 0.0043, "degree 3: below the measured value");
+});
+
+test("emittance of 24 nm of silver: Coatings 13, 1556 (2023), Table 2 (p. 8)", () => {
+  // https://doi.org/10.3390/coatings13091556. Sputtered silver between 47 nm layers of aluminium-doped zinc oxide, four deposition powers.
+  // From the infrared reflectance 0.025 to 0.031, from the sheet resistance 0.015 to 0.016; the authors trust the second more.
+  // The page gives 0.016 and says that real films emit more. The oxide is taken as n = 2; 1.6 changes nothing at this precision.
+  const { eps } = run("/thin-film/emissivity-control", { film: "Ag", filmThick: 24, nCoat: 2, coatThick: 47, temp: 283 });
+  near(eps, 0.0155, 0.001, "from the sheet resistance");
+  assert.ok(eps < 0.025, "below the values from the infrared reflectance");
+  near(eps, 0.0162, 0.0001, "page");
 });
