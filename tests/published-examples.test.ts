@@ -1865,3 +1865,139 @@ test("Raman gain of fused silica at 1064 nm: Stegeman et al. 2006, Table 1, (0.9
   // The page's gain is Agrawal's 1e-13 m/W at 1 µm scaled as 1/λ; 1 cm/GW is 1e-11 m/W.
   near(run("/materials/raman-scattering", { material: "fused-silica", pumpWl: 1064 }).gain * 100, 0.9, 0.2, "1e-13 m/W");
 });
+
+// H. A. Macleod, Thin-Film Optical Filters, 4th ed. (CRC Press, 2010), https://doi.org/10.1201/9781420073034. Values read
+// from a plot say so. "Zone" is the high-reflectance zone of a quarter-wave stack, with half-width Δg in g = λ₀/λ.
+const zone = (nH: number, nL: number) => (2 / Math.PI) * Math.asin((nH - nL) / (nH + nL));
+
+test("edge filters: Macleod 2010, Figs. 6.7, 7.8 and 7.15", () => {
+  const edge = (nH: number, nL: number, pairs: number, edgeWl: number, extra = {}) => run("/thin-film/edge-filter", { nH, nL, pairs, edgeWl, ...extra });
+  // Fig. 6.7, printed: zinc sulfide with cryolite, germanium with zinc sulfide.
+  near(edge(2.35, 1.35, 7, 600).zoneHalfWidth, 0.174, 0.0005, "ZnS and cryolite");
+  near(edge(4, 2.35, 7, 600).zoneHalfWidth, 0.167, 0.0005, "Ge and ZnS");
+  // Fig. 7.15, dashed: 15 periods of 2.3 and 1.56 on 1.52. T = 50 % read at g = 0.87.
+  const long = edge(2.3, 1.56, 15, 1000);
+  near(long.designWavelength / long.halfPoint, 0.87, 0.003, "g at 50 %");
+  // Fig. 7.8: 7 periods of 2.35 and 1.35 at 450 nm. T = 50 % read at 557 nm.
+  near(edge(2.35, 1.35, 7, 450 / (1 - zone(2.35, 1.35))).halfPoint, 557, 2, "nm");
+});
+
+test("cold mirror and infrared blocking filter of one stack: Macleod 2010, Fig. 7.8", () => {
+  // 15 layers of 2.35 and 1.35 on glass. A blocked band that ends where the zone does puts λ₀ at 450 and at 750 nm.
+  const stack = { nH: 2.35, nL: 1.35, pairs: 7 };
+  const cold = run("/thin-film/cold-mirror", { ...stack, blockFrom: 400, blockTo: 450 / (1 - zone(2.35, 1.35)), passFrom: 625, passTo: 950 });
+  const hot = run("/thin-film/ir-blocking", { ...stack, blockFrom: 750 / (1 + zone(2.35, 1.35)), blockTo: 850, passFrom: 400, passTo: 500 });
+  assert.deepEqual([cold.layerCount, hot.layerCount], [15, 15]);
+  // Read from the plot: T = 50 % at 557 and 623 nm, and at least 93 and 92 % over the transmitted bands.
+  near(cold.edgeWavelength, 557, 2, "long-pass, nm");
+  near(hot.edgeWavelength, 623, 2, "short-pass, nm");
+  near(cold.minTransmittance, 93, 2, "long-pass, lowest T, %");
+  near(hot.minTransmittance, 92, 2, "short-pass, lowest T, %");
+});
+
+test("band-pass filter of two edge filters: Macleod 2010, Table 8.1 and Fig. 8.2", () => {
+  // 4 periods each of 2.30 and 1.38. Layers of 67.9° and 110.8° at 546 nm are quarter waves at 412 and 672 nm; zone edges drawn at 490 and 580 nm.
+  const filter = run("/thin-film/wide-bandpass", { nH: 2.3, nL: 1.38, cutOn: 490, cutOff: 580, pairs: 4 });
+  near(filter.frontLambda0, (546 * 67.9) / 90, 2, "long-pass, nm");
+  near(filter.backLambda0, (546 * 110.8) / 90, 2, "short-pass, nm");
+  // R = 50 % read at 482 and 565 nm, with both stacks on one face. The page puts them on two faces and takes half the peak.
+  near(filter.passbandShort, 482, 16, "short side, nm");
+  near(filter.passbandLong, 565, 12, "long side, nm");
+});
+
+test("51-layer stack at normal incidence and at 40°: Macleod 2010, p. 293, Figs. 7.29 and 7.30", () => {
+  // 25 periods of 2.15 and 1.45 at 1000 nm. T = 50 % read at 889 and 1149 nm; at 40°, 807 and 1088 nm (s), 835 and 1044 nm (p).
+  const notch = run("/thin-film/notch-filter", { nH: 2.15, nL: 1.45, notchWl: 1000, pairs: 25 });
+  near(notch.notchShort, 889, 5, "short side, nm");
+  near(notch.notchLong, 1149, 5, "long side, nm");
+  const tilted = run("/thin-film/dichroic", { nH: 2.15, nL: 1.45, numPairs: 25, designWl: 1000, aoi: 40 });
+  // The zone is symmetric in g, so its centre is the harmonic mean of the two sides.
+  for (const [short, long] of [[807, 1088], [835, 1044]]) near(tilted.centre, 2 / (1 / short + 1 / long), 4, "centre at 40°, nm");
+});
+
+test("polarizing beam splitter: Macleod 2010, pp. 427 and 429", () => {
+  const splitter = (inputs: Record<string, number>) => run("/polarization/polarizing-beamsplitter", inputs);
+  near(splitter({ nH: 2.3, nL: 1.25 }).matchedGlassIndex, 1.55, 0.005, "Banning's glass at 45°");
+  near(splitter({ nH: 2.35, nL: 1.35 }).matchedGlassIndex, 1.66, 0.005, "glass at 45°");
+  near(splitter({ nH: 2.35, nL: 1.35, nGlass: 1.52 }).matchedAngle, 50.5, 0.15, "angle in glass of 1.52");
+  // Seven layers at 510 nm: 1.6 % of p reflected at 50.4°, and "over 30 %" at the band centre when tilted to 55°.
+  const seven = { nH: 2.35, nL: 1.35, nGlass: 1.52, pairs: 3, lambda0: 510 };
+  near(100 * splitter({ ...seven, angleDeg: 50.4 }).Rp, 1.6, 0.1, "%");
+  near(100 * splitter({ ...seven, angleDeg: 55 }).Rp, 32, 2, "tilted, %");
+});
+
+test("aluminium under quarter-wave pairs: Macleod 2010, p. 195, calculated and measured", () => {
+  const mirror = (nL: number, nH: number, pairs: number) => run("/thin-film/enhanced-aluminum", { nL, nH, pairs, designWl: 550 });
+  near(mirror(1.45, 2.4, 1).bareR0, 91.6, 0.1, "bare, %");
+  near(mirror(1.45, 2.4, 1).R0, 96.4, 0.4, "one pair, %");
+  near(mirror(1.45, 2.4, 2).R0, 99, 0.25, "two pairs, %");
+  // Jenkins measured more than 99 % over most of a 280 nm band with six layers of cryolite and zinc sulfide.
+  assert.ok(mirror(1.35, 2.35, 3).R0 > 99);
+});
+
+test("aluminium under one dielectric layer: Macleod 2010, Table 5.1", () => {
+  // Index 0.82 − 5.99i. Reflectance in %, layer thickness in full waves.
+  const R = (nDielectric: number, waves: number) => 100 * (1 - run("/thin-film/metal-dielectric", {
+    nMetal: 0.82, kMetal: 5.99, nDielectric, dDielectric: (waves * 550) / nDielectric, dMetal: 300,
+  }).absorptance);
+  for (const [n, waves, percent] of [[1.45, 0, 91.63], [1.45, 0.2128, 83.64], [1.45, 0.4628, 91.86], [2.3, 0.1925, 65.9], [2.3, 0.4425, 92.44]])
+    near(R(n, waves), percent, 0.01, `${n}, ${waves} waves, %`);
+});
+
+test("one quarter wave as a beam splitter: Macleod 2010, p. 202 and Fig. 5.11", () => {
+  // At 45°: 46 and 18.5 % for s and p with an index of 2.35, 42.3 and 15.8 % with 2.25 (read from the axis).
+  const film = (nFilm: number) => 100 * run("/thin-film/spectrophotometry", {
+    nFilm, kFilm: 0, nSub: 1.52, thickness: 550 / (4 * Math.sqrt(nFilm ** 2 - 0.5)), angleDeg: 45,
+  }).R;
+  near(film(2.35), (46 + 18.5) / 2, 0.3, "ZnS, %");
+  near(film(2.25), (42.3 + 15.8) / 2, 0.4, "CeO₂, %");
+  // "Within 1.5 %" of the value at normal incidence, which is all the other page gives.
+  near(run("/thin-film/beamsplitter", { nH: 2.35, nL: 1.35 }).stackH, (46 + 18.5) / 2, 1.5, "normal incidence, %");
+});
+
+test("filters with one cavity: Macleod 2010, eqs. (8.23) and (8.24)", () => {
+  // Five high-index layers in each mirror, 2.35 and 1.35, air on both sides. Half-width in nm at 1000 nm.
+  const width = (spacerN: number) => run("/thin-film/bandpass-filter", { nH: 2.35, nL: 1.35, nSub: 1, spacerN, centerWl: 1000, cavityPairs: 5, cavities: 1 }).fwhm;
+  // High-index cavity of the first order; with a low-index spacer the L layers beside it make a cavity of the second order.
+  near(width(2.35), (1000 * 4 * 1.35 ** 10) / (Math.PI * 2.35 ** 11) / 2.35, 0.005, "high");
+  near(width(1.35), (1000 * 4 * 1.35 ** 9) / (2 * Math.PI * 2.35 ** 10) / (1 + 1.35 / 2), 0.005, "low");
+});
+
+test("filter with six cavities: Macleod 2010, Fig. 8.22", () => {
+  const filter = run("/thin-film/narrow-bandpass", { nH: 2.35, nL: 1.35, nSub: 1.52, spacerN: 2.35, centerWl: 1000, mirrorPairs: 3, cavities: 6 });
+  // Seven high- and low-index layers, five times fifteen, then seven, with six pairs of touching H layers.
+  assert.equal(filter.layerCount, 7 + 5 * 15 + 7 - 6);
+  // The plot crosses 50 % at 995.0 and 1005.0 nm. Its ripple dips to 50 % at 996.0 and 1004.1 nm, and the page ends the band there.
+  near(filter.passbandShort, 996, 0.2, "nm");
+  near(filter.passbandLong, 1004.1, 0.2, "nm");
+  near(filter.fwhm / 10, 0.79, 0.01, "share of the printed width");
+});
+
+test("two-wavelength antireflection coating: Macleod 2010, Fig. 4.56, quarter waves at 707 nm", () => {
+  const coating = run("/thin-film/dual-band-ar", { wl1: 530, wl2: 1060, n1: 1.38, n2: 1.585, n3: 1.82, nSub: 1.52 });
+  for (const [d, n] of [[coating.d1, 1.38], [coating.d2, 1.585], [coating.d3, 1.82]]) near(d, 707 / (4 * n), 0.6, `index ${n}, nm`);
+  // R = 1 % read at g = 1.427, 1.25, 0.752 and 0.588.
+  for (const [nm, g] of [[coating.band1Low, 1.427], [coating.band1High, 1.25], [coating.band2Low, 0.752], [coating.band2High, 0.588]])
+    near(nm, 707 / g, 0.01 * nm, `g = ${g}, nm`);
+});
+
+test("graded germanium to magnesium fluoride on germanium: Macleod 2010, Fig. 4.65 and p. 181, measured", () => {
+  // 1.2 µm from 4.0 to 1.35, on both faces of a plate: T = (1 − R)/(1 + R). Uncoated, 0.47.
+  const plate = (designWl: number) => {
+    const R = run("/thin-film/gradient-index", { nSub: 4, nSurface: 1.35, thickness: 1200, designWl }).reflectance / 100;
+    return (1 - R) / (1 + R);
+  };
+  near(plate(10000), 0.66, 0.02, "10 µm");
+  for (const [nm, T] of [[3000, 0.91], [4000, 1], [6000, 0.94], [8000, 0.82]]) near(plate(nm), T, 0.09, `${nm / 1000} µm`);
+});
+
+test("filter wavelength against temperature and moisture: Macleod 2010, pp. 397 and 578, measured", () => {
+  // Optical thickness of zinc sulfide and cryolite films: 4.8e-5 and 3.1e-5 per °C, entered as the index change of a film that keeps its thickness.
+  const filter = run("/thin-film/environmental-stability", {
+    nH: 2.35, nL: 1.35, designWl: 500, tempC: 26, dndtH: 48 * 2.35, dndtL: 31 * 1.35, cteH: 0, cteL: 0, cteSub: 0, nuH: 0, nuL: 0, pH: 0.9, pL: 0.9,
+  });
+  // Filters measured from −60 to 60 °C moved by 0.01 to 0.03 nm per °C.
+  near(filter.shiftHot, 0.02, 0.01, "nm per °C");
+  // Drift in moist air: as high as 10 nm in the visible, sometimes more. Films are 0.8 to 0.95 dense; 0.9 taken here.
+  near(filter.shiftWet, 10, 1, "nm");
+});

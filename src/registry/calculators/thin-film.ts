@@ -158,7 +158,7 @@ export const thinFilm: CalculatorEntry[] = [
     title: "Bandpass Filter",
     description: "Fabry-Perot bandpass — multi-cavity design with quarter-wave mirrors and half-wave spacers.",
     tier: "exact",
-    modelNote: "Transfer matrix of (HL)^p S (LH)^p cavities with half-wave spacers and quarter-wave couplers, normal incidence, constant lossless indices, back surface ignored. No matching layers, so peak T is below 100 %.",
+    modelNote: "Transfer matrix of (HL)^p S (LH)^p cavities with half-wave spacers and quarter-wave couplers, normal incidence, constant lossless indices, back surface ignored. No matching layers, so peak T is below 100 %. A ripple dip below half the peak ends the band there: with six cavities the width can read a fifth too narrow (7.9 nm where Macleod's Fig. 8.22 is 10.0 nm wide).",
     references: [macleod("ch. 2 and ch. 8 (multiple-cavity band-pass filters)")],
   },
   {
@@ -408,7 +408,7 @@ export const thinFilm: CalculatorEntry[] = [
     title: "Narrow Bandpass Filter",
     description: "Multiple-cavity Fabry-Perot filter with long quarter-wave mirrors: a narrow, flat-topped pass band, its FWHM, peak transmittance and ripple.",
     tier: "exact",
-    modelNote: "Transfer matrix of (HL)^p S (LH)^p cavities with half-wave spacers and quarter-wave couplers, normal incidence, constant lossless indices, back surface ignored. FWHM by bisection, not from the plot grid.",
+    modelNote: "Transfer matrix of (HL)^p S (LH)^p cavities with half-wave spacers and quarter-wave couplers, normal incidence, constant lossless indices, back surface ignored. FWHM by bisection, not from the plot grid. A ripple dip below half the peak ends the band there: with six cavities the width can read a fifth too narrow (7.9 nm where Macleod's Fig. 8.22 is 10.0 nm wide).",
     references: [macleod("ch. 2 and ch. 8 (multiple-cavity band-pass filters)")],
   },
   {
