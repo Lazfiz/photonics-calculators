@@ -2080,3 +2080,43 @@ test("reset noise of a pixel: Janesick 2007, example 11.2", () => {
   // 1 µV per electron at 300 K is 0.16 pF: 1.6e-4 V.
   near(run("/detectors/bandwidth", { capacitance: 0.16, temperature: 300 }).kTC * 1e4, 1.6, 0.02, "1e-4 V");
 });
+
+test("brightness behind the middle of a slit: Hecht 2002, p. 501, Table 10.2", () => {
+  // Fresnel integrals C(w) and S(w) as printed. On the axis of a slit from −w to w, I/I₀ = 2(C² + S²).
+  // 500 nm at 4 m, as in the example on that page, where w = 1 is a half-width of 1 mm.
+  for (const [w, C, S] of [[0.3, 0.2994, 0.0141], [0.5, 0.4923, 0.0647], [1, 0.7799, 0.4383], [1.2, 0.7154, 0.6234], [1.5, 0.4453, 0.6975],
+    [1.9, 0.3944, 0.3734], [2.3, 0.6266, 0.5531], [3, 0.6058, 0.4963], [5, 0.5637, 0.4992]]) {
+    const slit = run("/wave-optics/diffraction-integral", { aperture: "slit", wavelength: 500, propDist: 4000, apertureSize: 1000 * w });
+    near(slit.onAxis, 2 * (C * C + S * S), 5e-4, `w = ${w}`);
+  }
+});
+
+test("contrast of a defocused lens: Born and Wolf 1980, p. 486, Fig. 9.13", () => {
+  // After Hopkins 1955. The number m on a curve is a wavefront error of m/π wavelengths at the edge; s runs from 0 to 2 at the cutoff.
+  const otf = (m: number, s: number) =>
+    run("/imaging/mtf", { na: 0.8, wavelength: 550, n: 1, defocus: (2 * 0.55 * m) / (Math.PI * 0.64), nu: s / 2 }).otfParaxial;
+  // Read from the plot.
+  for (const [m, s, value] of [[0, 0.5, 0.69], [0, 1, 0.39], [1, 0.5, 0.5], [1, 1, 0.24], [1, 1.5, 0.115], [2, 0.5, 0.19], [2, 1, 0.005],
+    [3, 0.5, -0.05], [3, 1, -0.025], [4, 0.1, 0.69], [4, 0.2, 0.26], [4, 0.3, -0.01], [4, 0.4, -0.07], [4, 0.5, -0.055], [4, 1, 0.025],
+    [5, 0.1, 0.57], [5, 0.2, 0.06], [6, 0.1, 0.46], [6, 0.2, -0.065], [8, 0.1, 0.2], [8, 0.2, -0.085], [12, 0.1, -0.09]])
+    near(otf(m, s), value, 0.025, `m = ${m}, s = ${s}`);
+});
+
+test("excess noise of a silicon avalanche photodiode: Saleh and Teich 1991, p. 681, example 17.5-2", () => {
+  // https://doi.org/10.1002/0471213748. Gain 100 and k = 0.1. The bias only sets the gain here: 1/(1 − V/V_br) with n = 1.
+  const apd = run("/detectors/avalanche-gain", { breakdownVoltage: 1000, biasVoltage: 990, n: 1, ionizationRatio: 0.1 });
+  near(apd.gain, 100, 1e-6, "gain");
+  near(apd.excessNoise, 11.8, 0.05, "excess noise factor");
+});
+
+test("dispersion of silica fibre: Saleh and Teich 1991, pp. 301 and 879, example 8.3-2 and Table 22.1-1", () => {
+  const link = (inputs: Record<string, number | string>) => run("/fiber-optics/fiber-bandwidth", inputs);
+  near(link({ wavelength: 1550 }).dispersion, 17, 0.5, "1550 nm, ps/(nm km)");
+  near(link({ wavelength: 1312 }).dispersion, 0, 0.2, "1312 nm, ps/(nm km)");
+  // −80 is for silica itself. The page has only multimode fibre at 870 nm and uses the upper limit of its slope, which gives −95.
+  near(link({ fiberType: "OM3", wavelength: 870 }).dispersion, -80, 15, "870 nm, ps/(nm km)");
+  // 2 nm of linewidth over 100 km, near 1.3 µm where the dispersion is 1 ps/(nm km), which is 1321 nm on the page: 0.2 ns.
+  const laser = link({ length: 100, wavelength: 1321, sourceLinewidth: 2 });
+  near(laser.dispersion, 1, 0.01, "1321 nm, ps/(nm km)");
+  near(laser.chromaticWidth / 1000, 0.2, 0.005, "ns");
+});
