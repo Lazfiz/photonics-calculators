@@ -222,7 +222,7 @@ export const freeSpaceComms: CalculatorEntry[] = [
         url: "https://doi.org/10.1097/HP.0b013e3182983fd4",
       },
       {
-        citation: "ANSI Z136.1-2014, American National Standard for Safe Use of Lasers. Appendix B: nominal hazard zone and NOHD.",
+        citation: "ANSI Z136.1-2007, American National Standard for Safe Use of Lasers. Appendix B: Eqs B50–B54 (NOHD).",
       },
       {
         citation: "IEC 60825-1:2014, Safety of laser products – Part 1: Equipment classification and requirements. Accessible emission limits and measurement conditions 1 and 3.",

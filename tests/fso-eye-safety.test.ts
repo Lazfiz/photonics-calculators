@@ -8,8 +8,7 @@ import { classifyCw } from "../src/physics/laser-safety/laser-classes";
 // free-space-comms/eye-safety-fso runs on the laser-safety modules. Limits: ICNIRP, Health Phys. 105(3), 271–295
 // (2013), doi:10.1097/HP.0b013e3182983fd4: Table 5 (1500–1800 nm, t ≤ 10 s: H = 10⁴ J/m²; 400–700 nm thermal
 // 18·t^0.75 J/m²), Table 8 (1400 nm – 0.1 mm aperture 1.5·t^(3/8) mm for 0.35–10 s, 3.5 mm from 10 s).
-// NOHD: ANSI Z136.1 App. B, (1/φ)√(4P/(πE) − a²) with 1/e values (Eq. B51 of the 2007 edition, quoted in Sandia report
-// SAND2007-5052, p. 31): the Gaussian growth √(a² + (rφ)²).
+// NOHD: ANSI Z136.1 App. B, (1/φ)√(4P/(πE) − a²) with 1/e values (2007 edition, Eq. B50): the Gaussian growth √(a² + (rφ)²).
 // The page used to give 1.8·t^-0.25·1e4 W/m² (18,000 W/m² at 1 s, 1000× the ICNIRP 18 W/m²).
 
 function assertRel(actual: number, expected: number, tol: number, label: string) {

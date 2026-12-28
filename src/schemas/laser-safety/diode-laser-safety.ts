@@ -7,8 +7,8 @@ import { peakIrradiance } from "../../physics/laser-safety/visual-interference";
 import { defineSchema } from "../types";
 import { EXPOSURE, ICNIRP_2013, WAVELENGTH } from "./common";
 
-const ANSI_NOHD = "ANSI Z136.1-2014, American National Standard for Safe Use of Lasers, Appendix B: " +
-  "NOHD = (1/φ)√(4P/(π MPE) − a²) (Eq. B51 of the 2007 edition, quoted in A. L. Augustoni, Sandia report SAND2007-5052, p. 31), each axis growing as √(a² + (rφ)²); " + `limits from ${ICNIRP_2013}, Table 5.`;
+const ANSI_NOHD = "ANSI Z136.1-2007, American National Standard for Safe Use of Lasers, Appendix B: " +
+  "NOHD = (1/φ)√(4P/(π MPE) − a²) (2007 edition, Eq. B50), each axis growing as √(a² + (rφ)²); " + `limits from ${ICNIRP_2013}, Table 5.`;
 
 export default defineSchema({
   href: "/laser-safety/diode-laser-safety",
@@ -77,7 +77,7 @@ export default defineSchema({
     },
     {
       // Peak irradiance 8P/(πd²) at the defaults, P = 0.5 W, d = 1 mm: 8 × 0.5/(π × 1e-6) = 1.27324e6 W/m² = 127.324 W/cm².
-      source: "Peak irradiance of a TEM₀₀ beam of 1/e² diameter d, 8P/(πd²) (the standards' 4P/(πd²) with 1/e diameters; ANSI Z136.1-2014 Appendix B).",
+      source: "Peak irradiance of a TEM₀₀ beam of 1/e² diameter d, 8P/(πd²) (the standards' 4P/(πd²) with 1/e diameters; ANSI Z136.1-2007 Appendix B).",
       basis: "computed",
       inputs: {},
       expect: { peakIrradiance: 127.32395447351628 },

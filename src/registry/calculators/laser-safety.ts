@@ -209,7 +209,7 @@ export const laserSafety: CalculatorEntry[] = [
         citation: "IEC 60825-1:2014, Safety of laser products – Part 1. Clause 3.10: angular subtense from the 63 % (1/e) diameter.",
       },
       {
-        citation: "ANSI Z136.1-2014, American National Standard for Safe Use of Lasers. Appendix B: nominal hazard zone, NOHD and optical density.",
+        citation: "ANSI Z136.1-2007, American National Standard for Safe Use of Lasers. Appendix B: Eqs B50–B54 (NOHD), B65 and B77 (diffuse reflection), B98 (optical density).",
       },
     ],
   },
@@ -225,7 +225,7 @@ export const laserSafety: CalculatorEntry[] = [
         url: "https://doi.org/10.1097/HP.0b013e3182983fd4",
       },
       {
-        citation: "ANSI Z136.1-2014, American National Standard for Safe Use of Lasers. Appendix B: nominal hazard zone, NOHD and optical density.",
+        citation: "ANSI Z136.1-2007, American National Standard for Safe Use of Lasers. Appendix B: Eqs B50–B54 (NOHD), B65 and B77 (diffuse reflection), B98 (optical density).",
       },
       {
         citation: "IEC TR 60825-14:2004, Safety of laser products – Part 14: A user's guide. Hazard distances and protective eyewear.",
@@ -312,7 +312,7 @@ export const laserSafety: CalculatorEntry[] = [
         url: "https://doi.org/10.1097/HP.0b013e3182983fd4",
       },
       {
-        citation: "ANSI Z136.1-2014, American National Standard for Safe Use of Lasers. Appendix B: nominal hazard zone, NOHD and optical density.",
+        citation: "ANSI Z136.1-2007, American National Standard for Safe Use of Lasers. Appendix B: Eqs B50–B54 (NOHD), B65 and B77 (diffuse reflection), B98 (optical density).",
       },
       {
         citation: "IEC TR 60825-14:2004, Safety of laser products – Part 14: A user's guide. Hazard distances and protective eyewear.",
@@ -355,7 +355,7 @@ export const laserSafety: CalculatorEntry[] = [
         url: "https://doi.org/10.1097/HP.0b013e3182983fd4",
       },
       {
-        citation: "ANSI Z136.1-2014, American National Standard for Safe Use of Lasers. Appendix B: nominal hazard zone, NOHD and optical density.",
+        citation: "ANSI Z136.1-2007, American National Standard for Safe Use of Lasers. Appendix B: Eqs B50–B54 (NOHD), B65 and B77 (diffuse reflection), B98 (optical density).",
       },
       {
         citation: "IEC TR 60825-14:2004, Safety of laser products – Part 14: A user's guide. Hazard distances and protective eyewear.",
@@ -426,7 +426,7 @@ export const laserSafety: CalculatorEntry[] = [
         url: "https://doi.org/10.1097/HP.0b013e3182983fd4",
       },
       {
-        citation: "ANSI Z136.1-2014, American National Standard for Safe Use of Lasers, Appendix B (lens-on-laser hazard zone); ANSI Z136.3-2018, Safe Use of Lasers in Health Care.",
+        citation: "ANSI Z136.1-2007, American National Standard for Safe Use of Lasers. Appendix B: Eq. B78 (lens-on-laser hazard distance); ANSI Z136.3-2018, Safe Use of Lasers in Health Care.",
       },
       {
         citation: "Anderson, R. R. & Parrish, J. A. (1983). Selective photothermolysis: precise microsurgery by selective absorption of pulsed radiation. Science 220, 524–527.",
@@ -487,7 +487,7 @@ export const laserSafety: CalculatorEntry[] = [
         url: "https://doi.org/10.1097/HP.0b013e3182983fd4",
       },
       {
-        citation: "ANSI Z136.1-2014, American National Standard for Safe Use of Lasers. Appendix B: nominal hazard zone, NOHD and optical density.",
+        citation: "ANSI Z136.1-2007, American National Standard for Safe Use of Lasers. Appendix B: Eqs B50–B54 (NOHD), B65 and B77 (diffuse reflection), B98 (optical density).",
       },
       {
         citation: "IEC TR 60825-14:2004, Safety of laser products – Part 14: A user's guide. Hazard distances and protective eyewear.",
@@ -511,7 +511,7 @@ export const laserSafety: CalculatorEntry[] = [
         url: "https://doi.org/10.1097/HP.0b013e3182983fd4",
       },
       {
-        citation: "ANSI Z136.1-2014, American National Standard for Safe Use of Lasers. Appendix B: optical density of protective eyewear.",
+        citation: "ANSI Z136.1-2007, American National Standard for Safe Use of Lasers. Appendix B: Eq. B98 (optical density).",
       },
     ],
   },
@@ -530,7 +530,7 @@ export const laserSafety: CalculatorEntry[] = [
         url: "https://doi.org/10.1097/HP.0b013e3182983fd4",
       },
       {
-        citation: "ANSI Z136.1-2014, American National Standard for Safe Use of Lasers. Appendix B: optical density of protective eyewear.",
+        citation: "ANSI Z136.1-2007, American National Standard for Safe Use of Lasers. Appendix B: Eq. B98 (optical density).",
       },
       {
         citation: "EN 207:2017. Personal eye-protection equipment – Filters and eye-protectors against laser radiation (laser eye-protectors).",

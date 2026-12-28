@@ -5,8 +5,7 @@ import { roundBeam } from "../src/physics/laser-safety/hazard-distance";
 import { ICAO_LEVELS, peakIrradiance, rangeToIrradiance } from "../src/physics/laser-safety/visual-interference";
 
 // Levels: ICAO Annex 11 and Doc 9815 (2003): 100 µW/cm², 5 µW/cm², 50 nW/cm². Range: ANSI Z136.1's NOHD form
-// r = √(4P/(πE) − a²)/φ with 1/e values (App. B; Eq. B51 of the 2007 edition, quoted in Sandia report SAND2007-5052,
-// p. 31), here with 1/e² values: √(8P/(πE) − a²)/φ, the Gaussian growth √(a² + (rφ)²).
+// r = √(4P/(πE) − a²)/φ with 1/e values (App. B; 2007 edition, Eq. B50), here with 1/e² values: √(8P/(πE) − a²)/φ, the Gaussian growth √(a² + (rφ)²).
 
 function assertRel(actual: number, expected: number, tol: number, label: string) {
   assert.ok(Math.abs(actual / expected - 1) < tol, `${label}: ${actual} vs ${expected}`);

@@ -29,7 +29,7 @@ export default defineSchema({
     {
       // 500 mW, 2 mm (1/e²) inside 7 mm: E = 0.5 W (1 − e^−24.5)/(π 0.7² cm²/4) = 1.29922 W/cm²; against the visible
       // 0.25 s limit 2.5 mW/cm², OD = log₁₀(1.29922/0.0025) = 2.7157.
-      source: "ANSI Z136.1-2014, American National Standard for Safe Use of Lasers, Appendix B: OD = log₁₀(H₀/MPE), " +
+      source: "ANSI Z136.1-2007, American National Standard for Safe Use of Lasers, Appendix B: OD = log₁₀(H₀/MPE), " +
         "with the irradiance averaged over the limiting aperture (7 mm in the visible, ICNIRP 2013 Table 8).",
       basis: "computed",
       inputs: { power: 500, beamDiameter: 2, validatedMpeIrradiance: 0.0025, aperture: 7, safetyFactor: 1, beamDefinition: "1/e2" },

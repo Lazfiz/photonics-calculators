@@ -13,10 +13,9 @@
  * each limit's aperture D, P(1 − exp(−2D²/d²))/(πD²/4), stays within the limit for every exposure up to t (as in
  * `limitMaxPower`); a beam of 1/e diameter below 1 mm is held to its peak on the cornea below 0.35 s (ICNIRP 2013
  * Table 5 note c). NOHD is the range where the diameter reaches the smallest safe one. For d ≫ D and Gaussian growth
- * this is ANSI Z136.1's NOHD = (1/φ)√(4P/(πE) − a²) with 1/e values, E the limit as an irradiance (Appendix B; Eq. B51
- * of the 2007 edition, quoted in A. L. Augustoni, Sandia report SAND2007-5052, p. 31). Linear growth gives
- * (1/φ)(√(4P/(πE)) − a), which ANSI Z136.1 does not use for the NOHD (its Eq. B40, D_L = d₀ + φR, is the beam
- * diameter at range).
+ * this is ANSI Z136.1's NOHD = (1/φ)√(4P/(πE) − a²) with 1/e values, E the limit as an irradiance (2007 edition,
+ * Appendix B, Eqs B50 and B51; averaged over the aperture as here: B53 and B54). Linear growth gives
+ * (1/φ)(√(4P/(πE)) − a), for a beam whose waist lies behind the exit (its Eq. B40, D_L = a + rφ).
  *
  * Diffuse reflection: a Lambertian spot reflecting ρP gives the irradiance ρP/(πr²) at range r on its normal (r ≫ the
  * spot; nearer, the Gaussian spot's exact on-axis form, which tends to its peak exitance). The retinal limits are assessed
