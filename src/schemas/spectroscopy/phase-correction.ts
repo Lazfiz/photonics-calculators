@@ -4,9 +4,10 @@ import { defineSchema } from "../types";
 const GRIFFITHS = "Griffiths P. R., de Haseth J. A. (2007). Fourier Transform Infrared Spectrometry, 2nd ed., Wiley, ch. 4 " +
   "(phase correction; resolution 1/L of a record of N samples at step Δx, phase resolution 1/(2MΔx) from the ±M " +
   "double-sided part). Mertz L. (1967). Infrared Phys. 7, 17, doi:10.1016/0020-0891(67)90026-7; Forman M. L., Steel W. H., Vanasse G. A. (1966). " +
-  "J. Opt. Soc. Am. 56, 59, doi:10.1364/JOSA.56.000059.";
+  "J. Opt. Soc. Am. 56, 59, doi:10.1364/JOSA.56.000059. Forman in 5 passes with a cosine-weighted kernel: Chase D. B. (1982). " +
+  "Appl. Spectrosc. 36, 240, doi:10.1366/0003702824638430.";
 
-const METHODS = { mertz: "Mertz", forman: "Forman", magnitude: "Magnitude" } as const;
+const METHODS = { mertz: "Mertz", forman: "Forman", forman5: "Forman, 5 passes", magnitude: "Magnitude" } as const;
 type Method = keyof typeof METHODS;
 
 // The page adds white noise from the fixed seed 1 (createRng(1)); the schema calls the same function with seed 1, so
@@ -34,6 +35,7 @@ export default defineSchema({
     { key: "errorNone", label: "Error without correction", unit: "%", toSI: 0.01, siUnit: "" },
     { key: "errorMertz", label: "Mertz error", unit: "%", toSI: 0.01, siUnit: "" },
     { key: "errorForman", label: "Forman error", unit: "%", toSI: 0.01, siUnit: "" },
+    { key: "errorForman5", label: "Forman error, 5 passes", unit: "%", toSI: 0.01, siUnit: "" },
     { key: "errorMagnitude", label: "Magnitude error", unit: "%", toSI: 0.01, siUnit: "" },
     { key: "phaseError", label: "Phase estimate error (RMS)", unit: "rad", toSI: 1, siUnit: "rad" },
     { key: "phaseResolution", label: "Phase resolution 1/(2MΔx)", unit: "cm⁻¹", toSI: 100, siUnit: "m⁻¹" },
@@ -52,6 +54,7 @@ export default defineSchema({
         errorNone: r.errors.none,
         errorMertz: r.errors.mertz,
         errorForman: r.errors.forman,
+        errorForman5: r.errors.forman5,
         errorMagnitude: r.errors.magnitude,
         phaseError: r.phaseRms,
         phaseResolution: (1 / (2 * M * DEMO_DX)) * 100,
@@ -59,7 +62,7 @@ export default defineSchema({
         zpdFound: r.shift,
       },
       warnings: noForman ? [noForman] : [],
-      reasons: noForman ? { errorForman: noForman, ...(key === "forman" ? { errorSelected: noForman } : {}) } : {},
+      reasons: noForman ? { errorForman: noForman, errorForman5: noForman, ...(key === "forman" || key === "forman5" ? { errorSelected: noForman } : {}) } : {},
     };
   },
   checks: [

@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison and run `npx tsx scripts/comparison-stats.ts`; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**320 of 381** calculators that can be compared have been compared: 95 with a measurement and 225 with a published calculation or table. 61 are not compared yet. The other 34 are definitions or conversions and are left out.
+**321 of 381** calculators that can be compared have been compared: 95 with a measurement and 226 with a published calculation or table. 60 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -19,14 +19,14 @@ Every calculator, and whether one of its results has been compared with a value 
 | fiber-optics | 18 | 23 | 4 | 2 | 47 |
 | thin-film | 8 | 26 | 9 | 2 | 45 |
 | imaging | 18 | 25 | 13 | 5 | 61 |
-| spectroscopy | 7 | 22 | 6 | 6 | 41 |
+| spectroscopy | 7 | 23 | 5 | 6 | 41 |
 | detectors | 12 | 30 | 10 | 2 | 54 |
 | materials | 16 | 10 | 1 | 0 | 27 |
 | wave-optics | 9 | 21 | 3 | 4 | 37 |
 | polarization | 6 | 10 | 6 | 11 | 33 |
 | free-space-comms | 1 | 18 | 7 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 95 | 225 | 61 | 34 | 415 |
+| all | 95 | 226 | 60 | 34 | 415 |
 
 ## laser-safety
 
@@ -270,7 +270,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/spectroscopy/optical-density` | definition | definition of optical density | |
 | `/spectroscopy/optical-path-length` | definition | index times length | |
 | `/spectroscopy/penetration-depth` | published calculation | J. Res. NIST 95, 549 (1990), silicon at 633 nm, 3105 per cm | published-examples |
-| `/spectroscopy/phase-correction` | not compared yet | | |
+| `/spectroscopy/phase-correction` | published calculation | Chase 1982, Appl. Spectrosc. 36, 240, synthetic spectrum: less than 0.18 % after several passes of Forman, 0.08 % here; for Mertz the size of the error agrees, 0.9 %, but not its shape | spectroscopy-ftir-phase-correction-demo |
 | `/spectroscopy/pump-probe` | published calculation | Noh et al. 2025, Nat. Commun. 16, 2952, 0.19 and 3.8 photons absorbed per quantum dot; 0.19 and 3.79 here. The kinetics are not compared | published-examples |
 | `/spectroscopy/raman-shift` | published calculation | 1576 cm⁻¹ is 887 nm with 1031.2 nm | published-examples |
 | `/spectroscopy/spectral-calibration` | not compared yet | | |
