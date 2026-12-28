@@ -36,7 +36,7 @@ export const fiberOptics: CalculatorEntry[] = [
     description: "Compare the macrobend loss of standard single-mode fibre with a reduced-MFD step-index design and check the design against the ITU-T G.657 limits.",
     heading: "Bend-Insensitive Fiber Design",
     tier: "textbook",
-    modelNote: "Marcuse curvature loss of LP01 for two step-index fibres, checked against the G.657 (08/2024) macrobend limits, with an optional elasto-optic correction R_eff = R/(1 − p_e) ≈ 1.25R. Not modelled: trench profiles, coating, transitions.",
+    modelNote: "Marcuse curvature loss of LP01 for two step-index fibres, checked against the G.657 (08/2024) macrobend limits, with an optional elasto-optic correction R_eff = R/(1 − p_e) ≈ 1.25R. Not modelled: trench profiles, coating, transitions. Measured losses of SMF-28 (Schermer and Cole 2007) are up to 4 times lower at 1550 nm; with V well above 2.4 the formula is far too high.",
     references: [
       {
         citation: "Nagano K., Kawakami S., Nishida S. (1978). Change of the refractive index in an optical fiber due to external forces. Appl. Opt. 17, 2080. Elasto-optic equivalent bend radius.",
@@ -652,7 +652,7 @@ export const fiberOptics: CalculatorEntry[] = [
     description: "Detailed macrobending loss calculation using the curvature radiation model for single-mode fiber.",
     keywords: ["Macro Bending Loss", "Macro Bend Loss"],
     tier: "textbook",
-    modelNote: "Marcuse's asymptotic curvature loss (R much larger than a) for the LP01 mode of a step-index, weakly guiding fibre, with the elasto-optic correction R_eff = R/(1 − p_e) ≈ 1.25R on by default. Not modelled: coating reflections, transition loss.",
+    modelNote: "Marcuse's asymptotic curvature loss (R much larger than a) for the LP01 mode of a step-index, weakly guiding fibre, with the elasto-optic correction R_eff = R/(1 − p_e) ≈ 1.25R on by default. Not modelled: coating reflections, transition loss. The formula overstates the loss of thick cores: against the measurements of Schermer and Cole (2007) it is up to 4 times too high for SMF-28 at 1550 nm (V = 1.94), and 9 to 180 times too high for a 25 µm core with V = 5.7 to 7.4.",
     references: [
       {
         citation: "Marcuse D. (1976). Curvature loss formula for optical fibers. J. Opt. Soc. Am. 66, 216. Curvature loss formula for an LP_ν mode, used here for LP01.",
@@ -928,7 +928,7 @@ export const fiberOptics: CalculatorEntry[] = [
     title: "Fiber Pump Combiner",
     description: "Combined pump power, étendue budget, tapered-bundle diameter and pump NA after the taper for an N×1 or (N+1)×1 fiber pump combiner.",
     tier: "textbook",
-    modelNote: "Lossless adiabatic taper (NA × taper ratio) of a hexagonal bundle of equal fibres; étendue π·A·NA² of the cores. Transmission and signal loss are inputs, not modelled.",
+    modelNote: "Lossless adiabatic taper (NA × taper ratio) of a hexagonal bundle of equal fibres; étendue π·A·NA² of the cores. Transmission and signal loss are inputs, not modelled. The bundle is measured across full hexagonal rings; one that fuses into a round rod is smaller: for 3, 7 and 19 fibres of 125 µm into 105 µm, Kosterin et al. (2004) have taper ratios of 2.0, 3.2 and 5.2 where this page gives 3.6, 3.6 and 6.0.",
     references: [
       {
         citation: "Kosterin A., Temyanko V., Fallahi M., Mansuripur M. (2004). Tapered fiber bundles for combining high-power diode lasers. Appl. Opt. 43, 3893. Étendue conservation, taper NA.",

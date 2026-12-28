@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**257 of 381** calculators that can be compared have been compared: 68 with a measurement and 189 with a published calculation or table. 124 are not compared yet. The other 34 are definitions or conversions and are left out.
+**272 of 381** calculators that can be compared have been compared: 80 with a measurement and 192 with a published calculation or table. 109 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -16,17 +16,17 @@ Every calculator, and whether one of its results has been compared with a value 
 | Category | Measurement | Published calculation | Not compared yet | Definition | Pages |
 |---|---|---|---|---|---|
 | laser-safety | 0 | 36 | 2 | 2 | 40 |
-| fiber-optics | 10 | 18 | 17 | 2 | 47 |
-| thin-film | 1 | 13 | 29 | 2 | 45 |
-| imaging | 17 | 23 | 16 | 5 | 61 |
+| fiber-optics | 16 | 21 | 8 | 2 | 47 |
+| thin-film | 2 | 13 | 28 | 2 | 45 |
+| imaging | 18 | 23 | 15 | 5 | 61 |
 | spectroscopy | 7 | 21 | 7 | 6 | 41 |
-| detectors | 10 | 24 | 18 | 2 | 54 |
-| materials | 12 | 10 | 5 | 0 | 27 |
-| wave-optics | 7 | 16 | 10 | 4 | 37 |
+| detectors | 11 | 24 | 17 | 2 | 54 |
+| materials | 13 | 10 | 4 | 0 | 27 |
+| wave-optics | 8 | 16 | 9 | 4 | 37 |
 | polarization | 4 | 9 | 9 | 11 | 33 |
-| free-space-comms | 0 | 15 | 11 | 0 | 26 |
+| free-space-comms | 1 | 15 | 10 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 68 | 189 | 124 | 34 | 415 |
+| all | 80 | 192 | 109 | 34 | 415 |
 
 ## laser-safety
 
@@ -78,7 +78,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | Page | Status | Source or reason | Test file |
 |---|---|---|---|
 | `/fiber-optics/attenuation` | measurement | Humbach et al. 1996, OH bands | fiber-silica-attenuation |
-| `/fiber-optics/bend-insensitive` | not compared yet | | |
+| `/fiber-optics/bend-insensitive` | measurement | IEEE J. Quantum Electron. 43, 899 (2007), the same SMF-28 fibre: up to 4 times the measured loss here | published-examples |
 | `/fiber-optics/birefringence-fiber` | published calculation | Wu et al. 2020, beat length of 4.74 mm | published-examples |
 | `/fiber-optics/chromatic-dispersion` | measurement | Peral et al. 1998, −20 ps²/km at 1.54 µm | published-examples |
 | `/fiber-optics/connector-insertion-loss` | not compared yet | | |
@@ -88,13 +88,13 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/fiber-optics/dispersion-comp` | published calculation | Nat. Commun. 13, 785 (2022), Table 1, 10.64 km of compensating fibre | published-examples |
 | `/fiber-optics/dispersion-map` | published calculation | Sensors 16, 1440 (2016), 16 ps/nm; Nat. Commun. 13, 785 (2022), Table 1 | published-examples |
 | `/fiber-optics/dispersion-shifted` | published calculation | Entropy 23, 1554 (2021), G.655.D fibre over 1460 to 1625 nm; within 0.46 ps/(nm·km) here | published-examples |
-| `/fiber-optics/fiber-amplifier` | not compared yet | | |
+| `/fiber-optics/fiber-amplifier` | published calculation | J. Lightwave Technol. 9, 271 (1991), Fig. 5, 14.2 dB at 4 mW; 14.1 dB here. 24 dB with spontaneous emission; 26.3 dB here | published-examples |
 | `/fiber-optics/fiber-bandwidth` | not compared yet | | |
 | `/fiber-optics/fiber-bragg-grating` | measurement | Micromachines 13, 1808 (2022), 40 mm grating with a 37.7 dB dip, 92 pm wide; 75 pm here | published-examples |
 | `/fiber-optics/fiber-bragg-grating-sensor` | measurement | Chah et al. 2016, 1.20 pm/µε; 1.264 here | fiber-bragg-grating |
 | `/fiber-optics/fiber-bundle` | published calculation | Appl. Opt. 59, 536 (2020), 4500 fibres of 7.5 µm, stated as 0.53 mm; 0.54 mm here with a round edge, 0.59 mm in full rings | published-examples |
 | `/fiber-optics/fiber-characterization` | measurement | Liang et al. 2005, etched fibre, 71.2 nm per unit index; 12 % higher here | published-examples |
-| `/fiber-optics/fiber-coupler` | not compared yet | | |
+| `/fiber-optics/fiber-coupler` | measurement | IEEE J. Quantum Electron. 18, 746 (1982), 96 and 47 % coupled at 9.5 and 12 µm; 98 and 42 % here | published-examples |
 | `/fiber-optics/fiber-delay-line` | published calculation | Dawson et al. 1992, 18.2 kHz | published-examples |
 | `/fiber-optics/fiber-gyroscope` | measurement | Jaroszewicz et al. 2019; measured noise 1.5 and 5.2 times the value here with source noise; Miranda et al. 2023, 8.09 µ°/√h from the source, 8.28 here | published-examples |
 | `/fiber-optics/fiber-laser` | not compared yet | | |
@@ -103,10 +103,10 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/fiber-optics/fiber-taper` | published calculation | Birks and Li 1992 | fiber-taper |
 | `/fiber-optics/link-budget` | published calculation | Fiber Optic Association, loss budget example | api-schemas |
 | `/fiber-optics/low-water-peak` | published calculation | Humbach et al. 1996, Tables 2 and 3 | fiber-silica-attenuation |
-| `/fiber-optics/macro-bending-loss` | not compared yet | | |
+| `/fiber-optics/macro-bending-loss` | measurement | IEEE J. Quantum Electron. 43, 899 (2007), SMF-28: up to 2 times the measured loss here at 1320 nm and 4 times at 1550 nm; 9 to 180 times for a 25 µm core (see the note on the page) | published-examples |
 | `/fiber-optics/micro-bend` | not compared yet | | |
 | `/fiber-optics/mode-coupling` | not compared yet | | |
-| `/fiber-optics/mode-field-diameter` | not compared yet | | |
+| `/fiber-optics/mode-field-diameter` | published calculation | IEEE J. Quantum Electron. 43, 899 (2007), Table I, 9.29 and 10.66 µm at 1310 and 1550 nm | published-examples |
 | `/fiber-optics/multi-core` | published calculation | Sci. Rep. 11 (2021), seven coupled cores, fringes 13.9, 13.6 and 12.3 nm apart; 12.4, 12.0 and 11.0 here | published-examples |
 | `/fiber-optics/nonlinear-effects` | published calculation | Agrawal, about 1 mW in 20 km | fiber-nonlinear |
 | `/fiber-optics/nonzero-dispersion` | published calculation | Entropy 23, 1554 (2021), G.655.D fibre, 3.40 and 5.30 ps/(nm·km) at 1530 and 1565 nm; 3.50 and 5.25 here | published-examples |
@@ -114,11 +114,11 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/fiber-optics/photonic-crystal` | published calculation | Saitoh et al. 2005; Rahmani et al. 2019; NKT LMA-5 | fiber-photonic-crystal |
 | `/fiber-optics/polarization-controller` | not compared yet | | |
 | `/fiber-optics/polarization-maintaining` | published calculation | Wu et al. 2020, beat length of 4.74 mm | published-examples |
-| `/fiber-optics/polarization-mode-dispersion` | not compared yet | | |
-| `/fiber-optics/pump-combiner` | not compared yet | | |
-| `/fiber-optics/rare-earth-doped` | not compared yet | | |
+| `/fiber-optics/polarization-mode-dispersion` | measurement | Opt. Lett. 14, 523 (1989), 0.037 and 0.091 ps at 1.05 and 5.5 km; 0.037 and 0.085 ps here | published-examples |
+| `/fiber-optics/pump-combiner` | measurement | Appl. Opt. 43, 3893 (2004), 0.06 of each of 19 filling sources passes, about one source in all; one here. Taper ratio of 3 fused fibres 2.0; 3.6 here | published-examples |
+| `/fiber-optics/rare-earth-doped` | published calculation | J. Lightwave Technol. 9, 271 (1991), Fig. 5, 14.2 dB at 4 mW; 14.1 dB here | published-examples |
 | `/fiber-optics/sbs-threshold` | measurement | White et al. 2012, 20 mW in 6 km; 10.7 mW here | published-examples |
-| `/fiber-optics/side-polished` | not compared yet | | |
+| `/fiber-optics/side-polished` | measurement | IEEE J. Quantum Electron. 18, 746 (1982), 96 and 47 % coupled at 9.5 and 12 µm; 98 and 42 % here | published-examples |
 | `/fiber-optics/specialty-fiber` | not compared yet | | |
 | `/fiber-optics/splice-loss` | published calculation | Micromachines 16, 1088 (2025), mode fields of 2.34 and 10 µm, 7.06 dB | published-examples |
 | `/fiber-optics/srs-threshold` | measurement | AuYeung and Yariv 1978, 70 W in 175 m | published-examples |
@@ -152,7 +152,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/thin-film/fabry-perot-filter` | published calculation | Peterson and Yariv 1966, finesse of 30 | published-examples |
 | `/thin-film/gradient-index` | not compared yet | | |
 | `/thin-film/hard-coating` | not compared yet | | |
-| `/thin-film/heat-mirror` | not compared yet | | |
+| `/thin-film/heat-mirror` | measurement | Appl. Phys. Lett. 25, 693 (1974), 84, 45 and 18 % transmitted at 500, 700 and 1000 nm; 84, 47 and 20 % here | published-examples |
 | `/thin-film/interference-conditions` | definition | path difference in wavelengths | |
 | `/thin-film/ion-assisted-deposition` | not compared yet | | |
 | `/thin-film/ir-blocking` | not compared yet | | |
@@ -234,7 +234,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/strehl-ratio` | published calculation | Palomar adaptive optics, exp(−σ²) | published-examples |
 | `/imaging/structured-illumination` | measurement | J. Vis. Exp. 111, e53988 (2016), beads 89 nm wide at 488 nm; 85 to 87 nm here | published-examples |
 | `/imaging/sum-frequency-microscopy` | not compared yet | | |
-| `/imaging/super-resolution` | not compared yet | | |
+| `/imaging/super-resolution` | measurement | Opt. Express 16, 4154 (2008), 49 and 25 nm at 31 and 142 times saturation; 48 and 23 nm here | published-examples |
 | `/imaging/telecentricity` | not compared yet | | |
 | `/imaging/third-harmonic-microscopy` | measurement | Biomed. Opt. Express 15, 4513 (2024), gold bead at 1300 nm, 0.5 × 1.7 µm; 0.41 × 1.47 µm here | published-examples |
 | `/imaging/three-photon-microscopy` | measurement | Nat. Commun. 10 (2019) and Opt. Lett. 43 (2018), beads at 1300 nm; 1.36 and 1.39 times the calculated axial width | published-examples |
@@ -320,7 +320,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/microchannel-plate` | published calculation | DOE/NV/25946--400, gain 77 at 600 V and 1.2×10⁴ at 1000 V; 42 and 715 here with the usual constants | published-examples |
 | `/detectors/modulation-transfer` | published calculation | Ultramicroscopy 109, 1126 (2009), 63.7 % at the Nyquist frequency, 49 % with charge spreading | published-examples |
 | `/detectors/nep` | published calculation | Gray Cancer Institute note, p. 3 | published-examples |
-| `/detectors/photodiode-speed` | not compared yet | | |
+| `/detectors/photodiode-speed` | measurement | J. Lightwave Technol. 5, 1339 (1987), 12 GHz for 2.7 µm of GaInAs; 7.9 GHz here, for one slow carrier | published-examples |
 | `/detectors/photodiode-tia-noise` | published calculation | Gray Cancer Institute note, p. 3 | published-examples |
 | `/detectors/photon-counting` | published calculation | Biomol. Detect. Quantif. 17 (2019), 22159 counts with 19.4309 s of dead time, factor 1.0165 | published-examples |
 | `/detectors/photon-transfer` | published calculation | IEEE Nucl. Sci. Symp. (2010), 31,300 e⁻ and 71.5 e⁻, 52.8 dB | published-examples |
@@ -369,7 +369,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/materials/photorefractive` | not compared yet | | |
 | `/materials/polymer-optics` | measurement | Sultanova et al., indices within ±0.001 | materials-polymer-optics |
 | `/materials/radiation-damage` | not compared yet | | |
-| `/materials/raman-scattering` | not compared yet | | |
+| `/materials/raman-scattering` | measurement | Opt. Express 14, 11702 (2006), fused silica at 1064 nm, 0.9 ± 0.2 ×10⁻¹³ m/W; 0.94 here | published-examples |
 | `/materials/rare-earth-absorption` | measurement | Le Gouët et al. 2020, holmium fibre, 425 ± 5 dB/m | materials-dopant-absorption |
 | `/materials/semiconductor-bandgap` | measurement | Seshadri et al. 2006, InGaAs cut-off at 140 K | published-examples |
 | `/materials/thermal-conductivity-optics` | measurement | Peterson and Yariv 1966, 11 ± 2 fringes for 33 °C | published-examples |
@@ -406,7 +406,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/wave-optics/mode-matching` | not compared yet | | |
 | `/wave-optics/optical-frequency-comb` | definition | line n is the offset plus n times the repetition rate | |
 | `/wave-optics/optical-parametric-amplifier` | measurement | JAERI-Conf 2000-006 (2000), 18 mm of BBO at 320 MW/cm², gain 6600 ± 10 %; 6005 here | published-examples |
-| `/wave-optics/optical-parametric-oscillator` | not compared yet | | |
+| `/wave-optics/optical-parametric-oscillator` | measurement | J. Opt. Soc. Am. B 12, 2102 (1995), threshold of 26 W measured and 23 W calculated; 24.3 W here | published-examples |
 | `/wave-optics/optical-waveguide` | published calculation | Biosensors 14, 409 (2024), about 800 TE modes in a 200 µm slab | published-examples |
 | `/wave-optics/q-switched-laser` | not compared yet | | |
 | `/wave-optics/ring-cavity` | published calculation | Willke et al. 1998, 42 cm is 713 MHz | published-examples |
@@ -486,7 +486,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/free-space-comms/receiver-fov` | not compared yet | | |
 | `/free-space-comms/scintillation` | published calculation | Rodenburg et al. 2014, log-amplitude variance 0.197 | published-examples |
 | `/free-space-comms/security` | not compared yet | | |
-| `/free-space-comms/snow-attenuation` | not compared yet | | |
+| `/free-space-comms/snow-attenuation` | measurement | Opt. Eng. 60, 094102 (2021), visibility of 1.35 km at 1.8 mm/h; 1.35 km here. 1.8 km at 0.5 mm/h; 7.5 km here (see the note on the page) | published-examples |
 | `/free-space-comms/wavelength-selection` | not compared yet | | |
 
 ## spatial-light-modulators

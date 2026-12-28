@@ -507,7 +507,7 @@ export const freeSpaceComms: CalculatorEntry[] = [
     description: "Specific and total FSO attenuation in dry or wet snow from the water-equivalent snowfall rate and wavelength, with the Koschmieder-equivalent visibility.",
     lede: "Specific and total attenuation of a free-space optical link in dry or wet snow from the water-equivalent snowfall rate and wavelength, with the Koschmieder-equivalent visibility.",
     tier: "textbook",
-    modelNote: "Empirical γ = a·S^b (dry/wet snow) from TU Graz FSO work; S read as liquid-water-equivalent rate (the source is not explicit). Flake type and density scatter real attenuation by a factor of several.",
+    modelNote: "Empirical γ = a·S^b (dry/wet snow) from TU Graz FSO work; S read as liquid-water-equivalent rate (the source is not explicit). Flake type and density scatter real attenuation by a factor of several. In light snow the law is far too optimistic: visibility measured in dry snow (Rahm et al. 2021) agrees within 25 % at 1.8 to 2.4 mm/h, but below 0.7 mm/h it was 4 to 17 times shorter than the law gives.",
     references: [
       {
         citation: "Sheikh Muhammad S., Köhldorfer P., Leitgeb E. (2005). Channel modeling for terrestrial free space optical links. Proc. ICTON 2005, Tu.B3.5, 407–410. Eqs. (6)–(8): the snow law, S in mm/h (earliest print found).",
@@ -520,6 +520,10 @@ export const freeSpaceComms: CalculatorEntry[] = [
       {
         citation: "Awan M. S. (2010). Statistical-dynamical channel modeling of outdoor optical wireless links. PhD thesis, Graz University of Technology, eq. (3.29): a and b with λ in nm.",
         url: "https://theses.eurasip.org/theses/496/statistical-dynamical-channel-modeling-of-outdoor/",
+      },
+      {
+        citation: "Rahm M., Jonsson P., Henriksson M. (2021). Laser attenuation in falling snow correlated with measurements of snow particle size distribution. Opt. Eng. 60, 094102, Fig. 5. Visibility against precipitation, measured in dry snow.",
+        url: "https://doi.org/10.1117/1.OE.60.9.094102",
       },
     ],
   },
