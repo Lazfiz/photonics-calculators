@@ -163,6 +163,19 @@ test("Lattice MCP: slab_transmission in TE uses curved slices unless asked for t
   assert.equal((thick.structuredContent.request as { thickness_over_a: number }).thickness_over_a, 0.275);
 });
 
+test("Lattice MCP: defect_modes takes TE light: W1, a row of holes left out of a silicon sheet", async () => {
+  // MPB in three dimensions puts the end of the even curve at a/λ = 0.2651 (lattice-sim SPEC §3.20).
+  const w1 = { lattice: "hex", radius_over_a: 0.3, eps_in: 1, eps_out: 12.1, defect: "waveguide", defect_radius_over_a: 0, polarisation: "TE", thickness_over_a: 0.55, cells: 5 };
+  const result = await call("defect_modes", w1);
+  assert.notEqual(result.isError, true, result.content[0].text);
+  const { curves } = result.structuredContent as { curves: { about_the_row: string; k_2pi_over_a: number[]; omega_a_over_lambda: number[] }[] };
+  const even = curves.find((c) => c.about_the_row === "even")!;
+  assert.equal(even.k_2pi_over_a.at(-1), 0.5);
+  assert.ok(Math.abs(even.omega_a_over_lambda.at(-1)! / 0.2651 - 1) < 3e-3, String(even.omega_a_over_lambda.at(-1)));
+  const misspelt = await call("defect_modes", { ...w1, polarisation: undefined, thickness_over_a: undefined, polarization: "TE" });
+  assert.equal(misspelt.isError, true, "an argument it does not have is refused, not ignored");
+});
+
 /** Runs `fn` with the Resend env set and `fetch` replaced; returns the bodies posted to it. */
 async function withResend(fn: () => Promise<void>) {
   const saved = { fetch: globalThis.fetch, key: process.env.RESEND_API_KEY, to: process.env.REPORT_TO_EMAIL };
