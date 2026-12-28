@@ -7,9 +7,12 @@
  * P. R. Griffiths, J. A. de Haseth, Fourier Transform Infrared Spectrometry, 2nd ed. (Wiley, 2007), ch. 4:
  *   phase φ̂ from the double-sided part ±M (triangular apodization), low resolution 1/(2MΔx);
  *   Mertz: weight the record with a ramp 0 → 1 over −M … M (each ±x pair sums to 1), transform, B = 2 Re(C e^(−iφ̂))
- *     (L. Mertz, Infrared Phys. 7, 17 (1967));
+ *     (L. Mertz, Infrared Phys. 7, 17 (1967)). The ramp leaves a relative error −φ′(σ)/(2πMΔx) where B is smooth, with φ about the
+ *     sample the ramp is centred on: C ⊛ FT[ramp] = (C + iC′/(2πMΔx))/2 (our derivation; Chase traces the error to the ramp);
  *   Forman: convolve the record with the kernel IFT[e^(−iφ̂)], which symmetrizes it, then cosine-transform the
  *     symmetric half (M. L. Forman, W. H. Steel, G. A. Vanasse, J. Opt. Soc. Am. 56, 59 (1966));
+ *   Forman in several passes: as above with the kernel weighted by (1 + cos(πx/x₀))/2, the phase of the result measured and
+ *     removed again, 4 or 5 times in all (D. B. Chase, Appl. Spectrosc. 36, 240 (1982), Eq. 5 and Fig. 10);
  *   magnitude: |C| of a double-sided scan to ±L, no phase needed, but noise is rectified to a positive bias.
  */
 import { dft, fftRadix2, nextPow2 } from "../fft";
@@ -127,11 +130,8 @@ export function mertz(r: Record1, z: number, M: number): Spectrum {
   };
 }
 
-/**
- * Forman: s_j = Σ_m κ_m I[z + j − m], κ = IFFT₂M[e^(−iφ̂)], for j = 0 … end − M (where the kernel stays inside the record),
- * then the cosine transform of s.
- */
-export function forman(r: Record1, z: number, M: number): Spectrum {
+/** Forman's kernel κ_m = IFFT₂M[e^(−iφ̂)] from the phase of the part ±M about z, m = −M … M − 1, with m < 0 wrapped. */
+function formanKernel(r: Record1, z: number, M: number): number[] {
   const p = lowResolutionPhase(r, z, M);
   const P = 2 * M;
   const re = new Array<number>(P).fill(0);
@@ -142,7 +142,16 @@ export function forman(r: Record1, z: number, M: number): Spectrum {
     if (l > 0 && l < M) { re[P - l] = p.cos[l]; im[P - l] = p.sin[l]; }
   }
   im[M] = 0; // Nyquist bin of a real kernel
-  const kernel = dft(re, im, true).re;
+  return dft(re, im, true).re;
+}
+
+/**
+ * Forman: s_j = Σ_m κ_m I[z + j − m], κ = IFFT₂M[e^(−iφ̂)], for j = 0 … end − M (where the kernel stays inside the record),
+ * then the cosine transform of s.
+ */
+export function forman(r: Record1, z: number, M: number): Spectrum {
+  const P = 2 * M;
+  const kernel = formanKernel(r, z, M);
   const J = r.I.length - z - M;
   if (J < 2) return { sigma: [], B: [] };
   const s = Array.from({ length: J }, (_, j) => {
@@ -151,6 +160,30 @@ export function forman(r: Record1, z: number, M: number): Spectrum {
     return acc;
   });
   return cosineTransform(s, r.dx);
+}
+
+/** Passes of the repeated correction: "more than four or five" change nothing further (Chase, p. 243). */
+export const CHASE_PASSES = 5;
+
+/**
+ * Forman in several passes (Chase 1982). As in `forman`, the phase and the kernel take ±M, only the samples z − M … end are
+ * used and the last M, where the kernel leaves the record, are dropped. The kernel is weighted by (1 + cos(πm/M))/2.
+ */
+export function formanPasses(r: Record1, z: number, M: number, passes = CHASE_PASSES): Spectrum {
+  const J = r.I.length - z - M;
+  if (J < 2) return { sigma: [], B: [] };
+  const P = 2 * M;
+  let I = r.I.slice(z - M);
+  for (let pass = 0; pass < passes; pass++) {
+    const kernel = formanKernel({ I, zero: M, dx: r.dx }, M, M).map((k, i) => (k * (1 + Math.cos((Math.PI * i) / M))) / 2);
+    const from = I;
+    I = from.map((_, i) => {
+      let acc = 0;
+      for (let m = Math.max(-M, i - from.length + 1); m <= Math.min(M - 1, i); m++) acc += kernel[(m + P) % P] * from[i - m];
+      return acc;
+    });
+  }
+  return cosineTransform(I.slice(M, M + J), r.dx);
 }
 
 /** Magnitude 2Δx|C| of a double-sided record ±n about array index z (boxcar). */
@@ -211,7 +244,7 @@ export interface PhaseCorrectionDemoParams {
 
 /**
  * The whole phase-correction demo: synthesize the interferogram of `demoSingleBeam` with the phase error
- * φ(σ) = 2πσεΔx + φ₀ + φ₂((σ − 2000)/2000)², add seeded white noise, find the ZPD, and run the four reconstructions.
+ * φ(σ) = 2πσεΔx + φ₀ + φ₂((σ − 2000)/2000)², add seeded white noise, find the ZPD, and run the five reconstructions.
  * Returns the spectra, their relative RMS errors, and the RMS error of the low-resolution phase estimate (rad) over the
  * bins where the true spectrum is at least 5 % of its peak, in the frame of the found ZPD.
  */
@@ -226,10 +259,11 @@ export function phaseCorrectionDemo({ N, M, eps, phi0, phi2, noisePct, seed = 1 
   const record = { I: clean.map((v) => v + (noisePct / 100) * peak * gaussian(rng)), zero: nNeg, dx };
   const z = findZpd(record);
 
-  const spectra: Record<"none" | "mertz" | "forman" | "magnitude", Spectrum> = {
+  const spectra: Record<"none" | "mertz" | "forman" | "forman5" | "magnitude", Spectrum> = {
     none: uncorrectedSpectrum(record, z, M),
     mertz: mertz(record, z, M),
     forman: forman(record, z, M),
+    forman5: formanPasses(record, z, M),
     magnitude: magnitudeSpectrum(record, z, N - 8),
   };
   const errors = Object.fromEntries(Object.entries(spectra).map(([k, sp]) => [k, relativeRmsError(sp, trueSpectrum)])) as

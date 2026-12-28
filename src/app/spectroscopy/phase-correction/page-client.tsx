@@ -11,7 +11,7 @@ const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.i
 const fmt = (v: number, d = 3) => (Number.isFinite(v) ? Number(v.toPrecision(d)).toString() : "—");
 const round6 = (v: number) => Math.round(v * 1e6) / 1e6;
 
-const METHODS = { mertz: "Mertz", forman: "Forman", magnitude: "Magnitude" } as const;
+const METHODS = { mertz: "Mertz", forman: "Forman", forman5: "Forman ×5", magnitude: "Magnitude" } as const;
 type Method = keyof typeof METHODS;
 const PLOT_LO = 400, PLOT_HI = 4000;
 
@@ -85,6 +85,7 @@ export default function PhaseCorrectionPage() {
             <tr className="border-t border-seam"><td className="py-1 pr-4">No correction</td><td className="py-1 pr-4">{fmt(100 * errors.none)} %</td><td className="py-1">−M … N</td></tr>
             <tr className="border-t border-seam"><td className="py-1 pr-4">Mertz</td><td className="py-1 pr-4">{fmt(100 * errors.mertz)} %</td><td className="py-1">−M … N</td></tr>
             <tr className="border-t border-seam"><td className="py-1 pr-4">Forman</td><td className="py-1 pr-4">{fmt(100 * errors.forman)} %</td><td className="py-1">−M … N (resolution of N − M{Number.isFinite(errors.forman) ? "" : "; no points left here"})</td></tr>
+            <tr className="border-t border-seam"><td className="py-1 pr-4">{METHODS.forman5} (5 passes)</td><td className="py-1 pr-4">{fmt(100 * errors.forman5)} %</td><td className="py-1">as Forman</td></tr>
             <tr className="border-t border-seam"><td className="py-1 pr-4">Magnitude</td><td className="py-1 pr-4">{fmt(100 * errors.magnitude)} %</td><td className="py-1">double-sided −N … N</td></tr>
           </tbody>
         </table>
@@ -108,6 +109,12 @@ export default function PhaseCorrectionPage() {
           it and rotates each bin by −φ̂. Forman convolves the record with the transform of e^(−iφ̂), which makes it symmetric,
           and cosine-transforms the symmetric half. The magnitude spectrum needs no phase but a double-sided scan, and it
           turns noise into a positive offset where the signal is weak.
+        </p>
+        <p>
+          Most of the error Mertz leaves comes from the ramp, not from φ̂: where B is smooth it is −φ′(σ)/(2πMΔx) of B, with φ taken
+          about the found ZPD, so it halves when M doubles. One pass of Forman leaves a similar error. In 5 passes the phase of the
+          corrected record is measured and removed again, with the kernel weighted by (1 + cos(πm/M))/2 (Chase, Appl. Spectrosc. 36,
+          240, 1982). Chase asks for at least 100 points in the phase, so M of 50 or more.
         </p>
       </div>
     </>

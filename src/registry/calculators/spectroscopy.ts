@@ -448,6 +448,7 @@ export const spectroscopy: CalculatorEntry[] = [
       { citation: "Griffiths P. R., de Haseth J. A. (2007). Fourier Transform Infrared Spectrometry, 2nd ed., chs. 2 and 4. Wiley." },
       { citation: "Mertz L. (1967). Auxiliary computation for Fourier spectrometry. Infrared Phys. 7, 17–23.", url: "https://doi.org/10.1016/0020-0891(67)90026-7" },
       { citation: "Forman M. L., Steel W. H., Vanasse G. A. (1966). Correction of asymmetric interferograms obtained in Fourier spectroscopy. J. Opt. Soc. Am. 56, 59–63.", url: "https://doi.org/10.1364/JOSA.56.000059" },
+      { citation: "Chase D. B. (1982). Phase correction in FT-IR. Appl. Spectrosc. 36, 240–244: Forman's method in several passes with a cosine-weighted kernel.", url: "https://doi.org/10.1366/0003702824638430" },
     ],
   },
   {
