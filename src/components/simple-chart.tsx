@@ -10,8 +10,6 @@ import {
   LOG_FLOOR, PALETTE, TICK_FONT, dashArray, flatRange, formatTick, formatValue, labelStride, labelWidth, niceTicks, plotValue, splitAtGaps,
   tickCount, xCategories,
 } from "./chart-axes";
-// Shared Plotly wrapper to prevent double-bundling
-import PlotlyPanel from "./plotly-panel";
 import { ChartReserve, chartBoxClass } from "./chart-placeholder";
 import { SCOPE, SERIES } from "./chart-colors";
 
@@ -355,14 +353,8 @@ function ChartBody({ data, layout, w, title }: { data: Trace[]; layout: Record<s
   );
 }
 
-export default function SimpleChart({ data, layout = {}, config = {}, title, className = "", bare = false }: SimpleChartProps) {
+export default function SimpleChart({ data, layout = {}, title, className = "", bare = false }: SimpleChartProps) {
   const [ref, measured] = useElementWidth<HTMLDivElement>();
-  const needsPlotly = data.some((t) =>
-    t.type === "scatter3d" || t.type === "surface" || t.type === "heatmap" || t.type === "contour" ||
-    t.type === "scatterpolar" || t.type === "scattergl" || t.type === "pie");
-  if (needsPlotly) {
-    return <PlotlyPanel data={data} layout={layout} config={config} title={title} className={className} bare={bare} />;
-  }
   // A fixed layout.width draws at that width, scaled to fit; otherwise the chart lays out at the measured width.
   const w = typeof layout.width === "number" ? layout.width : measured;
   return (

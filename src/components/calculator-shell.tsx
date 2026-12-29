@@ -78,7 +78,7 @@ export default function CalculatorShell({ href, children, maxWidthClassName = "m
           </header>
           {calculator.knownIssue && <KnownIssueNotice text={calculator.knownIssue} />}
           <div data-url-state-target="">
-            <ErrorBoundary>{children}</ErrorBoundary>
+            <ErrorBoundary what="This calculator" className="border border-signal/50 bg-signal/10 p-6">{children}</ErrorBoundary>
           </div>
           <UrlStateReveal />
           <ResultAnnouncer />
