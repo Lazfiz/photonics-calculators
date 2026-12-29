@@ -320,6 +320,95 @@ var chalcogenide_step_index_default = {
   ]
 };
 
+// ../../data/fibres/mollenauer-1980-smf.json
+var mollenauer_1980_smf_default = {
+  id: "mollenauer-1980-smf",
+  name: "Mollenauer 1980 fibre",
+  kind: "smf",
+  description: "The single-mode silica fibre of the first soliton experiment (Mollenauer, Stolen & Gordon 1980): D = 16 ps/(nm\xB7km), anomalous, at 1.55 \xB5m, about 1 dB/km. \u03B3 is set by the soliton power the paper measured. Kerr effect only, as in the paper's equation.",
+  dispersion: { type: "taylor", wavelength_nm: 1550, betas_ps_k_per_m: [-0.020407], valid_range_nm: [1500, 1600] },
+  nonlinearity: { gamma_per_W_m: 10436e-7, wavelength_nm: 1550 },
+  raman: null,
+  loss_dB_per_km: 1,
+  sources: [
+    { citation: "L. F. Mollenauer, R. H. Stolen and J. P. Gordon, Phys. Rev. Lett. 45, 1095 (1980)", doi: "10.1103/PhysRevLett.45.1095", what_it_supports: "D at 1.55 \xB5m (p. 1096; printed \u221216, their sign for anomalous dispersion), so \u03B22 = \u221220.4 ps\xB2/km; loss about 1 dB/km (p. 1097); \u03B3 = |\u03B22|/(P1\xB7T0\xB2) from the average measured soliton power P1 = 1.24 W with 7 ps FWHM (p. 1097). From the core size the paper calculates 1.0 W, which would make \u03B3 1.24 times larger; the equation has no Raman term", verified: true, checked_on: "2026-12-28" },
+    { citation: "Continuum (assumption)", what_it_supports: "valid_range_nm: the paper gives the dispersion at 1.55 \xB5m only, and its spectra are about 1 nm wide; no third-order dispersion", verified: false, assumption: true, checked_on: null }
+  ]
+};
+
+// ../../data/fibres/tai-1986-smf.json
+var tai_1986_smf_default = {
+  id: "tai-1986-smf",
+  name: "Tai 1986 fibre",
+  kind: "smf",
+  description: "The single-mode silica fibre in which modulation instability was first seen (Tai, Hasegawa & Tomita 1986): D = 2.4 ps/(nm\xB7km), anomalous, at 1.319 \xB5m, 0.67 dB/km. Kerr effect only, as in the paper's equation; the paper sees Raman light above 10 W in 1 km.",
+  dispersion: { type: "taylor", wavelength_nm: 1319, betas_ps_k_per_m: [-22167e-7], valid_range_nm: [1290, 1350] },
+  nonlinearity: { gamma_per_W_m: 156e-5, wavelength_nm: 1319 },
+  raman: null,
+  loss_dB_per_km: 0.67,
+  sources: [
+    { citation: "K. Tai, A. Hasegawa and A. Tomita, Phys. Rev. Lett. 56, 135 (1986)", doi: "10.1103/PhysRevLett.56.135", what_it_supports: "D at 1.319 \xB5m (p. 135; printed \u22122.4, their sign for anomalous dispersion), so \u03B22 = \u22122.22 ps\xB2/km; loss 0.67 dB/km (Fig. 1); \u03B3 from the effective area of 97 \xB5m\xB2 the paper fits to its measured periods (p. 136) and n2 = 1.22e-22 m\xB2/V\xB2 (p. 135), which is 3.2e-20 m\xB2/W", verified: true, checked_on: "2026-12-28" },
+    { citation: "Continuum (assumption)", what_it_supports: "valid_range_nm, and no third-order dispersion: the paper names the zero-dispersion wavelength, 1.29 \xB5m, but its theory uses the value at 1.319 \xB5m alone", verified: false, assumption: true, checked_on: null }
+  ]
+};
+
+// ../../data/fibres/tomlinson-1985-smf.json
+var tomlinson_1985_smf_default = {
+  id: "tomlinson-1985-smf",
+  name: "Tomlinson 1985 fibre",
+  kind: "smf",
+  description: "The fibre of the optical wave-breaking paper (Tomlinson, Stolen & Johnson 1985): normal dispersion at 532 nm, 16 dB/km. The paper gives its pulse as a scaled amplitude, A = 173, so only \u03B3 times the power is known: \u03B3 here is a round number, and 529 W with it gives A = 173.",
+  dispersion: { type: "taylor", wavelength_nm: 532, betas_ps_k_per_m: [0.067263], valid_range_nm: [500, 565] },
+  nonlinearity: { gamma_per_W_m: 0.01, wavelength_nm: 532 },
+  raman: null,
+  loss_dB_per_km: 16,
+  sources: [
+    { citation: "W. J. Tomlinson, R. H. Stolen and A. M. Johnson, Opt. Lett. 10, 457 (1985)", doi: "10.1364/OL.10.000457", what_it_supports: "loss 16 dB/km at 0.53 \xB5m; the normalising length z0 = 8.88 km for t0 = 19.5 ps (p. 458), so \u03B22 = \u03C0\xB7t0\xB2/(2\xB7z0) = 67.3 ps\xB2/km; dispersion, Kerr effect and loss only (Eq. 1)", verified: true, checked_on: "2026-12-28" },
+    { citation: "L. F. Mollenauer, R. H. Stolen and J. P. Gordon, Phys. Rev. Lett. 45, 1095 (1980)", doi: "10.1103/PhysRevLett.45.1095", what_it_supports: "the definition of z0 (p. 1097), which Tomlinson et al. take from an earlier paper not opened here. It fits: silica itself has 65.8 ps\xB2/km at 532 nm", verified: true, checked_on: "2026-12-28" },
+    { citation: "Continuum (assumption)", what_it_supports: "\u03B3 = 0.01 /(W\xB7m), a round number: the results depend only on \u03B3 times the power, which A = 173 fixes; valid_range_nm", verified: false, assumption: true, checked_on: null }
+  ]
+};
+
+// ../../data/fibres/dudley-2008-pcf.json
+var dudley_2008_pcf_default = {
+  id: "dudley-2008-pcf",
+  name: "Dudley 2008 PCF (rogue waves)",
+  kind: "pcf",
+  description: "The photonic crystal fibre of the rogue-wave simulations of Dudley, Genty & Eggleton (2008): zero dispersion near 1055 nm, pumped at 1060 nm, with the paper's self-steepening time of 0.66 fs. Its \u03B24 is the one the same authors print in their next paper; the arXiv version of this one has a misprint, 100 times larger.",
+  dispersion: {
+    type: "taylor",
+    wavelength_nm: 1060,
+    betas_ps_k_per_m: [-41e-5, 687e-7, -929e-10, 245e-12, -979e-15, 395e-17, -112e-19, 19e-21, -151e-25],
+    valid_range_nm: [850, 1350]
+  },
+  nonlinearity: { gamma_per_W_m: 0.015, wavelength_nm: 1060 },
+  raman: "hollenbeck",
+  shock_time_fs: 0.66,
+  loss_dB_per_km: 0,
+  sources: [
+    { citation: "J. M. Dudley, G. Genty and B. J. Eggleton, Opt. Express 16, 3644 (2008)", doi: "10.1364/OE.16.003644", url: "https://arxiv.org/abs/0801.2760", what_it_supports: "\u03B22, \u03B23 and \u03B25 \u2026 \u03B210 at 1060 nm, \u03B3 = 0.015 /(W\xB7m), \u03C4_shock = 0.66 fs; fR = 0.18 with the measured Raman response of silica; no loss in its Eq. (1)", verified: true, checked_on: "2026-12-28" },
+    { citation: "D. Hollenbeck and C. D. Cantrell, J. Opt. Soc. Am. B 19, 2886 (2002)", doi: "10.1364/JOSAB.19.002886", what_it_supports: "the form of silica's measured Raman response used here", verified: true, checked_on: "2026-12-26" },
+    { citation: "G. Genty, J. M. Dudley and B. J. Eggleton, Appl. Phys. B 94, 187 (2009), arXiv version", url: "https://arxiv.org/abs/0809.2388", what_it_supports: "\u03B24 = \u22129.29e-5 ps\u2074/km, with \u03B23 and \u03B25 \u2026 \u03B210 the same. (Its \u03B22, \u22120.820 ps\xB2/km, is not used: the gain curve in Fig. 3(a) of the 2008 paper gives \u22120.41, as that paper prints.) The arXiv version of the 2008 paper prints \u03B24 = \u22129.29e-3, which leaves the fibre with no zero-dispersion wavelength, where the paper says 1055 nm; \u22129.29e-5 puts it at 1056 nm and gives the paper's spectrum, and \u22129.29e-4 does not (docs/preset-papers-2026-12-28.md)", verified: true, checked_on: "2026-12-29" },
+    { citation: "Continuum (assumption)", what_it_supports: "valid_range_nm: the paper states no fit range; 850 to 1350 nm is about the span of its Fig. 1", verified: false, assumption: true, checked_on: null }
+  ]
+};
+
+// ../../data/fibres/ideal-kerr-beta3.json
+var ideal_kerr_beta3_default = {
+  id: "ideal-kerr-beta3",
+  name: "Ideal soliton fibre with \u03B23",
+  kind: "smf",
+  description: "The ideal soliton fibre (\u03B22 = \u221220 ps\xB2/km, \u03B3 = 1.3 /(W\xB7km), no loss, no Raman) with third-order dispersion, \u03B23 = 0.96 ps\xB3/km: a soliton of T0 = 100 fs then has \u03B5 = \u03B23/(6\xB7|\u03B22|\xB7T0) = 0.08 in the scaled equation of Akhmediev & Karlsson (1995). Not a product.",
+  dispersion: { type: "taylor", wavelength_nm: 1550, betas_ps_k_per_m: [-0.02, 96e-5], valid_range_nm: [1300, 1900] },
+  nonlinearity: { gamma_per_W_m: 13e-4 },
+  raman: null,
+  loss_dB_per_km: 0,
+  sources: [
+    { citation: "N. Akhmediev and M. Karlsson, Phys. Rev. A 51, 2602 (1995)", doi: "10.1103/PhysRevA.51.2602", what_it_supports: "the scaled equation, in which \u03B5 alone sets the third-order dispersion (Eqs. 1 to 5); no loss, no Raman", verified: true, checked_on: "2026-12-28" },
+    { citation: "Continuum (assumption)", what_it_supports: "every number: the paper works in scaled units. \u03B22, \u03B3 and the wavelength are those of the ideal soliton fibre; \u03B5 = 0.08 is chosen so that the radiation is easy to see; valid_range_nm", verified: false, assumption: true, checked_on: null }
+  ]
+};
+
 // ../../data/references.json
 var references_default = {
   description: "References of the presets (SPEC \xA75.3) and of SPEC \xA71.6. `citation` is as SPEC gives it; `doi` is set only where a source in this repository gives one (records, vendored data). scripts/crossref.mjs checks each on Crossref (by DOI, or by a bibliographic search) and writes data/verification/crossref.json; nothing here counts as checked until that file says so.",
@@ -947,6 +1036,24 @@ var ANDI_PARAMS = [
   { name: "Length", value: "0.5 m", status: "verified", note: '"ca. 0.5 m", p. 3778. The spectrum is finished well before: 0.25 m gives the same' },
   { name: "Grid", value: "32,768 points over 35 ps", status: "assumed", note: "the paper gives none; 65,536 points over 115 ps, and a tolerance of 1e-8, give the same edges" }
 ];
+var READ = "read 2026-12-28";
+var ANOMALOUS_ONLY = "the paper's equation has neither; self-steepening, always on here, is negligible for picosecond pulses";
+var firstSoliton = (peak_power_W, fwhm_ps) => ({
+  fibre: { id: "mollenauer-1980-smf", length_m: 700 },
+  pulse: { shape: "sech", wavelength_m: 155e-8, fwhm_s: fwhm_ps * 1e-12, peak_power_W },
+  numerics: { preset: "standard", frame: "centred", save_planes: 200 }
+});
+var instability = (peak_power_W) => ({
+  fibre: { id: "tai-1986-smf", length_m: 1e3 },
+  pulse: { shape: "gaussian", wavelength_m: 1319e-9, fwhm_s: 1e-10, peak_power_W },
+  numerics: { preset: "standard", frame: "centred", save_planes: 200 },
+  noise: { model: "one-photon", seed: 1 }
+});
+var waveBreaking = (length_m) => ({
+  fibre: { id: "tomlinson-1985-smf", length_m },
+  pulse: { shape: "sech", wavelength_m: 532e-9, fwhm_s: 344e-13, peak_power_W: 529.4 },
+  numerics: { preset: "standard", frame: "centred", save_planes: 200 }
+});
 var PRESETS = [
   {
     id: "soliton-fission",
@@ -1022,54 +1129,85 @@ var PRESETS = [
     title: "The first PCF supercontinuum",
     references: ["ranka2000"],
     shows: "an octave from a Ti:sapphire oscillator",
-    parameters: [{ name: "Pulse and length", value: "100 fs, 790 nm, about 8 kW, 75 cm", status: "spec-verify" }, { name: "Fibre", value: "the paper's PCF", status: "missing" }],
+    parameters: [
+      { name: "Pulse and length", value: "100 fs, 790 nm, 0.8 nJ (8 kW), 75 cm", status: "verified", note: `Fig. 4; ${READ}` },
+      { name: "Fibre", value: "core about 1.7 \xB5m, holes 1.3 \xB5m, zero dispersion at 767 nm; dispersion only as a curve from 770 to 910 nm, no effective area", status: "missing", note: `pp. 25 and 26; ${READ}. The holes are too large for our photonic crystal model (d/\u039B about 0.87, at most 0.8)` }
+    ],
     request: null,
-    missing: "the fibre's dispersion and \u03B3 are not in the database"
+    missing: "the paper prints the fibre's dispersion only as a short curve, and its holes are too large for our fibre model"
   },
   {
     id: "first-solitons",
     title: "First solitons in fibre",
     references: ["mollenauer1980"],
-    shows: "N = 1, 2, 3 by turning up the power",
-    parameters: [{ name: "Pulse and length", value: "7 ps, 1.55 \xB5m, 700 m", status: "spec-verify" }, { name: "Fibre", value: "the paper's fibre (\u03B22, Aeff)", status: "missing" }],
-    request: null,
-    missing: "the fibre's \u03B22 and \u03B3 are not given"
+    shows: "N = 1, 2, 3 and 4 by turning up the power: at 1.2 W the pulse comes out about as wide as it went in; at 5 W it is 2.0 ps, as measured; at 11.4 W it splits in two, at 22.5 W in three",
+    parameters: [
+      { name: "Fibre", value: "D = 16 ps/(nm\xB7km), anomalous, at 1.55 \xB5m; about 1 dB/km; 700 m", status: "verified", note: `pp. 1095 to 1097; ${READ}` },
+      { name: "\u03B3", value: "1.04 /(W\xB7km), from the measured soliton power of 1.24 W", status: "verified", note: "p. 1097. Set from these very powers, so the unchanged width at 1.2 W is built in, not a test. The paper also calculates 1.0 W from the core size; with that \u03B3 the pulse at 11.4 W keeps its central peak. The two halves are 5.1 ps apart here, 6.5 in the paper" },
+      { name: "Pulse", value: "sech\xB2, 7.0, 6.1, 6.8 and 6.2 ps FWHM at 1.2, 5.0, 11.4 and 22.5 W", status: "verified", note: `Fig. 2; ${READ}` },
+      { name: "Peak power", value: "the paper's 1.2, 5.0, 11.4 and 22.5 W, taken at the input", status: "assumed", note: "the paper measures them at the output end (p. 1095), after up to 15 % of loss. Raised by that loss, 5 W gives 2.2 ps, 11.4 W two pulses 4.6 ps apart, and 22.5 W two pulses, not three" },
+      { name: "Raman and third-order dispersion", value: "none", status: "assumed", note: ANOMALOUS_ONLY }
+    ],
+    label: "1.2 W (N = 1)",
+    request: firstSoliton(1.2, 7),
+    variants: [{ label: "5 W (N = 2)", request: firstSoliton(5, 6.1) }, { label: "11.4 W (N = 3)", request: firstSoliton(11.4, 6.8) }, { label: "22.5 W (N = 4)", request: firstSoliton(22.5, 6.2) }]
   },
   {
     id: "modulation-instability",
     title: "Modulation instability",
     references: ["tai1986"],
-    shows: "sidebands growing from noise",
-    parameters: [{ name: "Pulse and length", value: "100 ps, 1319 nm, 7 W, 1 km", status: "spec-verify" }, { name: "Fibre", value: "the paper's fibre", status: "missing" }],
-    request: null,
-    missing: "the fibre's \u03B22 and \u03B3 are not given"
+    shows: "sidebands growing from noise about 0.44 THz either side of the pump: a ripple of 2.3 ps, where the paper measured 2.28 ps; at 7.1 W a second pair appears",
+    parameters: [
+      { name: "Fibre", value: "D = 2.4 ps/(nm\xB7km), anomalous, at 1.319 \xB5m; 0.67 dB/km; 1 km", status: "verified", note: `pp. 135 and 136, Fig. 1; ${READ}` },
+      { name: "\u03B3", value: "1.56 /(W\xB7km): n2 = 1.22e-22 m\xB2/V\xB2 over 97 \xB5m\xB2", status: "verified", note: "pp. 135 and 136; the paper fits the area to its measured periods" },
+      { name: "Pulse", value: "100 ps FWHM; 5.5 W, variant 7.1 W", status: "verified", note: `p. 135, Fig. 1; ${READ}` },
+      { name: "Pulse shape", value: "Gaussian", status: "assumed", note: "the paper says only that the pulses are transform-limited and not rectangular" },
+      { name: "Noise", value: "one photon per mode, seed 1", status: "assumed", note: "the paper works back to 15 nW of noise at the input. One run's sidebands are ragged; over 20 seeds their peak is at 2.27 ps" },
+      { name: "Raman and third-order dispersion", value: "none", status: "assumed", note: "the paper's equation has neither; it sees Raman light above 10 W" }
+    ],
+    label: "5.5 W",
+    request: instability(5.5),
+    variants: [{ label: "7.1 W", request: instability(7.1) }]
   },
   {
     id: "dispersive-wave",
     title: "Dispersive wave (Cherenkov radiation)",
     references: ["akhmediev1995"],
-    shows: "phase matching",
-    parameters: [{ name: "Soliton and \u03B23", value: "not given", status: "missing" }],
-    request: null,
-    missing: "SPEC gives the experiment (a soliton with \u03B23) but no numbers"
+    shows: "phase matching: a soliton with \u03B23 sheds light at 1470 nm, where the two keep in step; the paper's formula gives 1472 nm",
+    parameters: [
+      { name: "Soliton and formula", value: "fundamental soliton with third-order dispersion only; the light appears where A\xB2/2 = \u2212\u03C9\xB2/2 \u2212 \u03B5\u03C9\xB3", status: "verified", note: `Eqs. (1) to (5a); ${READ}` },
+      { name: "Third-order dispersion", value: "\u03B5 = 0.08", status: "assumed", note: "our choice, so that the light is easy to see. The paper finds that a soliton stays steady below about 0.04, where the light is far too weak to see; above it the soliton shifts away" },
+      { name: "Fibre and pulse in real units", value: "\u03B22 = \u221220 ps\xB2/km, \u03B23 = 0.96 ps\xB3/km, \u03B3 = 1.3 /(W\xB7km); T0 = 100 fs, 1538 W, 1550 nm", status: "assumed", note: "the paper has scaled units only; this is the ideal soliton fibre with \u03B23" },
+      { name: "Length", value: "16 dispersion lengths = 8 m", status: "assumed", note: "our choice" }
+    ],
+    request: { fibre: { id: "ideal-kerr-beta3", length_m: 8 }, pulse: { shape: "sech", wavelength_m: 155e-8, fwhm_s: SECH * 1e-13, peak_power_W: 0.02 / (13e-4 * 0.01) }, numerics: { preset: "standard", frame: "centred", save_planes: 200 } }
   },
   {
     id: "fission-explained",
     title: "Soliton fission explained",
     references: ["husakou2001"],
     shows: "fission without Raman",
-    parameters: [{ name: "All parameters", value: "not given", status: "missing" }],
+    parameters: [
+      { name: "Pulse and length", value: "100 fs, 830 nm, 0.6 TW/cm\xB2, 75 mm", status: "verified", note: `Fig. 2; ${READ}` },
+      { name: "Fibre", value: "pitch 1.5 \xB5m, holes 1.3 \xB5m, zero dispersion at 710 nm; dispersion only as a curve", status: "missing", note: `Fig. 1; ${READ}. The holes are too large for our photonic crystal model (d/\u039B = 0.87, at most 0.8)` }
+    ],
     request: null,
-    missing: "SPEC marks every parameter verify and gives none"
+    missing: "the paper prints the fibre's dispersion only as a curve, and its holes are too large for our fibre model"
   },
   {
     id: "wave-breaking",
     title: "Optical wave breaking",
     references: ["tomlinson1985"],
-    shows: "flat-topped, coherent broadening",
-    parameters: [{ name: "Fibre and pulse", value: "normal dispersion; numbers not given", status: "missing" }],
-    request: null,
-    missing: "SPEC gives the regime but no numbers"
+    shows: "a flat-topped pulse whose edges overtake themselves: ripples on the edges and side lobes on the spectrum. Compressed afterwards it would be 85 times shorter; the paper calculates 84 and measured 80",
+    parameters: [
+      { name: "Pulse", value: "sech\xB2, 34.4 ps FWHM (t0 = 19.5 ps), scaled amplitude A = 173", status: "verified", note: `p. 458; ${READ}` },
+      { name: "Fibre", value: "93.5 m, 16 dB/km at 532 nm, normalising length z0 = 8.88 km", status: "verified", note: `p. 458; ${READ}` },
+      { name: "Dispersion", value: "\u03B22 = 67.3 ps\xB2/km, normal, from z0 = \u03C0\xB7t0\xB2/(2\xB7\u03B22)", status: "assumed", note: "the paper leaves the definition of z0 to an earlier one, not opened. It is the usual one, and silica itself has 65.8 ps\xB2/km there" },
+      { name: "Power and \u03B3", value: "529 W and 10 /(W\xB7km)", status: "assumed", note: "only their product matters, and A = 173 fixes it; the split is ours" }
+    ],
+    label: "93.5 m",
+    request: waveBreaking(93.5),
+    variants: [{ label: "48 m, just before breaking", request: waveBreaking(48) }]
   },
   {
     id: "all-normal-supercontinuum",
@@ -1085,10 +1223,22 @@ var PRESETS = [
     id: "rogue-waves",
     title: "Optical rogue waves",
     references: ["solli2007", "dudley2008"],
-    shows: "long-tailed shot statistics",
-    parameters: [{ name: "Pulse and length", value: "1060 nm, 5 ps, 100 W, 20 m", status: "spec-verify" }, { name: "Fibre", value: "the paper's fibre", status: "missing" }],
-    request: null,
-    missing: "the fibre is not in the database"
+    shows: "long-tailed shot statistics: only the noise differs between 20 shots, yet some send a strong soliton far to the red and others none. Set the filter from 1210 nm up, as the paper does, to see which",
+    parameters: [
+      { name: "Fibre: \u03B22, \u03B23, \u03B25 \u2026 \u03B210, \u03B3 = 0.015 /(W\xB7m), \u03C4_shock = 0.66 fs, silica's measured Raman response", value: "Dudley, Genty & Eggleton 2008, Sec. 2", status: "verified", note: `${READ} (arXiv:0801.2760)` },
+      { name: "\u03B24", value: "\u22129.29e-5 ps\u2074/km, as the same authors print it in Genty, Dudley & Eggleton 2008", status: "verified", note: "read 2026-12-29 (arXiv:0809.2388). The arXiv version of the rogue-wave paper prints \u22129.29e-3, a misprint: with it the fibre has no zero-dispersion wavelength, where the paper says 1055 nm, and the gain curve of the paper's own Fig. 3(a) does not come out" },
+      { name: "Pulse and length", value: "Gaussian, 5 ps FWHM, 100 W, 1060 nm, 20 m", status: "verified", note: READ },
+      { name: "Noise", value: "one photon per mode", status: "verified", note: `${READ}; the paper adds spontaneous Raman noise too, and finds that it does not matter` },
+      { name: "Shots", value: "20, seed 1", status: "assumed", note: "the paper has 1000, too long for a browser: a handful of shots shows the scatter, not the rare extremes. In 141 shots of ours 48 % stay below 25 W past 1210 nm and one passes 1 kW; in the paper's 1000, 57 % and one" },
+      { name: "Grid", value: "16,384 points over 50 ps", status: "assumed", note: "the paper gives none" }
+    ],
+    request: {
+      fibre: { id: "dudley-2008-pcf", length_m: 20 },
+      pulse: { shape: "gaussian", wavelength_m: 106e-8, fwhm_s: 5e-12, peak_power_W: 100 },
+      numerics: { preset: "standard", frame: "centred", grid: { n: 16384, window_s: 5e-11 }, save_planes: 200 },
+      noise: { model: "one-photon", seed: 1 }
+    },
+    ensemble: { realisations: 20, seed: 1, label: "20 shots" }
   },
   {
     id: "peregrine-soliton",
@@ -1131,9 +1281,12 @@ var PRESETS = [
     title: "Silicon nitride chip",
     references: ["halir2012"],
     shows: "an octave on a chip",
-    parameters: [{ name: "All parameters", value: "not given", status: "missing" }],
+    parameters: [
+      { name: "Pulse and length", value: "about 200 fs near 1300 nm, 160 pJ in the guide, 4.3 cm, 0.8 dB/cm", status: "verified", note: `pp. 1685 and 1686; ${READ}` },
+      { name: "Waveguide", value: "720 nm high, 1100 nm wide, \u03B3 = 1.2 /(W\xB7m); dispersion only as a curve", status: "missing", note: `Fig. 1; ${READ}. The glass's index is known (Luke et al. 2015), so the dispersion could be calculated` }
+    ],
     request: null,
-    missing: "the Si\u2083N\u2084 material and waveguide records"
+    missing: "the waveguide's dispersion: the paper prints only a curve, so it would have to be calculated from the index"
   },
   {
     id: "op-gap-supercontinuum",
@@ -1179,7 +1332,12 @@ var FIBRE_RECORDS = [
   large_core_silica_default,
   generic_zblan_step_index_default,
   chalcogenide_step_index_default,
-  ideal_kerr_fibre_default
+  ideal_kerr_fibre_default,
+  ideal_kerr_beta3_default,
+  mollenauer_1980_smf_default,
+  tai_1986_smf_default,
+  tomlinson_1985_smf_default,
+  dudley_2008_pcf_default
 ];
 var CRYSTAL_RECORDS = [gallium_phosphide_default, synthetic_chi2_crystal_default];
 
