@@ -330,7 +330,7 @@ export const freeSpaceComms: CalculatorEntry[] = [
       { href: "/free-space-comms/point-ahead" },
     ],
     tier: "textbook",
-    modelNote: "Budget table from Friis (G_t = 8/θ², θ half-angle; G_r = (πD/λ)²); the received power is the exact Gaussian capture 1 − exp(−2a²/w²), which Friis matches far out. Atmosphere in dB/km; no turbulence.",
+    modelNote: "Budget table from Friis (G_t = 8/θ², θ half-angle; G_r = (πD/λ)²); the received power is the exact Gaussian capture 1 − exp(−2a²/w²), which Friis matches far out. Atmosphere in dB/km over the whole range (for a satellite: 0, with the loss of the atmosphere in misc); open receiver aperture; no turbulence.",
     references: [
       {
         citation: "Friis H. T. (1946). A note on a simple transmission formula. Proc. IRE 34(5), 254–256.",
@@ -343,6 +343,10 @@ export const freeSpaceComms: CalculatorEntry[] = [
       {
         citation: "Kim I. I., Korevaar E. (2001). Availability of free-space optics (FSO) and hybrid FSO/RF systems. Proc. SPIE 4530, 84.",
         url: "https://doi.org/10.1117/12.449800",
+      },
+      {
+        citation: "Giggenbach D., Knopp M. T., Fuchs C. (2023). Link budget calculation in optical LEO satellite downlinks with on/off-keying and large signal divergence: a simplified methodology. Int. J. Satell. Commun. Netw. 41, 460–476. Table V, satellite downlink.",
+        url: "https://doi.org/10.1002/sat.1478",
       },
     ],
   },

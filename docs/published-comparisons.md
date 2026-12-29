@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison and run `npx tsx scripts/comparison-stats.ts`; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**326 of 381** calculators that can be compared have been compared: 97 with a measurement and 229 with a published calculation or table. 55 are not compared yet. The other 34 are definitions or conversions and are left out.
+**327 of 381** calculators that can be compared have been compared: 97 with a measurement and 230 with a published calculation or table. 54 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -24,9 +24,9 @@ Every calculator, and whether one of its results has been compared with a value 
 | materials | 16 | 10 | 1 | 0 | 27 |
 | wave-optics | 9 | 21 | 3 | 4 | 37 |
 | polarization | 6 | 10 | 6 | 11 | 33 |
-| free-space-comms | 1 | 19 | 6 | 0 | 26 |
+| free-space-comms | 1 | 20 | 5 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 97 | 229 | 55 | 34 | 415 |
+| all | 97 | 230 | 54 | 34 | 415 |
 
 ## laser-safety
 
@@ -477,7 +477,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/free-space-comms/fog-attenuation` | published calculation | Kim et al. 2001 | api-schemas |
 | `/free-space-comms/geometric-loss` | published calculation | Report ITU-R F.2106-1 (2010), §5.1.2, 20.70 dB for 4 mrad over 271 m | published-examples |
 | `/free-space-comms/lasercom-link` | published calculation | Sci. Rep. 14 (2024), uplink to a geostationary satellite, −43.94 dBm (−42.6 dBm measured); −44.03 here | published-examples |
-| `/free-space-comms/link-budget` | not compared yet | | |
+| `/free-space-comms/link-budget` | published calculation | Giggenbach et al. 2023, Int. J. Satell. Commun. Netw. 41, 460, Table V, satellite downlink over 595 and 1065 km; 1.5 dB more here, without the shadow of the secondary mirror | published-examples |
 | `/free-space-comms/optical-antenna` | published calculation | Klein and Degnan 1974 | fso-link-budget |
 | `/free-space-comms/point-ahead` | published calculation | Carrasco-Casado and Mata-Calvo 2020 | api-schemas |
 | `/free-space-comms/pointing-loss` | published calculation | Sci. Rep. 14 (2024), 8.4757 µrad of beam wander, 2.0726 dB; 2.067 here | published-examples |
