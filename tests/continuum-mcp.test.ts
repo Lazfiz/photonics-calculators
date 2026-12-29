@@ -280,6 +280,41 @@ test("Continuum MCP: the chalcogenide fibre has the paper's numbers and runs, an
   assert.match(strong.scales.high_power_warning ?? "", /self-focusing/);
 });
 
+test("Continuum MCP: five presets run from their papers' numbers and give what the papers print", async () => {
+  type Preset = { runnable: boolean; request: Record<string, unknown>; variants: { label: string; request: Record<string, unknown> }[]; ensemble?: { realisations: number; compare: unknown } };
+  type Metrics = { edges_nm: Record<string, [number, number]>; solitons: { fwhm_fs: number }[] };
+  const get = async (id: string) => {
+    const p = (await call("get_preset", { id })).structuredContent as unknown as Preset;
+    assert.equal(p.runnable, true, id);
+    return p;
+  };
+  const run = async (request: Record<string, unknown>) => {
+    const r = await call("run_simulation", { request, spectrum_points: 64 });
+    assert.notEqual(r.isError, true, r.content[0].text);
+    return r.structuredContent.metrics as Metrics;
+  };
+  const near = (value: number, paper: number, within: number, what: string) => assert.ok(Math.abs(value - paper) <= within, `${what}: ${value}, paper ${paper}`);
+
+  // Mollenauer et al., Phys. Rev. Lett. 45, 1095 (1980), Fig. 2: 2 ps out of the fibre at 5 W
+  const solitons = await get("first-solitons");
+  near((await run(solitons.variants.find((v) => v.label.startsWith("5 W"))!.request)).solitons[0].fwhm_fs, 2000, 100, "width at 5 W, fs");
+  // Akhmediev & Karlsson, Phys. Rev. A 51, 2602 (1995), Eq. (5a): the radiation at 1472 nm, the blue end of the −20 dB span
+  near((await run((await get("dispersive-wave")).request)).edges_nm["-20dB"][0], 1472, 5, "dispersive wave, nm");
+  // Tomlinson et al., Opt. Lett. 10, 457 (1985), Figs. 2 and 3: side lobes appear once the wave has broken (z/z0 > 0.006)
+  const breaking = await get("wave-breaking");
+  const span = (m: Metrics) => m.edges_nm["-20dB"][1] - m.edges_nm["-20dB"][0];
+  const [broken, before] = [span(await run(breaking.request)), span(await run(breaking.variants[0].request))];
+  assert.ok(broken > 1.5 * before, `the lobes widen the spectrum: ${broken} nm after breaking, ${before} nm before`);
+  // Tai et al., Phys. Rev. Lett. 56, 135 (1986): sidebands 1/(2.28 ps) = 0.44 THz (2.5 nm) either side of 1319 nm
+  const [blue, red] = (await run((await get("modulation-instability")).request)).edges_nm["-30dB"];
+  near((red - blue) / 2, 2.55, 0.4, "sidebands, nm from the pump");
+  // Dudley et al., Opt. Express 16, 3644 (2008): only set up here, one shot takes seconds
+  const rogue = await get("rogue-waves");
+  assert.equal(rogue.ensemble?.realisations, 20);
+  const scales = await call("analyse_scales", { request: rogue.request });
+  assert.equal((scales.structuredContent.suggested_grid as { refused_because: string | null }).refused_because, null);
+});
+
 test("Continuum MCP: validation cases of its SPEC §3 pass in the vendored build", async () => {
   const report = await call("get_validation_report", { cases: ["3.1", "3.7"] });
   assert.notEqual(report.isError, true, report.content[0].text);
