@@ -6,6 +6,8 @@ import assert from "node:assert/strict";
 import { darkCurrentRatio } from "../src/physics/detectors/dark-current";
 import { seibCollection, seibDiffusionMtf } from "../src/physics/detectors/sensor-mtf";
 import { multipleWavelengthExposure } from "../src/physics/laser-safety/multiple-wavelength";
+import { SPECIALTY_FIBERS, specialtyCutoff } from "../src/physics/fiber-optics/specialty-fiber";
+import { POLARIZERS, POLARIZER_IDS } from "../src/physics/polarization/polarizer-types";
 import { czernyTurner, fitPolynomial, wavelengthToPixel } from "../src/physics/spectroscopy/spectral-calibration";
 import { beamWanderVariance, beamWanderVarianceDiffracting } from "../src/physics/free-space-comms/turbulence";
 import { medianVarianceFactor } from "../src/physics/imaging/denoising";
@@ -2427,4 +2429,78 @@ test("link budget: the loss per km is questioned over a satellite distance only"
     return runSchema(schema, parsed.values).warnings.some((w) => w.includes("whole range"));
   };
   assert.deepEqual([warned({ range: "10" }), warned({ range: "595" }), warned({ range: "595", atmosphere: "0" })], [false, true, false]);
+});
+
+test("specialty fibres: cut-off and mode-field diameter of the manufacturers' data sheets", () => {
+  // Sheets read 2026-12-29: Thorlabs TTN019885-S01 Rev D and TTN028984-S01 Rev B, nLIGHT Er16-8/125 and Yb1200-4/125, Nufern SM-TSF-9/125 (NU0127).
+  // Printed cut-off (nm) and mode-field diameter (µm), each with its tolerance; the thulium sheet gives no tolerance for the mode field (5 % taken).
+  for (const [fiber, cutoff, dCutoff, mfd, dMfd] of [["pm", 1380, 60, 10.1, 0.4], ["edf", 1250, 150, 9.5, 0.8], ["ydf", 1010, 70, 4.4, 0.8], ["tdf", 1750, 100, 10.5, 0.53]] as const) {
+    const f = run("/fiber-optics/specialty-fiber", { fiber });
+    near(f.cutoffModel, cutoff, dCutoff, `nm, cut-off of ${fiber}`);
+    near(f.mfdAtSheetLambda, mfd, dMfd, `µm, mode field of ${fiber}`);
+  }
+  // ZBLAN: the sheet gives an upper limit for the cut-off, 2.3 µm.
+  const zblan = run("/fiber-optics/specialty-fiber", { fiber: "zblan" });
+  assert.ok(zblan.cutoffModel < 2300, "below the limit");
+  near(zblan.mfdAtSheetLambda, 10.5, 0.5, "µm");
+  // As₂S₃: Laser Focus World 49 (12), 2013: 9 µm core, aperture 0.3, cut-off 3.5 µm. The page has the later sheet, aperture 0.225.
+  near(specialtyCutoff({ ...SPECIALTY_FIBERS.chalcogenide, NA: 0.3 }) * 1e6, 3.5, 0.05, "µm");
+});
+
+test("polarizer types: the vendor's specification tables, and the efficiency printed for the film", () => {
+  // Thorlabs product-family pages, Specs and Damage Thresholds tabs, read again 2026-12-29:
+  // range (nm), extinction ratio, aperture (mm), pulsed (J/cm²) and CW (W/cm) damage thresholds.
+  const printed = {
+    "glan-taylor": [350, 2300, 100_000, 10, 20, undefined],
+    "glan-thompson": [350, 2300, 100_000, 10, 2, 2000],
+    wollaston: [350, 2300, 100_000, 10, 5, 100],
+    rochon: [200, 6000, 10_000, 10, undefined, undefined],
+    "wire-grid": [2500, 30_000, 150, 18, undefined, undefined],
+    film: [400, 700, 1000, 50.8, undefined, undefined],
+    plate: [1064, 1064, 10_000, 21.6, 2, 1000],
+    "pbs-cube": [900, 1300, 1000, 20.32, 2, 1000],
+  };
+  for (const id of POLARIZER_IDS) {
+    const p = POLARIZERS[id];
+    assert.deepEqual([p.lambdaMin_nm, p.lambdaMax_nm, p.er, p.aperture_mm, p.pulsed?.fluence_J_cm2, p.cw?.linear_W_cm], printed[id], id);
+  }
+  // Film: 1000:1 and 38 % for unpolarized light are inputs; the printed polarization efficiency, above 99 %, is not.
+  assert.ok(run("/polarization/polarizer-types", {})["film:dop"] > 0.99, "efficiency of the film");
+});
+
+test("size of a hyperspectral cube: Cubert catalogue 2024, technical specifications", () => {
+  // Bands, pixels and file size of three cameras: 164 × 410 × 410, below 55 MB; 38 × 200 × 200, 3 MB; 51 × 290 × 275 (282 per side), below 8 MB.
+  // The sensors have 12 bits; only 16-bit words give the 3 MB (12 bits packed: 2.2).
+  const cube = (spectralBands: number, spatialPixels: number, bitDepth = 16) => run("/imaging/hyperspectral-microscopy", { spectralBands, spatialPixels, bitDepth }).cubeSize;
+  near(cube(164, 410), 52.6, 0.05, "MiB");
+  near(cube(38, 200), 2.9, 0.05, "MiB, printed as 3 MB");
+  near(cube(51, 282), 7.7, 0.05, "MiB");
+  near(cube(38, 200, 12), 2.2, 0.05, "MiB, packed");
+  // Spectral sampling printed: 4 nm for 350 to 1000 nm in 164 bands, 8 nm for 450 to 850 nm in 51 bands.
+  near(run("/imaging/hyperspectral-microscopy", { startNm: 350, endNm: 1000, spectralBands: 164 }).bandwidth, 4, 0.05, "nm");
+  near(run("/imaging/hyperspectral-microscopy", { startNm: 450, endNm: 850, spectralBands: 51 }).bandwidth, 8, 0.2, "nm");
+});
+
+test("back-illuminated sensor with twice the sensitivity: Sony press release of 11 June 2008", () => {
+  // Same 1.75 µm pixel from the front and from the back: sensitivity +6 dB ("nearly twofold"), noise −2 dB, signal-to-noise ratio +8 dB.
+  // The page keeps the noise floor the same for both, so it gives the 6 dB and not the 2 dB of lower noise.
+  const r = run("/detectors/back-illumination", { fiQE: 0.4, biQE: 0.8, cfaTransmission: 1, microlensGain: 1, regime: "read" });
+  near(r.snrGainDb, 6, 0.05, "dB");
+});
+
+test("dispersion of two grating spectrometers: HORIBA iHR320 and iHR550", () => {
+  // Product page, 1200 lines/mm at 500 nm: 2.31 nm/mm with f = 320 mm and 1.34 nm/mm with f = 550 mm, magnification 1.1.
+  // The page has the grating in Littrow, 17.46°, and gives 2.48 and 1.45 nm/mm: 8 % more.
+  const littrow = (Math.asin(0.5 * 0.6) * 180) / Math.PI;
+  const pitch = 1e6 / 1200;
+  for (const [f, printed] of [[320, 2.31], [550, 1.34]]) {
+    const page = run("/spectroscopy/conc-mirror", { radius: 2 * f, slitWidth: 1000, littrowAngle: littrow });
+    near(page.focalLength, f, 1e-9, "mm");
+    const dispersion = 500 / page.resolvingPower;
+    near(dispersion / printed, 1.077, 0.003, "nm/mm over the printed value");
+    // The printed dispersion fixes the angle of the diffracted beam, the grating equation the other one; their cosines give the printed magnification.
+    const beta = Math.acos((printed * f) / pitch);
+    const alpha = Math.asin(0.6 - Math.sin(beta));
+    near(Math.cos(alpha) / Math.cos(beta), 1.1, 0.05, "magnification");
+  }
 });

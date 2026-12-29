@@ -1039,7 +1039,7 @@ export const fiberOptics: CalculatorEntry[] = [
     references: [
       { citation: "Thorlabs PM1550-XP spec sheet TTN019885-S01 (PANDA PM fibre).", url: "https://www.thorlabs.com/item/pm1550-xp" },
       { citation: "nLIGHT LIEKKI Er16-8/125 and Yb1200-4/125 data sheets (via Thorlabs).", url: "https://www.thorlabs.com/item/er16-8_125" },
-      { citation: "Coherent SM-TSF-9/125 thulium-doped fibre data.", url: "https://www.coherent.com/components-accessories/specialty-optical-fibers/single-mode/SM-TSF-9-125" },
+      { citation: "Nufern (now Coherent) SM-TSF-9/125 thulium-doped fibre data sheet, NU0127.", url: "https://www.optoscience.com/our-vendors/coherent/specialty-optical-fibers/tech/bb3ufo000000qu50-att/SM-TSF-9-125-2607.pdf" },
       { citation: "Thorlabs IRZS23 ZBLAN single-mode fibre spec sheet TTN028984-S01.", url: "https://www.thorlabs.com/item/irzs23" },
       { citation: "IRflex IRF-S series As₂S₃ fibre data sheet (V202408) and product page.", url: "https://irflex.com/products/irf-s-series/" },
       {
