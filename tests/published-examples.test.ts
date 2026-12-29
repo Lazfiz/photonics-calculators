@@ -2404,3 +2404,27 @@ test("emittance of 24 nm of silver: Coatings 13, 1556 (2023), Table 2 (p. 8)", (
   assert.ok(eps < 0.025, "below the values from the infrared reflectance");
   near(eps, 0.0162, 0.0001, "page");
 });
+
+test("satellite downlink: Giggenbach et al. 2023, Int. J. Satell. Commun. Netw. 41, 460, Table V", () => {
+  // https://doi.org/10.1002/sat.1478. 1 W at 1550 nm, 1.0 mrad FWHM (1/e² is √(2/ln 2) wider), 30 cm telescope. Losses at 595 and 1065 km:
+  // transmitter 1 dB, pointing 3 dB, atmosphere 0.5 and 1 dB, receiver 4.1 dB. The printed receiver gain, 114.2 dB, leaves out the shadow of the secondary
+  // mirror; the page has an open aperture, 115.7 dB, and so −46.1 and −51.7 dBm at the detector where −47.6 and −53.2 dBm are printed.
+  for (const [range, misc, pathLoss, power, margin] of [[595, 8.6, 253.7, -47.6, 11.4], [1065, 9.1, 258.7, -53.2, 5.9]]) {
+    const link = run("/free-space-comms/link-budget", { txPower: 30, divergence: Math.sqrt(2 / Math.LN2), rxAperture: 30, range, wavelength: 1550, atmosphere: 0, misc, sensitivity: -59 });
+    near(link.txGain, 70.4, 0.05, "dB, transmitter gain");
+    near(link.fspl, pathLoss, 0.05, "dB, path loss");
+    near(link.rxGain - 114.2, 1.5, 0.05, "dB, shadow of the mirror");
+    near(link.receivedPower - (link.rxGain - 114.2), power, 0.1, "dBm");
+    near(link.margin - (link.rxGain - 114.2), margin, 0.1, "dB, margin");
+  }
+});
+
+test("link budget: the loss per km is questioned over a satellite distance only", () => {
+  const schema = findSchema("/free-space-comms/link-budget")!;
+  const warned = (inputs: Record<string, string>) => {
+    const parsed = parseInputs(schema, new URLSearchParams(inputs));
+    if (!parsed.ok) throw new Error(parsed.error);
+    return runSchema(schema, parsed.values).warnings.some((w) => w.includes("whole range"));
+  };
+  assert.deepEqual([warned({ range: "10" }), warned({ range: "595" }), warned({ range: "595", atmosphere: "0" })], [false, true, false]);
+});
