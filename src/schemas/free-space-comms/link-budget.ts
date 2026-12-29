@@ -11,13 +11,16 @@ const FRIIS = "Friis H. T. (1946). A note on a simple transmission formula. Proc
 const SIEGMAN = "Siegman A. E. (1986). Lasers. University Science Books, ch. 17 (Gaussian beams): w₀ = λ/(πθ), " +
   "w²(z) = w₀²[1 + (z/z_R)²], z_R = πw₀²/λ, and the power through a circular aperture of radius a, 1 − exp(−2a²/w²).";
 
+/** Range (m) above which a loss per km over the whole path is questioned: the lower atmosphere ends within it. */
+const LONG_PATH = 20e3;
+
 export default defineSchema({
   href: "/free-space-comms/link-budget",
   inputs: [
     { key: "txPower", label: "TX power", unit: "dBm", toSI: 1, siUnit: "dBm", default: 10, min: -10, max: 30 },
     { key: "divergence", label: "TX divergence, full angle, 1/e²", unit: "mrad", toSI: 1e-3, siUnit: "rad", default: 2, min: 0.05, max: 10 },
     { key: "rxAperture", label: "RX aperture diameter", unit: "cm", toSI: 1e-2, siUnit: "m", default: 10, min: 1, max: 50 },
-    { key: "range", label: "Range", unit: "km", toSI: 1e3, siUnit: "m", default: 1, min: 0.05, max: 10 },
+    { key: "range", label: "Range", unit: "km", toSI: 1e3, siUnit: "m", default: 1, min: 0.05, max: 50000 },
     { key: "wavelength", label: "Wavelength", unit: "nm", toSI: 1e-9, siUnit: "m", default: 1550, min: 780, max: 1600 },
     { key: "atmosphere", label: "Atmospheric attenuation", unit: "dB/km", toSI: 1e-3, siUnit: "dB/m", default: 3, min: 0, max: 100 },
     { key: "misc", label: "Miscellaneous loss (optics, pointing)", unit: "dB", toSI: 1, siUnit: "dB", default: 2, min: 0, max: 20 },
@@ -46,6 +49,9 @@ export default defineSchema({
     const friisPower = toDb(friis.power / 1e-3) - other;
     if (friisPower - received > 0.1) {
       warnings.push("Friis overestimates this link by more than 0.1 dB: the receiver is inside the beam's Rayleigh range or catches a large part of it; receivedPower is the exact Gaussian capture.");
+    }
+    if (atmosphere > 0 && range > LONG_PATH) {
+      warnings.push("The atmospheric attenuation is applied over the whole range. For a link to a satellite, set it to 0 and add the loss of the whole atmosphere to misc.");
     }
     return {
       values: {

@@ -11,6 +11,8 @@ interface InputSliderProps {
   onChange: (value: number) => void;
   min: number;
   max: number;
+  /** Upper end of the slider when only the number field should reach `max`. */
+  sliderMax?: number;
   step?: number;
   unit?: string;
 }
@@ -20,7 +22,7 @@ interface InputSliderProps {
  * `onChange` as they're typed, out-of-range ones are clamped on blur or Enter, and invalid text
  * reverts. An out-of-range `value` from a link is clamped too. `onChange` only ever receives finite numbers within [min, max].
  */
-export default function InputSlider({ label, value, onChange, min, max, step = 1, unit }: InputSliderProps) {
+export default function InputSlider({ label, value, onChange, min, max, sliderMax = max, step = 1, unit }: InputSliderProps) {
   // Text being edited in the number field; null while it shows `value`.
   const [text, setText] = useState<string | null>(null);
   const sliderId = useId();
@@ -57,10 +59,11 @@ export default function InputSlider({ label, value, onChange, min, max, step = 1
       <input
         id={sliderId}
         type="range"
-        value={clampToRange(value, min, max)}
+        value={clampToRange(value, min, sliderMax)}
         min={min}
-        max={max}
+        max={sliderMax}
         step={step}
+        aria-valuetext={value > sliderMax ? `${value}${unit ? ` ${unit}` : ""}` : undefined}
         onChange={(e) => {
           setText(null); // the slider wins over any half-typed text
           onChange(Number(e.target.value));
@@ -84,8 +87,9 @@ export default function InputSlider({ label, value, onChange, min, max, step = 1
           aria-invalid={invalid}
           className="field min-h-[44px] w-full py-2.5"
         />
-        <span className="whitespace-nowrap font-mono text-xs text-legend-3">
-          {min}–{max}{unit ? ` ${unit}` : ""}
+        {/* With a sliderMax the range is long: it may break after the dash, so that the field stays readable. */}
+        <span className={`${sliderMax < max ? "" : "whitespace-nowrap "}font-mono text-xs text-legend-3`}>
+          {min}–{max}{unit ? `\u00a0${unit}` : ""}
         </span>
       </div>
     </div>
