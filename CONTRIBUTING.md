@@ -66,6 +66,18 @@ CI runs `npm ci`, `npm run check` and `npm run build` on every pull request; a P
 - Filter `NaN` and `±Infinity` out of chart data; log axes skip non-positive values.
 - Every input has a label; results are text, not colour alone.
 
+## Working rules
+
+**No fallbacks.** Don't cover a failure with a substitute. Fix the cause, or say plainly on the page what failed, with
+"Try again". One exception is accepted: the launcher uses the site search when its language model is unavailable.
+
+**Remove what was replaced.** Once a new version is accepted, the old one goes: code, components, styles, switches,
+tests and docs. The work isn't done before that. Until then the old version stays on its own branch or live, never
+behind the new one. Git history is the archive. Two limits:
+
+- Public page addresses keep working or redirect.
+- No bulk rewrites of page files.
+
 ## Pull requests
 
 - Branch from `main`, one topic per PR, conventional commit messages (`fix(fiber-optics): …`, `feat(imaging): …`).
