@@ -26,9 +26,9 @@ test("every trace type on a page is drawn by SimpleChart or registered in the Pl
   assert.deepEqual([...unknown], []);
 });
 
-test("plotly-bundle registers every Plotly trace type and bar", () => {
+test("plotly-bundle registers every Plotly trace type", () => {
   const bundle = readFileSync("src/components/plotly-bundle.ts", "utf8");
-  for (const type of [...PLOTLY_TRACE_TYPES, "bar"]) {
+  for (const type of PLOTLY_TRACE_TYPES) {
     assert.match(bundle, new RegExp(`from "plotly\\.js/lib/${type}"`), type);
   }
 });

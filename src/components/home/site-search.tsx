@@ -8,14 +8,19 @@ import { onlyValues, search, type SearchItem } from "../../lib/site-search";
 export default function SiteSearch({ total }: { total: number }) {
   const [query, setQuery] = useState("");
   const [items, setItems] = useState<SearchItem[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     fetch("/search-index.json")
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error(`search-index.json: HTTP ${r.status}`);
+        return r.json();
+      })
       .then((data: SearchItem[]) => setItems(data))
-      .catch(() => {});
-  }, []);
+      .catch(() => setFailed(true));
+  }, [attempt]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -58,6 +63,15 @@ export default function SiteSearch({ total }: { total: number }) {
         </div>
       </div>
 
+      {failed && (
+        <p role="alert" className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-signal">
+          Search doesn&rsquo;t work: its list of calculators could not be loaded.
+          <button type="button" onClick={() => { setFailed(false); setAttempt(attempt + 1); }}
+            className="key">
+            Try again
+          </button>
+        </p>
+      )}
       {results.length > 0 && (
         <div className="absolute z-50 mt-2 w-full overflow-hidden rounded-[3px] border border-seam bg-module shadow-[0_12px_32px_rgba(0,0,0,0.7)]">
           <div className="max-h-96 overflow-y-auto py-2">
