@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison and run `npx tsx scripts/comparison-stats.ts`; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**327 of 381** calculators that can be compared have been compared: 97 with a measurement and 230 with a published calculation or table. 54 are not compared yet. The other 34 are definitions or conversions and are left out.
+**332 of 381** calculators that can be compared have been compared: 97 with a measurement and 235 with a published calculation or table. 49 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -16,17 +16,17 @@ Every calculator, and whether one of its results has been compared with a value 
 | Category | Measurement | Published calculation | Not compared yet | Definition | Pages |
 |---|---|---|---|---|---|
 | laser-safety | 0 | 37 | 1 | 2 | 40 |
-| fiber-optics | 18 | 23 | 4 | 2 | 47 |
+| fiber-optics | 18 | 24 | 3 | 2 | 47 |
 | thin-film | 9 | 26 | 8 | 2 | 45 |
-| imaging | 18 | 26 | 12 | 5 | 61 |
-| spectroscopy | 8 | 23 | 4 | 6 | 41 |
-| detectors | 12 | 30 | 10 | 2 | 54 |
+| imaging | 18 | 27 | 11 | 5 | 61 |
+| spectroscopy | 8 | 24 | 3 | 6 | 41 |
+| detectors | 12 | 31 | 9 | 2 | 54 |
 | materials | 16 | 10 | 1 | 0 | 27 |
 | wave-optics | 9 | 21 | 3 | 4 | 37 |
-| polarization | 6 | 10 | 6 | 11 | 33 |
+| polarization | 6 | 11 | 5 | 11 | 33 |
 | free-space-comms | 1 | 20 | 5 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 97 | 230 | 54 | 34 | 415 |
+| all | 97 | 235 | 49 | 34 | 415 |
 
 ## laser-safety
 
@@ -119,7 +119,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/fiber-optics/rare-earth-doped` | published calculation | J. Lightwave Technol. 9, 271 (1991), Fig. 5, 14.2 dB at 4 mW; 14.1 dB here | published-examples |
 | `/fiber-optics/sbs-threshold` | measurement | White et al. 2012, 20 mW in 6 km; 10.7 mW here | published-examples |
 | `/fiber-optics/side-polished` | measurement | IEEE J. Quantum Electron. 18, 746 (1982), 96 and 47 % coupled at 9.5 and 12 µm; 98 and 42 % here | published-examples |
-| `/fiber-optics/specialty-fiber` | not compared yet | | |
+| `/fiber-optics/specialty-fiber` | published calculation | Data sheets of Thorlabs PM1550-XP and IRZS23, nLIGHT Er16-8/125 and Yb1200-4/125, Nufern SM-TSF-9/125: cut-off and mode-field diameter within the printed tolerances; IRflex IRF-S-9 in Laser Focus World 49 (12), 2013, cut-off 3.5 µm | published-examples |
 | `/fiber-optics/splice-loss` | published calculation | Micromachines 16, 1088 (2025), mode fields of 2.34 and 10 µm, 7.06 dB | published-examples |
 | `/fiber-optics/srs-threshold` | measurement | AuYeung and Yariv 1978, 70 W in 175 m | published-examples |
 | `/fiber-optics/v-number` | definition | definition of V | |
@@ -200,7 +200,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/fluorescence-spectra` | published calculation | FPbase, peaks and overlap | imaging-fluorophores-unmixing |
 | `/imaging/fov-calculator` | definition | sensor size over magnification or focal length | |
 | `/imaging/frap` | measurement | Kang et al. 2012, Table 4; D is 4 to 24 times too low with the nominal radius, within 11 % with the confocal model | published-examples |
-| `/imaging/hyperspectral-microscopy` | not compared yet | | |
+| `/imaging/hyperspectral-microscopy` | published calculation | Cubert catalogue 2024, 3 MB, below 8 and below 55 MB per cube; spectral sampling 4 and 8 nm | published-examples |
 | `/imaging/illumination` | published calculation | Neurophotonics 5, 025001 (2018), objective pupils of 25.2 and 45 mm | published-examples |
 | `/imaging/image-distance` | published calculation | OpenStax College Physics 2e, §25.6 | api-schemas |
 | `/imaging/light-field` | published calculation | Levoy et al. 2006, Table 1 | imaging-light-field |
@@ -250,7 +250,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/spectroscopy/apodization-comparison` | published calculation | Harris 1978, Table I; Nuttall 1981 | spectroscopy-apodization-comparison |
 | `/spectroscopy/blackbody` | published calculation | Incropera and DeWitt, blackbody functions | api-schemas |
 | `/spectroscopy/cavity-ring-down` | measurement | Rempe et al. 1992, 8.2 µs; Hood et al. 2001; Anderson et al. | published-examples |
-| `/spectroscopy/conc-mirror` | not compared yet | | |
+| `/spectroscopy/conc-mirror` | published calculation | HORIBA iHR320 and iHR550, 2.31 and 1.34 nm/mm at 500 nm; 2.48 and 1.45 here, for a grating in Littrow | published-examples |
 | `/spectroscopy/dispersive-element` | measurement | Micromachines 9, 478 (2018), 250 lines/mm, a turn of ±4° for 800 to 1800 nm, 3.9 nm through a 50 µm slit; ±3.99° and 3.9 nm here | published-examples |
 | `/spectroscopy/dual-comb-spectroscopy` | published calculation | Suh et al. 2016 | published-examples |
 | `/spectroscopy/electron-spectroscopy` | published calculation | NIST SRD 71 example | spectroscopy-molecular |
@@ -295,7 +295,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/amplifier-noise` | measurement | Janesick, Photon Transfer (2007), example 5.2, noise of a camera from 18 to 15 800 DN; within 6 % here | published-examples |
 | `/detectors/antiblooming` | not compared yet | | |
 | `/detectors/avalanche-gain` | published calculation | Saleh and Teich, Fundamentals of Photonics (1991), example 17.5-2, excess noise factor of 11.8 at a gain of 100; 11.8 here. The gain against voltage is not compared | published-examples |
-| `/detectors/back-illumination` | not compared yet | | |
+| `/detectors/back-illumination` | published calculation | Sony press release of 11 June 2008, +6 dB from twice the sensitivity; its further 2 dB of lower noise are not in the model | published-examples |
 | `/detectors/bandwidth` | published calculation | Janesick, Photon Transfer (2007), example 11.2, reset noise of 0.16 mV on 0.16 pF; 0.161 mV here. The load resistor noise is not compared | published-examples |
 | `/detectors/boxcar-integrator` | not compared yet | | |
 | `/detectors/capacitance` | published calculation | Sensors 25, 2841 (2025), 70 fF with 50 and 40 Ω, about 25 GHz | published-examples |
@@ -448,7 +448,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/polarization/polarimetry` | definition | Stokes parameters from measured powers, by definition | |
 | `/polarization/polarization-scrambling` | measurement | Heismann 1996, J. Lightwave Technol. 14, 1801, Fig. 6a, one stage with a sine drive | published-examples |
 | `/polarization/polarizer-extinction` | definition | ratio of two transmissions | |
-| `/polarization/polarizer-types` | not compared yet | | |
+| `/polarization/polarizer-types` | published calculation | Thorlabs specification tables of the eight types, read again 2026-12-29; polarization efficiency of the film above 99 % | published-examples |
 | `/polarization/polarizing-beamsplitter` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), pp. 427 and 429, glass of 1.55 and 1.66 at 45°, 1.6 % of p reflected by seven layers; 1.553, 1.655 and 1.5 % here | published-examples |
 | `/polarization/polymer-polarizer` | measurement | US patent 4,591,512 (1986), table in columns 5 and 6, one sheet of three films, 38.2, 41.8 and 41.8 %; 38.3, 41.9 and 41.8 % here, from the readings of the same films in pairs | published-examples |
 | `/polarization/retarder` | definition | retardance is path difference over wavelength | |

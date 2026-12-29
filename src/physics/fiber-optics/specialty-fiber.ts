@@ -65,7 +65,7 @@ export const SPECIALTY_FIBERS = {
     transmission: SILICA_WINDOW,
     band: [1440 * nm, 1625 * nm],
     attenuation: { dbPerM: 1.0e-3, lambda: 1550 * nm, note: "max (< 1.0 dB/km)" },
-    description: "Polarization-maintaining fibre: stress rods give a beat length of 5.0 mm at 1550 nm.",
+    description: "Polarization-maintaining fibre: stress rods give a beat length of at most 5.0 mm at 1550 nm.",
   },
   edf: {
     label: "Erbium-doped (Er16-8/125)",
@@ -96,7 +96,7 @@ export const SPECIALTY_FIBERS = {
   tdf: {
     label: "Thulium-doped (SM-TSF-9/125)",
     product: "Coherent SM-TSF-9/125",
-    source: "https://www.coherent.com/components-accessories/specialty-optical-fibers/single-mode/SM-TSF-9-125",
+    source: "https://www.optoscience.com/our-vendors/coherent/specialty-optical-fibers/tech/bb3ufo000000qu50-att/SM-TSF-9-125-2607.pdf",
     glass: "Tm-doped silica",
     coreDiameter: 9 * um, claddingDiameter: 125 * um, NA: 0.15, n1: 1.45,
     mfd: { value: 10.5 * um, lambda: 2000 * nm },
