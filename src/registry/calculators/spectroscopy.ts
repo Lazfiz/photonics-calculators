@@ -109,7 +109,7 @@ export const spectroscopy: CalculatorEntry[] = [
     description: "Solid angle, f-number and slit étendue of a spherical-mirror spectrometer, slit-limited resolving power and the Jacquinot advantage of an equal-aperture FTIR.",
     lede: "Solid angle, f-number and slit étendue of a spherical-mirror spectrometer, with its slit-limited resolving power and the Jacquinot advantage of an FTIR of the same aperture.",
     tier: "textbook",
-    modelNote: "Geometric optics: exact cone to the mirror rim including the sag, Lambertian slit filling the mirror, Littrow grating limited by the slit width, not by diffraction or aberrations.",
+    modelNote: "Geometric optics: exact cone to the mirror rim including the sag, Lambertian slit filling the mirror, Littrow grating limited by the slit width, not by diffraction or aberrations. In a Czerny-Turner instrument the two beams meet the grating at different angles: two commercial ones print 7 % fewer nm per mm than this page gives.",
     references: [
       { citation: "Jacquinot P. (1954). The luminosity of spectrometers with prisms, gratings, or Fabry-Perot etalons. J. Opt. Soc. Am. 44, 761–765.", url: "https://doi.org/10.1364/JOSA.44.000761" },
       { citation: "Smith W. J. (2008). Modern Optical Engineering, 4th ed., ch. 12 (radiometry and photometry). McGraw-Hill." },
