@@ -2750,3 +2750,55 @@ test("solar cell cover with an ultraviolet and an infrared mirror: US patent 5,4
   near(both.longEdge, 1305, 55, "both mirrors, long edge, nm");
   near(both.visible, 0.96, 0.02, "both mirrors, mean from 400 to 900 nm");
 });
+
+test("boxcar gate: the optimum width for a Gaussian in white noise", () => {
+  // Novak et al. 2020, Astrophys. J. 904, 131, appendix A. A Gaussian line summed over ±nσ in white noise has its best
+  // signal-to-noise ratio at n = 1.4, a total width of 2.8σ or about 1.2 times the FWHM, which holds 84 % of the flux.
+  const fwhm = 500;
+  const sigma = fwhm / (2 * Math.sqrt(2 * Math.log(2)));
+  const best = run("/detectors/boxcar-integrator", { pulseWidth: fwhm, gateWidth: fwhm });
+  near(best.optimalGate / sigma, 2.8, 0.05, "total width in σ");
+  near(best.optimalGateRatio, 1.2, 0.05, "width over FWHM");
+  // Share of the pulse inside the gate: mean signal times gate width, over the area of the pulse (peak 1 mV).
+  const gated = run("/detectors/boxcar-integrator", { pulseWidth: fwhm, gateWidth: best.optimalGate, signalPeak: 1 });
+  near((gated.gateSignal * best.optimalGate) / (sigma * Math.sqrt(2 * Math.PI)), 0.84, 0.005, "share of the pulse");
+});
+
+test("silicon photodiode: capacitance of a 10 × 10 mm diode depleted over 0.3 mm", () => {
+  // Hamamatsu, Si PIN photodiodes S3590 series, data sheet KPIN1052E12 (Jul. 2023), p. 1: area 10 × 10 mm, depletion
+  // layer 0.3 mm, terminal capacitance 40 pF at 70 V and 1 MHz, 25 °C. The page gives the junction alone, 35.1 pF:
+  // the terminal value also holds the edge of the junction and the package.
+  const diode = run("/detectors/silicon-photodiode", { temperature: 298.15, depletionWidth: 300, area: 100 });
+  near(diode.capacitance, 40, 5, "capacitance, pF");
+  assert.ok(diode.capacitance < 40, "the junction alone is below the terminal value");
+});
+
+test("silicon and InGaAs: responsivity and dark current of two catalogue photodiodes at 25 °C", () => {
+  // The page has one fixed structure for each material, so typical catalogue values are met to within 20 %, not better.
+  const at = (wavelength: number, area: number) =>
+    run("/detectors/si-vs-ingaas", { wavelength, area, temperature: 298.15 });
+  // Hamamatsu, Si PIN photodiodes S1223 series, data sheet KPIN1050E02 (Feb. 2013), p. 1: S1223, 6.6 mm².
+  // Here 0.506, 0.591, 0.613 and 0.495 A/W.
+  for (const [nm, published] of [[660, 0.45], [780, 0.52], [830, 0.54], [960, 0.6]]) {
+    near(at(nm, 6.6).siResponsivity, published, 0.2 * published, `Si at ${nm} nm, A/W`);
+  }
+  // Dark current 0.1 nA typical and 10 nA at most, at 20 V. Here 0.18 nA.
+  const si = at(960, 6.6).siDark * 1e9;
+  assert.ok(si > 0.1 && si < 10, `Si dark current ${si} nA`);
+  // Hamamatsu, InGaAs PIN photodiodes G12180 series, data sheet KIRD1121E11 (Feb. 2024), p. 2: G12180-010A, 1 mm across.
+  // Typical 0.9 A/W at 1.3 µm and 1.1 A/W at 1.55 µm. Here 0.991 and 1.021 A/W.
+  const area = Math.PI / 4;
+  near(at(1300, area).ingaasResponsivity, 0.9, 0.1, "InGaAs at 1300 nm, A/W");
+  near(at(1550, area).ingaasResponsivity, 1.1, 0.1, "InGaAs at 1550 nm, A/W");
+  // Dark current 0.8 nA typical and 4 nA at most, at 5 V. Here 2.1 nA.
+  const ingaas = at(1550, area).ingaasDark * 1e9;
+  assert.ok(ingaas > 0.8 && ingaas < 4, `InGaAs dark current ${ingaas} nA`);
+});
+
+test("channel photomultiplier: dark current from the dark count rate and the gain", () => {
+  // PerkinElmer Optoelectronics, Channel Photomultiplier, DS-291 Rev A (2001), p. 3: a bialkali cathode has typically
+  // 10 dark counts per second, and 20 pA of dark current at a gain of 10⁷. Here 16.0 pA.
+  // Page 2 also gives 3 pA at a gain of 10⁶, without naming the cathode, so that one is not compared.
+  const tube = run("/detectors/channel-photomultiplier", { darkCountRate: 10, channelGain: 1e7 });
+  near(tube.darkCurrent * 1e12, 20, 5, "dark current, pA");
+});

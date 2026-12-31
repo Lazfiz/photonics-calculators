@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison and run `npx tsx scripts/comparison-stats.ts`; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**346 of 381** calculators that can be compared have been compared: 102 with a measurement and 244 with a published calculation or table. 35 are not compared yet. The other 34 are definitions or conversions and are left out.
+**350 of 381** calculators that can be compared have been compared: 102 with a measurement and 248 with a published calculation or table. 31 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -20,13 +20,13 @@ Every calculator, and whether one of its results has been compared with a value 
 | thin-film | 10 | 29 | 4 | 2 | 45 |
 | imaging | 19 | 28 | 9 | 5 | 61 |
 | spectroscopy | 8 | 25 | 2 | 6 | 41 |
-| detectors | 13 | 31 | 8 | 2 | 54 |
+| detectors | 13 | 35 | 4 | 2 | 54 |
 | materials | 17 | 10 | 0 | 0 | 27 |
 | wave-optics | 9 | 22 | 2 | 4 | 37 |
 | polarization | 6 | 12 | 4 | 11 | 33 |
 | free-space-comms | 1 | 22 | 3 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 102 | 244 | 35 | 34 | 415 |
+| all | 102 | 248 | 31 | 34 | 415 |
 
 ## laser-safety
 
@@ -104,8 +104,8 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/fiber-optics/link-budget` | published calculation | Fiber Optic Association, loss budget example | api-schemas |
 | `/fiber-optics/low-water-peak` | published calculation | Humbach et al. 1996, Tables 2 and 3 | fiber-silica-attenuation |
 | `/fiber-optics/macro-bending-loss` | measurement | IEEE J. Quantum Electron. 43, 899 (2007), SMF-28: up to 2 times the measured loss here at 1320 nm and 4 times at 1550 nm; 9 to 180 times for a 25 µm core (see the note on the page) | published-examples |
-| `/fiber-optics/micro-bend` | not compared yet | | |
-| `/fiber-optics/mode-coupling` | not compared yet | | |
+| `/fiber-optics/micro-bend` | not compared yet | Jin & Payne 2016, J. Lightwave Technol. 34, 1247, was read: its fibres are bent at random, this page has one regular period | |
+| `/fiber-optics/mode-coupling` | not compared yet | An et al. 2025, arXiv:2509.03965, was read: the measured coupling against length is shown only as curves | |
 | `/fiber-optics/mode-field-diameter` | published calculation | IEEE J. Quantum Electron. 43, 899 (2007), Table I, 9.29 and 10.66 µm at 1310 and 1550 nm | published-examples |
 | `/fiber-optics/multi-core` | published calculation | Sci. Rep. 11 (2021), seven coupled cores, fringes 13.9, 13.6 and 12.3 nm apart; 12.4, 12.0 and 11.0 here | published-examples |
 | `/fiber-optics/nonlinear-effects` | published calculation | Agrawal, about 1 mW in 20 km | fiber-nonlinear |
@@ -172,7 +172,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/thin-film/thermal-evaporation` | published calculation | vapour pressures, Alcock et al. data | thin-film-thermal-evaporation |
 | `/thin-film/uv-blocking` | published calculation | Turner & Baumeister 1966, Fig. 6, three touching stacks 1 : 1.38 : 1.9; the reflectance is not compared | published-examples |
 | `/thin-film/wavelength-separation` | published calculation | Turner & Baumeister 1966, Appl. Opt. 5, 69, thickness ratio 0.72 of two touching stacks | published-examples |
-| `/thin-film/wedge-film` | not compared yet | | |
+| `/thin-film/wedge-film` | not compared yet | He & Nagel 2020, Opt. Express 28, 24198, was read: it uses fringes against the angle of incidence, this page has the spacing of fringes along the wedge | |
 | `/thin-film/wide-bandpass` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Fig. 8.2, 50 % at 482 and 565 nm for both stacks on one face; 496 and 555 nm here, on two faces | published-examples |
 
 ## imaging
@@ -230,7 +230,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/spectral-unmixing` | published calculation | MATLAB lsqnonneg example | imaging-fluorophores-unmixing |
 | `/imaging/spinning-disk` | published calculation | Tanaami et al. 2002, 1 frame per ms | imaging-confocal |
 | `/imaging/stimulated-raman-microscopy` | measurement | Sci. Adv. 12, eaec0523 (2026), 80 nm beads at NA 1.2, 323 ± 34 nm wide; 288 nm here | published-examples |
-| `/imaging/stitching` | not compared yet | | |
+| `/imaging/stitching` | not compared yet | Chalfoun et al. 2017, Sci. Rep. 7, 4988, was read: the size of the stitched image is printed only in round numbers, and 51 584 × 69 054 pixels here against 50 000 × 70 000 tests only the arithmetic | |
 | `/imaging/strehl-ratio` | published calculation | Palomar adaptive optics, exp(−σ²) | published-examples |
 | `/imaging/structured-illumination` | measurement | J. Vis. Exp. 111, e53988 (2016), beads 89 nm wide at 488 nm; 85 to 87 nm here | published-examples |
 | `/imaging/sum-frequency-microscopy` | not compared yet | | |
@@ -291,16 +291,16 @@ Every calculator, and whether one of its results has been compared with a value 
 
 | Page | Status | Source or reason | Test file |
 |---|---|---|---|
-| `/detectors/afterpulsing` | not compared yet | | |
+| `/detectors/afterpulsing` | not compared yet | Yan et al. 2012, Rev. Sci. Instrum. 83, 073105, was read: the decay time is printed, the starting level is not | |
 | `/detectors/amplifier-noise` | measurement | Janesick, Photon Transfer (2007), example 5.2, noise of a camera from 18 to 15 800 DN; within 6 % here | published-examples |
 | `/detectors/antiblooming` | not compared yet | | |
 | `/detectors/avalanche-gain` | published calculation | Saleh and Teich, Fundamentals of Photonics (1991), example 17.5-2, excess noise factor of 11.8 at a gain of 100; 11.8 here. The gain against voltage is not compared | published-examples |
 | `/detectors/back-illumination` | published calculation | Sony press release of 11 June 2008, +6 dB from twice the sensitivity; its further 2 dB of lower noise are not in the model | published-examples |
 | `/detectors/bandwidth` | published calculation | Janesick, Photon Transfer (2007), example 11.2, reset noise of 0.16 mV on 0.16 pF; 0.161 mV here. The load resistor noise is not compared | published-examples |
-| `/detectors/boxcar-integrator` | not compared yet | | |
+| `/detectors/boxcar-integrator` | published calculation | Novak et al. 2020, Astrophys. J. 904, 131, appendix A, best width for a Gaussian in white noise: 1.2 times the FWHM with 84 % of the pulse, 1.19 and 83.9 % here | published-examples |
 | `/detectors/capacitance` | published calculation | Sensors 25, 2841 (2025), 70 fF with 50 and 40 Ω, about 25 GHz | published-examples |
 | `/detectors/ccd-vs-cmos` | measurement | Robbins & Hadwen 2003, IEEE Trans. Electron Devices 50, 1227, Fig. 7, excess noise of electron multiplication, F² of about 2.0 at gains of 10 and more; the four cameras are not compared | published-examples |
-| `/detectors/channel-photomultiplier` | not compared yet | | |
+| `/detectors/channel-photomultiplier` | published calculation | PerkinElmer data sheet DS-291 (2001), 20 pA of dark current at 10 counts per second and a gain of 10⁷; 16.0 pA here | published-examples |
 | `/detectors/cooling-benefit` | measurement | Greffe et al. 2021, silicon from 240 to 200 K falls 84 times; 414 times here | published-examples |
 | `/detectors/cosmic-rays` | measurement | Nat. Commun. 16, 6428 (2025), silicon chip, one muon per 592 s; 1.03 here at the measured flux, 1.29 at the default | published-examples |
 | `/detectors/dark-current` | measurement | Sensors 23, 9109 (2023), doubles every 12.4 K; 8.3 K here for generation current | published-examples |
@@ -332,8 +332,8 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/responsivity` | published calculation | Hamamatsu SD-12 | published-examples |
 | `/detectors/saturation` | published calculation | Sensors 18, 203 (2018), 40,000 e⁻ and 1.1 e⁻, 91 dB | published-examples |
 | `/detectors/shot-noise` | published calculation | Willke et al. 1998, 50 mA | published-examples |
-| `/detectors/si-vs-ingaas` | not compared yet | | |
-| `/detectors/silicon-photodiode` | not compared yet | | |
+| `/detectors/si-vs-ingaas` | published calculation | Hamamatsu data sheets KPIN1050E02 (S1223) and KIRD1121E11 (G12180-010A), typical responsivity: silicon within 18 % at four wavelengths, InGaAs within 11 % at two; dark current between typical and maximum for both | published-examples |
+| `/detectors/silicon-photodiode` | published calculation | Hamamatsu data sheet KPIN1052E12 (S3590), 10 × 10 mm and 0.3 mm deep: 40 pF at the terminals, 35.1 pF here for the junction alone | published-examples |
 | `/detectors/single-photon-counting-module` | published calculation | Excelitas SPCM-AQRH, correction of 1.02 at 1 Mc/s | detectors-spad |
 | `/detectors/sndr` | definition | sum of noise and distortion powers, and bits from decibels | |
 | `/detectors/spad` | measurement | Otte et al. 2017, dark counts double every 5.3 °C; 5.24 °C here | detectors-spad |
