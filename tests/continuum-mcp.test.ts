@@ -317,6 +317,29 @@ test("Continuum MCP: five presets run from their papers' numbers and give what t
   assert.equal((scales.structuredContent.suggested_grid as { refused_because: string | null }).refused_because, null);
 });
 
+test("Continuum MCP: pulses are called solitons only where a soliton can form, and an ensemble's note counts its cases", async () => {
+  type Preset = { request: Record<string, unknown>; ensemble?: { note: string; compare?: unknown } };
+  const get = async (id: string) => (await call("get_preset", { id })).structuredContent as unknown as Preset;
+  const metrics = async (id: string) => {
+    const r = await call("run_simulation", { request: (await get(id)).request, spectrum_points: 64 });
+    assert.notEqual(r.isError, true, r.content[0].text);
+    return r.structuredContent.metrics as { solitons: unknown[]; pulses?: unknown[] };
+  };
+  // Wave breaking runs at 532 nm in silica, where the dispersion is normal over the whole output
+  const normal = await metrics("wave-breaking");
+  assert.deepEqual(normal.solitons, []);
+  assert.ok(normal.pulses!.length > 0);
+  const anomalous = await metrics("soliton-fission");
+  assert.ok(anomalous.solitons.length > 0);
+  assert.equal(anomalous.pulses, undefined);
+
+  const pair = (await get("coherence")).ensemble!, single = (await get("rogue-waves")).ensemble!;
+  assert.ok(pair.compare);
+  assert.match(pair.note, /^Two cases/);
+  assert.ok(!single.compare);
+  assert.match(single.note, /^One case/);
+});
+
 test("Continuum MCP: when the solver's file does not load the tools say so and compute nothing, and the next call tries again", async () => {
   // A slower kernel used to take its place without a word (CONTRIBUTING.md, "No fallbacks").
   const dir = mkdtempSync(join(tmpdir(), "continuum-mcp-")), wasm = "continuum_kernel_bg.wasm";
