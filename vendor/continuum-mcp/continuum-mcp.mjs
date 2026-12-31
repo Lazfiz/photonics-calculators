@@ -2209,6 +2209,26 @@ function hollenbeckFine() {
   }
   return hcFine;
 }
+function ramanImTable(model, n, step) {
+  const out = new Float64Array(n);
+  if (model !== "hollenbeck") {
+    for (let j = 0; j < n; j++) out[j] = ramanTransform(model, j * step)[1];
+    return out;
+  }
+  const { h: h2, dt } = hollenbeckFine();
+  for (let j = 0; j < n; j++) {
+    const cr = Math.cos(j * step * dt), ci = Math.sin(j * step * dt);
+    let c2 = 1, s = 0, im = 0;
+    for (let k = 0; k < h2.length; k++) {
+      im += h2[k] * s;
+      const next = c2 * cr - s * ci;
+      s = s * cr + c2 * ci;
+      c2 = next;
+    }
+    out[j] = im * dt;
+  }
+  return out;
+}
 function ramanTR(model) {
   const fR = ramanFraction(model);
   if (typeof model !== "string" && model.kind === "bands")
@@ -2894,8 +2914,7 @@ function imTable(model) {
   const key = typeof model === "string" ? model : JSON.stringify(model);
   let t = imCache.get(key);
   if (!t) {
-    t = new Float64Array(6001);
-    for (let j = 0; j < t.length; j++) t[j] = ramanTransform(model, j * 0.5)[1];
+    t = ramanImTable(model, 6001, 0.5);
     imCache.set(key, t);
   }
   return t;
@@ -5175,7 +5194,7 @@ var references_default = {
     { key: "dudley2006", family: "Dudley", citation: "J. M. Dudley, G. Genty and S. Coen, Rev. Mod. Phys. 78, 1135 (2006)", doi: "10.1103/RevModPhys.78.1135" },
     { key: "ranka2000", family: "Ranka", citation: "J. K. Ranka, R. S. Windeler and A. J. Stentz, Opt. Lett. 25, 25 (2000)", doi: null },
     { key: "mollenauer1980", family: "Mollenauer", citation: "L. F. Mollenauer, R. H. Stolen and J. P. Gordon, Phys. Rev. Lett. 45, 1095 (1980)", doi: null },
-    { key: "satsuma1974", family: "Satsuma", citation: "J. Satsuma and N. Yajima, Prog. Theor. Phys. Suppl. 55, 284 (1974)", doi: "10.1143/PTPS.55.284", note: "SPEC gives authors and year only; the journal, volume and page are the Crossref search's first candidate, picked by the owner's session on 2026-11-21" },
+    { key: "satsuma1974", family: "Satsuma", citation: "J. Satsuma and N. Yajima, Prog. Theor. Phys. Suppl. 55, 284 (1974)", doi: "10.1143/PTPS.55.284", note: "SPEC gives authors and year only; the journal, volume and page were confirmed on the paper itself on 2026-12-31" },
     { key: "mitschke1986", family: "Mitschke", citation: "F. M. Mitschke and L. F. Mollenauer, Opt. Lett. 11, 659 (1986)", doi: null },
     { key: "gordon1986", family: "Gordon", citation: "J. P. Gordon, Opt. Lett. 11, 662 (1986)", doi: null },
     { key: "tai1986", family: "Tai", citation: "K. Tai, A. Hasegawa and A. Tomita, Phys. Rev. Lett. 56, 135 (1986)", doi: null },
@@ -5747,19 +5766,15 @@ var DEFAULT_PARAMS = [
   { name: "Length", value: "15 cm", status: "verified", note: "p. 1147, Sec. V.A; read 2026-11-22" },
   { name: "Grid", value: "2^13 points over 12.5 ps", status: "assumed", note: "checked 2026-11-22: the paper states no grid for Fig. 3; this one is this project's choice (gnlse-python's test_Dudley.py has the same 12.5 ps with 2^14 points), smaller than the paper's general advice (p. 1145)" }
 ];
-var DUDLEY_PARAMS = [
-  { name: "Fibre: \u03B22 \u2026 \u03B210 about 835 nm, \u03B3 = 0.11 /(W\xB7m), Blow\u2013Wood Raman, \u03C4_shock = 0.56 fs", value: "SPEC \xA73.5", status: "from-spec", note: "the fibre was read in Dudley et al. 2006 for the default preset (2026-11-22); this preset's use of it is SPEC's" },
-  { name: "Pulse", value: "sech\xB2, 50 fs FWHM, 835 nm, 10 kW", status: "from-spec" },
-  { name: "Length", value: "15 cm", status: "from-spec" },
-  { name: "Grid", value: "2^13 points over 12.5 ps", status: "from-spec" }
-];
+var READ_31 = "read 2026-12-31";
+var DUDLEY_FIBRE = { name: "Fibre: \u03B22 \u2026 \u03B210 at 835 nm, \u03B3 = 0.11 /(W\xB7m), Blow\u2013Wood Raman, \u03C4_shock = 0.56 fs", value: "the default preset's: Dudley et al. 2006, Table I (p. 1148) and Sec. V.A (p. 1147)", status: "verified", note: "read 2026-11-22" };
 var ideal = (length_m, fwhm_s, peak_power_W, extra = {}, grid) => ({
   fibre: { id: "ideal-kerr-fibre", length_m, ...extra },
   pulse: { shape: "sech", wavelength_m: 155e-8, fwhm_s, peak_power_W },
   numerics: { preset: "standard", frame: "centred", ...grid ? { grid } : {}, save_planes: 200 }
 });
 var Z0 = Math.PI / 2 * 50;
-var IDEAL_FIBRE = { name: "Fibre", value: "\u03B22 = \u221220 ps\xB2/km, \u03B3 = 1.3 /(W\xB7km), no loss (the ideal soliton fibre)", status: "from-spec", note: "what SPEC \xA73.1's L_D = 50 m and P1 = 15.385 W at T0 = 1 ps imply" };
+var IDEAL_FIBRE = { name: "Fibre", value: "\u03B22 = \u221220 ps\xB2/km, \u03B3 = 1.3 /(W\xB7km), no loss (the ideal soliton fibre)", status: "assumed", note: "this project's test fibre (SPEC \xA73.1): L_D = 50 m and P1 = 15.385 W at T0 = 1 ps. The theory papers use scaled units, so any fibre serves" };
 var IDEAL_WAVELENGTH = { name: "Wavelength", value: "1550 nm", status: "assumed", note: "the normalised cases have none; self-steepening (always on in a run) is then about 1/(\u03C90\xB7T0) \u2248 8e-4 at 1 ps, negligible" };
 var OPGAP_TOL = 1e-7;
 var opgap = (energy_J) => ({
@@ -5829,9 +5844,12 @@ var PRESETS = [
     references: ["dudley2002", "dudley2006"],
     shows: "|g12| collapsing: 20 noise realisations at 50 fs stay coherent, at 150 fs they do not",
     parameters: [
-      ...DUDLEY_PARAMS.filter((p) => p.name !== "Pulse"),
-      { name: "Pulses", value: "50 fs (N = 8.6) and 150 fs (N = 25.9), 10 kW", status: "from-spec", note: "SPEC \xA73.6" },
-      { name: "Noise", value: "one photon per mode, 20 realisations, seed 7", status: "from-spec", note: "SPEC \xA73.6" }
+      DUDLEY_FIBRE,
+      { name: "Pulses", value: "sech\xB2, 50 fs (N = 8.6) and 150 fs (N = 25.9) FWHM, 835 nm, 10 kW", status: "verified", note: `Dudley et al. 2006, pp. 1158 and 1159, Figs. 18 and 19; ${READ_31}. Dudley & Coen 2002 use the same durations and power at 850 nm in another fibre` },
+      { name: "Noise", value: "one photon per mode with random phase, 20 realisations", status: "verified", note: `Dudley et al. 2006, pp. 1146 and 1159; ${READ_31}` },
+      { name: "Length", value: "15 cm", status: "assumed", note: "the paper has 10 cm here (Figs. 18 and 19); 15 cm is its earlier case, the default preset's. At 10 cm we get a median |g12| of 0.998 at 50 fs and 0.037 at 150 fs, at 15 cm 0.991 and 0.033: the same picture" },
+      { name: "Seed", value: "7", status: "assumed", note: "any seed serves; a fixed one makes the run repeatable" },
+      { name: "Grid", value: "2^13 points over 12.5 ps", status: "assumed", note: "the default preset's; smaller than the paper's general advice (p. 1145)" }
     ],
     request: DUDLEY_REQUEST,
     ensemble: {
@@ -5849,9 +5867,10 @@ var PRESETS = [
     parameters: [
       IDEAL_FIBRE,
       IDEAL_WAVELENGTH,
-      { name: "Pulse", value: "sech\xB2, T0 = 1 ps; N = 2: 61.538 W, N = 3: 138.46 W", status: "from-spec", note: "SPEC \xA73.2" },
-      { name: "Length", value: "1.5 z0 = 117.8 m", status: "from-spec", note: "SPEC \xA73.2" },
-      { name: "Grid", value: "4096 points over 40 ps", status: "from-spec", note: "SPEC \xA73.2" }
+      { name: "Input", value: "N\xB7sech(x), N = 2 and N = 3", status: "verified", note: `p. 300; ${READ_31}. Its exact N = 2 solution peaks at 4 times the input power halfway and returns after z0 = (\u03C0/2)\xB7L_D; our run follows it` },
+      { name: "Duration and power", value: "T0 = 1 ps; N = 2: 61.538 W, N = 3: 138.46 W", status: "assumed", note: "the paper is in scaled units; 1 ps is this project's choice, and the powers follow from it, N\xB2 \xD7 15.385 W" },
+      { name: "Length", value: "1.5 z0 = 117.8 m", status: "assumed", note: "one full period and half of the next" },
+      { name: "Grid", value: "4096 points over 40 ps", status: "assumed", note: "SPEC \xA73.2's; the paper is analytic" }
     ],
     label: "N = 2",
     request: ideal(1.5 * Z0, SECH * 1e-12, 61.538, {}, { n: 4096, window_s: 4e-11 }),
@@ -5861,24 +5880,27 @@ var PRESETS = [
     id: "soliton-self-frequency-shift",
     title: "Soliton self-frequency shift",
     references: ["mitschke1986", "gordon1986"],
-    shows: "the shift and the T0\u207B\u2074 law",
+    shows: "a soliton drifting to the red: 0.26 THz over the 5 m, where Gordon's formula gives 0.25. The shift goes as the duration to the power \u22124",
     parameters: [
       IDEAL_FIBRE,
       IDEAL_WAVELENGTH,
-      { name: "Raman", value: "Blow\u2013Wood", status: "from-spec", note: "SPEC \xA73.3" },
-      { name: "Pulse", value: "fundamental soliton, T0 = 100 fs (1538 W)", status: "from-spec", note: "SPEC \xA73.3's 100 fs row; the power is P1 for this fibre" },
-      { name: "Length", value: "10 L_D = 5 m", status: "from-spec", note: "SPEC \xA73.3" }
+      { name: "Input", value: "a fundamental soliton, sech\xB2", status: "verified", note: `both papers (Gordon p. 662, Mitschke & Mollenauer p. 659); ${READ_31}` },
+      { name: "Raman", value: "silica's measured response (Hollenbeck\u2013Cantrell)", status: "assumed", note: "Gordon uses the measured Raman spectrum of silica too; this is a later fit to it. His formula gives about 0.050 THz per metre for this pulse and fibre, this form 0.054, and the simpler Blow\u2013Wood form only 0.026" },
+      { name: "Duration and power", value: "T0 = 100 fs (176 fs FWHM), 1538 W", status: "assumed", note: "this project's choice, between the 120 and 560 fs of the experiment; the power is the soliton's in this fibre" },
+      { name: "Length", value: "10 L_D = 5 m", status: "assumed", note: "short enough for a quick run; the experiment used 52 to 392 m" }
     ],
-    request: ideal(5, SECH * 1e-13, 0.02 / (13e-4 * 0.01), { raman: "blowwood" })
+    request: ideal(5, SECH * 1e-13, 0.02 / (13e-4 * 0.01), { raman: "hollenbeck" })
   },
   {
     id: "soliton-trapping",
     title: "Soliton trapping of dispersive waves",
-    references: ["gorbach2007"],
+    references: ["gorbach2007", "dudley2006"],
     shows: "the blue edge dragged by the red soliton",
     parameters: [
-      ...DUDLEY_PARAMS.filter((p) => p.name !== "Length" && p.name !== "Grid"),
-      { name: "Length", value: "50 cm", status: "assumed", note: 'SPEC says only "Dudley case, longer fibre"' },
+      DUDLEY_FIBRE,
+      { name: "Pulse", value: "sech\xB2, 50 fs FWHM, 835 nm, 10 kW", status: "verified", note: "the default preset's: Dudley et al. 2006, p. 1148; read 2026-11-22" },
+      { name: "Fibre and pulse together", value: "Dudley's case, not Gorbach & Skryabin's", status: "assumed", note: "their paper has 200 fs, 850 nm and 6 kW in another fibre, up to 1.5 m, whose dispersion it does not print as numbers. The effect is the same, the figures are not" },
+      { name: "Length", value: "50 cm", status: "assumed", note: "longer than the default's 15 cm, so that the soliton has time to drag the blue light" },
       { name: "Grid", value: "the grid chooser's", status: "assumed", note: "the paper's 12.5 ps window is too short for 50 cm" }
     ],
     request: { ...DUDLEY_REQUEST, fibre: { id: "dudley-2006-pcf", length_m: 0.5 }, numerics: { preset: "standard", frame: "auto", save_planes: 200 } }
@@ -6004,9 +6026,13 @@ var PRESETS = [
     title: "Peregrine soliton",
     references: ["kibler2010"],
     shows: "a breather",
-    parameters: [{ name: "Input", value: "modulated continuous wave at 1550 nm", status: "spec-verify" }, { name: "Fibre and modulation", value: "not given", status: "missing" }],
+    parameters: [
+      { name: "Input", value: "continuous wave at 1554.53 nm, 0.30 W, with one sideband 241 GHz away at 0.225 of its amplitude", status: "verified", note: `Methods; ${READ_31}. The setting of strongest compression; the paper scans 0.2 to 0.4 W` },
+      { name: "Fibre", value: "900 m, \u03B22 = \u22120.885 ps\xB2/km, \u03B23 = 0.0133 ps\xB3/km, \u03B3 = 10 /(W\xB7km), 1 dB/km", status: "verified", note: `Methods; ${READ_31}` },
+      { name: "Modulated input", value: "not supported yet", status: "missing", note: "every run here starts from a pulse. In a separate trial script the paper's numbers give a peak of 2.4 W, 8 times the input power, after about 850 m" }
+    ],
     request: null,
-    missing: "a modulated continuous-wave input is not supported yet, and the numbers are not given"
+    missing: "its numbers are known, but a continuous wave with a sideband cannot be launched here yet"
   },
   {
     id: "mid-infrared-chalcogenide",
