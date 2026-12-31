@@ -3350,6 +3350,7 @@ var LIMITS = {
   etch: [0, 3],
   edgeSheet: [0.1, 1],
   guideWidth: [0.5, 1.5],
+  guideShift: [-0.25, 0.25],
   leakyOmega: [0.05, 1.2],
   leakyK: [0, 0.75],
   nStack: [1, 5],
@@ -3392,6 +3393,11 @@ function widthOf(de, radius, lattice2) {
   if (typeof de?.width !== "number" || !Number.isFinite(de.width) || clamp(de.radius, LIMITS.radius, DEFAULT_DEFECT.radius) !== 0) return {};
   const width2 = clamp(de.width, [leastGuideWidth({ lattice: lattice2, radius }), LIMITS.guideWidth[1]], 1);
   return width2 === 1 ? {} : { width: width2 };
+}
+function shiftsOf(de) {
+  if (clamp(de?.radius, LIMITS.radius, DEFAULT_DEFECT.radius) !== 0) return {};
+  const [shift1, shift2] = [de?.shift1, de?.shift2].map((v) => typeof v === "number" ? clamp(v, LIMITS.guideShift, 0) : 0);
+  return { ...shift1 ? { shift1 } : {}, ...shift2 ? { shift2 } : {} };
 }
 function leakyOf(x, lattice2) {
   if (x === void 0 || x === null) return {};
@@ -3505,7 +3511,7 @@ function normaliseState(raw) {
       type: deType,
       radius: clamp(de.radius, LIMITS.radius, DEFAULT_DEFECT.radius),
       size: size % 2 === 1 ? size : size - 1,
-      ...teGuide2 ? { pol: "TE", ...typeof de.thickness === "number" && Number.isFinite(de.thickness) ? { thickness: clamp(de.thickness, LIMITS.edgeSheet, DEFAULT_SHEET.thickness), ...aroundOf(de) } : {}, ...widthOf(de, clamp(s.radius, LIMITS.radius, d.structure.radius), pick(s.lattice, ["square", "hex"], d.structure.lattice)) } : {}
+      ...teGuide2 ? { pol: "TE", ...typeof de.thickness === "number" && Number.isFinite(de.thickness) ? { thickness: clamp(de.thickness, LIMITS.edgeSheet, DEFAULT_SHEET.thickness), ...aroundOf(de) } : {}, ...widthOf(de, clamp(s.radius, LIMITS.radius, d.structure.radius), pick(s.lattice, ["square", "hex"], d.structure.lattice)), ...shiftsOf(de) } : {}
     } } : {},
     ...ed ? { edge: { spread: clamp(ed.spread, LIMITS.spread, defaultEdge(shape).spread), rows: edgeRows % 2 === 1 ? edgeRows : edgeRows - 1, ...ed.pol === "TE" ? { pol: "TE", ...typeof ed.thickness === "number" && Number.isFinite(ed.thickness) ? { thickness: clamp(ed.thickness, LIMITS.edgeSheet, DEFAULT_SHEET.thickness) } : {} } : {} } } : {},
     ...ds ? {
@@ -6872,8 +6878,15 @@ var GAPS = { flat: 3, sheet: 2 };
 var HALF2 = 3.5;
 var guideM = (M, sheet) => sheet ? Math.min(Math.max(M - 4, 2), 4) : Math.min(Math.max(M - 3, 3), 5);
 var heightOf = (d) => d.width === void 0 ? d.size : d.size - 2 * (1 - d.width);
-function movedNormals(c2, L, height, turns) {
+var rowsMoved = (d) => d.width !== void 0 || d.shift1 !== void 0 || d.shift2 !== void 0;
+var towards = (d, n) => {
+  const own = (row) => (row === 1 ? d.shift1 : row === 2 ? d.shift2 : void 0) ?? 0;
+  return n > d.size / 2 ? -own(d.size - n) : own(n);
+};
+var rowPlace = (d, n, row) => n < 0 ? -rowPlace(d, -n, row) : n === 0 ? 0 : (n - 1 + (d.width ?? 1)) * row - towards(d, n);
+function movedNormals(c2, d, height, turns) {
   const [across, row] = lattice(c2.lattice).a2;
+  const L = d.size;
   const [nx, ny] = [64, 32 * L];
   const move = 0.5 * (L - height) * row;
   const ys = Array.from({ length: ny }, (_, i) => (i + 0.5) * 0.5 * height * row / ny);
@@ -6881,7 +6894,7 @@ function movedNormals(c2, L, height, turns) {
     const y = Math.max(y0 + move, 0);
     const n = Math.round(y / row);
     const rods = [-1, 0, 1].flatMap((dn) => [-1, 0, 1].map((dm) => {
-      const v = y - (n + dn) * row;
+      const v = y - (n + dn) * row + towards(d, n + dn);
       const x = j / nx - (n + dn) * across;
       const u = x - Math.round(x) - dm;
       return { u, v, d: u * u + v * v };
@@ -6969,7 +6982,7 @@ function stripOf(s, d, M, kernel, inPhaseOnly) {
   const side = 4 * R + 1;
   const normals = normalTables(s, lat, R);
   const qy = (m, l) => TAU7 * (l - shift * m) / row;
-  const step = d.width === void 0 ? (m, l) => qy(m, l / L) : (m, l) => TAU7 * (l - shift * L * m) / (height * row);
+  const step = !rowsMoved(d) ? (m, l) => qy(m, l / L) : (m, l) => TAU7 * (l - shift * L * m) / (height * row);
   const series = (vIn, vOut, own, other, steps) => {
     const known = /* @__PURE__ */ new Map();
     return (dm, dl) => {
@@ -6991,9 +7004,9 @@ function stripOf(s, d, M, kernel, inPhaseOnly) {
     sin: normal(normals[1], steps)
   });
   const rows = Array.from({ length: (L - 1) / 2 }, (_, i) => i + 1);
-  const moved = d.width === void 0 ? null : {
-    ...tables(L, (dm, dl) => rows.reduce((t, n) => t + 2 * Math.cos(TAU7 * dm * shift * n + step(dm, dl) * (n - 1 + d.width) * row), 0) / height, 1 / height),
-    ...movedNormals(s, L, height, step)
+  const moved = !rowsMoved(d) ? null : {
+    ...tables(L, (dm, dl) => rows.reduce((t, n) => t + 2 * Math.cos(TAU7 * dm * shift * n + step(dm, dl) * rowPlace(d, n, row)), 0) / height, 1 / height),
+    ...movedNormals(s, d, height, step)
   };
   const phases = (inPhaseOnly ? [0] : [0, 0.5]).map((phase2) => {
     const waves = [];
@@ -7200,10 +7213,21 @@ var kAt2 = (i) => i / (2 * (TE_GUIDE_POINTS - 1));
 function guideProblem(s, d) {
   const around = d.thickness === void 0 ? null : aroundProblem(s, d.below ?? d.cladding ?? 1, d.below === void 0 ? "around" : "below");
   if (around) return around;
-  if (d.width === void 0) return roundProblem(s);
+  if (!rowsMoved(d)) return roundProblem(s);
   const things = s.epsIn < s.epsOut ? "holes" : "rods";
-  if (d.radius > 0) return `A guide of changed width has its row left out; this one has ${things} in it.`;
-  return roundProblem(s) ?? (d.width < leastGuideWidth(s) ? `At a width of ${d.width} the ${things} on both sides of the line meet. With ${things} this wide the least is ${leastGuideWidth(s)}.` : null);
+  if (d.radius > 0) return `A guide of changed width${d.width === void 0 ? ", or with moved rows," : ""} has its row left out; this one has ${things} in it.`;
+  return roundProblem(s) ?? (d.width !== void 0 && d.width < leastGuideWidth(s) ? `At a width of ${d.width} the ${things} on both sides of the line meet. With ${things} this wide the least is ${leastGuideWidth(s)}.` : rowsMeet(s, d));
+}
+function rowsMeet(s, d) {
+  const [across, row] = lattice(s.lattice).a2;
+  const things = s.epsIn < s.epsOut ? "holes" : "rods";
+  const least = 2 * s.radius + 0.05 - 1e-9;
+  const at = (n) => rowPlace(d, n, row);
+  if (2 * at(1) < least) return `The first row on either side has moved so far towards the line that the ${things} meet across it. Move it less${d.width === void 0 ? "" : ", or make the line wider"}.`;
+  for (const [n, name2] of [[1, "first and the second row"], [2, "second and the third row"]]) {
+    if (Math.hypot(across, at(n + 1) - at(n)) < Math.min(least, Math.hypot(across, row))) return `The ${things} of the ${name2} beside the line have moved so close that less than 0.05 a is left between them. Move them less.`;
+  }
+  return null;
 }
 function solveTeGuide(state, opts = {}) {
   const kernel = opts.kernel ?? getKernel();
@@ -7223,8 +7247,8 @@ function solveTeGuide(state, opts = {}) {
       points.push(item(`w${i}`, () => guideAt(g, gap, kAt2(i), kernel)));
       opts.onProgress?.({ done: i + 1, total: TE_GUIDE_POINTS, point: points[i] });
     }
-    trust.push(copiesRow(points, d.size));
-    const widest = d.width === void 0 ? void 0 : guideCurves(points, sheet, g.index).filter((c2) => c2.even && !tmLike(c2.points[0])).sort((a, b) => b.to - b.from - (a.to - a.from))[0];
+    trust.push(copiesRow(points, d));
+    const widest = !rowsMoved(d) ? void 0 : guideCurves(points, sheet, g.index).filter((c2) => c2.even && !tmLike(c2.points[0])).sort((a, b) => b.to - b.from - (a.to - a.from))[0];
     const best = points.flatMap(({ k, bands, taken = [], modes }) => modes.filter((m) => Math.abs(m.velocity) > 5e-3 && (!widest || m.even && m.index === widest.index)).map((m) => ({ k, m, room: Math.min(m.omega - bands[0], bands[1] - m.omega, sheet ? k / g.index - m.omega : Infinity, ...taken.map(([a, b]) => Math.max(a - m.omega, m.omega - b))) }))).sort((a, b) => Number(tmLike(a.m)) - Number(tmLike(b.m)) || Number(b.m.even) - Number(a.m.even) || b.room - a.room)[0];
     if (best) {
       const { k, m } = best;
@@ -7331,9 +7355,9 @@ function guideNote(r) {
   if (!r.gap) return `This crystal has no TE gap${sheet ? ` for light in a sheet ${d.thickness} a thick` : ""}, so nothing can be guided. ${holes && s.lattice === "hex" ? "Make the holes wider or the material denser." : "A hexagonal pattern of holes in a dense material has a wide one."}`;
   if (Math.abs(d.radius - s.radius) < 1e-9) return `The changed row has the crystal's own radius: nothing is changed yet.`;
   if (r.points.some((p) => p.modes.length)) return null;
-  return sheet ? `No light is guided by this row below the light line${d.below === void 0 && d.cladding === void 0 ? "" : ` of the material ${d.below === void 0 ? "around" : "below"} the sheet`}. Light above it leaks out of the sheet and is not calculated.` : `No mode falls inside the gap at this ${d.width === void 0 ? "radius" : "width"}. Try another one.`;
+  return sheet ? `No light is guided by this row below the light line${d.below === void 0 && d.cladding === void 0 ? "" : ` of the material ${d.below === void 0 ? "around" : "below"} the sheet`}. Light above it leaks out of the sheet and is not calculated.` : `No mode falls inside the gap at this ${!rowsMoved(d) ? "radius" : d.shift1 === void 0 && d.shift2 === void 0 ? "width" : "place of the rows"}. Try another one.`;
 }
-function copiesRow(points, L) {
+function copiesRow(points, d) {
   const all = points.flatMap((p) => p.modes.map((m) => m.pull));
   const both = all.filter((v2) => v2 !== null).map(Math.abs);
   if (!all.length) return { id: "guide-images", label: "Neighbouring copies", value: null, display: "no mode", level: "info", detail: "not applicable: no mode was found, so there is no frequency for the copies to shift" };
@@ -7344,7 +7368,7 @@ function copiesRow(points, L) {
     value: both.length ? v : null,
     display: both.length ? v.toExponential(1) : "not paired",
     level: both.length ? level(v, 5e-3, 0.02) : "amber",
-    detail: `the row repeats every ${L} rows; this is how far the copies pull a frequency either way, at the worst point of the curves. The mean of both is shown, which is closer${all.length > both.length ? `, except at ${all.length - both.length} of ${all.length} points by the crystal's bands, where only one solve finds the mode` : ""}. Green below 5e-3, amber below 2e-2: use more cells`
+    detail: `the row repeats every ${d.size} rows; this is how far the copies pull a frequency either way, at the worst point of the curves. The mean of both is shown, which is closer${all.length > both.length ? `, except at ${all.length - both.length} of ${all.length} points by the crystal's bands, where only one solve finds the mode` : ""}. Green below 5e-3, amber below 2e-2: use more cells` + (d.shift1 === void 0 && d.shift2 === void 0 ? "" : ". The group index feels the copies far more than the frequency does when rows have moved, because slow light reaches far into the crystal: take 9 rows for it (SPEC 3.20)")
   };
 }
 function basisRow3(v, M, other) {
@@ -12494,10 +12518,12 @@ function sheetResonancesStateOf(args2) {
     }
   });
 }
+var shiftProp = (row) => ({ type: "number", minimum: LIMITS.guideShift[0], maximum: LIMITS.guideShift[1], default: 0, description: `TE only, with defect_radius_over_a 0: how far the ${row} row of holes on either side has moved towards the line, in units of a; negative is away from it.` });
+var SHIFT_PROPS = { first_row_shift_over_a: shiftProp("first"), second_row_shift_over_a: shiftProp("second") };
 var defectTool = {
   name: "defect_modes",
   title: "Cavity and waveguide modes (TM; waveguides also TE)",
-  description: "The light trapped by one changed rod (a cavity) or guided by one changed row of rods (a waveguide) in a 2D photonic crystal, TM (E along the rods), inside the crystal's widest TM gap. defect_radius_over_a 0 removes the rod or the row. A cavity returns each mode's frequency a/\u03BB, degeneracy, angular order (0 monopole, 1 dipole, 2 quadrupole), mode area and the energy within one a; a waveguide returns \u03C9(k) along the row, the curve (branch) each frequency belongs to, and the group index in the middle of the gap. The crystal is periodic in 2D: no out-of-plane loss, so no Q. With polarisation TE (H along the holes: holes in a dense material) a waveguide is solved with its group velocity at every k, the range it guides and where it is slow; with thickness_over_a it is a sheet of that thickness, solved in three dimensions, in air, in one other material (cladding_eps) or on glass with air above (below_eps, etch_over_a), and only light below the light line of the material around it, which stays in the sheet, is returned: W1 is radius_over_a 0.3, defect_radius_over_a 0, eps_out 12.1, thickness_over_a 0.55. width moves the two halves of the crystal together or apart: W0.7 is width 0.7. On glass the light line lies lower and light is only mostly TE-like or TM-like: each curve says which, and a row that guides TE-like light in air may hold hardly any there.",
+  description: "The light trapped by one changed rod (a cavity) or guided by one changed row of rods (a waveguide) in a 2D photonic crystal, TM (E along the rods), inside the crystal's widest TM gap. defect_radius_over_a 0 removes the rod or the row. A cavity returns each mode's frequency a/\u03BB, degeneracy, angular order (0 monopole, 1 dipole, 2 quadrupole), mode area and the energy within one a; a waveguide returns \u03C9(k) along the row, the curve (branch) each frequency belongs to, and the group index in the middle of the gap. The crystal is periodic in 2D: no out-of-plane loss, so no Q. With polarisation TE (H along the holes: holes in a dense material) a waveguide is solved with its group velocity at every k, the range it guides and where it is slow; with thickness_over_a it is a sheet of that thickness, solved in three dimensions, in air, in one other material (cladding_eps) or on glass with air above (below_eps, etch_over_a), and only light below the light line of the material around it, which stays in the sheet, is returned: W1 is radius_over_a 0.3, defect_radius_over_a 0, eps_out 12.1, thickness_over_a 0.55. width moves the two halves of the crystal together or apart: W0.7 is width 0.7. first_row_shift_over_a and second_row_shift_over_a move the rows beside the line, which shapes slow light: -0.117 and 0.039 with radius_over_a 0.27, thickness_over_a 0.537 and cells 9 is a published design with a group index near 38 (with fewer cells the group index is off). On glass the light line lies lower and light is only mostly TE-like or TM-like: each curve says which, and a row that guides TE-like light in air may hold hardly any there.",
   inputSchema: {
     type: "object",
     properties: {
@@ -12508,6 +12534,7 @@ var defectTool = {
       thickness_over_a: { type: "number", minimum: LIMITS.edgeSheet[0], maximum: LIMITS.edgeSheet[1], description: "TE only: thickness of the sheet, in air unless cladding_eps or below_eps is given. Leave it out for endless holes (2D)." },
       ...AROUND_PROPS,
       width: { type: "number", minimum: LIMITS.guideWidth[0], maximum: LIMITS.guideWidth[1], default: 1, description: "TE only, with defect_radius_over_a 0: the distance between the two rows beside the line, as a share of the crystal's own. 0.7 is the guide called W0.7." },
+      ...SHIFT_PROPS,
       cells: { type: "integer", enum: [5, 7, 9, 11], default: 7, description: "Cells between the periodic copies of the defect; a waveguide takes at most 7 (TE: 9; with below_eps 5, which is then the default). A call may use 60 s: a cavity takes 2 to 15 s, a waveguide 10 to 35 s (longest in large holes), a TE waveguide 4 to 30 s (longest in a sheet with 9; 10 to 40 s with below_eps), and more on a busy server." }
     },
     required: ["radius_over_a", "eps_in", "eps_out"]
@@ -12574,13 +12601,23 @@ function defectState(args2) {
     const least = leastGuideWidth(structure);
     if (width2 < least) throw new InputError(`width must be at least ${least} for this radius_over_a, or the holes beside the line meet.`);
   }
+  const [shift1, shift2] = Object.keys(SHIFT_PROPS).map((key) => {
+    const shift = num(args2, key, { min: LIMITS.guideShift[0], max: LIMITS.guideShift[1], default: 0 });
+    if (shift && pol !== "TE") throw new InputError(`${key} is for a waveguide in TE; leave it out in TM.`);
+    if (shift && num(args2, "defect_radius_over_a", { min: 0, max: 0.5, default: 0 }) > 0) throw new InputError(`${key} needs the row left out: defect_radius_over_a 0.`);
+    return shift;
+  });
   if (!given) {
     for (const key of Object.keys(AROUND_PROPS)) if (args2[key] !== void 0 && args2[key] !== null) throw new InputError(`${key} is for a waveguide in a sheet: give thickness_over_a with it.`);
   }
   const around = given ? aroundOf2(args2, structure) : {};
-  const te = pol === "TE" ? { pol, ...width2 === 1 ? {} : { width: width2 }, ...given ? { thickness: num(args2, "thickness_over_a", { min: LIMITS.edgeSheet[0], max: LIMITS.edgeSheet[1] }), ...around } : {} } : {};
-  return stateFrom({ view: "defect", structure, defect: { type, radius: num(args2, "defect_radius_over_a", { min: 0, max: 0.5, default: 0 }), size, ...te } });
+  const te = pol === "TE" ? { pol, ...width2 === 1 ? {} : { width: width2 }, ...shift1 ? { shift1 } : {}, ...shift2 ? { shift2 } : {}, ...given ? { thickness: num(args2, "thickness_over_a", { min: LIMITS.edgeSheet[0], max: LIMITS.edgeSheet[1] }), ...around } : {} } : {};
+  const defect = { type, radius: num(args2, "defect_radius_over_a", { min: 0, max: 0.5, default: 0 }), size, ...te };
+  const problem = shift1 || shift2 ? guideProblem(structure, defect) : null;
+  if (problem) throw new InputError(problem);
+  return stateFrom({ view: "defect", structure, defect });
 }
+var movedNamed = ({ width: width2, shift1, shift2 }) => ({ ...width2 === void 0 ? {} : { width: width2 }, ...shift1 === void 0 ? {} : { first_row_shift_over_a: shift1 }, ...shift2 === void 0 ? {} : { second_row_shift_over_a: shift2 } });
 function teGuide(state) {
   const d = state.defect;
   const sheet = d.thickness !== void 0;
@@ -12597,7 +12634,7 @@ function teGuide(state) {
     defect_radius_over_a: d.radius,
     polarisation: "TE",
     ...sheet ? { thickness_over_a: d.thickness, ...aroundNamed(d) } : {},
-    ...d.width === void 0 ? {} : { width: d.width },
+    ...movedNamed(d),
     cells: d.size
   }, {
     units: "Frequencies are a/\u03BB, k is along the row in units of 2\u03C0/a, velocities are group velocities in units of c (negative: the frequency falls with k).",
@@ -13278,7 +13315,7 @@ function toolRequestFor(p) {
         return { tool: "edge_modes", arguments: { ...shape === "triangle" ? { in_each_cell: "triangles" } : {}, ...pol || shape === "triangle" ? { polarisation: pol ?? "TM" } : {}, radius_over_a: radius, eps_in: epsIn, eps_out: epsOut, circle_radius_over_a: own, other_circle_radius_over_a: spread, ...thickness === void 0 ? {} : { thickness_over_a: thickness }, rows, plane_wave_order: s.M } };
       }
       const d = s.defect ?? DEFAULT_DEFECT;
-      return { tool: "defect_modes", arguments: { ...crystalArgs(s), defect: d.type === "guide" ? "waveguide" : "cavity", defect_radius_over_a: d.radius, ...d.pol ? { polarisation: d.pol, ...d.thickness === void 0 ? {} : { thickness_over_a: d.thickness }, ...d.width === void 0 ? {} : { width: d.width } } : {}, cells: d.size } };
+      return { tool: "defect_modes", arguments: { ...crystalArgs(s), defect: d.type === "guide" ? "waveguide" : "cavity", defect_radius_over_a: d.radius, ...d.pol ? { polarisation: d.pol, ...d.thickness === void 0 ? {} : { thickness_over_a: d.thickness }, ...movedNamed(d) } : {}, cells: d.size } };
     }
     case "filter": {
       const f = s.filter;
