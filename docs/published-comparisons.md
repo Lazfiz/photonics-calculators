@@ -151,7 +151,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/thin-film/environmental-stability` | measurement | Macleod, Thin-Film Optical Filters, 4th ed. (2010), pp. 397 and 578, 0.01 to 0.03 nm per °C and up to 10 nm of moisture drift; 0.02 and 9.7 nm here | published-examples |
 | `/thin-film/fabry-perot-filter` | published calculation | Peterson and Yariv 1966, finesse of 30 | published-examples |
 | `/thin-film/gradient-index` | measurement | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Fig. 4.65, coated germanium plate, 0.66 transmitted at 10 µm; 0.665 here | published-examples |
-| `/thin-film/hard-coating` | not compared yet | | |
+| `/thin-film/hard-coating` | not compared yet | Guo & Kong 2020, Coatings 10, 720, was read: it works out the film stress from the measured bending with the formula used here, so 0.149 and 0.900 waves here against 0.151 and 0.911 measured tests only the arithmetic | |
 | `/thin-film/heat-mirror` | measurement | Appl. Phys. Lett. 25, 693 (1974), 84, 45 and 18 % transmitted at 500, 700 and 1000 nm; 84, 47 and 20 % here | published-examples |
 | `/thin-film/interference-conditions` | definition | path difference in wavelengths | |
 | `/thin-film/ion-assisted-deposition` | published calculation | Targove & Macleod 1988, Appl. Opt. 27, 3779, Table I, momentum of neon, argon and krypton ions; the number of ions per molecule is not compared | published-examples |
@@ -314,7 +314,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/gain-temperature` | measurement | Sensors 24, 8016 (2024), silicon APD at a fixed bias, −1.9 %/°C at 25 °C and a gain of 143 at −20 °C; −1.5 %/°C and 189 here | published-examples |
 | `/detectors/geiger-mode-avalanche` | measurement | Otte et al. 2017 (same dark-count law) | detectors-spad |
 | `/detectors/ingaas-parameters` | published calculation | Hamamatsu SD-12, cut-off at 1.7 µm | published-examples |
-| `/detectors/intensified-ccd` | not compared yet | | |
+| `/detectors/intensified-ccd` | not compared yet | Moran et al. 1997, Proc. SPIE 3173, 430, was read: its measured noise factor rises from about 4 to 67 as the gain falls, here it is an input that stays the same at every gain | |
 | `/detectors/linear-mode-avalanche` | published calculation | Gray Cancer Institute note, p. 3 | published-examples |
 | `/detectors/lockin-amplifier` | published calculation | SR830 manual | published-examples |
 | `/detectors/microchannel-plate` | published calculation | DOE/NV/25946--400, gain 77 at 600 V and 1.2×10⁴ at 1000 V; 42 and 715 here with the usual constants | published-examples |
@@ -483,7 +483,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/free-space-comms/pointing-loss` | published calculation | Sci. Rep. 14 (2024), 8.4757 µrad of beam wander, 2.0726 dB; 2.067 here | published-examples |
 | `/free-space-comms/quantum-key-distribution` | published calculation | Ma et al. 2005 | api-schemas |
 | `/free-space-comms/rain-attenuation` | published calculation | ITU-R P.1814-1, Tables 4 and 5 | fso-precipitation |
-| `/free-space-comms/receiver-fov` | not compared yet | Giggenbach 2022 is the source of the formula; its Table 2 gives 50 nW and this page 3.1 nW: it takes the solid angle as 4π sin² of the full angle, this page as π sin² of the half angle, which is 16 times less | |
+| `/free-space-comms/receiver-fov` | not compared yet | Giggenbach 2022 is the source of the formula; its Table 2 gives 50 nW and this page 3.1 nW: it takes the solid angle as 4π sin² of the full angle, this page as π sin² of the half angle, which is 16 times less. Leeb 1989, Appl. Opt. 28, 3443, was read: its sunlight per mode tests only the brightness of the Sun, which is compared on the background noise page | |
 | `/free-space-comms/scintillation` | published calculation | Rodenburg et al. 2014, log-amplitude variance 0.197 | published-examples |
 | `/free-space-comms/security` | not compared yet | Endo et al. 2016, Opt. Express 24, 8940, was read: the offset of the beam from the two receivers is not printed, and the beam spreads more than the diffraction limit used here | |
 | `/free-space-comms/snow-attenuation` | measurement | Opt. Eng. 60, 094102 (2021), visibility of 1.35 km at 1.8 mm/h; 1.35 km here. 1.8 km at 0.5 mm/h; 7.5 km here (see the note on the page) | published-examples |

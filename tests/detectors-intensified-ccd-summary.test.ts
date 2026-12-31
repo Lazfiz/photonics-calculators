@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { intensifiedCcdSummary } from "../src/physics/detectors/intensified-ccd";
+import schema from "../src/schemas/detectors/intensified-ccd";
+import { parseInputs, runSchema } from "../src/schemas/run";
 
 function assertRel(actual: number, expected: number, tol: number, label: string) {
   assert.ok(Math.abs(actual / expected - 1) < tol, `${label}: ${actual} vs ${expected}`);
@@ -43,4 +45,27 @@ test("intensifiedCcdSummary: phosphor gain is linear in the screen voltage, the 
 
 test("intensifiedCcdSummary: no photoelectrons and no background make the high-gain limit undefined", () => {
   assert.ok(Number.isNaN(intensifiedCcdSummary({ ...base, qe: 0 }).highGainLimit));
+});
+
+// Moran et al. 1997, Proc. SPIE 3173, 430, doi:10.1117/12.294535, Table III: measured MCP noise factor of a one-plate Gen III tube.
+const MORAN_F_MCP: readonly (readonly [gain: number, f: number])[] = [
+  [2210, 3.83], [1050, 3.81], [416, 4.05], [172, 5.08], [55.9, 6.61], [28.7, 8.28], [10.9, 10.4], [5, 13.4], [2.03, 17.1],
+];
+
+test("intensifiedCcdSummary: the low-gain flag starts where the measured noise factor leaves its high-gain value", () => {
+  for (const [mcpGain, f] of MORAN_F_MCP) {
+    assert.equal(intensifiedCcdSummary({ ...base, mcpGain }).noiseFactorRises, f > 4.1, `gain ${mcpGain}`);
+  }
+  // Measured on one plate only, so two plates give no flag.
+  assert.equal(intensifiedCcdSummary({ ...base, mcpGain: 10, plates: 2 }).noiseFactorRises, false);
+});
+
+test("intensified-ccd schema: the low-gain warning appears with the flag and only then", () => {
+  const warned = (mcpGain: number) => {
+    const parsed = parseInputs(schema, new URLSearchParams({ mcpGain: String(mcpGain) }));
+    assert.ok(parsed.ok);
+    return runSchema(schema, parsed.values).warnings.some((w) => w.includes("10.1117/12.294535"));
+  };
+  assert.equal(warned(172), true);
+  assert.equal(warned(1000), false);
 });
