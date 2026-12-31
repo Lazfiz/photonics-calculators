@@ -6,7 +6,7 @@ import ValidatedNumberInput from "../../../components/validated-number-input";
 import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
 import {
-  SHG_CRYSTALS, SHG_LAMBDA, bestFocus, focusedShg, shgFigureOfMerit, shgPrefactor, waistForXi, walkOffParameter, type ShgCrystalId,
+  SHG_CRYSTALS, SHG_LAMBDA, bestFocus, focusedShg, shgFigureOfMerit, shgPrefactor, tunedFocus, waistForXi, walkOffParameter, type ShgCrystalId,
 } from "../../../physics/materials/nonlinear-crystals";
 
 const IDS = Object.keys(SHG_CRYSTALS) as ShgCrystalId[];
@@ -95,6 +95,7 @@ export default function NonlinearCrystalsPage() {
   const efficiency = shg.K * power;
   const P2 = shg.K * power ** 2;
   const prefactor = shgPrefactor(m.lambda, L, m.deff, m.nOmega, m.n2Omega);
+  const tuned = tunedFocus(shg.B, shg.xi);
   const best = bestFocus(shg.B);
   const wBest = waistForXi(m.lambda, m.nOmega, L, best.xi);
   const KBest = prefactor * best.h;
@@ -138,10 +139,12 @@ export default function NonlinearCrystalsPage() {
         <ResultCard label="Second-harmonic power" value={watts(P2)} subtext={`P_2ω = K P_ω², ${lambda_nm} → ${sig(lambda_nm / 2, 5)} nm`} />
         <ResultCard label="Conversion efficiency" value={`${sig(100 * efficiency, 4)} %`}
           subtext={efficiency > DEPLETION_WARNING ? "pump depletion: the real value is lower" : "η = K P_ω (undepleted pump)"} />
-        <ResultCard label="Normalized efficiency K" value={`${sig(100 * shg.K, 4)} %/W`}
+        <ResultCard label="Normalized efficiency K at Δk = 0" value={`${sig(100 * shg.K, 4)} %/W`}
           subtext={`ξ = ${sig(shg.xi, 3)}, B = ${sig(shg.B, 3)}, h = ${sig(shg.h, 3)}`} />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 mb-8">
+      <div className="grid gap-4 sm:grid-cols-3 mb-8">
+        <ResultCard label="K at this waist, Δk tuned" value={`${sig(100 * prefactor * tuned.h, 4)} %/W`}
+          subtext={`σ = ${sig(tuned.sigma, 3)}, h = ${sig(tuned.h, 3)}, ${sig(tuned.h / shg.h, 3)} × the value at Δk = 0`} />
         <ResultCard label="Best focus at Δk = 0" value={`${sig(100 * KBest, 4)} %/W`}
           subtext={`w₀ = ${sig(wBest * 1e6, 3)} µm (ξ = ${sig(best.xi, 3)}, h = ${sig(best.h, 3)})`} />
         <ResultCard label="Boyd–Kleinman optimum" value={`${sig(100 * prefactor * opt.h, 4)} %/W`}
@@ -212,6 +215,11 @@ export default function NonlinearCrystalsPage() {
             Boyd–Kleinman focused Gaussian beam with the focus at the crystal centre, no absorption and an undepleted pump.
             Without walk-off and at Δk = 0, h = arctan²ξ/ξ peaks at 0.646 for ξ = 1.39; tuning Δk slightly raises the optimum
             to h = 1.068 at ξ = 2.84. With walk-off, the best focus is looser and h smaller.
+          </p>
+          <p>
+            Power and efficiency are for Δk = 0. An experiment tunes the temperature or angle of the crystal for the most
+            second-harmonic light, σ = bΔk/2 above zero, and gets K with Δk tuned. Miller et al. measured 8.5 %/W with a 53 mm PPLN
+            crystal at ξ = 1 and d_eff = 14 pm/V (doi:10.1364/OL.22.001834); these inputs give 6.6 %/W at Δk = 0 and 8.3 %/W tuned.
           </p>
           <p>
             Walk-off is included through Boyd–Kleinman&apos;s h(σ, B, ξ), B = ρ√(L k_ω)/2. BBO (56 mrad) and BiBO (26 mrad) at 10 mm

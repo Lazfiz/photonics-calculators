@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { KERR_MEDIA, kerrIndexChange, kerrValuesAt, n2FromEsu, piPhaseIntensity, sapphireN2 } from "../src/physics/materials/kerr-index";
 import { crystalIndices } from "../src/physics/materials/uniaxial-data";
 import {
-  BBO_THETA, SHG_CRYSTALS, SHG_LAMBDA, bestFocus, boydKleinmanHWalkOff, focusedShg, shgPrefactor, typeIPhaseMatchingAngle, uniaxialWalkOff, waistForXi,
+  BBO_THETA, SHG_CRYSTALS, SHG_LAMBDA, bestFocus, boydKleinmanHWalkOff, focusedShg, shgPrefactor, tunedFocus, typeIPhaseMatchingAngle, uniaxialWalkOff, waistForXi,
   xyPlaneIndex,
 } from "../src/physics/materials/nonlinear-crystals";
 import { boydKleinmanH } from "../src/physics/imaging/second-harmonic-generation";
@@ -163,6 +163,26 @@ test("focused SHG at Δk = 0 follows h = arctan²ξ/ξ, largest at ξ = 1.39", (
   assertRel(at(1.39), 0.6455, 1e-3, "h(1.39)");
   assert.ok(at(1.2) < at(1.39) && at(1.6) < at(1.39), "maximum at 1.39");
   assert.ok(Number.isNaN(focusedShg({ ...input, w0: 0 }).K));
+});
+
+test("Δk tuned at a given focus", () => {
+  // BK 1968: h = 1.068 at ξ = 2.84 for σ = 0.57.
+  const peak = tunedFocus(0, 2.84);
+  assertRel(peak.h, 1.068, 2e-3, "h at ξ = 2.84");
+  assertRel(peak.sigma, 0.57, 0.02, "σ at ξ = 2.84");
+  // Weak focus: h → ξ whatever σ is; the phase of the focus advances one radian per b/2, so σ → 1.
+  assertRel(tunedFocus(0, 0.05).h, 0.05, 2e-3, "h for a weak focus");
+  assertRel(tunedFocus(0, 0.05).sigma, 1, 5e-3, "σ for a weak focus");
+  // Never below a scan of σ, from weak to very tight focusing, with and without walk-off.
+  for (const B of [0, 1, 8.7]) {
+    for (const xi of [0.01, 0.3, 1, 10, 100]) {
+      const h = tunedFocus(B, xi).h;
+      let scan = 0;
+      for (let i = 0; i <= 300; i++) scan = Math.max(scan, boydKleinmanHWalkOff(i / 200, B, xi), boydKleinmanHWalkOff(i / (30 * xi), B, xi));
+      assert.ok(h >= scan * (1 - 1e-5), `B = ${B}, ξ = ${xi}: ${h} against ${scan}`);
+    }
+  }
+  assert.ok(Number.isNaN(tunedFocus(-1, 1).h) && Number.isNaN(tunedFocus(0, 0).h));
 });
 
 test("Boyd–Kleinman h(σ, B, ξ) with walk-off", () => {

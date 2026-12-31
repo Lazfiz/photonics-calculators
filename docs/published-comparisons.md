@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison and run `npx tsx scripts/comparison-stats.ts`; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**332 of 381** calculators that can be compared have been compared: 97 with a measurement and 235 with a published calculation or table. 49 are not compared yet. The other 34 are definitions or conversions and are left out.
+**341 of 381** calculators that can be compared have been compared: 100 with a measurement and 241 with a published calculation or table. 40 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -17,16 +17,16 @@ Every calculator, and whether one of its results has been compared with a value 
 |---|---|---|---|---|---|
 | laser-safety | 0 | 37 | 1 | 2 | 40 |
 | fiber-optics | 18 | 24 | 3 | 2 | 47 |
-| thin-film | 9 | 26 | 8 | 2 | 45 |
-| imaging | 18 | 27 | 11 | 5 | 61 |
-| spectroscopy | 8 | 24 | 3 | 6 | 41 |
-| detectors | 12 | 31 | 9 | 2 | 54 |
-| materials | 16 | 10 | 1 | 0 | 27 |
+| thin-film | 9 | 29 | 5 | 2 | 45 |
+| imaging | 19 | 28 | 9 | 5 | 61 |
+| spectroscopy | 8 | 25 | 2 | 6 | 41 |
+| detectors | 13 | 31 | 8 | 2 | 54 |
+| materials | 17 | 10 | 0 | 0 | 27 |
 | wave-optics | 9 | 21 | 3 | 4 | 37 |
 | polarization | 6 | 11 | 5 | 11 | 33 |
-| free-space-comms | 1 | 20 | 5 | 0 | 26 |
+| free-space-comms | 1 | 21 | 4 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 97 | 235 | 49 | 34 | 415 |
+| all | 100 | 241 | 40 | 34 | 415 |
 
 ## laser-safety
 
@@ -154,7 +154,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/thin-film/hard-coating` | not compared yet | | |
 | `/thin-film/heat-mirror` | measurement | Appl. Phys. Lett. 25, 693 (1974), 84, 45 and 18 % transmitted at 500, 700 and 1000 nm; 84, 47 and 20 % here | published-examples |
 | `/thin-film/interference-conditions` | definition | path difference in wavelengths | |
-| `/thin-film/ion-assisted-deposition` | not compared yet | | |
+| `/thin-film/ion-assisted-deposition` | published calculation | Targove & Macleod 1988, Appl. Opt. 27, 3779, Table I, momentum of neon, argon and krypton ions; the number of ions per molecule is not compared | published-examples |
 | `/thin-film/ir-blocking` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Fig. 7.8, 50 % at 623 nm; 622.4 nm here | published-examples |
 | `/thin-film/metal-dielectric` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Table 5.1, 83.64, 91.86, 65.90 and 92.44 %; the same here | published-examples |
 | `/thin-film/narrow-bandpass` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Fig. 8.22, six cavities, 10.0 nm wide; 7.9 nm here, up to the ripple dips (see the note on the page) | published-examples |
@@ -170,8 +170,8 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/thin-film/sputtering-deposition` | published calculation | Westwood 1978, Fig. 5, 13.9 cm | thin-film-sputtering |
 | `/thin-film/stress-measurement` | measurement | Ennos 1966, Appl. Opt. 5, 51, silica strip calibrated with weights, 0.57 N/m per fringe | published-examples |
 | `/thin-film/thermal-evaporation` | published calculation | vapour pressures, Alcock et al. data | thin-film-thermal-evaporation |
-| `/thin-film/uv-blocking` | not compared yet | | |
-| `/thin-film/wavelength-separation` | not compared yet | | |
+| `/thin-film/uv-blocking` | published calculation | Turner & Baumeister 1966, Fig. 6, three touching stacks 1 : 1.38 : 1.9; the reflectance is not compared | published-examples |
+| `/thin-film/wavelength-separation` | published calculation | Turner & Baumeister 1966, Appl. Opt. 5, 69, thickness ratio 0.72 of two touching stacks | published-examples |
 | `/thin-film/wedge-film` | not compared yet | | |
 | `/thin-film/wide-bandpass` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Fig. 8.2, 50 % at 482 and 565 nm for both stacks on one face; 496 and 555 nm here, on two faces | published-examples |
 
@@ -179,11 +179,11 @@ Every calculator, and whether one of its results has been compared with a value 
 
 | Page | Status | Source or reason | Test file |
 |---|---|---|---|
-| `/imaging/3d-reconstruction` | not compared yet | | |
+| `/imaging/3d-reconstruction` | published calculation | Cole et al. 2011, Nat. Protoc. 6, 1929, Table 1, four objectives at 488 nm; the bead measured there is 1.4 times wider and 1.8 times longer than the ideal value | published-examples |
 | `/imaging/adaptive-optics` | published calculation | Noll 1976, Table IV | imaging-ao-speckle |
 | `/imaging/afocal` | definition | ratio of two focal lengths | |
 | `/imaging/airy-disk` | published calculation | Born and Wolf, §8.5.2 | api-schemas |
-| `/imaging/cleared-tissue` | not compared yet | | |
+| `/imaging/cleared-tissue` | measurement | Hell et al. 1993, J. Microsc. 169, 391, water layers of 138 and 60 µm under an oil objective; the measured depth lies between the two limits of the page, 5 % from the paraxial one | published-examples |
 | `/imaging/coherent-raman` | published calculation | 535 and 853 nm are 105 and 7070 cm⁻¹ from 532 nm | published-examples |
 | `/imaging/computational-imaging` | measurement | Sci. Rep. 7, 1187 (2017), half pitch at 435 nm: 173 and 154 nm measured, 164 and 136 nm in theory; 164 and 136 nm here | published-examples |
 | `/imaging/computer-generated-holography` | published calculation | Sci. Rep. 12, 6649 (2022), 6.4 µm pixels at 532 nm, ± 2.38° | published-examples |
@@ -261,7 +261,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/spectroscopy/ftir-resolution` | published calculation | Herres and Gronholz, pp. 9–10; Griffiths and de Haseth | published-examples |
 | `/spectroscopy/grating-efficiency` | published calculation | Proc. SPIE 5492 (2004), Bragg angles | published-examples |
 | `/spectroscopy/infrared-spectroscopy` | published calculation | Bruker guide, p. 14, HCl and CO | published-examples |
-| `/spectroscopy/jacquinot` | not compared yet | | |
+| `/spectroscopy/jacquinot` | published calculation | Jacquinot 1954, J. Opt. Soc. Am. 44, 761, gain 3.4/β of an étalon over a grating at 30°; 3.45 here with the corrections printed there | published-examples |
 | `/spectroscopy/lambert-beer-law` | definition | definition of absorbance | |
 | `/spectroscopy/libs-analysis` | published calculation | RSC Adv. 10, 39553 (2020), McWhirter limit 8.85 × 10¹⁵ cm⁻³ at 10 000 K; 8.92 here | published-examples |
 | `/spectroscopy/michelson-interferometer` | measurement | Sensors 16, 1611 (2016), 860 µm of path difference, 0.55 nm at 531.9 nm; the ideal 0.33 nm here and in the paper | published-examples |
@@ -299,7 +299,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/bandwidth` | published calculation | Janesick, Photon Transfer (2007), example 11.2, reset noise of 0.16 mV on 0.16 pF; 0.161 mV here. The load resistor noise is not compared | published-examples |
 | `/detectors/boxcar-integrator` | not compared yet | | |
 | `/detectors/capacitance` | published calculation | Sensors 25, 2841 (2025), 70 fF with 50 and 40 Ω, about 25 GHz | published-examples |
-| `/detectors/ccd-vs-cmos` | not compared yet | | |
+| `/detectors/ccd-vs-cmos` | measurement | Robbins & Hadwen 2003, IEEE Trans. Electron Devices 50, 1227, Fig. 7, excess noise of electron multiplication, F² of about 2.0 at gains of 10 and more; the four cameras are not compared | published-examples |
 | `/detectors/channel-photomultiplier` | not compared yet | | |
 | `/detectors/cooling-benefit` | measurement | Greffe et al. 2021, silicon from 240 to 200 K falls 84 times; 414 times here | published-examples |
 | `/detectors/cosmic-rays` | measurement | Nat. Commun. 16, 6428 (2025), silicon chip, one muon per 592 s; 1.03 here at the measured flux, 1.29 at the default | published-examples |
@@ -362,7 +362,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/materials/heat-capacity` | measurement | Desai 1986, silicon from 200 to 1000 K; NIST-JANAF tables | materials-thermal-damage |
 | `/materials/infrared-glass` | measurement | Rodney et al. 1958, As₂S₃; Rodney 1955, CsI | materials-windows |
 | `/materials/magneto-optic` | measurement | Tran et al. 2024, fused silica, 310 ± 3 °/(T·m) | materials-field-effects |
-| `/materials/nonlinear-crystals` | not compared yet | | |
+| `/materials/nonlinear-crystals` | measurement | Miller et al. 1997, Opt. Lett. 22, 1834, 53 mm of periodically poled lithium niobate, 8.5 %/W; 8.3 here with the phase matching tuned, 6.6 at Δk = 0 | published-examples |
 | `/materials/nonlinear-index` | published calculation | Dubietis et al. 2017, Table 1; Agrawal | api-schemas |
 | `/materials/optical-glass-catalog` | published calculation | SCHOTT catalogue (same index data as the dispersion page) | api-schemas |
 | `/materials/photoelastic` | measurement | Primak & Post 1959, J. Appl. Phys. 30, 779, Table III, silica at four wavelengths; 3 % low at 436 nm | published-examples |
@@ -462,7 +462,7 @@ Every calculator, and whether one of its results has been compared with a value 
 
 | Page | Status | Source or reason | Test file |
 |---|---|---|---|
-| `/free-space-comms/acquisition-tracking` | not compared yet | | |
+| `/free-space-comms/acquisition-tracking` | published calculation | Li et al. 2011, Opt. Express 19, 2381, 98.9 % for a field of three standard deviations; scan time and tracking are not compared | published-examples |
 | `/free-space-comms/adaptive-optics` | published calculation | Rodenburg et al. 2014, r₀ of 24.4 mm | published-examples |
 | `/free-space-comms/aperture-averaging` | published calculation | arXiv:2607.12837, app. D.4 | fso-turbulence |
 | `/free-space-comms/atmospheric-loss` | published calculation | Kim et al. 2001 (same visibility law) | api-schemas |

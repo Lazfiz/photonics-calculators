@@ -260,6 +260,18 @@ function searchBestFocus(B: number, tuneSigma: boolean): { h: number; xi: number
   return { h: boydKleinmanHWalkOff(sigma, B, xi), xi, sigma };
 }
 
+/**
+ * h at a given focus with Δk tuned for the most second-harmonic light: the maximum of h(σ, B, ξ) over σ = bΔk/2.
+ * The focus advances the phase by at most one radian per b/2, so σ ≤ 1: σ → 1 for ξ ≪ 1, and σ falls to a few 1/ξ for ξ ≫ 1
+ * without walk-off. The scan is therefore logarithmic from 1/ξ (at most 0.5) to 1.2.
+ */
+export function tunedFocus(B: number, xi: number): { h: number; sigma: number } {
+  if (!(B >= 0 && Number.isFinite(B)) || !(Number.isFinite(xi) && xi > 0)) return { h: NaN, sigma: NaN };
+  const h = (sigma: number) => (B > 0 ? boydKleinmanHWalkOff(sigma, B, xi) : boydKleinmanH(sigma, xi));
+  const sigma = Math.exp(maximize((x) => h(Math.exp(x)), Math.log(Math.min(0.5, 1 / xi)), Math.log(1.2), 30));
+  return { h: h(sigma), sigma };
+}
+
 /** 16π² d² L/(ε₀ c n_ω n_2ω λ³), 1/W: K per unit h. */
 export function shgPrefactor(lambda: number, length: number, deff: number, nOmega: number, n2Omega: number): number {
   if (!(lambda > 0 && length > 0 && nOmega >= 1 && n2Omega >= 1) || !Number.isFinite(deff)) return NaN;

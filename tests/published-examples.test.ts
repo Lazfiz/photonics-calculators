@@ -15,7 +15,9 @@ import { biaxialIndices } from "../src/physics/materials/biaxial-data";
 import { KERR_MEDIA, kerrValuesAt } from "../src/physics/materials/kerr-index";
 import { SHG_CRYSTALS } from "../src/physics/materials/nonlinear-crystals";
 import { crystalIndices } from "../src/physics/materials/uniaxial-data";
+import { staggeredDesignWavelengths } from "../src/physics/thin-film/edge-filter";
 import { heatMirrorCoating, paneResponse } from "../src/physics/thin-film/low-emissivity";
+import { stopBandHalfWidth } from "../src/physics/thin-film/quarter-wave-stack";
 import { findSchema } from "../src/schemas";
 import { parseInputs, runSchema } from "../src/schemas/run";
 
@@ -2502,5 +2504,111 @@ test("dispersion of two grating spectrometers: HORIBA iHR320 and iHR550", () => 
     const beta = Math.acos((printed * f) / pitch);
     const alpha = Math.asin(0.6 - Math.sin(beta));
     near(Math.cos(alpha) / Math.cos(beta), 1.1, 0.05, "magnification");
+  }
+});
+
+test("electron-multiplying gain: Robbins & Hadwen 2003, IEEE Trans. Electron Devices 50, 1227, Fig. 7", () => {
+  // Measured on a register of 536 elements: F² of about 2.0 for gains of 10 and more (points from 1.85 to 2.07), 1 at unity gain,
+  // so the noise factor F levels off at about 1.4. The page prints the signal-to-noise ratio; S²/SNR² = F²S + (89 e⁻/G)².
+  const signal = 950; // 1000 photons at the quantum efficiency of 95 %
+  const squared = (emGain: number) => {
+    const r = run("/detectors/ccd-vs-cmos", { photons: 1000, exposureTime: 1e-3, emGain });
+    return ((signal / r.snrEmccd) ** 2 - r.emccdFloor ** 2) / signal;
+  };
+  near(squared(1), 1, 1e-3, "F² at unity gain");
+  for (const gain of [30, 100, 600]) {
+    near(squared(gain), 2, 0.1, `F² at a gain of ${gain}`);
+    near(Math.sqrt(squared(gain)), 1.4, 0.05, `F at a gain of ${gain}`);
+  }
+});
+
+test("doubling in periodically poled lithium niobate: Miller et al. 1997, Opt. Lett. 22, 1834, p. 1835", () => {
+  // 53 mm crystal, 1064 nm. Loose focus gave 14 pm/V; with that value 8.5 %/W was predicted and measured for confocal focusing (ξ = 1).
+  // Perfect first-order poling, 14/0.78 = 18 pm/V, was predicted to give 14 %/W. The index is not printed; it is that of the site's LiNbO₃ fit.
+  const n = Math.sqrt(crystalIndices("linbo3", 1.064e-6).ne * crystalIndices("linbo3", 0.532e-6).ne);
+  const page = (deff: number) => run("/materials/nonlinear-crystals", {
+    material: "custom", length: 53, pumpPower: 1, pumpWavelength: 1064, deff, n, walkoff: 0,
+    waist: Math.sqrt((53e-3 * 1.064e-6) / (2 * Math.PI * n)) * 1e6,
+  });
+  const r = page(14);
+  near(r.xi, 1, 1e-6, "confocal focusing");
+  // At Δk = 0 the page gives 6.6 %/W. The experiment sets the temperature for the most green light, which is the tuned value.
+  near(r.K, 6.57, 0.02, "%/W at Δk = 0");
+  near(r.kTuned, 8.5, 0.25, "%/W measured");
+  near(page(14 / 0.78).kTuned, 14, 0.5, "%/W for perfect poling");
+});
+
+test("focal shift in water: Hell et al. 1993, J. Microsc. 169, 391, p. 401", () => {
+  // Measured with an oil objective of NA 1.3 on layers of 138 and 60 µm: they appear at 166 and 72 µm in water, 1.203 and 1.2 times as thick.
+  // The page prints the two limits of the ray model, real over nominal depth; the paper prints them as 1.14 (paraxial) and 2.8 (marginal).
+  const r = run("/imaging/cleared-tissue", { na: 1.3, nMedium: 1.33, nImm: 1.518 });
+  near(1 / r.paraxialShift, 1.14, 0.005, "paraxial");
+  near(1 / r.marginalShift, 2.8, 0.05, "marginal");
+  for (const [real, nominal] of [[138, 166], [60, 72]]) {
+    const measured = real / nominal;
+    assert.ok(measured < r.paraxialShift && measured > r.marginalShift, "between the two limits");
+    near(r.paraxialShift / measured, 1.05, 0.01, "paraxial value over the measured one");
+  }
+});
+
+test("ion momentum: Targove & Macleod 1988, Appl. Opt. 27, 3779, Table I, 500 eV ions during LaF₃ deposition", () => {
+  // p = J√(2mγE) in units of 10⁴ (µA/cm²)(u·eV)^½, γ the largest share of energy a hit passes on.
+  // The paper gives no number of ions per molecule, so only the momentum is compared; it does not depend on the film.
+  const E_CHARGE = 1.602176634e-19;
+  const table: [string, number, number, [number, number][]][] = [
+    ["neon", 20.18, 0.86, [[39, 0.51], [57, 0.74], [100, 1.32]]],
+    ["argon", 39.95, 0.829, [[40, 0.72], [60, 1.09]]],
+    ["krypton", 83.8, 0.687, [[20, 0.48], [36, 0.86], [62, 1.48]]],
+  ];
+  for (const [gas, ionMass, gamma, rows] of table) {
+    for (const [ionCurrentDensity, printed] of rows) {
+      const r = run("/thin-film/ion-assisted-deposition", { ionEnergy: 500, ionCurrentDensity, depositionRate: 0.6, ionMass });
+      const perArea = r.momentumPerMolecule * r.moleculeFlux * E_CHARGE * 100; // A/m² = 100 µA/cm²
+      near((perArea * Math.sqrt(gamma)) / 1e4, printed, 0.015, `${gas}, ${ionCurrentDensity} µA/cm²`);
+    }
+  }
+});
+
+test("microscope resolution at 488 nm: Cole et al. 2011, Nat. Protoc. 6, 1929, Table 1 and Fig. 8", () => {
+  // Table 1: calculated widths, lateral and axial, nm.
+  for (const [na, refractiveIndex, lateral, axial] of [[0.6, 1, 415, 2147], [1, 1.33, 249, 948], [1.2, 1.33, 207, 568], [1.4, 1.51, 178, 455]]) {
+    const r = run("/imaging/3d-reconstruction", { method: "widefield", na, refractiveIndex, wavelengthNm: 488 });
+    near(r.lateral / lateral, 1, 0.012, `lateral, NA ${na}`);
+    near(r.axial / axial, 1, 0.012, `axial, NA ${na}`);
+  }
+  // Fig. 8b, measured: a 100 nm bead with an oil objective of NA 1.4 and a pinhole of 1 Airy unit, 247 and 668 nm.
+  // The page gives the ideal lens, 175 and 366 nm, so the real one is 1.4 and 1.8 times wider.
+  const ideal = run("/imaging/3d-reconstruction", { method: "confocal", na: 1.4, refractiveIndex: 1.51, wavelengthNm: 488, pinholeAU: 1 });
+  near(247 / ideal.lateral, 1.41, 0.02, "measured over ideal, lateral");
+  near(668 / ideal.axial, 1.83, 0.02, "measured over ideal, axial");
+});
+
+test("chance of finding the other terminal: Li et al. 2011, Opt. Express 19, 2381, Eq. 3", () => {
+  // About 98.9 % when the half width of the searched field is three standard deviations. The page takes the uncertainty as 3σ and the full field.
+  near(run("/free-space-comms/acquisition-tracking", { fov: 6, uncertainty: 3 }).stareProbability, 98.9, 0.05, "%");
+});
+
+test("contiguous reflecting stacks: Turner & Baumeister 1966, Appl. Opt. 5, 69, p. 71", () => {
+  // Indices 2.3 and 1.38 on glass of 1.52. Two stacks touch when their thicknesses are in the ratio 0.72.
+  const indices = { nH: 2.3, nL: 1.38, nSub: 1.52, nInc: 1 };
+  near(1 / run("/thin-film/wavelength-separation", { ...indices, numPairs: 6 }).minRatio, 0.72, 0.005, "thickness ratio of two stacks");
+  // Fig. 6: three touching stacks of [H/2 L H/2]⁵ have thicknesses 1 : 1.38 : 1.9, the thinnest next to the glass.
+  const zone = (1 + stopBandHalfWidth(2.3, 1.38)) / (1 - stopBandHalfWidth(2.3, 1.38));
+  const band = (width: number) => ({ ...indices, blockFrom: 400, blockTo: 400 * width, passFrom: 1200, passTo: 2000, pairs: 5 });
+  assert.equal(run("/thin-film/uv-blocking", band(zone ** 3 * 0.999)).stackCount, 3);
+  assert.equal(run("/thin-film/uv-blocking", band(zone ** 3 * 1.001)).stackCount, 4);
+  const [thick, middle, thin] = staggeredDesignWavelengths("long-pass", 400e-9, 400e-9 * zone ** 3 * 0.999999, 2.3, 1.38);
+  near(middle / thin, 1.38, 0.005, "second stack");
+  near(thick / thin, 1.9, 0.02, "third stack, listed first, on the air side");
+});
+
+test("étalon against grating: Jacquinot 1954, J. Opt. Soc. Am. 44, 761, p. 764", () => {
+  // Gain of 3.4/β for a grating blazed at 30°, β the angular height of its slit; the page compares ideal instruments.
+  // Printed corrections of the étalon: resolving power 0.7 of the theoretical one, mean transmission of a ring π/4.
+  // The paper takes equal areas of plate and grating, the page equal beams: the factor cos 30°.
+  for (const beta of [1 / 10, 1 / 100]) {
+    const r = run("/spectroscopy/jacquinot", { gratingFocal: 1000, slitHeight: 1000 * beta, littrowAngle: 30 });
+    const gain = (r.jacquinotAdvantage * 0.7 * (Math.PI / 4)) / Math.cos(Math.PI / 6);
+    near((gain * beta) / 3.4, 1, 0.02, "gain times slit height");
   }
 });

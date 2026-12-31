@@ -1,5 +1,5 @@
 import {
-  SHG_CRYSTALS, SHG_LAMBDA, bestFocus, focusedShg, shgPrefactor, waistForXi, type ShgCrystalId,
+  SHG_CRYSTALS, SHG_LAMBDA, bestFocus, focusedShg, shgPrefactor, tunedFocus, waistForXi, type ShgCrystalId,
 } from "../../physics/materials/nonlinear-crystals";
 import { defineSchema } from "../types";
 
@@ -35,10 +35,11 @@ export default defineSchema({
   outputs: [
     { key: "shgPower", label: "Second-harmonic power P_2ω = K P_ω²", unit: "W", toSI: 1, siUnit: "W" },
     { key: "efficiency", label: "Conversion efficiency η = K P_ω (undepleted pump)", unit: "%", toSI: 0.01, siUnit: "" },
-    { key: "K", label: "Normalized efficiency K", unit: "%/W", toSI: 0.01, siUnit: "1/W" },
+    { key: "K", label: "Normalized efficiency K at Δk = 0", unit: "%/W", toSI: 0.01, siUnit: "1/W" },
     { key: "xi", label: "Focusing parameter ξ = L/b", unit: "", toSI: 1, siUnit: "" },
     { key: "B", label: "Walk-off parameter B", unit: "", toSI: 1, siUnit: "" },
     { key: "h", label: "Boyd–Kleinman h at Δk = 0", unit: "", toSI: 1, siUnit: "" },
+    { key: "kTuned", label: "K at this waist with Δk tuned for the most second-harmonic light", unit: "%/W", toSI: 0.01, siUnit: "1/W" },
     { key: "kBestFocus", label: "K at the best focus, Δk = 0", unit: "%/W", toSI: 0.01, siUnit: "1/W" },
     { key: "waistBestFocus", label: "Waist of the best focus", unit: "µm", toSI: 1e-6, siUnit: "m" },
     { key: "kOptimum", label: "K at the Boyd–Kleinman optimum (Δk tuned)", unit: "%/W", toSI: 0.01, siUnit: "1/W" },
@@ -65,6 +66,7 @@ export default defineSchema({
         xi: shg.xi,
         B: shg.B,
         h: shg.h,
+        kTuned: prefactor * tunedFocus(shg.B, shg.xi).h,
         kBestFocus: prefactor * best.h,
         waistBestFocus: waistForXi(m.lambda, m.nOmega, length, best.xi),
         kOptimum: prefactor * opt.h,
