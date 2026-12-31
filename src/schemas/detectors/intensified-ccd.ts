@@ -1,4 +1,4 @@
-import { intensifiedCcdSummary, PHOSPHOR_IDS } from "../../physics/detectors/intensified-ccd";
+import { ICCD_FIXED_NOISE_FACTOR_MIN_GAIN, intensifiedCcdSummary, PHOSPHOR_IDS } from "../../physics/detectors/intensified-ccd";
 import { PHOSPHOR_SCREENS } from "../../physics/detectors/photoemission";
 import { defineSchema } from "../types";
 
@@ -8,7 +8,9 @@ const SOURCE = "Intensified CCD as a cascade of gain stages: Shockley W., Pierce
   "G_e = G_MCP·g·η_coupling·QE_CCD, SNR = N_pe·G_e/√Var with Var = N_pe·G_e²·F + N_bg·G_e²·F + σ_read² for a point spot (K_f: Dussault D., " +
   "Hoess P. (2004), ICCDs edge out electron-multiplying CCDs in low light, Laser Focus World 40(9)). Phosphor g = η·qV/(hc/λ) with " +
   "g(5 kV) = 240 (P43, 548 nm) and 55 (P46, 530 nm) photons per electron (Photek, Image Diode data sheet PH-DS039 Rev 02 (2021), Phosphor options). " +
-  "MCP stack gain G_plate^N (Wiza J. L. (1979), Microchannel plate detectors, Nucl. Instrum. Methods 162, 587–601, doi:10.1016/0029-554X(79)90734-1).";
+  "MCP stack gain G_plate^N (Wiza J. L. (1979), Microchannel plate detectors, Nucl. Instrum. Methods 162, 587–601, doi:10.1016/0029-554X(79)90734-1). " +
+  "K_f is held fixed at every gain; measured MCP noise factor against gain: Moran S. E., et al. (1997), Intensified CCD (ICCD) dynamic range and " +
+  "noise performance, Proc. SPIE 3173, 430–457, doi:10.1117/12.294535, Table III.";
 
 export default defineSchema({
   href: "/detectors/intensified-ccd",
@@ -56,6 +58,11 @@ export default defineSchema({
     else if (r.eventFull) warnings.push("One photoelectron puts more electrons in its centre pixel than the full well holds: lower the gain.");
     if (r.gainSaturated) {
       warnings.push(`The MCP stack gain is above the ≈ 10⁷ chevron saturation level (Wiza 1979); the model does not saturate.`);
+    }
+    if (r.noiseFactorRises) {
+      warnings.push(`The MCP gain is below about ${ICCD_FIXED_NOISE_FACTOR_MIN_GAIN}. K_f is held at the entered value, but the noise factor of a ` +
+        "measured Gen III tube rose from about 4 at high gain to 5.1 at a gain of 172 and 10 at 11 (Moran et al. 1997, Proc. SPIE 3173, 430, " +
+        "doi:10.1117/12.294535): the SNR is too high unless K_f is raised.");
     }
     const reasons: Record<string, string> = {};
     if (!Number.isFinite(r.snr)) reasons.snr = "There are no photoelectrons, no background and no read noise: the signal and the noise are both zero.";

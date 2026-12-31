@@ -16,6 +16,11 @@ const PHOSPHOR_REFERENCE_VOLTAGE = 5e3;
 
 /** Chevron MCP stack gain above which the output saturates (Wiza 1979); the model does not saturate. */
 export const ICCD_MCP_SATURATION_GAIN = 1e7;
+/**
+ * One-plate gain below which the noise factor measured on a Gen III tube rises: F = 4.05 at a gain of 416 and 5.08 at 172
+ * (Moran et al. 1997, Proc. SPIE 3173, 430, doi:10.1117/12.294535, Table III, F-MCP). The model keeps K_f fixed.
+ */
+export const ICCD_FIXED_NOISE_FACTOR_MIN_GAIN = 400;
 
 export interface IntensifiedCcdInput {
   /** Signal photons per pixel per gate. */
@@ -76,6 +81,8 @@ export interface IntensifiedCcdSummary {
   highGainLimit: number;
   bareSnr: number;
   gainSaturated: boolean;
+  /** One plate below ICCD_FIXED_NOISE_FACTOR_MIN_GAIN, where a fixed K_f gives too high an SNR. */
+  noiseFactorRises: boolean;
 }
 
 export function intensifiedCcdSummary(p: IntensifiedCcdInput): IntensifiedCcdSummary {
@@ -102,5 +109,6 @@ export function intensifiedCcdSummary(p: IntensifiedCcdInput): IntensifiedCcdSum
   return {
     photoelectrons, background, efficiency, photonsPerElectron, transfer, gain, ge, spot, noisePixels, mcpNoise, noiseFactor, snr,
     output, evenFieldFull, eventPeak, eventFull, highGainLimit, bareSnr, gainSaturated: gain > ICCD_MCP_SATURATION_GAIN,
+    noiseFactorRises: Math.round(p.plates) === 1 && gain < ICCD_FIXED_NOISE_FACTOR_MIN_GAIN,
   };
 }

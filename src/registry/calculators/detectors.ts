@@ -506,6 +506,10 @@ export const detectors: CalculatorEntry[] = [
         citation: "King I. R. (1983). Accuracy of measurement of star images on a pixel array. PASP 95, 163. Noise-equivalent area 1/Σh² of a spread image.",
         url: "https://doi.org/10.1086/131139",
       },
+      {
+        citation: "Moran S. E., et al. (1997). Intensified CCD (ICCD) dynamic range and noise performance. Proc. SPIE 3173, 430–457. Table III: measured MCP noise factor against gain, about 4 above a gain of 400 and rising below it.",
+        url: "https://doi.org/10.1117/12.294535",
+      },
     ],
   },
   {

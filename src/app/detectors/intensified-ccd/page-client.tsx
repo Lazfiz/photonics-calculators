@@ -4,7 +4,7 @@ import ChartPanel from "../../../components/chart-panel";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
-import { intensifiedCcdSummary, PHOSPHOR_IDS, type Phosphor } from "../../../physics/detectors/intensified-ccd";
+import { ICCD_FIXED_NOISE_FACTOR_MIN_GAIN, intensifiedCcdSummary, PHOSPHOR_IDS, type Phosphor } from "../../../physics/detectors/intensified-ccd";
 import { intensifiedSnr, PHOSPHOR_SCREENS } from "../../../physics/detectors/photoemission";
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
@@ -51,7 +51,7 @@ export default function IntensifiedCCDPage() {
 
   const {
     photoelectrons, background, efficiency, photonsPerElectron, transfer, gain, ge, spot, noisePixels, mcpNoise, noiseFactor, snr,
-    output, evenFieldFull, eventPeak, eventFull, highGainLimit, bareSnr, gainSaturated,
+    output, evenFieldFull, eventPeak, eventFull, highGainLimit, bareSnr, gainSaturated, noiseFactorRises,
   } = intensifiedCcdSummary({
     signal, qe, mcpGain, plates, kf, screenVoltage: screen_kV * 1e3, phosphor: phosphorId, coupling, ccdQe, readNoise: read, fullWell,
     spotFwhm, bareQe, backgroundRate: bgRate, gate: gate_ns * 1e-9,
@@ -110,14 +110,22 @@ export default function IntensifiedCCDPage() {
         </p>
       )}
 
+      {noiseFactorRises && (
+        <p className="mb-6 text-sm text-signal">
+          The MCP gain is below about {ICCD_FIXED_NOISE_FACTOR_MIN_GAIN}, where the noise factor of a measured tube rises. The SNR is too high unless K<sub>f</sub> is raised; see the note below.
+        </p>
+      )}
+
       <h2 className="text-xl font-semibold mb-2">Key Formulas</h2>
       <div className="bg-module rounded-lg p-4 mb-6 text-sm text-legend-2 font-mono space-y-1">
         <p>N<sub>pe</sub> = N<sub>ph</sub>·QE<sub>pc</sub>; phosphor g = η·qV/(hc/λ)</p>
         <p>G<sub>e</sub> = G<sub>MCP</sub>·g·η<sub>coupling</sub>·QE<sub>CCD</sub> (CCD e⁻ per photoelectron)</p>
         <p>F = K<sub>f</sub>² + 1/G<sub>e</sub> (cascade: Poisson phosphor, binomial coupling)</p>
         <p>SNR = N<sub>pe</sub>·G<sub>e</sub> / √(N<sub>pe</sub>·G<sub>e</sub>²·F + κ·N<sub>bg</sub>·G<sub>e</sub>²·K<sub>f</sub>² + N<sub>eff</sub>·σ<sub>read</sub>²), N<sub>eff</sub> = 1/Σh², κ = Σ(h⋆h)²/(Σh²)² (1/G<sub>e</sub> terms weighted by the spot)</p>
-        <p>K<sub>f</sub> is a data-sheet value at working gain; the gain chart holds it fixed down to unity gain.</p>
       </div>
+      <p className="mb-6 text-sm text-legend-2">
+        K<sub>f</sub> is a data-sheet value at working gain, and the page and the gain chart hold it fixed at every gain. In a measured Gen III tube with one plate the noise factor F was about 4 (K<sub>f</sub> ≈ 2) at gains above {ICCD_FIXED_NOISE_FACTOR_MIN_GAIN}, then 5.1 at 172, 10 at 11 and 17 at 2 (Moran et al. 1997, Proc. SPIE 3173, 430). At low gain the SNR here is therefore too high.
+      </p>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <ChartPanel data={gainChart} layout={{ xaxis: { title: `Total MCP Gain (${plates} plate${plates > 1 ? "s" : ""})`, gridcolor: "#374151", type: "log" }, yaxis: { title: "SNR", gridcolor: "#374151" } }} title="SNR vs MCP Gain" />
