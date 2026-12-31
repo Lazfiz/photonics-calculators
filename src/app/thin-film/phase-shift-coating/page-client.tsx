@@ -22,23 +22,22 @@ function continuousPhase(phases: number[], ref: number): number[] {
 export default function PhaseShiftCoatingPage() {
   const [n1, setN1] = useURLState("n1", 1.0, { min: 1, max: 5 });
   const [nFilm, setNFilm] = useURLState("nFilm", 1.38, { min: 1, max: 5 });
-  const [nSubstrate, setNSubstrate] = useURLState("nSubstrate", 1.52, { min: 1, max: 5 });
+  const [nSubstrate, setNSubstrate] = useURLState("nSubstrate", 1.52, { min: 0.01, max: 5 });
+  const [kSubstrate, setKSubstrate] = useURLState("kSubstrate", 0, { min: 0, max: 100 });
   const [designWl, setDesignWl] = useURLState("designWl", 550, { min: 100, max: 20000 });
   const [fractionalThickness, setFractionalThickness] = useURLState("fractionalThickness", 0.5, { min: 0, max: 3 });
 
-  const valid = n1 > 0 && nFilm > 0 && nSubstrate > 0 && designWl >= 100 && designWl <= 20000 && fractionalThickness >= 0;
+  const valid = n1 > 0 && nFilm > 0 && nSubstrate > 0 && kSubstrate >= 0 && designWl >= 100 && designWl <= 20000 && fractionalThickness >= 0;
   const lambda0 = designWl * NM;
   // A film of f quarter waves at λ₀: d = f λ₀/(4n), round-trip phase 2β = 4πnd/λ₀ = πf.
   const thickness = filmThicknessFromQuarterWaves(fractionalThickness, lambda0, nFilm);
   const stack = useMemo(
-    () => ({ incident: n1, layers: [{ n: nFilm, thickness }], substrate: { n: nSubstrate } }),
-    [n1, nFilm, thickness, nSubstrate],
+    () => ({ incident: n1, layers: [{ n: nFilm, thickness }], substrate: { n: nSubstrate, k: kSubstrate } }),
+    [n1, nFilm, thickness, nSubstrate, kSubstrate],
   );
-  const at0 = valid ? phaseShiftAtDesign(n1, nFilm, nSubstrate, lambda0, fractionalThickness) : null;
+  const at0 = valid ? phaseShiftAtDesign(n1, nFilm, nSubstrate, lambda0, fractionalThickness, kSubstrate) : null;
   const argR0 = at0 ? at0.argR : NaN;
   const argT0 = at0 ? at0.argT : NaN;
-  const r01 = (n1 - nFilm) / (n1 + nFilm);
-  const r12 = (nFilm - nSubstrate) / (nFilm + nSubstrate);
 
   const curves = useMemo(() => {
     if (!valid) return null;
@@ -59,7 +58,8 @@ export default function PhaseShiftCoatingPage() {
       <div className="grid gap-4 sm:grid-cols-2 mb-8">
         <ValidatedNumberInput label="n (incident medium)" value={n1} onChange={setN1} min={1} max={5} step="0.01" />
         <ValidatedNumberInput label="n (film)" value={nFilm} onChange={setNFilm} min={1} max={5} step="0.01" />
-        <ValidatedNumberInput label="n (substrate)" value={nSubstrate} onChange={setNSubstrate} min={1} max={5} step="0.01" />
+        <ValidatedNumberInput label="n (substrate)" value={nSubstrate} onChange={setNSubstrate} min={0.01} max={5} step="0.01" />
+        <ValidatedNumberInput label="κ (substrate, 0 = transparent)" value={kSubstrate} onChange={setKSubstrate} min={0} max={100} step="0.01" />
         <ValidatedNumberInput label="Design wavelength λ₀ (nm)" value={designWl} onChange={setDesignWl} min={100} max={20000} step="10" />
         <ValidatedNumberInput label="Film thickness (quarter waves at λ₀)" value={fractionalThickness} onChange={setFractionalThickness} min={0} max={3} step="0.05" />
       </div>
@@ -82,8 +82,8 @@ export default function PhaseShiftCoatingPage() {
         </div>
         <div className="bg-module border border-seam rounded-lg p-4">
           <p className="text-sm text-legend-2">Interface coefficients</p>
-          <p className="text-lg font-bold text-legend font-mono">r₀₁ = {r01.toFixed(4)}</p>
-          <p className="text-lg font-bold text-legend font-mono">r₁₂ = {r12.toFixed(4)}</p>
+          <p className="text-lg font-bold text-legend font-mono">r₀₁ = {at0 ? at0.r01.toFixed(4) : "—"}</p>
+          <p className="text-lg font-bold text-legend font-mono">r₁₂ = {at0 ? `${at0.r12.toFixed(4)}${at0.r12Im < 0 ? ` − ${(-at0.r12Im).toFixed(4)}i` : ""}` : "—"}</p>
         </div>
       </div>
 
@@ -96,7 +96,7 @@ export default function PhaseShiftCoatingPage() {
         </div>
         <p className="text-xs text-legend-2 mt-3">
           Born &amp; Wolf §1.6.4, time dependence e^(−iωt); with e^(+iωt) (Macleod, Hecht) every phase changes sign. Normal incidence,
-          lossless film. arg r is referred to the front face, arg t to the field at the substrate face over the incident field at the
+          lossless film. For an absorbing substrate such as a metal, its index is n + iκ and T is the light that enters it. arg r is referred to the front face, arg t to the field at the substrate face over the incident field at the
           front face. The phase curves are unwrapped across the spectrum and placed in (−180°, 180°] at λ₀.
         </p>
       </div>

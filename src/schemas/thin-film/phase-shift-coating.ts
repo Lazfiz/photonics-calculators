@@ -13,7 +13,8 @@ export default defineSchema({
   inputs: [
     { key: "n1", label: "Incident medium index", ...pure, default: 1.0, min: 1, max: 5 },
     { key: "nFilm", label: "Film index", ...pure, default: 1.38, min: 1, max: 5 },
-    { key: "nSubstrate", label: "Substrate index", ...pure, default: 1.52, min: 1, max: 5 },
+    { key: "nSubstrate", label: "Substrate index", ...pure, default: 1.52, min: 0.01, max: 5 },
+    { key: "kSubstrate", label: "Substrate κ (extinction coefficient, 0 = transparent)", ...pure, default: 0, min: 0, max: 100 },
     { key: "designWl", label: "Design wavelength λ₀", unit: "nm", toSI: 1e-9, siUnit: "m", default: 550, min: 100, max: 20000 },
     { key: "fractionalThickness", label: "Film thickness in quarter waves at λ₀", ...pure, default: 0.5, min: 0, max: 3 },
   ],
@@ -24,14 +25,16 @@ export default defineSchema({
     { key: "R", label: "Reflectance at λ₀", ...percent },
     { key: "T", label: "Transmittance at λ₀", ...percent },
     { key: "r01", label: "Incident–film interface coefficient r₀₁", ...pure },
-    { key: "r12", label: "Film–substrate interface coefficient r₁₂", ...pure },
+    { key: "r12", label: "Film–substrate interface coefficient r₁₂ (real part)", ...pure },
+    { key: "r12Im", label: "Imaginary part of r₁₂ (0 for a transparent substrate)", ...pure },
   ],
-  compute({ n1, nFilm, nSubstrate, designWl, fractionalThickness }) {
-    const p = phaseShiftAtDesign(n1, nFilm, nSubstrate, designWl, fractionalThickness);
+  compute({ n1, nFilm, nSubstrate, kSubstrate, designWl, fractionalThickness }) {
+    const p = phaseShiftAtDesign(n1, nFilm, nSubstrate, designWl, fractionalThickness, kSubstrate);
     return {
-      values: { thickness: p.thickness, argR: p.argR, argT: p.argT, R: p.R, T: p.T, r01: p.r01, r12: p.r12 },
+      values: { thickness: p.thickness, argR: p.argR, argT: p.argT, R: p.R, T: p.T, r01: p.r01, r12: p.r12, r12Im: p.r12Im },
       warnings: [
         "Phases use e^(−iωt) (Born & Wolf); with e^(+iωt), as in Macleod and Hecht, every phase changes sign.",
+        ...(kSubstrate > 0 ? ["The substrate absorbs: T is the light that enters it and arg t the phase just below its surface."] : []),
       ],
     };
   },
@@ -52,6 +55,24 @@ export default defineSchema({
         T: 97.21785441055627,
         r01: -0.15966386554621845,
         r12: -0.04827586206896556,
+      },
+      tolerance: 1e-8,
+    },
+    {
+      // One quarter wave of magnesium fluoride (1.39) on silver at 589 nm, 0.18 + 3.64i (the constants Schulz & Scheibner 1950 print).
+      // The same two-surface sum in complex numbers: r = (r₀₁ + z)/(1 + r₀₁z), z = r₁₂e^(iπ); R + T = 1 as the film absorbs nothing.
+      source: BORN_WOLF,
+      basis: "computed",
+      inputs: { nFilm: 1.39, nSubstrate: 0.18, kSubstrate: 3.64, designWl: 589, fractionalThickness: 1 },
+      expect: {
+        thickness: 105.93525179856115,
+        argR: 55.82799149764012,
+        argT: 30.12433253642633,
+        R: 92.14529920841757,
+        T: 7.85470079158242,
+        r01: -0.1631799163179916,
+        r12: -0.7222565146838907,
+        r12Im: -0.643940309904865,
       },
       tolerance: 1e-8,
     },
