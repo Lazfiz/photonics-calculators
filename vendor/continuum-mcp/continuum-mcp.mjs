@@ -4673,6 +4673,11 @@ function permalink(request, view = "evolution") {
 }
 var InputError = class extends Error {
 };
+var KernelError = class extends Error {
+  constructor() {
+    super("The solver did not load on the server, so nothing was computed. The request is not at fault: please try again. If it keeps failing, tell the maintainer with report_problem.");
+  }
+};
 var Refusal = class extends Error {
   constructor(reason, link) {
     super(`Refused: ${reason} These are the hosted endpoint's limits (SPEC \xA74.3: N \u2264 2^15, ${LIMITS.maxSteps.toExponential(0)} steps, ${LIMITS.maxRealisations} realisations, ${LIMITS.timeoutSeconds} s per call).` + (link ? ` The permalink opens the same run in the browser app, which runs it on your machine without these limits: ${link}` : ""));
@@ -6667,8 +6672,9 @@ function getKernel() {
   if (kernel2) return kernel2;
   try {
     kernel2 = wasmFile ? loadWasmKernelSync(readFileSync2(wasmFile)) : nodeWasmKernel();
-  } catch {
-    kernel2 = tsKernel;
+  } catch (e) {
+    console.error("mcp: the WASM kernel did not load", e);
+    throw new KernelError();
   }
   return kernel2;
 }
@@ -6752,7 +6758,7 @@ function guarded(fn) {
     try {
       return { ok: true, data: await fn(args, ctx) };
     } catch (err) {
-      if (err instanceof InputError || err instanceof Refusal) return fail(err.message);
+      if (err instanceof InputError || err instanceof Refusal || err instanceof KernelError) return fail(err.message);
       throw err;
     }
   };
