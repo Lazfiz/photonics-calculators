@@ -15,9 +15,11 @@ import { biaxialIndices } from "../src/physics/materials/biaxial-data";
 import { KERR_MEDIA, kerrValuesAt } from "../src/physics/materials/kerr-index";
 import { SHG_CRYSTALS } from "../src/physics/materials/nonlinear-crystals";
 import { crystalIndices } from "../src/physics/materials/uniaxial-data";
-import { staggeredDesignWavelengths } from "../src/physics/thin-film/edge-filter";
+import { incoherentLosslessFaces, staggeredDesignWavelengths } from "../src/physics/thin-film/edge-filter";
 import { heatMirrorCoating, paneResponse } from "../src/physics/thin-film/low-emissivity";
+import { phaseShiftAtDesign } from "../src/physics/thin-film/phase-shift-coating";
 import { stopBandHalfWidth } from "../src/physics/thin-film/quarter-wave-stack";
+import { stackResponse } from "../src/physics/thin-film/transfer-matrix";
 import { findSchema } from "../src/schemas";
 import { parseInputs, runSchema } from "../src/schemas/run";
 
@@ -2675,4 +2677,76 @@ test("pinhole for a spatial filter: OptoSigma, Technical note on holders, cases 
     // Printed as about 15 %; 13.5 % here.
     near(100 - page(beam, lens, page(beam, lens, 10).focalSpotDiameter).transmission, 15, 2, "loss at the size of the spot, %");
   }
+});
+
+test("phase of light reflected by a transparent film on silver: Schulz and Scheibner 1950, J. Opt. Soc. Am. 40, 761, Fig. 7, measured", () => {
+  // Silver at 589 nm: 0.18 + 3.64i, printed under Fig. 2. Thickness in half wavelengths and phase in turns, read from the figure.
+  // The phase is the one of the coated silver less the one of bare silver, both seen from the silver surface.
+  const LIMIT = 3; // quarter waves, the largest thickness the page takes; the function behind it does the rest.
+  const argR = (nFilm: number, halfWaves: number) => {
+    const quarterWaves = 2 * nFilm * halfWaves;
+    return quarterWaves <= LIMIT
+      ? run("/thin-film/phase-shift-coating", { nFilm, nSubstrate: 0.18, kSubstrate: 3.64, designWl: 589, fractionalThickness: quarterWaves }).argR
+      : (phaseShiftAtDesign(1, nFilm, 0.18, 589e-9, quarterWaves, 3.64).argR * 180) / Math.PI;
+  };
+  const difference = (nFilm: number, halfWaves: number, turns: number) => {
+    const d = argR(nFilm, halfWaves) - argR(nFilm, 0) - 360 * (halfWaves + turns);
+    return d - 360 * Math.round(d / 360);
+  };
+  const films: [string, number, number, [number, number][]][] = [
+    ["magnesium fluoride", 1.39, 8, [[0.303, 0.143], [0.377, 0.209], [0.583, 0.272], [0.708, 0.276], [1.002, 0.409], [1.1, 0.493], [1.37, 0.559]]],
+    ["cryolite", 1.34, 3, [[0.496, 0.238], [1, 0.351], [1.248, 0.495], [1.301, 0.5], [1.412, 0.501]]],
+    // The paper says that these films were not uniform with thickness.
+    ["zinc sulphide", 2.35, 30, [[0.615, 1.003], [0.713, 1.111], [0.858, 1.129], [0.992, 1.39], [1.003, 1.424], [1.152, 1.686], [1.263, 1.711], [1.619, 2.284]]],
+  ];
+  for (const [name, n, tolerance, points] of films) for (const [t, turns] of points) near(difference(n, t, turns), 0, tolerance, `${name}, ${t} half wavelengths, degrees`);
+});
+
+test("solar cell cover with an ultraviolet and an infrared mirror: US patent 5,449,413 (1995), Tables I, III and IV, Figs. 5 and 8, measured", () => {
+  // Checks the film calculation and the sum over the two faces that the solar protection page uses. The page builds its own
+  // quarter-wave stacks and cannot take these layers, so the page itself is not compared.
+  const nm = [200, 500, 800, 1100, 1400];
+  const silica = [1.47, 1.459, 1.45, 1.45, 1.45];
+  const tantala = [2.38, 2.109, 2.026, 2.02, 2.02];
+  const index = (values: number[], w: number) => {
+    const i = Math.min(3, Math.floor((w - 200) / 300));
+    return values[i] + ((values[i + 1] - values[i]) * (w - nm[i])) / 300;
+  };
+  // Thicknesses in nm from the air side, silica first. The last silica layer of Table III was left out of the coatings (column 8).
+  const ultraviolet = [124.87, 24.26, 49.05, 33.44, 48.71, 33.44, 48.71, 33.44, 48.71, 33.44, 47, 30.03, 54.03, 20.61, 59.35, 7.77];
+  const infrared = [
+    82.82, 23.78, 11.39, 71, 20.24, 18.64, 165.48, 16.97, 18.58, 86.96, 18.58, 16.97, 161.56, 16.97, 18.58, 86.96, 18.58, 16.97,
+    161.56, 16.97, 18.58, 86.96, 18.58, 16.97, 161.56, 16.97, 18.58, 86.95, 18.58, 16.97, 165.48, 18.2, 21.43, 116.21, 25.34, 14.85,
+  ];
+  const face = (layers: number[], w: number) => stackResponse({
+    incident: 1,
+    layers: layers.map((d, i) => ({ n: index(i % 2 ? tantala : silica, w), thickness: d * 1e-9 })),
+    substrate: { n: index(silica, w) },
+  }, w * 1e-9).R;
+  const cover = (front: number[]) => {
+    const T = (w: number) => incoherentLosslessFaces(face(front, w), face(infrared, w)).T;
+    const grid = Array.from({ length: 1001 }, (_, i) => 400 + i);
+    const values = grid.map(T);
+    const lowest = Math.min(...values);
+    const centre = grid[values.indexOf(lowest)];
+    return {
+      lowest, centre,
+      shortEdge: grid.findIndex((_, i) => values[i] < 0.5) + 400,
+      longEdge: grid.findIndex((w, i) => w > centre && values[i] > 0.5) + 400,
+      visible: values.slice(0, 501).reduce((a, b) => a + b, 0) / 501,
+    };
+  };
+  // Fig. 5: infrared mirror alone, other face bare. Read from the figure: 10 % at 1095 nm, half transmitted at 965 and 1245 nm.
+  const alone = cover([]);
+  near(alone.lowest, 0.1, 0.01, "infrared mirror, lowest transmittance");
+  near(alone.centre, 1095, 10, "infrared mirror, centre, nm");
+  near(alone.shortEdge, 965, 10, "infrared mirror, short edge, nm");
+  near(alone.longEdge, 1245, 15, "infrared mirror, long edge, nm");
+  // Fig. 8: both mirrors. Read from the figure: 10 % at 1135 nm, half at 1000 and 1305 nm, about 96 % on average from 400 to 900 nm.
+  // That band lies 4 % longer than in Fig. 5 for the same printed layers, and so does the patent's own calculation in Fig. 7.
+  const both = cover(ultraviolet);
+  near(both.lowest, 0.1, 0.01, "both mirrors, lowest transmittance");
+  near(both.shortEdge, 1000, 40, "both mirrors, short edge, nm");
+  near(both.longEdge, 1305, 55, "both mirrors, long edge, nm");
+  near(both.visible, 0.96, 0.02, "both mirrors, mean from 400 to 900 nm");
 });

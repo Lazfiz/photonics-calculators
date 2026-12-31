@@ -442,7 +442,7 @@ export const thinFilm: CalculatorEntry[] = [
     title: "Phase Shift Coatings",
     description: "Phase shift accumulated in thin film coatings. Explore how film thickness and refractive index affect the optical phase of reflected and transmitted light.",
     tier: "exact",
-    modelNote: "One lossless film between semi-infinite media at normal incidence, coherent. r and t come from the exact characteristic matrix; phases use e^(−iωt), as Born & Wolf do (Macleod's signs are opposite).",
+    modelNote: "One lossless film between semi-infinite media at normal incidence, coherent; the substrate may absorb (n + iκ). r and t come from the exact characteristic matrix; phases use e^(−iωt), as Born & Wolf do (Macleod's signs are opposite).",
     references: [bornWolf("§1.6.4 (a homogeneous dielectric film)"), macleod("ch. 2 (characteristic matrix)")],
   },
   {

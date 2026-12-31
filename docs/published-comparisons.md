@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison and run `npx tsx scripts/comparison-stats.ts`; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**345 of 381** calculators that can be compared have been compared: 101 with a measurement and 244 with a published calculation or table. 36 are not compared yet. The other 34 are definitions or conversions and are left out.
+**346 of 381** calculators that can be compared have been compared: 102 with a measurement and 244 with a published calculation or table. 35 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -17,7 +17,7 @@ Every calculator, and whether one of its results has been compared with a value 
 |---|---|---|---|---|---|
 | laser-safety | 1 | 37 | 0 | 2 | 40 |
 | fiber-optics | 18 | 24 | 3 | 2 | 47 |
-| thin-film | 9 | 29 | 5 | 2 | 45 |
+| thin-film | 10 | 29 | 4 | 2 | 45 |
 | imaging | 19 | 28 | 9 | 5 | 61 |
 | spectroscopy | 8 | 25 | 2 | 6 | 41 |
 | detectors | 13 | 31 | 8 | 2 | 54 |
@@ -26,7 +26,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | polarization | 6 | 12 | 4 | 11 | 33 |
 | free-space-comms | 1 | 22 | 3 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 101 | 244 | 36 | 34 | 415 |
+| all | 102 | 244 | 35 | 34 | 415 |
 
 ## laser-safety
 
@@ -160,12 +160,12 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/thin-film/narrow-bandpass` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Fig. 8.22, six cavities, 10.0 nm wide; 7.9 nm here, up to the ripple dips (see the note on the page) | published-examples |
 | `/thin-film/notch-filter` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Fig. 7.29, 51 layers, 889 to 1149 nm; 885 to 1149 nm here | published-examples |
 | `/thin-film/partial-reflector` | published calculation | coating on silicon, 30 % uncoated and 2 % coated | published-examples |
-| `/thin-film/phase-shift-coating` | not compared yet | | |
+| `/thin-film/phase-shift-coating` | measurement | Schulz & Scheibner 1950, J. Opt. Soc. Am. 40, 761, Fig. 7, phase of light reflected by films on silver at 589 nm, read from the figure: magnesium fluoride within 8° (7 points), cryolite within 3° (5 points), zinc sulphide within 30° (8 points; those films were not uniform). Films thicker than the page takes are tested in the code behind it | published-examples |
 | `/thin-film/plasma-deposition` | published calculation | Lieberman and Lichtenberg, Table 3.3 and the argon example | thin-film-plasma-global-model |
 | `/thin-film/protected-silver` | measurement | Song et al. 1985, Appl. Opt. 24, 1164, Fig. 8, bare silver of 100 nm; the overcoat is not compared | published-examples |
 | `/thin-film/quarter-wave` | published calculation | coating on silicon, 54 µm at 0.85 THz | published-examples |
 | `/thin-film/single-ar` | published calculation | Willey 2016 | api-schemas |
-| `/thin-film/solar-protection` | not compared yet | | |
+| `/thin-film/solar-protection` | not compared yet | US patent 5,449,413 (1995) was read: this page builds its own quarter-wave stacks and cannot take the layers of the patent. The code behind it, given those layers, puts the lowest transmittance at 10.5 % at 1099 nm for the infrared mirror, against 10 % at 1095 nm measured (Fig. 5) | |
 | `/thin-film/spectrophotometry` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Fig. 5.11, 46 and 18.5 % for s and p at 45°, mean 32.3 %; 32.4 % here | published-examples |
 | `/thin-film/sputtering-deposition` | published calculation | Westwood 1978, Fig. 5, 13.9 cm | thin-film-sputtering |
 | `/thin-film/stress-measurement` | measurement | Ennos 1966, Appl. Opt. 5, 51, silica strip calibrated with weights, 0.57 N/m per fringe | published-examples |
