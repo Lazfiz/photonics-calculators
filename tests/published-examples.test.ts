@@ -1005,6 +1005,19 @@ test("tilted interference filter: Appl. Opt. 56, 3155 (2017), 403 nm at 11.5° a
   near(at(27.3), 396, 0.15, "nm");
 });
 
+test("tilted infrared filters: Pidgeon & Smith 1964, two filters near 15 µm measured at 12° to 36°", () => {
+  // J. Opt. Soc. Am. 54, 1459, doi 10.1364/JOSA.54.001459. ZnS (2.2) and PbTe (5.1). Effective index 2.55 for filter (a) with the ZnS
+  // spacer and 3.4 for filter (b) with the PbTe spacer, calculated from the layers with Eq. 20 and not fitted to the measurement.
+  // Rise of the peak frequency in percent, read from Fig. 3 to about 0.02. "Near 15 µm" is all it says of the peak; the percentage does not depend on it.
+  const shift = (nFilm: number, angle: number) =>
+    100 * (15000 / run("/thin-film/angle-shift", { nFilm, designWl: 15000, angle }).effectiveWavelength - 1);
+  // Filter (a): 7 % more shift here at 36°, the largest difference.
+  for (const [angle, measured] of [[12, 0.37], [24, 1.23], [30, 1.90], [36, 2.59]]) near(shift(2.55, angle), measured, 0.19, `% (a) at ${angle}°`);
+  for (const [angle, measured] of [[12, 0.21], [18, 0.42], [24, 0.70], [30, 1.10], [36, 1.58]]) near(shift(3.4, angle), measured, 0.06, `% (b) at ${angle}°`);
+  near(shift(2.55, 36), 2.77, 0.005, "% (a) at 36°, here");
+  near(shift(3.4, 36), 1.53, 0.005, "% (b) at 36°, here");
+});
+
 test("grating spectrometer: Sci. Rep. 9 (2019), 0.012 nm per pixel; mercury lines measured 0.034 to 0.035 nm wide", () => {
   // doi 10.1038/s41598-019-46792-7. 1800 lines/mm, 500 mm, 11 µm pixels, 10 µm slit. The paper takes cos θ = 1. The lines cover
   // three pixels, which the page does not model: it gives the image of the slit.

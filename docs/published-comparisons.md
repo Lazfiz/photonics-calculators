@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison and run `npx tsx scripts/comparison-stats.ts`; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**351 of 381** calculators that can be compared have been compared: 102 with a measurement and 249 with a published calculation or table. 30 are not compared yet. The other 34 are definitions or conversions and are left out.
+**351 of 381** calculators that can be compared have been compared: 103 with a measurement and 248 with a published calculation or table. 30 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -17,7 +17,7 @@ Every calculator, and whether one of its results has been compared with a value 
 |---|---|---|---|---|---|
 | laser-safety | 1 | 37 | 0 | 2 | 40 |
 | fiber-optics | 18 | 24 | 3 | 2 | 47 |
-| thin-film | 10 | 29 | 4 | 2 | 45 |
+| thin-film | 11 | 28 | 4 | 2 | 45 |
 | imaging | 19 | 28 | 9 | 5 | 61 |
 | spectroscopy | 8 | 25 | 2 | 6 | 41 |
 | detectors | 13 | 35 | 4 | 2 | 54 |
@@ -26,7 +26,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | polarization | 6 | 12 | 4 | 11 | 33 |
 | free-space-comms | 1 | 22 | 3 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 102 | 249 | 30 | 34 | 415 |
+| all | 103 | 248 | 30 | 34 | 415 |
 
 ## laser-safety
 
@@ -104,7 +104,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/fiber-optics/link-budget` | published calculation | Fiber Optic Association, loss budget example | api-schemas |
 | `/fiber-optics/low-water-peak` | published calculation | Humbach et al. 1996, Tables 2 and 3 | fiber-silica-attenuation |
 | `/fiber-optics/macro-bending-loss` | measurement | IEEE J. Quantum Electron. 43, 899 (2007), SMF-28: up to 2 times the measured loss here at 1320 nm and 4 times at 1550 nm; 9 to 180 times for a 25 µm core (see the note on the page) | published-examples |
-| `/fiber-optics/micro-bend` | not compared yet | Jin & Payne 2016, J. Lightwave Technol. 34, 1247, was read: its fibres are bent at random, this page has one regular period | |
+| `/fiber-optics/micro-bend` | not compared yet | Jin & Payne 2016, J. Lightwave Technol. 34, 1247, and Marcuse 1984, Appl. Opt. 23, 1082, were read: their fibres are bent at random, this page has one regular period | |
 | `/fiber-optics/mode-coupling` | not compared yet | An et al. 2025, arXiv:2509.03965, was read: the measured coupling against length is shown only as curves | |
 | `/fiber-optics/mode-field-diameter` | published calculation | IEEE J. Quantum Electron. 43, 899 (2007), Table I, 9.29 and 10.66 µm at 1310 and 1550 nm | published-examples |
 | `/fiber-optics/multi-core` | published calculation | Sci. Rep. 11 (2021), seven coupled cores, fringes 13.9, 13.6 and 12.3 nm apart; 12.4, 12.0 and 11.0 here | published-examples |
@@ -131,7 +131,7 @@ Every calculator, and whether one of its results has been compared with a value 
 |---|---|---|---|
 | `/thin-film/adhesion-testing` | measurement | Benjamin & Weaver 1960, Proc. R. Soc. Lond. A 254, 163, Table 5, three tips on aluminium; the peel test is not compared | published-examples |
 | `/thin-film/amplitude-splitting` | definition | sum of two waves | |
-| `/thin-film/angle-shift` | published calculation | Appl. Opt. 56, 3155 (2017), 404.6 nm filter at 11.5° and 27.3°, 403 and 396 nm | published-examples |
+| `/thin-film/angle-shift` | measurement | Pidgeon & Smith 1964, J. Opt. Soc. Am. 54, 1459, Fig. 3, two infrared filters near 15 µm tilted by up to 36°: shift of 2.59 and 1.58 % at 36°; 2.77 and 1.53 % here. Appl. Opt. 56, 3155 (2017), 404.6 nm filter at 11.5° and 27.3°, 403 and 396 nm | published-examples |
 | `/thin-film/angle-tuning` | not compared yet | Fink et al. 1998, Science 282, 1679, was read: its stack is not made of quarter-wave layers, which this page assumes | |
 | `/thin-film/anti-fog` | published calculation | Polymers 15, 2443 (2023), Tables 3 and 4, work of adhesion of water, 13 of 15 values; two do not follow from the angles printed there | published-examples |
 | `/thin-film/bandpass-filter` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), eqs. (8.23) and (8.24), half-width of 0.902 and 1.102 nm; 0.905 and 1.106 nm here | published-examples |
@@ -189,7 +189,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/computer-generated-holography` | published calculation | Sci. Rep. 12, 6649 (2022), 6.4 µm pixels at 532 nm, ± 2.38° | published-examples |
 | `/imaging/confocal-pin-hole` | measurement | Sci. Rep. 8, 13770 (2018), beads at 980 nm, 0.6 ± 0.1 µm deep; 0.56 µm here | published-examples |
 | `/imaging/confocal-resolution` | published calculation | Wilhelm, Carl Zeiss | api-schemas |
-| `/imaging/contrast-methods` | not compared yet | | |
+| `/imaging/contrast-methods` | not compared yet | Mehta & Sheppard 2008, Opt. Express 16, 19462, was read: the contrast is shown only as pictures and curves | |
 | `/imaging/deconvolution` | not compared yet | | |
 | `/imaging/denoising-algorithms` | published calculation | Teichroew 1956, Ann. Math. Stat. 27, 410, Table II, variance of the median of nine; the other filters are not compared | published-examples |
 | `/imaging/digital-holography` | measurement | Sensors 26, 2821 (2026), 11.05 µm lines resolved at 116 mm; 10.3 µm here | published-examples |
@@ -235,7 +235,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/structured-illumination` | measurement | J. Vis. Exp. 111, e53988 (2016), beads 89 nm wide at 488 nm; 85 to 87 nm here | published-examples |
 | `/imaging/sum-frequency-microscopy` | not compared yet | | |
 | `/imaging/super-resolution` | measurement | Opt. Express 16, 4154 (2008), 49 and 25 nm at 31 and 142 times saturation; 48 and 23 nm here | published-examples |
-| `/imaging/telecentricity` | not compared yet | Rakhmanov et al. 2020, J. Phys. Conf. Ser. 1675, 012085, was read: the position of the entrance pupil is not printed | |
+| `/imaging/telecentricity` | not compared yet | Rakhmanov et al. 2020, J. Phys. Conf. Ser. 1675, 012085, and Watanabe & Nayar 1997, IEEE Trans. Pattern Anal. Mach. Intell. 19, 1360, were read: neither prints the position of the entrance pupil | |
 | `/imaging/third-harmonic-microscopy` | measurement | Biomed. Opt. Express 15, 4513 (2024), gold bead at 1300 nm, 0.5 × 1.7 µm; 0.41 × 1.47 µm here | published-examples |
 | `/imaging/three-photon-microscopy` | measurement | Nat. Commun. 10 (2019) and Opt. Lett. 43 (2018), beads at 1300 nm; 1.36 and 1.39 times the calculated axial width | published-examples |
 | `/imaging/tirf` | measurement | Fish 2022, 82.8 and 107.7 nm calculated, same here; 164 nm measured on beads, twice the calculation | published-examples |
@@ -274,7 +274,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/spectroscopy/pump-probe` | published calculation | Noh et al. 2025, Nat. Commun. 16, 2952, 0.19 and 3.8 photons absorbed per quantum dot; 0.19 and 3.79 here. The kinetics are not compared | published-examples |
 | `/spectroscopy/raman-shift` | published calculation | 1576 cm⁻¹ is 887 nm with 1031.2 nm | published-examples |
 | `/spectroscopy/spectral-calibration` | measurement | Liu & Hennelly 2022, Appl. Spectrosc. 76, 1283, residuals of twelve krypton lines: 0.57 nm for a straight line, 0.42 to 0.61 nm here for the two groove densities printed | published-examples |
-| `/spectroscopy/spectral-deconvolution` | not compared yet | Caspar & Meyer 1983, J. Am. Chem. Soc. 105, 5583, was read: the band parameters were fitted to the same spectrum with a different intensity factor. With them the maximum is 16 078 cm⁻¹ here and 16 050 ± 50 measured, the width 3001 here and 2860 ± 100 measured | |
+| `/spectroscopy/spectral-deconvolution` | not compared yet | Caspar & Meyer 1983, J. Am. Chem. Soc. 105, 5583, was read: the band parameters were fitted to the same spectrum with a different intensity factor. With them the maximum is 16 078 cm⁻¹ here and 16 050 ± 50 measured, the width 3001 here and 2860 ± 100 measured. Gierschner et al. 2002, J. Chem. Phys. 116, 8596, was read: its spectrum has eight vibrations, this page has one | |
 | `/spectroscopy/spectral-line-broadening` | published calculation | Libbrecht and Libbrecht 2006, 0.31 GHz | published-examples |
 | `/spectroscopy/spectral-range` | measurement | Sci. Rep. 11, 1093 (2021), mercury lines 134 pixels apart; 139 here | published-examples |
 | `/spectroscopy/spectral-resolution` | measurement | Sci. Rep. 9 (2019), 0.012 nm per pixel; mercury lines 0.034 to 0.035 nm wide, 3.1 times the slit image here | published-examples |
@@ -283,7 +283,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/spectroscopy/sum-frequency-gen` | published calculation | PNAS 121, e2402550121 (2024), 445 and 617 nm from 532 and 800 nm with 3700 cm⁻¹ | published-examples |
 | `/spectroscopy/surface-enhanced-raman` | published calculation | Front. Chem. 7, 470 (2019), 2×10⁴ at a silver sphere with a measured resonance width; 2.7×10⁵ here with bulk silver | published-examples |
 | `/spectroscopy/terahertz-spectroscopy` | measurement | Liebe et al. 1991, Table I, water at 100 and 264 GHz | spectroscopy-molecular |
-| `/spectroscopy/time-resolved` | not compared yet | Gustafson & Lytle 1980, Appl. Spectrosc. 34 (2), was read: it prints lifetimes, which are an input here | |
+| `/spectroscopy/time-resolved` | not compared yet | Gustafson & Lytle 1980, Appl. Spectrosc. 34 (2), and Isenberg & Dyson 1969, Biophys. J. 9, 1337, were read: both work out lifetimes from decay curves, here the lifetimes are inputs | |
 | `/spectroscopy/two-dimensional` | published calculation | ACS Omega 11 (39) (2026), mixing angles of 31° and 11°; 31.7° and 11.5° here | published-examples |
 | `/spectroscopy/wavenumber-converter` | published calculation | NIST CODATA 2022 | api-schemas |
 
@@ -291,7 +291,7 @@ Every calculator, and whether one of its results has been compared with a value 
 
 | Page | Status | Source or reason | Test file |
 |---|---|---|---|
-| `/detectors/afterpulsing` | not compared yet | Yan et al. 2012, Rev. Sci. Instrum. 83, 073105, and Cova et al. 1991, IEEE Electron Device Lett. 12, 685, were read: the first does not print the starting level, the second prints no afterpulse probability | |
+| `/detectors/afterpulsing` | not compared yet | Yan et al. 2012, Rev. Sci. Instrum. 83, 073105, and Cova et al. 1991, IEEE Electron Device Lett. 12, 685, were read: the first does not print the starting level, the second does not say which trap density belongs to which lifetime | |
 | `/detectors/amplifier-noise` | measurement | Janesick, Photon Transfer (2007), example 5.2, noise of a camera from 18 to 15 800 DN; within 6 % here | published-examples |
 | `/detectors/antiblooming` | not compared yet | | |
 | `/detectors/avalanche-gain` | published calculation | Saleh and Teich, Fundamentals of Photonics (1991), example 17.5-2, excess noise factor of 11.8 at a gain of 100; 11.8 here. The gain against voltage is not compared | published-examples |
@@ -309,12 +309,12 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/electron-multiplying` | published calculation | Sci. Rep. 7, 1542 (2017), sCMOS ahead of an EMCCD above 7 photons per pixel | published-examples |
 | `/detectors/em-gain` | published calculation | Biol. Bull. 231, 5 (2016), 30 e⁻ behind a gain of 100, 0.3 e⁻ | published-examples |
 | `/detectors/excess-noise` | published calculation | Sensors 22, 924 (2022), Table 3, k from 0.04 to 0.5 | published-examples |
-| `/detectors/flicker-noise` | not compared yet | | |
+| `/detectors/flicker-noise` | not compared yet | Hooge et al. 1981, Rep. Prog. Phys. 44, 479, was read: it prints no measured corner frequency | |
 | `/detectors/gain-bandwidth` | definition | product of gain and bandwidth | |
 | `/detectors/gain-temperature` | measurement | Sensors 24, 8016 (2024), silicon APD at a fixed bias, −1.9 %/°C at 25 °C and a gain of 143 at −20 °C; −1.5 %/°C and 189 here | published-examples |
 | `/detectors/geiger-mode-avalanche` | measurement | Otte et al. 2017 (same dark-count law) | detectors-spad |
 | `/detectors/ingaas-parameters` | published calculation | Hamamatsu SD-12, cut-off at 1.7 µm | published-examples |
-| `/detectors/intensified-ccd` | not compared yet | Moran et al. 1997, Proc. SPIE 3173, 430, was read: its measured noise factor rises from about 4 to 67 as the gain falls, here it is an input that stays the same at every gain | |
+| `/detectors/intensified-ccd` | not compared yet | Moran et al. 1997, Proc. SPIE 3173, 430, and Dussault & Hoess 2004, Proc. SPIE 5563, 195, were read: the measured noise factor of the first rises from about 4 to 67 as the gain falls, here it is an input that stays the same at every gain; the second calculates with the formula used here | |
 | `/detectors/linear-mode-avalanche` | published calculation | Gray Cancer Institute note, p. 3 | published-examples |
 | `/detectors/lockin-amplifier` | published calculation | SR830 manual | published-examples |
 | `/detectors/microchannel-plate` | published calculation | DOE/NV/25946--400, gain 77 at 600 V and 1.2×10⁴ at 1000 V; 42 and 715 here with the usual constants | published-examples |
@@ -418,7 +418,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/wave-optics/spatial-filter` | published calculation | OptoSigma, technical note on holders, pinholes of 24.2 and 26.7 µm at 632.8 nm and a loss of 0.03 %; the same here. About 15 % is lost at a pinhole the size of the spot; 13.5 % here | published-examples |
 | `/wave-optics/sum-frequency` | published calculation | 792 nm with 1584 nm gives 528 nm | published-examples |
 | `/wave-optics/supercontinuum` | published calculation | Dudley et al. 2006, 835 nm fibre case | wave-optics-solitons |
-| `/wave-optics/thin-disk-laser` | not compared yet | Beil et al. 2010, Opt. Express 18, 20712, and Contag et al. 1999, Quantum Electron. 29, 697, were read: the first shows the cross-sections it needs only as curves, the second does not print the loss inside the resonator | |
+| `/wave-optics/thin-disk-laser` | not compared yet | Beil et al. 2010, Opt. Express 18, 20712, Contag et al. 1999, Quantum Electron. 29, 697, and Peters et al. 2007, Opt. Express 15, 7075, were read: the first and third show the cross-sections they need only as curves, the second does not print the loss inside the resonator | |
 
 ## polarization
 
@@ -431,8 +431,8 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/polarization/circular-dichroism` | definition | unit conversion between absorbance difference and ellipticity | |
 | `/polarization/conoscopic` | measurement | Acta Cryst. B 74, 362 (2018), nollmotzite, 2V = 37 ± 1° measured and 34.6° from the indices; 34.6° here | published-examples |
 | `/polarization/degree-polarization` | definition | ratio of Stokes parameters | |
-| `/polarization/depolarization` | not compared yet | Wang et al. 1999, IEEE Photonics Technol. Lett. 11, 1449, was read: its depolarizer is made of fibre, this page has crystal plates | |
-| `/polarization/dichroic-polarizer` | not compared yet | | |
+| `/polarization/depolarization` | not compared yet | Wang et al. 1999, IEEE Photonics Technol. Lett. 11, 1449, and Mochizuki 1984, Appl. Opt. 23, 3284, were read: their depolarizers are made of fibre, this page has crystal plates | |
+| `/polarization/dichroic-polarizer` | not compared yet | Gunning & Foschaar 1983, Appl. Opt. 22, 3229, was read: the absorption along the two axes is shown only as curves | |
 | `/polarization/double-refraction` | published calculation | Sci. Rep. 4, 4825 (2014), calcite, 3 mm in 28.165 mm at 800 nm; 2.99 mm here | published-examples |
 | `/polarization/fresnel-polarization` | measurement | Hanot et al. 2007, ZnSe rhomb, 88.8 ± 1.5° | published-examples |
 | `/polarization/glans-prism` | published calculation | Heliyon 8, e11754 (2022), calcite at 795 nm, ordinary ray leaving at 86.92° for a tilt of 1.2° | published-examples |
@@ -471,7 +471,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/free-space-comms/ber` | published calculation | Sci. Rep. 7, 2652 (2017), 21 photons in a one for 10⁻⁹; 20.03 here, before rounding up | published-examples |
 | `/free-space-comms/bpsk-qpsk` | published calculation | Proakis and Salehi 2008; Ip et al. 2008, Table 1 | api-schemas |
 | `/free-space-comms/channel-capacity` | published calculation | Smith et al. 2012, J. Lightwave Technol. 30, 110, five codes of rate 239/255: net coding gain and distance from capacity add up to 9.97 dB, 9.97 here | published-examples |
-| `/free-space-comms/diversity-reception` | not compared yet | Lee & Chan 2004, IEEE J. Sel. Areas Commun. 22, 1896, was read: the outage probabilities are shown only as curves | |
+| `/free-space-comms/diversity-reception` | not compared yet | Lee & Chan 2004, IEEE J. Sel. Areas Commun. 22, 1896, was read: the outage probabilities are shown only as curves, and the turbulence behind the printed gain of more than 1 dB is not given | |
 | `/free-space-comms/eye-safety-fso` | published calculation | ANSI Z136.1-2007, example 40, 5 mW visible beam, 13.9 m; 14.1 m here. Only this visible case is compared, not 1550 nm | published-examples |
 | `/free-space-comms/fade-probability` | published calculation | Rodenburg et al. 2014, log-amplitude variance 0.197 | published-examples |
 | `/free-space-comms/fog-attenuation` | published calculation | Kim et al. 2001 | api-schemas |
@@ -485,7 +485,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/free-space-comms/rain-attenuation` | published calculation | ITU-R P.1814-1, Tables 4 and 5 | fso-precipitation |
 | `/free-space-comms/receiver-fov` | not compared yet | Giggenbach 2022 is the source of the formula; its Table 2 gives 50 nW and this page 3.1 nW: it takes the solid angle as 4π sin² of the full angle, this page as π sin² of the half angle, which is 16 times less. Leeb 1989, Appl. Opt. 28, 3443, was read: its sunlight per mode tests only the brightness of the Sun, which is compared on the background noise page | |
 | `/free-space-comms/scintillation` | published calculation | Rodenburg et al. 2014, log-amplitude variance 0.197 | published-examples |
-| `/free-space-comms/security` | not compared yet | Endo et al. 2016, Opt. Express 24, 8940, was read: the offset of the beam from the two receivers is not printed, and the beam spreads more than the diffraction limit used here | |
+| `/free-space-comms/security` | not compared yet | Endo et al. 2016, Opt. Express 24, 8940, was read: the offset of the beam from the two receivers is not printed, and the beam spreads more than the diffraction limit used here. Lopez-Martinez et al. 2015, IEEE Photonics J. 7 (2), was read: the results are shown only as curves | |
 | `/free-space-comms/snow-attenuation` | measurement | Opt. Eng. 60, 094102 (2021), visibility of 1.35 km at 1.8 mm/h; 1.35 km here. 1.8 km at 0.5 mm/h; 7.5 km here (see the note on the page) | published-examples |
 | `/free-space-comms/wavelength-selection` | published calculation | Kim et al. 2001, Proc. SPIE 4214, 26, Table 4, loss at 1550 nm for eight visibilities; the ranking is not compared | published-examples |
 
