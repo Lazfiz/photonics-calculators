@@ -338,6 +338,31 @@ test("Continuum MCP: the self-frequency-shift preset moves its soliton as far to
   assert.match(preset.shows, /0\.26 THz over the 5 m, where Gordon's formula gives 0\.25/);
 });
 
+test("Continuum MCP: with no Raman model named, a soliton in SMF-28 moves to the red by about what Gordon's formula says", async () => {
+  const fibre = (await call("get_fibre", { id: "corning-smf-28" })).structuredContent as { raman: string; gamma_per_W_m: number };
+  assert.equal(fibre.raman, "hollenbeck");
+  const c = 299792.458, tau = 0.2, length_m = 5; // c in nm·THz, tau in ps
+  // ps²/km, from Corning's D formula as in the SMF-28 test
+  const beta2 = -(((0.092 / 4) * (1550 - 1314 ** 4 / 1550 ** 3)) * 1550 ** 2) / (2 * Math.PI * c);
+  const T0 = tau / (2 * Math.acosh(Math.SQRT2));
+  const shift = async (raman?: string) => {
+    const run = await call("run_simulation", { request: {
+      fibre: { id: "corning-smf-28", length_m, ...(raman ? { raman } : {}) },
+      pulse: { shape: "sech", wavelength_m: 1.55e-6, fwhm_s: tau * 1e-12, peak_power_W: -beta2 / 1e3 / (fibre.gamma_per_W_m * T0 ** 2) },
+      numerics: { preset: "standard" },
+    } });
+    assert.notEqual(run.isError, true, run.content[0].text);
+    const { wavelength_nm, level_db } = run.structuredContent.output_spectrum as { wavelength_nm: number[]; level_db: number[] };
+    const power = level_db.map((db) => 10 ** (db / 10));
+    return c / 1550 - power.reduce((s, p, i) => s + (p * c) / wavelength_nm[i], 0) / power.reduce((s, p) => s + p, 0);
+  };
+  // Gordon, Opt. Lett. 11, 662 (1986), as in the test above. The Blow–Wood form gives about half, and is still there by name
+  const gordon = (0.0436 / tau ** 4) * (-beta2 / ((15 * 1500 ** 2) / (2 * Math.PI * c))) * (length_m / 1e3);
+  const own = (await shift()) / gordon, blowWood = (await shift("blowwood")) / gordon;
+  assert.ok(Math.abs(own - 1) < 0.1, `${own} of Gordon's shift`);
+  assert.ok(blowWood < 0.6, `${blowWood} of Gordon's shift with Blow–Wood`);
+});
+
 test("Continuum MCP: pulses are called solitons only where a soliton can form, and an ensemble's note counts its cases", async () => {
   type Preset = { request: Record<string, unknown>; ensemble?: { note: string; compare?: unknown } };
   const get = async (id: string) => (await call("get_preset", { id })).structuredContent as unknown as Preset;

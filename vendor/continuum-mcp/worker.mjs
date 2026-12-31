@@ -154,12 +154,13 @@ var corning_smf_28_default = {
     valid_range_nm: [1260, 1625]
   },
   nonlinearity: { n2_m2_per_W: 26e-21, aeff_um2: 85 },
-  raman: "blowwood",
+  raman: "hollenbeck",
   loss_dB_per_km: 0.2,
   sources: [
     { citation: "Corning SMF-28e+ and SMF-28 Ultra optical fibre, product information PI1463 and PI1424 (July 2025)", what_it_supports: "Zero dispersion 1304 to 1324 nm, slope there \u2264 0.092 ps/(nm\xB2\xB7km), D \u2264 18 ps/(nm\xB7km) at 1550 nm, loss \u2264 0.20 and \u2264 0.18 dB/km at 1550 nm. The record's own choice within them: 1314 nm and 0.092", verified: true, checked_on: "2026-12-22" },
     { citation: "J. K. Andersen et al., J. Lightwave Technol. 16, 2328 (1998)", doi: "10.1109/50.736599", what_it_supports: "n2/Aeff = 3.0e-10 /W measured in 407 m of SMF-28, light linearly polarised; our 2.6e-20 m\xB2/W and 85 \xB5m\xB2 give 3.06e-10. The paper takes 86.6 \xB5m\xB2 from Corning. Over kilometres the polarisation wanders and the fibre acts as if n2 were 8/9 of this (2.7e-10 /W measured). See docs/smf-28-n2-aeff-sources.md", verified: true, checked_on: "2026-12-26" },
-    { citation: "D. Hollenbeck and C. D. Cantrell, J. Opt. Soc. Am. B 19, 2886 (2002), which gives the Blow and Wood (1989) form", doi: "10.1364/JOSAB.19.002886", what_it_supports: "Raman response, single oscillator: fR = 0.18, \u03C41 = 12.2 fs, \u03C42 = 32 fs, silica's values", verified: true, checked_on: "2026-12-26" }
+    { citation: "D. Hollenbeck and C. D. Cantrell, J. Opt. Soc. Am. B 19, 2886 (2002)", doi: "10.1364/JOSAB.19.002886", what_it_supports: "silica's measured Raman response, as 13 vibrational modes: all 52 numbers of the table", verified: true, checked_on: "2026-12-26" },
+    { citation: "Continuum assumption", what_it_supports: "fR = 0.2 for that response, as gnlse-python has it: the paper prints no fraction for its 13 modes. About 0.22 would give the measured peak gain (docs/papers-read-2026-12-26.md)", verified: false, assumption: true, checked_on: null }
   ]
 };
 
@@ -195,14 +196,16 @@ var generic_silica_pcf_default = {
   description: "Silica photonic crystal fibre from the Saitoh\u2013Koshiba relations; set the pitch \u039B and the hole ratio d/\u039B (0.2 to 0.8). Defaults: \u039B = 1.6 \xB5m, d/\u039B = 0.6, zero dispersion near 808 nm. Loss is set to 0, an assumption.",
   dispersion: { type: "pcf_saitoh_koshiba", pitch_um: 1.6, d_over_pitch: 0.6 },
   nonlinearity: { n2_m2_per_W: 26e-21, aeff_um2: "from_model" },
-  raman: "blowwood",
+  raman: "hollenbeck",
   loss_dB_per_km: 0,
   sources: [
     { citation: "K. Saitoh and M. Koshiba, Opt. Express 13, 267 (2005)", doi: "10.1364/OPEX.13.000267", what_it_supports: "effective index: all 56 numbers of the V and W fits (Tables 1 and 2), for 0.2 \u2264 d/\u039B \u2264 0.8, \u03BB/\u039B < 2, V > 0.85 and W > 0.1. The paper takes 1.45 for the glass and adds its dispersion apart; here the glass has its own index, which moves the zero-dispersion wavelength by 2 to 3 nm", verified: true, checked_on: "2026-12-27" },
     { citation: "M. D. Nielsen, N. A. Mortensen and J. R. Folkenberg, Mode-field radius of photonic crystal fibers expressed by the V-parameter, arXiv:physics/0309030 (2003)", url: "https://arxiv.org/abs/physics/0309030", what_it_supports: "effective area \u03C0w\xB2 from the mode-field radius: the fit's three constants, 0.7078, 0.2997 and 0.0037, within 1 % of the paper's own data", verified: true, checked_on: "2026-12-27" },
     { citation: "Continuum source check, docs/source-check-constants.md, row 1", what_it_supports: "n2 = 2.6e-20 m\xB2/W: a textbook value; a 2023 compilation lists 1.8 to 2.8e-20 from 1 to 1.6 \xB5m", verified: false, checked_on: null },
     { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value. Pitch 1.6 \xB5m and d/\u039B 0.6: illustrative defaults", verified: false, assumption: true, checked_on: null },
-    { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "n2 = 2.6e-20 m\xB2/W kept: within the published spread. Femtosecond values in bulk glass near 1 \xB5m are about 2.2e-20", verified: false, checked_on: null }
+    { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "n2 = 2.6e-20 m\xB2/W kept: within the published spread. Femtosecond values in bulk glass near 1 \xB5m are about 2.2e-20", verified: false, checked_on: null },
+    { citation: "D. Hollenbeck and C. D. Cantrell, J. Opt. Soc. Am. B 19, 2886 (2002)", doi: "10.1364/JOSAB.19.002886", what_it_supports: "silica's measured Raman response, as 13 vibrational modes: all 52 numbers of the table", verified: true, checked_on: "2026-12-26" },
+    { citation: "Continuum assumption", what_it_supports: "fR = 0.2 for that response, as gnlse-python has it: the paper prints no fraction for its 13 modes. About 0.22 would give the measured peak gain (docs/papers-read-2026-12-26.md)", verified: false, assumption: true, checked_on: null }
   ]
 };
 
@@ -214,14 +217,16 @@ var generic_step_index_default = {
   description: "LP01 mode of a step-index fibre with a fused-silica cladding; set the core radius and the NA. The core index is the cladding's plus a constant \u0394n, so a doped core's extra material dispersion is not modelled. Loss is set to 0, an assumption.",
   dispersion: { type: "step_index", core_radius_um: 4.1, na: 0.12, na_wavelength_nm: 1550, cladding: "fused-silica", valid_range_nm: [600, 2e3] },
   nonlinearity: { n2_m2_per_W: 26e-21, aeff_um2: "from_model" },
-  raman: "blowwood",
+  raman: "hollenbeck",
   loss_dB_per_km: 0,
   sources: [
     { citation: "LP01 eigenvalue equation, weak guidance (textbook; solved by photonics-calculators macro-bending-loss.ts lp01Mode)", what_it_supports: "n_eff(\u03BB) from V; effective area from the Petermann II radius", verified: false, checked_on: null },
     { citation: "Continuum session 3 (assumption)", what_it_supports: "valid_range_nm 600 to 2000 nm: single-mode, weakly guiding, inside the silica Sellmeier range", verified: false, assumption: true, checked_on: null },
     { citation: "Continuum source check, docs/source-check-constants.md, rows 1, 9 and 10", what_it_supports: "core radius 4.1 \xB5m: Corning PI1463 prints an 8.2 \xB5m core. NA 0.12: a typical value, not from a data sheet (Corning prints 0.14, measured in the far field). n2 = 2.6e-20 m\xB2/W: a textbook value", verified: false, checked_on: null },
     { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value", verified: false, assumption: true, checked_on: null },
-    { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "n2 = 2.6e-20 m\xB2/W kept: within the published spread. Femtosecond values in bulk glass near 1 \xB5m are about 2.2e-20", verified: false, checked_on: null }
+    { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "n2 = 2.6e-20 m\xB2/W kept: within the published spread. Femtosecond values in bulk glass near 1 \xB5m are about 2.2e-20", verified: false, checked_on: null },
+    { citation: "D. Hollenbeck and C. D. Cantrell, J. Opt. Soc. Am. B 19, 2886 (2002)", doi: "10.1364/JOSAB.19.002886", what_it_supports: "silica's measured Raman response, as 13 vibrational modes: all 52 numbers of the table", verified: true, checked_on: "2026-12-26" },
+    { citation: "Continuum assumption", what_it_supports: "fR = 0.2 for that response, as gnlse-python has it: the paper prints no fraction for its 13 modes. About 0.22 would give the measured peak gain (docs/papers-read-2026-12-26.md)", verified: false, assumption: true, checked_on: null }
   ]
 };
 
@@ -237,12 +242,12 @@ var hnlf_1550_default = {
     d_ps_per_nm_km: [-4.75, -3.8, -2.85, -1.9, -0.95, 0, 0.95, 1.9, 2.85, 3.8, 4.75]
   },
   nonlinearity: { gamma_per_W_m: 0.0115, wavelength_nm: 1550 },
-  raman: "blowwood",
+  raman: "hollenbeck",
   loss_dB_per_km: 0.8,
   sources: [
     { citation: "Lightera (formerly OFS), Standard Highly-Non-Linear Optical Fiber, product page, lightera.com/p/standard-highly-non-linear-optical-fiber/", what_it_supports: "Dispersion at 1550 nm 0.0 \xB1 1.0 ps/(nm\xB7km) (item 80412z0), slope 0.019 \xB1 0.004 ps/(nm\xB2\xB7km), non-linear coefficient 11.5 /(W\xB7km) typical, attenuation 0.8 dB/km typical and at most 0.90, effective area 11.6 \xB5m\xB2 typical, cutoff below 1300 nm. Read from the owner's screenshots of the page", verified: true, checked_on: "2026-12-27" },
     { citation: "Continuum assumption", what_it_supports: "The slope is the same from 1300 to 1800 nm, and the sheet's slope, non-linear coefficient and loss, given without a wavelength, hold at 1550 nm", verified: false, assumption: true, checked_on: null },
-    { citation: "Continuum assumption", what_it_supports: "Raman response of pure silica (Blow and Wood). The sheet gives none, and says that the core is doped with GeO2, which changes the Raman gain", verified: false, assumption: true, checked_on: null }
+    { citation: "Continuum assumption", what_it_supports: "Raman response of pure silica (Hollenbeck and Cantrell 2002, with fR = 0.2 as gnlse-python has it: that paper prints no fraction). The sheet gives none, and says that the core is doped with GeO2, which changes the Raman gain", verified: false, assumption: true, checked_on: null }
   ]
 };
 
@@ -254,14 +259,16 @@ var large_core_silica_default = {
   description: "A core so large that the mode sees bulk fused silica: n_eff = n(\u03BB) of the Malitson formula (SPEC \xA71.3, the first estimate for large cores), effective area 700 \xB5m\xB2. Loss is set to 0, an assumption.",
   dispersion: { type: "sellmeier", material: "fused-silica" },
   nonlinearity: { n2_m2_per_W: 26e-21, aeff_um2: 700 },
-  raman: "blowwood",
+  raman: "hollenbeck",
   loss_dB_per_km: 0,
   sources: [
     { citation: "I. H. Malitson, J. Opt. Soc. Am. 55, 1205 (1965)", doi: "10.1364/JOSA.55.001205", what_it_supports: "the material dispersion (through data/materials/fused-silica.json), measured from 0.21 to 3.71 \xB5m", verified: true, checked_on: "2026-12-27" },
     { citation: "Continuum session 3 (assumption)", what_it_supports: "effective area 700 \xB5m\xB2: an illustrative large-mode-area value", verified: false, assumption: true, checked_on: null },
     { citation: "Continuum source check, docs/source-check-constants.md, row 1", what_it_supports: "n2 = 2.6e-20 m\xB2/W: a textbook value; a 2023 compilation lists 1.8 to 2.8e-20 from 1 to 1.6 \xB5m", verified: false, checked_on: null },
     { citation: 'Continuum source check, docs/source-check-constants.md, "Not literature values"', what_it_supports: "loss set to 0: an assumption, not a measured value", verified: false, assumption: true, checked_on: null },
-    { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "n2 = 2.6e-20 m\xB2/W kept: within the published spread. Femtosecond values in bulk glass near 1 \xB5m are about 2.2e-20", verified: false, checked_on: null }
+    { citation: "Owner's decision, 24 Dec 2026, docs/study-disputed-constants.md", what_it_supports: "n2 = 2.6e-20 m\xB2/W kept: within the published spread. Femtosecond values in bulk glass near 1 \xB5m are about 2.2e-20", verified: false, checked_on: null },
+    { citation: "D. Hollenbeck and C. D. Cantrell, J. Opt. Soc. Am. B 19, 2886 (2002)", doi: "10.1364/JOSAB.19.002886", what_it_supports: "silica's measured Raman response, as 13 vibrational modes: all 52 numbers of the table", verified: true, checked_on: "2026-12-26" },
+    { citation: "Continuum assumption", what_it_supports: "fR = 0.2 for that response, as gnlse-python has it: the paper prints no fraction for its 13 modes. About 0.22 would give the measured peak gain (docs/papers-read-2026-12-26.md)", verified: false, assumption: true, checked_on: null }
   ]
 };
 
@@ -1024,9 +1031,9 @@ var andi = (energy_J) => ({
 });
 var ANDI_PARAMS = [
   { name: "Fibre", value: "photonic crystal fibre A: pitch 1.44 \xB5m, d/\u039B = 0.39, no loss", status: "verified", note: "p. 3777 and Fig. 1; the loss is left out as in the paper's simulation (p. 3780). Read 2026-12-27" },
-  { name: "Dispersion, \u03B3 and Raman", value: "from our silica fibre model: D = \u221216 ps/(nm\xB7km) and \u03B3 = 33 /(W\xB7km) at 1050 nm, Blow\u2013Wood Raman", status: "assumed", note: "the paper has the curve only as a figure: about \u221212 ps/(nm\xB7km) and a mode 3.0 \xB5m wide, for which \u03B3 would be 22. The two differences partly cancel" },
+  { name: "Dispersion, \u03B3 and Raman", value: "from our silica fibre model: D = \u221216 ps/(nm\xB7km) and \u03B3 = 33 /(W\xB7km) at 1050 nm, silica's measured Raman response", status: "assumed", note: "the paper has the curve only as a figure: about \u221212 ps/(nm\xB7km) and a mode 3.0 \xB5m wide, for which \u03B3 would be 22. The two differences partly cancel" },
   { name: "Pulse", value: "Gaussian, 50 fs FWHM, 1050 nm; 7.8 nJ, variant 2.1 nJ", status: "verified", note: 'pp. 3778 and 3779, Figs. 2 and 3; "ca. 50 fs"' },
-  { name: "Energy in the fibre", value: "all of the quoted pulse energy", status: "assumed", note: "the paper does not say whether its figures are before or after coupling (at best 40 %), but its simulation at the quoted 2.1 nJ lies on its measurement. With 40 % of 7.8 nJ the width would be 714 nm, not 942" },
+  { name: "Energy in the fibre", value: "all of the quoted pulse energy", status: "assumed", note: "the paper does not say whether its figures are before or after coupling (at best 40 %), but its simulation at the quoted 2.1 nJ lies on its measurement. With 40 % of 7.8 nJ the width would be 706 nm, not 933" },
   { name: "Chirp", value: "none", status: "assumed", note: "the paper's 42 nm bandwidth at 50 fs means a chirp of about 0.8; it moves the edges by 1 nm or less" },
   { name: "Length", value: "0.5 m", status: "verified", note: '"ca. 0.5 m", p. 3778. The spectrum is finished well before: 0.25 m gives the same' },
   { name: "Grid", value: "32,768 points over 35 ps", status: "assumed", note: "the paper gives none; 65,536 points over 115 ps, and a tolerance of 1e-8, give the same edges" }
@@ -1215,7 +1222,7 @@ var PRESETS = [
     id: "all-normal-supercontinuum",
     title: "All-normal-dispersion supercontinuum",
     references: ["heidt2011"],
-    shows: "smooth, fully coherent, more than an octave: \u221220 dB from 610 to 1552 nm (942 nm wide), where the paper measured 905 nm",
+    shows: "smooth, fully coherent, more than an octave: \u221220 dB from 614 to 1547 nm (933 nm wide), where the paper measured 905 nm",
     parameters: ANDI_PARAMS,
     label: "7.8 nJ",
     request: andi(78e-10),
