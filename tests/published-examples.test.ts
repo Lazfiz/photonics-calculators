@@ -13,7 +13,7 @@ import { beamWanderVariance, beamWanderVarianceDiffracting } from "../src/physic
 import { medianVarianceFactor } from "../src/physics/imaging/denoising";
 import { biaxialIndices } from "../src/physics/materials/biaxial-data";
 import { KERR_MEDIA, kerrValuesAt } from "../src/physics/materials/kerr-index";
-import { SHG_CRYSTALS, boydKleinmanHWalkOff } from "../src/physics/materials/nonlinear-crystals";
+import { SHG_CRYSTALS } from "../src/physics/materials/nonlinear-crystals";
 import { crystalIndices } from "../src/physics/materials/uniaxial-data";
 import { staggeredDesignWavelengths } from "../src/physics/thin-film/edge-filter";
 import { heatMirrorCoating, paneResponse } from "../src/physics/thin-film/low-emissivity";
@@ -2532,12 +2532,10 @@ test("doubling in periodically poled lithium niobate: Miller et al. 1997, Opt. L
   });
   const r = page(14);
   near(r.xi, 1, 1e-6, "confocal focusing");
-  // The page takes Δk = 0 at the entered waist: 6.6 %/W. The experiment sets the temperature for the most green light.
+  // At Δk = 0 the page gives 6.6 %/W. The experiment sets the temperature for the most green light, which is the tuned value.
   near(r.K, 6.57, 0.02, "%/W at Δk = 0");
-  const tuned = Math.max(...Array.from({ length: 101 }, (_, i) => boydKleinmanHWalkOff(i / 50, 0, 1))) / r.h;
-  near(tuned, 1.26, 0.005, "gain from tuning Δk at ξ = 1");
-  near(r.K * tuned, 8.5, 0.25, "%/W measured");
-  near(page(14 / 0.78).K * tuned, 14, 0.5, "%/W for perfect poling");
+  near(r.kTuned, 8.5, 0.25, "%/W measured");
+  near(page(14 / 0.78).kTuned, 14, 0.5, "%/W for perfect poling");
 });
 
 test("focal shift in water: Hell et al. 1993, J. Microsc. 169, 391, p. 401", () => {

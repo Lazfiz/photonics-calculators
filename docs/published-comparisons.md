@@ -362,7 +362,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/materials/heat-capacity` | measurement | Desai 1986, silicon from 200 to 1000 K; NIST-JANAF tables | materials-thermal-damage |
 | `/materials/infrared-glass` | measurement | Rodney et al. 1958, As₂S₃; Rodney 1955, CsI | materials-windows |
 | `/materials/magneto-optic` | measurement | Tran et al. 2024, fused silica, 310 ± 3 °/(T·m) | materials-field-effects |
-| `/materials/nonlinear-crystals` | measurement | Miller et al. 1997, Opt. Lett. 22, 1834, 53 mm of periodically poled lithium niobate, 8.5 %/W; 8.3 here with the phase matching tuned, 6.6 at Δk = 0, which the page shows for an entered waist | published-examples |
+| `/materials/nonlinear-crystals` | measurement | Miller et al. 1997, Opt. Lett. 22, 1834, 53 mm of periodically poled lithium niobate, 8.5 %/W; 8.3 here with the phase matching tuned, 6.6 at Δk = 0 | published-examples |
 | `/materials/nonlinear-index` | published calculation | Dubietis et al. 2017, Table 1; Agrawal | api-schemas |
 | `/materials/optical-glass-catalog` | published calculation | SCHOTT catalogue (same index data as the dispersion page) | api-schemas |
 | `/materials/photoelastic` | measurement | Primak & Post 1959, J. Appl. Phys. 30, 779, Table III, silica at four wavelengths; 3 % low at 436 nm | published-examples |
