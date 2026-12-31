@@ -35,7 +35,7 @@ export default defineSchema({
   outputs: [
     { key: "shgPower", label: "Second-harmonic power P_2ω = K P_ω²", unit: "W", toSI: 1, siUnit: "W" },
     { key: "efficiency", label: "Conversion efficiency η = K P_ω (undepleted pump)", unit: "%", toSI: 0.01, siUnit: "" },
-    { key: "K", label: "Normalized efficiency K", unit: "%/W", toSI: 0.01, siUnit: "1/W" },
+    { key: "K", label: "Normalized efficiency K at Δk = 0 (tuning Δk gives more: 26 % at ξ = 1 without walk-off)", unit: "%/W", toSI: 0.01, siUnit: "1/W" },
     { key: "xi", label: "Focusing parameter ξ = L/b", unit: "", toSI: 1, siUnit: "" },
     { key: "B", label: "Walk-off parameter B", unit: "", toSI: 1, siUnit: "" },
     { key: "h", label: "Boyd–Kleinman h at Δk = 0", unit: "", toSI: 1, siUnit: "" },

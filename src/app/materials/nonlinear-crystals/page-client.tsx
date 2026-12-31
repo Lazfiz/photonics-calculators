@@ -214,6 +214,11 @@ export default function NonlinearCrystalsPage() {
             to h = 1.068 at ξ = 2.84. With walk-off, the best focus is looser and h smaller.
           </p>
           <p>
+            K at the entered waist is for Δk = 0. With the crystal tuned for the most second-harmonic light it is higher: 26 % at
+            ξ = 1 without walk-off. Miller et al. measured 8.5 %/W with a 53 mm PPLN crystal at ξ = 1 and d_eff = 14 pm/V
+            (doi:10.1364/OL.22.001834); these inputs give 6.6 %/W at Δk = 0 and 8.3 %/W tuned.
+          </p>
+          <p>
             Walk-off is included through Boyd–Kleinman&apos;s h(σ, B, ξ), B = ρ√(L k_ω)/2. BBO (56 mrad) and BiBO (26 mrad) at 10 mm
             have B ≈ 8.7 and 4.2; LBO (7 mrad, B ≈ 1.1) and KTP (3 mrad) are still angle-critical cuts with smaller walk-off; only
             the 90° MgO:LiNbO₃ cut and PPLN have none. For type II KTP the one-walking-wave form is approximate. d_eff belongs to one
