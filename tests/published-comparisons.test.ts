@@ -19,7 +19,8 @@ test("docs/published-comparisons.md lists every calculator once", () => {
 test("each row has a known status, and a source with its test file or a reason", () => {
   for (const { href, status, source, file } of rows) {
     assert.ok(STATUSES.includes(status), `${href}: ${status}`);
-    assert.equal(source !== "", status !== "not compared yet", `${href}: source or reason`);
+    // A page not compared yet may say why the source that was read could not be used.
+    if (status !== "not compared yet") assert.notEqual(source, "", `${href}: source or reason`);
     const compared = status === "measurement" || status === "published calculation";
     assert.equal(file !== "", compared, `${href}: test file`);
     if (compared) assert.ok(existsSync(`tests/${file}.test.ts`), `${href}: tests/${file}.test.ts`);
