@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison and run `npx tsx scripts/comparison-stats.ts`; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**350 of 381** calculators that can be compared have been compared: 102 with a measurement and 248 with a published calculation or table. 31 are not compared yet. The other 34 are definitions or conversions and are left out.
+**351 of 381** calculators that can be compared have been compared: 102 with a measurement and 249 with a published calculation or table. 30 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -22,11 +22,11 @@ Every calculator, and whether one of its results has been compared with a value 
 | spectroscopy | 8 | 25 | 2 | 6 | 41 |
 | detectors | 13 | 35 | 4 | 2 | 54 |
 | materials | 17 | 10 | 0 | 0 | 27 |
-| wave-optics | 9 | 22 | 2 | 4 | 37 |
+| wave-optics | 9 | 23 | 1 | 4 | 37 |
 | polarization | 6 | 12 | 4 | 11 | 33 |
 | free-space-comms | 1 | 22 | 3 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 102 | 248 | 31 | 34 | 415 |
+| all | 102 | 249 | 30 | 34 | 415 |
 
 ## laser-safety
 
@@ -84,7 +84,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/fiber-optics/connector-insertion-loss` | published calculation | Marcuse 1977, Bell Syst. Tech. J. 56, 703, offsets of 1.5 and 4.56 µm and tilts of 0.91 and 2.7°; the gap is not compared | published-examples |
 | `/fiber-optics/connector-return-loss` | published calculation | ACS Photonics 11 (10) (2024), flat fibre end, 3.5 %, −14.5 dB; Sensors 26, 3044 (2026), 3.3 to 3.5 %; 3.3 %, −14.8 dB here | published-examples |
 | `/fiber-optics/coupling-efficiency` | published calculation | Micromachines 16, 1088 (2025), modes of 2.34 and 10 µm, 7.06 dB | published-examples |
-| `/fiber-optics/d-shaped-fiber` | not compared yet | | |
+| `/fiber-optics/d-shaped-fiber` | not compared yet | Muhammad & Stewart 1992, Electron. Lett. 28, 1205, was read: the sensitivity is shown only as curves | |
 | `/fiber-optics/dispersion-comp` | published calculation | Nat. Commun. 13, 785 (2022), Table 1, 10.64 km of compensating fibre | published-examples |
 | `/fiber-optics/dispersion-map` | published calculation | Sensors 16, 1440 (2016), 16 ps/nm; Nat. Commun. 13, 785 (2022), Table 1 | published-examples |
 | `/fiber-optics/dispersion-shifted` | published calculation | Entropy 23, 1554 (2021), G.655.D fibre over 1460 to 1625 nm; within 0.46 ps/(nm·km) here | published-examples |
@@ -291,7 +291,7 @@ Every calculator, and whether one of its results has been compared with a value 
 
 | Page | Status | Source or reason | Test file |
 |---|---|---|---|
-| `/detectors/afterpulsing` | not compared yet | Yan et al. 2012, Rev. Sci. Instrum. 83, 073105, was read: the decay time is printed, the starting level is not | |
+| `/detectors/afterpulsing` | not compared yet | Yan et al. 2012, Rev. Sci. Instrum. 83, 073105, and Cova et al. 1991, IEEE Electron Device Lett. 12, 685, were read: the first does not print the starting level, the second prints no afterpulse probability | |
 | `/detectors/amplifier-noise` | measurement | Janesick, Photon Transfer (2007), example 5.2, noise of a camera from 18 to 15 800 DN; within 6 % here | published-examples |
 | `/detectors/antiblooming` | not compared yet | | |
 | `/detectors/avalanche-gain` | published calculation | Saleh and Teich, Fundamentals of Photonics (1991), example 17.5-2, excess noise factor of 11.8 at a gain of 100; 11.8 here. The gain against voltage is not compared | published-examples |
@@ -391,7 +391,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/wave-optics/difference-frequency` | measurement | Pu et al. 2007, KTP poling period of 46.1 µm; 45.0 µm here | published-examples |
 | `/wave-optics/diffraction-integral` | published calculation | Hecht, Optics, 4th ed. (2002), p. 501, Table 10.2, intensity behind the middle of a slit; within 0.0003 here. The circular aperture is not compared | published-examples |
 | `/wave-optics/diode-laser-resonator` | published calculation | Sci. Rep. 12, 5010 (2022), 1.99 mm cavity, facets of 0.346, mirror loss 5.33 cm⁻¹ | published-examples |
-| `/wave-optics/dye-laser-resonator` | not compared yet | Peterson et al. 1970, Appl. Phys. Lett. 17, 245, was read: its cavity is filled with dye solution, this page has an empty one, and the losses are not printed | |
+| `/wave-optics/dye-laser-resonator` | published calculation | Kogelnik et al. 1972, IEEE J. Quantum Electron. 8, 373, stable over 1.3 mm, waist 8.5 µm from the centre of curvature; 1.35 mm and 9.1 µm here. Tuccio & Strome 1972, Appl. Opt. 11, 64, waist changes by 2 × 10³ of itself per mm; 2.1 × 10³ here. Threshold and output are not compared | published-examples |
 | `/wave-optics/filamentation` | measurement | Giuliano et al. 1972, 0.51 to 1.23 MW in sapphire | published-examples |
 | `/wave-optics/four-wave-mixing` | measurement | Laser Photonics Rev. 9, 50 (2015), 20 dB on-off gain from 500 m; 22.1 dB here | published-examples |
 | `/wave-optics/free-electron-laser` | published calculation | Huang and Kim 2007, Table I; Xie 1995, Table 1 | wave-optics-pulsed |
@@ -418,7 +418,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/wave-optics/spatial-filter` | published calculation | OptoSigma, technical note on holders, pinholes of 24.2 and 26.7 µm at 632.8 nm and a loss of 0.03 %; the same here. About 15 % is lost at a pinhole the size of the spot; 13.5 % here | published-examples |
 | `/wave-optics/sum-frequency` | published calculation | 792 nm with 1584 nm gives 528 nm | published-examples |
 | `/wave-optics/supercontinuum` | published calculation | Dudley et al. 2006, 835 nm fibre case | wave-optics-solitons |
-| `/wave-optics/thin-disk-laser` | not compared yet | Beil et al. 2010, Opt. Express 18, 20712, was read: absorption at the laser wavelength and emission at the pump wavelength are shown only as curves | |
+| `/wave-optics/thin-disk-laser` | not compared yet | Beil et al. 2010, Opt. Express 18, 20712, and Contag et al. 1999, Quantum Electron. 29, 697, were read: the first shows the cross-sections it needs only as curves, the second does not print the loss inside the resonator | |
 
 ## polarization
 
@@ -439,11 +439,11 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/polarization/jones-calculus` | definition | matrix product | |
 | `/polarization/jones-chain` | definition | matrix product | |
 | `/polarization/liquid-crystal-polarizer` | published calculation | Sci. Rep. 8, 16869 (2018), 4.15 µm of 5CB at 458 nm, second Gooch-Tarry minimum, 2Δn·d/λ = 3.82 | published-examples |
-| `/polarization/microscope-polarizer` | not compared yet | | |
+| `/polarization/microscope-polarizer` | not compared yet | Inoué & Hyde 1957, J. Biophys. Biochem. Cytol. 3, 831, was read: it measures coated oil-immersion objectives, this page has uncoated flat surfaces in air | |
 | `/polarization/mueller-matrix` | definition | matrix product | |
 | `/polarization/mueller-polarimetry` | definition | matrix solved from the powers entered | |
 | `/polarization/optical-activity` | published calculation | NIST SRM 17e, sugar solution | polarization-optical-activity |
-| `/polarization/orthoconoscopic` | not compared yet | | |
+| `/polarization/orthoconoscopic` | not compared yet | Sørensen 2013, Eur. J. Mineral. 25, 5, was read: its results are colour charts, without a table | |
 | `/polarization/poincare-sphere` | definition | angles of a Stokes vector | |
 | `/polarization/polarimetry` | definition | Stokes parameters from measured powers, by definition | |
 | `/polarization/polarization-scrambling` | measurement | Heismann 1996, J. Lightwave Technol. 14, 1801, Fig. 6a, one stage with a sine drive | published-examples |
@@ -471,7 +471,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/free-space-comms/ber` | published calculation | Sci. Rep. 7, 2652 (2017), 21 photons in a one for 10⁻⁹; 20.03 here, before rounding up | published-examples |
 | `/free-space-comms/bpsk-qpsk` | published calculation | Proakis and Salehi 2008; Ip et al. 2008, Table 1 | api-schemas |
 | `/free-space-comms/channel-capacity` | published calculation | Smith et al. 2012, J. Lightwave Technol. 30, 110, five codes of rate 239/255: net coding gain and distance from capacity add up to 9.97 dB, 9.97 here | published-examples |
-| `/free-space-comms/diversity-reception` | not compared yet | | |
+| `/free-space-comms/diversity-reception` | not compared yet | Lee & Chan 2004, IEEE J. Sel. Areas Commun. 22, 1896, was read: the outage probabilities are shown only as curves | |
 | `/free-space-comms/eye-safety-fso` | published calculation | ANSI Z136.1-2007, example 40, 5 mW visible beam, 13.9 m; 14.1 m here. Only this visible case is compared, not 1550 nm | published-examples |
 | `/free-space-comms/fade-probability` | published calculation | Rodenburg et al. 2014, log-amplitude variance 0.197 | published-examples |
 | `/free-space-comms/fog-attenuation` | published calculation | Kim et al. 2001 | api-schemas |

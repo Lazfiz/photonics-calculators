@@ -2802,3 +2802,27 @@ test("channel photomultiplier: dark current from the dark count rate and the gai
   const tube = run("/detectors/channel-photomultiplier", { darkCountRate: 10, channelGain: 1e7 });
   near(tube.darkCurrent * 1e12, 20, 5, "dark current, pA");
 });
+
+test("dye laser resonator: stability range and waist of two published cavities", () => {
+  // Only the empty cavity is compared, not the threshold, the gain or the output power.
+  // H. W. Kogelnik, E. P. Ippen, A. Dienes and C. V. Shank, Astigmatically compensated cavities for CW dye lasers, IEEE J.
+  // Quantum Electron. 8, 373 (1972), p. 374: a mirror and a lens of 5 cm with the flat output mirror 190 cm behind the lens.
+  // Eqs. (1) to (3) turn it into two mirrors. Printed: stable over 2S = 1.3 mm, and at the middle of that range the waist is
+  // S²/R₁ = 8.5 µm away from the centre of curvature of mirror 1. Here 1.351 mm and 9.1 µm: 8.5 µm follows from the rounded 1.3 mm.
+  const [R1, f, d2] = [50, 50, 1900];
+  const folded = (delta: number) =>
+    run("/wave-optics/dye-laser-resonator", { cavityLength: R1 + f + delta - (d2 * f) / (d2 - f), R1, R2: (-f * f) / (d2 - f) });
+  const stable = (delta: number) => { const { g1g2 } = folded(delta); return g1g2 > 0 && g1g2 < 1; };
+  const range = 1.351;
+  near(range, 1.3, 0.06, "stability range, mm");
+  assert.deepEqual([-0.001, 0.001, range - 0.001, range + 0.001].map(stable), [false, true, true, false]);
+  near((R1 - folded(range / 2).waistPosition) * 1000, 8.5, 0.7, "waist from the centre of curvature, µm");
+
+  // S. A. Tuccio and F. C. Strome, Jr., Design and operation of a tunable continuous dye laser, Appl. Opt. 11, 64 (1972), p. 65:
+  // a flat mirror and one of 30 cm, a waist of 6 µm at 600 nm. Printed: the spacing is about 30 cm, and the waist changes by
+  // −2 × 10³ of itself per millimetre. Here −2.11 × 10³.
+  const D = 299.99988156;
+  const waist = (cavityLength: number) => run("/wave-optics/dye-laser-resonator", { wavelength: 600, cavityLength, R1: 0, R2: 300 }).waist;
+  near(waist(D), 6, 0.005, "waist, µm");
+  near((waist(D + 1e-5) - waist(D - 1e-5)) / 2e-5 / waist(D), -2000, 150, "relative change of the waist per mm");
+});
