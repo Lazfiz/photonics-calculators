@@ -219,8 +219,9 @@ test("Continuum MCP: the highly nonlinear fibre has its maker's values, and assu
   assert.ok(Math.abs(fibre.zero_dispersion_nm[0] - 1550) < 0.1, `zero dispersion at ${fibre.zero_dispersion_nm} nm`);
   assert.deepEqual([fibre.sources_unverified, fibre.sources_assumed], [0, 2]);
   const presets = (await call("list_presets", {})).structuredContent.presets as { id: string; unverified_parameters: number; assumed_parameters: number }[];
-  const trapping = presets.find((x) => x.id === "soliton-trapping")!;
-  assert.deepEqual([trapping.unverified_parameters, trapping.assumed_parameters], [2, 2]);
+  const counts = (id: string) => { const p = presets.find((x) => x.id === id)!; return [p.unverified_parameters, p.assumed_parameters]; };
+  assert.deepEqual(counts("soliton-trapping"), [0, 3]); // Dudley's values, read in the paper
+  assert.deepEqual(counts("peregrine-soliton"), [1, 0]); // its modulated input is still missing
 });
 
 test("Continuum MCP: a fibre's stated range ends where its source's does, and a run past it is flagged", async () => {
@@ -315,6 +316,26 @@ test("Continuum MCP: five presets run from their papers' numbers and give what t
   assert.equal(rogue.ensemble?.realisations, 20);
   const scales = await call("analyse_scales", { request: rogue.request });
   assert.equal((scales.structuredContent.suggested_grid as { refused_because: string | null }).refused_because, null);
+});
+
+test("Continuum MCP: the self-frequency-shift preset moves its soliton as far to the red as Gordon's formula says", async () => {
+  const preset = (await call("get_preset", { id: "soliton-self-frequency-shift" })).structuredContent as unknown as { request: Record<string, unknown>; shows: string };
+  const run = await call("run_simulation", { request: preset.request });
+  assert.notEqual(run.isError, true, run.content[0].text);
+  const { wavelength_nm, level_db } = run.structuredContent.output_spectrum as { wavelength_nm: number[]; level_db: number[] };
+  let sum = 0, moment = 0;
+  wavelength_nm.forEach((nm, i) => {
+    const power = 10 ** (level_db[i] / 10);
+    sum += power;
+    moment += power * (299792.458 / nm);
+  });
+  const shift = 299792.458 / 1550 - moment / sum;
+  // Gordon, Opt. Lett. 11, 662 (1986): 0.0436/τ⁴ THz/km for D = 15 ps/(nm·km) at 1.5 µm, τ the FWHM in ps; it goes as
+  // β2, and the preset has −20 ps²/km, T0 = 0.1 ps and 5 m
+  const beta2 = (15 * 1500 ** 2) / (2 * Math.PI * 299792.458), tau = 0.1 * 2 * Math.acosh(Math.SQRT2);
+  const gordon = (0.0436 / tau ** 4) * (20 / beta2) * 5e-3;
+  assert.ok(Math.abs(shift / gordon - 1) < 0.05, `${shift} THz, Gordon ${gordon}`);
+  assert.match(preset.shows, /0\.26 THz over the 5 m, where Gordon's formula gives 0\.25/);
 });
 
 test("Continuum MCP: pulses are called solitons only where a soliton can form, and an ensemble's note counts its cases", async () => {
