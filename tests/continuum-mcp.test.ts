@@ -340,6 +340,23 @@ test("Continuum MCP: pulses are called solitons only where a soliton can form, a
   assert.match(single.note, /^One case/);
 });
 
+test("Continuum MCP: the gallium phosphide crystal has its papers' values, checked, and says what it assumes", async () => {
+  // Rutkauskas, Srivastava & Reid, Optica 7, 172 (2020): d14 = 70.6 pm/V (p. 172), n2 = 6.5e-14 cm²/W (p. 174)
+  const crystal = (await call("get_fibre", { id: "gallium-phosphide", wavelength_m: 1.04e-6 })).structuredContent as {
+    d_eff_pm_per_V: number; n2_m2_per_W: number; n_at_pump: number; sources_unverified: number; sources_assumed: number;
+  };
+  assert.deepEqual([crystal.d_eff_pm_per_V, crystal.n2_m2_per_W], [70.6, 6.5e-18]);
+  // Wei et al., Opt. Mater. Express 8, 485 (2018), Eq. (3) with Table 2, at 295 K
+  const T = 295, l2 = 1.04 ** 2;
+  const n = Math.sqrt(10.926 + 7.0787e-4 * T + 1.8594e-7 * T ** 2 + (0.53718 + 5.8035e-5 * T + 1.9819e-7 * T ** 2) / (l2 - 0.0911014)
+    + (1504 + 0.25935 * T - 2.3326e-4 * T ** 2) / (l2 - 758.048));
+  assert.ok(Math.abs(crystal.n_at_pump - n) < 1e-6, `n ${crystal.n_at_pump}, from the paper ${n}`);
+  assert.deepEqual([crystal.sources_unverified, crystal.sources_assumed], [0, 1]);
+  const { presets } = (await call("list_presets", {})).structuredContent as { presets: { id: string; unverified_parameters: number; assumed_parameters: number }[] };
+  const slab = presets.find((x) => x.id === "op-gap-supercontinuum")!;
+  assert.deepEqual([slab.unverified_parameters, slab.assumed_parameters], [0, 9]);
+});
+
 test("Continuum MCP: when the solver's file does not load the tools say so and compute nothing, and the next call tries again", async () => {
   // A slower kernel used to take its place without a word (CONTRIBUTING.md, "No fallbacks").
   const dir = mkdtempSync(join(tmpdir(), "continuum-mcp-")), wasm = "continuum_kernel_bg.wasm";
