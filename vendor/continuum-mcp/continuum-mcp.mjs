@@ -2419,6 +2419,10 @@ function compareSmoothed(a, b, floorDb = -40) {
   }
   return { maxAbsDb: max2, rmsDb: Math.sqrt(ss / Math.max(cnt, 1)), points: cnt };
 }
+function anomalousWithin(curve, [lo, hi]) {
+  for (let i = 0; i <= 200; i++) if (curve.beta2(2 * Math.PI * C_NM_PS / (lo + (hi - lo) * i / 200)) < 0) return true;
+  return false;
+}
 function findPulses(grid, spectrum, pumpOmega, o = {}, row2 = 0) {
   const n = grid.n, off = row2 * n;
   const fft = createFft(n);
@@ -6791,11 +6795,14 @@ function metricsOf(run, planePeaks) {
   let iPk = 0;
   for (let i = 1; i < planePeaks.length; i++) if (planePeaks[i] > planePeaks[iPk]) iPk = i;
   const edges = (lvl) => spectralEdges(grid, out, lvl).map((x) => sig(x, 6));
+  const pulses = findPulses(grid, out, grid.omega0).map((p) => ({ centre_nm: sig(p.centreNm, 7), delay_ps: sig(p.delayPs, 6), peak_W: sig(p.peakW, 5), fwhm_fs: sig(p.fwhmFs, 4), red_share: sig(p.redShare, 3) }));
+  const canBeSolitons = anomalousWithin(run.setup.fibre.curve, spectralEdges(grid, out, -40));
   return {
     edges_nm: { "-20dB": edges(-20), "-30dB": edges(-30), "-40dB": edges(-40) },
     highest_peak_power_W: sig(planePeaks[iPk], 6),
     at_z_m: sig(run.result.z[iPk], 6),
-    solitons: findPulses(grid, out, grid.omega0).map((p) => ({ centre_nm: sig(p.centreNm, 7), delay_ps: sig(p.delayPs, 6), peak_W: sig(p.peakW, 5), fwhm_fs: sig(p.fwhmFs, 4), red_share: sig(p.redShare, 3) })),
+    solitons: canBeSolitons ? pulses : [],
+    ...canBeSolitons ? {} : { pulses },
     energy_out_over_in: sig(c2.energyOut[0] / c2.energyIn[0], 7),
     conserved_quantity: c2.quantity,
     [c2.quantity === "photons" ? "photon_number_out_over_in" : c2.quantity === "shifted-photons" ? "shifted_photon_number_out_over_in" : "energy_balance_out_over_in"]: sig(c2.output[0] / c2.input[0], 7),
@@ -7008,7 +7015,7 @@ var presetOut = (p, full) => {
           seed: p.ensemble.seed,
           label: p.ensemble.label,
           compare: p.ensemble.compare ? { label: p.ensemble.compare.label, request: normalizeRequest(p.ensemble.compare.request) } : null,
-          note: "run_ensemble runs one of the pair; call it once per request."
+          note: p.ensemble.compare ? "Two cases to compare: a run_ensemble call computes one of them. Call it once with `request` and once with `compare.request`, with the same realisations and seed." : "One case: a single run_ensemble call with `request`. If all its realisations do not fit one call, run_ensemble refuses and gives the link that runs them in the app."
         }
       } : {}
     } : {}
@@ -7112,7 +7119,7 @@ var analyseScalesTool = {
 var runSimulation = {
   name: "run_simulation",
   title: "Run a simulation",
-  description: `Propagates a request with the engine (the app's WASM kernel) and returns the summary metrics (\u221220, \u221230 and \u221240 dB edges, the strongest pulses with their centre wavelengths (centre_nm counts only light red of the pump: it is the pulse's own centre when red_share, the part of the pulse's light there, is near 1; near 0.5 the pulse is still at the pump), energy and conservation checks, steps), the output spectrum on at most 512 points, the trust flags (read them: amber or red means a number may not mean what it seems), a permalink that opens the same run in the app, the SHA-256 of the output field (bit-reproducible on this server; the app's hash for the same request differs, because the browser's JavaScript engine rounds sin, exp and pow differently in the last bit) and a run_id for get_run_data. Limits: N \u2264 ${LIMITS.maxPoints}, ${LIMITS.maxSteps.toExponential(0)} steps, ${LIMITS.timeoutSeconds} s; over them the request is refused with the permalink.`,
+  description: `Propagates a request with the engine (the app's WASM kernel) and returns the summary metrics (\u221220, \u221230 and \u221240 dB edges, the strongest pulses with their centre wavelengths (centre_nm counts only light red of the pump: it is the pulse's own centre when red_share, the part of the pulse's light there, is near 1; near 0.5 the pulse is still at the pump), listed as solitons, or as pulses with solitons empty where the dispersion is normal over the whole output, so that no soliton can form; energy and conservation checks, steps), the output spectrum on at most 512 points, the trust flags (read them: amber or red means a number may not mean what it seems), a permalink that opens the same run in the app, the SHA-256 of the output field (bit-reproducible on this server; the app's hash for the same request differs, because the browser's JavaScript engine rounds sin, exp and pow differently in the last bit) and a run_id for get_run_data. Limits: N \u2264 ${LIMITS.maxPoints}, ${LIMITS.maxSteps.toExponential(0)} steps, ${LIMITS.timeoutSeconds} s; over them the request is refused with the permalink.`,
   inputSchema: { type: "object", properties: { request: REQUEST_SCHEMA, spectrum_points: { type: "integer", minimum: 16, maximum: LIMITS.spectrumPoints, description: "Points of the output spectrum (default 512)." } }, required: ["request"] },
   annotations: { readOnlyHint: true, openWorldHint: false },
   requestOf,
@@ -7433,7 +7440,7 @@ function withParam(r, path, v) {
 var sweepTool = {
   name: "sweep",
   title: "Sweep one parameter",
-  description: `A table of one metric against one parameter, at most ${LIMITS.sweepValues} values, each run as run_simulation would (its own grid from the chooser unless the request fixes one), with its trust flag and permalink (soliton_centre_nm also with soliton_red_share, as run_simulation's red_share). The time is estimated from the first value and refused over ${LIMITS.timeoutSeconds} s.`,
+  description: `A table of one metric against one parameter, at most ${LIMITS.sweepValues} values, each run as run_simulation would (its own grid from the chooser unless the request fixes one), with its trust flag and permalink (soliton_centre_nm also with soliton_red_share, as run_simulation's red_share; the soliton metrics are null where run_simulation lists no solitons). The time is estimated from the first value and refused over ${LIMITS.timeoutSeconds} s.`,
   inputSchema: {
     type: "object",
     properties: {
