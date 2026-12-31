@@ -19,7 +19,7 @@ const DEGREES = [1, 2, 3] as const;
 export default defineSchema({
   href: "/spectroscopy/spectral-calibration",
   choices: [
-    { key: "lines", label: "Calibration line wavelengths (nm, air)", options: [
+    { key: "lines", accepts: "text", label: "Calibration line wavelengths (nm, air)", options: [
       { value: HG_LINES, label: "Mercury lines (NIST)" },
       { value: HG_FOUR, label: "Four Hg lines (404.7, 435.8, 546.1, 577.0 nm)" },
     ], default: HG_LINES },

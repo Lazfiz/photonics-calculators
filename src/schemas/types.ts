@@ -28,6 +28,11 @@ export interface ChoiceSpec<C extends string = string> {
   options: readonly { value: string; label: string }[];
   /** The page's default; one of the option values. */
   default: string;
+  /**
+   * The page takes more than the options, which are examples: a comma list of the option names ("names"), or text the
+   * reader writes, such as a list of numbers ("text"). Without it, the page uses its default for any other value.
+   */
+  accepts?: "names" | "text";
 }
 
 /** What `validate` and `compute` get: numbers in SI, choices as their option values. */

@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useEffectEvent, useSyncExternalStore } from "react";
+import { useCallback, useContext, useEffect, useEffectEvent, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 
+import { LinkChoices } from "@/lib/link-choices";
 import { settledValue } from "@/lib/number-input";
 import { parseParam, readParam, subscribe, writeParam, type ParamRange } from "@/lib/url-state-store";
 
@@ -14,7 +15,8 @@ import { parseParam, readParam, subscribe, writeParam, type ParamRange } from "@
  *   the param. See `src/lib/url-state-store.ts`.
  * - A param that doesn't parse (or isn't finite, for numbers) falls back to the default. A number
  *   outside `range` (pass the field's own min/max) is clamped to it; tighter physics domains stay
- *   the caller's job.
+ *   the caller's job. A menu's value that is not one of the choices in the page's schema falls back too;
+ *   the calculator shell passes them in through `LinkChoices`, and `LinkProblems` tells the reader.
  *
  * Usage: const [wavelength, setWavelength] = useURLState("wavelength", 532, { min: 200, max: 2000 });
  */
@@ -36,20 +38,21 @@ export function useURLState<T extends number | string>(
   // Primitives, so a range literal written inline doesn't change the setter on every render.
   const min = range?.min;
   const max = range?.max;
+  const allowed = useContext(LinkChoices)[key];
 
   const value = useSyncExternalStore(
     subscribe,
-    () => parseParam(readParam(pathname, key), defaultValue, { min, max }),
+    () => parseParam(readParam(pathname, key), defaultValue, { min, max, allowed }),
     () => defaultValue
   );
 
   const update = useCallback(
     (next: T | ((prev: T) => T)) => {
-      const prev = parseParam(readParam(pathname, key), defaultValue, { min, max });
+      const prev = parseParam(readParam(pathname, key), defaultValue, { min, max, allowed });
       const val = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
       writeParam(pathname, key, String(val), String(defaultValue));
     },
-    [pathname, key, defaultValue, min, max]
+    [pathname, key, defaultValue, min, max, allowed]
   );
 
   return [value, update];

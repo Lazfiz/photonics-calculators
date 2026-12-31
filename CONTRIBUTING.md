@@ -34,7 +34,9 @@ CI runs `npm ci`, `npm run check` and `npm run build` on every pull request; a P
 - `src/app/<category>/<slug>/page.tsx`: a thin server component. Its metadata, heading, breadcrumbs and JSON-LD come
   from the registry through `CalculatorShell`.
 - `src/app/<category>/<slug>/page-client.tsx`: the interactive part (`"use client"`): inputs, results, charts.
-  Inputs are mirrored to the URL with `useURLState`, so every result can be shared as a link.
+  Inputs are mirrored to the URL with `useURLState`, so every result can be shared as a link. A value in a link that the page
+  cannot use gives the default or the nearest limit, and the page says so from the schema's limits and menu options; a
+  field that also takes other text says so with `accepts` in its schema.
 - `src/physics/`: pure functions in SI units, one module per topic. Physical constants live only in
   `src/physics/constants.ts` (CODATA 2022).
 - `src/registry/calculators/<category>.ts`: one entry per calculator (title, description, model tier, references,

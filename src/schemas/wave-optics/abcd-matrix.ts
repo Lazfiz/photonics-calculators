@@ -8,6 +8,7 @@ export default defineSchema({
   choices: [
     {
       key: "elements",
+      accepts: "text",
       label: "Element list (in the order the ray meets them)",
       options: [
         { value: DEFAULT_ELEMENTS, label: "Free space 150 mm, thin lens f = 100 mm, free space 300 mm (imaging)" },

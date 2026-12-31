@@ -5,6 +5,7 @@ import { useState, type KeyboardEvent, type PointerEvent, type RefObject } from 
 import type { LegendItem } from "./chart-legend";
 import { chartCsv, fileStem, type CsvSeries } from "./chart-axes";
 import { SCOPE } from "./chart-colors";
+import type { useDownload } from "./chart-download";
 
 /**
  * A hoverable point: its SVG position (1 unit = 1 px) and its values as the readout prints them. `cx`: where the dot
@@ -124,29 +125,31 @@ export function ChartHover({ series, box, w, h, xLabel, name }: { series: HoverS
  * "PNG" and "CSV" download buttons. The export code loads on the first click. The file name comes from the chart's
  * title, else from the page's slug ("gires-tournois-chart.png").
  */
-export function ChartActions({ svgRef, title, name, legend, csv }: {
+export function ChartActions({ svgRef, title, name, legend, csv, download }: {
   svgRef: RefObject<SVGSVGElement | null>;
   title?: string;
   /** What a screen reader calls the chart (chartName): a page can have several, each with its own two buttons. */
   name: string;
   legend: readonly LegendItem[];
   csv: () => { series: CsvSeries[]; xLabel: string; yLabel: string };
+  /** From `useDownload`, which gives the chart the message to show when a download fails. */
+  download: ReturnType<typeof useDownload>["download"];
 }) {
   const stem = () => fileStem(title || `${location.pathname.split("/").filter(Boolean).pop() ?? ""}-chart`);
   const button = "min-h-6 rounded border border-legend-3/35 px-2 text-xs text-legend hover:bg-raised hover:text-legend focus-visible:outline-2 focus-visible:outline-phosphor";
   return (
     <div className="flex shrink-0 gap-1.5">
-      <button type="button" className={button} aria-label={`Download chart as PNG image: ${name}`} onClick={async () => {
+      <button type="button" className={button} aria-label={`Download chart as PNG image: ${name}`} onClick={() => download("PNG", async () => {
         const svg = svgRef.current;
         if (!svg) return;
         const { downloadPng } = await import("./chart-export");
         await downloadPng(svg, { fileName: `${stem()}.png`, title, legend });
-      }}>PNG</button>
-      <button type="button" className={button} aria-label={`Download chart data as CSV: ${name}`} onClick={async () => {
+      })}>PNG</button>
+      <button type="button" className={button} aria-label={`Download chart data as CSV: ${name}`} onClick={() => download("CSV", async () => {
         const { series, xLabel, yLabel } = csv();
         const { downloadCsv } = await import("./chart-export");
         downloadCsv(chartCsv(series, xLabel, yLabel), `${stem()}.csv`);
-      }}>CSV</button>
+      })}>CSV</button>
     </div>
   );
 }

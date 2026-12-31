@@ -27,6 +27,7 @@ export default defineSchema({
   choices: [
     {
       key: "delays",
+      accepts: "text",
       label: "Spectrum delays in ps (chart only; the page accepts any comma-separated list)",
       options: [
         { value: "0.1,0.5,1,2,5,10", label: "0.1, 0.5, 1, 2, 5, 10 ps" },

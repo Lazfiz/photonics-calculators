@@ -19,7 +19,7 @@ export default defineSchema({
   choices: [
     { key: "mode", label: "Model", options: [{ value: "bands", label: "Overlapping bands" }, { value: "vibronic", label: "Vibronic emission band" }], default: "bands" },
     { key: "profile", label: "Peak profile", options: PROFILES.map((p) => ({ value: p, label: p })), default: "gaussian" },
-    { key: "peaks", label: "Peaks as centre:FWHM:height (preset lists)", options: PEAK_SETS, default: DEFAULT_PEAKS },
+    { key: "peaks", accepts: "text", label: "Peaks as centre:FWHM:height (preset lists)", options: PEAK_SETS, default: DEFAULT_PEAKS },
   ],
   inputs: [
     { key: "eta", label: "Lorentzian fraction η (pseudo-Voigt)", unit: "", toSI: 1, siUnit: "", default: 0.5, min: 0, max: 1 },

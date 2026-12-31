@@ -7,10 +7,11 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 
-import { createElement, type ComponentType, type ReactElement } from "react";
+import { Fragment, createElement, type ComponentType, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import * as chartPanel from "../src/components/chart-panel";
+import { useDownload } from "../src/components/chart-download";
 import ErrorBoundary from "../src/components/error-boundary";
 import { PLOTLY_TRACE_TYPES } from "../src/components/plotly-traces";
 import * as urlState from "../src/hooks/use-url-state";
@@ -54,11 +55,19 @@ test("the check sees a chart that throws, and draws a good one", () => {
   assert.ok(failure(() => renderToStaticMarkup(createElement(Chart, { data: [{ x: 5 as unknown as number[], y: [1] }] }))));
 });
 
+/** Runs `render` with React's useState answered by `answer`, to see a component in a state it reaches in the browser. */
+function withState<T>(answer: (initial: unknown) => [unknown, (next: unknown) => void], render: () => T): T {
+  const react = requireModule("react") as { useState: unknown };
+  const { useState } = react;
+  react.useState = answer;
+  try { return render(); } finally { react.useState = useState; }
+}
+
 test("a chart that fails says so in its place, with a way to try again", () => {
   const boundary = new ErrorBoundary({ what: "The chart “Loss”", children: null });
   const shown = (error: Error, offline = false) => {
-    boundary.state = { ...ErrorBoundary.getDerivedStateFromError(error), offline };
-    return renderToStaticMarkup(boundary.render() as ReactElement);
+    boundary.state = ErrorBoundary.getDerivedStateFromError(error);
+    return withState(() => [offline, () => {}], () => renderToStaticMarkup(boundary.render() as ReactElement));
   };
   assert.match(shown(new Error("no x")), /<p role="alert"[^>]*>The chart “Loss” stopped with an error: no x\.<\/p><button type="button"[^>]*>Try again<\/button>/);
   const load = Object.assign(new Error("Failed to load chunk /a.js"), { name: "ChunkLoadError" });
@@ -74,6 +83,42 @@ test("the site search says when its list didn't load, and offers to try again", 
   assert.match(source, /if \(!r\.ok\) throw/);
   assert.match(source, /\.catch\(\(\) => setFailed\(true\)\)/);
   assert.match(source, /\{failed && \([\s\S]*could not be loaded\.[\s\S]*Try again/);
+});
+
+test("a chart download that fails says so, and a new try clears the message", async () => {
+  let state: unknown = null;
+  const hook = () => withState(() => [state, (next) => { state = next; }], useDownload);
+  const shown = () => renderToStaticMarkup(createElement(Fragment, null, hook().failure));
+  const missing = Object.assign(new Error("Failed to load chunk 5"), { name: "ChunkLoadError" });
+
+  await hook().download("PNG", () => Promise.reject(missing));
+  assert.match(shown(), /role="alert"[^>]*>The PNG download could not be loaded\.<.*Try again/);
+  await hook().download("CSV", () => Promise.reject(new Error("disk full")));
+  assert.match(shown(), /The CSV download stopped with an error: disk full\.<.*Try again/);
+  await hook().download("CSV", async () => {});
+  assert.equal(shown(), "");
+
+  // Both chart kinds show it, and neither starts a download outside it.
+  for (const file of ["simple-chart", "simple-line-chart", "plotly-panel"]) {
+    assert.match(readFileSync(`src/components/${file}.tsx`, "utf8"), /\{failure\}/, file);
+  }
+  for (const file of ["chart-hover", "plotly-panel"]) {
+    assert.doesNotMatch(readFileSync(`src/components/${file}.tsx`, "utf8"), /(onClick=\{|click: )async/, file);
+  }
+});
+
+test("the solar control page says when the solar spectrum didn't load", () => {
+  const { default: Page } = requireModule("../src/app/thin-film/solar-protection/page-client.tsx") as { default: ComponentType };
+  const missing = Object.assign(new Error("Failed to load chunk 5"), { name: "ChunkLoadError" });
+  let nulls = 0;
+  const page = (error: Error | null) => {
+    nulls = 0;
+    // The page's own states are the two that start as null: the table, then the error.
+    return withState((initial) => [initial === null && ++nulls === 2 ? error : typeof initial === "function" ? initial() : initial, () => {}],
+      () => renderToStaticMarkup(createElement(Page)));
+  };
+  assert.match(page(missing), /role="alert"[^>]*>The solar spectrum \(ASTM G173\)[^<]*could not be loaded\.<.*Try again/);
+  assert.doesNotMatch(page(null), /could not be loaded/);
 });
 
 test("no page's chart ends in the chart error box", () => {

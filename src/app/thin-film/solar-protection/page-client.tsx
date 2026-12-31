@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import ChartPanel from "../../../components/chart-panel";
+import FailureMessage from "../../../components/failure-message";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import { clampToRange } from "../../../lib/number-input";
@@ -29,15 +30,18 @@ export default function SolarProtectionPage() {
 
   // The ASTM G173 table (2002 points) loads after hydration, outside the page bundle.
   const [g173, setG173] = useState<G173 | null>(null);
+  const [g173Error, setG173Error] = useState<Error | null>(null);
   useEffect(() => {
+    if (g173Error) return;
     let alive = true;
-    import("../../../physics/astm-g173").then((m) => {
-      if (alive) setG173(m);
-    });
+    import("../../../physics/astm-g173").then(
+      (m) => { if (alive) setG173(m); },
+      (error: Error) => { if (alive) setG173Error(error); },
+    );
     return () => {
       alive = false;
     };
-  }, []);
+  }, [g173Error]);
 
   // The URL isn't range-checked: integer periods per stack in 1–40.
   const uvPairs = Math.round(clampToRange(uvPairsRaw, 1, 40));
@@ -102,6 +106,14 @@ export default function SolarProtectionPage() {
           <p key={z.from}>A third-order zone of the IR reflector, {z.from.toFixed(0)}–{z.to.toFixed(0)} nm, blocks visible light.</p>
         ))}
       </div>
+      {g173Error && (
+        <FailureMessage
+          what="The solar spectrum (ASTM G173), which the solar results and its curve on the chart need,"
+          error={g173Error}
+          retry={() => setG173Error(null)}
+          className="mb-6"
+        />
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 mb-6">
         <div className="bg-module border border-seam rounded-lg p-6">

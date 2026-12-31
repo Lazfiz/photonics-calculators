@@ -32,21 +32,27 @@ export interface ParamRange {
   max?: number;
 }
 
+/** What a param may hold: a number's bounds, or the values of a menu. */
+export interface ParamLimits extends ParamRange {
+  allowed?: readonly string[];
+}
+
 /**
  * Parses a raw query value. Anything that isn't valid for the default's type gives the default; a
- * number outside `range` is clamped to it, so a crafted link can't pass what the field would refuse.
+ * number outside `limits` is clamped to it, so a crafted link can't pass what the field would refuse, and
+ * text that is not one of the `allowed` values gives the default. `LinkProblems` says on the page what was replaced.
  */
 export function parseParam<T extends number | string>(
   raw: string | null | undefined,
   defaultValue: T,
-  range?: ParamRange
+  limits?: ParamLimits
 ): T {
   if (raw == null) return defaultValue;
-  if (typeof defaultValue !== "number") return raw as T;
+  if (typeof defaultValue !== "number") return limits?.allowed && !limits.allowed.includes(raw) ? defaultValue : raw as T;
   if (raw.trim() === "") return defaultValue;
   const n = Number(raw);
   if (!Number.isFinite(n)) return defaultValue;
-  return clampToRange(n, range?.min, range?.max) as T;
+  return clampToRange(n, limits?.min, limits?.max) as T;
 }
 
 /** Applies writes to a query string (`null` deletes the param). Returns the query without "?". */
