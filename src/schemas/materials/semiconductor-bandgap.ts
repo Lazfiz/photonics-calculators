@@ -21,6 +21,7 @@ export default defineSchema({
   choices: [
     {
       key: "materials",
+      accepts: "names",
       label: "Materials shown on the page (display only; no effect on the outputs)",
       options: [
         { value: DEFAULT_SELECTION, label: "GaAs, InP, Si, GaN, InGaAs" },

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import ErrorBoundary from "./error-boundary";
+import LinkProblems, { LinkChoicesProvider } from "./link-problems";
 import { KnownIssueNotice, ModelBadge, ModelReferences } from "./model-references";
 import RelatedCalculatorLinks, { type RelatedCalculatorItem } from "./related-calculator-links";
 import ReportProblem from "./report-problem";
@@ -14,6 +15,7 @@ import { JsonLdScript } from "../lib/json-ld";
 import { displayName, getCalculator, getCategory, type Calculator } from "../registry";
 import { calculatorJsonLd } from "../registry/metadata";
 import { relatedCalculators as relatedInRegistry } from "../registry/related";
+import { linkFields } from "../schemas/link-fields";
 
 interface CalculatorShellProps {
   /** The page's registry key, `/<category>/<slug>`. */
@@ -43,6 +45,7 @@ export default function CalculatorShell({ href, children, maxWidthClassName = "m
   const title = displayName(calculator);
   const related = relatedCalculators(calculator);
   const example = findExample(href);
+  const fields = linkFields(href);
 
   return (
     <>
@@ -76,9 +79,12 @@ export default function CalculatorShell({ href, children, maxWidthClassName = "m
               <ModelBadge tier={calculator.tier} />
             </p>
           </header>
+          <LinkProblems fields={fields} />
           {calculator.knownIssue && <KnownIssueNotice text={calculator.knownIssue} />}
           <div data-url-state-target="">
-            <ErrorBoundary what="This calculator" className="border border-signal/50 bg-signal/10 p-6">{children}</ErrorBoundary>
+            <ErrorBoundary what="This calculator" className="border border-signal/50 bg-signal/10 p-6">
+              <LinkChoicesProvider fields={fields}>{children}</LinkChoicesProvider>
+            </ErrorBoundary>
           </div>
           <UrlStateReveal />
           <ResultAnnouncer />

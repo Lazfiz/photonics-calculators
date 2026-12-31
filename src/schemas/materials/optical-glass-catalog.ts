@@ -29,6 +29,7 @@ export default defineSchema({
   choices: [
     {
       key: "glasses",
+      accepts: "names",
       label: "Glasses plotted in the two overview charts (display only; no effect on the outputs)",
       options: [
         { value: DEFAULT_SELECTION, label: "N-BK7, N-SF11, N-LAK9, N-FK5" },

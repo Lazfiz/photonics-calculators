@@ -4,6 +4,7 @@ import { useId, useRef } from "react";
 
 import { useElementWidth } from "@/hooks/use-element-width";
 import ChartLegend from "./chart-legend";
+import { useDownload } from "./chart-download";
 import { ChartActions, ChartHover, type HoverSeries, type PlotBox } from "./chart-hover";
 import { SCOPE, SERIES, seriesColors } from "./chart-colors";
 import { chartName } from "./chart-name";
@@ -156,9 +157,11 @@ export default function SimpleLineChart({
   const csv = () => ({ series: series.map((s) => ({ name: s.name, x: s.points.map((p) => p.x), y: s.points.map((p) => p.y) })), xLabel, yLabel });
 
   const name = chartName(title, xLabel, yLabel);
-  const actions = <ChartActions svgRef={svgRef} title={title} name={name} legend={legend} csv={csv} />;
+  const { download, failure } = useDownload();
+  const actions = <ChartActions svgRef={svgRef} title={title} name={name} legend={legend} csv={csv} download={download} />;
   return (
     <div className={bare ? undefined : "card p-4"}>
+      {failure}
       {title ? <div className="mb-2 flex items-start justify-between gap-3"><p className="font-mono text-sm font-bold text-legend">{title}</p>{actions}</div> : null}
       <div ref={ref} className="relative">
         {title ? null : <div className="absolute right-0 top-0 z-10">{actions}</div>}

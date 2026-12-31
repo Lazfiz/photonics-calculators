@@ -3,6 +3,7 @@
 import type { PlotParams } from "react-plotly.js";
 import { PlotlyChart } from "./plotly-chart";
 import { chartBoxClass } from "./chart-placeholder";
+import { useDownload } from "./chart-download";
 import { SCOPE } from "./chart-colors";
 import { chartName } from "./chart-name";
 
@@ -30,11 +31,11 @@ const TABLE_ICON = {
 };
 
 /** "PNG" and "CSV" modebar buttons, the Plotly counterpart of the SVG charts' ChartActions. The code loads on click. */
-function exportButtons(title?: string) {
+function exportButtons(download: ReturnType<typeof useDownload>["download"], title?: string) {
   return [
     {
       name: "png", title: "Download chart as PNG image", icon: IMAGE_ICON,
-      click: async (gd: GraphDiv) => {
+      click: (gd: GraphDiv) => download("PNG", async () => {
         const [{ default: Plotly }, { downloadDataUrl, BACKGROUND }, fileName] = await Promise.all([
           import("./plotly-bundle"), import("./chart-export"), stem(title),
         ]);
@@ -43,14 +44,14 @@ function exportButtons(title?: string) {
         const layout = { ...gd.layout, paper_bgcolor: !paper || paper === "transparent" ? BACKGROUND : paper };
         const url = await Plotly.toImage({ data: gd.data, layout }, { format: "png", scale: 2, width: gd.clientWidth, height: gd.clientHeight });
         downloadDataUrl(url, `${fileName}.png`);
-      },
+      }),
     },
     {
       name: "csv", title: "Download chart data as CSV", icon: TABLE_ICON,
-      click: async (gd: GraphDiv) => {
+      click: (gd: GraphDiv) => download("CSV", async () => {
         const [{ plotlyCsv }, { downloadCsv }, fileName] = await Promise.all([import("./chart-axes"), import("./chart-export"), stem(title)]);
         downloadCsv(plotlyCsv(gd.data), `${fileName}.csv`);
-      },
+      }),
     },
   ];
 }
@@ -66,9 +67,11 @@ function plotlyName(title: string | undefined, layout: Record<string, unknown>):
 
 /** A Plotly chart (heatmap, 3-D, polar) in the chart card, with the site's dark defaults and the export buttons. */
 export default function PlotlyPanel({ data, layout = {}, config = {}, title, className = "", bare = false }: PlotlyPanelProps) {
+  const { download, failure } = useDownload();
   return (
     <div className={chartBoxClass(className, bare)} role="group" aria-label={plotlyName(title, layout)}>
       {title ? <h2 className="mb-3 font-mono text-base font-bold text-legend">{title}</h2> : null}
+      {failure}
       <PlotlyChart
         data={data as PlotParams["data"]}
         layout={{
@@ -80,7 +83,7 @@ export default function PlotlyPanel({ data, layout = {}, config = {}, title, cla
           modebar: { bgcolor: "rgba(0,0,0,0)", color: SCOPE.text, activecolor: SCOPE.title },
           ...layout,
         }}
-        config={{ responsive: true, displaylogo: false, modeBarButtons: [exportButtons(title)], ...config }}
+        config={{ responsive: true, displaylogo: false, modeBarButtons: [exportButtons(download, title)], ...config }}
         className="w-full"
       />
     </div>

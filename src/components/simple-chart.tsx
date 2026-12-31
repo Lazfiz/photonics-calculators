@@ -5,6 +5,7 @@ import { useId, useRef } from "react";
 import { useElementWidth } from "@/hooks/use-element-width";
 import { chartName } from "./chart-name";
 import ChartLegend, { type LegendItem } from "./chart-legend";
+import { useDownload } from "./chart-download";
 import { ChartActions, ChartHover, type HoverSeries } from "./chart-hover";
 import {
   LOG_FLOOR, PALETTE, TICK_FONT, dashArray, flatRange, formatTick, formatValue, labelStride, labelWidth, niceTicks, plotValue, splitAtGaps,
@@ -81,6 +82,7 @@ function Marker({ p, size, color, symbol, opacity }: { p: Pt; size: number; colo
  */
 function ChartBody({ data, layout, w, title }: { data: Trace[]; layout: Record<string, unknown>; w: number; title?: string }) {
   const clipId = `${useId().replace(/:/g, "")}-clip`;
+  const { download, failure } = useDownload();
   const svgRef = useRef<SVGSVGElement>(null);
 
   const margin = (layout.margin ?? {}) as Record<string, number | undefined>;
@@ -236,9 +238,10 @@ function ChartBody({ data, layout, w, title }: { data: Trace[]; layout: Record<s
   });
 
   const name = chartName(title || axisTitle(layout), xLabel, yLabel);
-  const actions = <ChartActions svgRef={svgRef} title={title} name={name} legend={showLegend ? legendItems : []} csv={csv} />;
+  const actions = <ChartActions svgRef={svgRef} title={title} name={name} legend={showLegend ? legendItems : []} csv={csv} download={download} />;
   return (
     <>
+      {failure}
       {heading ? <div className="mb-2 flex items-start justify-between gap-3">{heading}{actions}</div> : null}
       <div className="relative">
       {heading ? null : <div className="absolute right-0 top-0 z-10">{actions}</div>}

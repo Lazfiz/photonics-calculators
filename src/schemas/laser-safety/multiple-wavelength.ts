@@ -20,8 +20,8 @@ export default defineSchema({
     { ...EXPOSURE, key: "exposure", default: 0.25, min: 1e-9 },
   ],
   choices: [
-    { key: "wavelengths", label: "Wavelengths (nm) of the lines", options: WAVELENGTH_SETS.map((v) => ({ value: v, label: v })), default: WAVELENGTH_SETS[0] },
-    { key: "powers", label: "Powers (mW), one per wavelength in the same order", options: POWER_SETS.map((v) => ({ value: v, label: v })), default: POWER_SETS[0] },
+    { key: "wavelengths", accepts: "text", label: "Wavelengths (nm) of the lines", options: WAVELENGTH_SETS.map((v) => ({ value: v, label: v })), default: WAVELENGTH_SETS[0] },
+    { key: "powers", accepts: "text", label: "Powers (mW), one per wavelength in the same order", options: POWER_SETS.map((v) => ({ value: v, label: v })), default: POWER_SETS[0] },
   ],
   outputs: [
     { key: "retina", label: "Retina: sum of the lines' shares of the limits", unit: "", toSI: 1, siUnit: "" },

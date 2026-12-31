@@ -22,6 +22,7 @@ export default defineSchema({
     },
     {
       key: "plotted",
+      accepts: "names",
       label: "Materials on the charts (display only; no effect on the outputs)",
       options: [
         { value: DEFAULT_PLOTTED, label: "Be, diamond, Si, Au" },

@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison and run `npx tsx scripts/comparison-stats.ts`; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**344 of 381** calculators that can be compared have been compared: 101 with a measurement and 243 with a published calculation or table. 37 are not compared yet. The other 34 are definitions or conversions and are left out.
+**345 of 381** calculators that can be compared have been compared: 101 with a measurement and 244 with a published calculation or table. 36 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -22,11 +22,11 @@ Every calculator, and whether one of its results has been compared with a value 
 | spectroscopy | 8 | 25 | 2 | 6 | 41 |
 | detectors | 13 | 31 | 8 | 2 | 54 |
 | materials | 17 | 10 | 0 | 0 | 27 |
-| wave-optics | 9 | 21 | 3 | 4 | 37 |
+| wave-optics | 9 | 22 | 2 | 4 | 37 |
 | polarization | 6 | 12 | 4 | 11 | 33 |
 | free-space-comms | 1 | 22 | 3 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 101 | 243 | 37 | 34 | 415 |
+| all | 101 | 244 | 36 | 34 | 415 |
 
 ## laser-safety
 
@@ -415,7 +415,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/wave-optics/slow-light` | measurement | Poon et al. 2006, 110 to 140 ps in 12 rings | published-examples |
 | `/wave-optics/solid-state-laser-resonator` | measurement | Koechner, Solid-State Laser Engineering, 6th ed. (2006), pp. 139 to 147, diode-pumped Nd:YAG rod, 25.6 mJ from 53 mJ; 26.5 mJ here | published-examples |
 | `/wave-optics/soliton` | published calculation | Tsang and Psaltis 2003, 67 W | published-examples |
-| `/wave-optics/spatial-filter` | not compared yet | | |
+| `/wave-optics/spatial-filter` | published calculation | OptoSigma, technical note on holders, pinholes of 24.2 and 26.7 µm at 632.8 nm and a loss of 0.03 %; the same here. About 15 % is lost at a pinhole the size of the spot; 13.5 % here | published-examples |
 | `/wave-optics/sum-frequency` | published calculation | 792 nm with 1584 nm gives 528 nm | published-examples |
 | `/wave-optics/supercontinuum` | published calculation | Dudley et al. 2006, 835 nm fibre case | wave-optics-solitons |
 | `/wave-optics/thin-disk-laser` | not compared yet | Beil et al. 2010, Opt. Express 18, 20712, was read: absorption at the laser wavelength and emission at the pump wavelength are shown only as curves | |

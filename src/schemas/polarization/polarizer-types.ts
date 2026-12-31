@@ -35,6 +35,7 @@ export default defineSchema({
     },
     {
       key: "types",
+      accepts: "names",
       label: "Types shown in the comparison (display only; no effect on the outputs)",
       options: [
         { value: POLARIZER_IDS.join(","), label: "All types" },

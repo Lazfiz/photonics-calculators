@@ -2664,3 +2664,15 @@ test("limit of a hard-decision code of rate 239/255: Smith et al. 2012, J. Light
   // Net coding gain at an output error rate of 1e-15 and distance from capacity, dB, as printed; the sum is the limit.
   for (const [gain, distance] of [[6.2, 3.77], [8.99, 0.98], [8.67, 1.3], [8.5, 1.47], [9.41, 0.56]]) near(limit - gain, distance, 0.01, `code with ${gain} dB`);
 });
+
+test("pinhole for a spatial filter: OptoSigma, Technical note on holders, cases A and B, https://www.optosigma.com/us_en/product-guides/opto-mecanics/holders-technical-note", () => {
+  const page = (inputBeamDiam: number, focalLength: number, pinhole: number) =>
+    run("/wave-optics/spatial-filter", { wavelength: 632.8, inputBeamDiam, focalLength, m2: 1, pinhole });
+  // Printed: 24.2 and 26.7 µm, twice the focal spot, for beams of 0.6 and 1.0 mm through lenses of 9.00 and 16.56 mm.
+  for (const [beam, lens, printed] of [[600, 9, 24.2], [1000, 16.56, 26.7]]) {
+    near(2 * page(beam, lens, 10).focalSpotDiameter, printed, 0.05, `pinhole for a ${beam} µm beam, µm`);
+    near(100 - page(beam, lens, printed).transmission, 0.03, 0.005, "loss at twice the spot, %");
+    // Printed as about 15 %; 13.5 % here.
+    near(100 - page(beam, lens, page(beam, lens, 10).focalSpotDiameter).transmission, 15, 2, "loss at the size of the spot, %");
+  }
+});

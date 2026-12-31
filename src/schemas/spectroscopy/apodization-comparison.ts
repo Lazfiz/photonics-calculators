@@ -20,6 +20,7 @@ export default defineSchema<"nPoints" | "viewDb", Out, "windows">({
   choices: [
     {
       key: "windows",
+      accepts: "names",
       label: "Windows on the chart (display only; no effect on the outputs)",
       options: [
         { value: DEFAULT_WINDOWS, label: "Boxcar, Hanning, Blackman, Blackman-Harris, Gaussian" },
