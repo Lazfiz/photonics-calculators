@@ -2612,3 +2612,55 @@ test("étalon against grating: Jacquinot 1954, J. Opt. Soc. Am. 44, 761, p. 764"
     near((gain * beta) / 3.4, 1, 0.02, "gain times slit height");
   }
 });
+
+test("heating of laser eyewear: HEW Publication (FDA) 79-8086 (1979), pp. 15-16 and Appendix G-2, measured", () => {
+  // First visible damage after 1 s at 514.5 nm, beam 1.8 mm at 1/e²: six plastic samples at 6 to 18 W/cm², six glass ones at 122 to 287 W/cm².
+  // The plastics are not named and the thickness is not given, so only the range is checked, for 2 and 3 mm.
+  const atTransition = (material: string, deposition: string, thickness: number) => {
+    const r = run("/laser-safety/thermal-lens-hazard", { material, deposition, thickness, power: 1000, absorption: 1, beamDiameter: 1.8, exposureTime: 1 });
+    return r.meanIrradiance * r.maxAbsorbedPower; // W/cm² per watt of power, times the power that reaches the glass transition
+  };
+  for (const [materials, low, high] of [[["polycarbonate", "pmma"], 6, 18], [["glass"], 122, 287]] as const) {
+    for (const material of materials) {
+      for (const thickness of [2, 3]) {
+        assert.ok(atTransition(material, "surface", thickness) < low, `${material}, ${thickness} mm, absorbed at the face`);
+        assert.ok(atTransition(material, "volume", thickness) > high, `${material}, ${thickness} mm, absorbed evenly`);
+      }
+    }
+  }
+  near(atTransition("polycarbonate", "surface", 3), 3.9, 0.05, "polycarbonate, face");
+  near(atTransition("pmma", "volume", 2), 20.1, 0.05, "PMMA, evenly");
+});
+
+test("rotating compensator: Montarou & Gaylord 2004, Appl. Opt. 43, 6580, Fig. 3 and p. 6584", () => {
+  // Crossed polarizers, sample at 45°, compensator of λ/10.
+  const wavelength = 546;
+  const light = (sample: number, compAxis: number) =>
+    run("/polarization/birefringence-imaging", {
+      light: "mono", compensator: "custom", polarizer: 0, analyzer: 90, axis: 45, wavelength, retardance: wavelength * sample, compRetardance: wavelength / 10, compAxis,
+    }).transmission;
+  // Sample of λ/18: printed minima at 107.03° and 162.97°, a maximum at 135° between them.
+  for (const angle of [107.03, 162.97]) {
+    assert.ok(light(1 / 18, angle) < light(1 / 18, angle - 0.02), `${angle}°, below`);
+    assert.ok(light(1 / 18, angle) < light(1 / 18, angle + 0.02), `${angle}°, above`);
+  }
+  // Largest sample that still gives the two minima: 0.91715 times the compensator. Beyond it 135° is itself the minimum.
+  assert.ok(light(0.09171, 134.9) < light(0.09171, 135), "0.9171: still a maximum at 135°");
+  assert.ok(light(0.09172, 134.9) > light(0.09172, 135), "0.9172: a minimum at 135°");
+});
+
+test("limit of a hard-decision code of rate 239/255: Smith et al. 2012, J. Lightwave Technol. 30, 110, p. 111 and section VI", () => {
+  const page = (berLimit: number) => run("/free-space-comms/channel-capacity", { modulation: "BPSK", berLimit });
+  // Input error rate at which the overhead of the code is the smallest possible one.
+  let low = 1e-4;
+  let high = 0.05;
+  for (let i = 0; i < 60; i++) {
+    const middle = (low + high) / 2;
+    if (page(middle).minimumOverhead > (100 * 16) / 239) high = middle;
+    else low = middle;
+  }
+  const limit = page(1e-15).requiredSnr - page(low).requiredSnr + 10 * Math.log10(239 / 255);
+  near(limit, 9.97, 0.005, "largest net coding gain, dB");
+  // Net coding gain at an output error rate of 1e-15 and distance from capacity, dB, as printed; the sum is the limit.
+  for (const [gain, distance] of [[6.2, 3.77], [8.99, 0.98], [8.67, 1.3], [8.5, 1.47], [9.41, 0.56]]) near(limit - gain, distance, 0.01, `code with ${gain} dB`);
+});

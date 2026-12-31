@@ -45,7 +45,11 @@ export default defineSchema({
     const dTAllowed = m.tg - AMBIENT_C;
     const dT = filterTemperatureRise(pAbs, beamDiameter, thickness, exposureTime, m, kind);
     const tSoft = timeToTemperatureRise(dTAllowed, pAbs, beamDiameter, thickness, m, kind);
-    const warnings: string[] = [];
+    const warnings: string[] = [
+      "Checked against a range, not an exact value: a 1979 US government test (HEW Publication (FDA) 79-8086) does not name the plastics. " +
+        "First visible damage after 1 s in a 1.8 mm argon beam came at 6 to 18 W/cm² on six plastic samples and 122 to 287 W/cm² on six glass ones, " +
+        "between the two absorption cases here. Even absorption reaches the glass transition only above the irradiance that did damage.",
+    ];
     const reasons: Partial<Record<"timeToTg" | "maxAbsorbedPower", string>> = {};
     if (tSoft === Infinity) {
       const noSoftening = "The filter stays below its glass transition for 30 000 s: no softening time.";
