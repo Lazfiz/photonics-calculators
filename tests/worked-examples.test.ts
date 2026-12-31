@@ -33,6 +33,7 @@ const FIXED_NOTES: Record<string, readonly string[]> = {
   "/polarization/orthoconoscopic": ["The page's interference colour, extinction positions and transmission curves are not part of the API"],
   "/polarization/polarizer-types": ["Catalogue minima for one Thorlabs product family per type"],
   "/wave-optics/self-phase-modulation": ["P₀ < P_cr: no self-focusing collapse, so the self-focusing distance has no value."],
+  "/laser-safety/thermal-lens-hazard": ["Checked against a range, not an exact value"],
   "/laser-safety/uv-exposure": ["These are ICNIRP 2004 limits for incoherent UV (lamps, LEDs)."],
   "/laser-safety/uv-hazard": ["These are ICNIRP 2004 limits for incoherent UV (lamps, LEDs)."],
   "/laser-safety/scanning-mpe": ["The eye is taken on the centre of the scan line", "Not modelled: the turning points at the ends of the scan line"],

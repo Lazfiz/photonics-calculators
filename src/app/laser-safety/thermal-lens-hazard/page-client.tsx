@@ -131,6 +131,13 @@ export default function ThermalLensHazardPage() {
           bleach before that; glass can crack from thermal stress at a far smaller rise than its 557 °C transition. These
           are estimates: eyewear is rated by test (EN 207 LB numbers), and the rating on the frame takes precedence.
         </p>
+        <p>
+          Checked against a range, not an exact value: a US government test of 1979 (HEW Publication (FDA) 79-8086, pp. 15–16)
+          does not name the plastics it exposed. First visible damage after 1 s in an argon beam of 1.8 mm came at 6 to 18
+          W/cm² on six plastic samples and at 122 to 287 W/cm² on six glass ones. Both ranges lie between the two absorption
+          cases here: absorption near the front face reaches the glass transition at a lower irradiance, even absorption only
+          at a higher one. For an absorbing filter use the front face. The comparison says nothing about the eyewear you have.
+        </p>
       </div>
     </>
   );
