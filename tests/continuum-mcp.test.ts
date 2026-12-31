@@ -3,8 +3,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync, statSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 import { GET, OPTIONS, POST, dynamic, maxDuration, runtime } from "../src/app/continuum/mcp/route";
 
@@ -313,6 +315,40 @@ test("Continuum MCP: five presets run from their papers' numbers and give what t
   assert.equal(rogue.ensemble?.realisations, 20);
   const scales = await call("analyse_scales", { request: rogue.request });
   assert.equal((scales.structuredContent.suggested_grid as { refused_because: string | null }).refused_because, null);
+});
+
+test("Continuum MCP: when the solver's file does not load the tools say so and compute nothing, and the next call tries again", async () => {
+  // A slower kernel used to take its place without a word (CONTRIBUTING.md, "No fallbacks").
+  const dir = mkdtempSync(join(tmpdir(), "continuum-mcp-")), wasm = "continuum_kernel_bg.wasm";
+  try {
+    for (const file of ["continuum-mcp.mjs", "worker.mjs"]) copyFileSync(join(VENDOR, file), join(dir, file));
+    const { createContinuumHandler } = (await import(pathToFileURL(join(dir, "continuum-mcp.mjs")).href)) as {
+      createContinuumHandler: (o: { dir: string }) => (request: Request) => Promise<Response>;
+    };
+    const handler = createContinuumHandler({ dir });
+    const ask = async (name: string, args: Record<string, unknown>) => {
+      const res = await handler(new Request(URL_CONTINUUM, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }),
+      }));
+      return (await res.json()).result as Awaited<ReturnType<typeof call>>;
+    };
+    const { request } = (await ask("get_preset", { id: "soliton-fission" })).structuredContent;
+    const sweep = { request, parameter: "pulse.peak_power_W", values: [5000], metric: "steps" };
+    const computing = [["run_simulation", { request }], ["run_ensemble", { request, realisations: 2 }], ["sweep", sweep], ["get_validation_report", { cases: ["3.7"] }]] as const;
+    for (const [name, args] of computing) {
+      const failed = await ask(name, args);
+      assert.equal(failed.isError, true, name);
+      assert.equal(failed.structuredContent, undefined, name);
+      assert.match(failed.content[0].text, /^The solver did not load on the server, so nothing was computed\..*try again/, name);
+    }
+    copyFileSync(join(VENDOR, wasm), join(dir, wasm));
+    const run = await ask("run_simulation", { request });
+    assert.notEqual(run.isError, true, run.content[0].text);
+    assert.equal(run.structuredContent.kernel, "wasm");
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
 });
 
 test("Continuum MCP: validation cases of its SPEC §3 pass in the vendored build", async () => {
