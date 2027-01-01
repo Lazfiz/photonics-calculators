@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison and run `npx tsx scripts/comparison-stats.ts`; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**352 of 381** calculators that can be compared have been compared: 104 with a measurement and 248 with a published calculation or table. 29 are not compared yet. The other 34 are definitions or conversions and are left out.
+**351 of 381** calculators that can be compared have been compared: 103 with a measurement and 248 with a published calculation or table. 30 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -23,11 +23,11 @@ Every calculator, and whether one of its results has been compared with a value 
 | spectroscopy | 8 | 25 | 2 | 6 | 41 |
 | detectors | 13 | 35 | 4 | 2 | 54 |
 | materials | 17 | 10 | 0 | 0 | 27 |
-| wave-optics | 10 | 23 | 0 | 4 | 37 |
+| wave-optics | 9 | 23 | 1 | 4 | 37 |
 | polarization | 6 | 12 | 4 | 11 | 33 |
 | free-space-comms | 1 | 22 | 3 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 104 | 248 | 29 | 34 | 415 |
+| all | 103 | 248 | 30 | 34 | 415 |
 
 ## laser-safety
 
@@ -419,7 +419,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/wave-optics/spatial-filter` | published calculation | OptoSigma, technical note on holders, pinholes of 24.2 and 26.7 µm at 632.8 nm and a loss of 0.03 %; the same here. About 15 % is lost at a pinhole the size of the spot; 13.5 % here | published-examples |
 | `/wave-optics/sum-frequency` | published calculation | 792 nm with 1584 nm gives 528 nm | published-examples |
 | `/wave-optics/supercontinuum` | published calculation | Dudley et al. 2006, 835 nm fibre case | wave-optics-solitons |
-| `/wave-optics/thin-disk-laser` | measurement | Jo et al. 2026, arXiv:2606.21798, Fig. 2(c), two Yb:YAG disks pumped with 273 W, 197.6 and 195 W; 214.7 and 214.5 W here, 9 to 10 % more, and 23 to 32 % more near 63 W. Measured values read from the graph | published-examples |
+| `/wave-optics/thin-disk-laser` | not compared yet | Beil et al. 2010, Opt. Express 18, 20712, Contag et al. 1999, Quantum Electron. 29, 697, and Peters et al. 2007, Opt. Express 15, 7075, were read: the first and third show the cross-sections they need only as curves, the second does not print the loss inside the resonator. Jo et al. 2026, arXiv:2606.21798, was read: two Yb:YAG disks gave 197.6 and 195 W for 273 W of pump, 214.7 and 214.5 W here, 9 to 10 % more, and 23 to 32 % more near 63 W. It is not counted, because the cross-sections are printed for an ideally narrow pump line while the pump diode was about 1 nm wide, and the resonator loss is assumed | |
 
 ## polarization
 
