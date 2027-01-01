@@ -1,12 +1,21 @@
 /**
  * N×1 tapered-fibre-bundle pump combiner summary used by the pump-combiner page and its API schema. SI units: diameters
  * in m, étendue in m²·sr, power in W, brightness in W/(m²·sr). Model tier: textbook (see fiber-bundle.ts for the
- * hexagonal bundle, étendue and adiabatic-taper formulas and their source, Kosterin et al., Appl. Opt. 43, 3893 (2004),
+ * fused and the hexagonal bundle, étendue and adiabatic-taper formulas and their source, Kosterin et al., Appl. Opt. 43, 3893 (2004),
  * doi:10.1364/AO.43.003893).
  */
-import { combinerEtendueRatio, fiberEtendue, hexBundleDiameter, taperedPumpNA } from "./fiber-bundle";
+import { combinerEtendueRatio, fiberEtendue, fusedBundleDiameter, hexBundleDiameter, taperedPumpNA } from "./fiber-bundle";
+
+/** "fused": one round rod of the same glass area, as in a fused combiner. "rings": touching round fibres in full hexagonal rings. */
+export type CombinerBundle = "fused" | "rings";
+
+/** Bundle diameter before the taper, m. */
+export function combinerBundleDiameter(fibres: number, pumpClad: number, bundle: CombinerBundle): number {
+  return (bundle === "fused" ? fusedBundleDiameter : hexBundleDiameter)(fibres, pumpClad);
+}
 
 export interface PumpCombinerInput {
+  bundle: CombinerBundle;
   /** Number of pump ports N (whole number ≥ 1). */
   ports: number;
   /** True when a signal fibre sits in the centre of the bundle ((N + 1) × 1 combiner). */
@@ -34,7 +43,7 @@ export interface PumpCombinerInput {
  */
 export function pumpCombinerSummary(p: PumpCombinerInput) {
   const totalFibres = p.ports + (p.signalPort ? 1 : 0);
-  const bundle = hexBundleDiameter(totalFibres, p.pumpClad);
+  const bundle = combinerBundleDiameter(totalFibres, p.pumpClad, p.bundle);
   const taperRatio = Math.max(1, bundle / p.outDia);
   const naTaper = taperedPumpNA(p.pumpNA, bundle, p.outDia);
   const U = combinerEtendueRatio(p.ports, p.pumpCore, p.pumpNA, p.outDia, p.outNA);

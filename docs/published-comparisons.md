@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison and run `npx tsx scripts/comparison-stats.ts`; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**321 of 381** calculators that can be compared have been compared: 78 with a measurement and 243 with a published calculation or table. 60 are not compared yet. The other 34 are definitions or conversions and are left out.
+**322 of 381** calculators that can be compared have been compared: 78 with a measurement and 244 with a published calculation or table. 59 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -17,7 +17,7 @@ A comparison counts only if the two values agree within about 10 % or within the
 | Category | Measurement | Published calculation | Not compared yet | Definition | Pages |
 |---|---|---|---|---|---|
 | laser-safety | 0 | 37 | 1 | 2 | 40 |
-| fiber-optics | 11 | 26 | 8 | 2 | 47 |
+| fiber-optics | 11 | 27 | 7 | 2 | 47 |
 | thin-film | 11 | 27 | 5 | 2 | 45 |
 | imaging | 13 | 27 | 16 | 5 | 61 |
 | spectroscopy | 6 | 24 | 5 | 6 | 41 |
@@ -27,7 +27,7 @@ A comparison counts only if the two values agree within about 10 % or within the
 | polarization | 5 | 12 | 5 | 11 | 33 |
 | free-space-comms | 0 | 22 | 4 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 78 | 243 | 60 | 34 | 415 |
+| all | 78 | 244 | 59 | 34 | 415 |
 
 ## laser-safety
 
@@ -116,7 +116,7 @@ A comparison counts only if the two values agree within about 10 % or within the
 | `/fiber-optics/polarization-controller` | measurement | Lefevre 1980, Electron. Lett. 16, 778, one and two turns of 0.85 cm radius as λ/4 and λ/2 plates at 633 nm | published-examples |
 | `/fiber-optics/polarization-maintaining` | published calculation | Wu et al. 2020, beat length of 4.74 mm | published-examples |
 | `/fiber-optics/polarization-mode-dispersion` | measurement | Opt. Lett. 14, 523 (1989), 0.037, 0.083 ± 0.018 and 0.091 ps at 1.05, 3.39 and 5.5 km; 0.037, 0.066 and 0.085 ps here | published-examples |
-| `/fiber-optics/pump-combiner` | not compared yet | Kosterin et al. 2004, Appl. Opt. 43, 3893, print a taper ratio of 2.0 for 3 fused fibres; 3.6 here. It is not counted, because their bundle fuses to a round rod and this page measures whole hexagonal rings. About one filling source in all gets through, there and here | |
+| `/fiber-optics/pump-combiner` | published calculation | Kosterin et al. 2004, Appl. Opt. 43, 3893, p. 3894: taper ratios of fused bundles of 3, 4, 7 and 19 fibres, within 1 % | published-examples |
 | `/fiber-optics/rare-earth-doped` | published calculation | J. Lightwave Technol. 9, 271 (1991), Fig. 5, 14.2 dB at 4 mW; 14.1 dB here | published-examples |
 | `/fiber-optics/sbs-threshold` | not compared yet | White et al. 2012, Opt. Express 20, 15872, measured 20 mW in 6 km of fibre; 10.7 mW here. It is not counted, because the gain of that fibre is not known well enough and its loss is not printed | |
 | `/fiber-optics/side-polished` | measurement | IEEE J. Quantum Electron. 18, 746 (1982), 96 and 47 % coupled at 9.5 and 12 µm; 98 and 42 % here | published-examples |

@@ -913,7 +913,7 @@ export const fiberOptics: CalculatorEntry[] = [
     title: "Fiber Pump Combiner",
     description: "Combined pump power, étendue budget, tapered-bundle diameter and pump NA after the taper for an N×1 or (N+1)×1 fiber pump combiner.",
     tier: "textbook",
-    modelNote: "Lossless adiabatic taper (NA × taper ratio) of a hexagonal bundle of equal fibres; étendue π·A·NA² of the cores. Transmission and signal loss are inputs, not modelled. The bundle is measured across full hexagonal rings; one that fuses into a round rod is smaller: for 3, 7 and 19 fibres of 125 µm into 105 µm, Kosterin et al. (2004) have taper ratios of 2.0, 3.2 and 5.2 where this page gives 3.6, 3.6 and 6.0.",
+    modelNote: "Lossless adiabatic taper (NA × taper ratio) of a bundle of equal fibres, fused into a round rod of the same glass area or touching in full hexagonal rings; étendue π·A·NA² of the cores. Transmission and signal loss are inputs, not modelled. The fused bundle gives the taper ratios Kosterin et al. (2004) print for 3 to 19 fibres within 1 %.",
     references: [
       {
         citation: "Kosterin A., Temyanko V., Fallahi M., Mansuripur M. (2004). Tapered fiber bundles for combining high-power diode lasers. Appl. Opt. 43, 3893. Étendue conservation, taper NA.",

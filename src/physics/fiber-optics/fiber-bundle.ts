@@ -62,6 +62,14 @@ export function squareBundleDiameter(fiberCount: number, fiberDiameter: number):
   return ((m - 1) * Math.SQRT2 + 1) * fiberDiameter;
 }
 
+/**
+ * Diameter d·√N of N equal fibres fused into one round rod: the glass area is kept and the gaps close (Kosterin et al. 2004, p. 3894:
+ * 3, 4, 7 and 19 fibres of 125 µm need taper ratios of 0.49, 0.42, 0.317 and 0.193 to reach 105 µm).
+ */
+export function fusedBundleDiameter(fiberCount: number, fiberDiameter: number): number {
+  return fiberCount >= 1 && fiberDiameter > 0 ? fiberDiameter * Math.sqrt(Math.ceil(fiberCount)) : NaN;
+}
+
 /** Area fraction N·(d/D)² of N discs of diameter d inside a circle of diameter D (core or cladding fill). */
 export function bundleFill(fiberCount: number, diameter: number, bundleDiameter: number): number {
   return bundleDiameter > 0 ? fiberCount * (diameter / bundleDiameter) ** 2 : NaN;

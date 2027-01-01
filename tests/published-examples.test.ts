@@ -1769,16 +1769,12 @@ test("mode-field diameter of SMF-28: Schermer and Cole 2007, Table I, for three 
   }
 });
 
-test("fused bundles of 3 to 19 pump fibres: Kosterin et al. 2004, pp. 3894 and 3898 (not counted as a comparison)", () => {
+test("fused bundles of 3 to 19 pump fibres: Kosterin et al. 2004, pp. 3894 and 3898", () => {
   // 105/125 µm fibres of NA 0.22 into a 105 µm core. Printed taper ratios R, waist over bundle.
   const bundle = (numPumpPorts: number) =>
     run("/fiber-optics/pump-combiner", { numPumpPorts, pumpCore: 105, pumpClad: 125, pumpNA: 0.22, outputDiameter: 105, outputNA: 0.22, signalPort: "no" });
-  // Printed: the glass area is kept when the bundle fuses to a round rod. Here: full hexagonal rings, corner to corner.
-  const rows: [number, number, number][] = [[3, 0.49, 0.28], [4, 0.42, 0.28], [7, 0.317, 0.28], [19, 0.193, 0.168]];
-  for (const [n, printed, site] of rows) {
-    near(105 / (125 * Math.sqrt(n)), printed, 0.006, `${n} fibres, area rule`);
-    near(1 / bundle(n).taperRatio, site, 1e-9, `${n} fibres, site`);
-  }
+  const rows: [number, number][] = [[3, 0.49], [4, 0.42], [7, 0.317], [19, 0.193]];
+  for (const [n, printed] of rows) near(1 / bundle(n).taperRatio, printed, 0.006, `${n} fibres`);
   // Sources that fill the fibre: 0.06 of each of 19 gets through, about one source in all.
   near(19 * 0.06, bundle(19).maxPorts, 0.15, "sources that fit");
 });
