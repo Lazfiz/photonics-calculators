@@ -32,8 +32,8 @@
   results and 7 minor issues. In a [second implementation](docs/audit/review-2026-12-physics.md) of every
   calculator's formulas (some only in part), no result contradicted its cited source. AI models did both; no
   independent human expert has audited the site.
-- [Published comparisons](docs/published-comparisons.md) lists every page and whether a result has been compared
-  with a printed measurement, calculation or table.
+- [Published comparisons](docs/published-comparisons.md) lists every page and whether a result agrees with
+  a printed measurement, calculation or table; where a source disagrees, it gives both values.
 - [Unverified sources](docs/unverified-sources.md) lists the sources we know a page cites without having
   checked their text against the code.
 - Found a mistake? Use "Report a problem" on the page, or open a

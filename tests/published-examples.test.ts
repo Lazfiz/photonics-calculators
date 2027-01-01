@@ -487,7 +487,7 @@ test("mirror stacks: Agresti et al., Proc. SPIE 6286 (2006), Table I, 36 and 28 
 // Measured values. "Figure" means read from a plot, about ±5 % on a log axis; the rest is printed. Where a calculator is
 // far from the measurement, the test pins the gap and the comment gives both numbers.
 
-test("silicon dark current: Greffe et al., arXiv:2112.01691, Fig. 11, a CMOS sensor cools less than n_i predicts", () => {
+test("silicon dark current: Greffe et al., arXiv:2112.01691, Fig. 11, a CMOS sensor cools less than n_i predicts (not counted as a comparison)", () => {
   // Figure, me⁻/s. The measured slope is about 0.42 eV with the T^1.5 factor, against E_g/2 = 0.57 eV in the calculator:
   // from 240 K to 200 K the current drops 84 times, the calculator says 414. Below 165 K the sensor stops at 0.077 me⁻/s.
   const measured: Record<number, number> = { 240: 784, 230: 273, 220: 93, 210: 31.5, 200: 9.3 };
@@ -620,7 +620,7 @@ test("Raman threshold: AuYeung and Yariv, IEEE J. Quantum Electron. 14, 347 (197
   near(r.stokesWavelength / 1000, 1.12, 0.01, "Stokes line, µm");
 });
 
-test("Brillouin threshold: White et al., Opt. Express 20, 15872 (2012), 20 mW measured in 6 km, 10.7 mW here", () => {
+test("Brillouin threshold: White et al., Opt. Express 20, 15872 (2012), 20 mW measured in 6 km, 10.7 mW here (not counted as a comparison)", () => {
   // doi 10.1364/OE.20.015872. Mode field 8 µm, laser about 30 MHz wide, gain bandwidth 39 MHz measured. The fibre loss is not
   // printed; 0.2 dB/km is assumed. The calculator's default gain is 5·10⁻¹¹ m/W. They fit 5·10⁻¹² to the threshold and quote a
   // separate measurement three times that; with 1.5·10⁻¹¹ the calculator is 1.8 times too high instead.
@@ -818,7 +818,7 @@ test("beat length: Wu et al., Sensors 20, 4772 (2020), 4.74 mm from two Bragg pe
   near(run("/fiber-optics/birefringence-fiber", { ellipticity: 1, stressB: B * 1e4, wavelength }).beatLength, 4.74, 0.005, "mm");
 });
 
-test("fibre gyroscope: Jaroszewicz et al., Sensors 19, 2699 (2019), measured noise against shot and source noise", () => {
+test("fibre gyroscope: Jaroszewicz et al., Sensors 19, 2699 (2019), measured noise against shot and source noise (not counted as a comparison)", () => {
   // doi 10.3390/s19122699, Table 1 (optical table): 8.66·10⁻⁸ and 2.45·10⁻⁸ rad/√s with 5 km of fibre in a loop of 0.1075 m radius,
   // 1313.1 nm, 37.9 nm wide, 10 mW, losses of 24.68 and 19.02 dB.
   const arw = (losses: number, sourceNoise: string) => (run("/fiber-optics/fiber-gyroscope", {
@@ -830,7 +830,7 @@ test("fibre gyroscope: Jaroszewicz et al., Sensors 19, 2699 (2019), measured noi
   near(2.45e-8 / arw(19.02, "broadband"), 1.52, 0.01, "measured/calculated with source noise, second unit");
 });
 
-test("source noise of a fibre gyroscope: Miranda et al., Sensors 23, 4442 (2023), Table 2, 8.09 µ°/√h; 8.28 here", () => {
+test("source noise of a fibre gyroscope: Miranda et al., Sensors 23, 4442 (2023), Table 2, 8.09 µ°/√h; 8.28 here (not counted as a comparison)", () => {
   // doi 10.3390/s23094442. 4920 m on a radius of 115 mm, 1544 nm, 52 nm wide; 0.15 of the noise amplitude is left after an amplifier.
   // They modulate with a sine of depth 2.53, not at ±π/2: noise² ∝ 4⟨I² sin²⟩ and signal 2⟨I' sin⟩, with I = (1 + cos(φ sin t))/2.
   const r = run("/fiber-optics/fiber-gyroscope", {
@@ -864,7 +864,7 @@ test("FRAP in cells: Kang et al., Traffic 13, 1589 (2012), Table 4: the nominal 
   }
 });
 
-test("evanescent depth: Fish, Curr. Protoc. 2, e517 (2022), 82.78 and 107.72 nm calculated; beads show twice the depth", () => {
+test("evanescent depth: Fish, Curr. Protoc. 2, e517 (2022), 82.78 and 107.72 nm calculated; beads show twice the depth (not counted as a comparison)", () => {
   // doi 10.1002/cpz1.517. 68.1°, indices 1.52 and 1.33, 488 and 635 nm. At 68.2° beads of 1 µm gave 164 nm against 82.3 nm calculated.
   const depth = (wavelength: number, theta: number) => run("/imaging/tirf", { na: 1.45, n1: 1.52, n2: 1.33, wavelength, theta }).depth;
   near(depth(488, 68.1), 82.78, 0.005, "nm, 488 nm");
@@ -872,7 +872,7 @@ test("evanescent depth: Fish, Curr. Protoc. 2, e517 (2022), 82.78 and 107.72 nm 
   near(164 / depth(488, 68.2), 2, 0.02, "measured/calculated");
 });
 
-test("light sheet: Panier et al., Front. Neural Circuits 7, 65 (2013), 2.3 µm at the waist and 7 µm at 80 µm from it", () => {
+test("light sheet: Panier et al., Front. Neural Circuits 7, 65 (2013), 2.3 µm at the waist and 7 µm at 80 µm from it (not counted as a comparison)", () => {
   // doi 10.3389/fncir.2013.00065. Measured on beads in agarose gel (index of water), 488 nm. The aperture is set to give the 2.3 µm.
   const r = run("/imaging/light-sheet", { naIll: 0.0795, wavelength: 488, n: 1.33 });
   near(r.sheetFwhm, 2.3, 0.005, "µm at the waist");
@@ -884,7 +884,7 @@ test("silicon at 633 nm: Geist et al., J. Res. NIST 95, 549 (1990), k = 0.01564 
   near(run("/spectroscopy/penetration-depth", { wavelengthNm: 633, refractiveIndexN: 3.88, extinctionCoeffK: 0.01564 }).alpha, 3105, 0.5, "per cm");
 });
 
-test("three-photon spot: two microscopes at 1300 nm measure an axial width 1.36 and 1.39 times the calculated one", () => {
+test("three-photon spot: two microscopes at 1300 nm measure an axial width 1.36 and 1.39 times the calculated one (not counted as a comparison)", () => {
   // doi 10.1038/s41467-018-08179-6: effective aperture 1.02, 20 beads of 100 nm: 0.45 ± 0.05 µm and 1.9 ± 0.2 µm.
   const beads = run("/imaging/three-photon-microscopy", { wavelength: 1300, na: 1.02 });
   near(450 / beads.lateral3, 1.13, 0.005, "measured/calculated, lateral");
@@ -893,7 +893,7 @@ test("three-photon spot: two microscopes at 1300 nm measure an axial width 1.36 
   near(1.8 / run("/imaging/three-photon-microscopy", { wavelength: 1300, na: 1.05 }).axial3, 1.39, 0.005, "measured/calculated, axial, 1.05");
 });
 
-test("Bragg grating sensor at 1550 nm: 11.9 (± 5 %) and about 10 pm/K measured, 9.56 here; 1.21 pm/µε calculated, 1.24 here", () => {
+test("Bragg grating sensor at 1550 nm: 11.9 (± 5 %) and about 10 pm/K measured, 9.56 here; 1.21 pm/µε calculated, 1.24 here (not counted as a comparison)", () => {
   // doi 10.3390/s17020251 (bare fibre in an oven to 250 °C, and the strain value) and doi 10.3390/s17020374 (in a metal jacket).
   const r = run("/fiber-optics/fiber-optic-sensor", { wavelength: 1550 });
   near(r.fbgTempSens, 9.56, 0.005, "pm/K");
@@ -901,7 +901,7 @@ test("Bragg grating sensor at 1550 nm: 11.9 (± 5 %) and about 10 pm/K measured,
   near(r.fbgStrainSens, 1.21, 0.03, "pm/µε");
 });
 
-test("self-phase modulation: GeSbS waveguide, Sci. Rep. 6, 39234 (2016), 1.5π at about 83 W; 1.85π here", () => {
+test("self-phase modulation: GeSbS waveguide, Sci. Rep. 6, 39234 (2016), 1.5π at about 83 W; 1.85π here (not counted as a comparison)", () => {
   // doi 10.1038/srep39234. 1.55 µm, 1.8 ps, n₂ = 3.71·10⁻¹⁸ m²/W, mode area 2.15 µm², "around 10 mm" long; the phase is read from the
   // number of peaks. The page's on-axis intensity 2P/(πw²) equals P/A for πw² = 2A. A Gaussian pulse has P₀ = 0.9394 E/τ.
   const phase = (peakW: number) => run("/wave-optics/self-phase-modulation", {
@@ -934,7 +934,7 @@ test("UV lidar: Sensors 23, 8262 (2023), 250 µJ at 20 kHz allowed from 240, 85 
   }
 });
 
-test("dark current of a CMOS sensor: Sensors 23, 9109 (2023), 15.31 e⁻/s at 0 °C and 247.95 at 50 °C: it doubles every 12.4 K", () => {
+test("dark current of a CMOS sensor: Sensors 23, 9109 (2023), 15.31 e⁻/s at 0 °C and 247.95 at 50 °C: it doubles every 12.4 K (not counted as a comparison)", () => {
   // doi 10.3390/s23229109. The page gives 8.3 K for generation current in silicon and 4.2 K for diffusion current. The paper's fits:
   // 0.11 per K (6.3 K) for diffusion, dominant when warm, and 0.017 per K (41 K) below 30 °C.
   const doubling = 50 / Math.log2(247.95 / 15.31);
@@ -958,7 +958,7 @@ test("harmonic cutoff in argon: Sci. Adv. 8, eadd7482 (2022), about 129 eV at 36
   near(run("/wave-optics/attosecond-pulse", { wavelength: 1030, duration: 9, intensity: 3.6e14 }).cutoff, 129, 0.5, "eV");
 });
 
-test("expansion microscopy: 65 nm at 4 times, and 25.2 nm measured at 9.5 times (EMBO Rep. 19, e45836, 2018); 31.9 here", () => {
+test("expansion microscopy: 65 nm at 4 times, and 25.2 nm measured at 9.5 times (EMBO Rep. 19, e45836, 2018); 31.9 here (not counted as a comparison)", () => {
   // doi 10.15252/embr.201845836, membranes of 653 peroxisomes; antibodies of 10 to 15 nm. Its simulation with randomly turned
   // antibodies gives 22.8 nm. The page's label term is the full displacement, so it is the cautious one.
   const at = (magnification: number) => run("/imaging/expansion-microscopy", { magnification, originalRes: 250, probeSize: 10, labelLinkerLen: 15 });
@@ -987,7 +987,7 @@ test("beam wander on the same uplink: Sci. Rep. 14 (2024), 8.4757 µrad costs 2.
   near(r.pointingLoss, 2.0726, 0.006, "dB");
 });
 
-test("fibre parametric amplifier: Laser Photonics Rev. 9, 50 (2015), 20 dB on-off gain; 22.1 here", () => {
+test("fibre parametric amplifier: Laser Photonics Rev. 9, 50 (2015), 20 dB on-off gain; 22.1 here (not counted as a comparison)", () => {
   // doi 10.1002/lpor.201400087. 500 m, γ = 10.7 /(W·km), 0.7 dB/km, 28 dBm at the fibre input. The page's gain is net of the loss.
   const n2 = 2.6;
   const coreArea = (2 * Math.PI * n2 * 1e-20) / (1560e-9 * 10.7e-3) * 1e12;
@@ -1018,7 +1018,7 @@ test("tilted infrared filters: Pidgeon & Smith 1964, two filters near 15 µm mea
   near(shift(3.4, 36), 1.53, 0.005, "% (b) at 36°, here");
 });
 
-test("grating spectrometer: Sci. Rep. 9 (2019), 0.012 nm per pixel; mercury lines measured 0.034 to 0.035 nm wide", () => {
+test("grating spectrometer: Sci. Rep. 9 (2019), 0.012 nm per pixel; mercury lines measured 0.034 to 0.035 nm wide (not counted as a comparison)", () => {
   // doi 10.1038/s41598-019-46792-7. 1800 lines/mm, 500 mm, 11 µm pixels, 10 µm slit. The paper takes cos θ = 1. The lines cover
   // three pixels, which the page does not model: it gives the image of the slit.
   const at = (slitWidth: number) => run("/spectroscopy/spectral-resolution", { grooveDensity: 1800, focalLength: 500, slitWidth, gratingWL: 404.654, centralAngle: 0 });
@@ -1035,7 +1035,7 @@ test("two-photon spot: Opt. Express 18, 13720 (2010), 0.375 µm in theory, 0.55 
   near(r.axial, 1.87, 0.01, "µm deep");
 });
 
-test("single dye molecules: J. Cell Biol. 222 (2023), 38 ± 1.7 nm at 34 photons and 20 ± 0.7 nm at about 100; 41.6 and 23.7 here", () => {
+test("single dye molecules: J. Cell Biol. 222 (2023), 38 ± 1.7 nm at 34 photons and 20 ± 0.7 nm at about 100; 41.6 and 23.7 here (not counted as a comparison)", () => {
   // doi 10.1083/jcb.202110160. Cy3 on glass, spot σ 123 nm, 55.1 nm pixels, background 0.035 and 0.038 photons per pixel. The camera has an
   // image intensifier with an excess noise factor of 1.2 to 1.4; the page's EMCCD setting is √2.
   const at = (photons: number, background: number) => run("/imaging/palm-storm", {
@@ -1057,7 +1057,7 @@ test("seven coupled cores: Sci. Rep. 11 (2021), fringes 13.9, 13.6 and 12.3 nm a
   near(spacing(0.105), 11.0, 0.05, "nm, 10.5 cm");
 });
 
-test("range of a wavefront sensor: Light Sci. Appl. (2026), 0.0142 rad; 0.0100 here", () => {
+test("range of a wavefront sensor: Light Sci. Appl. (2026), 0.0142 rad; 0.0100 here (not counted as a comparison)", () => {
   // doi 10.1038/s41377-026-02273-x. Lenslets 150 µm apart, sensor 5.28 mm behind them. The paper lets the centre of the spot
   // reach the edge of its cell; the page keeps the whole spot inside. The wavelength is not printed: 632.8 nm.
   const r = run("/imaging/shack-hartmann", { lensletPitchUm: 150, lensletFocalMm: 5.28, detectorPixelUm: 5.86, wavelengthNm: 632.8 });
@@ -1094,7 +1094,7 @@ test("laboratory with 250 mW at 693 nm: Nebraska guide, pp. 7-10, 111.58 m and a
   near(r.od, 2.4, 0.05, "OD");
 });
 
-test("third-harmonic images of a 150 nm gold bead: Biomed. Opt. Express (2024), 0.5 × 1.7 µm and 0.6 × 2.3 µm; 0.41 × 1.47 and 0.45 × 1.90 here", () => {
+test("third-harmonic images of a 150 nm gold bead: Biomed. Opt. Express (2024), 0.5 × 1.7 µm and 0.6 × 2.3 µm; 0.41 × 1.47 and 0.45 × 1.90 here (not counted as a comparison)", () => {
   // doi 10.1364/BOE.527357. 1300 nm in water, effective NA about 1.0 and 0.9. The bead's size is in the measured widths.
   const at = (na: number) => run("/imaging/third-harmonic-microscopy", { wavelength: 1300, na, refractiveIndex: 1.33 });
   near(at(1).thgLateral, 406, 0.5, "nm wide, NA 1.0");
@@ -1132,7 +1132,7 @@ test("sharpness at the Nyquist frequency: Ultramicroscopy 109, 1126 (2009), 63.7
   near(at(8.1 / 25), 49, 0.5, "%");
 });
 
-test("gold wire grid at 3.5 µm: Nanoscale Adv. (2023), 0.91 % of the blocked light and a ratio of 90; 0.90 % and 111 here", () => {
+test("gold wire grid at 3.5 µm: Nanoscale Adv. (2023), 0.91 % of the blocked light and a ratio of 90; 0.90 % and 111 here (not counted as a comparison)", () => {
   // doi 10.1039/d2na00679k. Strips 200 nm wide and 50 nm thick every 400 nm, on sapphire. The page has no substrate: the
   // paper simulates 17 for the strips straight on sapphire and 158 with 650 nm of silica in between.
   const r = run("/polarization/wire-grid", { wavelength: 3.5, wireSpacing: 0.4, stripWidth: 0.2, stripThickness: 0.05 });
@@ -1203,7 +1203,7 @@ test("lowest electron density for local equilibrium: RSC Adv. 10, 39553 (2020), 
   near(run("/spectroscopy/libs-analysis", { temperature: 10000, deltaE: 3.82 }).mcWhirterLimit, 8.92e15, 0.005e15, "cm⁻³");
 });
 
-test("Fourier spectrometer with 860 µm of path difference: Sensors 16, 1611 (2016), 0.33 nm at 531.9 nm, 0.55 nm measured", () => {
+test("Fourier spectrometer with 860 µm of path difference: Sensors 16, 1611 (2016), 0.33 nm at 531.9 nm, 0.55 nm measured (not counted as a comparison)", () => {
   // doi 10.3390/s16101611. The paper puts the measured 19.4 cm⁻¹ down to mirror tilt, vibration and noise.
   const r = run("/spectroscopy/michelson-interferometer", { wavelength: 0.5319, maxOPD: 860 });
   near(r.resolution, 11.63, 0.005, "cm⁻¹");
@@ -1506,7 +1506,7 @@ test("dispersion on a camera behind 1800 lines/mm and 750 mm: Tu et al. 2021, 0.
   near(at(478.35).incidence, 25.5, 0.005, "°");
 });
 
-test("gain of a microchannel plate at 600 and 1000 V: Wu et al., DOE/NV/25946--400, 77 and 1.2e4 simulated", () => {
+test("gain of a microchannel plate at 600 and 1000 V: Wu et al., DOE/NV/25946--400, 77 and 1.2e4 simulated (not counted as a comparison)", () => {
   // 10 µm channels, 0.46 mm long; their simulation, started with three electrons, is fitted to measured sensitivities.
   // With the usual A = 0.2 and V₀ = 1 eV the page gives 42 and 715. A alone cannot repair both: the slope with voltage needs V₀ too.
   const gain = (appliedVoltage: number, fit = {}) =>
@@ -1573,7 +1573,7 @@ test("half-pitch resolution of Fourier ptychography at NA 0.4 + 0.93 and 0.4 + 1
   }
 });
 
-test("bandwidth of a 40 mm fibre Bragg grating with a 37.7 dB dip: Chen et al. 2022, 92 pm measured", () => {
+test("bandwidth of a 40 mm fibre Bragg grating with a 37.7 dB dip: Chen et al. 2022, 92 pm measured (not counted as a comparison)", () => {
   // The index modulation is not printed. It follows from the depth of the dip, T = 1/cosh²(κL). The page gives 75 pm, 19 % less.
   const L = 0.04, wavelength = 1549.2e-9;
   const kappaL = Math.acosh(10 ** (37.7 / 20));
@@ -1583,7 +1583,7 @@ test("bandwidth of a 40 mm fibre Bragg grating with a 37.7 dB dip: Chen et al. 2
   near(r.period, 535, 0.01, "nm");
   near(-10 * Math.log10(1 - r.peak / 100), 37.7, 0.05, "dB");
   near(r.fwhm, 0.0747, 0.0005, "nm");
-  near(r.fwhm, 0.092, 0.018, "nm");
+  near(0.092 / r.fwhm, 1.23, 0.01, "measured/calculated");
 });
 
 test("reflection of a flat fibre end in air: Wei et al. 2024, 3.5 % or −14.5 dB; Du et al. 2026, 3.3 to 3.5 %", () => {
@@ -1597,7 +1597,7 @@ test("splice of a 2.34 µm mode to a 10 µm mode at 1550 nm: Chen et al. 2025, 7
   near(run("/fiber-optics/coupling-efficiency", { sourceNa: 1.55 / (Math.PI * 1.17), mfd: 10, wavelength: 1550 }).lossDb, 7.06, 0.005, "dB");
 });
 
-test("Raman enhancement at a silver sphere of 15.5 nm radius: Mueller and Reich 2019, 2×10⁴ with a measured resonance width", () => {
+test("Raman enhancement at a silver sphere of 15.5 nm radius: Mueller and Reich 2019, 2×10⁴ with a measured resonance width (not counted as a comparison)", () => {
   // Medium 2.31, Raman shift 0.3 eV. The page uses bulk silver, so its resonance is sharper and its maximum 13 times higher.
   let max = 0;
   for (let laserWavelength = 395; laserWavelength <= 440; laserWavelength++)
@@ -1663,7 +1663,7 @@ test("noise of an image sensor at 30 000 charges: Lalanne et al. 2018, 325 or 39
   near(run("/detectors/uniformity", { ...input, dsnu: 515, prnuPercent: 1.5 }).snrDb, 32, 0.3, "dB");
 });
 
-test("gain of a silicon avalanche photodiode from −20 to 60 °C: Alimenti et al. 2024, measured at a fixed 382.3 V", () => {
+test("gain of a silicon avalanche photodiode from −20 to 60 °C: Alimenti et al. 2024, measured at a fixed 382.3 V (not counted as a comparison)", () => {
   // Their fit to the measured gains, eq. (2). At 25 °C it gives 54.5; the certificate of their reference diode says 50 ± 1.
   const c = 0.0367, d = -0.0265;
   const measured = (T: number) => 16.2 + 6.0e-5 * Math.exp(c * 382.3 + d * T);
@@ -1716,7 +1716,7 @@ function ratios(pairs: [number, number][], lo: number, hi: number, label: string
   near(Math.max(...r), hi, 0.03 * hi, `${label}, highest ratio`);
 }
 
-test("bend loss of SMF-28 and of a 25 µm core: Schermer and Cole 2007, Figs. 7 and 8, measured", () => {
+test("bend loss of SMF-28 and of a 25 µm core: Schermer and Cole 2007, Figs. 7 and 8, measured (not counted as a comparison)", () => {
   // Core radius 4.1 µm, NA 0.117 (p. 902 and Appendix B). Bend radius in mm, dB/m read from the plot to about 5 %.
   const smf: [number, [number, number][]][] = [
     [1320, [[5, 275], [7.5, 13.2], [8.73, 3.53], [10, 2.62], [11.24, 0.25]]],
@@ -1754,7 +1754,7 @@ test("mode-field diameter of SMF-28: Schermer and Cole 2007, Table I, for three 
   }
 });
 
-test("fused bundles of 3 to 19 pump fibres: Kosterin et al. 2004, pp. 3894 and 3898", () => {
+test("fused bundles of 3 to 19 pump fibres: Kosterin et al. 2004, pp. 3894 and 3898 (not counted as a comparison)", () => {
   // 105/125 µm fibres of NA 0.22 into a 105 µm core. Printed taper ratios R, waist over bundle.
   const bundle = (numPumpPorts: number) =>
     run("/fiber-optics/pump-combiner", { numPumpPorts, pumpCore: 105, pumpClad: 125, pumpNA: 0.22, outputDiameter: 105, outputNA: 0.22, signalPort: "no" });
@@ -1825,7 +1825,7 @@ test("erbium amplifier pumped at 1480 nm: Giles and Desurvire 1991, Table I, Fig
   }
 });
 
-test("visibility in dry snow: Rahm et al. 2021, Fig. 5, measured at 0.15 to 2.4 mm/h of water", () => {
+test("visibility in dry snow: Rahm et al. 2021, Fig. 5, measured at 0.15 to 2.4 mm/h of water (not counted as a comparison)", () => {
   // Precipitation in mm/h, visibility in km, and what the page gives for it.
   const rows: [number, number, number][] = [
     [0.151, 2.5, 41.5], [0.244, 1.55, 21.4], [0.351, 1.86, 12.9], [0.523, 1.77, 7.45], [0.673, 1.2, 5.26], [0.898, 2, 3.53], [1.8, 1.35, 1.35], [2.44, 1.145, 0.889],
@@ -1841,7 +1841,8 @@ test("heat mirror of 18 nm TiO₂, silver and TiO₂ on glass: Fan et al. 1974, 
   const coating = heatMirrorCoating(2.35, 18e-9, 18e-9, 18e-9);
   const pane = (nm: number) => paneResponse(coating, 1.53, nm * 1e-9);
   for (const [nm, T] of [[500, 84], [700, 45], [1000, 18], [2000, 3.5]]) near(100 * pane(nm).T, T, 2.5, `T at ${nm} nm, %`);
-  near(100 * pane(500).R, 6, 6.5, "R at 500 nm, %");
+  // Measured: 6 % at 500 nm, where the page gives twice that.
+  near(100 * pane(500).R, 12.2, 0.1, "R at 500 nm, %");
   near(100 * pane(1000).R, 80, 2.5, "R at 1000 nm, %");
   // 98 ± 1 % reflected at 10 µm.
   near(run("/thin-film/heat-mirror", { nD: 2.35, dOuter: 18, dAg: 18, dInner: 18, nSub: 1.53 }).emittance, 0.02, 0.01, "emittance");
@@ -1873,7 +1874,7 @@ test("STED resolution against the depletion intensity: Harke et al. 2008, Fig. 3
   for (const [factor, nm] of [[3, 129], [6, 111], [12.5, 82], [18.5, 65], [31, 49], [98, 28], [142, 25]]) near(width(factor), nm, 0.22 * nm, `factor ${factor}, nm`);
 });
 
-test("transit-time bandwidth of GaInAs photodiodes: Bowers and Burrus 1987, Fig. 17 and pp. 1340 and 1348, measured", () => {
+test("transit-time bandwidth of GaInAs photodiodes: Bowers and Burrus 1987, Fig. 17 and pp. 1340 and 1348, measured (not counted as a comparison)", () => {
   // Hole velocity 4.8e4 m/s, relative permittivity 14.1. The page takes the depletion width from the capacitance per area.
   const transit = (micrometres: number) => run("/detectors/photodiode-speed", {
     epsR: 14.1, capacitanceDensity: (8.8541878128 * 14.1) / micrometres, velocity: 4.8e4, wavelength: 1300, absorptionDepth: 1 / 1.16, diffusionLength: 0,
@@ -1918,14 +1919,14 @@ test("cold mirror and infrared blocking filter of one stack: Macleod 2010, Fig. 
   near(hot.minTransmittance, 92, 2, "short-pass, lowest T, %");
 });
 
-test("band-pass filter of two edge filters: Macleod 2010, Table 8.1 and Fig. 8.2", () => {
+test("band-pass filter of two edge filters: Macleod 2010, Table 8.1 and Fig. 8.2 (not counted as a comparison)", () => {
   // 4 periods each of 2.30 and 1.38. Layers of 67.9° and 110.8° at 546 nm are quarter waves at 412 and 672 nm; zone edges drawn at 490 and 580 nm.
   const filter = run("/thin-film/wide-bandpass", { nH: 2.3, nL: 1.38, cutOn: 490, cutOff: 580, pairs: 4 });
   near(filter.frontLambda0, (546 * 67.9) / 90, 2, "long-pass, nm");
   near(filter.backLambda0, (546 * 110.8) / 90, 2, "short-pass, nm");
-  // R = 50 % read at 482 and 565 nm, with both stacks on one face. The page puts them on two faces and takes half the peak.
-  near(filter.passbandShort, 482, 16, "short side, nm");
-  near(filter.passbandLong, 565, 12, "long side, nm");
+  // R = 50 % read at 482 and 565 nm, with both stacks on one face. The page puts them on two faces and takes half the peak: 24 nm narrower.
+  near(filter.passbandShort, 496.3, 0.1, "short side, nm");
+  near(filter.passbandLong, 554.9, 0.1, "long side, nm");
 });
 
 test("51-layer stack at normal incidence and at 40°: Macleod 2010, p. 293, Figs. 7.29 and 7.30", () => {
@@ -2040,7 +2041,7 @@ test("Q-switched Nd:YAG laser: Koechner 2006, p. 492, worked example", () => {
   near(laser.pulseWidthFwhm / 11, 0.84, 0.02, "FWHM over the estimate");
 });
 
-test("diode-pumped Nd:YAG rods: Koechner 2006, pp. 139–147, measured", () => {
+test("diode-pumped Nd:YAG rods: Koechner 2006, pp. 139–147, measured (not counted as a comparison)", () => {
   // 20 mm rod, pumped area 0.07 cm², 50 cm mirror and flat 90 % coupler 12 cm apart, round-trip loss 1.5 %, 200 µs pulses, Table 3.1.
   const rod = (mJ: number) => run("/wave-optics/solid-state-laser-resonator", {
     crystalLength: 20, crystalDiameter: 20 * Math.sqrt(0.07 / Math.PI), pump: mJ / 0.2, etaP: 0.99 * 0.91 * 0.95 * 0.95,
@@ -2049,9 +2050,15 @@ test("diode-pumped Nd:YAG rods: Koechner 2006, pp. 139–147, measured", () => {
   near(rod(50).slopeEfficiency, 54, 0.5, "slope, %. The book fitted its beam overlap to it");
   near(rod(50).smallSignalGain, 15e-3 * 50, 0.02, "g₀l, eq. (3.88)");
   // Threshold 5.8 mJ measured. The page assumes a steady state, so its output is about 1 mJ high throughout. Points read from Fig. 3.24.
-  near(rod(50).thresholdPump * 0.2, 5.8, 2, "threshold, mJ");
-  for (const [mJ, out] of [[8.9, 2.1], [17.8, 6.3], [26.3, 11], [34.6, 15.3], [43.8, 20.6], [48.3, 23.1], [53, 25.6]])
-    near(rod(mJ).outputPower * 0.2, out, 1.4, `output at ${mJ} mJ, mJ`);
+  near(rod(50).thresholdPump * 0.2, 3.96, 0.01, "threshold, mJ");
+  // Pumped with, measured output and output here, mJ.
+  const rows: [number, number, number][] = [
+    [8.9, 2.1, 2.67], [17.8, 6.3, 7.48], [26.3, 11, 12.08], [34.6, 15.3, 16.56], [43.8, 20.6, 21.54], [48.3, 23.1, 23.97], [53, 25.6, 26.51],
+  ];
+  for (const [mJ, measured, site] of rows) {
+    near(rod(mJ).outputPower * 0.2, site, 0.01, `output at ${mJ} mJ, mJ`);
+    assert.ok(site > measured, `${mJ} mJ: above the measured output`);
+  }
 });
 
 test("Yb:YAG thin-disk laser, not counted as a comparison: 9 to 32 % more than measured by Jo et al. 2026, arXiv:2606.21798", () => {
@@ -2658,7 +2665,7 @@ test("étalon against grating: Jacquinot 1954, J. Opt. Soc. Am. 44, 761, p. 764"
   }
 });
 
-test("heating of laser eyewear: HEW Publication (FDA) 79-8086 (1979), pp. 15-16 and Appendix G-2, measured", () => {
+test("heating of laser eyewear: HEW Publication (FDA) 79-8086 (1979), pp. 15-16 and Appendix G-2, measured (not counted as a comparison)", () => {
   // First visible damage after 1 s at 514.5 nm, beam 1.8 mm at 1/e²: six plastic samples at 6 to 18 W/cm², six glass ones at 122 to 287 W/cm².
   // The plastics are not named and the thickness is not given, so only the range is checked, for 2 and 3 mm.
   const atTransition = (material: string, deposition: string, thickness: number) => {
@@ -2807,23 +2814,25 @@ test("boxcar gate: the optimum width for a Gaussian in white noise", () => {
   near((gated.gateSignal * best.optimalGate) / (sigma * Math.sqrt(2 * Math.PI)), 0.84, 0.005, "share of the pulse");
 });
 
-test("silicon photodiode: capacitance of a 10 × 10 mm diode depleted over 0.3 mm", () => {
+test("silicon photodiode: capacitance of a 10 × 10 mm diode depleted over 0.3 mm (not counted as a comparison)", () => {
   // Hamamatsu, Si PIN photodiodes S3590 series, data sheet KPIN1052E12 (Jul. 2023), p. 1: area 10 × 10 mm, depletion
   // layer 0.3 mm, terminal capacitance 40 pF at 70 V and 1 MHz, 25 °C. The page gives the junction alone, 35.1 pF:
   // the terminal value also holds the edge of the junction and the package.
   const diode = run("/detectors/silicon-photodiode", { temperature: 298.15, depletionWidth: 300, area: 100 });
-  near(diode.capacitance, 40, 5, "capacitance, pF");
-  assert.ok(diode.capacitance < 40, "the junction alone is below the terminal value");
+  near(diode.capacitance, 35.1, 0.05, "capacitance, pF");
+  near(diode.capacitance / 40, 0.88, 0.005, "junction/terminals");
 });
 
-test("silicon and InGaAs: responsivity and dark current of two catalogue photodiodes at 25 °C", () => {
-  // The page has one fixed structure for each material, so typical catalogue values are met to within 20 %, not better.
+test("silicon and InGaAs: responsivity and dark current of two catalogue photodiodes at 25 °C (not counted as a comparison)", () => {
+  // The page has one fixed structure for each material, so it is up to 18 % away from typical catalogue values.
   const at = (wavelength: number, area: number) =>
     run("/detectors/si-vs-ingaas", { wavelength, area, temperature: 298.15 });
   // Hamamatsu, Si PIN photodiodes S1223 series, data sheet KPIN1050E02 (Feb. 2013), p. 1: S1223, 6.6 mm².
-  // Here 0.506, 0.591, 0.613 and 0.495 A/W.
-  for (const [nm, published] of [[660, 0.45], [780, 0.52], [830, 0.54], [960, 0.6]]) {
-    near(at(nm, 6.6).siResponsivity, published, 0.2 * published, `Si at ${nm} nm, A/W`);
+  // Wavelength in nm, typical value and value here, A/W.
+  const silicon: [number, number, number][] = [[660, 0.45, 0.506], [780, 0.52, 0.591], [830, 0.54, 0.613], [960, 0.6, 0.495]];
+  for (const [nm, published, site] of silicon) {
+    near(at(nm, 6.6).siResponsivity, site, 0.001, `Si at ${nm} nm, A/W`);
+    assert.ok(Math.abs(site / published - 1) > 0.12 && Math.abs(site / published - 1) < 0.18, `Si at ${nm} nm, difference`);
   }
   // Dark current 0.1 nA typical and 10 nA at most, at 20 V. Here 0.18 nA.
   const si = at(960, 6.6).siDark * 1e9;
@@ -2831,19 +2840,19 @@ test("silicon and InGaAs: responsivity and dark current of two catalogue photodi
   // Hamamatsu, InGaAs PIN photodiodes G12180 series, data sheet KIRD1121E11 (Feb. 2024), p. 2: G12180-010A, 1 mm across.
   // Typical 0.9 A/W at 1.3 µm and 1.1 A/W at 1.55 µm. Here 0.991 and 1.021 A/W.
   const area = Math.PI / 4;
-  near(at(1300, area).ingaasResponsivity, 0.9, 0.1, "InGaAs at 1300 nm, A/W");
-  near(at(1550, area).ingaasResponsivity, 1.1, 0.1, "InGaAs at 1550 nm, A/W");
+  near(at(1300, area).ingaasResponsivity, 0.991, 0.001, "InGaAs at 1300 nm, A/W");
+  near(at(1550, area).ingaasResponsivity, 1.021, 0.001, "InGaAs at 1550 nm, A/W");
   // Dark current 0.8 nA typical and 4 nA at most, at 5 V. Here 2.1 nA.
   const ingaas = at(1550, area).ingaasDark * 1e9;
   assert.ok(ingaas > 0.8 && ingaas < 4, `InGaAs dark current ${ingaas} nA`);
 });
 
-test("channel photomultiplier: dark current from the dark count rate and the gain", () => {
+test("channel photomultiplier: dark current from the dark count rate and the gain (not counted as a comparison)", () => {
   // PerkinElmer Optoelectronics, Channel Photomultiplier, DS-291 Rev A (2001), p. 3: a bialkali cathode has typically
   // 10 dark counts per second, and 20 pA of dark current at a gain of 10⁷. Here 16.0 pA.
   // Page 2 also gives 3 pA at a gain of 10⁶, without naming the cathode, so that one is not compared.
   const tube = run("/detectors/channel-photomultiplier", { darkCountRate: 10, channelGain: 1e7 });
-  near(tube.darkCurrent * 1e12, 20, 5, "dark current, pA");
+  near(tube.darkCurrent * 1e12, 16.02, 0.01, "dark current, pA");
 });
 
 test("dye laser resonator: stability range and waist of two published cavities", () => {

@@ -529,7 +529,7 @@ export const imaging: CalculatorEntry[] = [
     description: "Gaussian light sheet thickness, Rayleigh range and field of view, and the effective axial resolution of LSFM/SPIM.",
     keywords: ["Light Sheet Microscopy Design", "Light Sheet Thickness", "Selective Plane Illumination"],
     tier: "textbook",
-    modelNote: "Paraxial Gaussian sheet from a cylindrical lens (NA_ill ≤ 0.3, the 1/e² half-angle). The effective axial FWHM combines the sheet and the scalar detection PSF as Gaussians; Bessel and lattice sheets are not modelled.",
+    modelNote: "Paraxial Gaussian sheet from a cylindrical lens (NA_ill ≤ 0.3, the 1/e² half-angle). The effective axial FWHM combines the sheet and the scalar detection PSF as Gaussians; Bessel and lattice sheets are not modelled. Scattering and aberrations are left out: a sheet of 2.3 µm was measured 7 µm thick at 80 µm from the waist, against 6.1 µm here (Panier et al. 2013).",
     references: [
       {
         citation: "Engelbrecht C. J., Stelzer E. H. K. (2006). Resolution enhancement in a light-sheet-based microscope (SPIM). Opt. Lett. 31, 1477–1479. Axial resolution of sheet × detection PSF.",
@@ -707,7 +707,7 @@ export const imaging: CalculatorEntry[] = [
     description: "Localization precision from photons, background and pixel size, and resolution with label density, for single-molecule localization microscopy (PALM/STORM).",
     lede: "Localization precision from photons, background and pixel size, and effective resolution with label density, for single-molecule localization microscopy (PALM/STORM).",
     tier: "textbook",
-    modelNote: "Gaussian fit to the PSF (σ = 0.21 λ/NA), with Mortensen's pixelation and background terms, one localization per label, and the effective resolution as the localization FWHM and the Nyquist term in quadrature. Lateral precision only; drift, label size, repeated blinking and sCMOS read noise are not included.",
+    modelNote: "Gaussian fit to the PSF (σ = 0.21 λ/NA), with Mortensen's pixelation and background terms, one localization per label, and the effective resolution as the localization FWHM and the Nyquist term in quadrature. Lateral precision only; drift, label size, repeated blinking and sCMOS read noise are not included. The EMCCD excess noise factor is fixed at √2. With an intensified camera (factor 1.2 to 1.4) 38 nm was measured at 34 photons and 20 nm at about 100, against 41.6 and 23.7 nm here (doi 10.1083/jcb.202110160).",
     references: [
       {
         citation: "Mortensen K. I., Churchman L. S., Spudich J. A., Flyvbjerg H. (2010). Optimized localization analysis for single-molecule tracking and super-resolution microscopy. Nat. Methods 7, 377–381. Precision of maximum-likelihood (eq. 5) and least-squares (eq. 6) Gaussian fits; EMCCD excess noise doubles the variance.",
@@ -1202,7 +1202,7 @@ export const imaging: CalculatorEntry[] = [
     description: "THG wavelength, focal intensity and source size, and signal scaling with power and depth, for label-free interface imaging.",
     keywords: ["Third Harmonic Generation (THG)"],
     tier: "textbook",
-    modelNote: "Focal size from Zipfel's Gaussian fit (I³ source). The signal is not predicted: in a homogeneous medium the Gouy phase cancels THG, so it appears only at interfaces, and the charts show scaling only. An interface responds over ≈ the confocal parameter (Barad 1997), wider than the I³ source.",
+    modelNote: "Focal size from Zipfel's Gaussian fit (I³ source). The signal is not predicted: in a homogeneous medium the Gouy phase cancels THG, so it appears only at interfaces, and the charts show scaling only. An interface responds over ≈ the confocal parameter (Barad 1997), wider than the I³ source. A 150 nm gold bead at 1300 nm and NA 1.0 was measured 0.5 × 1.7 µm, against 0.41 × 1.47 µm here (doi 10.1364/BOE.527357).",
     references: [
       {
         citation: "Zipfel W. R., Williams R. M., Webb W. W. (2003). Nonlinear magic: multiphoton microscopy in the biosciences. Nat. Biotechnol. 21, 1369–1377. Gaussian fit to the squared illumination PSF. Fig. 4c (p. 1372); eq. (2), p. 1371.",

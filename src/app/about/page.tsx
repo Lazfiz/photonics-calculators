@@ -109,11 +109,12 @@ export default function AboutPage() {
               All {testStats.tests} tests must pass before any change is merged.
             </li>
             <li>
-              {compared} of the {comparable} calculators that can be compared with a published result have been:{" "}
+              {compared} of the {comparable} calculators that can be compared with a published result agree with one:{" "}
               {comparisons.measured} with a measurement and {comparisons.calculated} with a published calculation or
-              table. {comparisons.notCompared} have not been compared yet. The other {comparisons.definitions} only apply
-              a definition or convert units. One comparison covers one case, not the whole range of a page, and
-              where the two values differ the list gives both.{" "}
+              table. They agree within about 10 % or the error stated in the source, or the cause of a larger
+              difference is known. The remaining {comparisons.notCompared} have no such comparison; where a source
+              disagrees, the list gives both values. The other {comparisons.definitions} only apply a definition or
+              convert units. One comparison covers one case, not the whole range of a page.{" "}
               <a
                 href={`${REPO_URL}/blob/main/docs/published-comparisons.md`}
                 rel="noopener noreferrer"

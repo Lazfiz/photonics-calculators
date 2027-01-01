@@ -344,7 +344,7 @@ export const fiberOptics: CalculatorEntry[] = [
     title: "Fiber Bragg Grating Calculator",
     description: "Calculate the reflection spectrum, peak reflectance, FWHM and first-zero bandwidth of uniform, Gaussian-apodized and linearly chirped fiber Bragg gratings.",
     tier: "textbook",
-    modelNote: "Lossless coupled-mode theory, closed form for uniform gratings. Gaussian (FWHM L/2, ac only) and linear chirp (|chirp|·L ≤ 0.1λ_B) by transfer matrices. Phase n_eff for detuning and delay: no waveguide dispersion.",
+    modelNote: "Lossless coupled-mode theory, closed form for uniform gratings. Gaussian (FWHM L/2, ac only) and linear chirp (|chirp|·L ≤ 0.1λ_B) by transfer matrices. Phase n_eff for detuning and delay: no waveguide dispersion. A 40 mm grating with a 37.7 dB dip was measured 92 pm wide, against 75 pm here with the index modulation worked out from the dip (Chen et al. 2022).",
     references: [
       {
         citation: "Erdogan T. (1997). Fiber grating spectra. J. Lightwave Technol. 15, 1277. Coupled-mode reflectance (eq. 20), bandwidth, transfer matrices.",
