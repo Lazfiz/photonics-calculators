@@ -15,6 +15,7 @@ import {
   rcBandwidth,
   rcFilteredNoise,
   transitBandwidth,
+  twoCarrierBandwidth,
 } from "../src/physics/detectors/photodiode-rc";
 import { closedLoopMagnitude, singlePoleClosedLoop, tiaBandwidth, tiaFilteredNoise, tiaButterworthCf } from "../src/physics/detectors/tia";
 import { darkCurrentRatio, intrinsicDensityRatio } from "../src/physics/detectors/dark-current";
@@ -116,19 +117,32 @@ test("diffusion tail: Si 850 nm (α 534 cm⁻¹), W 10.54 µm, L 35 µm, D 36 cm
   assert.equal(diffusionBandwidth(alpha, lo, L, D), Infinity);
 });
 
-test("photodiode-speed defaults: total −3 dB of drift + diffusion × transit × RC at 1 mm² (13.47 MHz at 50 Ω)", () => {
+test("photodiode-speed defaults: total −3 dB of both drifting carriers, the substrate diffusion and the RC at 1 mm² (13.46 MHz at 50 Ω)", () => {
   // Page defaults: 850 nm Si (Green 2008 α = 53 399.7 m⁻¹), W = ε₀·11.9/(10 pF/mm²) = 10.5365 µm, L 35 µm, D 36 cm²/s.
   const alpha = siliconAbsorption(850e-9), W = depletionWidth(1e-5, 11.9), L = 35e-6, D = 36e-4;
   close(driftFraction(alpha, W, L), 0.536916, 1e-5);
   close(diffusionBandwidth(alpha, W, L, D), 13.5900e6, 1e-5);
-  // Independent check: a 0.0001-decade forward scan of the same product (session 187 probe, and the reviewer's own
-  // bisection) brackets the first 1/√2 crossing at 13.4745, 6.6333 and 1.3076 MHz for R_L = 50 Ω, 1 kΩ, 10 kΩ.
-  const fTransit = transitBandwidth(8.4e4, W);
-  for (const [R, f3] of [[50, 13.4745e6], [1000, 6.6336e6], [1e4, 1.30760e6]]) {
-    close(photodiodeBandwidth({ alpha, width: W, diffusionLength: L, diffusivity: D, fTransit, fRC: rcBandwidth(R, 10e-12) }), f3, 1e-4, `R ${R}`);
+  // Independent check: Simpson integration over W of the currents of electrons (1.05e5 m/s, back to the lit n side) and
+  // holes (8.4e4 m/s, across), plus the diffusing electrons as a sheet crossing W, with its own root search.
+  const carriers = { returnVelocity: 1.05e5, crossingVelocity: 8.4e4 };
+  const fTransit = twoCarrierBandwidth(alpha, W, 1.05e5, 8.4e4);
+  close(fTransit, 4.727289245e9, 1e-8);
+  for (const [R, f3] of [[50, 13.4604625e6], [1000, 6.63222947e6], [1e4, 1.30758133e6]]) {
+    close(photodiodeBandwidth({ alpha, width: W, diffusionLength: L, diffusivity: D, ...carriers, fRC: rcBandwidth(R, 10e-12) }), f3, 1e-7, `R ${R}`);
   }
-  // Without a substrate (L = 0) the product is the exact RC × transit response: 0.6828·f_RC at f_tr = f_RC.
-  close(photodiodeBandwidth({ alpha: 1, width: W, diffusionLength: 0, diffusivity: D, fTransit: 1, fRC: 1 }), 0.682756, 1e-5);
+  // Without a substrate (L = 0) and with f_RC = f_tr the exact response falls at 0.6773·f_tr, 4 % below the 1/√2 of the quadrature sum.
+  close(photodiodeBandwidth({ alpha, width: W, diffusionLength: 0, diffusivity: D, ...carriers, fRC: fTransit }) / fTransit, 0.677314779, 1e-7);
+});
+
+test("two-carrier transit limit: light through the other side, GaInAs, and the limits of uniform generation and of one sheet", () => {
+  // Same independent integration. Swapping the sides swaps which carrier has the long way.
+  const W = depletionWidth(1e-5, 11.9);
+  close(twoCarrierBandwidth(2e5, W, 1.05e5, 8.4e4), 4360687928.41, 1e-8);
+  close(twoCarrierBandwidth(2e5, W, 8.4e4, 1.05e5), 5080968964.05, 1e-8);
+  close(twoCarrierBandwidth(1.16e6, 2.7e-6, 6.5e4, 4.8e4), 9256183391.35, 1e-8);
+  // α → 0 with equal speeds: 0.5533·v/W. All light absorbed at the surface: one sheet crosses W, the root of sin x/x = 1/√2.
+  close(twoCarrierBandwidth(1, 1e-5, 1e5, 1e5), 0.5533e10, 1e-4);
+  close(twoCarrierBandwidth(1e10, 1e-5, 1e5, 1e5), transitBandwidth(1e5, 1e-5), 1e-4);
 });
 
 test("RC-filtered Johnson noise 4kTR·f_c·atan(B/f_c) tends to √(kT/C) = 20.35 µV (1 kΩ, 10 pF, 300 K)", () => {

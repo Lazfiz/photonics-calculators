@@ -632,10 +632,10 @@ export const detectors: CalculatorEntry[] = [
     title: "Photodiode Speed & Bandwidth",
     description: "RC, transit-time and diffusion-tail bandwidth, junction capacitance and thermal NEP vs photodiode area.",
     tier: "textbook",
-    modelNote: "RC limit with C ∝ area and the transit limit 0.443·v/W of one carrier crossing the full depletion width, combined as 1/f² = 1/f_RC² + 1/f_tr² (within 4 % of the exact response). Uniform generation with equal carrier speeds gives 0.553·v/W. With one slow carrier the limit errs low: 12 GHz was measured for 2.7 µm of GaInAs, against 7.9 GHz here (Bowers and Burrus 1987). Light absorbed below W diffuses from a semi-infinite field-free substrate: Gärtner's DC split with L replaced by L/√(1 + iωτ), τ = L²/D, and p = 0 at the depletion edge. At the Si 850 nm defaults (1/α 18.7 µm, W 10.5 µm, L 35 µm) only 53.7 % of the current drifts: the intrinsic −3 dB point is 13.6 MHz, and with the transit sinc and the 50 Ω RC pole the total at 1 mm² is 13.5 MHz. Back-surface and front-surface recombination, an undepleted top layer, a finite substrate and the depletion-width change with bias are not modelled.",
+    modelNote: "RC limit with C ∝ area and the transit limit of electrons and holes generated with e^(−αx) in the depletion region, combined as 1/f² = 1/f_RC² + 1/f_tr². The total −3 dB point uses the full response instead of this sum. Both carriers move at constant speed. 12 GHz was measured for 2.7 µm of GaInAs lit from the n side, against 9.3 GHz here; the mount raises the measured response (Bowers and Burrus 1987). Light absorbed below W diffuses from a semi-infinite field-free substrate: Gärtner's DC split with L replaced by L/√(1 + iωτ), τ = L²/D, and p = 0 at the depletion edge. At the Si 850 nm defaults (1/α 18.7 µm, W 10.5 µm, L 35 µm) only 53.7 % of the current drifts: the intrinsic −3 dB point is 13.6 MHz, and with the transit time and the 50 Ω RC pole the total at 1 mm² is 13.5 MHz. Back-surface and front-surface recombination, an undepleted top layer, a finite substrate and the depletion-width change with bias are not modelled.",
     references: [
       {
-        citation: "Bowers J. E., Burrus C. A. (1987). Ultrawide-band long-wavelength p-i-n photodetectors. J. Lightwave Technol. 5, 1339. Transit-time and RC limits of p-i-n bandwidth.",
+        citation: "Bowers J. E., Burrus C. A. (1987). Ultrawide-band long-wavelength p-i-n photodetectors. J. Lightwave Technol. 5, 1339. Two-carrier transit-time response (eq. 1) and RC limit of p-i-n bandwidth.",
         url: "https://doi.org/10.1109/JLT.1987.1075419",
       },
       {
@@ -645,6 +645,10 @@ export const detectors: CalculatorEntry[] = [
       {
         citation: "Jacoboni C., Canali C., Ottaviani G., Alberigi Quaranta A. (1977). A review of some charge transport properties of silicon. Solid-State Electron. 20, 77–89. Hole saturation velocity v = 1.62e8·T^−0.52 cm/s, ≈ 8.4×10⁴ m/s at 300 K.",
         url: "https://doi.org/10.1016/0038-1101(77)90054-5",
+      },
+      {
+        citation: "Becker J., Fretwurst E., Klanner R. (2011). Measurements of charge carrier mobilities and drift velocity saturation in bulk silicon of <111> and <100> crystal orientation at high electric fields. Solid-State Electron. 56, 104–110. Table 1: electron saturation velocity (1.054 ± 0.038)×10⁵ m/s at 300 K.",
+        url: "https://doi.org/10.1016/j.sse.2010.10.009",
       },
       {
         citation: "Gärtner W. W. (1959). Depletion-layer photoeffects in semiconductors. Phys. Rev. 116, 84–87. Drift 1 − e^(−αW) and diffusion e^(−αW)·αL/(1 + αL) shares of the photocurrent.",

@@ -1946,14 +1946,14 @@ test("STED resolution against the depletion intensity: Harke et al. 2008, Fig. 3
 });
 
 test("transit-time bandwidth of GaInAs photodiodes: Bowers and Burrus 1987, Fig. 17 and pp. 1340 and 1348, measured (not counted as a comparison)", () => {
-  // Hole velocity 4.8e4 m/s, relative permittivity 14.1. The page takes the depletion width from the capacitance per area.
+  // Electrons 6.5e4 and holes 4.8e4 m/s, relative permittivity 14.1, light through the n side. The page takes the depletion width from the capacitance per area.
   const transit = (micrometres: number) => run("/detectors/photodiode-speed", {
-    epsR: 14.1, capacitanceDensity: (8.8541878128 * 14.1) / micrometres, velocity: 4.8e4, wavelength: 1300, absorptionDepth: 1 / 1.16, diffusionLength: 0,
+    epsR: 14.1, capacitanceDensity: (8.8541878128 * 14.1) / micrometres, electronVelocity: 6.5e4, velocity: 4.8e4, illuminatedSide: "n", wavelength: 1300, absorptionDepth: 1 / 1.16, diffusionLength: 0,
   }).transitLimit / 1e9;
   // 0.5 µm: 36 GHz, held back by the bias network and "somewhat lower than expected" from the transit time.
-  near(transit(0.5), 42.5, 0.1, "GHz");
-  // 2.7 µm: 12 GHz. The page lets every carrier cross the full width at the speed of the slower one, and is a third lower.
-  near(transit(2.7), 7.9, 0.1, "GHz");
+  near(transit(0.5), 57.9, 0.1, "GHz");
+  // 2.7 µm: 12 GHz with an RC limit near 18 GHz. The mount's inductance raises the measured response; the page has no inductance.
+  near(transit(2.7), 9.26, 0.05, "GHz");
 });
 
 test("Raman gain of fused silica at 1064 nm: Stegeman et al. 2006, Table 1, (0.9 ± 0.2)e-13 m/W measured", () => {
