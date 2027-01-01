@@ -65,8 +65,8 @@ export default function DarkCurrentPage() {
         <p className="font-mono">D(T) = D₂₅ · 2^((T − 25 °C) / T_d) &nbsp; σ_dark = √(D · t)</p>
         <p>
           The doubling law is the local form of the n_i scaling. For silicon at 25 °C (Varshni E_g(T)) it gives T_d ≈{" "}
-          {siGenTd.toFixed(1)} K for depletion generation current and {siDiffTd.toFixed(1)} K for diffusion current; CCD and
-          CMOS data sheets usually quote 5–9 K.
+          {siGenTd.toFixed(1)} K for depletion generation current and {siDiffTd.toFixed(1)} K for diffusion current; the
+          data sheet of a CCD gives 8.4 K in non-inverted and 6.2 K in inverted mode (Teledyne e2v CCD42-40).
         </p>
       </div>
       <ChartPanel data={chartData} layout={{ xaxis: { title: "Temperature (°C)", gridcolor: "#374151" }, yaxis: { title: "Dark Current (e⁻/pixel/s)", gridcolor: "#374151", type: "log" }, yaxis2: { title: "Electrons (e⁻)", gridcolor: "#374151", overlaying: "y", side: "right", type: "log" } }} />

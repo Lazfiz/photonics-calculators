@@ -184,7 +184,7 @@ export const detectors: CalculatorEntry[] = [
     title: "Cooling Benefit Calculator",
     description: "Dark current reduction and SNR improvement from thermoelectric (TEC) or cryogenic cooling.",
     tier: "textbook",
-    modelNote: "Si dark current scales as depletion generation (∝ n_i), InGaAs as diffusion (∝ n_i²), with a fixed band gap or E_g(T): Varshni for Si, Vurgaftman's In₀.₅₃Ga₀.₄₇As gap for InGaAs. The temperature-dependent gap raises the 25 → −40 °C reduction from ×630 to ×950 for Si and from ×7158 (fixed 0.75 eV) to ×1.90e4 for InGaAs; E_g(T) is the default, and a fixed gap fits it best at the 0 K value (≈ 1.20 eV for Si). One mechanism per material: a generation part of the InGaAs current would fall only as n_i, so its reduction is an upper bound. Surface leakage and tunnelling are left out. A real sensor can gain less from cooling: one silicon sensor fell 84 times from 240 to 200 K, against 414 times here (Greffe et al. 2021).",
+    modelNote: "Si dark current scales as depletion generation (∝ n_i), InGaAs as diffusion (∝ n_i²), with a fixed band gap or E_g(T): Varshni for Si, Vurgaftman's In₀.₅₃Ga₀.₄₇As gap for InGaAs. The temperature-dependent gap raises the 25 → −40 °C reduction from ×630 to ×950 for Si and from ×7158 (fixed 0.75 eV) to ×1.90e4 for InGaAs; E_g(T) is the default, and a fixed gap fits it best at the 0 K value (≈ 1.20 eV for Si). One mechanism per material: a generation part of the InGaAs current would fall only as n_i, so its reduction is an upper bound. Surface leakage and tunnelling are left out. From 230 to 300 K the silicon model stays within 13 % of the data-sheet law of a non-inverted CCD. An inverted CCD gains more from cooling, and one CMOS sensor gained less: 84 times from 240 to 200 K, against 414 times here (Greffe et al. 2021). For such sensors the activation energy can be entered, I ∝ T³·exp(−E_a/k_BT).",
     references: [
       {
         citation: "Sze S. M., Ng K. K. (2007). Physics of Semiconductor Devices, 3rd ed. Wiley. n_i(T), generation (∝ n_i) and diffusion (∝ n_i²) currents.",
@@ -201,6 +201,10 @@ export const detectors: CalculatorEntry[] = [
       {
         citation: "Greffe T. et al. (2021). Characterization of low light performance of a CMOS sensor for ultraviolet astronomical applications. arXiv:2112.01691. Fig. 11: measured dark current of a silicon CMOS sensor, 140–240 K; it falls more slowly than the model.",
         url: "https://arxiv.org/abs/2112.01691",
+      },
+      {
+        citation: "Teledyne e2v (2024). CCD42-40 BSI data sheet 1B300000-A1A, version 1, p. 2, note 2. Typical dark signal between 230 and 300 K: 122·T³·exp(−6400/T) of the 293 K value (non-inverted), 1.14e6·T³·exp(−9080/T) (inverted).",
+        url: "https://www.ucolick.org/~sla/fits/mosaic/panes/CCD42-40BSIDatasheetv1.pdf",
       },
     ],
   },
@@ -230,7 +234,7 @@ export const detectors: CalculatorEntry[] = [
     title: "Dark Current vs Temperature",
     description: "Silicon detector dark current — exponential doubling model. I_dark(T) = I₀ · 2^((T−T₀)/T_d).",
     tier: "textbook",
-    modelNote: "Empirical doubling law about 25 °C with dark shot noise √(D·t) against a fixed read noise. It is the local form of the n_i scaling: for Si at 25 °C that gives T_d ≈ 8.3 K (generation) or 4.2 K (diffusion), and a single T_d drifts away from it over a wide range. Real sensors can change more slowly: one CMOS sensor doubled every 12.4 K between 0 and 50 °C.",
+    modelNote: "Empirical doubling law about 25 °C with dark shot noise √(D·t) against a fixed read noise. It is the local form of the n_i scaling: for Si at 25 °C that gives T_d ≈ 8.3 K (generation) or 4.2 K (diffusion), and a single T_d drifts away from it over a wide range. A CCD data sheet gives 8.4 K (non-inverted) and 6.2 K (inverted) at 25 °C. Some sensors change more slowly: one CMOS sensor doubled every 12.4 K between 0 and 50 °C.",
     references: [
       {
         citation: "Janesick J. R. (2001). Scientific Charge-Coupled Devices. SPIE Press. Dark current temperature dependence and dark shot noise.",
@@ -239,6 +243,10 @@ export const detectors: CalculatorEntry[] = [
       {
         citation: "Varshni Y. P. (1967). Temperature dependence of the energy gap in semiconductors. Physica 34, 149–154. Si E_g(T) used for the equivalent doubling temperature.",
         url: "https://doi.org/10.1016/0031-8914(67)90062-6",
+      },
+      {
+        citation: "Teledyne e2v (2024). CCD42-40 BSI data sheet 1B300000-A1A, version 1, p. 2, note 2. Typical dark signal between 230 and 300 K: 122·T³·exp(−6400/T) of the 293 K value (non-inverted), which doubles every 8.4 K at 25 °C; 1.14e6·T³·exp(−9080/T) (inverted), every 6.2 K.",
+        url: "https://www.ucolick.org/~sla/fits/mosaic/panes/CCD42-40BSIDatasheetv1.pdf",
       },
     ],
   },

@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison and run `npx tsx scripts/comparison-stats.ts`; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**322 of 381** calculators that can be compared have been compared: 78 with a measurement and 244 with a published calculation or table. 59 are not compared yet. The other 34 are definitions or conversions and are left out.
+**324 of 381** calculators that can be compared have been compared: 78 with a measurement and 246 with a published calculation or table. 57 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -21,13 +21,13 @@ A comparison counts only if the two values agree within about 10 % or within the
 | thin-film | 11 | 27 | 5 | 2 | 45 |
 | imaging | 13 | 27 | 16 | 5 | 61 |
 | spectroscopy | 6 | 24 | 5 | 6 | 41 |
-| detectors | 9 | 31 | 12 | 2 | 54 |
+| detectors | 9 | 33 | 10 | 2 | 54 |
 | materials | 17 | 10 | 0 | 0 | 27 |
 | wave-optics | 6 | 23 | 4 | 4 | 37 |
 | polarization | 5 | 12 | 5 | 11 | 33 |
 | free-space-comms | 0 | 22 | 4 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 78 | 244 | 59 | 34 | 415 |
+| all | 78 | 246 | 57 | 34 | 415 |
 
 ## laser-safety
 
@@ -302,9 +302,9 @@ A comparison counts only if the two values agree within about 10 % or within the
 | `/detectors/capacitance` | published calculation | Sensors 25, 2841 (2025), 70 fF with 50 and 40 Ω, about 25 GHz | published-examples |
 | `/detectors/ccd-vs-cmos` | measurement | Robbins & Hadwen 2003, IEEE Trans. Electron Devices 50, 1227, Fig. 7, excess noise of electron multiplication, F² of about 2.0 at gains of 10 and more; the four cameras are not compared | published-examples |
 | `/detectors/channel-photomultiplier` | not compared yet | PerkinElmer data sheet DS-291 (2001) gives 20 pA of dark current at 10 counts per second and a gain of 10⁷; 16.0 pA here. It is not counted: the two are 20 % apart, and the typical values of the sheet are rounded | |
-| `/detectors/cooling-benefit` | not compared yet | Greffe et al. 2021, arXiv:2112.01691, measured a silicon sensor whose dark current falls 84 times from 240 to 200 K; 414 times here. It is not counted, because the current of that sensor depends less on temperature than the single mechanism of this page | |
+| `/detectors/cooling-benefit` | published calculation | Teledyne e2v CCD42-40 data sheet (2024), typical law of a non-inverted CCD, 49 times less dark current at −20 than at 20 °C; 53 here, within 13 % down to −43 °C. A CMOS sensor in arXiv:2112.01691 gains 84 times from 240 to 200 K instead of 414 and needs its own activation energy | published-examples |
 | `/detectors/cosmic-rays` | measurement | Nat. Commun. 16, 6428 (2025), silicon chip, one muon per 592 s; 1.03 here at the measured flux, 1.29 at the default | published-examples |
-| `/detectors/dark-current` | not compared yet | Sensors 23, 9109 (2023) measured a CMOS sensor whose dark current doubles every 12.4 K; this page gives 8.3 K for generation current in silicon. It is not counted, because the doubling temperature is an input of the page and its guide value is a third lower | |
+| `/detectors/dark-current` | published calculation | Teledyne e2v CCD42-40 data sheet (2024), typical law of a non-inverted CCD, doubles every 8.4 K at 25 °C; 8.3 K here. Inverted it is 6.2 K, and a CMOS sensor in Sensors 23, 9109 (2023) needs 12.4 K, entered as an input | published-examples |
 | `/detectors/dark-noise-temperature` | measurement | Smith et al. 2004, HgCdTe from 79 to 99 K | published-examples |
 | `/detectors/detectivity` | published calculation | Biosensors 16, 658 (2026), 4.7×10⁹ Jones; 4.78 here | published-examples |
 | `/detectors/electron-multiplying` | published calculation | Sci. Rep. 7, 1542 (2017), sCMOS ahead of an EMCCD above 7 photons per pixel | published-examples |

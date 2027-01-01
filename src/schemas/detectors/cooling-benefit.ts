@@ -1,4 +1,4 @@
-import { coolingSummary } from "../../physics/detectors/cooling-benefit";
+import { coolingSummary, type SiModel } from "../../physics/detectors/cooling-benefit";
 import { defineSchema } from "../types";
 
 const SZE = "Sze S. M., Ng K. K. (2007). Physics of Semiconductor Devices, 3rd ed. Wiley, doi:10.1002/0470068329: n_i ∝ T^(3/2)·exp(−E_g/2k_BT), " +
@@ -6,10 +6,14 @@ const SZE = "Sze S. M., Ng K. K. (2007). Physics of Semiconductor Devices, 3rd e
   "doi:10.1016/0031-8914(67)90062-6 for the E_g(T) form, with the Si coefficients E_g(0) = 1.17 eV, α = 4.73e-4 eV/K, β = 636 K of Thurmond C. D. (1975), J. Electrochem. Soc. 122, 1133–1141, doi:10.1149/1.2134410; Vurgaftman I., Meyer J. R., Ram-Mohan L. R. (2001), " +
   "J. Appl. Phys. 89, 5815–5875, doi:10.1063/1.1368156 (Tables I, III, XIII) for the In₀.₅₃Ga₀.₄₇As gap.";
 
+const E2V = "Teledyne e2v, CCD42-40 BSI data sheet 1B300000-A1A, version 1 (2024), p. 2, note 2: typical dark signal between 230 and 300 K, " +
+  "122·T³·exp(−6400/T) of its 293 K value for a non-inverted CCD and 1.14e6·T³·exp(−9080/T) for an inverted one.";
+
 export default defineSchema({
   href: "/detectors/cooling-benefit",
   inputs: [
     { key: "egSi", label: "Si band gap (used when fixed)", unit: "eV", toSI: 1, siUnit: "eV", default: 1.12, min: 0.1, max: 6 },
+    { key: "eaSi", label: "Si activation energy (used when chosen)", unit: "eV", toSI: 1, siUnit: "eV", default: 0.55, min: 0.1, max: 2 },
     { key: "egInGaAs", label: "InGaAs band gap (used when fixed)", unit: "eV", toSI: 1, siUnit: "eV", default: 0.75, min: 0.1, max: 6 },
     { key: "coolTemp", label: "Cooling target", unit: "°C", toSI: 1, siUnit: "°C", default: -40, min: -150, max: 25 },
     { key: "darkCurrent25Si", label: "Si dark current at 25 °C", unit: "e⁻/s", toSI: 1, siUnit: "e⁻/s", default: 0.1, min: 1e-6, max: 1e9 },
@@ -20,8 +24,8 @@ export default defineSchema({
   ],
   choices: [
     {
-      key: "siGap", label: "Si band gap",
-      options: [{ value: "fixed", label: "Fixed E_g" }, { value: "varshni", label: "Varshni E_g(T)" }], default: "varshni",
+      key: "siGap", label: "Si dark-current model",
+      options: [{ value: "fixed", label: "Fixed E_g" }, { value: "varshni", label: "Varshni E_g(T)" }, { value: "activation", label: "Activation energy of the sensor" }], default: "varshni",
     },
     {
       key: "ingaasGap", label: "InGaAs band gap",
@@ -42,15 +46,15 @@ export default defineSchema({
     { key: "inGaAsGap25", label: "InGaAs E_g at 25 °C", unit: "eV", toSI: 1, siUnit: "eV" },
     { key: "inGaAsGapCooled", label: "InGaAs E_g cooled", unit: "eV", toSI: 1, siUnit: "eV" },
   ],
-  compute({ egSi, egInGaAs, coolTemp, darkCurrent25Si, darkCurrent25InGaAs, signal, readNoise, exposureTime, siGap, ingaasGap }) {
+  compute({ egSi, eaSi, egInGaAs, coolTemp, darkCurrent25Si, darkCurrent25InGaAs, signal, readNoise, exposureTime, siGap, ingaasGap }) {
     const r = coolingSummary({
-      siVarshni: siGap === "varshni", egSi, inGaAsVurgaftman: ingaasGap === "vurgaftman", egInGaAs,
+      siModel: siGap as SiModel, egSi, eaSi, inGaAsVurgaftman: ingaasGap === "vurgaftman", egInGaAs,
       darkCurrent25Si, darkCurrent25InGaAs, signal, readNoise, exposureTime,
     }, coolTemp);
     return {
       values: r,
       warnings: [
-        "Si dark current is modelled as ideal depletion generation (∝ n_i): a real sensor can gain much less from cooling (one measured CMOS sensor: 84 times from 240 K to 200 K, 414 times here; arXiv:2112.01691, Fig. 11). For a known activation energy, set siGap to fixed and egSi to twice its value.",
+        ...(siGap === "activation" ? [] : ["Si dark current is modelled as ideal depletion generation (∝ n_i). That is within 13 % of the data-sheet law of a non-inverted CCD from 230 to 300 K, but other sensors behave differently: an inverted CCD gains more from cooling, and one measured CMOS sensor gained 84 times from 240 K to 200 K instead of 414 (arXiv:2112.01691, Fig. 11). If the activation energy of the sensor is known, set siGap to activation and enter it as eaSi."]),
         "InGaAs dark current is modelled as pure diffusion (∝ n_i²): the cooling reduction is an upper bound (generation current takes over when cold).",
       ],
     };
@@ -82,6 +86,15 @@ export default defineSchema({
         siSnrCooled: 31.481402156956882, inGaAsSnrCooled: 31.42830420918596, siGap25: 1.12, inGaAsGapCooled: 0.75,
       },
       tolerance: 1e-8,
+    },
+    {
+      // I ∝ T³·exp(−6400 K/T): E_a = 6400 K·k_B/q = 0.5515093 eV, the non-inverted CCD.
+      // From 25 to −20 °C: (298.15/253.15)³·exp(6400·(1/253.15 − 1/298.15)).
+      source: E2V,
+      basis: "printed",
+      inputs: { siGap: "activation", eaSi: 0.5515093, coolTemp: -20 },
+      expect: { siReduction: (298.15 / 253.15) ** 3 * Math.exp(6400 * (1 / 253.15 - 1 / 298.15)) },
+      tolerance: 1e-5,
     },
   ],
 });

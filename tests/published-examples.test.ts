@@ -20,6 +20,7 @@ import { heatMirrorCoating, paneResponse } from "../src/physics/thin-film/low-em
 import { phaseShiftAtDesign } from "../src/physics/thin-film/phase-shift-coating";
 import { stopBandHalfWidth } from "../src/physics/thin-film/quarter-wave-stack";
 import { stackResponse } from "../src/physics/thin-film/transfer-matrix";
+import { k_B, q } from "../src/physics/constants";
 import { findSchema } from "../src/schemas";
 import { parseInputs, runSchema } from "../src/schemas/run";
 
@@ -497,9 +498,29 @@ test("silicon dark current: Greffe et al., arXiv:2112.01691, Fig. 11, a CMOS sen
   near(ratio(220), 1.85, 0.1, "at 220 K");
   near(ratio(210), 3.0, 0.2, "at 210 K");
   near(ratio(200), 4.9, 0.3, "at 200 K");
-  // The page's advice for a known slope: a fixed gap of twice 0.42 eV gives 76 times.
-  const fixed = (T: number) => run("/detectors/cooling-benefit", { coolTemp: T - 273.15, siGap: "fixed", egSi: 0.84 }).siDarkCooled;
-  near(fixed(240) / fixed(200), 76.3, 0.1, "fixed gap of 0.84 eV");
+  // With the activation energy of this sensor, 0.402 eV from the first and last point, the points between follow within 11 %.
+  const own = (T: number) => run("/detectors/cooling-benefit", { coolTemp: T - 273.15, siGap: "activation", eaSi: 0.402 }).siDarkCooled;
+  for (const T of [230, 220, 210, 200]) near(own(T) / own(240) / (measured[T] / measured[240]), 1, 0.11, `activation energy, ${T} K`);
+});
+
+test("silicon dark current: Teledyne e2v CCD42-40 data sheet 1B300000-A1A (2024), p. 2, note 2, typical law between 230 and 300 K", () => {
+  // Non-inverted: 122·T³·exp(−6400/T) of the value at 293 K. Inverted: 1.14e6·T³·exp(−9080/T).
+  const law = (T: number, factor: number, B: number) => factor * T ** 3 * Math.exp(-B / T);
+  const cooled = (T: number, more = {}) => run("/detectors/cooling-benefit", { coolTemp: T - 273.15, ...more }).siDarkCooled;
+  const ratio = (T: number) => cooled(T) / cooled(293) / law(T, 122, 6400);
+  near(ratio(273), 0.967, 0.001, "here/data sheet at 273 K");
+  near(ratio(253), 0.927, 0.001, "at 253 K");
+  near(ratio(243), 0.904, 0.001, "at 243 K");
+  near(ratio(230), 0.871, 0.001, "at 230 K");
+  for (const [B, factor] of [[6400, 122], [9080, 1.14e6]]) {
+    const own = { siGap: "activation", eaSi: (B * k_B) / q };
+    for (const T of [273, 253, 230]) near(cooled(T, own) / cooled(293, own) / law(T, factor, B), 1, 0.005, `law with ${B} K at ${T} K`);
+  }
+  // Doubling temperature at 25 °C: 8.45 K and 6.18 K from the data sheet, 8.31 K here for generation current.
+  const doubling = (B: number) => 1 / Math.log2(law(298.65, 1, B) / law(297.65, 1, B));
+  near(doubling(6400), 8.447, 0.001, "K, non-inverted");
+  near(doubling(9080), 6.177, 0.001, "K, inverted");
+  near(run("/detectors/dark-current", {}).siGenTd / doubling(6400), 0.984, 0.001, "generation/non-inverted");
 });
 
 test("HgCdTe dark current: Smith et al., Proc. SPIE 5499 (2004), Fig. 8, 79 to 99 K follows n_i with a 0.402 eV gap", () => {
