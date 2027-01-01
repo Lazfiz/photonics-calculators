@@ -11104,6 +11104,26 @@ for j in range(ROWS):
     layers += [layer(j, a, b) for a, b in zip(at, at[1:])]
 layers += [layer(ROWS - 1, -b, -a) for a, b in list(zip(cap, cap[1:]))[::-1]]`;
 
+// ../../packages/engine/src/comparisons.ts
+function offBy({ unit, measured, ours }) {
+  if (typeof measured !== "number" || typeof ours !== "number") return null;
+  return 100 * ((unit === "a/\u03BB" ? measured / ours : ours / measured) - 1);
+}
+function differenceOf(c2) {
+  const off = offBy(c2);
+  if (off === null) return null;
+  return c2.unit === "%" ? { by: c2.ours - c2.measured, in: "points" } : { by: off, in: "%" };
+}
+function wavelengthSummary(experiments) {
+  const off = experiments.flatMap((e) => e.comparisons.filter((c2) => c2.group !== void 0).map((c2) => Math.abs(offBy(c2)))).sort((a, b) => a - b);
+  if (!off.length) return null;
+  const mid = off.length / 2;
+  return { count: off.length, median: off.length % 2 ? off[Math.floor(mid)] : (off[mid - 1] + off[mid]) / 2, worst: off[off.length - 1] };
+}
+function openedExperiment(o, presets2, from = DEFAULT_STATE) {
+  return presetState(o.preset ? presets2.find((p) => p.id === o.preset) : { screen: o.screen, state: o.state }, from);
+}
+
 // ../../packages/kernel-wasm/pkg/lattice_kernel.js
 function eig_herm(re, im, n) {
   const ptr0 = passArrayF64ToWasm0(re, wasm.__wbindgen_malloc);
@@ -11373,6 +11393,217 @@ function wasmKernelFromBytes(bytes) {
   initSync({ module });
   return wasmKernel;
 }
+
+// ../../data/measured/experiments.json
+var experiments_default = {
+  _note: "Measured numbers and this program's for the same crystals (SPEC \xA73.21). Tests compute every 'ours', some with fewer waves. A wavelength is in the chart if it has a group; 'a/\u03BB' counts as one. 'ours' and 'measured' may be ranges.",
+  experiments: [
+    {
+      id: "pores",
+      title: "Pores in silicon",
+      made: "17 crystals of holes etched 100 \xB5m deep into silicon, 1.5 \xB5m apart, with holes of different width",
+      groups: { thick: "Pores in silicon, r up to 0.44a", thin: "Pores in silicon, thin walls (r above 0.44a)" },
+      finding: "Close as long as the walls between the holes are thick. In the six crystals with the thinnest walls the lower edge of the TE gap is up to 15 % away. The authors put that down to the real size of the pores: there a small error in the radius moves this edge a lot.",
+      citation: "Birner, Wehrspohn, G\xF6sele & Busch, Adv. Mater. 13, 377 (2001), Fig. 5, read to \xB1 0.002",
+      doi: "10.1002/1521-4095(200103)13:6<377::AID-ADMA377>3.0.CO;2-X",
+      open: [
+        { label: "Gap map", preset: "measured-silicon-pores" }
+      ],
+      comparisons: [
+        { group: "thick", what: "r = 0.360a, TE lower edge", unit: "a/\u03BB", measured: 0.22, ours: 0.2271 },
+        { group: "thick", what: "r = 0.360a, TE upper edge", unit: "a/\u03BB", measured: 0.341, ours: 0.3462 },
+        { group: "thick", what: "r = 0.368a, TE lower edge", unit: "a/\u03BB", measured: 0.229, ours: 0.2306 },
+        { group: "thick", what: "r = 0.368a, TE upper edge", unit: "a/\u03BB", measured: 0.356, ours: 0.3576 },
+        { group: "thick", what: "r = 0.376a, TE lower edge", unit: "a/\u03BB", measured: 0.239, ours: 0.2344 },
+        { group: "thick", what: "r = 0.376a, TE upper edge", unit: "a/\u03BB", measured: 0.375, ours: 0.3696 },
+        { group: "thick", what: "r = 0.384a, TE lower edge", unit: "a/\u03BB", measured: 0.246, ours: 0.2386 },
+        { group: "thick", what: "r = 0.384a, TE upper edge", unit: "a/\u03BB", measured: 0.397, ours: 0.3822 },
+        { group: "thick", what: "r = 0.392a, TE lower edge", unit: "a/\u03BB", measured: 0.246, ours: 0.2433 },
+        { group: "thick", what: "r = 0.392a, TE upper edge", unit: "a/\u03BB", measured: 0.409, ours: 0.3952 },
+        { group: "thick", what: "r = 0.400a, TE lower edge", unit: "a/\u03BB", measured: 0.26, ours: 0.2485 },
+        { group: "thick", what: "r = 0.400a, TE upper edge", unit: "a/\u03BB", measured: 0.417, ours: 0.4087 },
+        { group: "thick", what: "r = 0.408a, TE lower edge", unit: "a/\u03BB", measured: 0.252, ours: 0.2544 },
+        { group: "thick", what: "r = 0.408a, TE upper edge", unit: "a/\u03BB", measured: 0.427, ours: 0.4224 },
+        { group: "thick", what: "r = 0.416a, TE lower edge", unit: "a/\u03BB", measured: 0.253, ours: 0.261 },
+        { group: "thick", what: "r = 0.416a, TE upper edge", unit: "a/\u03BB", measured: 0.434, ours: 0.4364 },
+        { group: "thick", what: "r = 0.424a, TE lower edge", unit: "a/\u03BB", measured: 0.265, ours: 0.2686 },
+        { group: "thick", what: "r = 0.424a, TE upper edge", unit: "a/\u03BB", measured: 0.449, ours: 0.4503 },
+        { group: "thick", what: "r = 0.424a, TM lower edge", unit: "a/\u03BB", measured: 0.38, ours: 0.3791 },
+        { group: "thick", what: "r = 0.424a, TM upper edge", unit: "a/\u03BB", measured: 0.391, ours: 0.3941 },
+        { group: "thick", what: "r = 0.432a, TE lower edge", unit: "a/\u03BB", measured: 0.269, ours: 0.2771 },
+        { group: "thick", what: "r = 0.432a, TE upper edge", unit: "a/\u03BB", measured: 0.46, ours: 0.4642 },
+        { group: "thick", what: "r = 0.432a, TM lower edge", unit: "a/\u03BB", measured: 0.382, ours: 0.3853 },
+        { group: "thick", what: "r = 0.432a, TM upper edge", unit: "a/\u03BB", measured: 0.403, ours: 0.4072 },
+        { group: "thick", what: "r = 0.440a, TE lower edge", unit: "a/\u03BB", measured: 0.272, ours: 0.287 },
+        { group: "thick", what: "r = 0.440a, TE upper edge", unit: "a/\u03BB", measured: 0.476, ours: 0.4777 },
+        { group: "thick", what: "r = 0.440a, TM lower edge", unit: "a/\u03BB", measured: 0.394, ours: 0.3925 },
+        { group: "thick", what: "r = 0.440a, TM upper edge", unit: "a/\u03BB", measured: 0.41, ours: 0.422 },
+        { group: "thin", what: "r = 0.448a, TE lower edge", unit: "a/\u03BB", measured: 0.28, ours: 0.2986 },
+        { group: "thin", what: "r = 0.448a, TE upper edge", unit: "a/\u03BB", measured: 0.487, ours: 0.4906 },
+        { group: "thin", what: "r = 0.448a, TM lower edge", unit: "a/\u03BB", measured: 0.405, ours: 0.4008 },
+        { group: "thin", what: "r = 0.448a, TM upper edge", unit: "a/\u03BB", measured: 0.427, ours: 0.4387 },
+        { group: "thin", what: "r = 0.456a, TE lower edge", unit: "a/\u03BB", measured: 0.289, ours: 0.3124 },
+        { group: "thin", what: "r = 0.456a, TE upper edge", unit: "a/\u03BB", measured: 0.492, ours: 0.5029 },
+        { group: "thin", what: "r = 0.456a, TM lower edge", unit: "a/\u03BB", measured: 0.427, ours: 0.4105 },
+        { group: "thin", what: "r = 0.456a, TM upper edge", unit: "a/\u03BB", measured: 0.488, ours: 0.458 },
+        { group: "thin", what: "r = 0.464a, TE lower edge", unit: "a/\u03BB", measured: 0.292, ours: 0.3292 },
+        { group: "thin", what: "r = 0.464a, TE upper edge", unit: "a/\u03BB", measured: 0.503, ours: 0.5141 },
+        { group: "thin", what: "r = 0.464a, TM lower edge", unit: "a/\u03BB", measured: 0.415, ours: 0.4219 },
+        { group: "thin", what: "r = 0.464a, TM upper edge", unit: "a/\u03BB", measured: 0.518, ours: 0.4803 },
+        { group: "thin", what: "r = 0.472a, TE lower edge", unit: "a/\u03BB", measured: 0.323, ours: 0.3503 },
+        { group: "thin", what: "r = 0.472a, TE upper edge", unit: "a/\u03BB", measured: 0.508, ours: 0.5243 },
+        { group: "thin", what: "r = 0.472a, TM lower edge", unit: "a/\u03BB", measured: 0.447, ours: 0.4355 },
+        { group: "thin", what: "r = 0.472a, TM upper edge", unit: "a/\u03BB", measured: 0.53, ours: 0.5063 },
+        { group: "thin", what: "r = 0.480a, TE lower edge", unit: "a/\u03BB", measured: 0.351, ours: 0.3779 },
+        { group: "thin", what: "r = 0.480a, TE upper edge", unit: "a/\u03BB", measured: 0.528, ours: 0.5332 },
+        { group: "thin", what: "r = 0.480a, TM lower edge", unit: "a/\u03BB", measured: 0.446, ours: 0.4518 },
+        { group: "thin", what: "r = 0.480a, TM upper edge", unit: "a/\u03BB", measured: 0.552, ours: 0.5364 },
+        { group: "thin", what: "r = 0.488a, TE lower edge", unit: "a/\u03BB", measured: 0.352, ours: 0.4159 },
+        { group: "thin", what: "r = 0.488a, TE upper edge", unit: "a/\u03BB", measured: 0.524, ours: 0.5411 },
+        { group: "thin", what: "r = 0.488a, TM lower edge", unit: "a/\u03BB", measured: 0.448, ours: 0.4715 },
+        { group: "thin", what: "r = 0.488a, TM upper edge", unit: "a/\u03BB", measured: 0.525, ours: 0.57 }
+      ]
+    },
+    {
+      id: "nitride-glass",
+      title: "Silicon nitride in glass",
+      made: "two crystals in a film 250 nm thick, between layers of silica; the gaps seen by a beam that runs through 32 and 40 rows",
+      groups: { B: "Nitride in glass, a = 260 nm", A: "Nitride in glass, a = 300 nm" },
+      finding: "One crystal agrees within 2 %. The other is 7 to 9 % off for both polarisations, and we do not know why: its numbers would fit a period 7 to 10 % larger than the paper states. The short-wavelength ends are not in the chart: beyond them the light leaks out of the film, so a measurement goes on seeing little light.",
+      citation: "Netti, Charlton, Parker & Baumberg, Appl. Phys. Lett. 76, 991 (2000)",
+      doi: "10.1063/1.125916",
+      note: "Calculated for that beam. The screen shows the gap for light in every direction, which is narrower.",
+      open: [
+        { label: "a = 260 nm", screen: "bands", state: { structure: { lattice: "hex", radius: 0.2885, epsIn: 1, epsOut: 4.0804 }, polarisation: "both", M: 7, latticeConstantNm: 260, sheet: { thickness: 0.9615, cladding: 2.1316 } } },
+        { label: "a = 300 nm", screen: "bands", state: { structure: { lattice: "hex", radius: 0.25, epsIn: 1, epsOut: 4.0804 }, polarisation: "both", M: 7, latticeConstantNm: 300, sheet: { thickness: 0.8333, cladding: 2.1316 } } }
+      ],
+      comparisons: [
+        { group: "B", what: "a = 260 nm, TE gap, long end", unit: "nm", measured: 682, ours: 684 },
+        { group: "B", what: "a = 260 nm, TM gap, long end", unit: "nm", measured: 641, ours: 650 },
+        { group: "A", what: "a = 300 nm, TE gap, long end", unit: "nm", measured: 870, ours: 793 },
+        { group: "A", what: "a = 300 nm, TM gap, long end", unit: "nm", measured: 806, ours: 750 },
+        { what: "a = 260 nm, TE gap, short end", unit: "nm", measured: 488, ours: 599 },
+        { what: "a = 260 nm, TM gap, short end", unit: "nm", measured: 529, ours: 572 },
+        { what: "a = 300 nm, TE gap, short end", unit: "nm", measured: 780, ours: 707 },
+        { what: "a = 300 nm, TM gap, short end", unit: "nm", measured: 760, ours: 679 }
+      ]
+    },
+    {
+      id: "gaas-oxide",
+      title: "Gallium arsenide on oxide",
+      made: "three crystals with periods of 400, 430 and 460 nm, on aluminium oxide with air above: round holes of radius 0.3a in a sheet 0.5a thick that go on about 0.66a into the oxide, light through 9 rows",
+      groups: { on: "Gallium arsenide on oxide" },
+      finding: "The upper edge of the TE gap agrees within 2 %. The lower edge was measured 7 % below ours, and we do not know why: the paper's own calculation lies 5 % above it as well. The two edges were seen in two different crystals, so one of them may differ from what the paper states.",
+      citation: "Chow, Lin, Johnson et al., Nature 407, 983 (2000)",
+      doi: "10.1038/35039583",
+      note: "The paper gives both edges to two digits, and the depth of its holes as about 0.5 \xB5m: 0.66a into the oxide at a period of 430 nm. The last two rows show what the holes in the oxide do: they raise the upper edge by 2.5 % and leave the lower one where it is, so they do not explain it. Another paper of the group gives 0.255 and 0.325 for the same kind of crystal.",
+      open: [
+        { label: "The crystal", screen: "bands", state: { structure: { lattice: "hex", radius: 0.3, epsIn: 1, epsOut: 11.56 }, polarisation: "both", M: 7, latticeConstantNm: 430, sheet: { thickness: 0.5, below: 2.25, etch: 0.66 } } },
+        { label: "With holes only in the sheet", screen: "bands", state: { structure: { lattice: "hex", radius: 0.3, epsIn: 1, epsOut: 11.56 }, polarisation: "both", M: 7, latticeConstantNm: 430, sheet: { thickness: 0.5, below: 2.25 } } }
+      ],
+      comparisons: [
+        { group: "on", what: "Lower edge of the TE gap", unit: "a/\u03BB", measured: 0.25, ours: 0.268 },
+        { group: "on", what: "Upper edge of the TE gap", unit: "a/\u03BB", measured: 0.34, ours: 0.346 },
+        { what: "TE gap, lower edge, with holes only in the sheet", unit: "a/\u03BB", measured: 0.25, ours: 0.268 },
+        { what: "TE gap, upper edge, with holes only in the sheet", unit: "a/\u03BB", measured: 0.34, ours: 0.338 }
+      ]
+    },
+    {
+      id: "gaas-rods",
+      title: "Rods of gallium arsenide on oxide",
+      made: "a square grid of round rods, 500 nm apart, 285 nm wide and 500 nm high, each on a pillar of aluminium oxide 800 nm high, with air above: TM light from a narrow guide through 4 rows",
+      groups: { rods: "Gallium arsenide rods on oxide" },
+      finding: "The measured dip lies inside the range where a straight beam should be stopped and near its middle, but it is only a quarter as wide. Its long end is 4 % short of ours. Light from a narrow guide spreads, and light in every direction is stopped only below 1364\xA0nm, so the dip depends on how the light went through the rods, which was not measured. This crystal therefore cannot explain the 7 % of the one before it.",
+      citation: "Assefa et al., Appl. Phys. Lett. 85, 6110 (2004)",
+      doi: "10.1063/1.1840107",
+      note: "The paper gives no indices: 3.4 for the rods and 1.5 for the oxide are our assumption. The short end is not in the chart: there our band leaks into the oxide. The screen shows the gap for light in every direction.",
+      open: [
+        { label: "The rods", screen: "bands", state: { structure: { lattice: "square", radius: 0.285, epsIn: 11.56, epsOut: 1 }, polarisation: "both", M: 7, latticeConstantNm: 500, sheet: { thickness: 1, below: 2.25, etch: 1.6 } } }
+      ],
+      comparisons: [
+        { group: "rods", what: "TM gap of a straight beam, long end", unit: "nm", measured: 1482, ours: 1537 },
+        { what: "TM gap of a straight beam, short end", unit: "nm", measured: 1448, ours: 1408 },
+        { what: "TM gap for light in every direction, long end", unit: "nm", measured: 1482, ours: 1364 }
+      ]
+    },
+    {
+      id: "silicon-glass",
+      title: "Silicon in glass",
+      made: "holes with a radius of 90 nm, 380 nm apart, in silicon 200 nm thick between layers of glass; light from a guide 2 \xB5m wide through 10 rows",
+      groups: { silicon: "Silicon in glass" },
+      finding: "The long end of the TE gap agrees within the reading of the paper's figure. A straight beam should be stopped down to 1329\xA0nm, but below about 1445\xA0nm more of it came through again. That is close to 1412\xA0nm, where our gap for light in every direction ends.",
+      citation: "Huang et al., Chin. Opt. Lett. 6, 704 (2008)",
+      doi: "10.3788/COL20080610.0704",
+      note: "Both measured ends are read off the figure, halfway down the dip in decibels, to about 20 nm. The paper does not say whether the glass above fills the holes; here it does. With air in them our long end is 1535 nm.",
+      open: [
+        { label: "The crystal", screen: "bands", state: { structure: { lattice: "hex", radius: 0.2368, epsIn: 2.085, epsOut: 12.11 }, polarisation: "both", M: 7, latticeConstantNm: 380, sheet: { thickness: 0.5263, cladding: 2.085 } } }
+      ],
+      comparisons: [
+        { group: "silicon", what: "TE gap of a straight beam, long end", unit: "nm", measured: 1540, ours: 1539 },
+        { group: "silicon", what: "TE gap of a straight beam, short end", unit: "nm", measured: 1445, ours: 1329 },
+        { what: "TE gap for light in every direction, short end", unit: "nm", measured: 1445, ours: 1412 }
+      ]
+    },
+    {
+      id: "nitride-waveguides",
+      title: "Waveguides in silicon-rich nitride",
+      made: "one row of holes left out of a film 300 nm thick, in air; holes with a radius of 170 nm",
+      groups: { w1: "W1 waveguide, three periods", w07: "W0.7 waveguide" },
+      finding: "How much the narrow guide slows the light agrees within 7 %. The longest wavelength that a guide carries (its cut-off) does not agree as well: W1 is 0.3 to 2.3 % off, more for the larger periods, and W0.7 is 6 % off. The cause is not known. A second program (MPB) gives the W0.7 cut-off as we do.",
+      citation: "Debnath et al., Opt. Express 25, 3214 (2017), and its data",
+      doi: "10.1364/OE.25.003214",
+      open: [
+        { label: "W1", screen: "defect", state: { structure: { lattice: "hex", radius: 0.2931, epsIn: 1, epsOut: 6.4516 }, polarisation: "TE", M: 7, latticeConstantNm: 580, defect: { type: "guide", radius: 0, size: 7, pol: "TE", thickness: 0.5172 } } },
+        { label: "W0.7", screen: "defect", state: { structure: { lattice: "hex", radius: 0.2931, epsIn: 1, epsOut: 6.4516 }, polarisation: "TE", M: 7, latticeConstantNm: 580, defect: { type: "guide", radius: 0, size: 7, pol: "TE", thickness: 0.5172, width: 0.7 } } }
+      ],
+      comparisons: [
+        { group: "w1", what: "W1, a = 560 nm, cut-off", unit: "nm", measured: 1560, ours: 1564 },
+        { group: "w1", what: "W1, a = 570 nm, cut-off", unit: "nm", measured: 1572, ours: 1593 },
+        { group: "w1", what: "W1, a = 580 nm, cut-off", unit: "nm", measured: 1584.5, ours: 1621 },
+        { group: "w07", what: "W0.7, a = 580 nm, cut-off", unit: "nm", measured: 1600, ours: 1703 },
+        { what: "W0.7, group index 65 nm before the cut-off", unit: "", measured: 4.01, ours: 4 },
+        { what: "W0.7, group index 55 nm before the cut-off", unit: "", measured: 4.22, ours: 4.2 },
+        { what: "W0.7, group index 45 nm before the cut-off", unit: "", measured: 4.58, ours: 4.4 },
+        { what: "W0.7, group index 35 nm before the cut-off", unit: "", measured: 5.15, ours: 4.8 }
+      ]
+    },
+    {
+      id: "edge",
+      title: "Light along the edge between two crystals",
+      made: "triangular holes in a silicon sheet 220 nm thick, 800 nm apart, seen by the light that leaks out of it",
+      finding: "The gaps agree within a quarter of a percentage point, but this calculation itself is only good to about one. The light runs along the edge as fast as measured.",
+      citation: "Parappurath, Alpeggiani, Kuipers & Verhagen, Sci. Adv. 6, eaaw4137 (2020)",
+      doi: "10.1126/sciadv.aaw4137",
+      note: "The speed was measured at their other edge, along the armchair direction.",
+      open: [
+        { label: "The edge", screen: "defect", state: { structure: { lattice: "hex", radius: 0.15625, epsIn: 1, epsOut: 12.1104, shape: "triangle", arrangement: "six", spread: 0.36375 }, edge: { spread: 0.30375, rows: 7, pol: "TE", thickness: 0.275 } } }
+      ],
+      comparisons: [
+        { what: "gap of the crystal with the wider circles", unit: "%", measured: 8.9, ours: 8.8 },
+        { what: "gap of the crystal with the narrower circles", unit: "%", measured: 4.4, ours: 4.2 },
+        { what: "gap left at the edge, at k = 0", unit: "%", measured: 0.6, ours: 0.7 },
+        { what: "group index near k = 0.04", unit: "", measured: [5.3, 6.3], ours: [5.3, 5.8] }
+      ]
+    },
+    {
+      id: "glass-filters",
+      title: "Filters written in glass",
+      made: "layers written into glass by a laser, 3 \xB5m apart, that take one angle out of a beam of 633 nm",
+      finding: "We are 10 to 13 % above the measured angles. The paper does not say whether its angles are inside the glass or outside; these are outside. Inside they would be a quarter too small.",
+      citation: "Gailevi\u010Dius, Purlys & Staliunas, Opt. Lett. 44, 4969 (2019)",
+      doi: "10.1364/OL.44.004969",
+      note: "The index of the glass, 1.515, is our assumption.",
+      open: [
+        { label: "The filter", preset: "glass-633" }
+      ],
+      comparisons: [
+        { what: "angle taken out, Q\u2225 = 1.2", unit: "\xB0", measured: 1.08, ours: 1.21 },
+        { what: "angle taken out, Q\u2225 = 1.6", unit: "\xB0", measured: 3.2, ours: 3.63 },
+        { what: "angle taken out, Q\u2225 = 2.0", unit: "\xB0", measured: 5.5, ours: 6.06 }
+      ]
+    }
+  ]
+};
 
 // src/limits.ts
 var LIMITS2 = {
@@ -14270,11 +14501,14 @@ var sweepTool = {
 };
 var crystalArgs = (s) => ({ lattice: s.structure.lattice, radius_over_a: s.structure.radius, eps_in: s.structure.epsIn, eps_out: s.structure.epsOut, ...shapeArgs(s.structure) });
 function toolRequestFor(p) {
-  const s = presetState(p);
+  return requestOf(presetState(p), p.screen);
+}
+function requestOf(s, screen) {
   if (s.mode === "1d") return null;
-  switch (p.screen) {
+  switch (screen) {
     case "bands":
     case "crystal":
+      if (s.sheet) return { tool: "sheet_bands", arguments: { ...crystalArgs(s), thickness_over_a: s.sheet.thickness, ...aroundNamed(s.sheet), modes: s.polarisation === "TE" ? "even" : s.polarisation === "TM" ? "odd" : "both" } };
       return { tool: "bands", arguments: { ...crystalArgs(s), polarisation: s.polarisation, plane_wave_order: s.M } };
     case "gapmap":
       return { tool: "gap_map", arguments: { ...crystalArgs(s), parameter: s.gapmap.param === "radius" ? "radius_over_a" : "eps_in", from: s.gapmap.from, to: s.gapmap.to, count: s.gapmap.count, plane_wave_order: s.gapmap.M } };
@@ -14300,7 +14534,18 @@ function toolRequestFor(p) {
       if (!isPlain(s.structure)) {
         const { spread, rows, pol, thickness } = edgeOf(s);
         const { radius, epsIn, epsOut, spread: own, shape } = s.structure;
-        return { tool: "edge_modes", arguments: { ...shape === "triangle" ? { in_each_cell: "triangles" } : {}, ...pol || shape === "triangle" ? { polarisation: pol ?? "TM" } : {}, radius_over_a: radius, eps_in: epsIn, eps_out: epsOut, circle_radius_over_a: own, other_circle_radius_over_a: spread, ...thickness === void 0 ? {} : { thickness_over_a: thickness }, rows, plane_wave_order: s.M } };
+        return { tool: "edge_modes", arguments: {
+          ...shape === "triangle" ? { in_each_cell: "triangles" } : {},
+          ...pol || shape === "triangle" ? { polarisation: pol ?? "TM" } : {},
+          radius_over_a: radius,
+          eps_in: epsIn,
+          eps_out: epsOut,
+          circle_radius_over_a: own,
+          other_circle_radius_over_a: spread,
+          ...thickness === void 0 ? {} : { thickness_over_a: thickness },
+          rows,
+          plane_wave_order: thickness !== void 0 && rows > LIMITS2.edgeRowsSheet ? Math.min(s.M, 6) : s.M
+        } };
       }
       const d = s.defect ?? DEFAULT_DEFECT;
       return { tool: "defect_modes", arguments: { ...crystalArgs(s), defect: d.type === "guide" ? "waveguide" : "cavity", defect_radius_over_a: d.radius, ...d.pol ? { polarisation: d.pol, ...d.thickness === void 0 ? {} : { thickness_over_a: d.thickness }, ...isTeCavity(d) ? { ...aroundNamed(d), ...besideNamed(d) } : movedNamed(d) } : {}, cells: d.size } };
@@ -14370,6 +14615,71 @@ var getPresetTool = {
       }
     };
   }
+};
+var EXPERIMENTS = experiments_default.experiments;
+function howFar(experiments) {
+  const s = wavelengthSummary(experiments);
+  return s && { count: s.count, half_within_percent: round(s.median, 1), farthest_percent: round(s.worst, 1) };
+}
+var experimentSummary = (e) => ({
+  id: e.id,
+  title: e.title,
+  made: `Measured on ${e.made}.`,
+  finding: e.finding,
+  citation: e.citation,
+  doi: e.doi,
+  comparisons: e.comparisons.length,
+  wavelengths: howFar([e])
+});
+var measurementsTool = {
+  name: "list_measurements",
+  title: "Measured crystals beside this program's numbers",
+  description: "How far to trust a number here: what others measured on real photonic crystals, and what this program gives for the same ones (SPEC \xA73.21), with what does not agree and is not explained. Without an argument: every experiment with its source, its finding and how far its wavelengths are off. With experiment: every number of that one, measured and calculated, their difference, and for its crystals the permalink and the tool call. Stored numbers, computed beforehand and checked by the tests; nothing is computed in this call.",
+  inputSchema: {
+    type: "object",
+    properties: { experiment: { type: "string", enum: EXPERIMENTS.map((e) => e.id), description: "One experiment in full; leave it out for the overview of all." } }
+  },
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  inline: true,
+  call: guarded((args2) => {
+    if (args2.experiment === void 0 || args2.experiment === null) {
+      return {
+        wavelengths: howFar(EXPERIMENTS),
+        note: "wavelengths: those at which a gap or a guided curve ends, the only numbers here that can be put together. An experiment with null has none of them; its finding says how far off it is.",
+        experiments: EXPERIMENTS.map(experimentSummary)
+      };
+    }
+    const id = choice(args2, "experiment", EXPERIMENTS.map((e2) => e2.id));
+    const e = EXPERIMENTS.find((x) => x.id === id);
+    return {
+      ...experimentSummary(e),
+      note: e.note ?? null,
+      numbers: e.comparisons.map((c2) => {
+        const d = differenceOf(c2);
+        return {
+          what: c2.what,
+          unit: c2.unit || null,
+          measured: c2.measured,
+          calculated: c2.ours,
+          ...d?.in === "points" ? { difference_points: round(d.by, 1) } : { difference_percent: d && round(d.by, 1) },
+          counted: c2.group !== void 0
+        };
+      }),
+      reading: "difference: calculated minus measured, in per cent of the measured number, or in percentage points where that is itself in per cent; of a frequency a/\u03BB it is that of the wavelength, so negative means a shorter wavelength here; null where either is a range. counted: among the wavelengths of the summary. request: the call for the same crystal. A call computes light in every direction with this server's number of waves, so it can differ a little from a number here, and more from one for a straight beam (see note and what).",
+      crystals: e.open.map((o) => {
+        const s = openedExperiment(o, presets());
+        const request = requestOf(s, s.view);
+        const order = request?.arguments.plane_wave_order;
+        return {
+          name: o.label,
+          ...s.latticeConstantNm ? { lattice_constant_m: sig(s.latticeConstantNm * 1e-9, 6) } : {},
+          permalink: permalink(s),
+          request,
+          ...request?.tool === "edge_modes" && order !== s.M ? { request_note: `plane_wave_order is ${order} here, the most this server takes with so many rows; the numbers above and the permalink use ${s.M}.` } : {}
+        };
+      })
+    };
+  })
 };
 var DEFAULT_CASES = VALIDATION_CASES.filter((c2) => c2.id !== "3.5b").map((c2) => c2.id);
 var validationTool = {
@@ -14472,6 +14782,7 @@ var reportTool = {
 var tools = [
   listPresetsTool,
   getPresetTool,
+  measurementsTool,
   bandsTool,
   gapMapTool,
   designTool,
