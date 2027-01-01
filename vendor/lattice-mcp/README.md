@@ -1,6 +1,6 @@
 # Lattice MCP server (vendored build)
 
-Built from the Lattice simulator (`Lazfiz/lattice-sim`, commit `48a23e11f95c911050b566adf9f369d6530cc244`) with `apps/mcp/build.mjs`
+Built from the Lattice simulator (`Lazfiz/lattice-sim`, commit `b7053aca5c5e364536f16bbe9c0d30239c6eaba8`) with `apps/mcp/build.mjs`
 (esbuild bundle plus the WASM kernel) and copied byte for byte; `MANIFEST.json` holds each file's SHA-256.
 Rebuild in lattice-sim and replace all files together; don't edit them here.
 

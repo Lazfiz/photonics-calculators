@@ -7461,9 +7461,10 @@ var MORE = 4;
 var MOST2 = 24;
 function levelsBetween(A, n, from, to, within, kernel) {
   const shift = (from + to) / 2;
-  const u = A.slice();
+  let u = A.slice();
   for (let i = 0; i < n; i++) u[i * n + i] -= shift;
-  factor(u, n);
+  if (kernel.factor) u = kernel.factor(u, n);
+  else factor(u, n);
   const basis = [];
   const add2 = (v) => {
     for (let pass = 0; pass < 2; pass++) for (const b of basis) {
@@ -7475,14 +7476,16 @@ function levelsBetween(A, n, from, to, within, kernel) {
     basis.push(v);
     return v;
   };
-  const step = (b) => {
-    const v = b.slice();
-    solve(u, n, v);
-    return add2(v);
+  const step = (block3) => {
+    let all = new Float64Array(block3.length * n);
+    block3.forEach((b, i) => all.set(b, i * n));
+    if (kernel.solveRows) all = kernel.solveRows(u, n, all);
+    else block3.forEach((_, i) => solve(u, n, all.subarray(i * n, (i + 1) * n)));
+    return block3.map((_, i) => add2(all.subarray(i * n, (i + 1) * n)));
   };
-  let block2 = Array.from({ length: BLOCK }, (_, c2) => step(Float64Array.from({ length: n }, (__, i) => Math.sin((i + 1) * 12.9898 + c2 * 78.233))));
+  let block2 = step(Array.from({ length: BLOCK }, (_, c2) => Float64Array.from({ length: n }, (__, i) => Math.sin((i + 1) * 12.9898 + c2 * 78.233))));
   for (let steps = STEPS2; steps <= MOST2; steps += MORE) {
-    while (basis.length < BLOCK * steps) block2 = block2.map(step);
+    while (basis.length < BLOCK * steps) block2 = step(block2);
     const m = basis.length;
     const image = timesRows(A, n, n, basis, kernel);
     const small = new Float64Array(m * m);
@@ -9268,8 +9271,8 @@ function angleFromK(g, K2, external = true) {
   return Math.asin(s) * 180 / Math.PI;
 }
 function voxelDn(dnPeak, n0, dutyX, dutyZ) {
-  const factor2 = 2 * Math.sin(Math.PI * dutyX) / Math.PI * (2 * Math.sin(Math.PI * dutyZ) / Math.PI);
-  return { factor: factor2, dnRel: dnPeak / n0 * factor2 };
+  const factor3 = 2 * Math.sin(Math.PI * dutyX) / Math.PI * (2 * Math.sin(Math.PI * dutyZ) / Math.PI);
+  return { factor: factor3, dnRel: dnPeak / n0 * factor3 };
 }
 var zEnd = (s) => 4 * Math.PI * s.N / (s.Q0 + s.Q1);
 var lengthUm = (s) => s.N * dParFromQ(s, 0.5 * (s.Q0 + s.Q1));
@@ -10841,6 +10844,17 @@ function eigvals_sym(a, n, count) {
   wasm.__wbindgen_free(ret[0], ret[1] * 8, 8);
   return v2;
 }
+function factor2(a, n) {
+  const ptr0 = passArrayF64ToWasm0(a, wasm.__wbindgen_malloc);
+  const len0 = WASM_VECTOR_LEN;
+  const ret = wasm.factor(ptr0, len0, n);
+  if (ret[3]) {
+    throw takeFromExternrefTable0(ret[2]);
+  }
+  var v2 = getArrayF64FromWasm0(ret[0], ret[1]).slice();
+  wasm.__wbindgen_free(ret[0], ret[1] * 8, 8);
+  return v2;
+}
 function fft22(re, im, rows, cols, inverse2) {
   var ptr0 = passArrayF64ToWasm0(re, wasm.__wbindgen_malloc);
   var len0 = WASM_VECTOR_LEN;
@@ -10850,6 +10864,19 @@ function fft22(re, im, rows, cols, inverse2) {
   if (ret[1]) {
     throw takeFromExternrefTable0(ret[0]);
   }
+}
+function solve_rows(u, n, vs) {
+  const ptr0 = passArrayF64ToWasm0(u, wasm.__wbindgen_malloc);
+  const len0 = WASM_VECTOR_LEN;
+  const ptr1 = passArrayF64ToWasm0(vs, wasm.__wbindgen_malloc);
+  const len1 = WASM_VECTOR_LEN;
+  const ret = wasm.solve_rows(ptr0, len0, n, ptr1, len1);
+  if (ret[3]) {
+    throw takeFromExternrefTable0(ret[2]);
+  }
+  var v3 = getArrayF64FromWasm0(ret[0], ret[1]).slice();
+  wasm.__wbindgen_free(ret[0], ret[1] * 8, 8);
+  return v3;
 }
 function star_product(a, b, n) {
   const ptr0 = passArrayF64ToWasm0(a, wasm.__wbindgen_malloc);
@@ -11016,7 +11043,9 @@ var wasmKernel = Object.freeze({
     return unpack(star_product(pack(a), pack(b), a.n), a.n);
   },
   fft2: (re, im, rows, cols, inverse2 = false) => fft22(re, im, rows, cols, inverse2),
-  timesRows: (a, rows, cols, vs) => times_rows(a, rows, cols, vs)
+  timesRows: (a, rows, cols, vs) => times_rows(a, rows, cols, vs),
+  factor: (a, n) => factor2(a, n),
+  solveRows: (u, n, vs) => solve_rows(u, n, vs)
 });
 function wasmKernelFromBytes(bytes) {
   const module = bytes instanceof WebAssembly.Module ? bytes : new WebAssembly.Module(bytes);
@@ -11039,7 +11068,7 @@ var LIMITS2 = {
   waveguideCells: 7,
   /** The same for TE light: 9 in a sheet take about 20 s on one free core. */
   waveguideCellsTE: 9,
-  /** a TE cavity in a sheet: 9 cells take about 40 s, 11 more than a call has */
+  /** a TE cavity in a sheet: 9 cells take about 20 s on one free core, and up to 1.8 times that on the host */
   cavityCellsTE: 9,
   /** And on glass, where both kinds of light are solved together: 5 take up to 40 s, 7 up to 57 s (2026-12-31). */
   waveguideCellsGlass: 5,
@@ -11064,7 +11093,10 @@ var LIMITS2 = {
   validationSeconds: 50,
   /** The estimated work of one gap_map, slab_transmission or filter call: past it the 60 s would run out, so it is refused at once. */
   workSeconds: 50,
-  timeoutSeconds: 60
+  /** What the host gives a call (`maxDuration` of the route). */
+  timeoutSeconds: 60,
+  /** A computation is stopped here. At 60 s the host ends the call itself, with a bare 504 (seen on 1 January 2027). */
+  stopSeconds: 55
 };
 var APP_URL = "https://lattice.photonicscalculators.com";
 var REPO_URL = "https://github.com/Lazfiz/lattice-sim";
@@ -13107,7 +13139,7 @@ var defectTool = {
       width: { type: "number", minimum: LIMITS.guideWidth[0], maximum: LIMITS.guideWidth[1], default: 1, description: "TE only, with defect_radius_over_a 0: the distance between the two rows beside the line, as a share of the crystal's own. 0.7 is the guide called W0.7." },
       ...SHIFT_PROPS,
       ...CAVITY_PROPS,
-      cells: { type: "integer", enum: [5, 7, 9, 11], default: 7, description: "Cells between the periodic copies of the defect; a waveguide takes at most 7 (TE: 9; with below_eps 5, which is then the default). A call may use 60 s: a cavity takes 2 to 15 s, a waveguide 10 to 35 s (longest in large holes), a TE waveguide 4 to 30 s (longest in a sheet with 9; 10 to 40 s with below_eps), a TE cavity 15 to 40 s and at most 9, and more on a busy server." }
+      cells: { type: "integer", enum: [5, 7, 9, 11], default: 7, description: "Cells between the periodic copies of the defect; a waveguide takes at most 7 (TE: 9; with below_eps 5, which is then the default). A call may use 55 s: a cavity takes 2 to 15 s, a waveguide 10 to 35 s (longest in large holes), a TE waveguide 4 to 30 s (longest in a sheet with 9; 10 to 40 s with below_eps), a TE cavity 10 to 40 s and at most 9, and more on a busy server." }
     },
     required: ["radius_over_a", "eps_in", "eps_out"]
   },
@@ -13282,7 +13314,7 @@ var EDGE_SHAPES = ["six", "triangles"];
 var edgeTool = {
   name: "edge_modes",
   title: "Light along the edge between two crystals (TM or TE)",
-  description: `The light that runs along the straight join of two 2D crystals of six rods or holes per hexagonal cell: TM (E along the rods; Wu & Hu 2015), or TE (H along the holes) with in_each_cell triangles, the crystals made in silicon sheets (Parappurath et al. 2020). With thickness_over_a the TE crystals are a sheet of that thickness in air, solved in three dimensions. Both have the same rods; the circles on which their centres lie differ: circle_radius_over_a in crystal A, other_circle_radius_over_a in crystal B. With one below 1/3 and one above, the bands around the gap stand in opposite order and the edge carries light. Returns the gap both crystals share, the band order of each, \u03C9(k) of the edge's light with its group velocity for k from 0 to 0.5, and the mode farthest from the bands. Units: lengths in the lattice constant a, frequencies a/\u03BB, k along the edge in 2\u03C0/a, velocities in c. Limits: without thickness_over_a a 2D model, infinitely tall; no loss, though light in a sheet lies above the light line and in truth leaks out; not one-way light; light within 1 % of the local gap from the crystals' bands is left out; at most ${LIMITS2.edgeRows} rows of each crystal between two edges, ${LIMITS2.edgeRowsTE} in TE, and in a sheet ${LIMITS2.edgeRowsSheet} (${LIMITS2.edgeRowsSheetFewer} with plane_wave_order 6 or less). For a sheet give thickness_over_a and eps_out of the material; without a thickness eps_out has to be the square of the index of the light that the sheet guides, and the frequencies are then good to about 5 %. Convergence: at plane_wave_order 7 the strip's bands agree with MPB within 4e-4, in TE within 2e-3; the trust flags compare with another order and give the pull of the next edge. Takes 5 to 35 s of the 60 s a call may use; TE and sheets are the slower ones, so take 5 rows, and in a sheet plane_wave_order 6, if it runs out of time. The same engine code as the app's edge screen.`,
+  description: `The light that runs along the straight join of two 2D crystals of six rods or holes per hexagonal cell: TM (E along the rods; Wu & Hu 2015), or TE (H along the holes) with in_each_cell triangles, the crystals made in silicon sheets (Parappurath et al. 2020). With thickness_over_a the TE crystals are a sheet of that thickness in air, solved in three dimensions. Both have the same rods; the circles on which their centres lie differ: circle_radius_over_a in crystal A, other_circle_radius_over_a in crystal B. With one below 1/3 and one above, the bands around the gap stand in opposite order and the edge carries light. Returns the gap both crystals share, the band order of each, \u03C9(k) of the edge's light with its group velocity for k from 0 to 0.5, and the mode farthest from the bands. Units: lengths in the lattice constant a, frequencies a/\u03BB, k along the edge in 2\u03C0/a, velocities in c. Limits: without thickness_over_a a 2D model, infinitely tall; no loss, though light in a sheet lies above the light line and in truth leaks out; not one-way light; light within 1 % of the local gap from the crystals' bands is left out; at most ${LIMITS2.edgeRows} rows of each crystal between two edges, ${LIMITS2.edgeRowsTE} in TE, and in a sheet ${LIMITS2.edgeRowsSheet} (${LIMITS2.edgeRowsSheetFewer} with plane_wave_order 6 or less). For a sheet give thickness_over_a and eps_out of the material; without a thickness eps_out has to be the square of the index of the light that the sheet guides, and the frequencies are then good to about 5 %. Convergence: at plane_wave_order 7 the strip's bands agree with MPB within 4e-4, in TE within 2e-3; the trust flags compare with another order and give the pull of the next edge. Takes 5 to 35 s of the 55 s a call may use; TE and sheets are the slower ones, so take 5 rows, and in a sheet plane_wave_order 6, if it runs out of time. The same engine code as the app's edge screen.`,
   inputSchema: {
     type: "object",
     properties: {
