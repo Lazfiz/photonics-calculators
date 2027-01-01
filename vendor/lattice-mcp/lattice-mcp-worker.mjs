@@ -893,13 +893,13 @@ function foldK(lat, k) {
   }
   return best;
 }
-function gVectors(lat, M) {
-  const side = 2 * M + 1;
+function gVectors(lat, M2) {
+  const side = 2 * M2 + 1;
   const gx = new Float64Array(side * side);
   const gy = new Float64Array(side * side);
-  for (let m = -M; m <= M; m++) {
-    for (let n = -M; n <= M; n++) {
-      const i = (m + M) * side + (n + M);
+  for (let m = -M2; m <= M2; m++) {
+    for (let n = -M2; n <= M2; n++) {
+      const i = (m + M2) * side + (n + M2);
       gx[i] = m * lat.b1[0] + n * lat.b2[0];
       gy[i] = m * lat.b1[1] + n * lat.b2[1];
     }
@@ -1151,14 +1151,14 @@ function cylinderCoefficient(lat, radius, vIn, vOut, gx, gy) {
   if (x < 1e-12) return (vIn - vOut) * f;
   return (vIn - vOut) * f * 2 * besselJ1(x) / x;
 }
-function differenceTable(lat, M, radius, vIn, vOut) {
-  const side = 4 * M + 1;
+function differenceTable(lat, M2, radius, vIn, vOut) {
+  const side = 4 * M2 + 1;
   const t = new Float64Array(side * side);
-  for (let dm = -2 * M; dm <= 2 * M; dm++) {
-    for (let dn = -2 * M; dn <= 2 * M; dn++) {
+  for (let dm = -2 * M2; dm <= 2 * M2; dm++) {
+    for (let dn = -2 * M2; dn <= 2 * M2; dn++) {
       const gx = dm * lat.b1[0] + dn * lat.b2[0];
       const gy = dm * lat.b1[1] + dn * lat.b2[1];
-      t[(dm + 2 * M) * side + (dn + 2 * M)] = cylinderCoefficient(lat, radius, vIn, vOut, gx, gy);
+      t[(dm + 2 * M2) * side + (dn + 2 * M2)] = cylinderCoefficient(lat, radius, vIn, vOut, gx, gy);
     }
   }
   return t;
@@ -1183,28 +1183,28 @@ function inclusionCoefficient(c2, lat, centres, vIn, vOut, gx, gy) {
   for (const [x, y] of centres) phase2 += Math.cos(gx * x + gy * y);
   return one * phase2;
 }
-function structureTable(c2, lat, M, vIn, vOut) {
-  if (isPlain(c2)) return differenceTable(lat, M, c2.radius, vIn, vOut);
-  const side = 4 * M + 1;
+function structureTable(c2, lat, M2, vIn, vOut) {
+  if (isPlain(c2)) return differenceTable(lat, M2, c2.radius, vIn, vOut);
+  const side = 4 * M2 + 1;
   const t = new Float64Array(side * side);
   const centres = rodCentres(c2);
-  for (let dm = -2 * M; dm <= 2 * M; dm++) {
-    for (let dn = -2 * M; dn <= 2 * M; dn++) {
-      t[(dm + 2 * M) * side + (dn + 2 * M)] = inclusionCoefficient(c2, lat, centres, vIn, vOut, dm * lat.b1[0] + dn * lat.b2[0], dm * lat.b1[1] + dn * lat.b2[1]);
+  for (let dm = -2 * M2; dm <= 2 * M2; dm++) {
+    for (let dn = -2 * M2; dn <= 2 * M2; dn++) {
+      t[(dm + 2 * M2) * side + (dn + 2 * M2)] = inclusionCoefficient(c2, lat, centres, vIn, vOut, dm * lat.b1[0] + dn * lat.b2[0], dm * lat.b1[1] + dn * lat.b2[1]);
     }
   }
   return t;
 }
-function toeplitzFromTable(table, M) {
-  const side = 2 * M + 1;
-  const tside = 4 * M + 1;
+function toeplitzFromTable(table, M2) {
+  const side = 2 * M2 + 1;
+  const tside = 4 * M2 + 1;
   const N = side * side;
   const out = new Float64Array(N * N);
   for (let m = 0; m < side; m++) {
     for (let n = 0; n < side; n++) {
       const row = (m * side + n) * N;
       for (let m2 = 0; m2 < side; m2++) {
-        const base = (m - m2 + 2 * M) * tside + 2 * M + n;
+        const base = (m - m2 + 2 * M2) * tside + 2 * M2 + n;
         const col = m2 * side;
         for (let n2 = 0; n2 < side; n2++) out[row + col + n2] = table[base - n2];
       }
@@ -1212,14 +1212,14 @@ function toeplitzFromTable(table, M) {
   }
   return out;
 }
-function inverseEpsilon(c2, M) {
-  if (!(Number.isInteger(M) && M >= 0)) throw new RangeError(`M must be a non-negative integer, got ${M}`);
+function inverseEpsilon(c2, M2) {
+  if (!(Number.isInteger(M2) && M2 >= 0)) throw new RangeError(`M must be a non-negative integer, got ${M2}`);
   if (!(c2.epsIn > 0 && c2.epsOut > 0)) throw new RangeError("permittivities must be positive (lossless dielectrics)");
   if (!(c2.radius >= 0)) throw new RangeError(`radius must be \u2265 0, got ${c2.radius}`);
   const lat = lattice(c2.lattice);
-  const { gx, gy } = gVectors(lat, M);
+  const { gx, gy } = gVectors(lat, M2);
   const n = gx.length;
-  const epsilon = toeplitzFromTable(structureTable(c2, lat, M, c2.epsIn, c2.epsOut), M);
+  const epsilon = toeplitzFromTable(structureTable(c2, lat, M2, c2.epsIn, c2.epsOut), M2);
   const eta = invertSpd(epsilon, n);
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < i; j++) {
@@ -1228,7 +1228,7 @@ function inverseEpsilon(c2, M) {
       eta[j * n + i] = v;
     }
   }
-  return { cylinders: c2, lattice: lat, M, n, gx, gy, epsilon, eta };
+  return { cylinders: c2, lattice: lat, M: M2, n, gx, gy, epsilon, eta };
 }
 var NORMAL_GRID = 256;
 function normalField(lat, S, centres = [[0, 0]], triangles = false) {
@@ -1279,9 +1279,9 @@ function normalField(lat, S, centres = [[0, 0]], triangles = false) {
   }
   return [c2, s2];
 }
-function sampledTable(g, S, M) {
-  const side = 4 * M + 1;
-  const h2 = 2 * M;
+function sampledTable(g, S, M2) {
+  const side = 4 * M2 + 1;
+  const h2 = 2 * M2;
   const cos = Float64Array.from({ length: S }, (_, i) => Math.cos(2 * Math.PI * i / S));
   const sin = Float64Array.from({ length: S }, (_, i) => Math.sin(2 * Math.PI * i / S));
   const out = new Float64Array(side * side);
@@ -1376,8 +1376,8 @@ function invertBlocks(a, b, d, n) {
   }
   return { xx, yy, xy };
 }
-function squareRodMatrices(c2, M) {
-  const side = 2 * M + 1;
+function squareRodMatrices(c2, M2) {
+  const side = 2 * M2 + 1;
   const n = side * side;
   const w = 2 * c2.radius;
   const s = (j) => j === 0 ? w : Math.sin(Math.PI * j * w) / (Math.PI * j);
@@ -1396,13 +1396,13 @@ function squareRodMatrices(c2, M) {
   return { xx, yy, xy: new Float64Array(n * n) };
 }
 var normalCache = /* @__PURE__ */ new Map();
-function normalTables(c2, lat, M) {
+function normalTables(c2, lat, M2) {
   const centres = rodCentres(c2);
   const triangles = c2.shape === "triangle";
-  const key = `${c2.lattice} ${M} ${centres.join(" ")}${triangles ? " triangles" : ""}`;
+  const key = `${c2.lattice} ${M2} ${centres.join(" ")}${triangles ? " triangles" : ""}`;
   let tables = normalCache.get(key);
   if (!tables) {
-    tables = normalField(lat, NORMAL_GRID, centres, triangles).map((g) => sampledTable(g, NORMAL_GRID, M));
+    tables = normalField(lat, NORMAL_GRID, centres, triangles).map((g) => sampledTable(g, NORMAL_GRID, M2));
     if (normalCache.size >= 32) normalCache.clear();
     normalCache.set(key, tables);
   }
@@ -1412,18 +1412,18 @@ var teCache = /* @__PURE__ */ new WeakMap();
 function teMatrices(eps) {
   const cached = teCache.get(eps);
   if (cached) return cached;
-  const { cylinders: c2, lattice: lat, M, n, epsilon } = eps;
+  const { cylinders: c2, lattice: lat, M: M2, n, epsilon } = eps;
   if (c2.shape === "square") {
-    const te2 = squareRodMatrices(c2, M);
+    const te2 = squareRodMatrices(c2, M2);
     teCache.set(eps, te2);
     return te2;
   }
-  if (4 * M >= NORMAL_GRID) throw new RangeError(`M must be below ${NORMAL_GRID / 4} for TE, got ${M}`);
-  const inverse2 = invertSpd(toeplitzFromTable(structureTable(c2, lat, M, 1 / c2.epsIn, 1 / c2.epsOut), M), n);
+  if (4 * M2 >= NORMAL_GRID) throw new RangeError(`M must be below ${NORMAL_GRID / 4} for TE, got ${M2}`);
+  const inverse2 = invertSpd(toeplitzFromTable(structureTable(c2, lat, M2, 1 / c2.epsIn, 1 / c2.epsOut), M2), n);
   const delta = epsilon.map((v, i) => v - inverse2[i]);
-  const [cos, sin] = normalTables(c2, lat, M).map((table) => symmetricProduct(delta, toeplitzFromTable(table, M), n));
-  const mean = epsilon.map((v, i) => 0.5 * (v + inverse2[i]));
-  const te = invertBlocks(mean.map((v, i) => v - cos[i]), sin.map((v) => -v), mean.map((v, i) => v + cos[i]), n);
+  const [cos, sin] = normalTables(c2, lat, M2).map((table) => symmetricProduct(delta, toeplitzFromTable(table, M2), n));
+  const mean2 = epsilon.map((v, i) => 0.5 * (v + inverse2[i]));
+  const te = invertBlocks(mean2.map((v, i) => v - cos[i]), sin.map((v) => -v), mean2.map((v, i) => v + cos[i]), n);
   teCache.set(eps, te);
   return te;
 }
@@ -1546,8 +1546,8 @@ function mirrorPermutation(eps, op) {
   const [a, b, c2, d] = mirrors(eps.lattice.kind)[op];
   const { b1, b2 } = eps.lattice;
   const det = b1[0] * b2[1] - b1[1] * b2[0];
-  const M = eps.M;
-  const side = 2 * M + 1;
+  const M2 = eps.M;
+  const side = 2 * M2 + 1;
   const perm = new Int32Array(eps.n);
   let ok = true;
   for (let i = 0; i < eps.n && ok; i++) {
@@ -1557,8 +1557,8 @@ function mirrorPermutation(eps, op) {
     const n = (b1[0] * y - b1[1] * x) / det;
     const mi = Math.round(m);
     const ni = Math.round(n);
-    if (Math.abs(m - mi) > 1e-9 || Math.abs(n - ni) > 1e-9 || Math.abs(mi) > M || Math.abs(ni) > M) ok = false;
-    else perm[i] = (mi + M) * side + (ni + M);
+    if (Math.abs(m - mi) > 1e-9 || Math.abs(n - ni) > 1e-9 || Math.abs(mi) > M2 || Math.abs(ni) > M2) ok = false;
+    else perm[i] = (mi + M2) * side + (ni + M2);
   }
   list2[op] = ok ? perm : null;
   return list2[op];
@@ -1645,17 +1645,17 @@ function bandStructure(request, kernel = getKernel()) {
 }
 
 // ../../packages/engine/src/pwe1d.ts
-function epsilonCoefficients1D(layers, M) {
+function epsilonCoefficients1D(layers, M2) {
   const period = layers.reduce((s, l) => s + l.thickness, 0);
   if (!(period > 0) || layers.some((l) => !(l.n > 0) || !(l.thickness >= 0))) {
     throw new RangeError("layers need n > 0, thickness \u2265 0 and a positive period");
   }
-  const size = 4 * M + 1;
+  const size = 4 * M2 + 1;
   const re = new Float64Array(size);
   const im = new Float64Array(size);
   const z = [-layers[0].thickness / (2 * period)];
   for (const l of layers) z.push(z[z.length - 1] + l.thickness / period);
-  for (let q2 = -2 * M; q2 <= 2 * M; q2++) {
+  for (let q2 = -2 * M2; q2 <= 2 * M2; q2++) {
     let sr = 0;
     let si = 0;
     for (let i = 0; i < layers.length; i++) {
@@ -1674,20 +1674,20 @@ function epsilonCoefficients1D(layers, M) {
         si += eps * a / g;
       }
     }
-    re[q2 + 2 * M] = sr;
-    im[q2 + 2 * M] = si;
+    re[q2 + 2 * M2] = sr;
+    im[q2 + 2 * M2] = si;
   }
   return { re, im };
 }
-function bands1D(layers, ks, M = 40, nBands = 4, kernel = getKernel()) {
-  const N = 2 * M + 1;
-  const c2 = epsilonCoefficients1D(layers, M);
+function bands1D(layers, ks, M2 = 40, nBands = 4, kernel = getKernel()) {
+  const N = 2 * M2 + 1;
+  const c2 = epsilonCoefficients1D(layers, M2);
   const er = new Float64Array(N * N);
   const ei = new Float64Array(N * N);
   for (let i = 0; i < N; i++) {
     for (let j = 0; j < N; j++) {
-      er[i * N + j] = c2.re[i - j + 2 * M];
-      ei[i * N + j] = c2.im[i - j + 2 * M];
+      er[i * N + j] = c2.re[i - j + 2 * M2];
+      ei[i * N + j] = c2.im[i - j + 2 * M2];
     }
   }
   const id = new Float64Array(N * N);
@@ -1697,7 +1697,7 @@ function bands1D(layers, ks, M = 40, nBands = 4, kernel = getKernel()) {
   const hr = new Float64Array(N * N);
   const hi = new Float64Array(N * N);
   for (const k of ks) {
-    const mag = Float64Array.from({ length: N }, (_, i) => Math.abs(k + 2 * Math.PI * (i - M)));
+    const mag = Float64Array.from({ length: N }, (_, i) => Math.abs(k + 2 * Math.PI * (i - M2)));
     for (let i = 0; i < N; i++) {
       for (let j = 0; j <= i; j++) {
         const vr = 0.5 * (eta.re[i * N + j] + eta.re[j * N + i]);
@@ -1755,21 +1755,21 @@ function quarterWaveCell(nH, nL, lambda0) {
 }
 
 // ../../packages/engine/src/rcwa.ts
-function gratingCoefficients(segments, epsIn, epsOut, M) {
-  const size = 4 * M + 1;
+function gratingCoefficients(segments, epsIn, epsOut, M2) {
+  const size = 4 * M2 + 1;
   const re = new Float64Array(size);
   const im = new Float64Array(size);
-  re[2 * M] = epsOut;
+  re[2 * M2] = epsOut;
   for (const { center, width: width2 } of segments) {
-    for (let m = -2 * M; m <= 2 * M; m++) {
+    for (let m = -2 * M2; m <= 2 * M2; m++) {
       if (m === 0) {
-        re[2 * M] += (epsIn - epsOut) * width2;
+        re[2 * M2] += (epsIn - epsOut) * width2;
         continue;
       }
       const amp = (epsIn - epsOut) * Math.sin(Math.PI * m * width2) / (Math.PI * m);
       const ph = -2 * Math.PI * m * center;
-      re[m + 2 * M] += amp * Math.cos(ph);
-      im[m + 2 * M] += amp * Math.sin(ph);
+      re[m + 2 * M2] += amp * Math.cos(ph);
+      im[m + 2 * M2] += amp * Math.sin(ph);
     }
   }
   return { re, im };
@@ -1816,7 +1816,7 @@ function outlineEdges(r, h2, slices, caps = 0) {
   const inner2 = between2(end, -end, own, angle).slice(0, Math.floor((own - 1) / 2));
   return { row: mirrored2([-h2 / 2, ...between2(-h2 / 2, end, nBoth, both), end, ...inner2], own % 2 === 0), cap };
 }
-function rodRowLayers(radius, epsRod, epsBg, M, slices = 16, center = 0.5, rule = "middle") {
+function rodRowLayers(radius, epsRod, epsBg, M2, slices = 16, center = 0.5, rule = "middle") {
   const out = [];
   const edges = rule === "outline" ? outlineEdges(radius, 1, slices).row : null;
   for (let j = 0; j < (edges ? edges.length - 1 : slices); j++) {
@@ -1824,8 +1824,8 @@ function rodRowLayers(radius, epsRod, epsBg, M, slices = 16, center = 0.5, rule 
     const zc = edges ? 0.5 * (edges[j] + edges[j + 1]) : (j + 0.5) / slices - 0.5;
     const half2 = edges ? meanChord(radius, zc, thickness) / 2 : Math.sqrt(Math.max(radius * radius - zc * zc, 0));
     const segments = half2 > 0 ? [{ center, width: 2 * half2 }] : [];
-    const { re, im } = gratingCoefficients(segments, epsRod, epsBg, M);
-    const inv = gratingCoefficients(segments, 1 / epsRod, 1 / epsBg, M);
+    const { re, im } = gratingCoefficients(segments, epsRod, epsBg, M2);
+    const inv = gratingCoefficients(segments, 1 / epsRod, 1 / epsBg, M2);
     out.push({ key: `w${(2 * half2).toPrecision(17)}c${center}e${epsRod}/${epsBg}d${thickness}`, thickness, re, im, inv });
   }
   return out;
@@ -1872,12 +1872,12 @@ function block(z, n, k, count) {
   }
   return out;
 }
-function harmonics(M, omega, thetaRad, nRef) {
-  const n = 2 * M + 1;
+function harmonics(M2, omega, thetaRad, nRef) {
+  const n = 2 * M2 + 1;
   const k0 = 2 * Math.PI * omega;
   const kx = new Float64Array(n);
-  for (let i = 0; i < n; i++) kx[i] = k0 * nRef * Math.sin(thetaRad) + 2 * Math.PI * (i - M);
-  return { M, n, k0, kx, ...kzIn(kx, k0 * nRef) };
+  for (let i = 0; i < n; i++) kx[i] = k0 * nRef * Math.sin(thetaRad) + 2 * Math.PI * (i - M2);
+  return { M: M2, n, k0, kx, ...kzIn(kx, k0 * nRef) };
 }
 function harmonicsBehind(h2, nExit) {
   return { ...h2, ...kzIn(h2.kx, h2.k0 * nExit) };
@@ -1896,13 +1896,13 @@ function kzIn(kx, k) {
   return { kzRe, kzIm };
 }
 function layerSMatrix(layer, h2, kernel = getKernel()) {
-  const { M, n, k0, kx, kzRe, kzIm } = h2;
+  const { M: M2, n, k0, kx, kzRe, kzIm } = h2;
   const aRe = new Float64Array(n * n);
   const aIm = new Float64Array(n * n);
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < n; j++) {
-      aRe[i * n + j] = k0 * k0 * layer.re[i - j + 2 * M];
-      aIm[i * n + j] = k0 * k0 * layer.im[i - j + 2 * M];
+      aRe[i * n + j] = k0 * k0 * layer.re[i - j + 2 * M2];
+      aIm[i * n + j] = k0 * k0 * layer.im[i - j + 2 * M2];
     }
     aRe[i * n + i] -= kx[i] * kx[i];
   }
@@ -1974,13 +1974,13 @@ function symmetricLayerS(wh, viVg, qRe, qIm, thickness, n) {
   const s12 = { n, ...block(sol2, n, 1, 2) };
   return { n, s11, s12, s21: s12, s22: s11 };
 }
-function toeplitz(re, im, M) {
-  const n = 2 * M + 1;
+function toeplitz(re, im, M2) {
+  const n = 2 * M2 + 1;
   const t = zeros(n);
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < n; j++) {
-      t.re[i * n + j] = re[i - j + 2 * M];
-      t.im[i * n + j] = im[i - j + 2 * M];
+      t.re[i * n + j] = re[i - j + 2 * M2];
+      t.im[i * n + j] = im[i - j + 2 * M2];
     }
   }
   return t;
@@ -2074,9 +2074,9 @@ function upperHSolve(l, b, n, cols = n) {
 }
 function layerModesTE(layer, h2, epsRef, kernel = getKernel()) {
   if (!layer.inv) throw new RangeError("a TE layer needs the Fourier coefficients of 1/\u03B5 (layer.inv)");
-  const { M, n, k0, kx, kzRe, kzIm } = h2;
-  const E = toeplitz(layer.re, layer.im, M);
-  const P = toeplitz(layer.inv.re, layer.inv.im, M);
+  const { M: M2, n, k0, kx, kzRe, kzIm } = h2;
+  const E = toeplitz(layer.re, layer.im, M2);
+  const P = toeplitz(layer.inv.re, layer.inv.im, M2);
   const I = zeros(n);
   for (let i = 0; i < n; i++) I.re[i * n + i] = 1;
   const Einv = csolve(E.re, E.im, I.re, I.im, n, n);
@@ -2231,8 +2231,8 @@ function exitMedium(h2, nRef, nExit, pol) {
   }
   return { h: out, face, weight };
 }
-function slabPoint(row, rows, M, omega, thetaRad = 0, nRef = 1, kernel = getKernel(), pol = "TM", nExit) {
-  const h2 = harmonics(M, omega, thetaRad, nRef);
+function slabPoint(row, rows, M2, omega, thetaRad = 0, nRef = 1, kernel = getKernel(), pol = "TM", nExit) {
+  const h2 = harmonics(M2, omega, thetaRad, nRef);
   const [S, exit] = withExit(rowsS(row, rows, h2, nRef, kernel, pol), h2, nRef, nExit, kernel, pol);
   return pointOf(S, h2, omega, exit);
 }
@@ -2255,15 +2255,15 @@ function rowsS(row, rows, h2, nRef, kernel, pol) {
   return starPower(rowS, rows, kernel);
 }
 function pointOf(S, h2, omega, exit = null) {
-  const { n, M } = h2;
-  const kz0 = h2.kzRe[M];
+  const { n, M: M2 } = h2;
+  const kz0 = h2.kzRe[M2];
   let R = 0;
   let T = 0;
   const Tm = [];
   for (let i = 0; i < n; i++) {
     const w = h2.kzRe[i] / kz0;
-    const r2 = S.s11.re[i * n + M] ** 2 + S.s11.im[i * n + M] ** 2;
-    const t2 = S.s21.re[i * n + M] ** 2 + S.s21.im[i * n + M] ** 2;
+    const r2 = S.s11.re[i * n + M2] ** 2 + S.s11.im[i * n + M2] ** 2;
+    const t2 = S.s21.re[i * n + M2] ** 2 + S.s21.im[i * n + M2] ** 2;
     const wt = exit ? exit.weight * exit.h.kzRe[i] / kz0 : w;
     R += w * r2;
     T += wt * t2;
@@ -2284,13 +2284,13 @@ function diffractedOrders(h2, exit, Rm, Tm) {
 var HEX_ROW_SPACING = Math.sqrt(3) / 2;
 var HEX_GK_PERIOD = Math.sqrt(3);
 var HEX_GK_PLANE_SPACING = 1 / (2 * Math.sqrt(3));
-function hexSlabLayout(radius, epsRod, epsBg, M, rows, slices = 16, cut = "GM", rule = "middle") {
+function hexSlabLayout(radius, epsRod, epsBg, M2, rows, slices = 16, cut = "GM", rule = "middle") {
   if (!(Number.isInteger(rows) && rows >= 1)) throw new RangeError(`rows must be a positive integer, got ${rows}`);
   if (!(radius >= 0 && radius <= 0.5 + 1e-12)) throw new RangeError(`r/a must be in [0, 0.5] for a hexagonal slab, got ${radius}`);
-  if (cut === "GK") return staggeredPlanes(radius / HEX_GK_PERIOD, epsRod, epsBg, M, 2 * rows, slices, HEX_GK_PLANE_SPACING, HEX_GK_PERIOD, rule);
-  return staggeredPlanes(radius, epsRod, epsBg, M, rows, slices, HEX_ROW_SPACING, 1, rule);
+  if (cut === "GK") return staggeredPlanes(radius / HEX_GK_PERIOD, epsRod, epsBg, M2, 2 * rows, slices, HEX_GK_PLANE_SPACING, HEX_GK_PERIOD, rule);
+  return staggeredPlanes(radius, epsRod, epsBg, M2, rows, slices, HEX_ROW_SPACING, 1, rule);
 }
-function staggeredPlanes(radius, epsRod, epsBg, M, rows, slices, h2, period, rule) {
+function staggeredPlanes(radius, epsRod, epsBg, M2, rows, slices, h2, period, rule) {
   const e = Math.max(0, radius - h2 / 2);
   const centres = Array.from({ length: rows }, (_, j) => [j % 2 === 0 ? 0.5 : 0, e + (j + 0.5) * h2]);
   const segmentsAt = (j, u, d) => {
@@ -2309,8 +2309,8 @@ function staggeredPlanes(radius, epsRod, epsBg, M, rows, slices, h2, period, rul
     let run = null;
     const flush = () => {
       if (!run) return;
-      const { re, im } = gratingCoefficients(run.segments, epsRod, epsBg, M);
-      const inv = gratingCoefficients(run.segments, 1 / epsRod, 1 / epsBg, M);
+      const { re, im } = gratingCoefficients(run.segments, epsRod, epsBg, M2);
+      const inv = gratingCoefficients(run.segments, 1 / epsRod, 1 / epsBg, M2);
       out.push({ key: `hex|${last}|e${epsRod}/${epsBg}|d${run.d.toPrecision(17)}`, thickness: run.d, re, im, inv });
     };
     for (const { j, u, d } of slicesOf) {
@@ -2368,16 +2368,16 @@ function runsOf(rowLayers) {
   }
   return { parts, layers, starts };
 }
-function layoutPoint(parts, M, omega, thetaRad = 0, nRef = 1, kernel = getKernel(), pol = "TM", nExit) {
-  const h2 = harmonics(M, omega, thetaRad, nRef);
+function layoutPoint(parts, M2, omega, thetaRad = 0, nRef = 1, kernel = getKernel(), pol = "TM", nExit) {
+  const h2 = harmonics(M2, omega, thetaRad, nRef);
   const [S, exit] = withExit(partsS(parts, h2, nRef, kernel, pol), h2, nRef, nExit, kernel, pol);
   return pointOf(S, h2, omega, exit);
 }
-function layoutOrders(parts, period, M, omega, thetaRad = 0, nRef = 1, kernel = getKernel(), pol = "TM", nExit) {
-  const h2 = harmonics(M, omega * period, thetaRad, nRef);
+function layoutOrders(parts, period, M2, omega, thetaRad = 0, nRef = 1, kernel = getKernel(), pol = "TM", nExit) {
+  const h2 = harmonics(M2, omega * period, thetaRad, nRef);
   const [S, exit] = withExit(partsS(parts, h2, nRef, kernel, pol), h2, nRef, nExit, kernel, pol);
   const hOut = exit ? exit.h : h2;
-  const power = (m, g, weight) => Array.from({ length: h2.n }, (_, i) => weight * g.kzRe[i] / h2.kzRe[M] * (m.re[i * h2.n + M] ** 2 + m.im[i * h2.n + M] ** 2));
+  const power = (m, g, weight) => Array.from({ length: h2.n }, (_, i) => weight * g.kzRe[i] / h2.kzRe[M2] * (m.re[i * h2.n + M2] ** 2 + m.im[i * h2.n + M2] ** 2));
   return diffractedOrders(h2, hOut, power(S.s11, h2, 1), power(S.s21, hOut, exit ? exit.weight : 1));
 }
 function partsS(parts, h2, nRef, kernel, pol) {
@@ -2398,9 +2398,9 @@ function partsS(parts, h2, nRef, kernel, pol) {
   }
   return total;
 }
-function hexPoint(layout, M, omega, thetaRad = 0, nRef = 1, kernel = getKernel(), pol = "TM", nExit) {
-  if (layout.period === 1) return layoutPoint(layout.parts, M, omega, thetaRad, nRef, kernel, pol, nExit);
-  return { ...layoutPoint(layout.parts, M, omega * layout.period, thetaRad, nRef, kernel, pol, nExit), omega };
+function hexPoint(layout, M2, omega, thetaRad = 0, nRef = 1, kernel = getKernel(), pol = "TM", nExit) {
+  if (layout.period === 1) return layoutPoint(layout.parts, M2, omega, thetaRad, nRef, kernel, pol, nExit);
+  return { ...layoutPoint(layout.parts, M2, omega * layout.period, thetaRad, nRef, kernel, pol, nExit), omega };
 }
 
 // ../../packages/engine/src/slab-shapes.ts
@@ -2433,7 +2433,7 @@ function edgesBetween(a, b, stops, f, n) {
   }
   return out;
 }
-function shapedLayout(s, M, rows, slices = 16, cut = "GM") {
+function shapedLayout(s, M2, rows, slices = 16, cut = "GM") {
   if (!(Number.isInteger(rows) && rows >= 1)) throw new RangeError(`rows must be a positive integer, got ${rows}`);
   const { period, h: h2, shift, planes, members } = rowsOf(s, cut);
   const count = rows * planes;
@@ -2474,8 +2474,8 @@ function shapedLayout(s, M, rows, slices = 16, cut = "GM") {
     return {
       key: `shape|${segments.map((g) => `${g.center}:${g.width}`).join(",")}|e${s.epsIn}/${s.epsOut}|d${d}`,
       thickness: b - a,
-      ...gratingCoefficients(segments, s.epsIn, s.epsOut, M),
-      inv: gratingCoefficients(segments, 1 / s.epsIn, 1 / s.epsOut, M)
+      ...gratingCoefficients(segments, s.epsIn, s.epsOut, M2),
+      inv: gratingCoefficients(segments, 1 / s.epsIn, 1 / s.epsOut, M2)
     };
   };
   const through3 = (j, edges) => edges.slice(1).map((b, i) => layer(j, edges[i], b));
@@ -2501,9 +2501,9 @@ var EPS2 = 1e-9;
 var GAUSS = Math.sqrt(3) / 6;
 var [MOST, LEAST] = [0.25 + GAUSS, 0.25 - GAUSS];
 var combine = (a, wa, b, wb) => ({ re: a.re.map((v, i) => wa * v + wb * b.re[i]), im: a.im.map((v, i) => wa * v + wb * b.im[i]) });
-var toeplitz2 = ({ re, im }, M) => {
-  const n = 2 * M + 1;
-  const at = (v) => Float64Array.from({ length: n * n }, (_, k) => v[Math.floor(k / n) - k % n + 2 * M]);
+var toeplitz2 = ({ re, im }, M2) => {
+  const n = 2 * M2 + 1;
+  const at = (v) => Float64Array.from({ length: n * n }, (_, k) => v[Math.floor(k / n) - k % n + 2 * M2]);
   return { re: at(re), im: at(im) };
 };
 var inverse = (a, n) => {
@@ -2512,8 +2512,8 @@ var inverse = (a, n) => {
   return csolve(a.re, a.im, one, new Float64Array(n * n), n, n);
 };
 var times = (a, b, n) => cmul(a.re, a.im, b.re, b.im, n, n, n);
-function directions(rods, r, core, M) {
-  const size = 4 * M + 1;
+function directions(rods, r, core, M2) {
+  const size = 4 * M2 + 1;
   const [c2, s] = [0, 1].map(() => ({ re: new Float64Array(size), im: new Float64Array(size) }));
   for (let i = 0; i < SAMPLES; i++) {
     const x = (i + 0.5) / SAMPLES;
@@ -2526,22 +2526,22 @@ function directions(rods, r, core, M) {
     const inside = d2 < core * core ? core : d2 < r * r && core === 0 ? r : 0;
     const over = 1 / (SAMPLES * (inside > 0 ? inside * inside : d2));
     const [a, b] = [(dx * dx - dz * dz) * over, 2 * dx * dz * over];
-    for (let m = 0; m <= 2 * M; m++) {
+    for (let m = 0; m <= 2 * M2; m++) {
       const [co, si] = [Math.cos(2 * Math.PI * m * x), -Math.sin(2 * Math.PI * m * x)];
-      c2.re[2 * M + m] += a * co;
-      c2.im[2 * M + m] += a * si;
-      s.re[2 * M + m] += b * co;
-      s.im[2 * M + m] += b * si;
+      c2.re[2 * M2 + m] += a * co;
+      c2.im[2 * M2 + m] += a * si;
+      s.re[2 * M2 + m] += b * co;
+      s.im[2 * M2 + m] += b * si;
     }
   }
-  for (const f of [c2, s]) for (let m = 1; m <= 2 * M; m++) {
-    f.re[2 * M - m] = f.re[2 * M + m];
-    f.im[2 * M - m] = -f.im[2 * M + m];
+  for (const f of [c2, s]) for (let m = 1; m <= 2 * M2; m++) {
+    f.re[2 * M2 - m] = f.re[2 * M2 + m];
+    f.im[2 * M2 - m] = -f.im[2 * M2 + m];
   }
-  return [toeplitz2(c2, M), toeplitz2(s, M)];
+  return [toeplitz2(c2, M2), toeplitz2(s, M2)];
 }
-function matricesAt(rods, r, core, epsIn, epsOut, M) {
-  const n = 2 * M + 1;
+function matricesAt(rods, r, core, epsIn, epsOut, M2) {
+  const n = 2 * M2 + 1;
   const segments = [];
   for (const { x, z, there } of rods) {
     if (!there || Math.abs(z) >= r) continue;
@@ -2550,20 +2550,20 @@ function matricesAt(rods, r, core, epsIn, epsOut, M) {
     if (inner2 === 0) segments.push({ center: x, width: outer });
     else for (const side of [-1, 1]) segments.push({ center: x + side * (outer + inner2) / 4, width: (outer - inner2) / 2 });
   }
-  const E = toeplitz2(gratingCoefficients(segments, epsIn, epsOut, M), M);
-  const D = combine(E, 1, inverse(toeplitz2(gratingCoefficients(segments, 1 / epsIn, 1 / epsOut, M), M), n), -1);
-  const [c2, s] = directions(rods, r, core, M);
+  const E = toeplitz2(gratingCoefficients(segments, epsIn, epsOut, M2), M2);
+  const D = combine(E, 1, inverse(toeplitz2(gratingCoefficients(segments, 1 / epsIn, 1 / epsOut, M2), M2), n), -1);
+  const [c2, s] = directions(rods, r, core, M2);
   const joined = (F) => combine(times(D, F, n), 0.5, times(F, D, n), 0.5);
   const [Dc, Ds] = [joined(c2), joined(s)];
-  const mean = combine(E, 1, D, -0.5);
+  const mean2 = combine(E, 1, D, -0.5);
   const xz = combine(Ds, -0.5, Ds, 0);
-  const U2 = inverse(combine(mean, 1, Dc, 0.5), n);
+  const U2 = inverse(combine(mean2, 1, Dc, 0.5), n);
   const X2 = times(U2, xz, n);
-  return { U: U2, X: X2, Q: combine(combine(mean, 1, Dc, -0.5), 1, times(xz, X2, n), -1) };
+  return { U: U2, X: X2, Q: combine(combine(mean2, 1, Dc, -0.5), 1, times(xz, X2, n), -1) };
 }
 var curves = (s) => s.shape !== "square" && s.shape !== "triangle";
-function curvedLayout(s, M, rows, slices = 16, cut = "GM") {
-  if (!curves(s)) return shapedLayout(s, M, rows, slices, cut);
+function curvedLayout(s, M2, rows, slices = 16, cut = "GM") {
+  if (!curves(s)) return shapedLayout(s, M2, rows, slices, cut);
   if (!(Number.isInteger(rows) && rows >= 1)) throw new RangeError(`rows must be a positive integer, got ${rows}`);
   const { period, h: h2, shift, planes, members } = rowsOf(s, cut);
   const count = rows * planes;
@@ -2602,8 +2602,8 @@ function curvedLayout(s, M, rows, slices = 16, cut = "GM") {
         like: [[true, false], [false, true], [true, true]].map(([flip, move]) => ({ key: key(flip, move), flip, move })).filter((l) => l.key !== self),
         tensor: () => made.get(self) ?? keep(made, self, (() => {
           const [p, q2] = at.map((rods) => {
-            const id = `${name2(rods, false, false)}|${M}`;
-            return depth.get(id) ?? keep(depth, id, matricesAt(rods, r, core, s.epsIn, s.epsOut, M));
+            const id = `${name2(rods, false, false)}|${M2}`;
+            return depth.get(id) ?? keep(depth, id, matricesAt(rods, r, core, s.epsIn, s.epsOut, M2));
           });
           return { U: combine(p.U, weight[0], q2.U, weight[1]), X: combine(p.X, weight[0], q2.X, weight[1]), Q: combine(p.Q, weight[0], q2.Q, weight[1]) };
         })())
@@ -2619,7 +2619,7 @@ function curvedLayout(s, M, rows, slices = 16, cut = "GM") {
       const a = stops[i];
       if (!there.some((z) => Math.abs(z - (a + b) / 2) < r)) {
         const d = tidy(b - a);
-        return [{ key: `space|e${s.epsOut}|d${d}`, thickness: b - a, ...gratingCoefficients([], s.epsIn, s.epsOut, M), inv: gratingCoefficients([], 1 / s.epsIn, 1 / s.epsOut, M) }];
+        return [{ key: `space|e${s.epsOut}|d${d}`, thickness: b - a, ...gratingCoefficients([], s.epsIn, s.epsOut, M2), inv: gratingCoefficients([], 1 / s.epsIn, 1 / s.epsOut, M2) }];
       }
       const n = Math.max(1, Math.round(perTurn * turned(a, b)));
       const [mid, half2] = [(a + b) / 2, (b - a) / 2];
@@ -3097,7 +3097,7 @@ function bandEdges(bands) {
   const col = (j) => bands.map((r) => r[j]);
   return [Math.max(...col(0)), Math.min(...col(1)), Math.max(...col(1)), Math.min(...col(2))];
 }
-function pweConvergenceRow(edges, edgesMore, M) {
+function pweConvergenceRow(edges, edgesMore, M2) {
   if (!edges || !edgesMore) {
     return {
       id: "pwe-conv",
@@ -3111,7 +3111,7 @@ function pweConvergenceRow(edges, edgesMore, M) {
   const v = Math.max(...edges.map((e, i) => Math.abs(edgesMore[i] - e) / Math.abs(edgesMore[i])));
   return {
     id: "pwe-conv",
-    label: `Band edges, M = ${M} \u2192 ${M + 3}`,
+    label: `Band edges, M = ${M2} \u2192 ${M2 + 3}`,
     value: v,
     display: sci(v),
     level: level(v, 1e-3, 0.01),
@@ -3154,7 +3154,7 @@ function slicesRow(t, tMore, slices = 16, curved = false) {
     detail: `${curved ? "error of the slices" : "staircase error"}: largest relative change of T at three frequencies; green below 2 %, amber below 10 %`
   };
 }
-function harmonicsRow(t, tMore, M) {
+function harmonicsRow(t, tMore, M2) {
   if (!t || !tMore) {
     return {
       id: "rcwa-harmonics",
@@ -3168,7 +3168,7 @@ function harmonicsRow(t, tMore, M) {
   const v = relativeChange(t, tMore);
   return {
     id: "rcwa-harmonics",
-    label: `T, M = ${M} \u2192 ${M + 4}`,
+    label: `T, M = ${M2} \u2192 ${M2 + 4}`,
     value: v,
     display: sci(v),
     level: level(v, 1e-3, 0.01),
@@ -3351,6 +3351,8 @@ var LIMITS = {
   edgeSheet: [0.1, 1],
   guideWidth: [0.5, 1.5],
   guideShift: [-0.25, 0.25],
+  cavityMove: [-0.3, 0.4],
+  cavityRadius: [0.05, 0.5],
   leakyOmega: [0.05, 1.2],
   leakyK: [0, 0.75],
   nStack: [1, 5],
@@ -3398,6 +3400,15 @@ function shiftsOf(de) {
   if (clamp(de?.radius, LIMITS.radius, DEFAULT_DEFECT.radius) !== 0) return {};
   const [shift1, shift2] = [de?.shift1, de?.shift2].map((v) => typeof v === "number" ? clamp(v, LIMITS.guideShift, 0) : 0);
   return { ...shift1 ? { shift1 } : {}, ...shift2 ? { shift2 } : {} };
+}
+function teCavityOf(de, missing, crystal) {
+  const list2 = (x, limits2, own) => {
+    const values = Array.isArray(x) ? x.slice(0, 3).map((v) => clamp(typeof v === "number" ? v : NaN, limits2, own)) : [];
+    while (values.length > 0 && values[values.length - 1] === own) values.pop();
+    return values;
+  };
+  const [moves, radii] = [list2(de.moves, LIMITS.cavityMove, 0), list2(de.radii, LIMITS.cavityRadius, crystal)];
+  return { pol: "TE", thickness: clamp(typeof de.thickness === "number" ? de.thickness : NaN, LIMITS.edgeSheet, DEFAULT_SHEET.thickness), missing, ...moves.length > 0 ? { moves } : {}, ...radii.length > 0 ? { radii } : {} };
 }
 function leakyOf(x, lattice2) {
   if (x === void 0 || x === null) return {};
@@ -3456,6 +3467,7 @@ function normaliseState(raw) {
   const size = de ? clamp(de.size, [5, 11], DEFAULT_DEFECT.size, true) : 0;
   const deType = pick(de?.type, ["cavity", "guide"], DEFAULT_DEFECT.type);
   const teGuide2 = deType === "guide" && de?.pol === "TE" && !shaped;
+  const missing = deType === "cavity" && de?.pol === "TE" && !shaped && (de.missing === 1 || de.missing === 3) ? de.missing : null;
   const ed = shape.arrangement === "six" && r.edge !== void 0 && r.edge !== null ? obj(r.edge) : null;
   const edgeRows = ed ? clamp(ed.rows, LIMITS.edgeRows, DEFAULT_EDGE.rows, true) : 0;
   const vx = fl.voxel === null || fl.voxel === void 0 ? null : obj(fl.voxel);
@@ -3507,7 +3519,7 @@ function normaliseState(raw) {
       ...sl.pol === "TE" && sl.surface === "curved" && curves(shape) ? { surface: "curved" } : {},
       ...typeof sl.nExit === "number" && Number.isFinite(sl.nExit) ? { nExit: clamp(sl.nExit, LIMITS.nRef, d.slab.nRef) } : {}
     },
-    ...de ? { defect: {
+    ...de && missing ? { defect: { type: "cavity", radius: 0, size: clamp(size % 2 === 1 ? size : size - 1, [7, 11], 7), ...teCavityOf(de, missing, clamp(s.radius, LIMITS.radius, d.structure.radius)) } } : de ? { defect: {
       type: deType,
       radius: clamp(de.radius, LIMITS.radius, DEFAULT_DEFECT.radius),
       size: size % 2 === 1 ? size : size - 1,
@@ -3804,12 +3816,12 @@ function solveSlab(state, opts = {}) {
   });
 }
 function ordersRows(state, omega = Math.max(state.slab.omegaMin, state.slab.omegaMax), thetaRad = state.slab.thetaDeg * Math.PI / 180) {
-  const { nRef, harmonics: M } = state.slab;
+  const { nRef, harmonics: M2 } = state.slab;
   const w = omega * (slabCut(state) === "GK" ? HEX_GK_PERIOD : 1);
   const n = Math.max(nRef, state.slab.nExit ?? nRef);
   const at = nRef * Math.sin(thetaRad);
   const [first, last] = [Math.ceil(w * (-n - at) + 1e-9), Math.floor(w * (n - at) - 1e-9)];
-  const missing = Math.max(0, -M - first) + Math.max(0, last - M);
+  const missing = Math.max(0, -M2 - first) + Math.max(0, last - M2);
   if (missing === 0) return [];
   return [{
     id: "rcwa-orders",
@@ -3817,7 +3829,7 @@ function ordersRows(state, omega = Math.max(state.slab.omegaMin, state.slab.omeg
     value: missing,
     display: `${missing} of ${last - first + 1}`,
     level: "red",
-    detail: `at the highest frequency orders ${first} to ${last} carry light away, and M = ${M} keeps \u2212${M} to ${M}: the power of the others is wrongly given to those. Use M = ${Math.max(-first, last)} or more, or lower frequencies`
+    detail: `at the highest frequency orders ${first} to ${last} carry light away, and M = ${M2} keeps \u2212${M2} to ${M2}: the power of the others is wrongly given to those. Use M = ${Math.max(-first, last)} or more, or lower frequencies`
   }];
 }
 
@@ -3825,9 +3837,9 @@ function ordersRows(state, omega = Math.max(state.slab.omegaMin, state.slab.omeg
 function gapMapValues(g) {
   return Array.from({ length: g.count }, (_, i) => g.count === 1 ? g.from : g.from + (g.to - g.from) * i / (g.count - 1));
 }
-function gapMapColumn(s, M, value, kernel = getKernel()) {
+function gapMapColumn(s, M2, value, kernel = getKernel()) {
   const path = zonePath(s.lattice, 20);
-  const eps = inverseEpsilon(s, M);
+  const eps = inverseEpsilon(s, M2);
   const run = (pol) => path.k.map((k) => Array.from(frequenciesAt(eps, k, pol, 8, kernel)));
   const tm = run("TM");
   const te = run("TE");
@@ -3925,9 +3937,9 @@ function zoneGaps(eps, pol, gaps, kernel = getKernel(), nk = 21, locate = eps) {
   });
 }
 var LOCATE_M = 7;
-function zoneCheck(s, M, gaps, kernel = getKernel()) {
-  const eps = inverseEpsilon(s, M);
-  const locate = M > LOCATE_M ? inverseEpsilon(s, LOCATE_M) : eps;
+function zoneCheck(s, M2, gaps, kernel = getKernel()) {
+  const eps = inverseEpsilon(s, M2);
+  const locate = M2 > LOCATE_M ? inverseEpsilon(s, LOCATE_M) : eps;
   const TM = zoneGaps(eps, "TM", gaps.TM ?? [], kernel, 21, locate);
   const TE = zoneGaps(eps, "TE", gaps.TE ?? [], kernel, 21, locate);
   const open = (z) => z.filter((g) => g.holds).map((g) => ({ ...g, bottomAt: 0, topAt: 0 }));
@@ -4181,8 +4193,8 @@ function modesInGap(lambda, V2, r, cells, sign, from, to, kernel, mid = 0.5 * (f
       const q2 = ws.map((w, k) => exact < 0 ? w / (x - xs[k]) : k === exact ? 1 : 0);
       const total = q2.reduce((p, v) => p + v, 0);
       for (let k = 0; k < nodes; k++) {
-        const [f, M] = [q2[k] / total, at[k]];
-        if (f !== 0) for (let i = 0; i < S.length; i++) S[i] += f * M[i];
+        const [f, M2] = [q2[k] / total, at[k]];
+        if (f !== 0) for (let i = 0; i < S.length; i++) S[i] += f * M2[i];
       }
       return S;
     };
@@ -4473,9 +4485,9 @@ function guideWork(s, d, eps, gap, region, kernel) {
     const list2 = [];
     if (region) {
       const ranges = openRanges(bands, gap.bottom, gap.top);
-      const levelsOf = (x) => ranges.flatMap(([lo, hi]) => modesInGap(x.lambda, x.V, region.values.length, L, region.sign, lambdaOf(lo), lambdaOf(hi), kernel, lambdaOf(0.5 * (gap.bottom + gap.top))));
-      const inPhase = levelsOf(expansionAt(k));
-      const other = inPhase.length ? levelsOf(expansionAt(k, 0.5)) : [];
+      const levelsOf2 = (x) => ranges.flatMap(([lo, hi]) => modesInGap(x.lambda, x.V, region.values.length, L, region.sign, lambdaOf(lo), lambdaOf(hi), kernel, lambdaOf(0.5 * (gap.bottom + gap.top))));
+      const inPhase = levelsOf2(expansionAt(k));
+      const other = inPhase.length ? levelsOf2(expansionAt(k, 0.5)) : [];
       sameModes(inPhase, other).forEach((j, i2) => {
         const [w, opposite] = [omegaOf(inPhase[i2].lambda), j === null ? null : omegaOf(other[j].lambda)];
         list2.push({ ...inPhase[i2], omega: opposite === null ? w : 0.5 * (w + opposite), opposite });
@@ -4492,8 +4504,8 @@ function solveDefect(state, opts = {}) {
   const d = state.defect ?? DEFAULT_DEFECT;
   const problem = roundProblem(s);
   if (problem) throw new RangeError(problem);
-  const M = Math.min(state.M, 7);
-  const eps = inverseEpsilon(s, M);
+  const M2 = Math.min(state.M, 7);
+  const eps = inverseEpsilon(s, M2);
   const nBands = eps.n;
   const item = opts.item ?? direct;
   const gap = widestTmGap(eps, kernel);
@@ -4515,11 +4527,11 @@ function solveDefect(state, opts = {}) {
     levels = found.levels;
     trust.push(imagesRow(cavity.map((m) => m.omegaCorner === null ? NaN : (m.omegaCorner - m.omegaCentre) / (2 * m.omega)), L));
     const wc = levels.centre;
-    if (wc.length && M > 4) {
-      const less = inverseEpsilon(s, M - 2);
+    if (wc.length && M2 > 4) {
+      const less = inverseEpsilon(s, M2 - 2);
       const w = cavityLevels(expansion(less, mesh(less, L, false), region, less.n, kernel, () => {
       }), region, L * L, gap.bottom, gap.top, kernel).map((l) => omegaOf(l.lambda));
-      trust.push(basisRow(w.length === wc.length ? Math.max(...w.map((v, i) => Math.abs(v / wc[i] - 1))) : NaN, M));
+      trust.push(basisRow(w.length === wc.length ? Math.max(...w.map((v, i) => Math.abs(v / wc[i] - 1))) : NaN, M2));
     }
   } else if (gap && d.type === "guide") {
     const work = guideWork(s, d, eps, gap, region, kernel);
@@ -4548,11 +4560,11 @@ function solveDefect(state, opts = {}) {
       const f = synthesise(eps, planeWaves(eps, x, x.V, best.l.y, best.l.lambda), half2, n);
       const pairs = guide.flatMap((g) => g.opposite.map((o, j) => o === null ? NaN : (o - g.inPhase[j]) / (2 * g.omega[j])));
       trust.push(imagesRow(pairs.filter(Number.isFinite), L, pairs));
-      if (M > 4) {
-        const less = guideWork(s, d, inverseEpsilon(s, M - 2), gap, region, kernel).expansionAt(best.k);
+      if (M2 > 4) {
+        const less = guideWork(s, d, inverseEpsilon(s, M2 - 2), gap, region, kernel).expansionAt(best.k);
         const w = omegaOf(best.l.lambda);
         const ws = modesInGap(less.lambda, less.V, region.values.length, L, region.sign, lambdaOf(gap.bottom), lambdaOf(gap.top), kernel).map((l) => Math.abs(omegaOf(l.lambda) / w - 1));
-        trust.push(basisRow(ws.length ? Math.min(...ws) : NaN, M));
+        trust.push(basisRow(ws.length ? Math.min(...ws) : NaN, M2));
       }
       guideField = { k: best.k, omega: best.omega, groupIndex: groupIndexOf(guide, best.k, best.omega), field: normalised(f.re, f.im, half2, n) };
     } else if (region) {
@@ -4561,7 +4573,7 @@ function solveDefect(state, opts = {}) {
   }
   const body = {
     kind: "defect",
-    request: { structure: s, M, defect: d },
+    request: { structure: s, M: M2, defect: d },
     engineVersion: ENGINE_VERSION,
     kernel: kernel.name,
     gap,
@@ -4629,11 +4641,11 @@ function imagesRow(shifts, L, guided) {
     detail: guided ? `the row repeats every ${L} rows; this is how far the copies pull a frequency either way, at the worst point of the curve. The mean of both is shown, which is closer${guided.length > shifts.length ? `, except at ${guided.length - shifts.length} of ${guided.length} points by the crystal's bands, where only one solve finds the mode` : ""}. Green below 5e-3, amber below 2e-2: use more cells` : `the defect repeats every ${L} cells; this is how far the copies pull the frequency either way${shifts.length > 1 || ok ? ". Green below 5e-3, amber below 2e-2: use more cells" : ": a mode sits at the edge of the gap, use more cells"}`
   };
 }
-function basisRow(v, M) {
+function basisRow(v, M2) {
   const ok = Number.isFinite(v);
   return {
     id: "defect-basis",
-    label: `Plane waves, M = ${M - 2} against ${M}`,
+    label: `Plane waves, M = ${M2 - 2} against ${M2}`,
     value: ok ? v : null,
     display: ok ? v.toExponential(1) : "a mode differs",
     level: ok ? level(v, 5e-3, 0.02) : "amber",
@@ -4643,10 +4655,10 @@ function basisRow(v, M) {
 
 // ../../packages/engine/src/edge-strip.ts
 var TAU3 = 2 * Math.PI;
-function stripWaves(rows, M) {
+function stripWaves(rows, M2) {
   const L = 2 * rows;
   const lat = lattice("hex");
-  const reach2 = (2 * M + 1) * Math.sqrt(TAU3 * TAU3 / lat.area / Math.PI) * (1 + 1e-9);
+  const reach2 = (2 * M2 + 1) * Math.sqrt(TAU3 * TAU3 / lat.area / Math.PI) * (1 + 1e-9);
   const mMax = Math.floor(reach2 / TAU3);
   const waves = Array.from({ length: L }, () => []);
   let lMax = 0;
@@ -4835,10 +4847,10 @@ function halfProduct(delta, p, n) {
   for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) out[i * n + j] = out[j * n + i] = 0.5 * (rows[i * n + j] + rows[j * n + i]);
   return out;
 }
-function teStrip(a, b, rows, M, across = false) {
+function teStrip(a, b, rows, M2, across = false) {
   const L = 2 * rows;
   const lat = lattice("hex");
-  const { waves, mirror, mMax, lMax, H, W, share } = stripWaves(rows, M);
+  const { waves, mirror, mMax, lMax, H, W, share } = stripWaves(rows, M2);
   const middle = 2 * mMax * W + 2 * lMax;
   const corners = Array.from({ length: 6 }, (_, i) => [Math.cos((2 * i + 1) * Math.PI / 6) / Math.sqrt(3), Math.sin((2 * i + 1) * Math.PI / 6) / Math.sqrt(3)]);
   const table = new Float64Array(H * W);
@@ -4875,9 +4887,9 @@ function teStrip(a, b, rows, M, across = false) {
       const full = new Float64Array(4 * n * n);
       for (let i = 0; i < n; i++) for (let k2 = 0; k2 < n; k2++) {
         const o = i * n + k2;
-        const mean = 0.25 * (laurent[o] + inverse2[o] + laurent[k2 * n + i] + inverse2[k2 * n + i]);
-        full[i * 2 * n + k2] = mean - c2[o];
-        full[(n + i) * 2 * n + n + k2] = mean + c2[o];
+        const mean2 = 0.25 * (laurent[o] + inverse2[o] + laurent[k2 * n + i] + inverse2[k2 * n + i]);
+        full[i * 2 * n + k2] = mean2 - c2[o];
+        full[(n + i) * 2 * n + n + k2] = mean2 + c2[o];
         full[i * 2 * n + n + k2] = full[(n + i) * 2 * n + k2] = -s[o];
       }
       const k = invertSpd(full, 2 * n);
@@ -5060,7 +5072,7 @@ function teStripModes(s, kOver, window, kernel, fields, modes) {
       return (parity > 0 ? x1[o] + y0[o] : x0[o] + y1[o]) + inside;
     };
   };
-  const solve = (parity) => {
+  const solve2 = (parity) => {
     const found = correctedModes({ pool, between: between2, apply, correction }, parity, range, kernel);
     return apply(parity, found.map((m) => m.h)).map(({ Ey }, v) => {
       const { lambda, h: h2 } = found[v];
@@ -5074,7 +5086,7 @@ function teStripModes(s, kOver, window, kernel, fields, modes) {
       return { ...mode, coeff };
     });
   };
-  return { own: levels, even: solve(1), odd: solve(-1) };
+  return { own: levels, even: solve2(1), odd: solve2(-1) };
 }
 
 // ../../packages/engine/src/sheet-matrix.ts
@@ -5225,7 +5237,7 @@ function profile(modes, type, top, h2, g, depth, kernel) {
       df[a * NQ + j] = -weight * m2.q * Math.sin(p);
     }
   });
-  const dot2 = (u, a, b) => {
+  const dot3 = (u, a, b) => {
     let t = 0;
     for (let j = 0; j < NQ; j++) t += u[a * NQ + j] * u[b * NQ + j];
     return t;
@@ -5247,11 +5259,11 @@ function profile(modes, type, top, h2, g, depth, kernel) {
       const down = A.atBottom * B.atTop / (A.below + B.above);
       const up2 = A.atTop * B.atBottom / (A.above + B.below);
       if (type === "s") {
-        overlap2[o] = dot2(df, a, b) + g2 * dot2(f, a, b) + (A.below * B.below + g2) * under2 + (A.above * B.above + g2) * over;
+        overlap2[o] = dot3(df, a, b) + g2 * dot3(f, a, b) + (A.below * B.below + g2) * under2 + (A.above * B.above + g2) * over;
         tail[o] = A.omega2 * B.omega2 * (deep + top * over);
         mirror[o] = g2 * turned(f, a, b) - turned(df, a, b) + (A.below * B.above + g2) * down + (A.above * B.below + g2) * up2;
       } else {
-        overlap2[o] = dot2(f, a, b) + under2 + over;
+        overlap2[o] = dot3(f, a, b) + under2 + over;
         tail[o] = (A.below * B.below + g2) * deep + (A.above * B.above + g2) * over / top;
         mirror[o] = -(turned(f, a, b) + down + up2);
       }
@@ -5391,7 +5403,7 @@ function zFunctions(sheets, h2, g, parity, kernel) {
         df[a * NQ + j] = root2 * m2.q * (cosine ? -Math.sin(phase2) : Math.cos(phase2));
       }
     });
-    const dot2 = (u, a, v, b) => {
+    const dot3 = (u, a, v, b) => {
       let t = 0;
       for (let j = 0; j < NQ; j++) t += u[a * NQ + j] * v[b * NQ + j];
       return t;
@@ -5403,10 +5415,10 @@ function zFunctions(sheets, h2, g, parity, kernel) {
       for (let b = 0; b < n; b++) {
         const [A, B] = [modes[a], modes[b]];
         if (type === "s") {
-          overlap2[a * n + b] = dot2(df, a, df, b) + g * g * dot2(f, a, f, b) + (A.gamma * B.gamma + g * g) * outside(a, b);
+          overlap2[a * n + b] = dot3(df, a, df, b) + g * g * dot3(f, a, f, b) + (A.gamma * B.gamma + g * g) * outside(a, b);
           tail[a * n + b] = A.omega2 * B.omega2 * outside(a, b);
         } else {
-          overlap2[a * n + b] = dot2(f, a, f, b) + outside(a, b);
+          overlap2[a * n + b] = dot3(f, a, f, b) + outside(a, b);
           tail[a * n + b] = (A.gamma * B.gamma + g * g) * outside(a, b);
         }
       }
@@ -5467,7 +5479,7 @@ function inAir(c2, cladding = 1, where = "around") {
 }
 var inUnits = (c2, { cladding, below }) => below === void 0 ? inAir(c2, cladding) : inAir(c2, below, "below");
 var etchedInto = (c2) => c2.epsIn < c2.epsOut ? { ...c2, epsOut: 1 } : { ...c2, epsIn: 1 };
-var etched = (c2, { etch }, M) => etch === void 0 ? null : { depth: etch, eps: inverseEpsilon(etchedInto(c2), M) };
+var etched = (c2, { etch }, M2) => etch === void 0 ? null : { depth: etch, eps: inverseEpsilon(etchedInto(c2), M2) };
 var ofKind = (r, among) => among === "common" ? r.f : r.f.filter((_, j) => r.mirror[j] > 0 === (among === "even"));
 var slower = (gaps, n) => n === 1 ? gaps : gaps.map((g) => ({ ...g, bottom: g.bottom / n, top: g.top / n }));
 var SHEET_REACH = 5;
@@ -5475,7 +5487,7 @@ var SHEET_BANDS = 8;
 var PER_SEGMENT = 20;
 var MIN_WIDTH = 0.01;
 var sheetParities = (s) => s.polarisation === "both" ? ["even", "odd"] : [s.polarisation === "TE" ? "even" : "odd"];
-var sheetM = (M) => M < 7 ? 3 : M < 10 ? 4 : 5;
+var sheetM = (M2) => M2 < 7 ? 3 : M2 < 10 ? 4 : 5;
 var held = (k, f) => k[0] * k[0] + k[1] * k[1] - (2 * Math.PI * f) ** 2 - 1 / SHEET_REACH ** 2;
 var margin = ({ shortest }, k, f) => held(shortest ? shortest(k) : k, f);
 var holds = (path, k, f) => margin(path, k, f) >= 0;
@@ -5537,13 +5549,13 @@ function sheetCrossings(path, rows, at) {
     wanted[i][j] = !!ends[j - 1]?.gapAbove && Math.min(p, q2) < low || j <= last && Math.max(p, q2) > high;
   }));
   return wanted.flatMap((bands, i) => bands.includes(true) ? [{ i, run: () => {
-    const solve = remembered(at);
-    return Array.from({ length: nb }, (_, j) => bands[j] ? crossing(path, rows, i, j, solve) : null);
+    const solve2 = remembered(at);
+    return Array.from({ length: nb }, (_, j) => bands[j] ? crossing(path, rows, i, j, solve2) : null);
   } }] : []);
 }
 function sheetGaps(path, rows, at, found = () => null) {
   const { k } = path;
-  const solve = remembered(at);
+  const solve2 = remembered(at);
   const nb = Math.min(...rows.map((r) => r?.length ?? Infinity));
   const extreme = (j, sign) => {
     let best = null;
@@ -5555,7 +5567,7 @@ function sheetGaps(path, rows, at, found = () => null) {
       if (!p || !q2 || !crosses(path, rows, i, j)) continue;
       const known = best;
       if (known && sign * (p[j] - known.f) <= 0 && sign * (q2[j] - known.f) <= 0) continue;
-      const f = found(i)?.[j] ?? crossing(path, rows, i, j, solve);
+      const f = found(i)?.[j] ?? crossing(path, rows, i, j, solve2);
       if (!known || sign * (f - known.f) > 0) best = { f, at: "light line" };
     }
     return best;
@@ -5580,22 +5592,22 @@ var guidedOf = (k, row, n = 1) => (row ?? []).filter((f) => f < lightAt(k)).map(
 function sheetWork(state, kernel) {
   const spec = sheetSpec(state);
   const { thickness, below } = spec;
-  const M = sheetM(state.M);
+  const M2 = sheetM(state.M);
   const { structure, n } = inUnits(state.structure, spec);
-  const eps = inverseEpsilon(structure, M);
+  const eps = inverseEpsilon(structure, M2);
   const path = zonePath(state.structure.lattice, PER_SEGMENT);
   const line = { k: path.k, few: below !== void 0 };
   const light = path.k.map((k) => lightAt(k) / n);
   const parities = sheetParities(state);
   const other = below === void 0 || parities.length === 2 ? void 0 : parities[0] === "even" ? "odd" : "even";
-  const holes = etched(structure, spec, M);
+  const holes = etched(structure, spec, M2);
   const mixed = (k) => modesOnBelow(eps, below, thickness, k, 2 * SHEET_BANDS, kernel, "full", holes);
   const once = remembered(mixed);
   const at = below === void 0 ? (among) => (k) => sheetFrequencies(eps, thickness, k, among, SHEET_BANDS, kernel) : (among) => (k) => ofKind(once(k), among);
-  const points = (kinds, name2, solve) => path.k.map((k, index) => ({
+  const points = (kinds, name2, solve2) => path.k.map((k, index) => ({
     key: `${name2}${index}`,
     index,
-    run: () => isGamma(k) ? null : solve(k),
+    run: () => isGamma(k) ? null : solve2(k),
     progress: (row) => ({
       index,
       total: path.k.length,
@@ -5612,7 +5624,7 @@ function sheetWork(state, kernel) {
   });
   return {
     thickness,
-    M,
+    M: M2,
     eps,
     n,
     path,
@@ -5641,7 +5653,7 @@ function solveSheet(state, opts = {}) {
   const problem = roundProblem(state.structure);
   if (problem) throw new RangeError(problem);
   const { cladding, below, etch } = sheetSpec(state);
-  const { thickness, M, eps, n, path, line, light, at, parities, other, pieces, rowsOf: rowsOf2, crossed } = sheetWork(state, kernel);
+  const { thickness, M: M2, eps, n, path, line, light, at, parities, other, pieces, rowsOf: rowsOf2, crossed } = sheetWork(state, kernel);
   const found = new Map(pieces.map(({ key, run, progress }) => {
     const row = item(key, run);
     opts.onProgress?.(progress(row));
@@ -5654,7 +5666,7 @@ function solveSheet(state, opts = {}) {
   }));
   const body = {
     kind: "sheet",
-    request: { structure: state.structure, thickness, ...cladding === void 0 ? {} : { cladding }, ...below === void 0 ? {} : { below }, ...etch === void 0 ? {} : { etch }, polarisation: state.polarisation, M, nBands: SHEET_BANDS, nPerSegment: PER_SEGMENT },
+    request: { structure: state.structure, thickness, ...cladding === void 0 ? {} : { cladding }, ...below === void 0 ? {} : { below }, ...etch === void 0 ? {} : { etch }, polarisation: state.polarisation, M: M2, nBands: SHEET_BANDS, nPerSegment: PER_SEGMENT },
     engineVersion: ENGINE_VERSION,
     kernel: kernel.name,
     planeWaves: eps.n,
@@ -5664,8 +5676,8 @@ function solveSheet(state, opts = {}) {
     ...below === void 0 ? {} : { common: gapsOf("common", rowsOf2(found, "common")) },
     trust: [
       fillFactorRow(state.structure),
-      below === void 0 ? sheetBasisRow(M, cladding) : belowBasisRow(M),
-      sheetConvergenceRow(null, M),
+      below === void 0 ? sheetBasisRow(M2, cladding) : belowBasisRow(M2),
+      sheetConvergenceRow(null, M2),
       below === void 0 ? sheetModelRow(cladding) : belowModelRow(below, etch, state.structure),
       ...below === void 0 ? [] : [mixingRow(path.k.flatMap((k, i) => {
         const row = found.get(`both${i}`);
@@ -5683,11 +5695,11 @@ var belowModelRow = (below, etch, { epsIn, epsOut }) => ({
   level: "info",
   detail: `a material of \u03B5 = ${below} below, ${etch === void 0 ? "without holes in it" : epsIn < epsOut ? `with the holes going on ${etch}a into it and whole below that` : `cut away ${etch}a deep between the rods, which stand on pillars of it, and whole below that`}, and air above; straight walls, no absorption. Only modes below the light line of the material below are solved: light above it leaks down into it, so a gap here is one for guided light, not for all light`
 });
-var belowBasisRow = (M) => ({
+var belowBasisRow = (M2) => ({
   id: "sheet-basis",
   label: "Basis",
-  value: (2 * M + 1) ** 2,
-  display: `${(2 * M + 1) ** 2} waves \xD7 3 sheets`,
+  value: (2 * M2 + 1) ** 2,
+  display: `${(2 * M2 + 1) ** 2} waves \xD7 3 sheets`,
   level: "info",
   detail: "each plane wave carries the guided modes of three uniform sheets on the same material: of the average permittivity, of the higher one and of four times that (for wide holes), and two functions with long tails below (for modes close to the light line)"
 });
@@ -5710,16 +5722,16 @@ var sheetModelRow = (cladding) => ({
   level: "info",
   detail: `${cladding === void 0 ? "air above and below" : `the same material above and below, \u03B5 = ${cladding}, without holes in it`}, straight walls, no absorption. Only modes below the light line are solved: light above it leaks out, so a gap here is one for guided light, not for all light`
 });
-var sheetBasisRow = (M, cladding) => ({
+var sheetBasisRow = (M2, cladding) => ({
   id: "sheet-basis",
   label: "Basis",
-  value: (2 * M + 1) ** 2,
-  display: `${(2 * M + 1) ** 2} waves \xD7 4 sheets`,
+  value: (2 * M2 + 1) ** 2,
+  display: `${(2 * M2 + 1) ** 2} waves \xD7 4 sheets`,
   level: "info",
   detail: `each plane wave carries the guided modes of four uniform sheets: of the average permittivity, of the higher one, of four times that (for wide holes) and of nearly ${cladding === void 0 ? "air" : "the material around it"} (for modes close to the light line)`
 });
-function sheetConvergenceRow(change, M) {
-  const [n, more] = [(2 * M + 1) ** 2, (2 * M + 3) ** 2];
+function sheetConvergenceRow(change, M2) {
+  const [n, more] = [(2 * M2 + 1) ** 2, (2 * M2 + 3) ** 2];
   return {
     id: "sheet-conv",
     label: "Plane-wave convergence",
@@ -5974,8 +5986,8 @@ var levelsAt = (s, kOver, count, kernel) => {
   return [0, 1].map((which) => l.sets.map(({ size }, j) => withZero(l, j, kernel.eigvalsSym(ownSheetModes(s, l, j, which, kernel), size, count), count).map((v) => Math.sqrt(v) / TAU5)));
 };
 var GAP_STEPS = 4;
-function sheetStrip(a, b, rows, thickness, M, kernel) {
-  const te = teStrip(a, b, rows, M, true);
+function sheetStrip(a, b, rows, thickness, M2, kernel) {
+  const te = teStrip(a, b, rows, M2, true);
   const all = {
     ...te,
     eta: te.eta,
@@ -6132,7 +6144,7 @@ function sheetStripModes(s, kOver, window, kernel, fields, modes) {
     return out;
   });
   let beside = null;
-  const solve = (parity) => {
+  const solve2 = (parity) => {
     const found = correctedModes({ pool, between: between2, apply, correction }, parity, range, kernel);
     if (!found.length) return [];
     const next = beside ??= layoutAt(s, k + TAU5 * K_STEP, k, kernel);
@@ -6152,7 +6164,7 @@ function sheetStripModes(s, kOver, window, kernel, fields, modes) {
       return { ...mode, coeff };
     });
   };
-  return { own: levels, even: solve(1), odd: solve(-1) };
+  return { own: levels, even: solve2(1), odd: solve2(-1) };
 }
 
 // ../../packages/engine/src/edge.ts
@@ -6163,10 +6175,10 @@ var EDGE_MODES = 12;
 var RIM = 0.01;
 var HALF = 3.5;
 var inSheet = (s) => "thickness" in s;
-function edgeStrip(a, b, rows, M) {
+function edgeStrip(a, b, rows, M2) {
   const L = 2 * rows;
   const lat = lattice("hex");
-  const { waves, mirror, mMax, lMax, H, W, share } = stripWaves(rows, M);
+  const { waves, mirror, mMax, lMax, H, W, share } = stripWaves(rows, M2);
   const cell = [a, b].map((s) => {
     const table = new Float64Array(H * W);
     for (let dm = -2 * mMax; dm <= 2 * mMax; dm++) for (let dl = -2 * lMax; dl <= 2 * lMax; dl++) {
@@ -6217,7 +6229,7 @@ function stripModes(s, kOver, window, kernel, fields = false, modes = EDGE_MODES
   const own = Array.from({ length: rows + 1 }, (_, j) => [0, 1].map((w) => ownModes(s, j, w, k, modes, kernel)));
   const levels = own.map(([a, b]) => [a.lambda, b.lambda]);
   const range = window(levels);
-  const solve = (parity) => {
+  const solve2 = (parity) => {
     if (!range) return [];
     const basis = own.map((pair2, j) => {
       const vs = pair2.flatMap((p) => p.c);
@@ -6276,7 +6288,7 @@ function stripModes(s, kOver, window, kernel, fields = false, modes = EDGE_MODES
     }
     return found;
   };
-  return { own: levels, even: solve(1), odd: solve(-1) };
+  return { own: levels, even: solve2(1), odd: solve2(-1) };
 }
 function generalised(K2, E, n, kernel, range) {
   const R = cholesky(E, n, "divide");
@@ -6377,17 +6389,17 @@ function pointAt(s, k, below, kernel, fields = false) {
   const work = { k, bands, omega: list2.map((l) => l.omega), pull: list2.map((l) => l.pull), velocity: list2.map((l) => l.velocity) };
   return { work, list: list2 };
 }
-function stripFor(s, e, M, kernel) {
+function stripFor(s, e, M2, kernel) {
   const b = otherCrystal(s, e);
   if (e.thickness !== void 0) {
-    const { strip, below: below2 } = sheetStrip(s, b, e.rows, e.thickness, M, kernel);
+    const { strip, below: below2 } = sheetStrip(s, b, e.rows, e.thickness, M2, kernel);
     return below2 === null ? null : { strip, below: below2 };
   }
   const below = commonGap(s, b, e.pol ?? "TM", kernel);
-  return below === null ? null : { strip: (e.pol === "TE" ? teStrip : edgeStrip)(s, b, e.rows, M), below };
+  return below === null ? null : { strip: (e.pol === "TE" ? teStrip : edgeStrip)(s, b, e.rows, M2), below };
 }
-var edgeM = (M, e) => {
-  const most = Math.min(M, 7);
+var edgeM = (M2, e) => {
+  const most = Math.min(M2, 7);
   return e.thickness === void 0 ? most : sheetM(most);
 };
 var kAt = (i) => 0.5 * i / (EDGE_POINTS - 1);
@@ -6408,8 +6420,8 @@ function solveEdge(state, opts = {}) {
   const e = edgeOf(state);
   const problem = edgeProblem(s, e);
   if (problem) throw new RangeError(problem);
-  const M = edgeM(state.M, e);
-  const made = stripFor(s, e, M, kernel);
+  const M2 = edgeM(state.M, e);
+  const made = stripFor(s, e, M2, kernel);
   const trust = [fillFactorRow(s)];
   const points = [];
   let gap = null;
@@ -6437,15 +6449,15 @@ function solveEdge(state, opts = {}) {
     if (best) {
       const mode = pointAt(strip, best.k, below, kernel, true).list.find((l) => l.even && Math.abs(l.omega - best.w) < 1e-9);
       field = { k: best.k, omega: mode.omega, velocity: mode.velocity, ...drawEdge(strip, best.k, mode.even.coeff, mode.odd.coeff) };
-      const other = inSheet(strip) ? M > 3 ? M - 1 : M + 1 : M > 4 ? M - 2 : M + 2;
+      const other = inSheet(strip) ? M2 > 3 ? M2 - 1 : M2 + 1 : M2 > 4 ? M2 - 2 : M2 + 2;
       const second = stripFor(s, e, other, kernel);
       const change = (second?.below === below ? pointAt(second.strip, best.k, below, kernel).work.omega : []).map((w) => Math.abs(w / mode.omega - 1));
-      trust.push(basisRow2(change.length ? Math.min(...change) : NaN, M, other));
+      trust.push(basisRow2(change.length ? Math.min(...change) : NaN, M2, other));
     }
   }
   const body = {
     kind: "edge",
-    request: { structure: s, M, edge: e },
+    request: { structure: s, M: M2, edge: e },
     engineVersion: ENGINE_VERSION,
     kernel: kernel.name,
     gap,
@@ -6576,15 +6588,15 @@ var edgeSheetRow = {
   level: "info",
   detail: "air above and below, straight walls, no absorption, light that is even about the middle of the sheet. This light lies above the light line, so in truth it also leaks out of the sheet: its frequency is given (for single crystals within 1 % of a solution that is exact in height), how fast it leaks is not"
 };
-function basisRow2(v, M, other) {
+function basisRow2(v, M2, other) {
   const ok = Number.isFinite(v);
   return {
     id: "edge-basis",
-    label: `Plane waves, M = ${Math.min(M, other)} against ${Math.max(M, other)}`,
+    label: `Plane waves, M = ${Math.min(M2, other)} against ${Math.max(M2, other)}`,
     value: ok ? v : null,
     display: ok ? v.toExponential(1) : "no mode",
     level: ok ? level(v, 5e-3, 0.02) : "amber",
-    detail: `relative change of the drawn mode's frequency with ${other < M ? "fewer plane waves; what is still missing is smaller" : "more plane waves"}. Green below 5e-3, amber below 2e-2`
+    detail: `relative change of the drawn mode's frequency with ${other < M2 ? "fewer plane waves; what is still missing is smaller" : "more plane waves"}. Green below 5e-3, amber below 2e-2`
   };
 }
 
@@ -6722,8 +6734,8 @@ function reach(columns, pair2, r0, omega, shift, sign) {
   }
 }
 var designM = (state) => Math.min(state.M, 10);
-function refined(s, ends, M, kernel) {
-  const eps = inverseEpsilon(s, M);
+function refined(s, ends, M2, kernel) {
+  const eps = inverseEpsilon(s, M2);
   return Math.max(...ends.map((e) => Math.abs(frequenciesAt(eps, e.k, e.pol, N_BANDS, kernel)[e.band] / e.omega - 1)));
 }
 function whyNone(families, minNm) {
@@ -6733,11 +6745,11 @@ function whyNone(families, minNm) {
 function designFamily(family, columns, state, kernel = getKernel()) {
   const f = DESIGN_FAMILIES[family];
   const d = designSpec(state);
-  const M = designM(state);
+  const M2 = designM(state);
   const path = zonePath(f.lattice, 20);
-  const solve = (radius, pair2) => {
+  const solve2 = (radius, pair2) => {
     const s = designStructure(f, d, radius);
-    const eps = inverseEpsilon(s, M);
+    const eps = inverseEpsilon(s, M2);
     const gaps = {};
     const ends = [];
     for (const pol of designPols(d.pol)) {
@@ -6747,7 +6759,7 @@ function designFamily(family, columns, state, kernel = getKernel()) {
       const { bottom, top } = gaps[pol][0];
       ends.push({ pol, band: pair2[pol], omega: bottom, k: path.k[bands.findIndex((w) => w[pair2[pol]] === bottom)] }, { pol, band: pair2[pol] + 1, omega: top, k: path.k[bands.findIndex((w) => w[pair2[pol] + 1] === top)] });
     }
-    const z = zoneCheck(s, M, gaps, kernel);
+    const z = zoneCheck(s, M2, gaps, kernel);
     const open = designPols(d.pol).map((pol) => z[pol][0]);
     if (!open.every((g2) => g2.holds)) return null;
     const g = {
@@ -6764,7 +6776,7 @@ function designFamily(family, columns, state, kernel = getKernel()) {
     const at = (radius2) => {
       const known = seen.get(radius2);
       if (known !== void 0) return known;
-      const eps = inverseEpsilon(designStructure(f, d, radius2), M);
+      const eps = inverseEpsilon(designStructure(f, d, radius2), M2);
       let [bottom, top] = [-Infinity, Infinity];
       for (const pol of designPols(d.pol)) for (const k of /* @__PURE__ */ new Set([...ends.filter((e) => e.pol === pol).map((e) => e.k), ...corners])) {
         const w = frequenciesAt(eps, k, pol, N_BANDS, kernel);
@@ -6789,17 +6801,17 @@ function designFamily(family, columns, state, kernel = getKernel()) {
   for (const { pair: pair2, radius: r, width: scanned } of best.slice(0, 3)) {
     if (widest && scanned < widest.gapMidgap - SCAN_SLACK) break;
     let radius = r;
-    let found = solve(radius, pair2);
+    let found = solve2(radius, pair2);
     for (let i = 0; found && i < 3; i++) {
       const least = d.minNm / (0.5 * (found.g.bottom + found.g.top) * d.lambdaNm);
       if (feature(f, radius) >= least) break;
       radius = radius > touching(f) / 2 ? Math.floor(1e4 * (touching(f) - least / 2)) / 1e4 : Math.ceil(1e4 * (least / 2)) / 1e4;
-      found = solve(radius, pair2);
+      found = solve2(radius, pair2);
     }
     if (!found) continue;
     if (!isPlain(designStructure(f, d, radius))) {
       const better = climb(radius, found.ends, pair2);
-      const again = better === radius ? null : solve(better, pair2);
+      const again = better === radius ? null : solve2(better, pair2);
       if (again && width(again.g) > width(found.g)) [radius, found] = [better, again];
     }
     const { g, ends } = found;
@@ -6824,14 +6836,14 @@ function designFamily(family, columns, state, kernel = getKernel()) {
       radiusToNm: up.radius * a,
       open: [down.open, up.open],
       featureNm: feature(f, radius) * a,
-      change: isPlain(designStructure(f, d, radius)) ? Math.max(Math.abs(shift.bottom) / g.bottom, Math.abs(shift.top) / g.top) : refined(designStructure(f, d, radius), ends, M + 3, kernel)
+      change: isPlain(designStructure(f, d, radius)) ? Math.max(Math.abs(shift.bottom) / g.bottom, Math.abs(shift.top) / g.top) : refined(designStructure(f, d, radius), ends, M2 + 3, kernel)
     };
     if (!widest || candidate.gapMidgap > widest.gapMidgap) widest = candidate;
     if (isPlain(candidate.structure)) break;
   }
   return { ...f, candidate: widest, largestFeatureNm };
 }
-function designTrust(best, M) {
+function designTrust(best, M2) {
   const model = {
     id: "design-2d",
     label: "Model",
@@ -6845,11 +6857,11 @@ function designTrust(best, M) {
     fillFactorRow(best.structure),
     {
       id: "design-conv",
-      label: isPlain(best.structure) ? "Gap edges, scan to final" : `Gap edges, M = ${M} against ${M + 3}`,
+      label: isPlain(best.structure) ? "Gap edges, scan to final" : `Gap edges, M = ${M2} against ${M2 + 3}`,
       value: best.change,
       display: best.change.toExponential(1),
       level: level(best.change, 1e-3, 0.01),
-      detail: `largest relative change of the best crystal's gap edges from ${(2 * (isPlain(best.structure) ? SCAN_M : M) + 1) ** 2} to ${(2 * (isPlain(best.structure) ? M : M + 3) + 1) ** 2} plane waves; green below 1e-3, amber below 1e-2`
+      detail: `largest relative change of the best crystal's gap edges from ${(2 * (isPlain(best.structure) ? SCAN_M : M2) + 1) ** 2} to ${(2 * (isPlain(best.structure) ? M2 : M2 + 3) + 1) ** 2} plane waves; green below 1e-3, amber below 1e-2`
     },
     { id: "design-zone", label: "Gap over the whole zone", value: 0, display: "holds", level: "green", detail: "the band edges of every crystal listed were searched over the whole zone; gaps under 1 % are left out" },
     model
@@ -6859,13 +6871,13 @@ function solveDesign(state, scan, opts = {}) {
   const kernel = opts.kernel ?? getKernel();
   const item = opts.item ?? direct;
   const d = designSpec(state);
-  const M = designM(state);
+  const M2 = designM(state);
   const families = DESIGN_FAMILIES.map((_, family) => {
     const outcome = item(`f${family}`, () => designFamily(family, scan.columns[family], state, kernel));
     opts.onProgress?.({ family, outcome });
     return outcome;
   }).sort((a, b) => (b.candidate?.gapMidgap ?? 0) - (a.candidate?.gapMidgap ?? 0));
-  const body = { kind: "design", request: { ...d, M }, engineVersion: ENGINE_VERSION, kernel: kernel.name, families, trust: designTrust(families[0].candidate, M) };
+  const body = { kind: "design", request: { ...d, M: M2 }, engineVersion: ENGINE_VERSION, kernel: kernel.name, families, trust: designTrust(families[0].candidate, M2) };
   return { ...body, hash: hashOf(body) };
 }
 
@@ -6876,7 +6888,7 @@ var ACROSS = 13;
 var K_STEP2 = 1e-5;
 var GAPS = { flat: 3, sheet: 2 };
 var HALF2 = 3.5;
-var guideM = (M, sheet) => sheet ? Math.min(Math.max(M - 4, 2), 4) : Math.min(Math.max(M - 3, 3), 5);
+var guideM = (M2, sheet) => sheet ? Math.min(Math.max(M2 - 4, 2), 4) : Math.min(Math.max(M2 - 3, 3), 5);
 var heightOf = (d) => d.width === void 0 ? d.size : d.size - 2 * (1 - d.width);
 var rowsMoved = (d) => d.width !== void 0 || d.shift1 !== void 0 || d.shift2 !== void 0;
 var towards = (d, n) => {
@@ -6901,8 +6913,8 @@ function movedNormals(c2, d, height, turns) {
     }));
     const least = Math.min(...rods.map((r) => r.d));
     const near2 = rods.filter((r) => r.d < least * (1 + 1e-9) + 1e-12);
-    const mean = (f) => near2.reduce((t, r) => t + (r.d < 1e-12 ? 0 : 0.5 * f(r) / r.d), 0) / near2.length;
-    return [mean(({ u, v }) => u * u - v * v), mean(({ u, v }) => 2 * u * v)];
+    const mean2 = (f) => near2.reduce((t, r) => t + (r.d < 1e-12 ? 0 : 0.5 * f(r) / r.d), 0) / near2.length;
+    return [mean2(({ u, v }) => u * u - v * v), mean2(({ u, v }) => 2 * u * v)];
   }));
   const lines = /* @__PURE__ */ new Map();
   const line = (dm) => {
@@ -6926,7 +6938,7 @@ function movedNormals(c2, d, height, turns) {
   };
   return { cos: table(0), sin: table(1) };
 }
-function kappaOf(x, y, mixed, n, kernel) {
+function kappaInverse(x, y, mixed, kernel) {
   const [nx, ny] = [x.n, y.n];
   const size = nx + ny;
   const full = new Float64Array(size * size);
@@ -6947,7 +6959,12 @@ function kappaOf(x, y, mixed, n, kernel) {
   const left = timesRows(deltas[0], nx, nx, rowsOf2(turned, ny, nx), kernel);
   const right = timesRows(deltas[1], ny, ny, rowsOf2(mixed, nx, ny), kernel);
   for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) full[i * size + nx + j] = full[(nx + j) * size + i] = -0.5 * (left[j * nx + i] + right[i * ny + j]);
-  const k = invertSpd(full, size);
+  return invertSpd(full, size);
+}
+function kappaOf(x, y, mixed, n, kernel) {
+  const [nx, ny] = [x.n, y.n];
+  const size = nx + ny;
+  const k = kappaInverse(x, y, mixed, kernel);
   const pick2 = (r, nr, c2, nc) => {
     const out = new Float64Array(n * n);
     for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) out[i * n + j] = 0.5 * (k[(r + i) * size + c2 + j] + k[(c2 + j) * size + r + i]);
@@ -6962,20 +6979,20 @@ function etaOf2(p, n) {
   return out;
 }
 var guideIndex = (d) => d.thickness === void 0 ? 1 : Math.sqrt(d.cladding ?? d.below ?? 1);
-function guideStrip(s, d, M, kernel, inPhaseOnly = false) {
-  if (guideIndex(d) === 1) return stripOf(s, d, M, kernel, inPhaseOnly);
+function guideStrip(s, d, M2, kernel, inPhaseOnly = false) {
+  if (guideIndex(d) === 1) return stripOf(s, d, M2, kernel, inPhaseOnly);
   const { structure, n } = inUnits(s, d);
-  const strip = { ...stripOf(structure, d, M, kernel, inPhaseOnly), index: n };
+  const strip = { ...stripOf(structure, d, M2, kernel, inPhaseOnly), index: n };
   if (d.below === void 0) return strip;
-  return { ...strip, glass: { top: 1 / d.below, depth: d.etch ?? 0, under: d.etch === void 0 ? null : stripOf(etchedInto(structure), d, M, kernel, inPhaseOnly) } };
+  return { ...strip, glass: { top: 1 / d.below, depth: d.etch ?? 0, under: d.etch === void 0 ? null : stripOf(etchedInto(structure), d, M2, kernel, inPhaseOnly) } };
 }
-function stripOf(s, d, M, kernel, inPhaseOnly) {
+function stripOf(s, d, M2, kernel, inPhaseOnly) {
   const L = d.size;
   const height = heightOf(d);
   const lat = lattice(s.lattice);
   const [shift, row] = lat.a2;
   const sheet = d.thickness !== void 0;
-  const reach2 = (2 * M + 1) * Math.sqrt(TAU7 * TAU7 / lat.area / Math.PI) * (1 + 1e-9);
+  const reach2 = (2 * M2 + 1) * Math.sqrt(TAU7 * TAU7 / lat.area / Math.PI) * (1 + 1e-9);
   const mMax = Math.floor(reach2 / TAU7);
   const disk = (radius, g) => radius === 0 ? 0 : g < 1e-9 ? Math.PI * radius * radius / lat.area : TAU7 * radius * besselJ1(g * radius) / g / lat.area;
   const R = Math.ceil(Math.max(mMax, reach2 / TAU7 * row + shift * mMax) + 1);
@@ -7058,7 +7075,7 @@ function stripOf(s, d, M, kernel, inPhaseOnly) {
     const all = { n, eps: matrix(T.eps), inv: matrix(T.inv), cos: matrix(T.cos) };
     return { across, block: { waves, kappa: kappaOf(all, all, matrix(T.sin), n, kernel), eta: sheet ? etaOf2(all, n) : null, only: waves.map(() => null) } };
   });
-  return { s, d, M, row, shift, phases, crystal, average: s.epsOut + (s.epsIn - s.epsOut) * disk(s.radius, 0), index: 1, glass: null };
+  return { s, d, M: M2, row, shift, phases, crystal, average: s.epsOut + (s.epsIn - s.epsOut) * disk(s.radius, 0), index: 1, glass: null };
 }
 var asBlock = (b) => ({ ...b, modes: [], mix: new Float64Array(0) });
 function matrixAt(g, pick2, k, rule, kernel) {
@@ -7191,10 +7208,10 @@ function guideAt(g, gap, k, kernel) {
         const other = others.length ? others.reduce((a, b) => Math.abs(b.omega - omega) < Math.abs(a.omega - omega) ? b : a) : null;
         const same2 = other && found[0].every((q2) => Math.abs(q2.omega - other.omega) >= Math.abs(omega - other.omega)) ? other : null;
         if (same2) left.splice(left.indexOf(same2), 1);
-        const mean = same2 ? 0.5 * (omega + same2.omega) : omega;
+        const mean2 = same2 ? 0.5 * (omega + same2.omega) : omega;
         modes.push({
-          omega: mean,
-          pull: same2 ? (same2.omega - omega) / (2 * mean) : null,
+          omega: mean2,
+          pull: same2 ? (same2.omega - omega) / (2 * mean2) : null,
           velocity: same2 ? 0.5 * (slope(0, { omega, index }) + slope(1, same2)) : slope(0, { omega, index }),
           even: parity === "even",
           index,
@@ -7236,8 +7253,8 @@ function solveTeGuide(state, opts = {}) {
   const problem = guideProblem(s, d);
   if (problem) throw new RangeError(problem);
   const sheet = d.thickness !== void 0;
-  const M = guideM(state.M, sheet);
-  const g = guideStrip(s, d, M, kernel);
+  const M2 = guideM(state.M, sheet);
+  const g = guideStrip(s, d, M2, kernel);
   const gap = guideGap(g, kernel);
   const trust = [fillFactorRow(s)];
   const points = [];
@@ -7256,14 +7273,14 @@ function solveTeGuide(state, opts = {}) {
       const { A, size, coeff } = matrixAt(g, pick2, k, k, kernel);
       const { vectors } = kernel.eigSym(A, size);
       field = { k, omega: m.omega, velocity: m.velocity, even: m.even, index: m.index, ...drawGuide(g, pick2(g), k, m.even, coeff(Float64Array.from({ length: size }, (_, i) => vectors[i * size + m.index]))) };
-      const other = M > (sheet ? 2 : 4) ? M - 1 : M + 1;
+      const other = M2 > (sheet ? 2 : 4) ? M2 - 1 : M2 + 1;
       const more = guideStrip(s, d, other, kernel, true);
       const w = lowest2(more, pick2, k, m.index + 1, kernel)[m.index];
-      trust.push(basisRow3(Math.abs(w / (m.omega * (1 - (m.pull ?? 0))) - 1), M, other));
-    } else trust.push(basisRow3(NaN, M, M + 1));
+      trust.push(basisRow3(Math.abs(w / (m.omega * (1 - (m.pull ?? 0))) - 1), M2, other));
+    } else trust.push(basisRow3(NaN, M2, M2 + 1));
     if (sheet) trust.push(modelRow(d));
   }
-  const body = { kind: "guide", request: { structure: s, M, defect: d }, engineVersion: ENGINE_VERSION, kernel: kernel.name, planeWaves: 2 * g.phases[0].even.waves.length, gap, points, field, trust };
+  const body = { kind: "guide", request: { structure: s, M: M2, defect: d }, engineVersion: ENGINE_VERSION, kernel: kernel.name, planeWaves: 2 * g.phases[0].even.waves.length, gap, points, field, trust };
   return { ...body, hash: hashOf({ ...body, field: field && { ...field, field: null } }) };
 }
 function drawGuide(g, b, k, even, c2) {
@@ -7371,15 +7388,15 @@ function copiesRow(points, d) {
     detail: `the row repeats every ${d.size} rows; this is how far the copies pull a frequency either way, at the worst point of the curves. The mean of both is shown, which is closer${all.length > both.length ? `, except at ${all.length - both.length} of ${all.length} points by the crystal's bands, where only one solve finds the mode` : ""}. Green below 5e-3, amber below 2e-2: use more cells` + (d.shift1 === void 0 && d.shift2 === void 0 ? "" : ". The group index feels the copies far more than the frequency does when rows have moved, because slow light reaches far into the crystal: take 9 rows for it (SPEC 3.20)")
   };
 }
-function basisRow3(v, M, other) {
+function basisRow3(v, M2, other) {
   const ok = Number.isFinite(v);
   return {
     id: "guide-basis",
-    label: `Plane waves, M = ${Math.min(M, other)} against ${Math.max(M, other)}`,
+    label: `Plane waves, M = ${Math.min(M2, other)} against ${Math.max(M2, other)}`,
     value: ok ? v : null,
     display: ok ? v.toExponential(1) : "no mode",
     level: ok ? level(v, 5e-3, 0.02) : "info",
-    detail: `relative change of the drawn mode's frequency with ${other < M ? "fewer plane waves; what is still missing is smaller" : "more plane waves"}. Green below 5e-3, amber below 2e-2`
+    detail: `relative change of the drawn mode's frequency with ${other < M2 ? "fewer plane waves; what is still missing is smaller" : "more plane waves"}. Green below 5e-3, amber below 2e-2`
   };
 }
 function modelRow({ cladding, below, etch }) {
@@ -7394,11 +7411,555 @@ function modelRow({ cladding, below, etch }) {
   };
 }
 
-// ../../packages/engine/src/leaky.ts
+// ../../packages/engine/src/nearest.ts
+var TOGETHER = 8;
+function factor(a, n) {
+  const f = new Float64Array(TOGETHER);
+  for (let s = 0; s < n; s += TOGETHER) {
+    const e = Math.min(s + TOGETHER, n);
+    for (let r = s; r < e; r++) {
+      const d = 1 / a[r * n + r];
+      for (let i = r + 1; i < e; i++) {
+        const v = a[r * n + i] * d;
+        for (let j = i; j < n; j++) a[i * n + j] -= v * a[r * n + j];
+      }
+    }
+    if (e - s < TOGETHER) return;
+    const p = Array.from({ length: TOGETHER }, (_, r) => (s + r) * n);
+    const [p0, p1, p2, p3, p4, p5, p6, p7] = p;
+    for (let i = e; i < n; i++) {
+      for (let r = 0; r < TOGETHER; r++) f[r] = a[p[r] + i] / a[p[r] + s + r];
+      const [f0, f1, f2, f3, f4, f5, f6, f7] = f;
+      const o = i * n;
+      for (let j = i; j < n; j++) {
+        a[o + j] -= f0 * a[p0 + j] + f1 * a[p1 + j] + f2 * a[p2 + j] + f3 * a[p3 + j] + f4 * a[p4 + j] + f5 * a[p5 + j] + f6 * a[p6 + j] + f7 * a[p7 + j];
+      }
+    }
+  }
+}
+function solve(u, n, b) {
+  for (let r = 0; r < n; r++) {
+    const o = r * n;
+    const v = b[r] / u[o + r];
+    for (let j = r + 1; j < n; j++) b[j] -= v * u[o + j];
+  }
+  for (let r = n - 1; r >= 0; r--) {
+    const o = r * n;
+    let t = b[r];
+    for (let j = r + 1; j < n; j++) t -= u[o + j] * b[j];
+    b[r] = t / u[o + r];
+  }
+}
+var dot2 = (a, b) => {
+  let t = 0;
+  for (let i = 0; i < a.length; i++) t += a[i] * b[i];
+  return t;
+};
+var BLOCK = 4;
+var STEPS2 = 8;
+var MORE = 4;
+var MOST2 = 24;
+function levelsBetween(A, n, from, to, within, kernel) {
+  const shift = (from + to) / 2;
+  const u = A.slice();
+  for (let i = 0; i < n; i++) u[i * n + i] -= shift;
+  factor(u, n);
+  const basis = [];
+  const add2 = (v) => {
+    for (let pass = 0; pass < 2; pass++) for (const b of basis) {
+      const t = dot2(b, v);
+      for (let i = 0; i < n; i++) v[i] -= t * b[i];
+    }
+    const s = 1 / Math.sqrt(dot2(v, v));
+    for (let i = 0; i < n; i++) v[i] *= s;
+    basis.push(v);
+    return v;
+  };
+  const step = (b) => {
+    const v = b.slice();
+    solve(u, n, v);
+    return add2(v);
+  };
+  let block2 = Array.from({ length: BLOCK }, (_, c2) => step(Float64Array.from({ length: n }, (__, i) => Math.sin((i + 1) * 12.9898 + c2 * 78.233))));
+  for (let steps = STEPS2; steps <= MOST2; steps += MORE) {
+    while (basis.length < BLOCK * steps) block2 = block2.map(step);
+    const m = basis.length;
+    const image = timesRows(A, n, n, basis, kernel);
+    const small = new Float64Array(m * m);
+    for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) small[i * m + j] = dot2(image.subarray(i * n, (i + 1) * n), basis[j]);
+    const { values, vectors } = kernel.eigSym(small, m);
+    const levels = [];
+    let worst = 0;
+    values.forEach((value, c2) => {
+      if (value < from || value > to) return;
+      const v = new Float64Array(n);
+      const rest = new Float64Array(n);
+      for (let i = 0; i < m; i++) {
+        const z = vectors[i * m + c2];
+        for (let q2 = 0; q2 < n; q2++) {
+          v[q2] += z * basis[i][q2];
+          rest[q2] += z * (image[i * n + q2] - value * basis[i][q2]);
+        }
+      }
+      worst = Math.max(worst, Math.sqrt(dot2(rest, rest)));
+      levels.push({ value, vector: v });
+    });
+    if (worst < within) return levels;
+  }
+  throw new Error("the levels in the gap did not settle");
+}
+
+// ../../packages/engine/src/cavity.ts
 var TAU8 = 2 * Math.PI;
+var ROW2 = Math.sqrt(3) / 2;
+var CAVITY_ROWS = 8;
+var M = 2;
+var LEAVES = 0.42;
+var SETTLED = 1e-4;
+var NEAR = 1.5;
+var HELD = 0.5;
+var SAME = 0.01;
+var TWINS = 5e-3;
+var WALL = 0.05;
+var APART = 1.3;
+var WIDE = 0.4;
+var SECTORS = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+var PHASES = [[0, 0], [0.5, 0.5]];
+var CAVITY_PIECES = SECTORS.length * PHASES.length;
+var isTeCavity = (d) => d?.type === "cavity" && d.pol === "TE" && d.missing !== void 0 && d.thickness !== void 0;
+function cavityHoles(s, d, rows = CAVITY_ROWS) {
+  const holes = [];
+  const gone = [];
+  const end = ((d.missing ?? 1) - 1) / 2;
+  const count = Math.max(d.moves?.length ?? 0, d.radii?.length ?? 0);
+  for (let row = 1 - rows / 2; row <= rows / 2; row++) for (let m = 0; m < d.size; m++) {
+    const y = row * ROW2;
+    const x = m - (d.size - 1) / 2 + (row % 2 === 0 ? 0 : 0.5);
+    if (row === 0 && Math.abs(x) < end + 0.1) {
+      gone.push({ x, y });
+      continue;
+    }
+    const away = Math.hypot(x, y);
+    const steps = d.missing === 1 ? Math.round(away) : Math.round(Math.abs(x) - end);
+    const on = d.missing === 1 ? Math.abs(away - steps) < 1e-9 && (row === 0 || Math.abs(Math.abs(y / x) - Math.sqrt(3)) < 1e-9) : row === 0;
+    const at = on && steps <= count ? steps - 1 : null;
+    const out = at === null ? 1 : 1 + (d.moves?.[at] ?? 0) / away;
+    holes.push({ x: x * out, y: y * out, r: at === null ? s.radius : d.radii?.[at] ?? s.radius, changed: at });
+  }
+  return { holes, gone };
+}
+function cavityProblem(s, d) {
+  const round2 = roundProblem(s);
+  if (round2) return round2;
+  if (s.lattice !== "hex") return "a cavity for TE light is solved in the hexagonal lattice only";
+  if (s.epsIn >= s.epsOut) return "a cavity for TE light is solved for holes in a denser sheet, not for rods";
+  const { holes, gone } = cavityHoles(s, d);
+  const [W, H] = [d.size, CAVITY_ROWS * ROW2];
+  const changed = holes.filter((h2) => h2.changed !== null);
+  for (const a of changed) for (const b of holes) {
+    if (a === b || a.r === 0 || b.r === 0) continue;
+    const [x, y] = [a.x - b.x, a.y - b.y];
+    const inside = Math.hypot(x, y);
+    const nearest = Math.hypot(x - W * Math.round(x / W), y - H * Math.round(y / H));
+    if (nearest < inside - 1e-9 && b.changed !== null && nearest < APART) return `the changed holes reach those of the next cavity, ${d.size} cells away: take more cells`;
+    if (nearest < a.r + b.r + WALL) return `hole ${a.changed + 1} beside the cavity comes closer than ${WALL}a to another hole`;
+  }
+  for (const a of changed) if (Math.min(W - 2 * Math.abs(a.x), W) < APART && Math.abs(a.y) < 1e-9) return `the changed holes reach those of the next cavity, ${d.size} cells away: take more cells`;
+  return gone.length === 0 ? "no hole is left out" : null;
+}
+var NORMALS = [32, 28];
+function tablesOf(s, d, count = CAVITY_ROWS) {
+  const [W, H] = [d.size, count * ROW2];
+  const reach2 = (2 * M + 1) * Math.sqrt(TAU8 * TAU8 / ROW2 / Math.PI) * (1 + 1e-9);
+  const [tall, wide] = [W, H].map((side) => 2 * Math.ceil(reach2 * side / TAU8) + 2);
+  const { holes, gone } = cavityHoles(s, d, count);
+  const [eps, inv, cos, sin] = Array.from({ length: 4 }, () => new Float64Array(tall * wide));
+  for (const r of new Set(holes.map((h2) => h2.r))) {
+    if (r === 0) continue;
+    const sum = new Float64Array(tall * wide);
+    for (const h2 of holes) {
+      if (h2.r !== r) continue;
+      const cx = Float64Array.from({ length: tall }, (_, m) => Math.cos(TAU8 * m * h2.x / W));
+      const cy = Float64Array.from({ length: wide }, (_, l) => Math.cos(TAU8 * l * h2.y / H));
+      for (let m = 0; m < tall; m++) for (let l = 0; l < wide; l++) sum[m * wide + l] += cx[m] * cy[l];
+    }
+    for (let m = 0; m < tall; m++) for (let l = 0; l < wide; l++) {
+      const g = TAU8 * Math.hypot(m / W, l / H);
+      const disk = (g === 0 ? Math.PI * r * r : TAU8 * r * besselJ1(g * r) / g) / (W * H) * sum[m * wide + l];
+      eps[m * wide + l] += (s.epsIn - s.epsOut) * disk;
+      inv[m * wide + l] += (1 / s.epsIn - 1 / s.epsOut) * disk;
+    }
+  }
+  eps[0] += s.epsOut;
+  inv[0] += 1 / s.epsOut;
+  const centres = [...holes, ...gone];
+  const [nx, ny] = [NORMALS[0] * W, NORMALS[1] * count];
+  const along = Array.from({ length: tall }, (_, m) => [Math.cos, Math.sin].map((f) => Float64Array.from({ length: nx }, (__, i) => f(TAU8 * m * (i + 0.5) / (2 * nx)) / nx)));
+  const rows = [new Float64Array(tall * ny), new Float64Array(tall * ny)];
+  for (let j = 0; j < ny; j++) {
+    const y = (j + 0.5) * H / 2 / ny;
+    const near2 = centres.map((p) => ({ x: p.x, v: y - p.y - H * Math.round((y - p.y) / H) })).filter(({ v }) => Math.abs(v) < APART);
+    for (let i = 0; i < nx; i++) {
+      const x = (i + 0.5) * W / 2 / nx;
+      let [best, even, odd] = [Infinity, 0, 0];
+      for (const p of near2) {
+        const u = x - p.x - W * Math.round((x - p.x) / W);
+        const q2 = u * u + p.v * p.v;
+        if (q2 < best) [best, even, odd] = [q2, 0.5 * (u * u - p.v * p.v) / q2, u * p.v / q2];
+      }
+      for (let m = 0; m < tall; m++) {
+        rows[0][m * ny + j] += even * along[m][0][i];
+        rows[1][m * ny + j] += odd * along[m][1][i];
+      }
+    }
+  }
+  for (let l = 0; l < wide; l++) for (let j = 0; j < ny; j++) {
+    const p = TAU8 * l * (j + 0.5) / (2 * ny);
+    const [c2, t] = [Math.cos(p) / ny, -Math.sin(p) / ny];
+    for (let m = 0; m < tall; m++) {
+      cos[m * wide + l] += rows[0][m * ny + j] * c2;
+      sin[m * wide + l] += rows[1][m * ny + j] * t;
+    }
+  }
+  return { eps, inv, cos, sin, wide, W, H, reach: reach2 };
+}
+function wavesOf({ W, H, reach: reach2 }, phase2, [sx, sy]) {
+  const waves = [];
+  const only = [];
+  const weight = [];
+  for (let m = 0; TAU8 * (m + phase2[0]) / W <= reach2; m++) for (let l = 0; ; l++) {
+    const [x, y] = [TAU8 * (m + phase2[0]) / W, TAU8 * (l + phase2[1]) / H];
+    if (Math.hypot(x, y) > reach2) break;
+    const s = (x > 0 || sx > 0) && (y > 0 || sy > 0);
+    const p = (x > 0 || sx < 0) && (y > 0 || sy < 0);
+    if (!s && !p || x === 0 && y === 0) continue;
+    waves.push({ x, y, m, l });
+    only.push(s && p ? null : s ? "s" : "p");
+    weight.push((x > 0 ? 2 : 1) * (y > 0 ? 2 : 1));
+  }
+  return { waves, only, weight };
+}
+function sectorOf(t, s, d, phase2, [sx, sy], kernel) {
+  const { waves, only, weight } = wavesOf(t, phase2, [sx, sy]);
+  const n = waves.length;
+  const inPhase = phase2[0] === 0 && phase2[1] === 0;
+  const all = inPhase ? [...waves, { x: 0, y: 0, m: 0, l: 0 }] : waves;
+  const weights2 = inPhase ? [...weight, 1] : weight;
+  const those = ([a, b]) => all.flatMap(({ x, y }, i) => (x > 0 || a > 0) && (y > 0 || b > 0) ? [i] : []);
+  const [dm, dl] = [2 * phase2[0], 2 * phase2[1]];
+  const matrix = (table, odd, rows, cols, [a, b]) => {
+    const out = new Float64Array(rows.length * cols.length);
+    const at = (m, l) => table[Math.abs(m) * t.wide + Math.abs(l)] * (odd ? Math.sign(m) * Math.sign(l) : 1);
+    rows.forEach((i, r) => cols.forEach((j, c2) => {
+      const [w, v] = [all[i], all[j]];
+      const [m1, m2, l1, l2] = [w.m - v.m, w.m + v.m + dm, w.l - v.l, w.l + v.l + dl];
+      out[r * cols.length + c2] = 0.25 * Math.sqrt(weights2[i] * weights2[j]) * (at(m1, l1) + a * at(m2, l1) + b * at(m1, l2) + a * b * at(m2, l2));
+    }));
+    return out;
+  };
+  const [ofX, ofY, ofZ] = [[sx, -sy], [-sx, sy], [-sx, -sy]];
+  const [ix, iy, iz] = [ofX, ofY, ofZ].map(those);
+  const part = (i, signs) => ({ n: i.length, eps: matrix(t.eps, false, i, i, signs), inv: matrix(t.inv, false, i, i, signs), cos: matrix(t.cos, false, i, i, signs) });
+  const k = kappaInverse(part(ix, ofX), part(iy, ofY), matrix(t.sin, true, ix, iy, ofY), kernel);
+  const size = ix.length + iy.length;
+  const pick2 = (r, rows, c2, cols) => {
+    const out = new Float64Array(n * n);
+    rows.forEach((i, a) => cols.forEach((j, b) => {
+      if (i < n && j < n) out[i * n + j] = 0.5 * (k[(r + a) * size + c2 + b] + k[(c2 + b) * size + r + a]);
+    }));
+    return out;
+  };
+  const up = invertSpd(matrix(t.eps, false, iz, iz, ofZ), iz.length);
+  const eta = new Float64Array(n * n);
+  iz.forEach((i, a) => iz.forEach((j, b) => {
+    if (i < n && j < n) eta[i * n + j] = up[a * iz.length + b];
+  }));
+  const uniform = [ix, iy].map((of, w) => {
+    const at = of.indexOf(n);
+    if (at < 0) return null;
+    const row = (w * ix.length + at) * size;
+    const out = [new Float64Array(n), new Float64Array(n)];
+    ix.forEach((j, b) => {
+      if (j < n) out[0][j] = k[row + b];
+    });
+    iy.forEach((j, b) => {
+      if (j < n) out[1][j] = k[row + ix.length + b];
+    });
+    return out;
+  });
+  const kappa = { xx: pick2(0, ix, 0, ix), yy: pick2(ix.length, iy, ix.length, iy), xy: pick2(0, ix, ix.length, iy) };
+  const strip = { waves: [waves], rows: 0, kappa: [[kappa, kappa]], eta: [[eta, eta]], only: [only], leaves: LEAVES, thickness: d.thickness, average: averageOf(s), high: s.epsOut };
+  return { strip, waves, weight, uniform };
+}
+var averageOf = (s) => s.epsOut + (s.epsIn - s.epsOut) * Math.PI * s.radius ** 2 / ROW2;
+var heldLevels = (levels) => levels.filter((l) => l.near > HELD);
+var GRID = 0.05;
+function levelsOf(t, s, d, gap, phase2, signs, kernel) {
+  const sector = sectorOf(t, s, d, phase2, signs, kernel);
+  const { strip, waves, weight, uniform } = sector;
+  const h2 = d.thickness;
+  const average = averageOf(s);
+  const l = layoutAt(strip, 0, 0, kernel);
+  const set = l.sets[0];
+  const [n, size] = [set.n, set.size];
+  const A = ownSheetModes(strip, l, 0, 0, kernel);
+  for (let i = 0; i < size; i++) for (let j = 0; j < i; j++) A[j * size + i] = A[i * size + j];
+  const { xx, yy, xy } = strip.kappa[0][0];
+  const eta = strip.eta[0][0];
+  const middle = ZQ.reduce((b, z, i) => Math.abs(z) < Math.abs(ZQ[b]) ? i : b, 0);
+  const { gone } = cavityHoles(s, d);
+  const [nx, ny] = [Math.round(t.W / 2 / GRID), Math.round(t.H / 2 / GRID)];
+  return levelsBetween(A, size, (TAU8 * gap.bottom) ** 2, (TAU8 * gap.top) ** 2, SETTLED, kernel).map(({ value, vector: v }) => {
+    const w0 = Math.sqrt(value);
+    const [D, E] = [0, 1].map(() => [0, 1, 2].map(() => new Float64Array(n * NQ)));
+    for (let i = 0; i < n; i++) {
+      const { s: S, p: P } = set.functions[i];
+      const [x, y] = [set.x[i], set.y[i]];
+      for (let c2 = 0; c2 < S.n; c2++) for (let q2 = 0; q2 < NQ; q2++) {
+        const a = v[set.at[i] + c2] * S.along[c2 * NQ + q2];
+        D[0][i * NQ + q2] -= y * a;
+        D[1][i * NQ + q2] += x * a;
+      }
+      for (let c2 = 0; c2 < P.n; c2++) for (let q2 = 0; q2 < NQ; q2++) {
+        const b = v[set.at[i] + S.n + c2];
+        const a = b * P.along[c2 * NQ + q2];
+        D[0][i * NQ + q2] -= x * a;
+        D[1][i * NQ + q2] -= y * a;
+        D[2][i * NQ + q2] += b * P.up[c2 * NQ + q2];
+      }
+    }
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const [a, b, c2, e, z] = [xx[i * n + j], xy[i * n + j], xy[j * n + i], yy[i * n + j], eta[i * n + j]];
+      for (let q2 = 0; q2 < NQ; q2++) {
+        const [o, u] = [j * NQ + q2, i * NQ + q2];
+        E[0][u] += a * D[0][o] + b * D[1][o];
+        E[1][u] += c2 * D[0][o] + e * D[1][o];
+        E[2][u] += z * D[2][o];
+      }
+    }
+    const uniformE = uniform.map((row) => {
+      if (!row) return null;
+      const e = new Float64Array(NQ);
+      for (let j = 0; j < n; j++) for (let q2 = 0; q2 < NQ; q2++) e[q2] += row[0][j] * D[0][j * NQ + q2] + row[1][j] * D[1][j * NQ + q2];
+      return e;
+    });
+    let power = 0;
+    const radiate = (g, across, along, up) => {
+      const out = Math.sqrt(w0 * w0 - g * g);
+      const inside = Math.sqrt(average * w0 * w0 - g * g);
+      const [c2, e] = [Math.cos(inside * h2 / 2), Math.sin(inside * h2 / 2)];
+      let [I, J] = [0, 0];
+      for (let q2 = 0; q2 < NQ; q2++) {
+        const z = ZQ[q2] * h2 / 2;
+        const w = 0.5 * Math.sqrt(WQ[q2] * h2);
+        I += w * Math.cos(inside * z) * across(q2);
+        J += w * (inside * Math.cos(inside * z) * along(q2) - g * Math.sin(inside * z) * up(q2));
+      }
+      power += out * (w0 * w0 * I * I / (out * out * c2 * c2 + inside * inside * e * e) + J * J / (out * out * average * average * e * e + inside * inside * c2 * c2));
+    };
+    for (let i = 0; i < n; i++) {
+      if (set.g[i] >= w0) continue;
+      const [x, y] = [set.x[i], set.y[i]];
+      const P = (k, q2) => D[k][i * NQ + q2] - average * E[k][i * NQ + q2];
+      radiate(set.g[i], (q2) => -y * P(0, q2) + x * P(1, q2), (q2) => x * P(0, q2) + y * P(1, q2), (q2) => P(2, q2));
+    }
+    for (const e of uniformE) if (e) radiate(0, (q2) => -average * e[q2], () => 0, () => 0);
+    const scale = 1 / Math.sqrt(WQ[middle] * h2 * t.W * t.H);
+    const field = (F, [a, b], all) => onGrid(waves, weight, (i) => F[i * NQ + middle] * scale, [a, b], nx, ny, t).map((f) => f + (all ? all[middle] * scale : 0));
+    const [ofX, ofY] = [[signs[0], -signs[1]], [-signs[0], signs[1]]];
+    const [ex, ey, dx, dy] = [field(E[0], ofX, uniformE[0]), field(E[1], ofY, uniformE[1]), field(D[0], ofX, null), field(D[1], ofY, null)];
+    let [most, near2, sum] = [0, 0, 0];
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+      const u = ex[i * ny + j] * dx[i * ny + j] + ey[i * ny + j] * dy[i * ny + j];
+      const [x, y] = [(i + 0.5) * t.W / 2 / nx, (j + 0.5) * t.H / 2 / ny];
+      most = Math.max(most, u);
+      sum += u;
+      if (gone.some((p) => Math.hypot(x - p.x, y - p.y) < NEAR)) near2 += u;
+    }
+    const omega = w0 / TAU8;
+    return {
+      omega,
+      loss: 2 * power / (w0 * w0),
+      volume: w0 * w0 / most * (omega * Math.sqrt(s.epsOut)) ** 3,
+      near: near2 / sum,
+      hz: Float64Array.from({ length: n }, (_, i) => midplane(set, i, v))
+    };
+  });
+}
+function onGrid(waves, weight, c2, signs, nx, ny, { W, H }) {
+  return sums(waves, weight, c2, signs, Float64Array.from({ length: nx }, (_, i) => (i + 0.5) * W / 2 / nx), Float64Array.from({ length: ny }, (_, j) => (j + 0.5) * H / 2 / ny));
+}
+function sums(waves, weight, c2, [a, b], xs, ys) {
+  const [fx, fy] = [a, b].map((sign) => sign > 0 ? Math.cos : Math.sin);
+  const columns = /* @__PURE__ */ new Map();
+  waves.forEach((w, i) => {
+    let col = columns.get(w.x);
+    if (!col) columns.set(w.x, col = new Float64Array(ys.length));
+    const f = c2(i) * Math.sqrt(weight[i]);
+    for (let j = 0; j < ys.length; j++) col[j] += f * fy(w.y * ys[j]);
+  });
+  const out = new Float64Array(xs.length * ys.length);
+  for (const [x, col] of columns) for (let i = 0; i < xs.length; i++) {
+    const f = fx(x * xs[i]);
+    for (let j = 0; j < ys.length; j++) out[i * ys.length + j] += f * col[j];
+  }
+  return out;
+}
+function cavityPieces(state, kernel) {
+  const [s, d] = [state.structure, state.defect];
+  if (!isTeCavity(d) || cavityProblem(s, d)) return null;
+  const gap = crystalGap(s, d, M, kernel);
+  if (!gap) return null;
+  let tables;
+  return { gap, at: (i) => levelsOf(tables ??= tablesOf(s, d), s, d, gap, PHASES[Math.floor(i / SECTORS.length)], SECTORS[i % SECTORS.length], kernel) };
+}
+var crystalGap = (s, d, order, kernel) => guideGap(guideStrip(s, { type: "guide", pol: "TE", radius: 0, size: 5, thickness: d.thickness }, order, kernel, true), kernel);
+var FIELD = { half: 3.5, n: 224 };
+function drawCavity(hz, t, signs) {
+  const { half: half2, n } = FIELD;
+  const { waves, weight } = wavesOf(t, PHASES[0], signs);
+  const at = Float64Array.from({ length: n / 2 }, (_, i) => (i + 0.5) * 2 * half2 / n);
+  const quarter = sums(waves, weight, (i) => hz[i], signs, at, at);
+  const most = quarter.reduce((a, v) => Math.max(a, Math.abs(v)), 0);
+  const re = new Float32Array(n * n);
+  for (let i = 0; i < n / 2; i++) for (let j = 0; j < n / 2; j++) {
+    const v = quarter[i * n / 2 + j] / most;
+    const [right, left, top, bottom] = [n / 2 + i, n / 2 - 1 - i, n / 2 - 1 - j, n / 2 + j];
+    re[top * n + right] = v;
+    re[top * n + left] = signs[0] * v;
+    re[bottom * n + right] = signs[1] * v;
+    re[bottom * n + left] = signs[0] * signs[1] * v;
+  }
+  return { half: half2, n, re, im: new Float32Array(n * n) };
+}
+var mean = (a, b) => (a + b) / 2;
+var twins = (a, b) => a[0] * a[1] === b[0] * b[1];
+function solveTeCavity(state, opts = {}) {
+  const kernel = opts.kernel ?? getKernel();
+  const item = opts.item ?? direct;
+  const [s, d] = [state.structure, state.defect];
+  if (!isTeCavity(d)) throw new RangeError("not a cavity for TE light");
+  const problem = cavityProblem(s, d);
+  if (problem) throw new RangeError(problem);
+  const work = cavityPieces(state, kernel);
+  const box = { W: d.size, H: CAVITY_ROWS * ROW2, reach: (2 * M + 1) * Math.sqrt(TAU8 * TAU8 / ROW2 / Math.PI) * (1 + 1e-9) };
+  const modes = [];
+  let unpaired = 0;
+  const trust = [fillFactorRow(s)];
+  if (work) {
+    const pieces = Array.from({ length: CAVITY_PIECES }, (_, i) => {
+      const levels = item(`c${i}`, () => work.at(i));
+      const held2 = heldLevels(levels);
+      opts.onProgress?.({ done: i + 1, total: CAVITY_PIECES, omegas: held2.map((l) => l.omega) });
+      return held2;
+    });
+    const found = [];
+    SECTORS.forEach((signs, k) => {
+      const [a, b] = [pieces[k], [...pieces[SECTORS.length + k]]];
+      const pairs = a.flatMap((p, i) => b.map((q2, j) => ({ i, j, off: Math.abs(q2.omega / p.omega - 1) }))).filter((p) => p.off < SAME).sort((p, q2) => p.off - q2.off);
+      const [first, second] = [/* @__PURE__ */ new Set(), /* @__PURE__ */ new Set()];
+      for (const { i, j } of pairs) {
+        if (first.has(i) || second.has(j)) continue;
+        first.add(i);
+        second.add(j);
+        const [p, q2] = [a[i], b[j]];
+        found.push({
+          omega: mean(p.omega, q2.omega),
+          omegas: [p.omega, q2.omega],
+          Q: 1 / mean(p.loss, q2.loss),
+          qs: [1 / p.loss, 1 / q2.loss],
+          volume: mean(p.volume, q2.volume),
+          near: mean(p.near, q2.near),
+          signs,
+          field: drawCavity(p.hz, box, signs)
+        });
+      }
+      unpaired += a.length + b.length - 2 * first.size;
+    });
+    found.sort((p, q2) => p.omega - q2.omega);
+    while (found.length > 0) {
+      const p = found.shift();
+      const at = d.missing === 1 ? found.findIndex((q3) => q3.omega / p.omega - 1 < TWINS && q3.signs !== p.signs && twins(p.signs, q3.signs)) : -1;
+      if (at < 0) {
+        modes.push({ ...p, degeneracy: 1, inPhase: [[p.omegas[0], p.qs[0]]] });
+        continue;
+      }
+      const [q2] = found.splice(at, 1);
+      const both = [0, 1].map((k) => 2 / (1 / p.qs[k] + 1 / q2.qs[k]));
+      modes.push({
+        ...p,
+        omega: mean(p.omega, q2.omega),
+        omegas: [mean(p.omegas[0], q2.omegas[0]), mean(p.omegas[1], q2.omegas[1])],
+        Q: 2 / (1 / p.Q + 1 / q2.Q),
+        qs: both,
+        volume: mean(p.volume, q2.volume),
+        near: mean(p.near, q2.near),
+        degeneracy: 2,
+        inPhase: [p, q2].map((m) => [m.omegas[0], m.qs[0]])
+      });
+    }
+    const best = bestMode(modes);
+    if (best) trust.push(copiesRow2(best), lossRow(best));
+    trust.push(basisRow4(work.gap, crystalGap(s, d, M + 1, kernel)));
+  }
+  trust.push(modelRow2(s));
+  const request = { structure: s, M, defect: d };
+  const body = { kind: "cavity", request, engineVersion: ENGINE_VERSION, kernel: kernel.name, planeWaves: Math.round((2 * M + 1) ** 2 * d.size * CAVITY_ROWS), gap: work?.gap ?? null, modes, unpaired, trust };
+  return { ...body, hash: hashOf({ ...body, modes: modes.map((m) => ({ ...m, field: null })) }) };
+}
+var bestMode = (modes) => modes.reduce((b, m) => !b || m.Q > b.Q ? m : b, null);
+var percent = (v) => v < 5e-5 ? "below 0.01 %" : `${(100 * v).toFixed(2)} %`;
+var showQ = (q2) => Number(q2.toPrecision(q2 < 100 ? 2 : 3)).toLocaleString("en-US", { maximumFractionDigits: 0 });
+function copiesRow2({ omegas: [a, b] }) {
+  const v = Math.abs(a - b) / (a + b);
+  return {
+    id: "cavity-images",
+    label: "Neighbouring copies",
+    value: v,
+    display: `\xB1 ${percent(v)}`,
+    level: level(v, 2e-3, 0.01),
+    detail: "the cavity is repeated in the calculation: how far the best mode's frequency moves when the copies are in phase and in opposite phase; more cells between them make it smaller"
+  };
+}
+function lossRow({ qs: [a, b] }) {
+  const v = Math.abs(a - b) / (a + b);
+  return {
+    id: "cavity-loss",
+    label: "Q at the two phases",
+    value: v,
+    display: `${showQ(a)} and ${showQ(b)}`,
+    level: level(v, 0.3, 0.6),
+    detail: "the copies radiate together, so Q depends on the phase between them; the Q given is that of the mean loss. The closer the two, the better it stands for one cavity"
+  };
+}
+function basisRow4(a, b) {
+  const v = b ? Math.max(Math.abs(a.bottom / b.bottom - 1), Math.abs(a.top / b.top - 1)) : NaN;
+  return {
+    id: "cavity-basis",
+    label: `Plane waves, M = ${M} against ${M + 1}`,
+    value: Number.isFinite(v) ? v : null,
+    display: Number.isFinite(v) ? percent(v) : "no gap",
+    level: level(v, 0.01, 0.02),
+    detail: "how far the edges of the crystal's gap move with more plane waves; the cavity's frequencies move about as far"
+  };
+}
+function modelRow2(s) {
+  const wide = s.radius >= WIDE;
+  return {
+    id: "cavity-model",
+    label: "Model",
+    value: null,
+    display: wide ? "wide holes: Q not checked" : "sheet in air",
+    level: wide ? "amber" : "info",
+    detail: `${wide ? `for holes of ${WIDE}a or more the quality factor is not checked and can be a third off; ` : ""}air above and below, straight walls, no absorption, no roughness, light that is even about the middle of the sheet. Q counts what leaves up and down; a crystal of a few rows also loses light at its sides, and a made cavity loses more`
+  };
+}
+
+// ../../packages/engine/src/leaky.ts
+var TAU9 = 2 * Math.PI;
 var LEAKY_DIRECTIONS = { square: ["X", "M"], hex: ["M", "K"] };
-function leakySheet(c2, thickness, M) {
-  const e = inverseEpsilon(c2, M);
+function leakySheet(c2, thickness, M2) {
+  const e = inverseEpsilon(c2, M2);
   const { xx, yy, xy } = teMatrices(e);
   const { n } = e;
   const kappa = new Float64Array(4 * n * n);
@@ -7410,7 +7971,7 @@ function leakySheet(c2, thickness, M) {
       kappa[(n + j) * 2 * n + i] = xy[i * n + j];
     }
   }
-  return { n, M, thickness, eps: invertSpd(kappa, 2 * n), eta: e.eta, average: e.epsilon[0], epsMax: Math.max(c2.epsIn, c2.epsOut), ...gVectors(lattice(c2.lattice), M), lattice: c2.lattice };
+  return { n, M: M2, thickness, eps: invertSpd(kappa, 2 * n), eta: e.eta, average: e.epsilon[0], epsMax: Math.max(c2.epsIn, c2.epsOut), ...gVectors(lattice(c2.lattice), M2), lattice: c2.lattice };
 }
 function lineOf(sheet, direction, pol, at) {
   const { u, image } = mirrorOf(sheet, direction);
@@ -7556,12 +8117,12 @@ function join(nodes, w, values, at, size) {
 }
 function fit(x, f, kernel, not = []) {
   const chosen = [];
-  const mean = { re: new Float64Array(PROBES), im: new Float64Array(PROBES) };
+  const mean2 = { re: new Float64Array(PROBES), im: new Float64Array(PROBES) };
   for (const v of f) for (let p = 0; p < PROBES; p++) {
-    mean.re[p] += v.re[p] / f.length;
-    mean.im[p] += v.im[p] / f.length;
+    mean2.re[p] += v.re[p] / f.length;
+    mean2.im[p] += v.im[p] / f.length;
   }
-  let now = f.map(() => mean);
+  let now = f.map(() => mean2);
   let weight = { re: new Float64Array(0), im: new Float64Array(0) };
   while (chosen.length < x.length - 2 - not.length) {
     let [worst, most] = [-1, 0.05 * FIT];
@@ -7649,7 +8210,7 @@ function without(line, C, kept, rest, R, w) {
   return { re: out.re.map((v, i) => v - rr[i] + ii[i]), im: out.im.map((v, i) => v - ri[i] - ir[i]) };
 }
 function lossAt(j, n, p, q2) {
-  const STEPS2 = 150;
+  const STEPS3 = 150;
   const v = Float64Array.from({ length: n }, (_, i) => (Math.sin((i + 1) * 12.9898) > 0 ? 1 : -1) / Math.sqrt(n));
   const loss = (w) => {
     const { re, im } = combine2(j.C, weights(j, w, 0).c, n * n);
@@ -7659,13 +8220,13 @@ function lossAt(j, n, p, q2) {
     for (let i = 0; i < n; i++) most = Math.max(most, Math.abs(rr[i] + ii[i] - v[i]), Math.abs(ri[i] - ir[i]));
     return most;
   };
-  const grid = [...Array.from({ length: STEPS2 }, (_, i) => p + (q2 - p) * (i + 0.5) / STEPS2), ...sharpest(j, p, q2)].sort((a, b) => a - b);
+  const grid = [...Array.from({ length: STEPS3 }, (_, i) => p + (q2 - p) * (i + 0.5) / STEPS3), ...sharpest(j, p, q2)].sort((a, b) => a - b);
   const losses = grid.map(loss);
   const at = grid.map((w, i) => ({ w, loss: losses[i] })).filter(({ loss: l }, i) => l > LOSS && l >= (losses[i - 1] ?? 0) && l >= (losses[i + 1] ?? 0));
   return { most: Math.max(...losses), at: at.sort((a, b) => b.loss - a.loss).slice(0, 3).map(({ w }) => w) };
 }
 function response(whole, from, to, kernel) {
-  const [a, b] = [TAU8 * from, TAU8 * to];
+  const [a, b] = [TAU9 * from, TAU9 * to];
   const { kept, rest } = travelling(whole, b);
   const line = { ...whole, waves: kept.map((i) => whole.waves[i]), along: Float64Array.from(kept, (i) => whole.along[i]), g2: Float64Array.from(kept, (i) => whole.g2[i]) };
   const n = kept.length;
@@ -7682,7 +8243,7 @@ function response(whole, from, to, kernel) {
     return { re, im };
   };
   let [solves, error] = [0, 0];
-  const solve = (at) => {
+  const solve2 = (at) => {
     let w = at;
     let full = null;
     for (let i = 0; !full; i++) {
@@ -7704,9 +8265,9 @@ function response(whole, from, to, kernel) {
     const more = (count) => {
       const sorted = [p, ...has.map(({ at }) => at), q2].sort((u, v) => u - v);
       const gaps = sorted.slice(1).map((w, i) => ({ at: (w + sorted[i]) / 2, wide: angle(sorted[i]) - angle(w) })).sort((u, v) => v.wide - u.wide);
-      return gaps.slice(0, count).map(({ at }) => solve(at));
+      return gaps.slice(0, count).map(({ at }) => solve2(at));
     };
-    for (const end of [p, q2]) if (!has.some(({ at }) => at === end)) add2([solve(end)]);
+    for (const end of [p, q2]) if (!has.some(({ at }) => at === end)) add2([solve2(end)]);
     while (has.length < 10) add2(more(Math.min(has.length - 1, 10 - has.length)));
     const fits = () => {
       const x = has.map(({ w }) => w);
@@ -7718,7 +8279,7 @@ function response(whole, from, to, kernel) {
     let now = fits();
     for (; ; ) {
       const lost = now.map((j) => lossAt(j, n, p, q2));
-      const added = [...more(Math.max(3, Math.round(has.length / 5))), ...lost.flatMap((l) => l.at).map(solve)];
+      const added = [...more(Math.max(3, Math.round(has.length / 5))), ...lost.flatMap((l) => l.at).map(solve2)];
       const [loss, wrong] = [Math.max(...lost.map((l) => l.most)), Math.max(...now.flatMap((j, i) => added.map((s) => apart(s.f[parities[i]], probe(combine2(j.C, weights(j, s.w, 0).c, n * n))))))];
       add2(added);
       const good = wrong <= FIT && loss <= LOSS || has.length >= PIECE_SOLVES && solves >= MOST_SOLVES;
@@ -7879,7 +8440,7 @@ function complexSolve(a, b, n, p) {
   }
   return b;
 }
-var kAt3 = (line, f) => line.k ?? TAU8 * f * line.sin;
+var kAt3 = (line, f) => line.k ?? TAU9 * f * line.sin;
 function lossless(C, n) {
   const times2 = (a, b, sign) => {
     const [rr, ii, ri, ir] = [multiply(a.re, b.re, n, n, n), multiply(a.im, b.im, n, n, n), multiply(a.re, b.im, n, n, n), multiply(a.im, b.re, n, n, n)];
@@ -7925,8 +8486,8 @@ function scattering(r, parity, w) {
   return { open, S };
 }
 function passed(r, f) {
-  const begins = r.line.waves.some((_, i) => Math.abs(1 - (r.line.g2[i] + 2 * r.line.along[i] * kAt3(r.line, f) + kAt3(r.line, f) ** 2) / (TAU8 * f) ** 2) < 1e-10);
-  const w = TAU8 * f * (begins ? 1 + 1e-9 : 1);
+  const begins = r.line.waves.some((_, i) => Math.abs(1 - (r.line.g2[i] + 2 * r.line.along[i] * kAt3(r.line, f) + kAt3(r.line, f) ** 2) / (TAU9 * f) ** 2) < 1e-10);
+  const w = TAU9 * f * (begins ? 1 + 1e-9 : 1);
   const [e, o] = [scattering(r, "even", w), scattering(r, "odd", w)];
   const m = e.open.length;
   const zero = e.open.findIndex((i) => r.line.g2[i] === 0);
@@ -7951,14 +8512,14 @@ function phasesOf(U2, n, kernel) {
     }
     const h2 = solveInPlace(a, b, n, n);
     for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) h2[i * n + j] = 0.5 * (h2[i * n + j] + h2[j * n + i]);
-    return kernel.eigvalsSym(h2, n).map((v) => (2 * Math.atan2(1, v) + turn2) % TAU8).sort();
+    return kernel.eigvalsSym(h2, n).map((v) => (2 * Math.atan2(1, v) + turn2) % TAU9).sort();
   };
   const first = from(1);
   if (first.every((t) => Math.abs(t - 1) > 0.15)) return first;
   let [middle, widest] = [0, 0];
   first.forEach((t, i) => {
-    const gap = (i + 1 < n ? first[i + 1] : first[0] + TAU8) - t;
-    if (gap > widest) [middle, widest] = [(t + gap / 2) % TAU8, gap];
+    const gap = (i + 1 < n ? first[i + 1] : first[0] + TAU9) - t;
+    if (gap > widest) [middle, widest] = [(t + gap / 2) % TAU9, gap];
   });
   return from(middle);
 }
@@ -8003,17 +8564,17 @@ function sharpest(j, p, q2) {
   };
   const out = [];
   const between2 = (a, fa, b, fb, depth) => {
-    const turn2 = Math.abs((fb - fa + 3 * Math.PI) % TAU8 - Math.PI);
+    const turn2 = Math.abs((fb - fa + 3 * Math.PI) % TAU9 - Math.PI);
     if (turn2 < 0.5 || depth > 30) return;
     const [m, fm] = [(a + b) / 2, phase2((a + b) / 2)];
     between2(a, fa, m, fm, depth + 1);
     out.push(m);
     between2(m, fm, b, fb, depth + 1);
   };
-  const STEPS2 = 1e3;
+  const STEPS3 = 1e3;
   let [last, f] = [p, phase2(p)];
-  for (let i = 1; i <= STEPS2; i++) {
-    const w = p + (q2 - p) * i / STEPS2;
+  for (let i = 1; i <= STEPS3; i++) {
+    const w = p + (q2 - p) * i / STEPS3;
     const g = phase2(w);
     between2(last, f, w, g, 0);
     [last, f] = [w, g];
@@ -8031,12 +8592,12 @@ function standingWaves(r, parity, kernel, steps = 40) {
       let least = Infinity;
       furthest = 0;
       for (let j = 0; j < n; j++) {
-        const step = (j < n - count ? b.phase[j + count] : b.phase[j + count - n] + TAU8) - a.phase[j];
+        const step = (j < n - count ? b.phase[j + count] : b.phase[j + count - n] + TAU9) - a.phase[j];
         [least, furthest] = [Math.min(least, step), Math.max(furthest, step)];
       }
       if (least > -1e-4) break;
     }
-    return { count, sure: furthest < 0.6 && Math.abs(rise / TAU8 - count) < 0.06 };
+    return { count, sure: furthest < 0.6 && Math.abs(rise / TAU9 - count) < 0.06 };
   };
   const roots = [];
   let left = 5e3;
@@ -8046,7 +8607,7 @@ function standingWaves(r, parity, kernel, steps = 40) {
       let most = 0;
       for (let j = 0; j < n; j++) {
         const to2 = j + c2;
-        most = Math.max(most, Math.abs((to2 < 0 ? b.phase[to2 + n] - TAU8 : to2 < n ? b.phase[to2] : b.phase[to2 - n] + TAU8) - a.phase[j]));
+        most = Math.max(most, Math.abs((to2 < 0 ? b.phase[to2 + n] - TAU9 : to2 < n ? b.phase[to2] : b.phase[to2 - n] + TAU9) - a.phase[j]));
       }
       if (most < least) [best, least] = [c2, most];
     }
@@ -8064,17 +8625,17 @@ function standingWaves(r, parity, kernel, steps = 40) {
     }
     if (count > 1) for (let i = 0; i < count; i++) roots.push((a.w + b.w) / 2);
     if (count !== 1) return;
-    let [lo, hi, u, v] = [a.w, b.w, a.phase[n - 1] - TAU8, b.phase[0]];
+    let [lo, hi, u, v] = [a.w, b.w, a.phase[n - 1] - TAU9, b.phase[0]];
     for (let i = 0; i < 12 && hi - lo > 1e-5 * hi; i++) {
       const cut = Math.min(0.95, Math.max(0.05, -u / (v - u)));
       const m = at(lo + cut * (hi - lo));
       if (passed0(a, m).count) [hi, v] = [m.w, m.phase[0]];
-      else [lo, u] = [m.w, m.phase[n - 1] - TAU8];
+      else [lo, u] = [m.w, m.phase[n - 1] - TAU9];
       if (Math.min(-u, v) < 1e-3) break;
     }
     roots.push(-u < v ? lo : hi);
   };
-  const [from, to] = [TAU8 * r.from, TAU8 * r.to];
+  const [from, to] = [TAU9 * r.from, TAU9 * r.to];
   const even = Array.from({ length: steps + 1 }, (_, i) => from + (to - from) * i / steps);
   const grid = [...even, ...r.pieces.flatMap((p) => [p.to, ...sharpest(p[parity], p.from, p.to)])].sort((a, b) => a - b);
   const samples = grid.filter((w, i) => i === 0 || w - grid[i - 1] > 1e-6 * w).map(at);
@@ -8185,7 +8746,7 @@ function opened(r, parity, roots, at, route) {
   }
   return checked(now);
 }
-var HELD = 1e6;
+var HELD2 = 1e6;
 var BROAD = 10;
 function isAmong(p, others) {
   if (!p || p === "gone") return false;
@@ -8239,9 +8800,9 @@ function modesOf(r, from, to, kernel) {
     broad += gone;
     for (const { wr, wi } of distinct) {
       const Q = -wr / (2 * wi);
-      const frequency = wr / TAU8;
+      const frequency = wr / TAU9;
       if (Q > 0 && Q < BROAD) broad++;
-      else if (frequency >= from && frequency <= to) modes.push({ frequency, Q: Q > 0 && Q < HELD ? Q : Infinity, parity, pol: r.line.pol });
+      else if (frequency >= from && frequency <= to) modes.push({ frequency, Q: Q > 0 && Q < HELD2 ? Q : Infinity, parity, pol: r.line.pol });
     }
   }
   return { modes: modes.sort((a, b) => a.frequency - b.frequency), counted, found, broad };
@@ -8258,7 +8819,7 @@ var thicknessOf = (state) => (state.sheet ?? DEFAULT_SHEET).thickness;
 var MARGIN = 0.04;
 function lineFor(sheet, spec) {
   const direction = LEAKY_DIRECTIONS[sheet.lattice].indexOf(spec.along) === 1 ? 1 : 0;
-  return lineOf(sheet, direction, spec.pol, spec.k === void 0 ? { sin: Math.sin(spec.angleDeg * Math.PI / 180) } : { k: TAU8 * spec.k });
+  return lineOf(sheet, direction, spec.pol, spec.k === void 0 ? { sin: Math.sin(spec.angleDeg * Math.PI / 180) } : { k: TAU9 * spec.k });
 }
 function solveLine(line, from, to, kernel) {
   const r = response(line, from * (1 - MARGIN), to * (1 + MARGIN), kernel);
@@ -8269,56 +8830,56 @@ function solveLeaky(state, opts = {}) {
   const problem = roundProblem(state.structure);
   if (problem) throw new RangeError(problem);
   const spec = leakySpec(state);
-  const M = sheetM(state.M);
+  const M2 = sheetM(state.M);
   const thickness = thicknessOf(state);
   const above = Math.max(spec.from, (spec.k ?? 0) * (1 + 1e-6));
   if (!(above < spec.to)) throw new RangeError(`at this wavevector light above the sheet needs a frequency over ${spec.k}, which the range does not reach`);
-  const { r, found } = solveLine(lineFor(leakySheet(state.structure, thickness, M), spec), above, spec.to, kernel);
+  const { r, found } = solveLine(lineFor(leakySheet(state.structure, thickness, M2), spec), above, spec.to, kernel);
   const frequencies = spectrumGrid(found.modes, above, spec.to, opts.points ?? 400);
   const points = frequencies.map((f) => passed(r, f));
   const spectrum = { frequencies, T: points.map((p) => p.T), R: points.map((p) => p.R), other: points.map((p) => p.other) };
   const body = {
     kind: "leaky",
-    request: { structure: state.structure, thickness, M, ...spec },
+    request: { structure: state.structure, thickness, M: M2, ...spec },
     engineVersion: ENGINE_VERSION,
     kernel: kernel.name,
-    planeWaves: (2 * M + 1) ** 2,
+    planeWaves: (2 * M2 + 1) ** 2,
     above,
     ...found,
     solves: r.solves,
     spectrum,
-    trust: [fillFactorRow(state.structure), leakyCountRow(found), leakyChangeRow(null, M), powerRow(spectrum), joinRow(r), otherRow(spectrum), leakyModelRow]
+    trust: [fillFactorRow(state.structure), leakyCountRow(found), leakyChangeRow(null, M2), powerRow(spectrum), joinRow(r), otherRow(spectrum), leakyModelRow]
   };
   return { ...body, hash: hashOf(body) };
 }
-function leakySeconds({ structure, sheet }, { from, to }, M) {
+function leakySeconds({ structure, sheet }, { from, to }, M2) {
   const F = fillFactor(structure);
   const cubed = F * structure.epsIn ** 1.5 + (1 - F) * structure.epsOut ** 1.5;
   const fit2 = 4 * Math.PI / 3 * cubed * (sheet ?? DEFAULT_SHEET).thickness * lattice(structure.lattice).area * (to ** 3 - from ** 3);
-  return 1e-4 * (2 * M + 1) ** 3.35 * (fit2 + 8);
+  return 1e-4 * (2 * M2 + 1) ** 3.35 * (fit2 + 8);
 }
 var CHECK_SECONDS = 25;
-var leakyCheckOrder = (state, M) => leakySeconds(state, leakySpec(state), M + 2) < CHECK_SECONDS ? M + 2 : M + 1;
+var leakyCheckOrder = (state, M2) => leakySeconds(state, leakySpec(state), M2 + 2) < CHECK_SECONDS ? M2 + 2 : M2 + 1;
 function checkLeaky(state, base, opts = {}) {
   const kernel = opts.kernel ?? getKernel();
-  const { M, structure, thickness, to } = base.request;
-  const more = leakyCheckOrder(state, M);
+  const { M: M2, structure, thickness, to } = base.request;
+  const more = leakyCheckOrder(state, M2);
   const { found } = solveLine(lineFor(leakySheet(structure, thickness, more), base.request), Math.max(base.above * 0.97, (base.request.k ?? 0) * (1 + 1e-6)), to * 1.03, kernel);
   const left = [...found.modes];
   const modes = base.modes.map((m) => {
     const near2 = left.filter((x) => x.parity === m.parity).sort((x, y) => Math.abs(x.frequency - m.frequency) - Math.abs(y.frequency - m.frequency))[0];
     if (!near2 || Math.abs(near2.frequency / m.frequency - 1) > 0.05) return null;
     left.splice(left.indexOf(near2), 1);
-    return { frequency: near2.frequency / m.frequency - 1, Q: Math.min(near2.Q, HELD) / Math.min(m.Q, HELD) - 1 };
+    return { frequency: near2.frequency / m.frequency - 1, Q: Math.min(near2.Q, HELD2) / Math.min(m.Q, HELD2) - 1 };
   });
-  return { M: more, modes, row: leakyChangeRow(modes, M, more) };
+  return { M: more, modes, row: leakyChangeRow(modes, M2, more) };
 }
 var Q_SETTLED = 0.05;
 var Q_ROUGH = 0.3;
-function leakyChangeRow(modes, M, more = M + 2) {
+function leakyChangeRow(modes, M2, more = M2 + 2) {
   const id = "leaky-conv";
   const label = "Q with more plane waves";
-  const detail = `relative change of each Q from ${(2 * M + 1) ** 2} to ${(2 * more + 1) ** 2} plane waves; green when all are below 5 %, amber below 30 %; above that a Q is an order of magnitude only`;
+  const detail = `relative change of each Q from ${(2 * M2 + 1) ** 2} to ${(2 * more + 1) ** 2} plane waves; green when all are below 5 %, amber below 30 %; above that a Q is an order of magnitude only`;
   if (!modes) return { id, label, value: null, display: "not checked", level: "info", detail };
   if (!modes.length) return { id, label, value: null, display: "no modes", level: "info", detail };
   const changes = modes.map((m) => m ? Math.abs(m.Q) : Infinity);
@@ -8707,8 +9268,8 @@ function angleFromK(g, K2, external = true) {
   return Math.asin(s) * 180 / Math.PI;
 }
 function voxelDn(dnPeak, n0, dutyX, dutyZ) {
-  const factor = 2 * Math.sin(Math.PI * dutyX) / Math.PI * (2 * Math.sin(Math.PI * dutyZ) / Math.PI);
-  return { factor, dnRel: dnPeak / n0 * factor };
+  const factor2 = 2 * Math.sin(Math.PI * dutyX) / Math.PI * (2 * Math.sin(Math.PI * dutyZ) / Math.PI);
+  return { factor: factor2, dnRel: dnPeak / n0 * factor2 };
 }
 var zEnd = (s) => 4 * Math.PI * s.N / (s.Q0 + s.Q1);
 var lengthUm = (s) => s.N * dParFromQ(s, 0.5 * (s.Q0 + s.Q1));
@@ -9135,23 +9696,23 @@ function cleaningMetrics(beam, out, aperture = 0.5, band = [0.05, 0.185], zEnd2 
 }
 
 // ../../packages/engine/src/filter-rcwa.ts
-function harmonicLayer(c2, dn, n0, M, thickness, key) {
-  const size = 4 * M + 1;
+function harmonicLayer(c2, dn, n0, M2, thickness, key) {
+  const size = 4 * M2 + 1;
   const re = new Float64Array(size);
   const im = new Float64Array(size);
   const e = n0 * n0;
-  re[2 * M] = e * (1 + dn * dn * c2 * c2 / 2);
-  if (M >= 1) re[2 * M + 1] = re[2 * M - 1] = e * dn * c2;
-  if (M >= 1) re[2 * M + 2] = re[2 * M - 2] = e * dn * dn * c2 * c2 / 4;
+  re[2 * M2] = e * (1 + dn * dn * c2 * c2 / 2);
+  if (M2 >= 1) re[2 * M2 + 1] = re[2 * M2 - 1] = e * dn * c2;
+  if (M2 >= 1) re[2 * M2 + 2] = re[2 * M2 - 2] = e * dn * dn * c2 * c2 / 4;
   return { key, thickness, re, im };
 }
-function harmonicCrystalLayers(s, M = 8, slicesPerPeriod = 16) {
+function harmonicCrystalLayers(s, M2 = 8, slicesPerPeriod = 16) {
   const dn = s.dnRel;
   if (s.Q0 === s.Q1) {
     const dPar = dParFromQ(s, s.Q0) / s.dPerpUm;
     const period2 = Array.from({ length: slicesPerPeriod }, (_, j) => {
       const c2 = Math.cos(2 * Math.PI * (j + 0.5) / slicesPerPeriod);
-      return harmonicLayer(c2, dn, s.n0, M, dPar / slicesPerPeriod, `h${c2.toPrecision(17)}`);
+      return harmonicLayer(c2, dn, s.n0, M2, dPar / slicesPerPeriod, `h${c2.toPrecision(17)}`);
     });
     return { period: period2, repeats: s.N };
   }
@@ -9163,22 +9724,22 @@ function harmonicCrystalLayers(s, M = 8, slicesPerPeriod = 16) {
   const period = Array.from({ length: nSlices }, (_, j) => {
     const Z = (j + 0.5) / nSlices * Ze;
     const phi = s.Q0 * Z + (s.Q1 - s.Q0) * Z * Z / (2 * Ze);
-    return harmonicLayer(Math.cos(phi), dn, s.n0, M, dz, `c${j}`);
+    return harmonicLayer(Math.cos(phi), dn, s.n0, M2, dz, `c${j}`);
   });
   return { period, repeats: 1 };
 }
-function rcwaFilterT0(s, thetasRad, M = 8, slicesPerPeriod = 16, kernel = getKernel(), onPoint) {
-  const { period, repeats } = harmonicCrystalLayers(s, M, slicesPerPeriod);
+function rcwaFilterT0(s, thetasRad, M2 = 8, slicesPerPeriod = 16, kernel = getKernel(), onPoint) {
+  const { period, repeats } = harmonicCrystalLayers(s, M2, slicesPerPeriod);
   const w = s.dPerpUm / s.lambdaUm;
   const T0 = [];
   const T = [];
   const R = [];
   for (const th of thetasRad) {
-    const p = slabPoint(period, repeats, M, w, th, s.n0, kernel);
-    T0.push(p.Tm[M]);
+    const p = slabPoint(period, repeats, M2, w, th, s.n0, kernel);
+    T0.push(p.Tm[M2]);
     T.push(p.T);
     R.push(p.R);
-    onPoint?.({ ...p, T0: p.Tm[M], theta: th });
+    onPoint?.({ ...p, T0: p.Tm[M2], theta: th });
   }
   return { T0, T, R };
 }
@@ -9425,14 +9986,14 @@ var convergence = {
   run(kernel) {
     const edges = [["TM_b1", "TM", X, 0], ["TM_b2", "TM", M_PT, 1], ["TE_b2", "TE", X, 1], ["TE_b1", "TE", M_PT, 0]];
     const out = [];
-    for (const M of [5, 7, 10]) {
-      const eps = inverseEpsilon(RODS, M);
-      const row = VALIDATION_DATA.convergence.rows[`M${M}`];
+    for (const M2 of [5, 7, 10]) {
+      const eps = inverseEpsilon(RODS, M2);
+      const row = VALIDATION_DATA.convergence.rows[`M${M2}`];
       for (const [key, pol, k, j] of edges) {
         const got = frequenciesAt(eps, k, pol, 4, kernel)[j];
         const want = row[key];
-        out.push(rel(`M = ${M}, ${key.replace("_b", " band ")}: \xA72.2 column`, got, want, 1e-8));
-        if (M === 7) {
+        out.push(rel(`M = ${M2}, ${key.replace("_b", " band ")}: \xA72.2 column`, got, want, 1e-8));
+        if (M2 === 7) {
           const ref = VALIDATION_DATA.convergence.reference[key];
           out.push(atMost(`M = 7, ${key.replace("_b", " band ")}: error against M = 20`, Math.abs(got - ref) / ref, pol === "TM" ? 3e-4 : 5e-4));
         }
@@ -9765,15 +10326,15 @@ var glassGrating = {
   usesKernel: true,
   run(kernel, record = () => {
   }) {
-    const M = 45;
+    const M2 = 45;
     const ridge = [{ center: 0.5, width: 0.5 }];
-    const layer = { key: "ridges", thickness: 0.05, ...gratingCoefficients(ridge, 2.25, 1, M), inv: gratingCoefficients(ridge, 1 / 2.25, 1, M) };
-    const at = (deg2) => slabPoint([layer], 1, M, 20, deg2 * Math.PI / 180, 1.5, kernel, "TM", 1);
+    const layer = { key: "ridges", thickness: 0.05, ...gratingCoefficients(ridge, 2.25, 1, M2), inv: gratingCoefficients(ridge, 1 / 2.25, 1, M2) };
+    const at = (deg2) => slabPoint([layer], 1, M2, 20, deg2 * Math.PI / 180, 1.5, kernel, "TM", 1);
     const normal = at(0);
     const oblique = at(10.7);
     record("transmitted orders at 0\xB0", normal.Tm);
     record("transmitted orders at 10.7\xB0", oblique.Tm);
-    const out = [[1, 0.3891], [3, 0.04287], [5, 0.0152], [7, 76e-4]].map(([m, t]) => near(`order ${m} at 0\xB0`, normal.Tm[M + m], t, 5e-4, `${t} \xB1 5e-4 (Meep)`));
+    const out = [[1, 0.3891], [3, 0.04287], [5, 0.0152], [7, 76e-4]].map(([m, t]) => near(`order ${m} at 0\xB0`, normal.Tm[M2 + m], t, 5e-4, `${t} \xB1 5e-4 (Meep)`));
     out.push(near("R at 10.7\xB0", oblique.R, 0.061063, 3e-3, "0.0611 \xB1 3e-3 (Meep)"));
     out.push(near("T at 10.7\xB0", oblique.T, 0.938384, 3e-3, "0.9384 \xB1 3e-3 (Meep)"));
     out.push(atMost("max |R + T \u2212 1|", Math.max(...[normal, oblique].map((p) => Math.abs(p.R + p.T - 1))), 1e-10));
@@ -10478,6 +11039,8 @@ var LIMITS2 = {
   waveguideCells: 7,
   /** The same for TE light: 9 in a sheet take about 20 s on one free core. */
   waveguideCellsTE: 9,
+  /** a TE cavity in a sheet: 9 cells take about 40 s, 11 more than a call has */
+  cavityCellsTE: 9,
   /** And on glass, where both kinds of light are solved together: 5 take up to 40 s, 7 up to 57 s (2026-12-31). */
   waveguideCellsGlass: 5,
   /** Rows of each crystal between two edges in edge_modes: 11 take 35 s, 9 take 25 s, on one free core. */
@@ -12027,10 +12590,10 @@ var shapeArgs = (s) => isPlain(s) ? {} : {
   ...s.shape === "ring" ? { inner_over_outer: s.inner } : {},
   ...s.arrangement === "six" ? { circle_radius_over_a: s.spread } : {}
 };
-function shapeNote(s, te, M) {
-  if (s.shape === "triangle" && te && M < 13) return `At plane_wave_order ${M} the TE bands 1 to 8 of triangles can be off by ${M >= 10 ? "up to about 0.7 %" : M >= 7 ? "up to about 4 %" : M >= 5 ? "up to about 7 %" : "more than 7 %"}, of rods more than of holes; at 13 they are within 0.3 % (SPEC \xA73.13).`;
-  if (isPlain(s) || !te || M >= 10) return null;
-  return `At plane_wave_order ${M} the TE bands 1 to 8 of this shape can be off by ${M >= 7 ? "up to about 2 %" : M >= 5 ? "up to about 5 %" : "more than 5 %"}; at 10 they are within 0.5 % (SPEC \xA73.13).`;
+function shapeNote(s, te, M2) {
+  if (s.shape === "triangle" && te && M2 < 13) return `At plane_wave_order ${M2} the TE bands 1 to 8 of triangles can be off by ${M2 >= 10 ? "up to about 0.7 %" : M2 >= 7 ? "up to about 4 %" : M2 >= 5 ? "up to about 7 %" : "more than 7 %"}, of rods more than of holes; at 13 they are within 0.3 % (SPEC \xA73.13).`;
+  if (isPlain(s) || !te || M2 >= 10) return null;
+  return `At plane_wave_order ${M2} the TE bands 1 to 8 of this shape can be off by ${M2 >= 7 ? "up to about 2 %" : M2 >= 5 ? "up to about 5 %" : "more than 5 %"}; at 10 they are within 0.5 % (SPEC \xA73.13).`;
 }
 function structureOf(args2, opts = {}) {
   const { skip } = opts;
@@ -12049,10 +12612,10 @@ function structureOf(args2, opts = {}) {
   return s;
 }
 function orderOf(args2, dflt, maxN, state, what = "this tool") {
-  const M = num(args2, "plane_wave_order", { min: 2, integer: true, default: dflt });
-  const N = (2 * M + 1) ** 2;
-  if (N > maxN) throw new Refusal(`plane_wave_order ${M} means N = ${N} plane waves; ${what} takes at most ${maxN}.`, permalink(state(Math.min(M, 15))));
-  return M;
+  const M2 = num(args2, "plane_wave_order", { min: 2, integer: true, default: dflt });
+  const N = (2 * M2 + 1) ** 2;
+  if (N > maxN) throw new Refusal(`plane_wave_order ${M2} means N = ${N} plane waves; ${what} takes at most ${maxN}.`, permalink(state(Math.min(M2, 15))));
+  return M2;
 }
 function gapsOut(gaps, labels, zone) {
   return gaps.map((g, i) => ({
@@ -12100,9 +12663,9 @@ var bandsTool = {
   call: guarded((args2) => {
     const structure = structureOf(args2, { shapes: true });
     const polarisation = choice(args2, "polarisation", ["TM", "TE", "both"], "both");
-    const stateAt = (M2) => stateFrom({ view: "bands", structure, polarisation, M: M2 });
-    const M = orderOf(args2, defaultOrder("bands", structure), LIMITS2.planeWaves, stateAt, "bands");
-    const state = stateAt(M);
+    const stateAt = (M3) => stateFrom({ view: "bands", structure, polarisation, M: M3 });
+    const M2 = orderOf(args2, defaultOrder("bands", structure), LIMITS2.planeWaves, stateAt, "bands");
+    const state = stateAt(M2);
     const nBandsRaw = num(args2, "n_bands", { min: 1, integer: true, default: 8 });
     if (nBandsRaw > LIMITS2.bands) throw new Refusal(`n_bands ${nBandsRaw} is over the limit of ${LIMITS2.bands} bands.`, permalink(state));
     const kRaw = list(args2, "k_points");
@@ -12129,11 +12692,11 @@ var bandsTool = {
     }
     const checkConv = bool(args2, "check_convergence", false);
     if (checkConv && kRaw) throw new InputError("check_convergence works on the standard path; leave k_points out.");
-    if (checkConv && (2 * (M + 3) + 1) ** 2 > LIMITS2.planeWaves) {
-      throw new Refusal(`check_convergence solves with M + 3 = ${M + 3}, over the limit of ${LIMITS2.planeWaves} plane waves; use plane_wave_order \u2264 12.`, permalink(state));
+    if (checkConv && (2 * (M2 + 3) + 1) ** 2 > LIMITS2.planeWaves) {
+      throw new Refusal(`check_convergence solves with M + 3 = ${M2 + 3}, over the limit of ${LIMITS2.planeWaves} plane waves; use plane_wave_order \u2264 12.`, permalink(state));
     }
     const kernel = getKernel();
-    const eps = inverseEpsilon(structure, M);
+    const eps = inverseEpsilon(structure, M2);
     const inZone2 = ks.map((k) => foldK(eps.lattice, k));
     const pols2 = polarisation === "both" ? ["TM", "TE"] : [polarisation];
     const bands = {};
@@ -12147,17 +12710,17 @@ var bandsTool = {
       hidden += findGaps(rows, { minRelativeWidth: 0 }).length - gaps[pol].length;
       gammaWorst = Math.max(gammaWorst, Math.abs(kernel.eigvalsSym(operatorMatrix(eps, [0, 0], pol), eps.n, 1)[0]));
     }
-    let convergence2 = pweConvergenceRow(null, null, M);
+    let convergence2 = pweConvergenceRow(null, null, M2);
     if (checkConv) {
-      const more = inverseEpsilon(structure, M + 3);
+      const more = inverseEpsilon(structure, M2 + 3);
       const nCheck = Math.max(3, nBandsRaw);
       for (const pol of pols2) {
         const base = nCheck === nBandsRaw ? bands[pol] : ks.map((k) => Array.from(frequenciesAt(eps, k, pol, nCheck, kernel)));
-        const row = pweConvergenceRow(bandEdges(base), bandEdges(ks.map((k) => Array.from(frequenciesAt(more, k, pol, nCheck, kernel)))), M);
+        const row = pweConvergenceRow(bandEdges(base), bandEdges(ks.map((k) => Array.from(frequenciesAt(more, k, pol, nCheck, kernel)))), M2);
         if (convergence2.value === null || (row.value ?? 0) > convergence2.value) convergence2 = row;
       }
     }
-    const zone = !kRaw && M <= ZONE_M.bands ? zoneCheck(structure, M, gaps, kernel) : null;
+    const zone = !kRaw && M2 <= ZONE_M.bands ? zoneCheck(structure, M2, gaps, kernel) : null;
     const complete = bands.TM && bands.TE ? zone?.complete ?? completeGaps(gaps.TE, gaps.TM) : [];
     return envelope("bands", {
       lattice: structure.lattice,
@@ -12166,7 +12729,7 @@ var bandsTool = {
       eps_out: structure.epsOut,
       ...shapeArgs(structure),
       polarisation,
-      plane_wave_order: M,
+      plane_wave_order: M2,
       n_bands: nBandsRaw,
       k_points: kRaw ? "given" : "standard path"
     }, {
@@ -12180,7 +12743,7 @@ var bandsTool = {
       bands_a_over_lambda: Object.fromEntries(Object.entries(bands).map(([p, rows]) => [p, rows.map((r) => r.map((w) => round(w, 5)))])),
       gaps: Object.fromEntries(Object.entries(gaps).map(([p, g]) => [p, gapsOut(g, labels, zone ? zone[p] : null)])),
       complete_gaps: complete.map((g) => ({ bottom_a_over_lambda: round(g.bottom, 5), top_a_over_lambda: round(g.top, 5), gap_midgap_percent: round(100 * g.gapMidgap, 2) })),
-      ...shapeNote(structure, polarisation !== "TM", M) ? { accuracy_note: shapeNote(structure, polarisation !== "TM", M) } : {},
+      ...shapeNote(structure, polarisation !== "TM", M2) ? { accuracy_note: shapeNote(structure, polarisation !== "TM", M2) } : {},
       note: kRaw ? "Gaps are taken over the given k-points only; a gap of the crystal needs the whole zone boundary." : "Gaps are taken over the standard path (SPEC \xA71.1); edges narrower than 1e-3 relative are degeneracies, not gaps. " + (zone ? "The band edges were then searched over the whole zone: a gap with open_over_whole_zone false exists only on the sampled path, and complete_gaps leaves it out." : `The search over the whole zone runs up to plane_wave_order ${ZONE_M.bands}: narrow gaps here may close off the sampled points.`)
     }, [fillFactorRow(structure), gammaZeroRow(gammaWorst), gapRuleRow(hidden), ...zone ? [zoneRow(zone)] : [], convergence2], state);
   })
@@ -12213,12 +12776,12 @@ var gapMapTool = {
     const { state, param } = gapMapState(args2);
     const count = num(args2, "count", { min: 2, integer: true, default: 32 });
     if (count > LIMITS2.gapMapValues) throw new Refusal(`count ${count} is over the limit of ${LIMITS2.gapMapValues} values.`, permalink(state));
-    const M = orderOf(args2, defaultOrder("gapMap", state.structure), LIMITS2.gapMapPlaneWaves, (m) => stateFrom({ ...state, gapmap: { ...state.gapmap, M: Math.min(m, 10) } }), "gap_map");
-    const s = stateFrom({ ...state, gapmap: { ...state.gapmap, count, M } });
-    const each = WORK.gapMap((2 * M + 1) ** 2);
-    refuseLong(count * each, `At plane_wave_order ${M} at most ${Math.floor(LIMITS2.workSeconds / each)} values fit; or ask for the range in parts.`, permalink(s));
+    const M2 = orderOf(args2, defaultOrder("gapMap", state.structure), LIMITS2.gapMapPlaneWaves, (m) => stateFrom({ ...state, gapmap: { ...state.gapmap, M: Math.min(m, 10) } }), "gap_map");
+    const s = stateFrom({ ...state, gapmap: { ...state.gapmap, count, M: M2 } });
+    const each = WORK.gapMap((2 * M2 + 1) ** 2);
+    refuseLong(count * each, `At plane_wave_order ${M2} at most ${Math.floor(LIMITS2.workSeconds / each)} values fit; or ask for the range in parts.`, permalink(s));
     const r = solveGapMap(s);
-    const zone = M <= ZONE_M.gapMap ? zoneGapMap(s, r.columns) : null;
+    const zone = M2 <= ZONE_M.gapMap ? zoneGapMap(s, r.columns) : null;
     const columns = zone ? zone.map((z, i) => ({ value: r.columns[i].value, TM: z.TM.filter((x) => x.holds), TE: z.TE.filter((x) => x.holds), complete: z.complete })) : r.columns;
     const g = (x) => ({
       ...x.betweenBands ? { bands: x.betweenBands } : {},
@@ -12232,13 +12795,13 @@ var gapMapTool = {
       from: s.gapmap.from,
       to: s.gapmap.to,
       count,
-      plane_wave_order: M,
+      plane_wave_order: M2,
       ...param === "radius_over_a" ? { eps_in: s.structure.epsIn } : { radius_over_a: s.structure.radius },
       eps_out: s.structure.epsOut,
       ...shapeArgs(s.structure)
     }, {
-      plane_waves: (2 * M + 1) ** 2,
-      ...shapeNote(s.structure, true, M) ? { accuracy_note: shapeNote(s.structure, true, M) } : {},
+      plane_waves: (2 * M2 + 1) ** 2,
+      ...shapeNote(s.structure, true, M2) ? { accuracy_note: shapeNote(s.structure, true, M2) } : {},
       note: zone ? "Gaps are read on the standard path; those under 3 % were then searched over the whole zone, and the ones that close there are left out." : `Gaps are read on the standard path only (the search over the whole zone runs up to plane_wave_order ${ZONE_M.gapMap}): narrow gaps, under about 1 %, may not be real.`,
       columns: columns.map((c2) => ({ [param]: round(c2.value, 6), TM: c2.TM.map(g), TE: c2.TE.map(g), complete: c2.complete.map(g) }))
     }, [], s);
@@ -12449,14 +13012,14 @@ var sheetResonancesTool = {
     const state = sheetResonancesStateOf(args2);
     const lambda = optNum(args2, "wavelength_m", { min: 1e-7, max: 2e-5 });
     const spec = leakySpec(state);
-    const M = num(args2, "plane_wave_order", { min: 3, max: 5, integer: true, default: 3 });
+    const M2 = num(args2, "plane_wave_order", { min: 3, max: 5, integer: true, default: 3 });
     if (spec.k !== void 0 && spec.k >= spec.to) {
       throw new InputError(`omega_max_a_over_lambda must be greater than wavevector_2pi_over_a (${spec.k}): below that frequency the sheet holds its light, and sheet_bands gives its modes.`);
     }
-    const seconds = LEAKY_SPREAD * leakySeconds(state, spec, M);
+    const seconds = LEAKY_SPREAD * leakySeconds(state, spec, M2);
     refuseLong(seconds, "Ask for a narrower range of frequencies, a thinner sheet or a lower plane_wave_order.", permalink(state));
     const r = solveLeaky(state, { points: 200 });
-    const check = seconds + LEAKY_SPREAD * leakySeconds(state, spec, leakyCheckOrder(state, M)) < LIMITS2.workSeconds ? checkLeaky(state, r) : null;
+    const check = seconds + LEAKY_SPREAD * leakySeconds(state, spec, leakyCheckOrder(state, M2)) < LIMITS2.workSeconds ? checkLeaky(state, r) : null;
     const { thickness } = r.request;
     const { frequencies, T, R, other } = r.spectrum;
     return envelope("sheet_resonances", {
@@ -12468,7 +13031,7 @@ var sheetResonancesTool = {
       omega_min_a_over_lambda: spec.from,
       omega_max_a_over_lambda: spec.to,
       wavelength_m: lambda,
-      plane_wave_order: M
+      plane_wave_order: M2
     }, {
       modes: r.modes.map((m, i) => {
         const change = check?.modes[i];
@@ -12520,22 +13083,31 @@ function sheetResonancesStateOf(args2) {
 }
 var shiftProp = (row) => ({ type: "number", minimum: LIMITS.guideShift[0], maximum: LIMITS.guideShift[1], default: 0, description: `TE only, with defect_radius_over_a 0: how far the ${row} row of holes on either side has moved towards the line, in units of a; negative is away from it.` });
 var SHIFT_PROPS = { first_row_shift_over_a: shiftProp("first"), second_row_shift_over_a: shiftProp("second") };
+var CAVITY_LISTS = {
+  moved_out_over_a: { limits: LIMITS.cavityMove, what: "How far the nearest, second and third holes beside the cavity have moved outwards, in units of a (negative: inwards)" },
+  radii_over_a: { limits: LIMITS.cavityRadius, what: "The radii of the nearest, second and third holes beside the cavity (those not given keep radius_over_a)" }
+};
+var CAVITY_PROPS = {
+  holes_left_out: { type: "integer", enum: [1, 3], default: 1, description: "Cavity in TE only: one hole (H1), or three in a row (L3)." },
+  ...Object.fromEntries(Object.entries(CAVITY_LISTS).map(([key, { limits: limits2, what }]) => [key, { type: "array", items: { type: "number", minimum: limits2[0], maximum: limits2[1] }, maxItems: 3, description: `Cavity in TE only. ${what}: along the six directions of the lattice for one hole left out, at the two ends of the row for three.` }]))
+};
 var defectTool = {
   name: "defect_modes",
-  title: "Cavity and waveguide modes (TM; waveguides also TE)",
-  description: "The light trapped by one changed rod (a cavity) or guided by one changed row of rods (a waveguide) in a 2D photonic crystal, TM (E along the rods), inside the crystal's widest TM gap. defect_radius_over_a 0 removes the rod or the row. A cavity returns each mode's frequency a/\u03BB, degeneracy, angular order (0 monopole, 1 dipole, 2 quadrupole), mode area and the energy within one a; a waveguide returns \u03C9(k) along the row, the curve (branch) each frequency belongs to, and the group index in the middle of the gap. The crystal is periodic in 2D: no out-of-plane loss, so no Q. With polarisation TE (H along the holes: holes in a dense material) a waveguide is solved with its group velocity at every k, the range it guides and where it is slow; with thickness_over_a it is a sheet of that thickness, solved in three dimensions, in air, in one other material (cladding_eps) or on glass with air above (below_eps, etch_over_a), and only light below the light line of the material around it, which stays in the sheet, is returned: W1 is radius_over_a 0.3, defect_radius_over_a 0, eps_out 12.1, thickness_over_a 0.55. width moves the two halves of the crystal together or apart: W0.7 is width 0.7. first_row_shift_over_a and second_row_shift_over_a move the rows beside the line, which shapes slow light: -0.117 and 0.039 with radius_over_a 0.27, thickness_over_a 0.537 and cells 9 is a published design with a group index near 38 (with fewer cells the group index is off). On glass the light line lies lower and light is only mostly TE-like or TM-like: each curve says which, and a row that guides TE-like light in air may hold hardly any there.",
+  title: "Cavity and waveguide modes (TM and TE)",
+  description: "The light trapped by one changed rod (a cavity) or guided by one changed row of rods (a waveguide) in a 2D photonic crystal, TM (E along the rods), inside the crystal's widest TM gap. defect_radius_over_a 0 removes the rod or the row. A cavity returns each mode's frequency a/\u03BB, degeneracy, angular order (0 monopole, 1 dipole, 2 quadrupole), mode area and the energy within one a; a waveguide returns \u03C9(k) along the row, the curve (branch) each frequency belongs to, and the group index in the middle of the gap. The crystal is periodic in 2D: no out-of-plane loss, so no Q. With polarisation TE (H along the holes: holes in a dense material) a cavity is one in a sheet in air of thickness_over_a, hexagonal lattice only, with holes_left_out 1 (H1) or 3 in a row (L3), solved in three dimensions: each mode's frequency, its quality factor Q for the light that leaks out of the sheet, and its mode volume. moved_out_over_a and radii_over_a move and resize the holes beside it, which is how a high Q is made: a published L3 in GaAs is radius_over_a 0.304, eps_out 12.6, thickness_over_a 0.696, holes_left_out 3, moved_out_over_a [0.183]. A waveguide in TE is solved with its group velocity at every k, the range it guides and where it is slow; with thickness_over_a it is a sheet of that thickness, solved in three dimensions, in air, in one other material (cladding_eps) or on glass with air above (below_eps, etch_over_a), and only light below the light line of the material around it, which stays in the sheet, is returned: W1 is radius_over_a 0.3, defect_radius_over_a 0, eps_out 12.1, thickness_over_a 0.55. width moves the two halves of the crystal together or apart: W0.7 is width 0.7. first_row_shift_over_a and second_row_shift_over_a move the rows beside the line, which shapes slow light: -0.117 and 0.039 with radius_over_a 0.27, thickness_over_a 0.537 and cells 9 is a published design with a group index near 38 (with fewer cells the group index is off). On glass the light line lies lower and light is only mostly TE-like or TM-like: each curve says which, and a row that guides TE-like light in air may hold hardly any there.",
   inputSchema: {
     type: "object",
     properties: {
       ...STRUCTURE_PROPS,
       defect: { type: "string", enum: ["cavity", "waveguide"], default: "cavity" },
       defect_radius_over_a: { type: "number", minimum: 0, maximum: 0.5, default: 0, description: "Radius of the changed rod or row; 0 removes it." },
-      polarisation: { type: "string", enum: ["TM", "TE"], default: "TM", description: "TE takes a waveguide only." },
-      thickness_over_a: { type: "number", minimum: LIMITS.edgeSheet[0], maximum: LIMITS.edgeSheet[1], description: "TE only: thickness of the sheet, in air unless cladding_eps or below_eps is given. Leave it out for endless holes (2D)." },
+      polarisation: { type: "string", enum: ["TM", "TE"], default: "TM", description: "E along the rods (TM) or H along the holes (TE)." },
+      thickness_over_a: { type: "number", minimum: LIMITS.edgeSheet[0], maximum: LIMITS.edgeSheet[1], description: "TE only: thickness of the sheet, in air unless cladding_eps or below_eps is given (waveguides only). A cavity in TE needs it; leave it out for a waveguide in endless holes (2D)." },
       ...AROUND_PROPS,
       width: { type: "number", minimum: LIMITS.guideWidth[0], maximum: LIMITS.guideWidth[1], default: 1, description: "TE only, with defect_radius_over_a 0: the distance between the two rows beside the line, as a share of the crystal's own. 0.7 is the guide called W0.7." },
       ...SHIFT_PROPS,
-      cells: { type: "integer", enum: [5, 7, 9, 11], default: 7, description: "Cells between the periodic copies of the defect; a waveguide takes at most 7 (TE: 9; with below_eps 5, which is then the default). A call may use 60 s: a cavity takes 2 to 15 s, a waveguide 10 to 35 s (longest in large holes), a TE waveguide 4 to 30 s (longest in a sheet with 9; 10 to 40 s with below_eps), and more on a busy server." }
+      ...CAVITY_PROPS,
+      cells: { type: "integer", enum: [5, 7, 9, 11], default: 7, description: "Cells between the periodic copies of the defect; a waveguide takes at most 7 (TE: 9; with below_eps 5, which is then the default). A call may use 60 s: a cavity takes 2 to 15 s, a waveguide 10 to 35 s (longest in large holes), a TE waveguide 4 to 30 s (longest in a sheet with 9; 10 to 40 s with below_eps), a TE cavity 15 to 40 s and at most 9, and more on a busy server." }
     },
     required: ["radius_over_a", "eps_in", "eps_out"]
   },
@@ -12551,6 +13123,7 @@ var defectTool = {
     const state = defectState(args2);
     const d = state.defect;
     if (isTeGuide(d)) return teGuide(state);
+    if (isTeCavity(d)) return teCavity(state);
     if (d.type === "guide" && d.size > LIMITS2.waveguideCells) {
       throw new Refusal(`a waveguide with ${d.size} cells between its copies; defect_modes takes at most ${LIMITS2.waveguideCells} for a waveguide.`, permalink(state));
     }
@@ -12592,8 +13165,9 @@ function defectState(args2) {
   const type = choice(args2, "defect", ["cavity", "waveguide"], "cavity") === "waveguide" ? "guide" : "cavity";
   const pol = choice(args2, "polarisation", ["TM", "TE"], "TM");
   const given = args2.thickness_over_a !== void 0 && args2.thickness_over_a !== null;
-  if (pol === "TE" && type !== "guide") throw new InputError("polarisation TE takes defect waveguide; a cavity is solved in TM.");
-  if (given && pol !== "TE") throw new InputError("thickness_over_a is for a waveguide in TE; leave it out in TM.");
+  if (given && pol !== "TE") throw new InputError("thickness_over_a is for a waveguide or a cavity in TE; leave it out in TM.");
+  if (pol === "TE" && type === "cavity") return teCavityState(args2, structure);
+  for (const key of Object.keys(CAVITY_PROPS)) if (args2[key] !== void 0 && args2[key] !== null) throw new InputError(`${key} is for a cavity in TE; leave it out otherwise.`);
   const width2 = num(args2, "width", { min: LIMITS.guideWidth[0], max: LIMITS.guideWidth[1], default: 1 });
   if (width2 !== 1) {
     if (pol !== "TE") throw new InputError("width is for a waveguide in TE; leave it out in TM.");
@@ -12616,6 +13190,57 @@ function defectState(args2) {
   const problem = shift1 || shift2 ? guideProblem(structure, defect) : null;
   if (problem) throw new InputError(problem);
   return stateFrom({ view: "defect", structure, defect });
+}
+var GUIDE_ONLY = ["width", ...Object.keys(SHIFT_PROPS), ...Object.keys(AROUND_PROPS)];
+function teCavityState(args2, structure) {
+  for (const key of GUIDE_ONLY) if (args2[key] !== void 0 && args2[key] !== null) throw new InputError(`${key} is for a waveguide in TE; a cavity in TE is one in a sheet in air.`);
+  if (num(args2, "defect_radius_over_a", { min: 0, max: 0.5, default: 0 }) > 0) throw new InputError("a cavity in TE has its holes left out: defect_radius_over_a 0. radii_over_a changes the holes beside it.");
+  if (args2.thickness_over_a === void 0 || args2.thickness_over_a === null) throw new InputError("without a thickness, polarisation TE takes defect waveguide; for a cavity in a sheet give thickness_over_a.");
+  const missing = num(args2, "holes_left_out", { min: 1, max: 3, integer: true, default: 1 });
+  if (missing !== 1 && missing !== 3) throw new InputError("holes_left_out must be 1 or 3.");
+  const size = num(args2, "cells", { min: 7, max: 11, integer: true, default: 7 });
+  if (size % 2 === 0) throw new InputError("cells must be 7 or 9 for a cavity in TE.");
+  const [moves, radii] = Object.keys(CAVITY_LISTS).map((key) => {
+    const [given, [min, max]] = [args2[key] ?? [], CAVITY_LISTS[key].limits];
+    if (!Array.isArray(given) || given.length > 3 || given.some((v) => typeof v !== "number" || !(v >= min && v <= max))) throw new InputError(`${key} must be a list of at most three numbers from ${min} to ${max}.`);
+    return given;
+  });
+  const defect = { type: "cavity", radius: 0, size, pol: "TE", thickness: num(args2, "thickness_over_a", { min: LIMITS.edgeSheet[0], max: LIMITS.edgeSheet[1] }), missing, ...moves.length ? { moves } : {}, ...radii.length ? { radii } : {} };
+  const problem = cavityProblem(structure, defect);
+  if (problem) throw new InputError(`${problem}.`);
+  return stateFrom({ view: "defect", structure, defect });
+}
+var besideNamed = ({ missing, moves, radii }) => ({ holes_left_out: missing, ...moves ? { moved_out_over_a: moves } : {}, ...radii ? { radii_over_a: radii } : {} });
+function teCavity(state) {
+  const d = state.defect;
+  if (d.size > LIMITS2.cavityCellsTE) throw new Refusal(`a cavity in TE with ${d.size} cells between its copies; defect_modes takes at most ${LIMITS2.cavityCellsTE}.`, permalink(state));
+  const r = solveTeCavity(state);
+  const Q = (q2) => Number(q2.toPrecision(3));
+  return envelope("defect_modes", {
+    lattice: state.structure.lattice,
+    radius_over_a: state.structure.radius,
+    eps_in: state.structure.epsIn,
+    eps_out: state.structure.epsOut,
+    defect: "cavity",
+    polarisation: "TE",
+    thickness_over_a: d.thickness,
+    ...besideNamed(d),
+    cells: d.size
+  }, {
+    gap: r.gap ? { bottom_a_over_lambda: round(r.gap.bottom, 5), top_a_over_lambda: round(r.gap.top, 5) } : null,
+    modes: r.modes.map((m) => ({
+      omega_a_over_lambda: round(m.omega, 5),
+      quality_factor: Q(m.Q),
+      quality_factor_copies_in_phase_and_opposite: m.qs.map(Q),
+      mode_volume_cubic_wavelengths_in_the_sheet: round(m.volume, 3),
+      degeneracy: m.degeneracy,
+      energy_within_1_5_a_of_a_left_out_hole: round(m.near, 3)
+    })),
+    note: [
+      !r.gap ? "This crystal has no TE gap below the light line of air, so nothing is trapped." : r.modes.length === 0 ? "No light is held at the cavity." : "Q counts the light that leaves a perfect sheet upwards and downwards, in a crystal without an end; a made cavity loses more. The cavity is repeated, so Q depends on the phase of the copies: the closer the two values, the better the mean stands for one cavity, and more cells bring them together.",
+      r.unpaired > 0 ? `${r.unpaired} more levels in the gap change with the phase of the copies and are not given; more cells settle them.` : ""
+    ].filter(Boolean).join(" ")
+  }, r.trust, state);
 }
 var movedNamed = ({ width: width2, shift1, shift2 }) => ({ ...width2 === void 0 ? {} : { width: width2 }, ...shift1 === void 0 ? {} : { first_row_shift_over_a: shift1 }, ...shift2 === void 0 ? {} : { second_row_shift_over_a: shift2 } });
 function teGuide(state) {
@@ -12751,8 +13376,8 @@ function edgeStateOf(args2) {
   const thickness = given ? { thickness: num(args2, "thickness_over_a", { min: LIMITS.edgeSheet[0], max: LIMITS.edgeSheet[1] }) } : {};
   const rows = num(args2, "rows", { min: 5, max: 11, integer: true, default: given ? LIMITS2.edgeRowsSheet : 7 });
   if (rows % 2 === 0) throw new InputError(`rows must be odd: 5, 7 or 9 (got ${rows}).`);
-  const M = num(args2, "plane_wave_order", { min: 2, max: EDGE_M, integer: true, default: EDGE_M });
-  return stateFrom({ view: "defect", polarisation: pol, structure, M, edge: { spread: other, rows, ...pol === "TE" ? { pol, ...thickness } : {} } });
+  const M2 = num(args2, "plane_wave_order", { min: 2, max: EDGE_M, integer: true, default: EDGE_M });
+  return stateFrom({ view: "defect", polarisation: pol, structure, M: M2, edge: { spread: other, rows, ...pol === "TE" ? { pol, ...thickness } : {} } });
 }
 var isofrequencyTool = {
   name: "isofrequency",
@@ -12779,8 +13404,8 @@ var isofrequencyTool = {
     }
   },
   call: guarded((args2) => {
-    const M = orderOf(args2, defaultOrder("isofrequency", structureOf(args2, { shapes: true })), LIMITS2.isofrequencyPlaneWaves, (m) => isoState(args2, m), "isofrequency");
-    const state = isoState(args2, M);
+    const M2 = orderOf(args2, defaultOrder("isofrequency", structureOf(args2, { shapes: true })), LIMITS2.isofrequencyPlaneWaves, (m) => isoState(args2, m), "isofrequency");
+    const state = isoState(args2, M2);
     const r = solveIsofreq(state);
     const k2 = (x) => round(x / TWO_PI, 5);
     const nk = r.map.nk;
@@ -12794,7 +13419,7 @@ var isofrequencyTool = {
       ...shapeArgs(state.structure),
       polarisation: r.request.polarisation,
       band: state.isofreq.band,
-      plane_wave_order: M,
+      plane_wave_order: M2,
       omega_a_over_lambda: state.isofreq.omega
     }, {
       self_collimation: r.selfCollimation.map((p) => ({
@@ -12821,7 +13446,7 @@ var isofrequencyTool = {
         note: "values[iy][ix]; null outside the first zone",
         values_a_over_lambda: Array.from({ length: nk }, (_, iy) => r.map.bands[state.isofreq.band - 1].slice(iy * nk, iy * nk + nk).map((w) => Number.isFinite(w) ? round(w, 5) : null))
       } } : {},
-      ...shapeNote(state.structure, r.request.polarisation === "TE", M) ? { accuracy_note: shapeNote(state.structure, true, M) } : {},
+      ...shapeNote(state.structure, r.request.polarisation === "TE", M2) ? { accuracy_note: shapeNote(state.structure, true, M2) } : {},
       note: [
         state.structure.lattice === "hex" ? "The \u0393\u2013M curvature is defined for the square lattice; the hexagonal map and contour are returned." : "",
         r.contour.length === 0 ? `Band ${state.isofreq.band} runs from ${round(low, 5)} to ${round(high, 5)}: at ${round(r.level, 5)} it has no contour. The app then draws \u03C9_sc or the band's middle instead.` : ""
@@ -12829,12 +13454,12 @@ var isofrequencyTool = {
     }, r.trust, state);
   })
 };
-function isoState(args2, M) {
+function isoState(args2, M2) {
   const structure = structureOf(args2, { shapes: true });
   const pol = choice(args2, "polarisation", ["TM", "TE"], "TM");
   const band = num(args2, "band", { min: 1, max: 4, integer: true, default: 1 });
   const omega = optNum(args2, "omega_a_over_lambda", { min: 5e-3, max: 1.5 });
-  return stateFrom({ view: "isofreq", structure, polarisation: pol, M, isofreq: { band, nk: 41, omega } });
+  return stateFrom({ view: "isofreq", structure, polarisation: pol, M: M2, isofreq: { band, nk: 41, omega } });
 }
 var slabTool = {
   name: "slab_transmission",
@@ -12875,8 +13500,8 @@ var slabTool = {
     const sl = state.slab;
     const rows = num(args2, "rows", { min: 1, integer: true, default: 8 });
     if (rows > LIMITS2.rcwaRows) throw new Refusal(`${rows} rows is over the limit of ${LIMITS2.rcwaRows}.`, link2);
-    const M = num(args2, "harmonics_order", { min: 2, integer: true, default: 12 });
-    if (2 * M + 1 > LIMITS2.rcwaHarmonics) throw new Refusal(`harmonics_order ${M} means ${2 * M + 1} harmonics; the limit is ${LIMITS2.rcwaHarmonics}.`, link2);
+    const M2 = num(args2, "harmonics_order", { min: 2, integer: true, default: 12 });
+    if (2 * M2 + 1 > LIMITS2.rcwaHarmonics) throw new Refusal(`harmonics_order ${M2} means ${2 * M2 + 1} harmonics; the limit is ${LIMITS2.rcwaHarmonics}.`, link2);
     const slices = num(args2, "slices_per_row", { min: 4, integer: true, default: 16 });
     if (slices > LIMITS2.rcwaSlices) throw new Refusal(`${slices} slices per row is over the limit of ${LIMITS2.rcwaSlices}.`, link2);
     const points = num(args2, "omega_points", { min: 8, integer: true, default: 141 });
@@ -12888,18 +13513,18 @@ var slabTool = {
       return w;
     });
     if (at.length > LIMITS2.slabOrderFrequencies) throw new Refusal(`${at.length} frequencies in diffraction_at_a_over_lambda; the limit is ${LIMITS2.slabOrderFrequencies}.`, link2);
-    const full = stateFrom({ ...state, slab: { ...sl, rows, harmonics: M, slices, points } });
-    const each = WORK.slab(slabLayers(full), 2 * M + 1, slabCurved(full) ? "curved" : slabPol(full));
+    const full = stateFrom({ ...state, slab: { ...sl, rows, harmonics: M2, slices, points } });
+    const each = WORK.slab(slabLayers(full), 2 * M2 + 1, slabCurved(full) ? "curved" : slabPol(full));
     refuseLong(each * angles.length * (points + at.length), `At these settings at most ${Math.floor(LIMITS2.workSeconds / each)} points fit, angles \xD7 (frequencies + diffraction frequencies); a smaller harmonics_order or slices_per_row costs less.`, permalink(full));
     const side = (angle, power) => angle === null ? null : { angle_deg: round(angle, 2), power: roundT(power) };
-    const runs = angles.map((a) => solveSlab(stateFrom({ ...state, slab: { ...sl, rows, harmonics: M, slices, points, thetaDeg: deg(a) } })));
+    const runs = angles.map((a) => solveSlab(stateFrom({ ...state, slab: { ...sl, rows, harmonics: M2, slices, points, thetaDeg: deg(a) } })));
     const all = runs.flatMap((r) => r.points);
     const worst = Math.max(...all.map((p) => Math.abs(p.R + p.T - 1)));
     const trust = [
       fillFactorRow(state.structure),
       energyRow(all),
       slicesRow(null, null, slices, slabCurved(full)),
-      harmonicsRow(null, null, M),
+      harmonicsRow(null, null, M2),
       ...slabCurved(full) ? [] : stairsRow(state.structure, slabPol(full)),
       ...angles.flatMap((a) => [full.slab.omegaMax, ...at].flatMap((w) => ordersRows(full, w, a))).sort((p, q2) => q2.value - p.value).slice(0, 1)
     ];
@@ -12918,7 +13543,7 @@ var slabTool = {
       omega_min_a_over_lambda: sl.omegaMin,
       omega_max_a_over_lambda: sl.omegaMax,
       omega_points: points,
-      harmonics_order: M,
+      harmonics_order: M2,
       slices_per_row: slices,
       ...slabPol(full) === "TE" && curves(full.structure) ? { surface: slabCurved(full) ? "curved" : "stairs" } : {},
       ...at.length ? { diffraction_at_a_over_lambda: at } : {}
@@ -13315,7 +13940,7 @@ function toolRequestFor(p) {
         return { tool: "edge_modes", arguments: { ...shape === "triangle" ? { in_each_cell: "triangles" } : {}, ...pol || shape === "triangle" ? { polarisation: pol ?? "TM" } : {}, radius_over_a: radius, eps_in: epsIn, eps_out: epsOut, circle_radius_over_a: own, other_circle_radius_over_a: spread, ...thickness === void 0 ? {} : { thickness_over_a: thickness }, rows, plane_wave_order: s.M } };
       }
       const d = s.defect ?? DEFAULT_DEFECT;
-      return { tool: "defect_modes", arguments: { ...crystalArgs(s), defect: d.type === "guide" ? "waveguide" : "cavity", defect_radius_over_a: d.radius, ...d.pol ? { polarisation: d.pol, ...d.thickness === void 0 ? {} : { thickness_over_a: d.thickness }, ...movedNamed(d) } : {}, cells: d.size } };
+      return { tool: "defect_modes", arguments: { ...crystalArgs(s), defect: d.type === "guide" ? "waveguide" : "cavity", defect_radius_over_a: d.radius, ...d.pol ? { polarisation: d.pol, ...d.thickness === void 0 ? {} : { thickness_over_a: d.thickness }, ...isTeCavity(d) ? besideNamed(d) : movedNamed(d) } : {}, cells: d.size } };
     }
     case "filter": {
       const f = s.filter;
