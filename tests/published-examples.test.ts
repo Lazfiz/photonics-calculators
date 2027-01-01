@@ -1897,15 +1897,15 @@ test("erbium amplifier pumped at 1480 nm: Giles and Desurvire 1991, Table I, Fig
 });
 
 test("visibility in dry snow: Rahm et al. 2021, Fig. 5, measured at 0.15 to 2.4 mm/h of water (not counted as a comparison)", () => {
-  // Precipitation in mm/h, visibility in km, and what the page gives for it.
+  // Precipitation in mm/h, visibility in km, and what the older dry-snow law on the page gives for it.
   const rows: [number, number, number][] = [
     [0.151, 2.5, 41.5], [0.244, 1.55, 21.4], [0.351, 1.86, 12.9], [0.523, 1.77, 7.45], [0.673, 1.2, 5.26], [0.898, 2, 3.53], [1.8, 1.35, 1.35], [2.44, 1.145, 0.889],
   ];
-  for (const [snowRate, , site] of rows)
-    near(run("/free-space-comms/snow-attenuation", { snowRate, type: "dry" }).visibility, site, 0.01 * site, `${snowRate} mm/h, km`);
-  // Agrees within 25 % above 1.8 mm/h. In light snow the page is 4 to 17 times too optimistic below 0.7 mm/h.
-  for (const [, measured, site] of rows.slice(6)) near(site / measured, 1, 0.25, "heavy");
-  for (const [, measured, site] of rows.slice(0, 5)) assert.ok(site / measured > 4 && site / measured < 17, `light: ${site / measured}`);
+  const visibility = (snowRate: number, type: string) => run("/free-space-comms/snow-attenuation", { snowRate, type }).visibility;
+  for (const [snowRate, , older] of rows) near(visibility(snowRate, "dry-graz"), older, 0.01 * older, `${snowRate} mm/h, km`);
+  // The older law is up to 17 times too optimistic in light snow. The disdrometer law stays within a factor of 2.8 both ways,
+  // which is the scatter from one snowfall to the next.
+  ratios(rows.map(([snowRate, measured]): [number, number] => [visibility(snowRate, "dry"), measured]), 0.463, 2.81, "disdrometer law");
 });
 
 test("heat mirror of 18 nm TiO₂, silver and TiO₂ on glass: Fan et al. 1974, Fig. 2, measured", () => {
