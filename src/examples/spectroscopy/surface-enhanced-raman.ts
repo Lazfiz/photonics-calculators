@@ -24,7 +24,7 @@ export default defineExample({
     const share = mean / (P * P);
     return {
       text:
-        `The intensity falls from pole to equator as cos²θ. Averaging its square over the sphere in 2000 steps leaves ${c.value(100 * share, "%")} of the maximum. The page gives ${c.value((100 * c.out("efAverage")) / c.out("efMax"), "%")}. ` +
+        `The intensity falls from pole to equator almost as cos²θ. Averaging its square over the sphere in 2000 steps leaves ${c.value(100 * share, "%")} of the maximum. The page gives ${c.value((100 * c.out("efAverage")) / c.out("efMax"), "%")}. ` +
         `The maximum must also stay below ${c.value(P, "")}² = ${c.value(P * P, "")}, since the Raman light lies further from the resonance.`,
       pass: Math.abs(share / (c.out("efAverage") / c.out("efMax")) - 1) < 0.02 && c.out("efMax") < P * P,
     };

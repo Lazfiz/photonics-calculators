@@ -1,89 +1,121 @@
 /**
- * Electromagnetic SERS enhancement of a small metal sphere in the quasistatic (electrostatic) limit. SI units: lengths
- * in m, permittivities relative. Model tier: textbook (quasistatic sphere, |E|⁴ approximation).
+ * Electromagnetic SERS enhancement at a silver sphere, with the field from Mie theory (./mie-field.ts) and silver that
+ * is damped by its surface. SI units: lengths in m, permittivities relative. Model tier: textbook.
  *
- * A sphere of radius a and permittivity ε in a medium ε_m, in a uniform field E₀ along z, has the outside field
- *   E_r = E₀ cos θ (1 + 2g s),  E_θ = −E₀ sin θ (1 − g s),  g = (ε − ε_m)/(ε + 2ε_m),  s = (a/r)³
- * (C. F. Bohren, D. R. Huffman, Absorption and Scattering of Light by Small Particles, Wiley 1983, ch. 5,
- * doi:10.1002/9783527618156). The local intensity enhancement is |E/E₀|² = A cos²θ + B sin²θ with A = |1 + 2gs|² (pole)
- * and B = |1 − gs|² (equator). The SERS enhancement factor in the |E|⁴ approximation multiplies the enhancements at
- * the laser and the Raman (Stokes) wavelength (E. C. Le Ru, P. G. Etchegoin, Chem. Phys. Lett. 423, 63 (2006),
- * doi:10.1016/j.cplett.2006.03.042):
- *   EF(θ) = (A_L cos²θ + B_L sin²θ)(A_R cos²θ + B_R sin²θ), A_L A_R at the pole (along E₀), B_L B_R at the equator;
- *   EF_max = max over θ: a quadratic in u = cos²θ, so the larger end value or, when it is concave, its vertex in (0, 1).
- *            It is the pole near the resonance; off resonance (e.g. 320 nm, where |1 − g|² > |1 + 2g|²) the equator,
- *   ⟨EF⟩   = A_L A_R/5 + 8 B_L B_R/15 + 2(A_L B_R + B_L A_R)/15 (averaged over the sphere's surface, using
- *            ⟨cos⁴θ⟩ = 1/5, ⟨sin⁴θ⟩ = 8/15, ⟨cos²θ sin²θ⟩ = 2/15).
- * E. C. Le Ru et al., J. Phys. Chem. C 111, 13794 (2007), doi:10.1021/jp0687908, compare these definitions.
- * The resonance sits where Re ε = −2ε_m. The model has no size dependence beyond the decay s: retardation and radiation
- * damping, which red-shift and damp the resonance of spheres above about λ/10 in diameter, are not included, nor is the
- * extra surface damping of spheres below about 10 nm, nor chemical enhancement or particle gaps (hot spots).
+ * Silver: bulk permittivity of Yang et al. (2015) via ../materials/silver.ts. In a sphere of radius a the electrons also
+ * scatter at the surface, and their collision rate grows from γ to γ + A v_F/a (U. Kreibig; eq. (33) in S. Raza,
+ * S. I. Bozhevolnyi, M. Wubs, N. A. Mortensen, J. Phys.: Condens. Matter 27, 183204 (2015), arXiv:1412.0942, who find A
+ * close to 1 in most experiments and give v_F = 1.39×10⁶ m/s for silver in Table I). Only the Drude part of the
+ * permittivity changes: Δε = ω_p²/(ω² + iωγ) − ω_p²/(ω² + iω(γ + v_F/a)), with the ω_p and γ that continue the table.
+ *
+ * Enhancement: the |E|⁴ approximation multiplies the local intensities at the laser and at the Raman (Stokes) wavelength
+ * (E. C. Le Ru, P. G. Etchegoin, Chem. Phys. Lett. 423, 63 (2006), doi:10.1016/j.cplett.2006.03.042). On a sphere around
+ * the particle each intensity is P cos²φ + Q sin²φ, so at a given θ the mean over φ is
+ * (3 P_L P_R + 3 Q_L Q_R + P_L Q_R + Q_L P_R)/8, and the maximum over φ is at an end or at the vertex of a parabola in
+ * cos²φ. E. C. Le Ru et al., J. Phys. Chem. C 111, 13794 (2007), doi:10.1021/jp0687908, compare these definitions.
+ * Not included: chemical enhancement, gaps between particles (hot spots) and other shapes.
  */
-import { abs2, add, complex, div, scale, sub, type Complex } from "../complex";
-import { silverIndex } from "../materials/silver";
+import { hbar, hc_eV_nm, q } from "../constants";
+import { complex, type Complex } from "../complex";
+import { SILVER_DRUDE_TAIL, silverIndex } from "../materials/silver";
+import { sphereField, type SphereField } from "./mie-field";
 
 const positive = (x: number) => Number.isFinite(x) && x > 0;
 
-/** Relative permittivity ε = (n + iκ)² of silver (Yang et al. 2015 via ../materials/silver.ts); NaN below 0.27 µm. */
+/** Fermi velocity of silver (m/s), Raza et al. 2015, Table I. */
+export const SILVER_FERMI_VELOCITY = 1.39e6;
+
+/** Permittivity of bulk silver, (n + iκ)² (Yang et al. 2015); NaN below 0.27 µm. */
 export function silverPermittivity(wavelength: number): Complex {
   const { n, k } = silverIndex(wavelength);
   return complex(n * n - k * k, 2 * n * k);
 }
 
-/** Quasistatic sphere factor g = (ε − ε_m)/(ε + 2ε_m). */
-export function sphereFactor(eps: Complex, epsMedium: number): Complex {
-  return div(sub(eps, complex(epsMedium)), add(eps, complex(2 * epsMedium)));
+/** Permittivity of silver in a sphere of the given radius: bulk plus the damping at its surface (see the header). */
+export function silverSpherePermittivity(wavelength: number, radius: number): Complex {
+  const bulk = silverPermittivity(wavelength);
+  if (!positive(radius)) return complex(NaN, NaN);
+  const E = hc_eV_nm / (wavelength * 1e9);
+  const { plasma, gamma } = SILVER_DRUDE_TAIL;
+  const drude = (g: number) => { const d = E * E + g * g; return { re: (plasma * plasma) / d, im: (plasma * plasma * g) / (E * d) }; };
+  const inBulk = drude(gamma), inSphere = drude(gamma + (hbar * SILVER_FERMI_VELOCITY) / (q * radius));
+  return complex(bulk.re + inBulk.re - inSphere.re, bulk.im - inBulk.im + inSphere.im);
+}
+
+/** Field at a distance from the surface of a silver sphere; null for invalid inputs. */
+export function silverSphereField(wavelength: number, epsMedium: number, radius: number, distance: number): SphereField | null {
+  return sphereField(silverSpherePermittivity(wavelength, radius), epsMedium, radius, wavelength, distance);
 }
 
 /**
- * Intensity enhancement |E/E₀|² at the pole (A, along the field) and the equator (B) at a distance d ≥ 0 from the
- * surface of a sphere of radius a. NaN for invalid inputs.
+ * |E/E₀|² where the incident field points straight away from the surface (pole) and on the sides, at right angles to
+ * both the field and the beam (equator).
  */
-export function sphereFieldEnhancement(eps: Complex, epsMedium: number, radius: number, distance: number): { pole: number; equator: number } {
-  if (!positive(epsMedium) || !positive(radius) || !(Number.isFinite(distance) && distance >= 0)) return { pole: NaN, equator: NaN };
-  const gs = scale(sphereFactor(eps, epsMedium), (radius / (radius + distance)) ** 3);
-  return { pole: abs2(add(complex(1), scale(gs, 2))), equator: abs2(sub(complex(1), gs)) };
+export function poleAndEquator(field: SphereField | null): { pole: number; equator: number } {
+  if (!field) return { pole: NaN, equator: NaN };
+  const { P, Q } = field.at(0);
+  return { pole: P, equator: Q };
 }
 
+const INTERVALS = 90; // 2° steps in θ, for Simpson's rule and the search for the maximum
+
 /**
- * |E|⁴ SERS enhancement factor at the pole, its maximum over the surface (max, at polar angle maxAngle in rad from the
- * field axis) and averaged over the surface (average); see the header.
+ * |E|⁴ SERS enhancement factor: at the pole, its maximum over the surface (with the angle in rad between that point
+ * and the axis of the incident field) and its average over the surface; see the header.
  */
-export function sersEnhancement(
-  epsLaser: Complex, epsRaman: Complex, epsMedium: number, radius: number, distance: number,
-): { pole: number; max: number; maxAngle: number; average: number } {
-  const L = sphereFieldEnhancement(epsLaser, epsMedium, radius, distance);
-  const R = sphereFieldEnhancement(epsRaman, epsMedium, radius, distance);
-  // EF(u) = (B_L + ΔL u)(B_R + ΔR u), u = cos²θ ∈ [0, 1].
-  const dL = L.pole - L.equator, dR = R.pole - R.equator;
-  const ef = (u: number) => (L.equator + dL * u) * (R.equator + dR * u);
-  const candidates = [0, 1];
-  if (dL * dR < 0) {
-    const vertex = -(dL * R.equator + dR * L.equator) / (2 * dL * dR);
-    if (vertex > 0 && vertex < 1) candidates.push(vertex);
+export function sersEnhancement(laser: SphereField | null, raman: SphereField | null): { pole: number; max: number; maxAngle: number; average: number } {
+  if (!laser || !raman) return { pole: NaN, max: NaN, maxAngle: NaN, average: NaN };
+  // EF(w) = (Q_L + dL w)(Q_R + dR w), w = cos²φ in [0, 1]
+  const largest = (theta: number) => {
+    const L = laser.at(Math.cos(theta)), R = raman.at(Math.cos(theta));
+    const dL = L.P - L.Q, dR = R.P - R.Q;
+    let w = 1, value = L.P * R.P;
+    if (L.Q * R.Q > value) { w = 0; value = L.Q * R.Q; }
+    if (dL * dR < 0) {
+      const v = -(dL * R.Q + dR * L.Q) / (2 * dL * dR);
+      const at = (L.Q + dL * v) * (R.Q + dR * v);
+      if (v > 0 && v < 1 && at > value) { w = v; value = at; }
+    }
+    return { theta, w, value, mean: (3 * L.P * R.P + 3 * L.Q * R.Q + L.P * R.Q + L.Q * R.P) / 8 };
+  };
+  const step = Math.PI / INTERVALS;
+  let sum = 0;
+  let best = largest(Math.PI / 2);
+  const pole = laser.at(0).P * raman.at(0).P;
+  for (let i = 0; i <= INTERVALS; i++) {
+    const here = largest(i * step);
+    sum += (i === 0 || i === INTERVALS ? 1 : i % 2 ? 4 : 2) * here.mean * Math.sin(here.theta);
+    if (here.value > best.value * (1 + 1e-9)) best = here;
   }
-  let uMax = 1;
-  for (const u of candidates) if (ef(u) > ef(uMax)) uMax = u;
+  // Refine between the grid points by halving the step around the best angle.
+  for (let h = step / 2; h > 1e-4; h /= 2) {
+    for (const theta of [best.theta - h, best.theta + h]) {
+      if (theta < 0 || theta > Math.PI) continue;
+      const here = largest(theta);
+      if (here.value > best.value * (1 + 1e-9)) best = here;
+    }
+  }
   return {
-    pole: L.pole * R.pole,
-    max: ef(uMax),
-    maxAngle: Math.acos(Math.sqrt(uMax)),
-    average: (L.pole * R.pole) / 5 + (8 * L.equator * R.equator) / 15 + (2 * (L.pole * R.equator + L.equator * R.pole)) / 15,
+    pole,
+    max: best.value,
+    maxAngle: Math.acos(Math.min(1, Math.sin(best.theta) * Math.sqrt(best.w))),
+    average: (sum * step) / 6,
   };
 }
 
 /**
- * Wavelength (m) of the largest pole enhancement |1 + 2g|² of a silver sphere in a medium ε_m, scanned over [lo, hi]
- * in 0.5 nm steps (so to ±0.25 nm). NaN for invalid inputs.
+ * Wavelength (m) at which the dipole of a silver sphere takes most out of a beam, the peak of Re a₁/x² that a
+ * spectrometer shows, scanned in 0.5 nm steps. The field at the surface peaks at a somewhat longer wavelength.
  */
-export function silverSphereResonance(epsMedium: number, lo = 300e-9, hi = 1000e-9): number {
-  if (!positive(epsMedium) || !positive(lo) || !(hi > lo)) return NaN;
+export function silverSphereResonance(epsMedium: number, radius: number, lo = 300e-9, hi = 2500e-9): number {
+  if (!positive(epsMedium) || !positive(radius) || !positive(lo) || !(hi > lo)) return NaN;
   const steps = Math.min(20000, Math.ceil((hi - lo) / 0.5e-9));
   let best = NaN;
   let bestValue = -Infinity;
   for (let i = 0; i <= steps; i++) {
     const lambda = lo + ((hi - lo) * i) / steps;
-    const value = abs2(add(complex(1), scale(sphereFactor(silverPermittivity(lambda), epsMedium), 2)));
+    const field = silverSphereField(lambda, epsMedium, radius, 0);
+    const value = field ? field.x * field.dipole.im : NaN; // Re a₁/x² = (2/3) x Im[(3i/2) a₁/x³]
     if (value > bestValue) {
       bestValue = value;
       best = lambda;

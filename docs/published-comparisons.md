@@ -282,7 +282,7 @@ A comparison counts only if the two values agree within about 10 % or within the
 | `/spectroscopy/stokes-shift` | definition | difference of two wavenumbers | |
 | `/spectroscopy/stray-light` | published calculation | HardwareX 9, e00161 (2021), 0.1 % of stray light, absorbance 1 reads 0.9957 and 2 reads 1.959 | published-examples |
 | `/spectroscopy/sum-frequency-gen` | published calculation | PNAS 121, e2402550121 (2024), 445 and 617 nm from 532 and 800 nm with 3700 cm⁻¹ | published-examples |
-| `/spectroscopy/surface-enhanced-raman` | not compared yet | Mueller & Reich 2019, Front. Chem. 7, 470, calculate 2×10⁴ at a silver sphere with a measured resonance width; 2.7×10⁵ here. It is not counted, because this page uses bulk silver, which makes the resonance too sharp for so small a sphere | |
+| `/spectroscopy/surface-enhanced-raman` | not compared yet | Mueller & Reich 2019, Front. Chem. 7, 470, calculate 2×10⁴ at a silver sphere 31 nm across with a measured resonance width; 6.4×10⁴ here. Their sphere loses more light than clean silver with surface damping, and the factor goes with the fourth power of the width | |
 | `/spectroscopy/terahertz-spectroscopy` | measurement | Liebe et al. 1991, Table I, water at 100 and 264 GHz | spectroscopy-molecular |
 | `/spectroscopy/time-resolved` | not compared yet | Checked by simulation: two million molecules followed one by one agree within 0.3 %. Gustafson & Lytle 1980, Appl. Spectrosc. 34 (2), and Isenberg & Dyson 1969, Biophys. J. 9, 1337, were read: both work out lifetimes from decay curves, here the lifetimes are inputs | |
 | `/spectroscopy/two-dimensional` | published calculation | ACS Omega 11 (39) (2026), mixing angles of 31° and 11°; 31.7° and 11.5° here | published-examples |

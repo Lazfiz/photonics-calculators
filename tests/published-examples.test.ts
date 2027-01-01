@@ -1598,12 +1598,12 @@ test("splice of a 2.34 µm mode to a 10 µm mode at 1550 nm: Chen et al. 2025, 7
 });
 
 test("Raman enhancement at a silver sphere of 15.5 nm radius: Mueller and Reich 2019, 2×10⁴ with a measured resonance width (not counted as a comparison)", () => {
-  // Medium 2.31, Raman shift 0.3 eV. The page uses bulk silver, so its resonance is sharper and its maximum 13 times higher.
+  // Medium 2.31, Raman shift 0.3 eV. Silver of the page still loses less than their sphere (width 0.216 eV): 3.2 times higher.
   let max = 0;
   for (let laserWavelength = 395; laserWavelength <= 440; laserWavelength++)
     max = Math.max(max, run("/spectroscopy/surface-enhanced-raman", { radius: 15.5, distance: 0, mediumIndex: Math.sqrt(2.31), ramanShift: 2420, laserWavelength }).efMax);
-  near(max / 1e5, 2.75, 0.1, "×10⁵");
-  // The same dipole formula with a Drude silver that resonates at their 2.87 eV and has their full width of 0.216 eV.
+  near(max / 1e4, 6.35, 0.1, "×10⁴");
+  // The dipole formula with a Drude silver that resonates at their 2.87 eV and has their full width of 0.216 eV.
   const intensity = (w: number) => {
     const d = w * w + 0.216 ** 2, re = 5 - 8.9 ** 2 / d, im = (8.9 ** 2 * 0.216) / (w * d);
     return (9 * (re * re + im * im)) / ((re + 4.62) ** 2 + im * im);

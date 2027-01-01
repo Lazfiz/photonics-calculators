@@ -7,8 +7,9 @@ import {
   antiStokesStokesRatio, antiStokesWavelength, ramanShiftEnergy, ramanShiftOf, stokesWavelength,
 } from "../src/physics/spectroscopy/raman";
 import {
-  sersEnhancement, silverPermittivity, silverSphereResonance, sphereFieldEnhancement,
+  poleAndEquator, sersEnhancement, silverPermittivity, silverSphereField, silverSpherePermittivity, silverSphereResonance,
 } from "../src/physics/spectroscopy/sers";
+import { sphereField } from "../src/physics/spectroscopy/mie-field";
 
 function assertRel(actual: number, expected: number, tol: number, label: string) {
   assert.ok(Math.abs(actual / expected - 1) < tol, `${label}: ${actual} vs ${expected}`);
@@ -43,73 +44,63 @@ test("Anti-Stokes/Stokes ratio of the silicon 520.7 cm⁻¹ phonon at 532 nm and
   assert.ok(Number.isNaN(antiStokesStokesRatio(532e-9, 520.7 * perCm, 0, "photon")), "T = 0");
 });
 
-test("Quasistatic sphere: a perfect conductor triples the field at the pole and zeroes it at the equator", () => {
-  // ε → −∞ gives g → 1: E = 3E₀ at the pole, 0 at the equator (Jackson, Classical Electrodynamics, 3rd ed., §4.4;
-  // Bohren & Huffman ch. 5). So EF_max = 9·9 = 81 and the surface average 81/5 = 16.2.
-  const metal = complex(-1e12, 0);
-  const f = sphereFieldEnhancement(metal, 1.77, 20e-9, 0);
-  assertRel(f.pole, 9, 1e-9, "pole |E/E₀|²");
-  assert.ok(f.equator < 1e-20, "equator");
-  const ef = sersEnhancement(metal, metal, 1.77, 20e-9, 0);
-  assertRel(ef.max, 81, 1e-9, "EF max");
-  assertRel(ef.average, 16.2, 1e-9, "EF average");
-  // One radius out (d = a) the dipole field falls by (1/2)³: 1 + 2/8 = 1.25 → |E/E₀|² = 1.5625.
-  assertRel(sphereFieldEnhancement(metal, 1.77, 20e-9, 20e-9).pole, 1.5625, 1e-9, "d = a");
-  // No contrast (ε = ε_m): no enhancement anywhere.
-  const same = sersEnhancement(complex(1.77, 0), complex(1.77, 0), 1.77, 20e-9, 0);
-  assertRel(same.max, 1, 1e-12, "ε = ε_m max");
-  assertRel(same.average, 1, 1e-12, "ε = ε_m average");
+test("field at a sphere: a very small one follows the electrostatic dipole", () => {
+  // g = (ε − ε_m)/(ε + 2ε_m), |1 + 2g|² at the pole and |1 − g|² at the equator; a conductor gives 9 and 0, EF 81 and on
+  // average 81/5 (Jackson, Classical Electrodynamics, 3rd ed., §4.4; Bohren & Huffman ch. 5).
+  const small = (re: number, im: number, epsM = 1, d = 0) => sphereField(complex(re, im), epsM, 1e-10, 500e-9, d)!;
+  const metal = small(-1e4, 0);
+  const f = poleAndEquator(metal);
+  assertRel(f.pole, 9, 2e-3, "pole |E/E₀|²");
+  assert.ok(f.equator < 1e-4, "equator");
+  const ef = sersEnhancement(metal, metal);
+  assertRel(ef.max, 81, 3e-3, "EF max");
+  assertRel(ef.average, 16.2, 3e-3, "EF average");
+  assert.ok(ef.maxAngle < 1e-3, "at the pole");
+  // One radius out the dipole field falls by (1/2)³: (1 + 2/8)² = 1.5625.
+  assertRel(poleAndEquator(small(-1e4, 0, 1, 1e-10)).pole, 1.5625, 1e-3, "d = a");
+  const same = sersEnhancement(small(1.77, 0, 1.77), small(1.77, 0, 1.77));
+  assertRel(same.max, 1, 1e-9, "no contrast, max");
+  assertRel(same.average, 1, 1e-6, "no contrast, average");
+  // ε = 4 at the laser (g = 0.5: 4 and 0.25), 1/7 at the Raman line (g = −0.4: 0.04 and 1.96). With u the squared cosine
+  // from the axis, EF = (0.25 + 3.75u)(1.96 − 1.92u), largest 2.128781 at u = 6.87/14.4; the pole has 0.16.
+  const mid = sersEnhancement(small(4, 0), small(1 / 7, 0));
+  assertRel(mid.max, 2.12878125, 1e-4, "maximum between pole and equator");
+  assertRel(mid.maxAngle, Math.acos(Math.sqrt(6.87 / 14.4)), 2e-3, "its angle");
+  assertRel(mid.pole, 0.16, 1e-4, "pole");
 });
 
-test("SERS maximum over the surface: pole, equator or interior angle (EF quadratic in cos²θ)", () => {
-  // Codex review 2026-10-24: 320 nm, 1000 cm⁻¹, a 10 nm, d 0, n_m 1. Off resonance |1 − g|² > |1 + 2g|², so the pole
-  // (0.835) is below the surface average (3.25); the maximum is at the equator, 4.72.
-  const lL = 320e-9;
-  const off = sersEnhancement(silverPermittivity(lL), silverPermittivity(stokesWavelength(lL, 1e5)), 1, 10e-9, 0);
-  assertRel(off.pole, 0.8352, 1e-4, "pole");
-  assertRel(off.average, 3.2510, 1e-4, "average");
-  assertRel(off.max, 4.7194, 1e-4, "max");
-  assertRel(off.maxAngle, Math.PI / 2, 1e-12, "equator");
-  // Hand case, ε_m = 1: ε_L = 4 → g = 0.5 (A 4, B 0.25); ε_R = 1/7 → g = −0.4 (A 0.04, B 1.96).
-  // EF(u) = (0.25 + 3.75u)(1.96 − 1.92u) peaks at u = 6.87/14.4 (θ = 46.31°) with 2.128781; the ends are 0.16 and 0.49.
-  const mid = sersEnhancement(complex(4, 0), complex(1 / 7, 0), 1, 10e-9, 0);
-  assertRel(mid.max, 2.12878125, 1e-9, "vertex max");
-  assertRel(mid.maxAngle, Math.acos(Math.sqrt(6.87 / 14.4)), 1e-9, "vertex angle");
-  assertRel(mid.pole, 0.16, 1e-9, "pole");
-  // Near the resonance the pole wins.
-  const metal = sersEnhancement(complex(-1e12, 0), complex(-1e12, 0), 1.77, 20e-9, 0);
-  assert.equal(metal.maxAngle, 0);
-});
-
-test("SERS surface average equals a quadrature of |E_L|²|E_R|² over the sphere", () => {
-  // Independent check of the 1/5, 8/15, 2/15 moments: ⟨f⟩ = ½∫₀^π f(θ) sin θ dθ (midpoint rule, 20000 steps).
-  const epsL = silverPermittivity(405e-9);
-  const epsR = silverPermittivity(stokesWavelength(405e-9, 1000 * perCm));
-  const em = 1.33 ** 2;
-  const L = sphereFieldEnhancement(epsL, em, 20e-9, 1e-9);
-  const R = sphereFieldEnhancement(epsR, em, 20e-9, 1e-9);
-  const N = 20000;
-  let sum = 0;
-  for (let i = 0; i < N; i++) {
-    const t = (Math.PI * (i + 0.5)) / N;
-    const c2 = Math.cos(t) ** 2, s2 = Math.sin(t) ** 2;
-    sum += (L.pole * c2 + L.equator * s2) * (R.pole * c2 + R.equator * s2) * Math.sin(t);
+test("field at a sphere: Mie theory against a separate calculation with the Bessel functions of SciPy", () => {
+  const eps = complex(-5, 0.3);
+  const at = (a: number, d: number, u: number) => sphereField(eps, 1.7689, a, 426e-9, d)!.at(u);
+  for (const [a, d, u, P, Q] of [
+    [15.5e-9, 0, 0, 199.8616694, 25.96716896],
+    [100e-9, 0, 0, 28.66880661, 1.043758935],
+    [100e-9, 5e-9, 0.5, 10.07743831, 0.4629030483],
+  ]) {
+    assertRel(at(a, d, u).P, P, 1e-7, `P, a = ${a}`);
+    assertRel(at(a, d, u).Q, Q, 1e-7, `Q, a = ${a}`);
   }
-  assertRel(sersEnhancement(epsL, epsR, em, 20e-9, 1e-9).average, (sum * Math.PI) / N / 2, 1e-7, "average");
+  // Silver sphere of 10 nm radius in water, 405 nm and 1000 cm⁻¹: EF averaged with 40 Gauss points in cosθ × 64 in φ.
+  const field = (wavelength: number) => silverSphereField(wavelength, 1.33 ** 2, 10e-9, 0);
+  const ef = sersEnhancement(field(405e-9), field(stokesWavelength(405e-9, 1000 * perCm)));
+  assertRel(ef.average, 4127.901354, 1e-6, "average");
+  assertRel(ef.max, 17041.39214, 1e-6, "maximum");
+  assert.equal(sphereField(eps, 1.7689, 0, 426e-9, 0), null);
 });
 
-test("Silver sphere: resonance where Re ε = −2ε_m, near 383 nm in water and 355 nm in air", () => {
-  // Hand check of the Fröhlich condition on the Yang et al. (2015) data: Re ε(383.5 nm) ≈ −2·1.7689 = −3.54.
-  const lambda = silverSphereResonance(1.33 ** 2);
-  assert.ok(Math.abs(lambda * 1e9 - 383.5) <= 1, `water ${lambda * 1e9}`);
-  assert.ok(Math.abs(silverPermittivity(lambda).re + 2 * 1.33 ** 2) < 0.15, `Re ε ${silverPermittivity(lambda).re}`);
-  assert.ok(Math.abs(silverSphereResonance(1) * 1e9 - 354.5) <= 1, "air");
-  // At 532 nm (ε ≈ −11.12 + 0.35i) the sphere is off resonance: |1 + 2g|² from the hand-evaluated g.
-  const e = silverPermittivity(532e-9);
-  const em = 1.33 ** 2;
-  const dr = e.re + 2 * em, nr = e.re - em;
-  const d2 = dr * dr + e.im * e.im;
-  const gr = (nr * dr + e.im * e.im) / d2, gi = (e.im * dr - nr * e.im) / d2;
-  assertRel(sphereFieldEnhancement(e, em, 20e-9, 0).pole, (1 + 2 * gr) ** 2 + 4 * gi * gi, 1e-12, "532 nm pole");
+test("silver in a small sphere: surface collisions v_F/a broaden the resonance, the bulk values return for a large one", () => {
+  const bulk = silverPermittivity(405e-9);
+  // Hand: ħv_F/a = 6.582e-16 eV s · 1.39e6 m/s / 10 nm = 0.0915 eV; Im Δε = ω_p²/E³ · 0.0915 eV ≈ 0.25 at 3.061 eV.
+  assertRel(silverSpherePermittivity(405e-9, 10e-9).im - bulk.im, 0.25, 0.03, "added loss");
+  assertRel(silverSpherePermittivity(405e-9, 1e-3).im, bulk.im, 1e-4, "large sphere");
   assert.ok(Number.isNaN(silverPermittivity(250e-9).re), "below the table");
+});
+
+test("silver sphere: resonance near Re ε = −2ε_m when small, further to the red when large", () => {
+  const water = 1.33 ** 2;
+  const small = silverSphereResonance(water, 5e-9);
+  assert.ok(Math.abs(small * 1e9 - 383.5) <= 2, `water ${small * 1e9}`);
+  assert.ok(Math.abs(silverPermittivity(small).re + 2 * water) < 0.15, `Re ε ${silverPermittivity(small).re}`);
+  assert.ok(Math.abs(silverSphereResonance(1, 2.5e-9) * 1e9 - 354.5) <= 1, "air");
+  assert.ok(silverSphereResonance(water, 50e-9) > small + 80e-9, "100 nm sphere");
 });
