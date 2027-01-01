@@ -170,7 +170,7 @@ export const detectors: CalculatorEntry[] = [
         citation: "PerkinElmer Optoelectronics (2001). Channel Photomultipliers C900, C1300 and C1900 series, data sheet DS-291 Rev A. Gain above 10⁸ at 3000 V, bialkali dark count rate about 10 cps, saturated single-photoelectron peak above a gain of 10⁷.",
       },
       {
-        citation: "Wiza J. L. (1979). Microchannel plate detectors. Nucl. Instrum. Methods 162, 587–601, eq. (1)–(4) and §2.2. Schagen's channel-gain model (eq. 1) with A ≈ 0.2 and V₀ ≈ 1 eV, exponential pulse heights below saturation, saturated gain proportional to the channel diameter (10⁸ for 1 mm).",
+        citation: "Wiza J. L. (1979). Microchannel plate detectors. Nucl. Instrum. Methods 162, 587–601, §2.2. Exponential pulse heights below saturation, saturated gain proportional to the channel diameter (10⁸ for 1 mm).",
         url: "https://doi.org/10.1016/0029-554X(79)90734-1",
       },
       {

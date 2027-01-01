@@ -979,6 +979,7 @@ test("harmonic cutoff in argon: Sci. Adv. 8, eadd7482 (2022), about 129 eV at 36
 test("expansion microscopy: 65 nm at 4 times, and 25.2 nm measured at 9.5 times (EMBO Rep. 19, e45836, 2018); 31.9 here (not counted as a comparison)", () => {
   // doi 10.15252/embr.201845836, membranes of 653 peroxisomes; antibodies of 10 to 15 nm. Its simulation with randomly turned
   // antibodies gives 22.8 nm. The page's label term is the full displacement, so it is the cautious one.
+  // The paper does not print the resolution of its microscope; 250 nm is assumed.
   const at = (magnification: number) => run("/imaging/expansion-microscopy", { magnification, originalRes: 250, probeSize: 10, labelLinkerLen: 15 });
   near(at(9.5).opticalTerm, 26.3, 0.05, "nm without the label");
   near(at(9.5).effective, 31.9, 0.05, "nm");
@@ -2129,6 +2130,8 @@ test("diode-pumped Nd:YAG rods: Koechner 2006, pp. 139–147, measured (not coun
   near(rod(50).slopeEfficiency, 54, 0.5, "slope, %. The book fitted its beam overlap to it");
   near(rod(50).smallSignalGain, 15e-3 * 50, 0.02, "g₀l, eq. (3.88)");
   // Threshold 5.8 mJ measured. The page assumes a steady state, so its output is about 1 mJ high throughout. Points read from Fig. 3.24.
+  // An evenly pumped rod still filling during the pulse starts at t = −τ ln(1 − P_th/P) and needs P_th/(1 − e^(−200/230)) = 6.8 mJ: below
+  // the measured output throughout. The measurements lie between the two; the pump light had a hot spot inside the rod (Fig. 3.23).
   near(rod(50).thresholdPump * 0.2, 3.96, 0.01, "threshold, mJ");
   // Pumped with, measured output and output here, mJ.
   const rows: [number, number, number][] = [
@@ -2136,8 +2139,10 @@ test("diode-pumped Nd:YAG rods: Koechner 2006, pp. 139–147, measured (not coun
   ];
   for (const [mJ, measured, site] of rows) {
     near(rod(mJ).outputPower * 0.2, site, 0.01, `output at ${mJ} mJ, mJ`);
-    assert.ok(site > measured, `${mJ} mJ: above the measured output`);
+    const start = -230 * Math.log(1 - (rod(mJ).thresholdPump * 0.2) / mJ); // µs
+    assert.ok(site > measured && site * (1 - start / 200) < measured, `${mJ} mJ: measured output between the two`);
   }
+  near(rod(50).thresholdPump * 0.2 / (1 - Math.exp(-200 / 230)), 6.8, 0.05, "threshold with the filling counted, mJ");
 });
 
 test("Yb:YAG thin-disk laser, not counted as a comparison: 9 to 32 % more than measured by Jo et al. 2026, arXiv:2606.21798", () => {

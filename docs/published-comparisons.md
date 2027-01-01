@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison and run `npx tsx scripts/comparison-stats.ts`; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**324 of 381** calculators that can be compared have been compared: 78 with a measurement and 246 with a published calculation or table. 57 are not compared yet. The other 34 are definitions or conversions and are left out.
+**328 of 381** calculators that can be compared have been compared: 80 with a measurement and 248 with a published calculation or table. 53 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -17,17 +17,17 @@ A comparison counts only if the two values agree within about 10 % or within the
 | Category | Measurement | Published calculation | Not compared yet | Definition | Pages |
 |---|---|---|---|---|---|
 | laser-safety | 0 | 37 | 1 | 2 | 40 |
-| fiber-optics | 11 | 27 | 7 | 2 | 47 |
-| thin-film | 11 | 27 | 5 | 2 | 45 |
+| fiber-optics | 11 | 28 | 6 | 2 | 47 |
+| thin-film | 11 | 28 | 4 | 2 | 45 |
 | imaging | 13 | 27 | 16 | 5 | 61 |
-| spectroscopy | 6 | 24 | 5 | 6 | 41 |
-| detectors | 9 | 33 | 10 | 2 | 54 |
+| spectroscopy | 7 | 24 | 4 | 6 | 41 |
+| detectors | 10 | 33 | 9 | 2 | 54 |
 | materials | 17 | 10 | 0 | 0 | 27 |
 | wave-optics | 6 | 23 | 4 | 4 | 37 |
 | polarization | 5 | 12 | 5 | 11 | 33 |
 | free-space-comms | 0 | 22 | 4 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 78 | 246 | 57 | 34 | 415 |
+| all | 80 | 248 | 53 | 34 | 415 |
 
 ## laser-safety
 
@@ -97,7 +97,7 @@ A comparison counts only if the two values agree within about 10 % or within the
 | `/fiber-optics/fiber-characterization` | measurement | Liang et al. 2005, etched fibre, 71.2 nm per unit index; 62.5 here, 12 % lower, for weak guidance. The full vector equation gives 71.9 | published-examples |
 | `/fiber-optics/fiber-coupler` | measurement | IEEE J. Quantum Electron. 18, 746 (1982), 96 and 47 % coupled at 9.5 and 12 µm; 98 and 42 % here | published-examples |
 | `/fiber-optics/fiber-delay-line` | published calculation | Dawson et al. 1992, 18.2 kHz | published-examples |
-| `/fiber-optics/fiber-gyroscope` | not compared yet | Jaroszewicz et al. 2019, Sensors 19, 2699, measured 1.5 and 5.2 times the noise given here with the source noise included. Miranda et al. 2023, Sensors 23, 4442, calculate 8.09 µ°/√h from the source; 8.28 here, but only after a correction for their sine modulation that the page does not make. Neither is counted | |
+| `/fiber-optics/fiber-gyroscope` | published calculation | Miranda et al. 2023, Sensors 23, 4442, Table 2, noise from the source with a sine modulation of 2.53 rad: 8.09 µ°/√h; 8.28 here. Two gyroscopes in Sensors 19, 2699 (2019) measured 1.5 and 5.2 times the noise given here | published-examples |
 | `/fiber-optics/fiber-laser` | measurement | Koechner, Solid-State Laser Engineering, 6th ed. (2006), Fig. 3.32, output of a Nd:YAG laser against its coupler; within 9 % from R = 0.67 to 0.9; 15 % too high at 0.5 and 62 % at 0.25, where the model no longer holds (see the note on the page) | published-examples |
 | `/fiber-optics/fiber-loop-mirror` | measurement | Lee et al. 2013, comb of 4.5 nm; 4.46 nm here | published-examples |
 | `/fiber-optics/fiber-optic-sensor` | not compared yet | Sensors 17, 251 and 374 (2017) measured 11.9 (± 5 %) and about 10 pm/K; 9.56 here. It is not counted: the first is 25 % higher, and the second grating sits in a metal jacket, which this page does not have | |
@@ -174,7 +174,7 @@ A comparison counts only if the two values agree within about 10 % or within the
 | `/thin-film/uv-blocking` | published calculation | Turner & Baumeister 1966, Fig. 6, three touching stacks 1 : 1.38 : 1.9; the reflectance is not compared | published-examples |
 | `/thin-film/wavelength-separation` | published calculation | Turner & Baumeister 1966, Appl. Opt. 5, 69, thickness ratio 0.72 of two touching stacks | published-examples |
 | `/thin-film/wedge-film` | not compared yet | He & Nagel 2020, Opt. Express 28, 24198, was read: it uses fringes against the angle of incidence, this page has the spacing of fringes along the wedge | |
-| `/thin-film/wide-bandpass` | not compared yet | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Fig. 8.2, has 50 % at 482 and 565 nm; 496 and 555 nm here, a band 24 nm narrower. It is not counted, because the book puts both stacks on one face and this page puts them on two | |
+| `/thin-film/wide-bandpass` | published calculation | Macleod, Thin-Film Optical Filters, 4th ed. (2010), Fig. 8.2, two stacks on one face, 482 to 565 nm; 481 to 570 nm here | published-examples |
 
 ## imaging
 
@@ -196,7 +196,7 @@ A comparison counts only if the two values agree within about 10 % or within the
 | `/imaging/digital-holography` | measurement | Sensors 26, 2821 (2026), 11.05 µm lines resolved at 116 mm; 10.3 µm here | published-examples |
 | `/imaging/dof` | published calculation | Liang and Yang 2022, 0.65 µm at NA 0.95 | published-examples |
 | `/imaging/dynamic-range` | published calculation | IEEE NSS Conf. Rec. 2010, 3438, 31.3 ke⁻ over 71.5 e⁻, 52.8 dB; Sci. Rep. 12, 13869 (2022), 95 dB | published-examples |
-| `/imaging/expansion-microscopy` | not compared yet | EMBO Rep. 19, e45836 (2018) measured 25.2 nm at 9.5 times; 31.9 nm here. It is not counted, because this page adds the full length of the label and the paper has antibodies that point in random directions | |
+| `/imaging/expansion-microscopy` | not compared yet | EMBO Rep. 19, e45836 (2018) measured 25.2 nm at 9.5 times. This page gives 26.3 nm from the optics alone and 31.9 nm with the label. It is not counted, because the paper does not state the resolution of its microscope, so 250 nm had to be assumed | |
 | `/imaging/fcs` | measurement | Polymers 10, 1055 (2018), Table 6, diffusion times of 0.66 to 0.75 ms, 45.0 to 40.1 µm²/s | published-examples |
 | `/imaging/fluorescence-spectra` | published calculation | FPbase, peaks and overlap | imaging-fluorophores-unmixing |
 | `/imaging/fov-calculator` | definition | sensor size over magnification or focal length | |
@@ -214,7 +214,7 @@ A comparison counts only if the two values agree within about 10 % or within the
 | `/imaging/optical-coherence` | not compared yet | | |
 | `/imaging/optical-power` | published calculation | Gullstrand eye, 58.64 D | imaging-gaussian-optics |
 | `/imaging/optical-sectioning-thickness` | measurement | PLoS ONE 16, e0244034 (2021), 0.85 ± 0.04 µm on a thin film; 0.82 µm here. Sensors 25, 7183 (2025), 1.93 µm at NA 0.85; 1.84 µm here | published-examples |
-| `/imaging/palm-storm` | not compared yet | J. Cell Biol. 222 (2023), doi 10.1083/jcb.202110160, measured 38 ± 1.7 nm at 34 photons and 20 ± 0.7 nm at about 100; 41.6 and 23.7 nm here. It is not counted: both are outside the stated error, and the page cannot take the noise factor of that camera | |
+| `/imaging/palm-storm` | not compared yet | J. Cell Biol. 222 (2023), doi 10.1083/jcb.202110160, measured 38 ± 1.7 nm at 34 photons and 20 ± 0.7 nm at about 100; 35 to 41 nm and 20 to 24 nm here with the noise factor of that camera, 1.2 to 1.4. It is not counted: the factor was fitted to the same measurements | |
 | `/imaging/photoacoustic` | published calculation | Appl. Opt. 36, 136 (1997), Tables 1 and 2 | published-examples |
 | `/imaging/pixel-fov` | published calculation | telescope fields of 1.24° and 1.5″ | published-examples |
 | `/imaging/plenoptic-camera` | published calculation | Ng et al. 2005, Stanford CTSR 2005-02, sampling, spacing tolerance and refocus range; the measured refocus gain is about half | published-examples |
@@ -278,7 +278,7 @@ A comparison counts only if the two values agree within about 10 % or within the
 | `/spectroscopy/spectral-deconvolution` | not compared yet | Caspar & Meyer 1983, J. Am. Chem. Soc. 105, 5583, was read: the band parameters were fitted to the same spectrum with a different intensity factor. With them the maximum is 16 078 cm⁻¹ here and 16 050 ± 50 measured, the width 3001 here and 2860 ± 100 measured. Gierschner et al. 2002, J. Chem. Phys. 116, 8596, was read: its spectrum has eight vibrations, this page has one | |
 | `/spectroscopy/spectral-line-broadening` | published calculation | Libbrecht and Libbrecht 2006, 0.31 GHz | published-examples |
 | `/spectroscopy/spectral-range` | measurement | Sci. Rep. 11, 1093 (2021), mercury lines 134 pixels apart; 139 here | published-examples |
-| `/spectroscopy/spectral-resolution` | not compared yet | Sci. Rep. 9 (2019), doi 10.1038/s41598-019-46792-7, measured mercury lines 0.034 to 0.035 nm wide, 3.1 times the slit image given here. It is not counted, because the lines are spread over the pixels of the camera, which this page leaves out | |
+| `/spectroscopy/spectral-resolution` | measurement | Sci. Rep. 9 (2019), doi 10.1038/s41598-019-46792-7, mercury lines 0.034 to 0.035 nm wide on 11 µm pixels, with the three pixels per line stated there; 0.032 to 0.036 nm here | published-examples |
 | `/spectroscopy/stokes-shift` | definition | difference of two wavenumbers | |
 | `/spectroscopy/stray-light` | published calculation | HardwareX 9, e00161 (2021), 0.1 % of stray light, absorbance 1 reads 0.9957 and 2 reads 1.959 | published-examples |
 | `/spectroscopy/sum-frequency-gen` | published calculation | PNAS 121, e2402550121 (2024), 445 and 617 nm from 532 and 800 nm with 3700 cm⁻¹ | published-examples |
@@ -312,16 +312,16 @@ A comparison counts only if the two values agree within about 10 % or within the
 | `/detectors/excess-noise` | published calculation | Sensors 22, 924 (2022), Table 3, k from 0.04 to 0.5 | published-examples |
 | `/detectors/flicker-noise` | not compared yet | Hooge et al. 1981, Rep. Prog. Phys. 44, 479, was read: it prints no measured corner frequency | |
 | `/detectors/gain-bandwidth` | definition | product of gain and bandwidth | |
-| `/detectors/gain-temperature` | not compared yet | Alimenti et al. 2024, Sensors 24, 8016, measured a silicon avalanche photodiode at a fixed bias: −1.9 %/°C at 25 °C and a gain of 143 at −20 °C; −1.5 %/°C and 189 here. It is not counted, because the gain law of this page is only a rough fit for silicon | |
+| `/detectors/gain-temperature` | measurement | Ikagawa et al. 2006, Nucl. Instrum. Methods A 564, 300, Fig. 1, gain of a silicon avalanche photodiode at 330, 350 and 370 V from −20 to 10 °C, within 5 % from one point at 20 °C. A second photodiode, in Sensors 24, 8016 (2024), has a gain of 143 at −20 °C; 184 here | published-examples |
 | `/detectors/geiger-mode-avalanche` | measurement | Otte et al. 2017 (same dark-count law) | detectors-spad |
 | `/detectors/ingaas-parameters` | published calculation | Hamamatsu SD-12, cut-off at 1.7 µm | published-examples |
 | `/detectors/intensified-ccd` | not compared yet | Checked by simulation: exposures built up electron by electron agree within 1.1 %. Moran et al. 1997, Proc. SPIE 3173, 430, and Dussault & Hoess 2004, Proc. SPIE 5563, 195, were read: the measured noise factor of the first rises from about 4 to 67 as the gain falls, here it is an input that stays the same at every gain; the second calculates with the formula used here | |
 | `/detectors/linear-mode-avalanche` | published calculation | Gray Cancer Institute note, p. 3 | published-examples |
 | `/detectors/lockin-amplifier` | published calculation | SR830 manual | published-examples |
-| `/detectors/microchannel-plate` | not compared yet | Wu et al., DOE/NV/25946--400, calculate a gain of 77 at 600 V and 1.2×10⁴ at 1000 V; 42 and 715 here with the usual constants. It is not counted, because the two agree only after both constants are fitted to those values | |
+| `/detectors/microchannel-plate` | not compared yet | Wu et al., DOE/NV/25946--400, calculate a gain of 77 at 600 V and 1.2×10⁴ at 1000 V for a plate 46 channel widths thick; 7 and 5.8×10³ here with the constants Eberhardt fitted to his own plates. It is not counted, because the constants depend on the glass and are not given for that plate | |
 | `/detectors/modulation-transfer` | published calculation | Ultramicroscopy 109, 1126 (2009), 63.7 % at the Nyquist frequency, 49 % with charge spreading | published-examples |
 | `/detectors/nep` | published calculation | Gray Cancer Institute note, p. 3 | published-examples |
-| `/detectors/photodiode-speed` | not compared yet | Bowers & Burrus 1987, J. Lightwave Technol. 5, 1339, measured 12 GHz for 2.7 µm of GaInAs; 7.9 GHz here. It is not counted, because this page lets all carriers cross the full width at the speed of the slower kind | |
+| `/detectors/photodiode-speed` | not compared yet | Bowers & Burrus 1987, J. Lightwave Technol. 5, 1339, measured 12 GHz for 2.7 µm of GaInAs; 9.3 GHz here. It is not counted, because the inductance of the mount raises the measured value and is not given | |
 | `/detectors/photodiode-tia-noise` | published calculation | Gray Cancer Institute note, p. 3 | published-examples |
 | `/detectors/photon-counting` | published calculation | Biomol. Detect. Quantif. 17 (2019), 22159 counts with 19.4309 s of dead time, factor 1.0165 | published-examples |
 | `/detectors/photon-transfer` | published calculation | IEEE Nucl. Sci. Symp. (2010), 31,300 e⁻ and 71.5 e⁻, 52.8 dB | published-examples |
@@ -414,7 +414,7 @@ A comparison counts only if the two values agree within about 10 % or within the
 | `/wave-optics/self-phase-modulation` | not compared yet | Sci. Rep. 6, 39234 (2016) measured a GeSbS waveguide, 1.5π at about 83 W; 1.85π here. It is not counted, because the phase is read from the number of peaks and the length is printed only as “around 10 mm” | |
 | `/wave-optics/slab-laser` | published calculation | Koechner, Solid-State Laser Engineering, 6th ed. (2006), p. 458, 25 K in a glass slab; 25 K here | published-examples |
 | `/wave-optics/slow-light` | measurement | Poon et al. 2006, 110 to 140 ps in 12 rings | published-examples |
-| `/wave-optics/solid-state-laser-resonator` | not compared yet | Koechner, Solid-State Laser Engineering, 6th ed. (2006), pp. 139 to 147, measured a diode-pumped Nd:YAG rod: threshold 5.8 mJ and 2.1 mJ out at 8.9 mJ; 4.0 and 2.7 mJ here. It is not counted, because the closer values at high pump energy (25.6 mJ from 53 mJ; 26.5 mJ here) rest on a beam overlap that the book fitted to the same measurement | |
+| `/wave-optics/solid-state-laser-resonator` | not compared yet | Koechner, Solid-State Laser Engineering, 6th ed. (2006), pp. 139 to 147, measured a diode-pumped Nd:YAG rod: threshold 5.8 mJ and 2.1 mJ out at 8.9 mJ; 4.0 and 2.7 mJ here. It is not counted. The pump lasted 200 µs and this page takes a steady state; counting the filling of the upper level gives 6.8 and 0.9 mJ, so the measurement lies between the two | |
 | `/wave-optics/soliton` | published calculation | Tsang and Psaltis 2003, 67 W | published-examples |
 | `/wave-optics/spatial-filter` | published calculation | OptoSigma, technical note on holders, pinholes of 24.2 and 26.7 µm at 632.8 nm and a loss of 0.03 %; the same here. About 15 % is lost at a pinhole the size of the spot; 13.5 % here | published-examples |
 | `/wave-optics/sum-frequency` | published calculation | 792 nm with 1584 nm gives 528 nm | published-examples |
@@ -457,7 +457,7 @@ A comparison counts only if the two values agree within about 10 % or within the
 | `/polarization/stokes` | definition | definition of the Stokes parameters | |
 | `/polarization/waveplate-order` | published calculation | Hecht, Table 8.1 (same crystal data) | polarization-uniaxial |
 | `/polarization/waveplate-thickness` | measurement | Bryan et al. 2010, sapphire plate, 3.05 mm | published-examples |
-| `/polarization/wire-grid` | not compared yet | Nanoscale Adv. 5, 633 (2023) measured gold strips at 3.5 µm, extinction ratio 90; 111 here. It is not counted, because this page has no substrate, and the paper finds that the substrate changes the ratio several times | |
+| `/polarization/wire-grid` | not compared yet | Nanoscale Adv. 5, 633 (2023) measured gold strips on sapphire at 3.5 µm, extinction ratio 90; 32 here with the nominal strip size. It is not counted, because the real strip size is not given: strips 20 nm wider and higher would give 90 | |
 
 ## free-space-comms
 
@@ -487,7 +487,7 @@ A comparison counts only if the two values agree within about 10 % or within the
 | `/free-space-comms/receiver-fov` | not compared yet | Giggenbach 2022 is the source of the formula; its Table 2 gives 50 nW and this page 3.1 nW: it takes the solid angle as 4π sin² of the full angle, this page as π sin² of the half angle, which is 16 times less. Leeb 1989, Appl. Opt. 28, 3443, was read: its sunlight per mode tests only the brightness of the Sun, which is compared on the background noise page. Cai et al. 2024, Optica 11, 647, was read: the brightness of the sky is not given in the paper | |
 | `/free-space-comms/scintillation` | published calculation | Rodenburg et al. 2014, log-amplitude variance 0.197 | published-examples |
 | `/free-space-comms/security` | not compared yet | Endo et al. 2016, Opt. Express 24, 8940, was read: the offset of the beam from the two receivers is not printed, and the beam spreads more than the diffraction limit used here. Lopez-Martinez et al. 2015, IEEE Photonics J. 7 (2), was read: the results are shown only as curves | |
-| `/free-space-comms/snow-attenuation` | not compared yet | Rahm et al. 2021, Opt. Eng. 60, 094102, measured visibility in dry snow: 1.35 km at 1.8 mm/h, the same here, but 1.8 km at 0.5 mm/h and 7.5 km here. It is not counted, because in light snow this page is 4 to 17 times too optimistic (see the note on the page) | |
+| `/free-space-comms/snow-attenuation` | not compared yet | Rahm et al. 2021, Opt. Eng. 60, 094102, measured visibility in dry snow from 0.15 to 2.44 mm/h; 0.46 to 2.8 times those values here. It is not counted, because snowfalls of the same rate differ that much | |
 | `/free-space-comms/wavelength-selection` | published calculation | Kim et al. 2001, Proc. SPIE 4214, 26, Table 4, loss at 1550 nm for eight visibilities; the ranking is not compared | published-examples |
 
 ## spatial-light-modulators
