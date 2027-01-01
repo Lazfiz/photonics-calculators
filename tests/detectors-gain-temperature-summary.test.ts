@@ -27,6 +27,29 @@ test("gainTemperatureSummary: APD gain diverges once V_br(T) falls to the bias",
   assert.equal(gainTemperatureSummary(apd, -20, 60).gainAtMin, Infinity);
 });
 
+test("gainTemperatureSummary: a second APD close to breakdown", () => {
+  // M_ref = 50 at 25 °C, V_br = 100 V, V = 97 V, γ = 0.5 V/K: n = ln(0.98)/ln(0.97) = 0.66327094; V_br(22 °C) = 98.5, V_br(45 °C) = 110.
+  const r = gainTemperatureSummary({ ...apd, gainRef: 50, tempRef: 25, breakdown: 100, margin: 3, vbrCoeff: 0.5 }, 22, 45);
+  assertRel(r.gainAtMin, 98.74936700684714, 1e-8, "M(22)");
+  assertRel(r.gainAtMax, 12.494601551062335, 1e-8, "M(45)");
+  assertRel(r.coeffPercent, -16.25013814058408, 1e-8, "coefficient");
+});
+
+test("gainTemperatureSummary: APD from the measured slope, hand-worked", () => {
+  // u/(1 − e^(−u)) = S·D with u = 1 and D = 50 V: S = 1/(50·(1 − 1/e)) = 3.1639534 %/V, s = 0.02 per V, K = 50·(e − 1).
+  const p = { ...apd, gainCurve: "slope" as const, gainRef: 50, tempRef: 20, breakdown: 400, margin: 50, vbrCoeff: 0.5, gainSlope: 100 / (50 * (1 - 1 / Math.E)) };
+  const r = gainTemperatureSummary(p, 0, 120);
+  // 0 °C: V_br − V = 40 V, M = 50(e − 1)/(e^0.8 − 1) = 70.10; 120 °C: 100 V, M = 50(e − 1)/(e² − 1) = 50/(e + 1) = 13.447.
+  assertRel(r.gainAtMin, (50 * (Math.E - 1)) / (Math.exp(0.8) - 1), 1e-12, "M(0)");
+  assertRel(r.gainAtMax, 50 / (Math.E + 1), 1e-12, "M(120)");
+  assertRel(r.coeffPercent, -3.1639534 * 0.5, 1e-7, "coefficient");
+  assertRel((r.gainAt(20.001) - r.gainAt(19.999)) / 0.002 / 50, r.coeffPercent / 100, 1e-6, "slope of M(T)");
+  assert.equal(r.gainAt(-80), Infinity);
+  assert.ok(Number.isNaN(r.exponent));
+  // A gain that diverges at V_br rises at least as 1/(V_br − V) = 2 %/V.
+  assert.ok(Number.isNaN(gainTemperatureSummary({ ...p, gainSlope: 2 }, 0, 120).gainAtMin));
+});
+
 test("gainTemperatureSummary: PMT M = M_ref·exp(β·ΔT), no APD outputs", () => {
   // 10·exp(−0.003·(0 − 22)) = 10.682267; 10·exp(−0.003·38) = 8.9225796
   const r = gainTemperatureSummary({ ...apd, detector: "pmt" }, 0, 60);

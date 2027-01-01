@@ -6,7 +6,7 @@ import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import { stokesWavelength } from "../../../physics/spectroscopy/raman";
 import {
-  sersEnhancement, silverPermittivity, silverSphereResonance, sphereFieldEnhancement,
+  poleAndEquator, sersEnhancement, silverSphereField, silverSpherePermittivity, silverSphereResonance,
 } from "../../../physics/spectroscopy/sers";
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
@@ -32,21 +32,20 @@ export default function SurfaceEnhancedRamanPage() {
 
   const lambdaL = laserNm * 1e-9;
   const lambdaR = stokesWavelength(lambdaL, shiftCm * perCm);
-  const epsL = silverPermittivity(lambdaL);
-  const epsR = silverPermittivity(lambdaR);
-  const field = sphereFieldEnhancement(epsL, epsM, a, d);
-  const ef = sersEnhancement(epsL, epsR, epsM, a, d);
-  const resonanceNm = silverSphereResonance(epsM) * 1e9;
+  const epsL = silverSpherePermittivity(lambdaL, a);
+  const epsR = silverSpherePermittivity(lambdaR, a);
+  const laserField = silverSphereField(lambdaL, epsM, a, d);
+  const field = poleAndEquator(laserField);
+  const ef = sersEnhancement(laserField, silverSphereField(lambdaR, epsM, a, d));
+  const resonanceNm = silverSphereResonance(epsM, a) * 1e9;
   const maxDeg = (ef.maxAngle * 180) / Math.PI;
   const maxWhere = !Number.isFinite(ef.max) ? "|E_L/E₀|² · |E_R/E₀|²"
-    : maxDeg < 1e-6 ? "At the pole (along the field)"
-    : Math.abs(maxDeg - 90) < 1e-6 ? `At the equator; ${sci(ef.pole)} at the pole`
+    : maxDeg < 0.5 ? "At the pole (along the field)"
+    : Math.abs(maxDeg - 90) < 0.5 ? `At the equator; ${sci(ef.pole)} at the pole`
     : `At ${fix(maxDeg, 1)}° from the field axis; ${sci(ef.pole)} at the pole`;
-  const sizeParameter = (2 * Math.PI * nm * a) / lambdaL;
-  const quasistaticOk = sizeParameter <= Math.PI / 10; // diameter ≤ λ/(10 n)
 
   const efAt = (lambda: number, dist: number) =>
-    sersEnhancement(silverPermittivity(lambda), silverPermittivity(stokesWavelength(lambda, shiftCm * perCm)), epsM, a, dist);
+    sersEnhancement(silverSphereField(lambda, epsM, a, dist), silverSphereField(stokesWavelength(lambda, shiftCm * perCm), epsM, a, dist));
   const round = (y: number) => Number(y.toPrecision(4));
   const wlMax = Math.max(900, laserNm + 50); // nm; extends past 900 so the laser marker stays on the curve
   const wls = Array.from({ length: 301 }, (_, i) => Number((300 + ((wlMax - 300) * i) / 300).toPrecision(6)));
@@ -80,24 +79,11 @@ export default function SurfaceEnhancedRamanPage() {
         <ResultCard label="Local intensity |E/E₀|² at λ_L" value={`${sci(field.pole)} (pole)`} subtext={`${sci(field.equator)} at the equator`} />
         <ResultCard label="Raman (Stokes) wavelength λ_R" value={`${fix(lambdaR * 1e9, 2)} nm`} />
         <ResultCard label="Silver ε at λ_L / λ_R" value={`${fix(epsL.re, 2)} + ${fix(epsL.im, 2)}i`} subtext={`${fix(epsR.re, 2)} + ${fix(epsR.im, 2)}i at λ_R (Yang et al. 2015)`} />
-        <ResultCard label="Dipole resonance (Re ε = −2ε_m)" value={`${fix(resonanceNm, 1)} nm`} subtext={`Quasistatic, in n_m = ${fix(nm, 2)}`} />
+        <ResultCard label="Dipole resonance" value={`${fix(resonanceNm, 1)} nm`} subtext={`Extinction peak in n_m = ${fix(nm, 2)}`} />
       </div>
-      {!quasistaticOk && (
-        <p className="mb-4 text-sm text-signal" role="status">
-          The diameter {fix(2 * radiusNm, 0)} nm exceeds λ/(10 n_m) = {fix(laserNm / (10 * nm), 0)} nm (size parameter{" "}
-          {fix(sizeParameter, 2)}). Retardation and radiation damping then red-shift, broaden and weaken the real
-          resonance, so these quasistatic values are too high near it; use Mie theory.
-        </p>
-      )}
-      {radiusNm < 5 && (
-        <div className="mb-4 rounded-lg border border-signal/50 bg-signal/10 p-4 text-sm text-legend">
-          Surface (Kreibig) damping broadens and weakens the resonance below about 10 nm diameter; the bulk ε used here
-          overestimates the enhancement factor for such a small sphere.
-        </div>
-      )}
       <p className="mb-8 text-sm text-legend-2">
-        The enhancement factor of an isolated sphere is set by silver&apos;s permittivity and the medium, not by the
-        radius in this quasistatic model: the radius only sets how fast the field decays away from the surface, as (a/(a + d))³ in the field.
+        Spheres of about 10 to 15 nm radius give the highest values. In smaller ones the electrons lose energy at the
+        surface, and larger ones radiate more of it away, which also moves the resonance to the red.
         Gaps between particles (hot spots) give far larger but very local enhancements, which this model does not cover.
       </p>
 
@@ -107,16 +93,16 @@ export default function SurfaceEnhancedRamanPage() {
       </div>
 
       <div className="bg-module rounded-lg p-4 mt-6 text-sm text-legend space-y-1">
-        <p className="font-mono text-legend">g = (ε − ε_m)/(ε + 2ε_m), s = (a/(a + d))³</p>
-        <p className="font-mono text-legend">|E/E₀|² = |1 + 2gs|² cos²θ + |1 − gs|² sin²θ</p>
+        <p className="font-mono text-legend">E_s = Σ Eₙ (i aₙ N⁽³⁾ₑ₁ₙ − bₙ M⁽³⁾ₒ₁ₙ), Eₙ = iⁿ(2n + 1)/(n(n + 1))</p>
+        <p className="font-mono text-legend">ε = ε_bulk + ω_p²/(ω² + iωγ) − ω_p²/(ω² + iω(γ + v_F/a))</p>
         <p className="font-mono text-legend">EF ≈ |E(λ_L)/E₀|² · |E(λ_R)/E₀|² (the |E|⁴ approximation)</p>
-        <p className="font-mono text-legend">⟨EF⟩ = A_L A_R/5 + 8 B_L B_R/15 + 2(A_L B_R + B_L A_R)/15, A = |1 + 2gs|², B = |1 − gs|²</p>
         <p>
-          A metal sphere much smaller than the wavelength acts as a dipole. Near the resonance, where Re ε = −2ε_m, the
-          field at its poles grows by about 6ε_m/Im ε, and the Raman signal of a molecule there grows by about the
-          square of the intensity enhancement, once at the laser and once at the Raman wavelength. Chemical (charge-transfer)
-          enhancement adds to this and is not modelled. Silver data: Yang et al. (2015), template-stripped
-          films; colloids and thin films are lossier, and spheres below about 10 nm add surface damping.
+          The field is the sum of the laser beam and the wave the sphere scatters (Mie theory). Near the resonance the
+          field grows most at the poles, along the laser polarization, and the Raman signal of a molecule there grows by
+          the intensity enhancement twice, once at the laser and once at the Raman wavelength. Chemical (charge-transfer)
+          enhancement adds to this and is not modelled. Silver data: Yang et al. (2015), template-stripped films, with the
+          extra damping v_F/a at the surface of the sphere. Real colloids are lossier: with the resonance width measured
+          on a silver sphere 31 nm across, the maximum is about three times lower than here.
         </p>
       </div>
     </>

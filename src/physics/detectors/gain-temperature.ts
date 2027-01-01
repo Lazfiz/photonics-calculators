@@ -1,13 +1,15 @@
 /**
- * Gain-temperature page summary: gain of an APD at fixed bias (Miller gain, V_br(T) = V_br,ref + γ·ΔT) or of a PMT
- * (M = M_ref·exp(β·ΔT)) over a temperature span. Volts, kelvin-sized temperature steps, temperatures in °C. The APD
- * physics is in `apd.ts` (Miller 1955; Crowell & Sze 1966); this module only dispatches and combines it.
+ * Gain-temperature page summary: gain of an APD at fixed bias (Miller's law, or the law fixed by a measured slope of the
+ * gain with bias; V_br(T) = V_br,ref + γ·ΔT in both) or of a PMT (M = M_ref·exp(β·ΔT)) over a temperature span. Volts,
+ * kelvin-sized temperature steps, temperatures in °C. The APD physics is in `apd.ts` (Miller 1955; McIntyre 1966;
+ * Crowell & Sze 1966); this module only dispatches and combines it.
  */
 
 import { T0_CELSIUS } from "../constants";
-import { driftExponent, gainAtTemperature, gainTemperatureCoefficient } from "./apd";
+import { driftExponent, gainAtTemperature, gainTemperatureCoefficient, slopeLawGainAtTemperature, slopeLawRate } from "./apd";
 
 export type GainTemperatureDetector = "apd" | "pmt";
+export type ApdGainCurve = "miller" | "slope";
 
 export interface GainTemperatureInput {
   detector: GainTemperatureDetector;
@@ -23,6 +25,10 @@ export interface GainTemperatureInput {
   vbrCoeff: number;
   /** PMT relative gain coefficient β, %/K. */
   pmtCoeff: number;
+  /** APD gain law: Miller's (default), or the one fixed by the measured slope of the gain. */
+  gainCurve?: ApdGainCurve;
+  /** Measured slope of the APD gain with bias at the reference point, %/V; used by the "slope" law. */
+  gainSlope?: number;
 }
 
 export interface GainTemperatureModel {
@@ -30,7 +36,7 @@ export interface GainTemperatureModel {
   gainAt(T: number): number;
   /** Relative gain coefficient (1/M)·dM/dT at the reference temperature, %/K. */
   coeffPercent: number;
-  /** Fitted Miller exponent (APD); NaN for a PMT. */
+  /** Fitted Miller exponent (APD with Miller's law); NaN otherwise. */
   exponent: number;
   /** Fixed APD bias V_br,ref − margin, V; NaN for a PMT. */
   bias: number;
@@ -41,13 +47,18 @@ export interface GainTemperatureModel {
 export function gainTemperatureModel(p: GainTemperatureInput): GainTemperatureModel {
   const apd = { gainRef: p.gainRef, breakdownRef: p.breakdown, marginRef: p.margin, breakdownCoeff: p.vbrCoeff };
   const isApd = p.detector === "apd";
+  const bySlope = isApd && p.gainCurve === "slope";
+  const gainSlope = (p.gainSlope ?? NaN) / 100;
+  const apdGain = (dT: number) => (bySlope ? slopeLawGainAtTemperature({ ...apd, gainSlope }, dT) : gainAtTemperature(apd, dT));
+  // In the slope law only V_br − V enters, so (1/M)·dM/dT = −slope·γ.
+  const apdCoeff = () => (bySlope ? (Number.isNaN(slopeLawRate(gainSlope, p.margin)) ? NaN : -gainSlope * p.vbrCoeff) : gainTemperatureCoefficient(apd));
   // V_br(T) reaches the bias V_br,ref − margin at ΔT = −margin/γ.
   const breakdownTemp = isApd && p.vbrCoeff > 0 ? p.tempRef - p.margin / p.vbrCoeff : NaN;
   return {
     // PMT: constant relative coefficient β (1/K), M = M_ref·exp(β·ΔT).
-    gainAt: (T) => (isApd ? gainAtTemperature(apd, T - p.tempRef) : p.gainRef * Math.exp((p.pmtCoeff / 100) * (T - p.tempRef))),
-    coeffPercent: isApd ? 100 * gainTemperatureCoefficient(apd) : p.pmtCoeff,
-    exponent: isApd ? driftExponent(apd) : NaN,
+    gainAt: (T) => (isApd ? apdGain(T - p.tempRef) : p.gainRef * Math.exp((p.pmtCoeff / 100) * (T - p.tempRef))),
+    coeffPercent: isApd ? 100 * apdCoeff() : p.pmtCoeff,
+    exponent: isApd && !bySlope ? driftExponent(apd) : NaN,
     bias: isApd ? p.breakdown - p.margin : NaN,
     breakdownTemp: breakdownTemp >= -T0_CELSIUS ? breakdownTemp : NaN,
   };

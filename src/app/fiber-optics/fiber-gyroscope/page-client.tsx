@@ -31,6 +31,10 @@ export default function FiberGyroscopePage() {
   const [sourceNoiseRaw, setSourceNoise] = useURLState("sourceNoise", "shot");
   const [sourceWidthRaw, setSourceWidth] = useURLState("sourceWidth", 40); // nm, FWHM
 
+  const [noiseLeftRaw, setNoiseLeft] = useURLState("sourceNoiseLeft", 1); // amplitude relative to √(1/Δν)
+  const [modulationRaw, setModulation] = useURLState("modulation", "square");
+  const [sineDepthRaw, setSineDepth] = useURLState("sineDepth", 2.7); // rad
+
   const D_mm = clamp(coilDiameterRaw, 1, 1000);
   const L = clamp(fiberLengthRaw, 1, 10000);
   const lambda_nm = clamp(wavelengthRaw, 400, 2000);
@@ -40,10 +44,13 @@ export default function FiberGyroscopePage() {
   const qe = clamp(qeRaw, 0.01, 1);
   const broadband = sourceNoiseRaw === "broadband";
   const width_nm = clamp(sourceWidthRaw, 1, 200);
+  const noiseLeft = clamp(noiseLeftRaw, 0.01, 10);
+  const sine = modulationRaw === "sine";
+  const depth = clamp(sineDepthRaw, 0.1, 3.8);
 
   const calc = useMemo(() => {
-    return gyroSummary(L, D_mm * 1e-3, lambda_nm * 1e-9, nG, P_mW * 1e-3, loss_dB, qe, broadband ? width_nm * 1e-9 : undefined);
-  }, [D_mm, L, lambda_nm, nG, P_mW, loss_dB, qe, broadband, width_nm]);
+    return gyroSummary(L, D_mm * 1e-3, lambda_nm * 1e-9, nG, P_mW * 1e-3, loss_dB, qe, broadband ? width_nm * 1e-9 : undefined, sine ? depth : undefined, noiseLeft);
+  }, [D_mm, L, lambda_nm, nG, P_mW, loss_dB, qe, broadband, width_nm, sine, depth, noiseLeft]);
 
   const chartData = useMemo(() => {
     // ARW against coil length at the same detected power (fibre loss lumped into the loss input).
@@ -72,7 +79,7 @@ export default function FiberGyroscopePage() {
         <ValidatedNumberInput label="Wavelength (nm)" value={wavelengthRaw} onChange={setWavelength} min={400} max={2000} />
         <ValidatedNumberInput label="Group Index n_g (transit time only)" value={groupIndexRaw} onChange={setGroupIndex} min={1} max={2} step="any" />
         <ValidatedNumberInput label="Source Power (mW)" value={sourcePowerRaw} onChange={setSourcePower} min={0.001} max={1000} step="any" />
-        <ValidatedNumberInput label="Loss, Source to Detector at Bias (dB)" value={lossesRaw} onChange={setLosses} min={0} max={60} step="any" />
+        <ValidatedNumberInput label="Loss, Source to Detector at ±π/2 Bias (dB)" value={lossesRaw} onChange={setLosses} min={0} max={60} step="any" />
         <ValidatedNumberInput label="Detector Quantum Efficiency" value={qeRaw} onChange={setQe} min={0.01} max={1} step="any" />
         <label className="space-y-1 text-sm text-legend">
           Noise Included
@@ -82,7 +89,20 @@ export default function FiberGyroscopePage() {
           </select>
         </label>
         {broadband && (
-          <ValidatedNumberInput label="Source Spectral Width, FWHM (nm)" value={sourceWidthRaw} onChange={setSourceWidth} min={1} max={200} step="any" />
+          <>
+            <ValidatedNumberInput label="Source Spectral Width, FWHM (nm)" value={sourceWidthRaw} onChange={setSourceWidth} min={1} max={200} step="any" />
+            <ValidatedNumberInput label="Source Noise Amplitude / √(1/Δν)" value={noiseLeftRaw} onChange={setNoiseLeft} min={0.01} max={10} step="any" />
+          </>
+        )}
+        <label className="space-y-1 text-sm text-legend">
+          Phase Modulation
+          <select value={sine ? "sine" : "square"} onChange={(e) => setModulation(e.target.value)} className="w-full rounded bg-raised border border-legend-3/35 px-3 py-2 text-legend">
+            <option value="square">Square wave, ±π/2</option>
+            <option value="sine">Sine wave</option>
+          </select>
+        </label>
+        {sine && (
+          <ValidatedNumberInput label="Modulation Depth (rad)" value={sineDepthRaw} onChange={setSineDepth} min={0.1} max={3.8} step="any" />
         )}
       </div>
 
@@ -103,6 +123,7 @@ export default function FiberGyroscopePage() {
           <p>Sagnac phase: Δφ = S·Ω, S = 2πLD/(λc) (no dependence on the fibre index)</p>
           <p>Shot noise at ±π/2 bias: σ_φ = √(2hν/(η·P_d)) rad/√Hz, P_d = P_source·10^(−loss/10)</p>
           <p>Broadband source: adds √(1/Δν) rad/√Hz in quadrature, Δν = cΔλ/λ²</p>
+          <p>Sine modulation of depth φ: shot noise × √((1 + J₀(φ) − J₂(φ))/2)/J₁(φ), source noise × √(¾ + J₀(φ) − J₂(φ) + (J₀(2φ) − J₂(2φ))/4)/J₁(φ)</p>
           <p>Rate noise (one-sided ASD): σ_Ω = σ_φ/S</p>
           <p>ARW (Allan, σ²(τ) = N²/τ): N [°/√h] = σ_Ω [(°/h)/√Hz] / (60·√2) (IEEE Std 952)</p>
           <p>Transit time τ = n_g·L/c; proper frequency f_p = 1/(2τ)</p>
@@ -116,7 +137,8 @@ export default function FiberGyroscopePage() {
           A broadband source adds intensity noise that more power does not reduce, and it is often the larger term. With 5 km of
           fibre and a source of 37.9 nm, two gyroscopes had 12 and 22 times the shot noise, but 1.5 and 5.2 times the noise with the
           source included (Jaroszewicz et al. 2019). A source can also be quieter than 1/Δν: after a saturated optical amplifier,
-          15 % of this noise amplitude was left (Miranda et al. 2023). Not included: thermal noise of the fibre, electronics,
+          15 % of this noise amplitude was left (Miranda et al. 2023); enter 0.15 as the noise amplitude for such a source. With a sine
+          modulation both noise terms are lowest at a depth of 2.70 rad. Not included: thermal noise of the fibre, electronics,
           backscatter and drift.
         </p>
       </div>

@@ -7,7 +7,7 @@ const LEFEVRE = "Lefèvre H. C. (2014). The Fiber-Optic Gyroscope, 2nd ed., Arte
   "IEEE Std 952-1997 (Allan-variance angle random walk, σ²(τ) = N²/τ); Earth rate: IERS Conventions 2010, ω = 7.292115e-5 rad/s";
 
 const MIRANDA = "Miranda M., Takei N., Miyazawa Y., Kozuma M. (2023). Multi-harmonic modulation in a fiber-optic gyroscope. " +
-  "Sensors 23, 4442, doi:10.3390/s23094442 (eq. 13a: relative intensity noise 1/Δν of a broadband source)";
+  "Sensors 23, 4442, doi:10.3390/s23094442 (eqs. 13 and 15: relative intensity noise 1/Δν of a broadband source, sine modulation)";
 
 export default defineSchema({
   href: "/fiber-optics/fiber-gyroscope",
@@ -21,6 +21,15 @@ export default defineSchema({
       ],
       default: "shot",
     },
+    {
+      key: "modulation",
+      label: "Phase modulation",
+      options: [
+        { value: "square", label: "Square wave, ±π/2" },
+        { value: "sine", label: "Sine wave" },
+      ],
+      default: "square",
+    },
   ],
   inputs: [
     { key: "coilDiameter", label: "Coil diameter", unit: "mm", toSI: 1e-3, siUnit: "m", default: 100, min: 1, max: 1000 },
@@ -28,9 +37,11 @@ export default defineSchema({
     { key: "wavelength", label: "Wavelength", unit: "nm", toSI: 1e-9, siUnit: "m", default: 1550, min: 400, max: 2000 },
     { key: "n_g", label: "Group index n_g (transit time only)", unit: "", toSI: 1, siUnit: "", default: 1.4682, min: 1, max: 2 },
     { key: "sourcePower", label: "Source power", unit: "mW", toSI: 1e-3, siUnit: "W", default: 10, min: 0.001, max: 1000 },
-    { key: "losses", label: "Loss, source to detector at the bias point", unit: "dB", toSI: 1, siUnit: "dB", default: 10, min: 0, max: 60 },
+    { key: "losses", label: "Loss, source to detector at the ±π/2 bias", unit: "dB", toSI: 1, siUnit: "dB", default: 10, min: 0, max: 60 },
     { key: "qe", label: "Detector quantum efficiency", unit: "", toSI: 1, siUnit: "", default: 1, min: 0.01, max: 1 },
     { key: "sourceWidth", label: "Source spectral width, FWHM (broadband source only)", unit: "nm", toSI: 1e-9, siUnit: "m", default: 40, min: 1, max: 200 },
+    { key: "sourceNoiseLeft", label: "Source noise amplitude relative to √(1/Δν) (broadband source only)", unit: "", toSI: 1, siUnit: "", default: 1, min: 0.01, max: 10 },
+    { key: "sineDepth", label: "Modulation depth (sine wave only)", unit: "rad", toSI: 1, siUnit: "rad", default: 2.7, min: 0.1, max: 3.8 },
   ],
   outputs: [
     { key: "scaleFactor", label: "Scale factor S = Δφ/Ω", unit: "s", toSI: 1, siUnit: "s" },
@@ -39,14 +50,15 @@ export default defineSchema({
     { key: "phaseEarth", label: "Earth-rate Sagnac phase (axis at the pole)", unit: "rad", toSI: 1, siUnit: "rad" },
     { key: "phaseNoise", label: "Phase noise σ_φ", unit: "nrad/√Hz", toSI: 1e-9, siUnit: "rad/√Hz" },
     { key: "sourcePhaseNoise", label: "Part of σ_φ from the source intensity noise", unit: "nrad/√Hz", toSI: 1e-9, siUnit: "rad/√Hz" },
-    { key: "detectedPower", label: "Detected power P_d", unit: "mW", toSI: 1e-3, siUnit: "W" },
+    { key: "detectedPower", label: "Detected power P_d at the ±π/2 bias", unit: "mW", toSI: 1e-3, siUnit: "W" },
     { key: "transitTime", label: "Transit time n_g L/c", unit: "µs", toSI: 1e-6, siUnit: "s" },
     { key: "properFrequency", label: "Proper frequency 1/(2τ)", unit: "kHz", toSI: 1e3, siUnit: "Hz" },
     { key: "maxRate", label: "Rate at which the Sagnac phase reaches π/2", unit: "°/s", toSI: Math.PI / 180, siUnit: "rad/s" },
     { key: "turns", label: "Turns L/(πD)", unit: "", toSI: 1, siUnit: "" },
   ],
-  compute({ sourceNoise, coilDiameter, fiberLength, wavelength, n_g, sourcePower, losses, qe, sourceWidth }) {
-    const r = gyroSummary(fiberLength, coilDiameter, wavelength, n_g, sourcePower, losses, qe, sourceNoise === "broadband" ? sourceWidth : undefined);
+  compute({ sourceNoise, coilDiameter, fiberLength, wavelength, n_g, sourcePower, losses, qe, sourceWidth, modulation, sourceNoiseLeft, sineDepth }) {
+    const r = gyroSummary(fiberLength, coilDiameter, wavelength, n_g, sourcePower, losses, qe, sourceNoise === "broadband" ? sourceWidth : undefined,
+      modulation === "sine" ? sineDepth : undefined, sourceNoiseLeft);
     return {
       values: {
         scaleFactor: r.S,

@@ -97,6 +97,42 @@ export function gainTemperatureCoefficient(p: GainDriftInput): number {
   return (-n * (p.gainRef - 1) * p.breakdownCoeff) / p.breakdownRef;
 }
 
+export interface SlopeDriftInput extends GainDriftInput {
+  /** Measured slope of the gain with bias at the operating point, (1/M)·dM/dV, 1/V. */
+  gainSlope: number;
+}
+
+/**
+ * Rate s (1/V) of the gain law M = K/{exp[s·(V_br − V)] − 1}. This is McIntyre's gain of a multiplication layer
+ * (IEEE Trans. Electron Devices ED-13, 164 (1966)) with an ionisation integral that is linear in the bias; it is model (2)
+ * of A. Alimenti et al., Sensors 24, 8016 (2024), doi:10.3390/s24248016, Fig. 11. The gain and its slope at the
+ * operating point fix K and s: with u = s·(V_br − V), u/(1 − e^(−u)) = slope·(V_br − V). A solution needs
+ * slope·(V_br − V) > 1, otherwise NaN.
+ */
+export function slopeLawRate(gainSlope: number, margin: number): number {
+  const x = gainSlope * margin;
+  if (!(margin > 0) || !(x > 1) || !Number.isFinite(x)) return NaN;
+  let lo = x - 1, hi = x;
+  for (let i = 0; i < 100 && hi > lo; i++) {
+    const u = (lo + hi) / 2;
+    if (u / -Math.expm1(-u) < x) lo = u;
+    else hi = u;
+    if (hi - lo <= 1e-15 * hi) break;
+  }
+  return (lo + hi) / 2 / margin;
+}
+
+/** Gain at fixed bias after a temperature change ΔT (K) in the law of `slopeLawRate`; V_br shifts by γ·ΔT. */
+export function slopeLawGainAtTemperature(p: SlopeDriftInput, deltaT: number): number {
+  const s = slopeLawRate(p.gainSlope, p.marginRef);
+  if (Number.isNaN(s) || !(p.gainRef > 1) || !Number.isFinite(deltaT) || !Number.isFinite(p.breakdownCoeff)) return NaN;
+  const margin = p.marginRef + p.breakdownCoeff * deltaT;
+  if (margin <= 0) return Infinity;
+  // K/(e^w − 1) with K = M_ref·(e^u − 1), written so that neither exponential can overflow.
+  const u = s * p.marginRef, w = s * margin;
+  return (p.gainRef * Math.exp(u - w) * Math.expm1(-u)) / Math.expm1(-w);
+}
+
 export interface ApdReceiverInput {
   /** Primary (unmultiplied) photocurrent I_p, A. */
   photocurrent: number;

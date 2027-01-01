@@ -1,11 +1,9 @@
 /**
  * Headline numbers of the macrobending-loss page, in SI: kept out of macro-bending-loss.ts, whose exports every page
- * that imports that module ships. Model tier: textbook approximation (see macro-bending-loss.ts).
+ * that imports that module ships. Model tier: numerical mode of the bent fibre (see bent-fiber-mode.ts).
  */
-import {
-  DB_PER_E_FOLD, bendLossCoefficient, bendLossPerTurnDb, elastoOpticBendRadius, lp01Mode, lp11CutoffWavelength,
-  modeFieldRadius, vNumber, type StepIndexFiber,
-} from "./macro-bending-loss";
+import { bendLossPerTurnDb } from "./bent-fiber-mode";
+import { lp01Mode, lp11CutoffWavelength, modeFieldRadius, vNumber, type StepIndexFiber } from "./macro-bending-loss";
 import { claddingIndex } from "./step-index-modes";
 
 export interface MacroBendSummary {
@@ -34,7 +32,7 @@ export function macroBendSummary(f: StepIndexFiber, lambda: number, R: number, n
     n2: claddingIndex(f),
     perTurn,
     total: perTurn * numBends,
-    dBPerMetre: DB_PER_E_FOLD * bendLossCoefficient(f, lambda, elastoOptic ? elastoOpticBendRadius(R, f.n1) : R, mode),
+    dBPerMetre: perTurn / (2 * Math.PI * R),
     mfd: 2 * modeFieldRadius(f, lambda),
     cutoff: lp11CutoffWavelength(f),
   };

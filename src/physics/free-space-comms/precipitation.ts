@@ -22,6 +22,13 @@
  * The older Carbonneau law, γ = 1.076 R^0.67 dB/km (France; as tabulated in H. Kaushal, G. Kaddoum, arXiv:1506.04836
  * (2015), Table IV), gives 9.30 dB/km at 25 mm/h, near the µ = −1 row (9.37).
  *
+ * Dry snow: 2D-video-disdrometer measurements in Oklahoma (P. Bukovčić, A. V. Ryzhkov, J. T. Carlin, J. Atmos. Oceanic
+ * Technol. 38, 805–822 (2021), Fig. 2a): visibility at the 2 % contrast threshold V = 1.2 S^−0.915 km, S in mm/h of
+ * melted water. With the extinction σ = 3.912/V this is
+ *   γ_snow = (10/ln 10)(3.912/1.2) S^0.915 = 14.16 S^0.915  dB/km
+ * from 0.05 to about 8 mm/h. Seven of the nine older visibility laws drawn in the same figure lie close to it. The flakes
+ * are far larger than the wavelength (extinction = twice their shadow area), so the law has no wavelength term.
+ *
  * Snow (empirical, TU Graz group; M. S. Awan, PhD thesis, TU Graz (2010), eq. (3.29), citing M. S. Awan et al., WOCN
  * 2009, doi:10.1109/WOCN.2009.5010571; first printed in S. Sheikh Muhammad, P. Köhldorfer, E. Leitgeb, ICTON 2005,
  * eqs. (6)–(8), doi:10.1109/ICTON.2005.1505832, "S is the snow rate in [mm/h]", with no source given; reproduced, rounded,
@@ -34,7 +41,11 @@
  * fits better than snow depth: 5 mm/h of dry snow gives 51 dB/km, the extinction of a 0.33 km visibility (3.912/V),
  * i.e. heavy snow, whereas 5 mm/h of snow depth (≈ 0.5 mm/h of water) is light snow.
  * The λ term changes a by under 3 % from 780 to 1600 nm.
+ * Its dry law is kept only to reproduce link papers: in light snow it is far too low (a 73 km visibility at 0.1 mm/h,
+ * against 10 km from the disdrometer law). The wet law is the only one we have for wet snow.
  */
+
+import { DB_PER_E_FOLD, KOSCHMIEDER } from "./atmospheric-attenuation";
 
 /** 1 mm/h of rain or water-equivalent snow, in m/s. */
 export const MM_PER_HOUR = 1e-3 / 3600;
@@ -121,12 +132,18 @@ export function rainPathAttenuation(rate: number, length: number, mu: RainShape 
   return { specific, reduction, reduced, gainFit, gain, attenuation };
 }
 
-export type SnowType = "dry" | "wet";
+/** Dry snow after Bukovčić et al. (2021), wet snow after the TU Graz law, and that group's own dry-snow law. */
+export type SnowType = "dry" | "wet" | "dry-graz";
+
+/** Bukovčić et al. (2021), Fig. 2a: daytime visibility (2 % contrast) at 1 mm/h, km, and minus the exponent of S. */
+export const DRY_SNOW_VISIBILITY = 1.2;
+export const DRY_SNOW_EXPONENT = 0.915;
 
 /** Snow power-law coefficients a (dB/km per (mm/h)^b) and b at wavelength λ (m). */
 export function snowPowerLaw(lambda: number, type: SnowType): { a: number; b: number } {
   const nm = lambda * 1e9;
-  return type === "dry" ? { a: 5.42e-5 * nm + 5.4958776, b: 1.38 } : { a: 1.023e-4 * nm + 3.7855466, b: 0.72 };
+  if (type === "dry") return { a: (DB_PER_E_FOLD * KOSCHMIEDER) / DRY_SNOW_VISIBILITY, b: DRY_SNOW_EXPONENT };
+  return type === "dry-graz" ? { a: 5.42e-5 * nm + 5.4958776, b: 1.38 } : { a: 1.023e-4 * nm + 3.7855466, b: 0.72 };
 }
 
 /** Specific snow attenuation γ_snow, dB/m, for water-equivalent rate S (m/s) at λ (m). NaN for S < 0 or λ ≤ 0. */

@@ -1,8 +1,8 @@
 /**
  * Spectral resolution of grating, prism and Fabry-Pérot spectrometers. SI units in and out: wavelengths, slit and
  * beam widths, groove spacings and focal lengths in m, angles in rad, angular dispersion in rad/m. Model tier:
- * textbook approximation (the slit and diffraction limits are computed separately and the resolution is taken as
- * the larger of the two; aberrations and detector pixels are not modelled).
+ * textbook approximation (the slit, diffraction and pixel limits are computed separately and the resolution is taken
+ * as the largest; aberrations are not modelled).
  *
  * Grating equation mλ = d(sin α + sin β), α the incidence and β the diffraction angle from the grating normal,
  * both positive on the same side. Angular dispersion dβ/dλ = m/(d cos β); on a focal plane normal to the
@@ -12,6 +12,10 @@
  * illuminated width W (N = W/d grooves) limits the resolving power to R = λ/δλ = mN (Rayleigh criterion). Order m
  * and order m + 1 overlap unless the band stays below λ_min (m + 1)/m (free spectral range λ_min/m).
  * C. Palmer, E. Loewen, Diffraction Grating Handbook, 6th ed. (Newport, 2005), ch. 2.
+ *
+ * Array detector: a line has to cover several pixels to be measured, so δλ_pix = N_pix · p · dλ/dx for pixels of width p.
+ * Below about two pixels per FWHM the result depends on where the line falls on the pixels (J. G. Robertson, Publ. Astron.
+ * Soc. Aust. 34, e035 (2017), arXiv:1707.06455); instruments are often designed for three.
  *
  * Blaze: a facet tilted by the blaze angle φ reflects specularly into β = 2φ − α, so order m is blazed at
  * λ_b = d[sin α + sin(2φ − α)]/m, which in Littrow is 2d sin φ/m. Scalar efficiency envelope of a reflective
@@ -253,6 +257,8 @@ export interface ResolutionResult {
   res: number;
   slit: number;
   diff: number;
+  /** Width of the smallest number of pixels a line must cover, m (0 without pixels). */
+  pixel: number;
   /** Grating diffraction angle β, rad (NaN for other modes). */
   beta: number;
   /** Reciprocal linear dispersion, m/m. */
@@ -275,26 +281,31 @@ export interface ResolutionInputs {
   beamWidth: number;
   fsr: number;
   finesse: number;
+  /** Width of a detector pixel along the spectrum, m; 0 or omitted for an exit slit or no detector. */
+  pixelWidth?: number;
+  /** Pixels that the FWHM of a line must cover. */
+  pixelsPerLine?: number;
 }
 
 /** Resolution of a grating ("grating"), prism ("prism") or Fabry-Pérot ("fabry-perot") spectrometer (the page's dispatch). */
 export function spectralResolutionByMode(p: ResolutionInputs): ResolutionResult {
   if (p.mode === "fabry-perot") {
-    return { kind: "fp", res: fabryPerotResolution(p.fsr, p.finesse), slit: NaN, diff: NaN, beta: NaN, recipLinear: NaN, maxOrder: NaN };
+    return { kind: "fp", res: fabryPerotResolution(p.fsr, p.finesse), slit: NaN, diff: NaN, pixel: NaN, beta: NaN, recipLinear: NaN, maxOrder: NaN };
   }
+  const pixels = (p.pixelWidth ?? 0) * (p.pixelsPerLine ?? 3);
   if (p.mode === "prism") {
     const slit = slitBandpass(p.slitWidth, p.focalLength, p.angularDispersion);
     const diff = diffractionLimit(p.lambda, p.beamWidth, p.angularDispersion);
-    return {
-      kind: "dispersive", res: Math.max(slit, diff), slit, diff, beta: NaN,
-      recipLinear: 1 / (p.focalLength * p.angularDispersion), maxOrder: NaN,
-    };
+    const recipLinear = 1 / (p.focalLength * p.angularDispersion);
+    const pixel = pixels * recipLinear;
+    return { kind: "dispersive", res: Math.max(slit, diff, pixel), slit, diff, pixel, beta: NaN, recipLinear, maxOrder: NaN };
   }
   const beta = gratingDiffractionAngle(p.lambda, p.grooveSpacing, p.order, p.incidence);
   const maxOrder = gratingMaxOrder(p.lambda, p.grooveSpacing, p.incidence);
-  if (!Number.isFinite(beta)) return { kind: "unreachable", res: NaN, slit: NaN, diff: NaN, beta, recipLinear: NaN, maxOrder };
+  if (!Number.isFinite(beta)) return { kind: "unreachable", res: NaN, slit: NaN, diff: NaN, pixel: NaN, beta, recipLinear: NaN, maxOrder };
   const slit = gratingSlitBandpass(p.slitWidth, p.grooveSpacing, p.order, p.incidence, p.focalLength);
   const diff = gratingDiffractionLimit(p.lambda, p.order, p.gratingWidth, p.grooveSpacing);
   const recipLinear = 1 / (p.focalLength * gratingAngularDispersion(p.grooveSpacing, p.order, beta));
-  return { kind: "dispersive", res: Math.max(slit, diff), slit, diff, beta, recipLinear, maxOrder };
+  const pixel = pixels * recipLinear;
+  return { kind: "dispersive", res: Math.max(slit, diff, pixel), slit, diff, pixel, beta, recipLinear, maxOrder };
 }

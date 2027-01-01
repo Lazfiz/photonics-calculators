@@ -4,15 +4,16 @@ import ChartPanel from "../../../components/chart-panel";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import {
-  combinerEtendueRatio, hexBundleDiameter, taperedPumpNA,
+  combinerEtendueRatio, taperedPumpNA,
 } from "../../../physics/fiber-optics/fiber-bundle";
-import { pumpCombinerSummary } from "../../../physics/fiber-optics/pump-combiner";
+import { combinerBundleDiameter, pumpCombinerSummary, type CombinerBundle } from "../../../physics/fiber-optics/pump-combiner";
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(Math.max(x, lo), hi);
 
 export default function PumpCombinerCalculator() {
   const [portsRaw, setNumPumpPorts] = useURLState("numPumpPorts", 6);
   const [signalPortRaw, setSignalPort] = useURLState("signalPort", "yes");
+  const [bundleRaw, setBundle] = useURLState("bundleShape", "fused");
   const [powerRaw, setPumpPowerPerPort] = useURLState("pumpPowerPerPort", 30); // W
   const [effRaw, setCombinerEfficiency] = useURLState("combinerEfficiency", 98); // %
   const [signalILRaw, setSignalInsertionLoss] = useURLState("signalInsertionLoss", 0.1); // dB
@@ -24,6 +25,7 @@ export default function PumpCombinerCalculator() {
 
   const N = Math.round(clamp(portsRaw, 1, 100));
   const signalPort = signalPortRaw !== "no";
+  const bundle: CombinerBundle = bundleRaw === "rings" ? "rings" : "fused";
   const P = clamp(powerRaw, 0, 10000);
   const eta = clamp(effRaw, 0, 100) / 100;
   const signalIL = clamp(signalILRaw, 0, 20);
@@ -34,14 +36,14 @@ export default function PumpCombinerCalculator() {
   const outNA = clamp(outNARaw, 0.01, 1);
 
   const calc = pumpCombinerSummary({
-    ports: N, signalPort, power: P, efficiency: eta, signalLossDb: signalIL,
+    bundle, ports: N, signalPort, power: P, efficiency: eta, signalLossDb: signalIL,
     pumpCore: pumpCore_um * 1e-6, pumpClad: pumpClad_um * 1e-6, pumpNA, outDia: outDia_um * 1e-6, outNA,
   });
 
   const chartData = (() => {
     const ports = Array.from({ length: Math.max(36, N + 5) }, (_, i) => i + 1);
     const out = outDia_um * 1e-6;
-    const taper = ports.map(n => Math.min(1, taperedPumpNA(pumpNA, hexBundleDiameter(n + (signalPort ? 1 : 0), pumpClad_um * 1e-6), out)));
+    const taper = ports.map(n => Math.min(1, taperedPumpNA(pumpNA, combinerBundleDiameter(n + (signalPort ? 1 : 0), pumpClad_um * 1e-6, bundle), out)));
     // NA the output guide needs if only the pump étendue counts: NA_out·√U.
     const ideal = ports.map(n => outNA * Math.sqrt(combinerEtendueRatio(n, pumpCore_um * 1e-6, pumpNA, out, outNA)));
     return [
@@ -65,6 +67,14 @@ export default function PumpCombinerCalculator() {
                 className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
                 <option value="yes">Yes, (N+1)×1</option>
                 <option value="no">No, N×1</option>
+              </select>
+            </label>
+            <label className="block rounded-lg border border-seam bg-module p-4 col-span-2">
+              <span className="text-sm text-legend">Bundle</span>
+              <select value={bundle} onChange={e => setBundle(e.target.value)}
+                className="mt-3 w-full bg-chassis border border-legend-3/35 rounded px-3 py-2 text-legend">
+                <option value="fused">Fused into a round rod</option>
+                <option value="rings">Touching fibres, full hexagonal rings</option>
               </select>
             </label>
             <ValidatedNumberInput label="Pump Power per Port (W)" value={powerRaw} onChange={setPumpPowerPerPort} min={0} max={10000} step="any" />
@@ -98,13 +108,13 @@ export default function PumpCombinerCalculator() {
             <h3 className="text-sm font-medium text-legend-2 mb-2">Formulas</h3>
             <p className="font-mono text-sm">P_out = N·P_port·η</p>
             <p className="font-mono text-sm mt-1">Étendue: N·(d_p·NA_p)² ≤ (D_out·NA_out)²</p>
-            <p className="font-mono text-sm mt-1">Hex bundle Ø = (2n + 1)·d_clad; taper ratio TR = max(1, Ø/D_out)</p>
+            <p className="font-mono text-sm mt-1">Bundle Ø = {bundle === "fused" ? "d_clad·√N_fibres" : "(2n + 1)·d_clad"}; taper ratio TR = max(1, Ø/D_out)</p>
             <p className="font-mono text-sm mt-1">NA after taper = NA_p·TR ≤ NA_out</p>
             <p className="text-xs text-legend-2 mt-2">
-              The taper test includes the cladding and packing gaps, so it is stricter than the étendue bound.
+              The taper test includes the cladding, and for touching fibres the gaps, so it is stricter than the étendue bound.
               The signal fibre is taken with the pump cladding Ø.
-              The bundle diameter (2n + 1)·d assumes full hexagonal rings around a centre fibre, so for 2–4 fibres without
-              a centre fibre it overstates the bundle (N = 2: 3d vs 2d) and the taper NA, which errs on the safe side.
+              A fused bundle keeps its glass area and loses the gaps. Touching fibres are measured across full hexagonal rings
+              around a centre fibre, which is too wide for 2 to 4 fibres without one (N = 2: 3d instead of 2d).
             </p>
           </div>
         </div>

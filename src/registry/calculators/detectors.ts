@@ -170,7 +170,7 @@ export const detectors: CalculatorEntry[] = [
         citation: "PerkinElmer Optoelectronics (2001). Channel Photomultipliers C900, C1300 and C1900 series, data sheet DS-291 Rev A. Gain above 10⁸ at 3000 V, bialkali dark count rate about 10 cps, saturated single-photoelectron peak above a gain of 10⁷.",
       },
       {
-        citation: "Wiza J. L. (1979). Microchannel plate detectors. Nucl. Instrum. Methods 162, 587–601, eq. (1)–(4) and §2.2. Schagen's channel-gain model (eq. 1) with A ≈ 0.2 and V₀ ≈ 1 eV, exponential pulse heights below saturation, saturated gain proportional to the channel diameter (10⁸ for 1 mm).",
+        citation: "Wiza J. L. (1979). Microchannel plate detectors. Nucl. Instrum. Methods 162, 587–601, §2.2. Exponential pulse heights below saturation, saturated gain proportional to the channel diameter (10⁸ for 1 mm).",
         url: "https://doi.org/10.1016/0029-554X(79)90734-1",
       },
       {
@@ -184,7 +184,7 @@ export const detectors: CalculatorEntry[] = [
     title: "Cooling Benefit Calculator",
     description: "Dark current reduction and SNR improvement from thermoelectric (TEC) or cryogenic cooling.",
     tier: "textbook",
-    modelNote: "Si dark current scales as depletion generation (∝ n_i), InGaAs as diffusion (∝ n_i²), with a fixed band gap or E_g(T): Varshni for Si, Vurgaftman's In₀.₅₃Ga₀.₄₇As gap for InGaAs. The temperature-dependent gap raises the 25 → −40 °C reduction from ×630 to ×950 for Si and from ×7158 (fixed 0.75 eV) to ×1.90e4 for InGaAs; E_g(T) is the default, and a fixed gap fits it best at the 0 K value (≈ 1.20 eV for Si). One mechanism per material: a generation part of the InGaAs current would fall only as n_i, so its reduction is an upper bound. Surface leakage and tunnelling are left out. A real sensor can gain less from cooling: one silicon sensor fell 84 times from 240 to 200 K, against 414 times here (Greffe et al. 2021).",
+    modelNote: "Si dark current scales as depletion generation (∝ n_i), InGaAs as diffusion (∝ n_i²), with a fixed band gap or E_g(T): Varshni for Si, Vurgaftman's In₀.₅₃Ga₀.₄₇As gap for InGaAs. The temperature-dependent gap raises the 25 → −40 °C reduction from ×630 to ×950 for Si and from ×7158 (fixed 0.75 eV) to ×1.90e4 for InGaAs; E_g(T) is the default, and a fixed gap fits it best at the 0 K value (≈ 1.20 eV for Si). One mechanism per material: a generation part of the InGaAs current would fall only as n_i, so its reduction is an upper bound. Surface leakage and tunnelling are left out. From 230 to 300 K the silicon model stays within 13 % of the data-sheet law of a non-inverted CCD. An inverted CCD gains more from cooling, and one CMOS sensor gained less: 84 times from 240 to 200 K, against 414 times here (Greffe et al. 2021). For such sensors the activation energy can be entered, I ∝ T³·exp(−E_a/k_BT).",
     references: [
       {
         citation: "Sze S. M., Ng K. K. (2007). Physics of Semiconductor Devices, 3rd ed. Wiley. n_i(T), generation (∝ n_i) and diffusion (∝ n_i²) currents.",
@@ -201,6 +201,10 @@ export const detectors: CalculatorEntry[] = [
       {
         citation: "Greffe T. et al. (2021). Characterization of low light performance of a CMOS sensor for ultraviolet astronomical applications. arXiv:2112.01691. Fig. 11: measured dark current of a silicon CMOS sensor, 140–240 K; it falls more slowly than the model.",
         url: "https://arxiv.org/abs/2112.01691",
+      },
+      {
+        citation: "Teledyne e2v (2024). CCD42-40 BSI data sheet 1B300000-A1A, version 1, p. 2, note 2. Typical dark signal between 230 and 300 K: 122·T³·exp(−6400/T) of the 293 K value (non-inverted), 1.14e6·T³·exp(−9080/T) (inverted).",
+        url: "https://www.ucolick.org/~sla/fits/mosaic/panes/CCD42-40BSIDatasheetv1.pdf",
       },
     ],
   },
@@ -230,7 +234,7 @@ export const detectors: CalculatorEntry[] = [
     title: "Dark Current vs Temperature",
     description: "Silicon detector dark current — exponential doubling model. I_dark(T) = I₀ · 2^((T−T₀)/T_d).",
     tier: "textbook",
-    modelNote: "Empirical doubling law about 25 °C with dark shot noise √(D·t) against a fixed read noise. It is the local form of the n_i scaling: for Si at 25 °C that gives T_d ≈ 8.3 K (generation) or 4.2 K (diffusion), and a single T_d drifts away from it over a wide range. Real sensors can change more slowly: one CMOS sensor doubled every 12.4 K between 0 and 50 °C.",
+    modelNote: "Empirical doubling law about 25 °C with dark shot noise √(D·t) against a fixed read noise. It is the local form of the n_i scaling: for Si at 25 °C that gives T_d ≈ 8.3 K (generation) or 4.2 K (diffusion), and a single T_d drifts away from it over a wide range. A CCD data sheet gives 8.4 K (non-inverted) and 6.2 K (inverted) at 25 °C. Some sensors change more slowly: one CMOS sensor doubled every 12.4 K between 0 and 50 °C.",
     references: [
       {
         citation: "Janesick J. R. (2001). Scientific Charge-Coupled Devices. SPIE Press. Dark current temperature dependence and dark shot noise.",
@@ -239,6 +243,10 @@ export const detectors: CalculatorEntry[] = [
       {
         citation: "Varshni Y. P. (1967). Temperature dependence of the energy gap in semiconductors. Physica 34, 149–154. Si E_g(T) used for the equivalent doubling temperature.",
         url: "https://doi.org/10.1016/0031-8914(67)90062-6",
+      },
+      {
+        citation: "Teledyne e2v (2024). CCD42-40 BSI data sheet 1B300000-A1A, version 1, p. 2, note 2. Typical dark signal between 230 and 300 K: 122·T³·exp(−6400/T) of the 293 K value (non-inverted), which doubles every 8.4 K at 25 °C; 1.14e6·T³·exp(−9080/T) (inverted), every 6.2 K.",
+        url: "https://www.ucolick.org/~sla/fits/mosaic/panes/CCD42-40BSIDatasheetv1.pdf",
       },
     ],
   },
@@ -385,8 +393,20 @@ export const detectors: CalculatorEntry[] = [
     title: "Gain vs Temperature",
     description: "APD gain drift at fixed bias from the breakdown-voltage temperature coefficient, and PMT gain drift.",
     tier: "textbook",
-    modelNote: "APD at fixed bias: Miller's law with n fitted through the entered operating point and a breakdown voltage linear in temperature. The defaults are the Excelitas C30662 InGaAs APD (M = 10 at 4 V below a 50 V breakdown, 0.14 V/°C), which reaches breakdown below −6.6 °C; V_br(T) scales the whole Miller curve (M = 1/[1 − (V/V_br(T))^n]); a bias that tracks γ·ΔT still leaves a residual drift of order (V_br − V)/V_br. The law is a rough fit for silicon: an APD with a gain of about 50 at 25 °C and V_br = 433 V was measured to lose 1.9 % per °C where this page gives 1.5 %, and at −20 °C its gain was 143 where this page gives 189. The PMT branch applies an entered constant coefficient; the −0.3 %/°C default is a mid value between about −0.1 %/°C (CuBe dynodes, Photonis 2002) and −0.5 %/°C (nine Cs-Sb stages at −0.06 %/°C each, Burle 1980).",
+    modelNote: "APD at fixed bias, with a breakdown voltage linear in temperature. Two laws for the gain against bias. From the slope: McIntyre's gain with an ionisation integral linear in the bias, fixed by the gain, the breakdown voltage and the slope of the measured gain curve at the reference point; near the reference the drift is that slope times γ. The defaults are a silicon APD (Hamamatsu S8664-55) measured by Ikagawa et al. at 370 V and 20 °C, with the maker's 0.78 V/°C; from one point at 20 °C this law gives their measured gains between −20 and 10 °C within 5 %. For another silicon APD with a gain near 50 (Alimenti et al.) it stays within 5 % from 0 to 60 °C and gives 184 where 143 was measured at −20 °C: close to breakdown a real gain rises more slowly. Miller's law needs no slope and is rougher: up to 27 % too low for the first diode, and 189 instead of 143 for the second. A bias that tracks γ·ΔT keeps the gain constant in the slope law and leaves a small drift in Miller's. The PMT branch applies an entered constant coefficient; the −0.3 %/°C default is a mid value between about −0.1 %/°C (CuBe dynodes, Photonis 2002) and −0.5 %/°C (nine Cs-Sb stages at −0.06 %/°C each, Burle 1980).",
     references: [
+      {
+        citation: "McIntyre R. J. (1966). Multiplication noise in uniform avalanche diodes. IEEE Trans. Electron Devices ED-13, 164–168. Gain of a multiplication layer with two ionisation coefficients.",
+        url: "https://doi.org/10.1109/T-ED.1966.15651",
+      },
+      {
+        citation: "Ikagawa T. et al. (2006). An active gain-control system for avalanche photo-diodes under moderate temperature variations. Nucl. Instrum. Methods Phys. Res. A 564, 300–307. Fig. 1: gain of an S8664-55 from 200 to 400 V and −20 to 20 °C; breakdown at 411 V (25 °C).",
+        url: "https://arxiv.org/abs/astro-ph/0602392",
+      },
+      {
+        citation: "Hamamatsu Photonics (2026). Si APD, Cat. No. KAPD0001E15, p. 8. S8664 series: breakdown voltage rises by 0.78 V/°C.",
+        url: "https://www.hamamatsu.com/resources/pdf/ssd/si_apd_kapd0001e.pdf",
+      },
       {
         citation: "Miller S. L. (1955). Avalanche breakdown in germanium. Phys. Rev. 99, 1234–1241. Empirical gain M = 1/[1 − (V/V_br)^n].",
         url: "https://doi.org/10.1103/PhysRev.99.1234",
@@ -558,10 +578,14 @@ export const detectors: CalculatorEntry[] = [
     title: "Microchannel Plate",
     description: "MCP gain, spatial resolution, and effective QE for photon detectors.",
     tier: "textbook",
-    modelNote: "Schagen's model: secondaries leave the wall normally at V₀ and yield A·√V_c per strike. With A = 0.2 a 1 kV plate of L/d 50 gives 10³ where real plates give about 10⁴, so fit A and V₀ together to a measured curve: A alone gives too weak a rise with voltage. Stacks multiply unsaturated against the one-channel space-charge limit; chevrons saturate near 10⁷. Saturation is flagged against the one-channel limit. No ion feedback.",
+    modelNote: "Eberhardt's model: the channel acts as α/β stages at every voltage, so the gain is a power of the voltage. β and V_c depend on the glass and its treatment; the defaults are one plate in a finished tube. Gain varies tenfold between plates at the same voltage, so fit both to a measured curve: its slope on log scales is 0.75(α/β − 1). Fitted to one measured plate of L/d 42, the model gives 0.7 to 0.9 of the gain of another of L/d 80 at 800 to 1000 V. Stacks multiply unsaturated against the one-channel space-charge limit; chevrons saturate near 10⁷. Saturation is flagged against the one-channel limit. No ion feedback.",
     references: [
       {
-        citation: "Wiza J. L. (1979). Microchannel plate detectors. Nucl. Instrum. Methods 162, 587–601, eq. (1)–(4) and §2.2. Schagen's channel-gain model (eq. 1) with A ≈ 0.2 and V₀ ≈ 1 eV, exponential pulse heights below saturation, saturated gain proportional to the channel diameter (10⁸ for 1 mm).",
+        citation: "Eberhardt E. H. (1979). Gain model for microchannel plates. Appl. Opt. 18, 1418–1422, eq. (7), (13), (14) and (17). Constants of the defaults from Table I: β = 2.47, V_c = 29.4 V, 150 V electrons.",
+        url: "https://doi.org/10.1364/AO.18.001418",
+      },
+      {
+        citation: "Wiza J. L. (1979). Microchannel plate detectors. Nucl. Instrum. Methods 162, 587–601, §2.2. Exponential pulse heights below saturation, saturated gain proportional to the channel diameter (10⁸ for 1 mm).",
         url: "https://doi.org/10.1016/0029-554X(79)90734-1",
       },
       {
@@ -608,10 +632,10 @@ export const detectors: CalculatorEntry[] = [
     title: "Photodiode Speed & Bandwidth",
     description: "RC, transit-time and diffusion-tail bandwidth, junction capacitance and thermal NEP vs photodiode area.",
     tier: "textbook",
-    modelNote: "RC limit with C ∝ area and the transit limit 0.443·v/W of one carrier crossing the full depletion width, combined as 1/f² = 1/f_RC² + 1/f_tr² (within 4 % of the exact response). Uniform generation with equal carrier speeds gives 0.553·v/W. With one slow carrier the limit errs low: 12 GHz was measured for 2.7 µm of GaInAs, against 7.9 GHz here (Bowers and Burrus 1987). Light absorbed below W diffuses from a semi-infinite field-free substrate: Gärtner's DC split with L replaced by L/√(1 + iωτ), τ = L²/D, and p = 0 at the depletion edge. At the Si 850 nm defaults (1/α 18.7 µm, W 10.5 µm, L 35 µm) only 53.7 % of the current drifts: the intrinsic −3 dB point is 13.6 MHz, and with the transit sinc and the 50 Ω RC pole the total at 1 mm² is 13.5 MHz. Back-surface and front-surface recombination, an undepleted top layer, a finite substrate and the depletion-width change with bias are not modelled.",
+    modelNote: "RC limit with C ∝ area and the transit limit of electrons and holes generated with e^(−αx) in the depletion region, combined as 1/f² = 1/f_RC² + 1/f_tr². The total −3 dB point uses the full response instead of this sum. Both carriers move at constant speed. 12 GHz was measured for 2.7 µm of GaInAs lit from the n side, against 9.3 GHz here; the mount raises the measured response (Bowers and Burrus 1987). Light absorbed below W diffuses from a semi-infinite field-free substrate: Gärtner's DC split with L replaced by L/√(1 + iωτ), τ = L²/D, and p = 0 at the depletion edge. At the Si 850 nm defaults (1/α 18.7 µm, W 10.5 µm, L 35 µm) only 53.7 % of the current drifts: the intrinsic −3 dB point is 13.6 MHz, and with the transit time and the 50 Ω RC pole the total at 1 mm² is 13.5 MHz. Back-surface and front-surface recombination, an undepleted top layer, a finite substrate and the depletion-width change with bias are not modelled.",
     references: [
       {
-        citation: "Bowers J. E., Burrus C. A. (1987). Ultrawide-band long-wavelength p-i-n photodetectors. J. Lightwave Technol. 5, 1339. Transit-time and RC limits of p-i-n bandwidth.",
+        citation: "Bowers J. E., Burrus C. A. (1987). Ultrawide-band long-wavelength p-i-n photodetectors. J. Lightwave Technol. 5, 1339. Two-carrier transit-time response (eq. 1) and RC limit of p-i-n bandwidth.",
         url: "https://doi.org/10.1109/JLT.1987.1075419",
       },
       {
@@ -621,6 +645,10 @@ export const detectors: CalculatorEntry[] = [
       {
         citation: "Jacoboni C., Canali C., Ottaviani G., Alberigi Quaranta A. (1977). A review of some charge transport properties of silicon. Solid-State Electron. 20, 77–89. Hole saturation velocity v = 1.62e8·T^−0.52 cm/s, ≈ 8.4×10⁴ m/s at 300 K.",
         url: "https://doi.org/10.1016/0038-1101(77)90054-5",
+      },
+      {
+        citation: "Becker J., Fretwurst E., Klanner R. (2011). Measurements of charge carrier mobilities and drift velocity saturation in bulk silicon of <111> and <100> crystal orientation at high electric fields. Solid-State Electron. 56, 104–110. Table 1: electron saturation velocity (1.054 ± 0.038)×10⁵ m/s at 300 K.",
+        url: "https://doi.org/10.1016/j.sse.2010.10.009",
       },
       {
         citation: "Gärtner W. W. (1959). Depletion-layer photoeffects in semiconductors. Phys. Rev. 116, 84–87. Drift 1 − e^(−αW) and diffusion e^(−αW)·αL/(1 + αL) shares of the photocurrent.",

@@ -6,8 +6,9 @@ import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import ScrollRegion from "../../../components/scroll-region";
 import { useURLState } from "../../../hooks/use-url-state";
+import { bendLossGap, bendLossPerTurnDb, bendLossVsRadius } from "../../../physics/fiber-optics/bent-fiber-mode";
 import {
-  LP11_CUTOFF_V, MIN_V, SMF28_EQUIVALENT, bendLossPerTurnDb, lp01Mode, lp11CutoffWavelength, modeFieldRadius, vNumber, type StepIndexFiber,
+  LP11_CUTOFF_V, SMF28_EQUIVALENT, elastoOpticBendRadius, lp11CutoffWavelength, modeFieldRadius, vNumber, type StepIndexFiber,
 } from "../../../physics/fiber-optics/macro-bending-loss";
 import { G657_MIN_MFD_UM, G657_CATEGORIES, G657_LIMITS, g657Category, type G657Category } from "../../../physics/fiber-optics/g657";
 
@@ -72,10 +73,9 @@ export default function BendInsensitivePage() {
     const lambda = wavelength * 1e-9;
     const lo_mm = Math.min(3, radius);
     const hi_mm = Math.max(30, 1.2 * radius);
-    const radii_mm = Array.from({ length: 136 }, (_, i) => lo_mm + (i * (hi_mm - lo_mm)) / 135);
     const curve = (f: StepIndexFiber) => {
-      const mode = lp01Mode(vNumber(f, lambda));
-      return finitePairs(radii_mm, radii_mm.map((r) => bendLossPerTurnDb(f, lambda, r * 1e-3, mode, eo)));
+      const { R, dB } = bendLossVsRadius(f, lambda, { from: lo_mm * 1e-3, to: hi_mm * 1e-3, points: 61 }, MIN_PLOTTED_DB, eo);
+      return { x: R.map((r) => r * 1e3), y: dB };
     };
     return [
       { ...curve(smf), type: "scatter" as const, mode: "lines" as const, name: "Standard SMF (G.652)", line: { color: "#f87171", width: 2 } },
@@ -84,7 +84,12 @@ export default function BendInsensitivePage() {
     ];
   }, [smf, design, wavelength, radius, eo, calc.smf.loss, calc.design.loss]);
 
-  const valid = Number.isFinite(calc.design.loss) && Number.isFinite(calc.smf.loss);
+  const gaps = eo && !(elastoOpticBendRadius(1, coreIndex) > 0)
+    ? ["No result: the elasto-optic correction is undefined at this core index. Switch it off."]
+    : [
+        ...(Number.isFinite(calc.smf.loss) ? [] : [`No result for the standard fibre. ${bendLossGap(smf, wavelength * 1e-9)}`]),
+        ...(Number.isFinite(calc.design.loss) ? [] : [`No result for the design. ${bendLossGap(design, wavelength * 1e-9)}`]),
+      ];
 
   return (
     <>
@@ -100,20 +105,18 @@ export default function BendInsensitivePage() {
         </label>
       </div>
 
-      {!valid && (
-        <p className="mb-6 text-sm text-signal" role="status">
-          No result: the model needs V ≥ {MIN_V}{" "}for both fibres and NA &lt; n₁.
-        </p>
-      )}
+      {gaps.map((text) => (
+        <p key={text} className="mb-6 text-sm text-signal" role="status">{text}</p>
+      ))}
 
-      {valid && calc.smf.V > LP11_CUTOFF_V && (
+      {Number.isFinite(calc.smf.loss) && calc.smf.V > LP11_CUTOFF_V && (
         <p className="mb-6 text-sm text-signal" role="status">
           Standard SMF V = {calc.smf.V.toFixed(2)} &gt; 2.405 at {wavelength} nm: LP11 is guided too (theory; a real G.652 fibre cuts it off
           below its cable cutoff of 1260 nm or less). Its LP01 bend loss is still shown.
         </p>
       )}
 
-      {valid && calc.design.V > LP11_CUTOFF_V && (
+      {Number.isFinite(calc.design.loss) && calc.design.V > LP11_CUTOFF_V && (
         <p className="mb-6 text-sm text-signal" role="status">
           Design V = {calc.design.V.toFixed(2)} &gt; 2.405 at {wavelength} nm: LP11 is guided too, so the design is not
           single-mode here (its LP11 cutoff is {fmt(calc.design.cutoff_nm, 0, " nm")}).
@@ -180,18 +183,18 @@ export default function BendInsensitivePage() {
       <div className="bg-module border border-seam rounded-lg p-4">
         <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
-          <p className="font-mono">α = √π κ² exp(−2γ³R / 3β²) / (2 γ^(3/2) V² √R K₁²(W)),  loss/turn = 4.343 α · 2πR</p>
+          <p className="font-mono">n′(x, y) = n(x, y) (1 + x/R_eff),  ∇²E + k² n′² E = β² E,  loss/turn = 4.343 α · 2πR</p>
           <p>
-            Marcuse&apos;s curvature loss of the LP01 mode (J. Opt. Soc. Am. 66, 216, 1976) for two step-index fibres: an SMF-28-like
-            G.652 equivalent (a = 4.1 µm, NA 0.1246) and your design. Raising NA and shrinking the core at the same cutoff
+            Bend loss of the LP01 mode, solved numerically for the bent fibre (Schermer &amp; Cole 2007; see the macrobending-loss
+            page), for two step-index fibres: an SMF-28-like G.652 equivalent (a = 4.1 µm, NA 0.1246) and your design. Raising NA and shrinking the core at the same cutoff
             confines the mode (smaller MFD), which is how G.657.A1 fibres cut bend loss. A2 and B3 fibres use a depressed trench
-            around the core instead, which keeps the MFD near 9 µm; trench profiles need a numerical mode solver and are not modelled.
+            around the core instead, which keeps the MFD near 9 µm; trench profiles are not modelled.
           </p>
           <p>
             The elasto-optic correction (Nagano et al. 1978; Schermer &amp; Cole 2007) is on by default: bending stretches the outer
             side, lowering its index, and compresses the inner side, partly undoing the bend&apos;s tilt of the index profile, so
             silica loses as if the radius were R/(1 − p_e), about 1.25× larger (the turn length
-            stays 2πR). Untick it for the plain Marcuse formula. Coating reflections and transition loss are left out, so treat the
+            stays 2πR). Coating reflections and transition loss are left out, so treat the
             category as indicative.
           </p>
         </div>

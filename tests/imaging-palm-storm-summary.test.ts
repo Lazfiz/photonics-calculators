@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { palmNyquist, palmStormSummary } from "../src/physics/imaging/palm-storm";
+import { palmExcessNoise, palmNyquist, palmStormSummary } from "../src/physics/imaging/palm-storm";
 
 const close = (actual: number, expected: number, rel = 1e-8) =>
   assert.ok(Math.abs(actual / expected - 1) <= rel, `${actual} vs ${expected}`);
@@ -15,7 +15,7 @@ const nm = 1e-9;
 //  2D at 2500 µm⁻²: d_Nyquist = 2/√2500 µm = 40 nm (Shroff et al., Nat. Methods 5, 417, 2008); effective
 //  √((2.35482 σ_loc)² + 40²) = 41.253507 nm (Legant et al., Nat. Methods 13, 359, 2016).
 test("palm-storm summary matches the hand-worked values", () => {
-  const ls = palmStormSummary(647 * nm, 1.49, 1000, 10, 100 * nm, "ls", false, 2500, 2, 20000, 100);
+  const ls = palmStormSummary(647 * nm, 1.49, 1000, 10, 100 * nm, "ls", 1, 2500, 2, 20000, 100);
   close(ls.psfSigma, 91.18791946 * nm);
   close(ls.sigmaLoc, 4.285748791 * nm);
   close(ls.nyquist, 40 * nm);
@@ -25,8 +25,8 @@ test("palm-storm summary matches the hand-worked values", () => {
   close(ls.diffraction, 217.1140940 * nm);
   close(ls.acquisitionTime, 200);
   assert.equal(ls.undersampled, false);
-  close(palmStormSummary(647 * nm, 1.49, 1000, 10, 100 * nm, "ls", true, 2500, 2, 20000, 100).sigmaLoc, 6.060964065 * nm);
-  close(palmStormSummary(647 * nm, 1.49, 1000, 10, 100 * nm, "mle", false, 2500, 2, 20000, 100).sigmaLoc, 3.6836171612629847 * nm, 1e-9);
+  close(palmStormSummary(647 * nm, 1.49, 1000, 10, 100 * nm, "ls", palmExcessNoise("emccd", 1.2), 2500, 2, 20000, 100).sigmaLoc, 6.060964065 * nm);
+  close(palmStormSummary(647 * nm, 1.49, 1000, 10, 100 * nm, "mle", 1, 2500, 2, 20000, 100).sigmaLoc, 3.6836171612629847 * nm, 1e-9);
 });
 
 test("palm-storm Nyquist resolution in 1D, 3D, and an undersampled pixel", () => {
@@ -34,5 +34,5 @@ test("palm-storm Nyquist resolution in 1D, 3D, and an undersampled pixel", () =>
   close(palmNyquist(1000, 3), 200 * nm); // 2/(1000 µm⁻³)^(1/3) = 0.2 µm
   assert.ok(Number.isNaN(palmNyquist(0, 2)));
   // 300 nm pixel > 2 · 91.2 nm.
-  assert.equal(palmStormSummary(647 * nm, 1.49, 1000, 10, 300 * nm, "ls", false, 2500, 2, 20000, 100).undersampled, true);
+  assert.equal(palmStormSummary(647 * nm, 1.49, 1000, 10, 300 * nm, "ls", 1, 2500, 2, 20000, 100).undersampled, true);
 });

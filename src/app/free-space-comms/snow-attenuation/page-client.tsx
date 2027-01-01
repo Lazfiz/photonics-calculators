@@ -14,6 +14,10 @@ const fmt = (x: number, digits = 3) =>
   !Number.isFinite(x) ? "—" : x === 0 ? "0" : Math.abs(x) >= 0.01 && Math.abs(x) < 1e5 ? x.toPrecision(digits) : x.toExponential(2);
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 
+const SNOW_CURVES: readonly [SnowType, string, string][] = [
+  ["dry", "dry snow", "#06b6d4"], ["wet", "wet snow", "#f43f5e"], ["dry-graz", "dry, older law", "#f59e0b"],
+];
+
 export default function SnowAttenuationPage() {
   const [rateRaw, setSnowRate] = useURLState("snowRate", 1); // mm/h water equivalent
   const [lambdaRaw, setWavelength] = useURLState("wavelength", 1550); // nm
@@ -22,7 +26,7 @@ export default function SnowAttenuationPage() {
   const snowRate = clamp(rateRaw, 0, 10, 1);
   const wavelength = clamp(lambdaRaw, 400, 2000, 1550);
   const range = clamp(rangeRaw, 0, 20, 1);
-  const snowType: SnowType = typeRaw === "wet" ? "wet" : "dry";
+  const snowType: SnowType = typeRaw === "wet" || typeRaw === "dry-graz" ? typeRaw : "dry";
 
   const calc = useMemo(() => {
     const lambda = wavelength * 1e-9;
@@ -36,11 +40,11 @@ export default function SnowAttenuationPage() {
   const plotData = useMemo(() => {
     const rates = Array.from({ length: 100 }, (_, i) => 0.1 + i * 0.1);
     const lambda = wavelength * 1e-9;
-    return (["dry", "wet"] as const).map((t) => ({
+    return SNOW_CURVES.map(([t, name, color]) => ({
       x: rates,
       y: rates.map((S) => snowSpecificAttenuation(S * MM_PER_HOUR, lambda, t) * 1e3),
-      type: "scatter", mode: "lines", name: `${t} snow`,
-      line: { color: t === "dry" ? "#06b6d4" : "#f43f5e", width: t === snowType ? 3 : 1.5 },
+      type: "scatter", mode: "lines", name,
+      line: { color, width: t === snowType ? 3 : 1.5 },
     }));
   }, [wavelength, snowType]);
 
@@ -56,6 +60,7 @@ export default function SnowAttenuationPage() {
             className="w-full bg-raised border border-legend-3/35 rounded-lg px-3 py-2 text-legend">
             <option value="dry">Dry snow</option>
             <option value="wet">Wet snow</option>
+            <option value="dry-graz">Dry snow, older laser-link law (too low in light snow)</option>
           </select>
         </div>
       </div>
@@ -81,16 +86,21 @@ export default function SnowAttenuationPage() {
 
       <div className="bg-module border border-seam rounded-lg p-4 text-sm text-legend space-y-2">
         <h2 className="text-lg font-semibold">Model</h2>
-        <p className="font-mono">γ = a·S^b [dB/km];  dry: a = 5.42×10⁻⁵ λ + 5.4958776, b = 1.38;  wet: a = 1.023×10⁻⁴ λ + 3.7855466, b = 0.72</p>
+        <p className="font-mono">γ = a·S^b [dB/km];  dry: a = 14.16, b = 0.915;  wet: a = 1.023×10⁻⁴ λ + 3.7855466, b = 0.72;  older dry law: a = 5.42×10⁻⁵ λ + 5.4958776, b = 1.38</p>
         <p>
-          An empirical law from the TU Graz FSO group (Sheikh Muhammad et al., ICTON 2005; Awan, PhD thesis 2010, eq. 3.29),
+          Dry snow follows snowflakes counted and measured with a camera in Oklahoma (Bukovčić et al., 2021): visibility
+          V = 1.2 S<sup>−0.915</sup> km, turned into loss with 3.912/V. Seven of nine older visibility laws lie close to it. Snowflakes are much
+          larger than the wavelength, so this law has no wavelength in it.
+        </p>
+        <p>
+          Wet snow, and the older dry-snow law, come from the TU Graz FSO group (Sheikh Muhammad et al., ICTON 2005; Awan, PhD thesis 2010, eq. 3.29),
           λ in nm; Awan applies wet snow below 500 m elevation and dry snow above. The source calls S the precipitation rate recorded at weather stations without saying more; it is read
-          here as mm/h of melted water, which matches observed snow visibilities better than snow depth. Snowflakes are much larger than
-          the wavelength, so λ changes a by under 3 % across 780–1600 nm. Dry snow attenuates more than wet snow above
-          0.59 mm/h; below that the wet-snow law is the higher one.
+          here as mm/h of melted water, and λ changes a by under 3 % across 780–1600 nm. Papers on laser links often quote the
+          older dry-snow law. In light snow it gives far too little loss: at 0.1 mm/h it means a visibility of 73 km, where the
+          measurements give about 10 km.
         </p>
         <p className="text-legend-3">
-          Snowflake density, size and wetness vary widely, so a single rate can give a factor of several either way.
+          Snowflake density, size and wetness vary widely, so at one and the same rate the real loss can be two to three times higher or lower.
           Snow on the windows of the terminals, a common cause of outages, is not modelled.
         </p>
       </div>

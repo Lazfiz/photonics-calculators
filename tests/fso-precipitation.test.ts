@@ -87,24 +87,33 @@ test("rain edge cases: zero rate, negative inputs and the G_ms taper and clamp b
   assert.equal(rainPathAttenuation(1 * mmh, 10, 1).attenuation, 0);
 });
 
-test("snow at 5 mm/h, 1550 nm: dry 51.43, wet 12.57 dB/km (Awan 2010 eq. 3.29, hand)", () => {
-  // dry: a = 5.42e-5·1550 + 5.4958776 = 5.5798876; 5^1.38 = 9.216769 → 51.4285.
-  // wet: a = 1.023e-4·1550 + 3.7855466 = 3.9441116; 5^0.72 = 3.186088 → 12.5663.
-  close(snowPowerLaw(1550e-9, "dry").a, 5.5798876, 1e-9);
-  close(snowSpecificAttenuation(5 * mmh, 1550e-9, "dry") * 1000, 51.4285, 1e-4);
-  close(snowSpecificAttenuation(5 * mmh, 1550e-9, "wet") * 1000, 12.5663, 1e-4);
-  // 780 nm, 1 mm/h, dry: a = 5.42e-5·780 + 5.4958776 = 5.5381536 dB/km.
-  close(snowSpecificAttenuation(1 * mmh, 780e-9, "dry") * 1000, 5.5381536, 1e-9);
-  // Koschmieder cross-check of the water-equivalent reading: 51.4 dB/km = 11.84 km⁻¹, the extinction of V = 0.33 km.
-  close(3.912 / ((snowSpecificAttenuation(5 * mmh, 1550e-9, "dry") * 1000) / (10 / Math.LN10)), 0.33, 0.01);
+test("dry snow: visibility 1.2 S^−0.915 km (Bukovčić et al. 2021, Fig. 2a), no wavelength", () => {
+  const visibility = (rate: number) => 3.912 / ((snowSpecificAttenuation(rate * mmh, 1550e-9, "dry") * 1000) / (10 / Math.LN10));
+  // 1.2, 1.2·10^0.915 = 9.867 and 1.2·5^−0.915 = 0.2752 km.
+  close(visibility(1), 1.2, 1e-4);
+  close(visibility(0.1), 9.867, 1e-3);
+  close(visibility(5), 0.2752, 1e-3);
+  assert.equal(snowSpecificAttenuation(mmh, 1550e-9, "dry"), snowSpecificAttenuation(mmh, 600e-9, "dry"));
 });
 
-test("snow edge cases: wet exceeds dry only below 0.59 mm/h, zero rate gives 0, bad inputs give NaN", () => {
+test("TU Graz snow laws at 5 mm/h, 1550 nm: dry 51.43, wet 12.57 dB/km (Awan 2010 eq. 3.29, hand)", () => {
+  // dry: a = 5.42e-5·1550 + 5.4958776 = 5.5798876; 5^1.38 = 9.216769 → 51.4285.
+  // wet: a = 1.023e-4·1550 + 3.7855466 = 3.9441116; 5^0.72 = 3.186088 → 12.5663.
+  close(snowPowerLaw(1550e-9, "dry-graz").a, 5.5798876, 1e-9);
+  close(snowSpecificAttenuation(5 * mmh, 1550e-9, "dry-graz") * 1000, 51.4285, 1e-4);
+  close(snowSpecificAttenuation(5 * mmh, 1550e-9, "wet") * 1000, 12.5663, 1e-4);
+  // 780 nm, 1 mm/h, dry: a = 5.42e-5·780 + 5.4958776 = 5.5381536 dB/km.
+  close(snowSpecificAttenuation(1 * mmh, 780e-9, "dry-graz") * 1000, 5.5381536, 1e-9);
+  // Koschmieder cross-check of the water-equivalent reading: 51.4 dB/km = 11.84 km⁻¹, the extinction of V = 0.33 km.
+  close(3.912 / ((snowSpecificAttenuation(5 * mmh, 1550e-9, "dry-graz") * 1000) / (10 / Math.LN10)), 0.33, 0.01);
+});
+
+test("snow edge cases: wet exceeds the older dry law only below 0.59 mm/h, zero rate gives 0, bad inputs give NaN", () => {
   // a_dry S^1.38 = a_wet S^0.72 at S = (a_wet/a_dry)^(1/0.66) = 0.5911 mm/h at 1550 nm.
   const cross = (3.9441116 / 5.5798876) ** (1 / 0.66);
   close(cross, 0.5911, 1e-3);
-  assert.ok(snowSpecificAttenuation(0.5 * mmh, 1550e-9, "wet") > snowSpecificAttenuation(0.5 * mmh, 1550e-9, "dry"));
-  assert.ok(snowSpecificAttenuation(1 * mmh, 1550e-9, "wet") < snowSpecificAttenuation(1 * mmh, 1550e-9, "dry"));
+  assert.ok(snowSpecificAttenuation(0.5 * mmh, 1550e-9, "wet") > snowSpecificAttenuation(0.5 * mmh, 1550e-9, "dry-graz"));
+  assert.ok(snowSpecificAttenuation(1 * mmh, 1550e-9, "wet") < snowSpecificAttenuation(1 * mmh, 1550e-9, "dry-graz"));
   assert.equal(snowSpecificAttenuation(0, 1550e-9, "dry"), 0);
   assert.ok(Number.isNaN(snowSpecificAttenuation(-1, 1550e-9, "dry")));
   assert.ok(Number.isNaN(snowSpecificAttenuation(1 * mmh, 0, "wet")));

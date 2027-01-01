@@ -1,67 +1,133 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { complex, add } from "../src/physics/complex";
-import { Z_0 } from "../src/physics/constants";
-import { shuntSheet, stripSurfaceImpedance, wireGridResponse } from "../src/physics/polarization/wire-grid";
+import { abs2, add, complex, div, mul, sqrt } from "../src/physics/complex";
+import { epsilon_0, c } from "../src/physics/constants";
+import { fieldDepth, freeElectronPermittivity, wireGridResponse, wireGridSpectrum } from "../src/physics/polarization/wire-grid";
+import { findSchema } from "../src/schemas";
+import { parseInputs, runSchema } from "../src/schemas/run";
 
-function assertAbs(actual: number, expected: number, tol: number, label: string) {
-  assert.ok(Math.abs(actual - expected) <= tol, `${label}: ${actual} vs ${expected}`);
+const um = 1e-6;
+function near(actual: number, expected: number, relative: number, label: string) {
+  assert.ok(Math.abs(actual / expected - 1) <= relative, `${label}: ${actual} vs ${expected}`);
 }
+const aluminium = (lambda: number) => freeElectronPermittivity(3.77e7, 10.83, lambda);
 
-const pec = (period: number, width: number) => ({ period, width, thickness: 100e-9, conductivity: Infinity });
-
-test("perfectly conducting strips, p = 200 nm, w = 100 nm, λ = 1.55 µm: T_∥ = 0.0079358, T_⊥ = 0.99206", () => {
-  // X/Z₀ = (p/λ) ln csc(πw/2p) = (0.2/1.55) ln √2 = 0.0447192 (Marcuvitz ch. 5); T = (2x)²/(1 + (2x)²).
-  // Across: B/Y₀ = 4 × 0.0447192, z = −i/B; T = (2|z|)²/(1 + (2|z|)²).
-  const g = wireGridResponse(pec(200e-9, 100e-9), 1.55e-6);
-  assertAbs(g.parallel.T, 0.0079358, 1e-7, "T_∥");
-  assertAbs(g.perpendicular.T, 0.992064, 1e-6, "T_⊥");
-  assertAbs(10 * Math.log10(g.extinction), 20.97, 0.01, "ER (dB)");
-  assertAbs(g.parallel.R + g.parallel.T, 1, 1e-14, "lossless");
-  assertAbs(g.periodRatio, 0.2 / 1.55, 1e-15, "p/λ");
+/*
+ * Reference values from a coupled-wave program written separately (Fourier series of the grating with the inverse rule for E
+ * across the strips, after Moharam et al., J. Opt. Soc. Am. A 12, 1068 (1995), doi 10.1364/JOSAA.12.001068), 161 to 321
+ * plane waves. E across the strips converges slowly there: about 0.1 % of the transmittance is left.
+ */
+test("every fill factor against a coupled-wave program: aluminium at 10.6 µm, p 0.83 µm, h 0.1 µm", () => {
+  const table: [number, number, number][] = [
+    [0.02, 0.15308, 0.99997], [0.05, 0.078318, 0.99979], [0.1, 0.043769, 0.99949], [0.2, 0.018245, 0.99874],
+    [0.3, 0.0080958, 0.99724], [0.4, 0.0034742, 0.99419], [0.6, 4.4531e-4, 0.97658], [0.7, 1.0872e-4, 0.95304],
+    [0.8, 1.5243e-5, 0.89989], [0.9, 7.2502e-7, 0.74168], [0.95, 1.2661e-7, 0.50199], [0.98, 6.6513e-8, 0.19479],
+  ];
+  for (const [fill, along, across] of table) {
+    const g = wireGridResponse({ period: 0.83 * um, width: fill * 0.83 * um, thickness: 0.1 * um, substrateIndex: 1 }, 10.6 * um, aluminium(10.6 * um));
+    near(g.parallel.T, along, 6e-3, `T along, fill ${fill}`);
+    near(g.perpendicular.T, across, 4e-3, `T across, fill ${fill}`);
+  }
 });
 
-test("Babinet: a strip grating and its complement (gaps where the strips were) have t_∥ + t_⊥ = 1", () => {
-  const a = wireGridResponse(pec(300e-9, 90e-9), 2e-6);
-  const b = wireGridResponse(pec(300e-9, 210e-9), 2e-6);
-  const sum = add(a.parallel.t, b.perpendicular.t);
-  assertAbs(sum.re, 1, 1e-14, "Re");
-  assertAbs(sum.im, 0, 1e-14, "Im");
+test("metals and substrates against the coupled-wave program: infrared, visible, telecom", () => {
+  const schema = findSchema("/polarization/wire-grid")!;
+  const cases: [Record<string, string>, number, number, number, number][] = [
+    // inputs, then T and R along the strips, T and R across them
+    [{ metal: "Al", substrateIndex: "1.5", wavelength: "0.55", wireSpacing: "0.144", stripWidth: "0.065", stripThickness: "0.14" }, 3.11805e-4, 0.882679, 0.861052, 0.0507762],
+    [{ metal: "Ag", substrateIndex: "1.5", wavelength: "0.7", wireSpacing: "0.15", stripWidth: "0.05", stripThickness: "0.1" }, 0.0863085, 0.86074, 0.959483, 0.0289068],
+    [{ metal: "Au", substrateIndex: "1.6953", wavelength: "3.5", wireSpacing: "0.4", stripWidth: "0.2", stripThickness: "0.05" }, 0.0289323, 0.934978, 0.913645, 0.0831597],
+  ];
+  for (const [inputs, tPar, rPar, tPerp, rPerp] of cases) {
+    const parsed = parseInputs(schema, new URLSearchParams(inputs));
+    assert.ok(parsed.ok);
+    const r = runSchema(schema, parsed.values).outputs as Record<string, number>;
+    const label = `${inputs.metal} at ${inputs.wavelength} µm`;
+    near(r.tPar, tPar, 1e-3, `${label}: T along`);
+    near(r.rPar, rPar, 1e-3, `${label}: R along`);
+    near(r.tPerp, tPerp, 1e-3, `${label}: T across`);
+    near(r.rPerp, rPerp, 4e-3, `${label}: R across`);
+  }
 });
 
-test("shunt sheet: a resistive sheet of Z₀/2 transmits 25 %, reflects 25 %, absorbs 50 % (the most a thin sheet can)", () => {
-  const s = shuntSheet(complex(Z_0 / 2));
-  assertAbs(s.T, 0.25, 1e-15, "T");
-  assertAbs(s.R, 0.25, 1e-15, "R");
-  assertAbs(s.A, 0.5, 1e-15, "A");
-  for (const f of [0.1, 0.3, 0.9, 3]) assert.ok(shuntSheet(complex(f * Z_0)).A <= 0.5 + 1e-15);
+test("flat strips of a near-perfect metal: the thin-sheet formulas of Marcuvitz and Ulrich", () => {
+  // Along: x = (p/λ) ln csc(πw/2p), T = 4x²/(1 + 4x²). Across, by Babinet: y with the gap in place of w, R = 4y²/(1 + 4y²).
+  for (const [p, fill] of [[0.02, 0.5], [0.05, 0.3], [0.05, 0.7]]) {
+    const g = wireGridResponse({ period: p * um, width: fill * p * um, thickness: 5e-5 * p * um, substrateIndex: 1 }, um, complex(-1e12));
+    const sheet = (f: number) => { const x = p * Math.log(1 / Math.sin((Math.PI * f) / 2)); return (4 * x * x) / (1 + 4 * x * x); };
+    near(g.parallel.T, sheet(fill), 4e-3, `T along, p ${p}, fill ${fill}`);
+    near(g.perpendicular.R, sheet(1 - fill), 8e-3, `R across, p ${p}, fill ${fill}`);
+  }
 });
 
-test("strip impedance: 1/(σh) when h ≪ δ, (1 + i)/(2σδ) when h ≫ δ; losses keep T + R + A = 1", () => {
-  const sigma = 3.77e7, delta = 20e-9;
-  const thin = stripSurfaceImpedance(sigma, 0.2e-9, delta);
-  assertAbs(thin.re * sigma * 0.2e-9, 1, 1e-4, "thin: R = 1/(σh)");
-  const thick = stripSurfaceImpedance(sigma, 2e-6, delta);
-  assertAbs(thick.re, 1 / (2 * sigma * delta), 1e-12, "thick: Re");
-  assertAbs(thick.im, 1 / (2 * sigma * delta), 1e-12, "thick: Im");
-  const g = wireGridResponse({ period: 830e-9, width: 415e-9, thickness: 100e-9, conductivity: sigma }, 10.6e-6);
-  assert.ok(g.parallel.A > 0, "absorbs");
-  assertAbs(g.parallel.T + g.parallel.R + g.parallel.A, 1, 1e-12, "energy");
-  // δ = √(2/(ωμ₀σ)) at 10.6 µm in aluminium: 15.4 nm.
-  assertAbs(g.skinDepth * 1e9, 15.4, 0.1, "δ");
+test("a period far below the wavelength: both polarizations see a uniform film of the averaged permittivity", () => {
+  // Along the strips ε = fε₁ + (1 − f); across, 1/ε = f/ε₁ + (1 − f) (layers much thinner than λ and than the field depth).
+  const film = (e: ReturnType<typeof complex>, h: number, lambda: number, n: number) => {
+    const N = sqrt(e), k = (2 * Math.PI * h) / lambda;
+    const a = mul(N, complex(k)); // phase; cos and sin of a complex number
+    const cos = complex(Math.cos(a.re) * Math.cosh(a.im), -Math.sin(a.re) * Math.sinh(a.im));
+    const sin = complex(Math.sin(a.re) * Math.cosh(a.im), Math.cos(a.re) * Math.sinh(a.im));
+    const mi = complex(0, -1);
+    const B = add(cos, mul(mul(mi, div(sin, N)), complex(n))), C = add(mul(mi, mul(N, sin)), mul(cos, complex(n)));
+    return (4 * n) / abs2(add(B, C));
+  };
+  const lambda = 3 * um, e1 = aluminium(lambda), f = 0.3, n = 1.5, h = 0.03 * um;
+  const g = wireGridResponse({ period: 0.2e-9, width: f * 0.2e-9, thickness: h, substrateIndex: n }, lambda, e1);
+  near(g.parallel.T, film(add(mul(e1, complex(f)), complex(1 - f)), h, lambda, n), 2e-3, "along");
+  near(g.perpendicular.T, film(div(complex(1), add(div(complex(f), e1), complex(1 - f))), h, lambda, n), 2e-3, "across");
 });
 
-test("thin lossy strips: Re Z_∥ = p/(wσh) when h ≪ δ (σ = 3.77e7, h = 1 nm, w = 0.2 µm, p = 0.83 µm: 110.1 Ω)", () => {
-  const g = wireGridResponse({ period: 0.83e-6, width: 0.2e-6, thickness: 1e-9, conductivity: 3.77e7 }, 10.6e-6);
-  assertAbs(g.parallel.Z.re, 0.83 / (0.2 * 3.77e7 * 1e-9), 0.5, "Re Z");
-  assertAbs(g.parallel.Z.re, 110.08, 0.5, "hand value");
-  // Im Z is the grid inductance Z₀(p/λ) ln csc(πw/2p) = 376.73 × 0.07830 × 0.99545 = 29.37 Ω, plus 0.08 Ω inside the strips.
-  assertAbs(g.parallel.Z.im, 29.37, 0.1, "Im Z");
+test("T, R and A stay between 0 and 1 for strips of any height, and higher strips block more where the layer acts as a metal", () => {
+  for (const lambda of [0.45, 1.5, 10.6, 100].map((l) => l * um)) {
+    for (const fill of [0.01, 0.1, 0.5, 0.9, 0.99]) {
+      let last = 1;
+      const metallic = lambda > 5 * 0.2 * um && fill * aluminium(lambda).re + 1 - fill < 0; // averaged permittivity, period ≪ λ
+      for (const h of [0.002, 0.02, 0.1, 0.5]) {
+        const g = wireGridResponse({ period: 0.2 * um, width: fill * 0.2 * um, thickness: h * um, substrateIndex: 1.5 }, lambda, aluminium(lambda));
+        for (const s of [g.parallel, g.perpendicular]) {
+          for (const v of [s.T, s.R, s.A]) assert.ok(v > 0 && v < 1, `${lambda}, ${fill}, ${h}: ${v}`);
+          assert.ok(Math.abs(s.T + s.R + s.A - 1) < 1e-12);
+        }
+        // Otherwise the layer is a transparent film, and T swings with its height (the coupled-wave program gives the same swings).
+        if (metallic) assert.ok(g.parallel.T < last, `higher strips block more: ${lambda}, ${fill}, ${h}`);
+        last = g.parallel.T;
+      }
+    }
+  }
 });
 
-test("the quasi-static model refuses p ≥ λ (a diffraction order propagates) and w outside (0, p)", () => {
-  assert.ok(Number.isNaN(wireGridResponse(pec(1.6e-6, 0.8e-6), 1.55e-6).parallel.T));
-  assert.ok(Number.isNaN(wireGridResponse(pec(200e-9, 200e-9), 1.55e-6).parallel.T));
-  assert.ok(Number.isNaN(wireGridResponse(pec(200e-9, 0), 1.55e-6).extinction));
+test("free-electron metal: the DC conductivity at long waves, and the field depth √(2/(ωμ₀σ))", () => {
+  const sigma = 3.77e7, lambda = 0.03, w = (2 * Math.PI * c) / lambda;
+  near(freeElectronPermittivity(sigma, 10.83, lambda).im * epsilon_0 * w, sigma, 1e-3, "σ");
+  near(fieldDepth(freeElectronPermittivity(sigma, 10.83, lambda), lambda), Math.sqrt((2 * epsilon_0 * c * c) / (w * sigma)), 1e-2, "depth");
+});
+
+test("a spectrum gives the same values as single wavelengths", () => {
+  const g = { period: 0.3 * um, width: 0.1 * um, thickness: 0.1 * um, substrateIndex: 1.5 };
+  const points = [0.5, 1, 5].map((l) => ({ lambda: l * um, permittivity: aluminium(l * um) }));
+  assert.deepEqual(wireGridSpectrum(g, points), points.map((p) => wireGridResponse(g, p.lambda, p.permittivity)));
+});
+
+test("no result for p ≥ λ or a strip width outside 1 % to 99 % of the period", () => {
+  const at = (period: number, width: number) => wireGridResponse({ period, width, thickness: 1e-7, substrateIndex: 1 }, 1.55e-6, aluminium(1.55e-6));
+  for (const [p, w] of [[1.6e-6, 0.8e-6], [2e-7, 2e-7], [2e-7, 0], [2e-7, 1e-9], [2e-7, 1.99e-7]]) {
+    assert.ok(Number.isNaN(at(p, w).parallel.T) && Number.isNaN(at(p, w).extinction), `${p}, ${w}`);
+  }
+  assert.ok(at(2e-7, 2e-9).parallel.T > 0);
+});
+
+test("the page's definition: diffraction into the substrate, and metal data outside their range, are said", () => {
+  const schema = findSchema("/polarization/wire-grid")!;
+  const run = (q: Record<string, string>) => {
+    const parsed = parseInputs(schema, new URLSearchParams(q));
+    assert.ok(parsed.ok);
+    return runSchema(schema, parsed.values);
+  };
+  const split = run({ wavelength: "1", wireSpacing: "0.4", stripWidth: "0.2", substrateIndex: "3.5" });
+  assert.match(split.warnings.join(" "), /substrate at an angle/);
+  assert.equal(split.outputs.aPar, null);
+  assert.ok((split.outputs.tPar as number) > 0);
+  assert.match(run({ wavelength: "300", wireSpacing: "20", stripWidth: "10" }).warnings.join(" "), /extrapolated/);
+  assert.deepEqual(run({}).warnings, []);
 });

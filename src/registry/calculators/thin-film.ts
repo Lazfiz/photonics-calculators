@@ -614,9 +614,9 @@ export const thinFilm: CalculatorEntry[] = [
   {
     slug: "wide-bandpass",
     title: "Wide Bandpass Filter",
-    description: "Wide band-pass filter from a long-pass edge filter on one face and a short-pass on the other: 50 % points, width and peak transmittance.",
+    description: "Wide band-pass filter from a long-pass and a short-pass edge filter, on two faces or on one: 50 % points, width and peak transmittance.",
     tier: "exact",
-    modelNote: "Long-pass and short-pass edge filters on the two faces, transfer matrix, lossless constant indices, normal incidence; faces added incoherently. No blockers outside the two reflection zones. With both stacks on one face the band is wider: 482 to 565 nm in Macleod (2010, Fig. 8.2), against 496 to 555 nm here.",
+    modelNote: "Long-pass and short-pass edge filters on the two faces, added incoherently, or both on one face with a matching period; transfer matrix, lossless constant indices, normal incidence. No blockers outside the two reflection zones.",
     references: [macleod("ch. 2 (incoherent reflection), ch. 7 (edge filters) and ch. 8 (band-pass filters)"), epstein],
   },
 ];

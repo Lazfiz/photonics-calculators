@@ -1,7 +1,7 @@
 /**
  * Sagnac interferometers in fibre: the interferometric fibre-optic gyroscope (I-FOG) and the fibre loop mirror.
  * SI units: lengths and wavelengths in m, rates in rad/s, powers in W.
- * Model tier: textbook (ideal reciprocal I-FOG at the ±π/2 bias point, shot-noise limit; lossless or uniformly lossy
+ * Model tier: textbook (ideal reciprocal I-FOG with a ±π/2 square or a sine modulation, shot-noise limit; lossless or uniformly lossy
  * 2×2 coupler; maximum-contrast birefringent loop).
  *
  * Sources:
@@ -14,6 +14,8 @@
  * - Intensity noise of a broadband source: one-sided relative intensity noise 1/Δν, Δν = cΔλ/λ² the spectral width (M. Miranda,
  *   N. Takei, Y. Miyazawa, M. Kozuma, Sensors 23, 4442 (2023), doi:10.3390/s23094442, eq. 13a with η = 1). For a square-wave bias of
  *   depth φ the phase noise is √(1/Δν)·(1 + cos φ)/sin φ, so √(1/Δν) at ±π/2. It does not depend on the power.
+ * - Sine modulation I = P₀(1 + cos(φ sin ωt + Δφ))/2, demodulated with sin ωt: signal P₀·J₁(φ)·Δφ, noise from the mean of I·sin² (shot)
+ *   and I²·sin² (source) over a period. Both are lowest at a depth of 2.70 rad (Miranda et al. 2023, eqs. 13 and 15, Table 1).
  * - Angle random walk N is defined by the Allan variance σ²(τ) = N²/τ, i.e. N² is the two-sided rate PSD (IEEE Std
  *   952-1997, Annex C, doi:10.1109/IEEESTD.1998.86153). From a one-sided ASD: N = ASD/√2; in °/√h, (°/h)/√Hz ÷ 60.
  * - Loop mirror with a lossless coupler of power coupling k: R = 4k(1 − k), T = (1 − 2k)² (D. B. Mortimore,
@@ -24,6 +26,7 @@
  *   (1995), doi:10.1364/OL.20.002146.
  */
 import { c, h } from "../constants";
+import { besselJ } from "../math";
 
 /** Earth's sidereal rotation rate, rad/s (IERS Conventions 2010, nominal ω = 7.292115e-5). */
 export const EARTH_ROTATION_RATE = 7.292115e-5;
@@ -57,6 +60,18 @@ export function shotNoisePhase(detectedPower: number, lambda: number, quantumEff
 /** Phase noise at the ±π/2 bias point from the intensity noise of a broadband source, √(λ²/(cΔλ)), rad/√Hz; Δλ its spectral width, m. */
 export function sourceNoisePhase(lambda: number, spectralWidth: number): number {
   return lambda > 0 && spectralWidth > 0 ? lambda / Math.sqrt(c * spectralWidth) : NaN;
+}
+
+/**
+ * Phase noise with a sine modulation of depth φ (rad, of the phase difference), divided by the phase noise of a ±π/2 square modulation
+ * with the same light: shot √((1 + J₀(φ) − J₂(φ))/2)/J₁(φ), source √(¾ + J₀(φ) − J₂(φ) + (J₀(2φ) − J₂(2φ))/4)/J₁(φ).
+ */
+export function sineModulationNoise(depth: number): { shot: number; source: number } {
+  const d = (x: number) => besselJ(0, x) - besselJ(2, x);
+  const signal = besselJ(1, depth);
+  return depth > 0 && signal > 0
+    ? { shot: Math.sqrt((1 + d(depth)) / 2) / signal, source: Math.sqrt(0.75 + d(depth) + d(2 * depth) / 4) / signal }
+    : { shot: NaN, source: NaN };
 }
 
 /** Noise-equivalent rotation rate σ_φ/S, (rad/s)/√Hz. */
@@ -97,15 +112,17 @@ export function loopCombPeriod(birefringence: number, length: number, lambda: nu
   return birefringence > 0 && length > 0 ? (lambda * lambda) / (birefringence * length) : NaN;
 }
 
-/** Every figure of the I-FOG page: S, detected power, phase noise (shot noise, plus source noise if a spectral width is given), Earth-rate phase, rate noise, ARW, τ, f_p, turns, π/2 rate. */
+/** Every figure of the I-FOG page: S, detected power, phase noise (shot noise, plus source noise if a spectral width is given), Earth-rate phase, rate noise, ARW, τ, f_p, turns, π/2 rate. lossDb is taken at the ±π/2 bias; sineDepth replaces the square modulation by a sine; sourceNoiseLeft is the amplitude of the source noise relative to √(1/Δν). */
 export function gyroSummary(
   fiberLength: number, coilDiameter: number, lambda: number, groupIndex: number,
   sourcePower: number, lossDb: number, quantumEfficiency: number, spectralWidth?: number,
+  sineDepth?: number, sourceNoiseLeft = 1,
 ) {
   const S = sagnacScaleFactor(fiberLength, coilDiameter, lambda);
   const Pd = sourcePower * 10 ** (-lossDb / 10);
-  const shot = shotNoisePhase(Pd, lambda, quantumEfficiency);
-  const source = spectralWidth === undefined ? 0 : sourceNoisePhase(lambda, spectralWidth);
+  const factor = sineDepth === undefined ? { shot: 1, source: 1 } : sineModulationNoise(sineDepth);
+  const shot = factor.shot * shotNoisePhase(Pd, lambda, quantumEfficiency);
+  const source = spectralWidth === undefined ? 0 : factor.source * sourceNoiseLeft * sourceNoisePhase(lambda, spectralWidth);
   const sigma = Math.hypot(shot, source);
   const rate = noiseEquivalentRate(sigma, S);
   return {

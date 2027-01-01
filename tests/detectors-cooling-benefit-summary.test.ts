@@ -10,7 +10,7 @@ const assertRel = (actual: number, expected: number, tol: number, msg: string) =
 // ∝ n_i, InGaAs diffusion current ∝ n_i^2 (Sze & Ng, Physics of Semiconductor Devices, 3rd ed.); Varshni (1967) Si gap with E_g(0) = 1.17 eV,
 // alpha = 4.73e-4 eV/K, beta = 636 K; In0.53Ga0.47As gap from the Vurgaftman et al. (2001) GaAs and InAs Varshni sets and C = 0.477 eV.
 const p: CoolingParams = {
-  siVarshni: true, egSi: 1.12, inGaAsVurgaftman: true, egInGaAs: 0.75,
+  siModel: "varshni", egSi: 1.12, eaSi: 0.55, inGaAsVurgaftman: true, egInGaAs: 0.75,
   darkCurrent25Si: 0.1, darkCurrent25InGaAs: 1000, signal: 1000, readNoise: 3, exposureTime: 1,
 };
 
@@ -24,7 +24,7 @@ test("coolingSummary at -40 C with temperature-dependent gaps", () => {
 });
 
 test("fixed gaps at -20 C, and no cooling at 25 C", () => {
-  const fixed = { ...p, siVarshni: false, inGaAsVurgaftman: false };
+  const fixed = { ...p, siModel: "fixed" as const, inGaAsVurgaftman: false };
   const r = coolingSummary(fixed, -20);
   assertRel(r.siReduction, 61.55401033561636, 1e-8, "Si reduction");
   assertRel(r.inGaAsReduction, 292.9192533456522, 1e-8, "InGaAs reduction");

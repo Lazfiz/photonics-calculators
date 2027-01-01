@@ -511,8 +511,12 @@ export const freeSpaceComms: CalculatorEntry[] = [
     description: "Specific and total FSO attenuation in dry or wet snow from the water-equivalent snowfall rate and wavelength, with the Koschmieder-equivalent visibility.",
     lede: "Specific and total attenuation of a free-space optical link in dry or wet snow from the water-equivalent snowfall rate and wavelength, with the Koschmieder-equivalent visibility.",
     tier: "textbook",
-    modelNote: "Empirical γ = a·S^b (dry/wet snow) from TU Graz FSO work; S read as liquid-water-equivalent rate (the source is not explicit). Flake type and density scatter real attenuation by a factor of several. In light snow the law is far too optimistic: visibility measured in dry snow (Rahm et al. 2021) agrees within 25 % at 1.8 to 2.4 mm/h, but below 0.7 mm/h it was 4 to 17 times shorter than the law gives.",
+    modelNote: "Empirical γ = a·S^b, S in mm/h of melted water. Dry snow: a fit to snowflakes measured with a camera (Bukovčić et al. 2021), close to seven of nine older laws. Wet snow, and an older dry-snow law kept for comparison: TU Graz FSO work. Flake type and density scatter the real loss by a factor of two to three either way: visibilities measured in dry snow at 0.15 to 2.4 mm/h (Rahm et al. 2021) are 0.36 to 2.2 times those given here. The older dry law is far too optimistic in light snow, up to 17 times in the same measurements.",
     references: [
+      {
+        citation: "Bukovčić P., Ryzhkov A. V., Carlin J. T. (2021). Polarimetric radar relations for estimation of visibility in aggregated snow. J. Atmos. Oceanic Technol. 38, 805–822. Fig. 2a: visibility against snowfall rate in dry snow, with nine older laws.",
+        url: "https://doi.org/10.1175/JTECH-D-20-0088.1",
+      },
       {
         citation: "Sheikh Muhammad S., Köhldorfer P., Leitgeb E. (2005). Channel modeling for terrestrial free space optical links. Proc. ICTON 2005, Tu.B3.5, 407–410. Eqs. (6)–(8): the snow law, S in mm/h (earliest print found).",
         url: "https://doi.org/10.1109/ICTON.2005.1505832",

@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  analogSnr, anodeSensitivity, channelGain, channelStrikes, channelYieldPerStrike, dynodeExcessNoise, dynodeGain, excessNoiseFromFwhm,
-  FWHM_PER_SIGMA, hexagonalPitch, maximumChannelGain, optimumLdRatio, photonCountingSnr, pulseResolutionFwhm,
+  analogSnr, anodeSensitivity, channelGain, channelInputGain, channelStageGain, channelStages, dynodeExcessNoise, dynodeGain, excessNoiseFromFwhm,
+  FWHM_PER_SIGMA, hexagonalPitch, optimumChannelStages, photonCountingSnr, pulseResolutionFwhm,
   saturatedChannelGain, stackedGain, uniformDynodes,
 } from "../src/physics/detectors/electron-multiplier";
 
@@ -60,22 +60,22 @@ test("anode sensitivity, single-electron noise figure and pulse resolution", () 
   assert.ok(Number.isNaN(pulseResolutionFwhm(0, 2)));
 });
 
-test("Eberhardt–Schagen channel gain (Wiza 1979 eq. 1–4)", () => {
-  // A = 0.2, V₀ = 1 eV, 1 kV, L/d = 50: δ = 0.2·1000/(2·50) = 2 per strike, 4·2500/1000 = 10 strikes → 2¹⁰.
-  close(channelGain(1000, 50, 0.2, 1), 1024, 1e-13);
-  close(channelStrikes(1000, 50, 1), 10, 1e-15);
-  close(channelYieldPerStrike(1000, 50, 0.2, 1), 2, 1e-15);
-  // Optimum L/d = A·V/(2√(e·V₀)) = 60.653 (Wiza: 60), gain there exp(A²V/(2e)) = e^{7.357589} = 1568.05.
-  // Wiza's 1635 comes from rounding 0.184·A² to 0.0074.
-  close(optimumLdRatio(1000, 0.2, 1), 60.653065971, 1e-10);
-  close(maximumChannelGain(1000, 0.2), 1568.0511529, 1e-10);
-  close(channelGain(1000, optimumLdRatio(1000, 0.2, 1), 0.2, 1), maximumChannelGain(1000, 0.2), 1e-12);
-  // The optimum is a maximum: either side is lower.
-  assert.ok(channelGain(1000, 55, 0.2, 1) < 1568.05 && channelGain(1000, 66, 0.2, 1) < 1568.05);
-  // A yield below one per strike attenuates: 200 V at L/d 50 gives δ = 0.4 over 50 strikes.
-  close(channelGain(200, 50, 0.2, 1), 0.4 ** 50, 1e-10);
-  assert.ok(Number.isNaN(channelGain(0, 50, 0.2, 1)));
-  assert.ok(Number.isNaN(channelGain(1000, 50, 0.2, 0)));
+test("Eberhardt's channel gain (Appl. Opt. 18, 1418, eq. 7, 13, 14, 17)", () => {
+  // α = 40, β = 2.5, V_c = 30 V: 16 stages; at 960 V each takes 60 V = 2 V_c and multiplies by 2^0.75.
+  close(channelStages(40, 2.5), 16, 1e-15);
+  close(channelStageGain(960, 16, 30), 2 ** 0.75, 1e-15);
+  // First stage: 480 V = 16 V_c gives 16^0.75 = 8, times 0.5 open area.
+  close(channelInputGain(480, 30, 0.5), 4, 1e-15);
+  close(channelGain(960, 16, 30, 4), 4 * 2 ** 11.25, 1e-13);
+  // At n·V_c only the first stage multiplies.
+  close(channelGain(480, 16, 30, 4), 4, 1e-15);
+  // The best number of stages is a maximum.
+  const best = optimumChannelStages(1000, 30);
+  const at = (n: number) => channelGain(1000, n, 30, 4);
+  assert.ok(at(best) > at(best * 1.02) && at(best) > at(best * 0.98));
+  assert.ok(Number.isNaN(optimumChannelStages(30, 30)));
+  assert.ok(Number.isNaN(channelGain(0, 16, 30, 4)));
+  assert.ok(Number.isNaN(channelGain(1000, 16, 0, 4)));
 });
 
 test("space-charge limit and hexagonal channel pitch", () => {
@@ -84,9 +84,9 @@ test("space-charge limit and hexagonal channel pitch", () => {
   close(saturatedChannelGain(10e-6), 1e6, 1e-12);
   // 25 µm pores: 2.5e6, Wiza's "low 10⁶ range" for curved-channel plates.
   close(saturatedChannelGain(25e-6), 2.5e6, 1e-12);
-  // Stacks: 1024² = 1 048 576; the optimum at A = 1, 2 kV (≈ 5.9e159 per plate) overflows for two plates.
+  // Stacks: 1024² = 1 048 576; 10¹⁶⁰ per plate overflows for two plates.
   assert.equal(stackedGain(1024, 2), 1048576);
-  assert.ok(Number.isNaN(stackedGain(maximumChannelGain(2000, 1), 2)));
+  assert.ok(Number.isNaN(stackedGain(1e160, 2)));
   assert.ok(Number.isNaN(stackedGain(1024, 0)));
   // Hexagonal lattice: OAR = π d²/(2√3 p²). 10 µm at 60 %: p = 10·√(π/(2√3·0.6)) = 12.2943 µm.
   close(hexagonalPitch(10e-6, 0.6), 12.294305471e-6, 1e-9);

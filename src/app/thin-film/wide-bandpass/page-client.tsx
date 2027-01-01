@@ -20,14 +20,16 @@ export default function WideBandpassPage() {
   const [cutOn, setCutOn] = useURLState("cutOn", 500, { min: 100, max: 20000 });
   const [cutOff, setCutOff] = useURLState("cutOff", 700, { min: 100, max: 20000 });
   const [pairsRaw, setPairs] = useURLState("pairs", 8);
+  const [facesRaw, setFaces] = useURLState("faces", "two");
+  const faces = facesRaw === "one" ? "one" : "two";
 
   // The URL isn't range-checked: an integer number of periods per stack in 1–40.
   const periods = Math.round(clampToRange(pairsRaw, 1, 40));
   // Front face: long-pass edge at the cut-on. Back face: short-pass edge at the cut-off. Both stacks are
-  // symmetric and lossless, so the back face reflects the same from the glass as from the air.
+  // symmetric and lossless, so the back face reflects the same from the glass as from the air. Or both on the front face.
   const design = useMemo(
-    () => wideBandpassDesign({ nH, nL, nSub, cutOn: cutOn * NM, cutOff: cutOff * NM, periods }),
-    [nH, nL, nSub, cutOn, cutOff, periods],
+    () => wideBandpassDesign({ nH, nL, nSub, cutOn: cutOn * NM, cutOff: cutOff * NM, periods, faces }),
+    [nH, nL, nSub, cutOn, cutOff, periods, faces],
   );
   const { valid, lpLambda0, spLambda0, front, back } = design;
 
@@ -46,6 +48,9 @@ export default function WideBandpassPage() {
     const hi = 1.6 * cutOff;
     const wls = Array.from({ length: 1501 }, (_, i) => lo + ((hi - lo) * i) / 1500);
     const Rf = wls.map((wl) => stackResponse(front, wl * NM).R);
+    if (!back) {
+      return [{ x: wls, y: Rf.map((r) => 1 - r), type: "scatter", mode: "lines", name: "Filter T", line: { color: "#60a5fa", width: 2 } }];
+    }
     const Rb = wls.map((wl) => stackResponse(back, wl * NM).R);
     return [
       { x: wls, y: wls.map((_, i) => incoherentLosslessFaces(Rf[i], Rb[i]).T), type: "scatter", mode: "lines", name: "Filter T", line: { color: "#60a5fa", width: 2 } },
@@ -65,8 +70,20 @@ export default function WideBandpassPage() {
         <ValidatedNumberInput label={<>n<sub>L</sub> (low index)</>} value={nL} onChange={setNL} min={1} max={5} step="0.01" />
         <ValidatedNumberInput label={<>n<sub>substrate</sub></>} value={nSub} onChange={setNSub} min={1} max={5} step="0.01" />
         <ValidatedNumberInput label="Periods per stack (N)" value={periods} onChange={setPairs} min={1} max={40} step="1" />
-        <ValidatedNumberInput label="Cut-on edge (nm), front face long-pass" value={cutOn} onChange={setCutOn} min={100} max={20000} step="10" />
-        <ValidatedNumberInput label="Cut-off edge (nm), back face short-pass" value={cutOff} onChange={setCutOff} min={100} max={20000} step="10" />
+        <ValidatedNumberInput label="Cut-on edge (nm), long-pass stack" value={cutOn} onChange={setCutOn} min={100} max={20000} step="10" />
+        <ValidatedNumberInput label="Cut-off edge (nm), short-pass stack" value={cutOff} onChange={setCutOff} min={100} max={20000} step="10" />
+        <div>
+          <label htmlFor="wbp-faces" className="block text-sm font-medium text-legend-2 mb-1">Where the stacks are</label>
+          <select
+            id="wbp-faces"
+            value={faces}
+            onChange={(e) => setFaces(e.target.value)}
+            className="w-full bg-module border border-seam rounded px-3 py-2 text-legend"
+          >
+            <option value="two">One on each face</option>
+            <option value="one">Both on the front face</option>
+          </select>
+        </div>
       </div>
 
       {!valid && <p className="text-signal text-sm mb-6">Set n<sub>H</sub> above n<sub>L</sub> and the cut-on below the cut-off.</p>}
@@ -88,11 +105,14 @@ export default function WideBandpassPage() {
       </div>
 
       <div className="bg-module rounded p-4 mb-6 space-y-1">
-        <p className="text-legend">Front face: (H/2 L H/2)<sup>{periods}</sup> at λ₀ = <span className="text-legend font-mono">{nmText(lpLambda0 / NM)} nm</span>, reflects <span className="text-legend font-mono">{nmText(lpZone.short / NM)}–{nmText(lpZone.long / NM)} nm</span></p>
-        <p className="text-legend">Back face: (L/2 H L/2)<sup>{periods}</sup> at λ₀ = <span className="text-legend font-mono">{nmText(spLambda0 / NM)} nm</span>, reflects <span className="text-legend font-mono">{nmText(spZone.short / NM)}–{nmText(spZone.long / NM)} nm</span></p>
+        <p className="text-legend">{faces === "one" ? "Long-pass stack, next to the air" : "Front face"}: (H/2 L H/2)<sup>{periods}</sup> at λ₀ = <span className="text-legend font-mono">{nmText(lpLambda0 / NM)} nm</span>, reflects <span className="text-legend font-mono">{nmText(lpZone.short / NM)}–{nmText(lpZone.long / NM)} nm</span></p>
+        <p className="text-legend">{faces === "one" ? "Short-pass stack, below it" : "Back face"}: (L/2 H L/2)<sup>{periods}</sup> at λ₀ = <span className="text-legend font-mono">{nmText(spLambda0 / NM)} nm</span>, reflects <span className="text-legend font-mono">{nmText(spZone.short / NM)}–{nmText(spZone.long / NM)} nm</span></p>
         <p className="text-legend text-xs mt-2">
-          Each face is an edge filter with λ₀ = λ<sub>edge</sub>(1 ∓ Δg). The faces of the thick substrate add in intensity:
-          T = T₁T₂/(1 − R₁R₂). Outside the two reflection zones (and near λ₀/3) the filter transmits again; a real filter adds
+          Each stack is an edge filter with λ₀ = λ<sub>edge</sub>(1 ∓ Δg).{" "}
+          {faces === "one"
+            ? "The stacks interfere. A period L/2 H L/2 with a phase of 270° at the middle of the band matches them to the substrate. T is the light that enters the substrate; its other side is not counted."
+            : "The faces of the thick substrate add in intensity: T = T₁T₂/(1 − R₁R₂)."}{" "}
+          Outside the two reflection zones (and near λ₀/3) the filter transmits again; a real filter adds
           blocking stacks there.
         </p>
       </div>

@@ -21,6 +21,8 @@ export default defineSchema({
     { key: "dispersion", label: "Prism angular dispersion dθ/dλ", unit: "rad/nm", toSI: 1e9, siUnit: "rad/m", default: 1e-4, min: 1e-7, max: 1 },
     { key: "beamWidth", label: "Beam width leaving the prism", unit: "mm", toSI: 1e-3, siUnit: "m", default: 25, min: 0.1, max: 1000 },
     { key: "finesse", label: "Finesse ℱ (Fabry-Pérot)", unit: "", toSI: 1, siUnit: "", default: 50, min: 2, max: 1e6 },
+    { key: "pixelWidth", label: "Detector pixel width (grating, prism; 0 = no pixels)", unit: "µm", toSI: 1e-6, siUnit: "m", default: 0, min: 0, max: 1000 },
+    { key: "pixelsPerLine", label: "Pixels across the narrowest line (grating, prism)", unit: "", toSI: 1, siUnit: "", default: 3, min: 1, max: 10 },
     { key: "fsrNm", label: "Free spectral range (Fabry-Pérot)", unit: "nm", toSI: 1e-9, siUnit: "m", default: 0.05, min: 1e-6, max: 1000 },
   ],
   choices: [
@@ -40,6 +42,7 @@ export default defineSchema({
     { key: "wavenumberResolution", label: "Resolution (wavenumber) δλ/λ²", unit: "cm⁻¹", toSI: 100, siUnit: "1/m" },
     { key: "slitLimit", label: "Slit-limited bandpass", unit: "nm", toSI: 1e-9, siUnit: "m" },
     { key: "diffractionLimit", label: "Diffraction limit", unit: "nm", toSI: 1e-9, siUnit: "m" },
+    { key: "pixelLimit", label: "Pixel limit", unit: "nm", toSI: 1e-9, siUnit: "m" },
     { key: "reciprocalDispersion", label: "Reciprocal linear dispersion", unit: "nm/mm", toSI: 1e-6, siUnit: "m/m" },
     { key: "diffractionAngle", label: "Grating diffraction angle β", unit: "°", toSI: DEG, siUnit: "rad" },
     { key: "airyFwhm", label: "Exact Airy FWHM (Fabry-Pérot)", unit: "nm", toSI: 1e-9, siUnit: "m" },
@@ -49,10 +52,11 @@ export default defineSchema({
     const r = spectralResolutionByMode({
       mode: si.mode, lambda: si.gratingWL, slitWidth: si.slitWidth, focalLength: si.focalLength, grooveSpacing: 1 / si.grooveDensity, order,
       incidence: si.centralAngle, gratingWidth: si.gratingWidth, angularDispersion: si.dispersion, beamWidth: si.beamWidth, fsr: si.fsrNm, finesse: si.finesse,
+      pixelWidth: si.pixelWidth, pixelsPerLine: si.pixelsPerLine,
     });
     const warnings: string[] = [];
     const reasons: Partial<Record<
-      "resolution" | "resolvingPower" | "wavenumberResolution" | "slitLimit" | "diffractionLimit" | "reciprocalDispersion"
+      "resolution" | "resolvingPower" | "wavenumberResolution" | "slitLimit" | "diffractionLimit" | "pixelLimit" | "reciprocalDispersion"
       | "diffractionAngle" | "airyFwhm", string>> = {};
     if (r.kind === "unreachable") {
       const noOrder = r.maxOrder >= 1
@@ -64,14 +68,16 @@ export default defineSchema({
       reasons.wavenumberResolution = noOrder;
       reasons.slitLimit = noOrder;
       reasons.diffractionLimit = noOrder;
+      reasons.pixelLimit = noOrder;
       reasons.reciprocalDispersion = noOrder;
       reasons.diffractionAngle = noOrder;
     }
     if (r.kind === "fp") {
-      const fpOnly = "Fabry-Pérot: the slit limit, diffraction limit, dispersion and grating angle do not apply.";
+      const fpOnly = "Fabry-Pérot: the slit limit, diffraction limit, pixel limit, dispersion and grating angle do not apply.";
       warnings.push(fpOnly);
       reasons.slitLimit = fpOnly;
       reasons.diffractionLimit = fpOnly;
+      reasons.pixelLimit = fpOnly;
       reasons.reciprocalDispersion = fpOnly;
       reasons.diffractionAngle = fpOnly;
     }
@@ -90,7 +96,7 @@ export default defineSchema({
     return {
       values: {
         resolution: r.res, resolvingPower: si.gratingWL / r.res, wavenumberResolution: r.res / si.gratingWL ** 2,
-        slitLimit: r.slit, diffractionLimit: r.diff, reciprocalDispersion: r.recipLinear, diffractionAngle: r.beta, airyFwhm,
+        slitLimit: r.slit, diffractionLimit: r.diff, pixelLimit: r.pixel, reciprocalDispersion: r.recipLinear, diffractionAngle: r.beta, airyFwhm,
       },
       warnings,
       reasons,

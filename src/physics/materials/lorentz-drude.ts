@@ -10,7 +10,7 @@
  *
  * Source: A. D. Rakić, A. B. Djurišić, J. M. Elazar, M. L. Majewski, "Optical properties of metallic films for
  * vertical-cavity optoelectronic devices", Appl. Opt. 37, 5271–5283 (1998), Table 1 (LD model). The values below
- * are those transcribed in refractiveindex.info's calculation scripts (M. Polyanskiy, "Rakic 1998 - Ag/Al/Cr
+ * are those transcribed in refractiveindex.info's calculation scripts (M. Polyanskiy, "Rakic 1998 - Ag/Al/Au/Cr/Cu
  * (LD model).py"); tests/materials-lorentz-drude.test.ts checks them against that database's tabulated n, k.
  * `tabulated` is the range that database tabulates; outside it the model is an extrapolation (in the far IR it is
  * the Drude term, which is the right physics but not checked against data here).
@@ -39,7 +39,7 @@ export interface LorentzDrudeModel {
   tabulated: readonly [number, number];
 }
 
-export type RakicMetal = "Ag" | "Al" | "Cr";
+export type RakicMetal = "Ag" | "Al" | "Au" | "Cr" | "Cu";
 
 /** Wavelength in m for a photon energy in eV. */
 const lambdaOf = (eV: number) => (hc_eV_nm / eV) * 1e-9;
@@ -70,6 +70,19 @@ export const RAKIC_LD: Readonly<Record<RakicMetal, LorentzDrudeModel>> = {
     ],
     tabulated: [lambdaOf(20), lambdaOf(0.005)],
   },
+  Au: {
+    plasma: 9.03,
+    f0: 0.76,
+    gamma0: 0.053,
+    oscillators: [
+      { f: 0.024, gamma: 0.241, energy: 0.415 },
+      { f: 0.01, gamma: 0.345, energy: 0.83 },
+      { f: 0.071, gamma: 0.87, energy: 2.969 },
+      { f: 0.601, gamma: 2.494, energy: 4.304 },
+      { f: 4.384, gamma: 2.214, energy: 13.32 },
+    ],
+    tabulated: [lambdaOf(5), lambdaOf(0.2)],
+  },
   Cr: {
     plasma: 10.75,
     f0: 0.168,
@@ -81,6 +94,18 @@ export const RAKIC_LD: Readonly<Record<RakicMetal, LorentzDrudeModel>> = {
       { f: 0.825, gamma: 1.335, energy: 8.775 },
     ],
     tabulated: [lambdaOf(5), lambdaOf(0.02)],
+  },
+  Cu: {
+    plasma: 10.83,
+    f0: 0.575,
+    gamma0: 0.03,
+    oscillators: [
+      { f: 0.061, gamma: 0.378, energy: 0.291 },
+      { f: 0.104, gamma: 1.056, energy: 2.957 },
+      { f: 0.723, gamma: 3.213, energy: 5.3 },
+      { f: 0.638, gamma: 4.305, energy: 11.18 },
+    ],
+    tabulated: [lambdaOf(6), lambdaOf(0.1)],
   },
 };
 
@@ -112,7 +137,7 @@ export function lorentzDrudeIndex(model: LorentzDrudeModel, wavelength: number):
   return { n: N.re, k: N.im };
 }
 
-/** Rakić et al. (1998) Lorentz–Drude index of Ag, Al or Cr at a vacuum wavelength (m). */
+/** Rakić et al. (1998) Lorentz–Drude index of a metal at a vacuum wavelength (m). */
 export function rakicIndex(metal: RakicMetal, wavelength: number): { n: number; k: number } {
   return lorentzDrudeIndex(RAKIC_LD[metal], wavelength);
 }

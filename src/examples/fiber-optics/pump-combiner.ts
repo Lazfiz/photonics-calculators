@@ -20,8 +20,8 @@ export default defineExample({
     const byHand = (6 * (200 * 0.22) ** 2) / (400 * 0.46) ** 2;
     return {
       text:
-        `Six cores of (200 µm × 0.22)² against (400 µm × 0.46)² is ${c.value(100 * byHand, "%")}. The bundle is 3 × 220 = 660 µm wide, and 0.22 × 660/400 is ${c.value((0.22 * 660) / 400, "")}.`,
-      pass: Math.abs((100 * byHand) / c.out("etendueUsed") - 1) < 1e-6 && Math.abs((0.22 * 660) / 400 / c.out("naTaper") - 1) < 1e-6,
+        `Six cores of (200 µm × 0.22)² against (400 µm × 0.46)² is ${c.value(100 * byHand, "%")}. Seven fibres of 220 µm fused into one rod are 220 × √7 = ${c.value(220 * Math.sqrt(7), "µm")} wide, and 0.22 × ${c.value(220 * Math.sqrt(7), "")}/400 is ${c.value((0.22 * 220 * Math.sqrt(7)) / 400, "")}.`,
+      pass: Math.abs((100 * byHand) / c.out("etendueUsed") - 1) < 1e-6 && Math.abs((0.22 * 220 * Math.sqrt(7)) / 400 / c.out("naTaper") - 1) < 1e-6,
     };
   },
 });

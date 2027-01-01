@@ -20,6 +20,7 @@ import { heatMirrorCoating, paneResponse } from "../src/physics/thin-film/low-em
 import { phaseShiftAtDesign } from "../src/physics/thin-film/phase-shift-coating";
 import { stopBandHalfWidth } from "../src/physics/thin-film/quarter-wave-stack";
 import { stackResponse } from "../src/physics/thin-film/transfer-matrix";
+import { k_B, q } from "../src/physics/constants";
 import { findSchema } from "../src/schemas";
 import { parseInputs, runSchema } from "../src/schemas/run";
 
@@ -497,9 +498,29 @@ test("silicon dark current: Greffe et al., arXiv:2112.01691, Fig. 11, a CMOS sen
   near(ratio(220), 1.85, 0.1, "at 220 K");
   near(ratio(210), 3.0, 0.2, "at 210 K");
   near(ratio(200), 4.9, 0.3, "at 200 K");
-  // The page's advice for a known slope: a fixed gap of twice 0.42 eV gives 76 times.
-  const fixed = (T: number) => run("/detectors/cooling-benefit", { coolTemp: T - 273.15, siGap: "fixed", egSi: 0.84 }).siDarkCooled;
-  near(fixed(240) / fixed(200), 76.3, 0.1, "fixed gap of 0.84 eV");
+  // With the activation energy of this sensor, 0.402 eV from the first and last point, the points between follow within 11 %.
+  const own = (T: number) => run("/detectors/cooling-benefit", { coolTemp: T - 273.15, siGap: "activation", eaSi: 0.402 }).siDarkCooled;
+  for (const T of [230, 220, 210, 200]) near(own(T) / own(240) / (measured[T] / measured[240]), 1, 0.11, `activation energy, ${T} K`);
+});
+
+test("silicon dark current: Teledyne e2v CCD42-40 data sheet 1B300000-A1A (2024), p. 2, note 2, typical law between 230 and 300 K", () => {
+  // Non-inverted: 122·T³·exp(−6400/T) of the value at 293 K. Inverted: 1.14e6·T³·exp(−9080/T).
+  const law = (T: number, factor: number, B: number) => factor * T ** 3 * Math.exp(-B / T);
+  const cooled = (T: number, more = {}) => run("/detectors/cooling-benefit", { coolTemp: T - 273.15, ...more }).siDarkCooled;
+  const ratio = (T: number) => cooled(T) / cooled(293) / law(T, 122, 6400);
+  near(ratio(273), 0.967, 0.001, "here/data sheet at 273 K");
+  near(ratio(253), 0.927, 0.001, "at 253 K");
+  near(ratio(243), 0.904, 0.001, "at 243 K");
+  near(ratio(230), 0.871, 0.001, "at 230 K");
+  for (const [B, factor] of [[6400, 122], [9080, 1.14e6]]) {
+    const own = { siGap: "activation", eaSi: (B * k_B) / q };
+    for (const T of [273, 253, 230]) near(cooled(T, own) / cooled(293, own) / law(T, factor, B), 1, 0.005, `law with ${B} K at ${T} K`);
+  }
+  // Doubling temperature at 25 °C: 8.45 K and 6.18 K from the data sheet, 8.31 K here for generation current.
+  const doubling = (B: number) => 1 / Math.log2(law(298.65, 1, B) / law(297.65, 1, B));
+  near(doubling(6400), 8.447, 0.001, "K, non-inverted");
+  near(doubling(9080), 6.177, 0.001, "K, inverted");
+  near(run("/detectors/dark-current", {}).siGenTd / doubling(6400), 0.984, 0.001, "generation/non-inverted");
 });
 
 test("HgCdTe dark current: Smith et al., Proc. SPIE 5499 (2004), Fig. 8, 79 to 99 K follows n_i with a 0.402 eV gap", () => {
@@ -830,22 +851,19 @@ test("fibre gyroscope: Jaroszewicz et al., Sensors 19, 2699 (2019), measured noi
   near(2.45e-8 / arw(19.02, "broadband"), 1.52, 0.01, "measured/calculated with source noise, second unit");
 });
 
-test("source noise of a fibre gyroscope: Miranda et al., Sensors 23, 4442 (2023), Table 2, 8.09 µ°/√h; 8.28 here (not counted as a comparison)", () => {
-  // doi 10.3390/s23094442. 4920 m on a radius of 115 mm, 1544 nm, 52 nm wide; 0.15 of the noise amplitude is left after an amplifier.
-  // They modulate with a sine of depth 2.53, not at ±π/2: noise² ∝ 4⟨I² sin²⟩ and signal 2⟨I' sin⟩, with I = (1 + cos(φ sin t))/2.
-  const r = run("/fiber-optics/fiber-gyroscope", {
-    coilDiameter: 230, fiberLength: 4920, wavelength: 1544, sourceNoise: "broadband", sourceWidth: 52,
-  });
-  const n = 2000, depth = 2.53;
-  let noise = 0, signal = 0;
-  for (let i = 0; i < n; i++) {
-    const s = Math.sin((2 * Math.PI * i) / n);
-    noise += (2 * ((1 + Math.cos(depth * s)) / 2) ** 2 * s * s) / n;
-    signal += (Math.sin(depth * s) * s) / n;
-  }
-  const sine = Math.sqrt(noise) / (signal / Math.SQRT2);
-  const sourceArw = r.arw * (r.sourcePhaseNoise / r.phaseNoise);
-  near(0.15 * sine * sourceArw * 1e6, 8.28, 0.01, "µ°/√h; 8.09 printed, 8.5 ± 0.2 measured with all noise");
+test("source noise of a fibre gyroscope: Miranda et al., Sensors 23, 4442 (2023), Table 2, 8.09 µ°/√h; 8.28 here", () => {
+  // doi 10.3390/s23094442. 4920 m on a radius of 115 mm, 1544 nm, 52 nm wide, a sine of depth 2.53; the paper's measured factor of 0.15
+  // for the noise left after an amplifier. 8.5 ± 0.2 measured with all noise, of which the source is by far the largest part.
+  const gyro = (inputs: Record<string, number>) => {
+    const r = run("/fiber-optics/fiber-gyroscope", {
+      coilDiameter: 230, fiberLength: 4920, wavelength: 1544, sourceNoise: "broadband", sourceWidth: 52, modulation: "sine", ...inputs,
+    });
+    return r.arw * (r.sourcePhaseNoise / r.phaseNoise) * 1e6;
+  };
+  near(gyro({ sineDepth: 2.53, sourceNoiseLeft: 0.15 }), 8.28, 0.01, "µ°/√h from the source");
+  // Table 1: a depth of 2.70 gives the least noise.
+  const best = gyro({ sineDepth: 2.7 });
+  assert.ok(best < gyro({ sineDepth: 2.67 }) && best < gyro({ sineDepth: 2.73 }));
 });
 
 test("FRAP in cells: Kang et al., Traffic 13, 1589 (2012), Table 4: the nominal radius gives 4 to 24 times too little", () => {
@@ -961,6 +979,7 @@ test("harmonic cutoff in argon: Sci. Adv. 8, eadd7482 (2022), about 129 eV at 36
 test("expansion microscopy: 65 nm at 4 times, and 25.2 nm measured at 9.5 times (EMBO Rep. 19, e45836, 2018); 31.9 here (not counted as a comparison)", () => {
   // doi 10.15252/embr.201845836, membranes of 653 peroxisomes; antibodies of 10 to 15 nm. Its simulation with randomly turned
   // antibodies gives 22.8 nm. The page's label term is the full displacement, so it is the cautious one.
+  // The paper does not print the resolution of its microscope; 250 nm is assumed.
   const at = (magnification: number) => run("/imaging/expansion-microscopy", { magnification, originalRes: 250, probeSize: 10, labelLinkerLen: 15 });
   near(at(9.5).opticalTerm, 26.3, 0.05, "nm without the label");
   near(at(9.5).effective, 31.9, 0.05, "nm");
@@ -1018,12 +1037,20 @@ test("tilted infrared filters: Pidgeon & Smith 1964, two filters near 15 µm mea
   near(shift(3.4, 36), 1.53, 0.005, "% (b) at 36°, here");
 });
 
-test("grating spectrometer: Sci. Rep. 9 (2019), 0.012 nm per pixel; mercury lines measured 0.034 to 0.035 nm wide (not counted as a comparison)", () => {
-  // doi 10.1038/s41598-019-46792-7. 1800 lines/mm, 500 mm, 11 µm pixels, 10 µm slit. The paper takes cos θ = 1. The lines cover
-  // three pixels, which the page does not model: it gives the image of the slit.
-  const at = (slitWidth: number) => run("/spectroscopy/spectral-resolution", { grooveDensity: 1800, focalLength: 500, slitWidth, gratingWL: 404.654, centralAngle: 0 });
-  near(at(11).slitLimit, 0.0122, 0.0001, "nm per pixel");
-  near(0.0345 / at(10).resolution, 3.1, 0.05, "measured/slit image");
+test("grating spectrometer: Sci. Rep. 9 (2019), mercury lines measured 0.034 to 0.035 nm wide on 11 µm pixels", () => {
+  // doi 10.1038/s41598-019-46792-7. 1800 lines/mm, 500 mm, 11 µm pixels, 10 µm slit, 18° between the beams (half is printed: 9°), and a
+  // line must cover at least three pixels. The paper does not say which beam is nearer the normal: both cases are within 10 %.
+  for (const gratingWL of [296.728, 312.567, 404.654]) {
+    const mean = (Math.asin((gratingWL * 1.8e-3) / 2 / Math.cos(Math.PI / 20)) * 180) / Math.PI;
+    for (const centralAngle of [mean + 9, mean - 9]) {
+      const r = run("/spectroscopy/spectral-resolution", {
+        grooveDensity: 1800, focalLength: 500, slitWidth: 10, gratingWL, centralAngle, pixelWidth: 11, pixelsPerLine: 3,
+      });
+      near(r.resolution, 0.0345, 0.0032, `width of the ${gratingWL} nm line, nm`);
+      near(r.resolution, r.pixelLimit, 1e-12, "set by the pixels");
+      near(r.pixelLimit / 3, 0.012, 0.0016, "nm per pixel; 0.012 printed");
+    }
+  }
 });
 
 test("two-photon spot: Opt. Express 18, 13720 (2010), 0.375 µm in theory, 0.55 × 0.58 µm and 1.9 µm deep measured", () => {
@@ -1035,15 +1062,17 @@ test("two-photon spot: Opt. Express 18, 13720 (2010), 0.375 µm in theory, 0.55 
   near(r.axial, 1.87, 0.01, "µm deep");
 });
 
-test("single dye molecules: J. Cell Biol. 222 (2023), 38 ± 1.7 nm at 34 photons and 20 ± 0.7 nm at about 100; 41.6 and 23.7 here (not counted as a comparison)", () => {
-  // doi 10.1083/jcb.202110160. Cy3 on glass, spot σ 123 nm, 55.1 nm pixels, background 0.035 and 0.038 photons per pixel. The camera has an
-  // image intensifier with an excess noise factor of 1.2 to 1.4; the page's EMCCD setting is √2.
-  const at = (photons: number, background: number) => run("/imaging/palm-storm", {
-    wavelength: 570, na: (0.21 * 570) / 123, photons, background, pixelSize: 55.1, camera: "emccd", estimator: "ls",
+test("single dye molecules: J. Cell Biol. 222 (2023), 38 ± 1.7 nm at 34 photons and 20 ± 0.7 nm at about 100; 35 to 41 and 20 to 24 here (not counted as a comparison)", () => {
+  // doi 10.1083/jcb.202110160, Fig. S2. Cy3 on glass, spot σ 123 nm, 55.1 nm pixels, background 0.035 and 0.038 photons per pixel. The
+  // image intensifier has an excess noise factor of 1.2 to 1.4. It was fitted to these same measurements, so this is no independent check.
+  const at = (photons: number, background: number, excessNoise: number) => run("/imaging/palm-storm", {
+    wavelength: 570, na: (0.21 * 570) / 123, photons, background, pixelSize: 55.1, camera: "other", excessNoise, estimator: "ls",
   });
-  near(at(34, 0.035).psfSigma, 123, 0.01, "nm");
-  near(at(34, 0.035).sigmaLoc, 41.6, 0.1, "nm");
-  near(at(100, 0.038).sigmaLoc, 23.7, 0.1, "nm");
+  near(at(34, 0.035, 1.2).psfSigma, 123, 0.01, "nm");
+  near(at(34, 0.035, 1.2).sigmaLoc, 35.3, 0.1, "nm");
+  near(at(34, 0.035, 1.4).sigmaLoc, 41.2, 0.1, "nm");
+  near(at(100, 0.038, 1.2).sigmaLoc, 20.1, 0.1, "nm");
+  near(at(100, 0.038, 1.4).sigmaLoc, 23.5, 0.1, "nm");
 });
 
 test("seven coupled cores: Sci. Rep. 11 (2021), fringes 13.9, 13.6 and 12.3 nm apart; 12.4, 12.0 and 11.0 here", () => {
@@ -1132,12 +1161,16 @@ test("sharpness at the Nyquist frequency: Ultramicroscopy 109, 1126 (2009), 63.7
   near(at(8.1 / 25), 49, 0.5, "%");
 });
 
-test("gold wire grid at 3.5 µm: Nanoscale Adv. (2023), 0.91 % of the blocked light and a ratio of 90; 0.90 % and 111 here (not counted as a comparison)", () => {
-  // doi 10.1039/d2na00679k. Strips 200 nm wide and 50 nm thick every 400 nm, on sapphire. The page has no substrate: the
-  // paper simulates 17 for the strips straight on sapphire and 158 with 650 nm of silica in between.
-  const r = run("/polarization/wire-grid", { wavelength: 3.5, wireSpacing: 0.4, stripWidth: 0.2, stripThickness: 0.05 });
-  near(100 * r.tPar, 0.896, 0.001, "%");
-  near(r.tPerp / r.tPar, 110.9, 0.1, "extinction ratio");
+test("gold wire grid on sapphire at 3.5 µm: Nanoscale Adv. 5, 633 (2023), a measured ratio of 90; 32 here at the nominal size (not counted)", () => {
+  // doi 10.1039/d2na00679k. Nominal strips 200 nm wide and 50 nm high every 400 nm; the real size isn't printed. Sapphire:
+  // ordinary index 1.6953. The ratio is that sensitive to the strips: 20 nm wider and 20 nm higher gives the measured 90.
+  const grid = { metal: "Au", wavelength: 3.5, wireSpacing: 0.4, stripWidth: 0.2, stripThickness: 0.05 };
+  const at = (inputs: Record<string, number>) => { const r = run("/polarization/wire-grid", { ...grid, ...inputs }); return r.tPerp / r.tPar; };
+  near(at({ substrateIndex: 1.6953 }), 31.6, 0.1, "sapphire, nominal strips");
+  near(at({ substrateIndex: 1.6953, stripWidth: 0.22, stripThickness: 0.07 }), 90.1, 0.3, "strips 20 nm wider and higher");
+  // The paper's own simulation is for gallium antimonide, n = 3.7: 17 at 3.5 µm and 29 at 4.5 µm, with about 65 % passed.
+  near(at({ substrateIndex: 3.7 }), 11.5, 0.1, "gallium antimonide, 3.5 µm");
+  near(at({ substrateIndex: 3.7, wavelength: 4.5 }), 18.3, 0.1, "gallium antimonide, 4.5 µm");
 });
 
 test("calcite beam displacer: Sci. Rep. 4, 4825 (2014), 3 mm in 28.165 mm at 800 nm; 2.99 mm here", () => {
@@ -1506,17 +1539,26 @@ test("dispersion on a camera behind 1800 lines/mm and 750 mm: Tu et al. 2021, 0.
   near(at(478.35).incidence, 25.5, 0.005, "°");
 });
 
-test("gain of a microchannel plate at 600 and 1000 V: Wu et al., DOE/NV/25946--400, 77 and 1.2e4 simulated (not counted as a comparison)", () => {
-  // 10 µm channels, 0.46 mm long; their simulation, started with three electrons, is fitted to measured sensitivities.
-  // With the usual A = 0.2 and V₀ = 1 eV the page gives 42 and 715. A alone cannot repair both: the slope with voltage needs V₀ too.
-  const gain = (appliedVoltage: number, fit = {}) =>
-    run("/detectors/microchannel-plate", { numPlates: 1, channelDiameter: 10, channelLength: 0.46, appliedVoltage, ...fit }).plateGain;
-  near(gain(600), 42.4, 0.1, "");
-  near(gain(1000), 715, 1, "");
-  const both = { yieldConstant: 0.234, emissionEnergy: 1.57 };
-  near(gain(600, both), 77, 2, "");
-  near(gain(1000, both), 12000, 300, "");
-  assert.ok(gain(600, { yieldConstant: 0.28 }) > 4000 && Math.abs(gain(1000, { yieldConstant: 0.28 }) - 12000) < 500);
+test("gain of a microchannel plate in a finished tube: Eberhardt 1979, Tables I and II, 100, 300 and 1000 (not counted, his constants are fitted to it)", () => {
+  // α = 40, 12.5 µm channels; the page's defaults are his constants for this plate.
+  const gain = (appliedVoltage: number) => run("/detectors/microchannel-plate", { numPlates: 1, channelDiameter: 12.5, channelLength: 0.5, appliedVoltage });
+  for (const [volts, printed, perStage] of [[671, 100, 1.29], [738, 300, 1.39], [821, 1000, 1.51]]) {
+    ratios([[gain(volts).plateGain, printed]], 1, 1.02, "gain");
+    near(gain(volts).stageGain, perStage, 0.01, "");
+  }
+});
+
+test("gain of microchannel plates of L/d 42 and 80: MCPSim, arXiv:2310.05122, Table 3 and Fig. 13, measured (not counted as a comparison)", () => {
+  // With β and V_c fitted to the first plate the second follows from its length: 0.7 to 0.9 of the measured gain at 800 to 1000 V, less below.
+  // Schagen's formula, used here before, gave 0.04 to 0.16 of the first curve and less than a tenth of the second.
+  const gain = (channelDiameter: number, channelLength: number, appliedVoltage: number, fit = {}) =>
+    run("/detectors/microchannel-plate", { numPlates: 1, channelDiameter, channelLength, appliedVoltage, ...fit }).plateGain;
+  const fit = { stageSpacing: 3.16, crossover: 26.9 };
+  ratios([[700, 1060], [750, 2040], [800, 3650], [850, 6500], [900, 10600]].map(([v, g]) => [gain(10, 0.42, v, fit), g]), 0.97, 1.03, "fitted plate");
+  ratios([[800, 60], [900, 400], [1000, 3200]].map(([v, g]) => [gain(6, 0.48, v, fit), g]), 0.67, 0.89, "second plate");
+  ratios([[gain(6, 0.48, 700, fit), 7.8]], 0.46, 0.46, "second plate at 700 V");
+  // With the default constants, a plate after scrubbing and sealing, the first one comes out at 0.11 to 0.22 of the measured gain.
+  ratios([[gain(10, 0.42, 700), 1060], [gain(10, 0.42, 900), 10600]], 0.11, 0.22, "default constants");
 });
 
 test("effective read noise of 30 e⁻ behind a gain of 100: Stuurman and Vale 2016, 0.3 e⁻, noise factor about 1.41", () => {
@@ -1598,12 +1640,12 @@ test("splice of a 2.34 µm mode to a 10 µm mode at 1550 nm: Chen et al. 2025, 7
 });
 
 test("Raman enhancement at a silver sphere of 15.5 nm radius: Mueller and Reich 2019, 2×10⁴ with a measured resonance width (not counted as a comparison)", () => {
-  // Medium 2.31, Raman shift 0.3 eV. The page uses bulk silver, so its resonance is sharper and its maximum 13 times higher.
+  // Medium 2.31, Raman shift 0.3 eV. Silver of the page still loses less than their sphere (width 0.216 eV): 3.2 times higher.
   let max = 0;
   for (let laserWavelength = 395; laserWavelength <= 440; laserWavelength++)
     max = Math.max(max, run("/spectroscopy/surface-enhanced-raman", { radius: 15.5, distance: 0, mediumIndex: Math.sqrt(2.31), ramanShift: 2420, laserWavelength }).efMax);
-  near(max / 1e5, 2.75, 0.1, "×10⁵");
-  // The same dipole formula with a Drude silver that resonates at their 2.87 eV and has their full width of 0.216 eV.
+  near(max / 1e4, 6.35, 0.1, "×10⁴");
+  // The dipole formula with a Drude silver that resonates at their 2.87 eV and has their full width of 0.216 eV.
   const intensity = (w: number) => {
     const d = w * w + 0.216 ** 2, re = 5 - 8.9 ** 2 / d, im = (8.9 ** 2 * 0.216) / (w * d);
     return (9 * (re * re + im * im)) / ((re + 4.62) ** 2 + im * im);
@@ -1663,21 +1705,44 @@ test("noise of an image sensor at 30 000 charges: Lalanne et al. 2018, 325 or 39
   near(run("/detectors/uniformity", { ...input, dsnu: 515, prnuPercent: 1.5 }).snrDb, 32, 0.3, "dB");
 });
 
-test("gain of a silicon avalanche photodiode from −20 to 60 °C: Alimenti et al. 2024, measured at a fixed 382.3 V (not counted as a comparison)", () => {
+test("gain of a silicon avalanche photodiode from −20 to 20 °C: Ikagawa et al. 2006, Fig. 1, one Hamamatsu S8664-55 at three fixed voltages", () => {
+  // Breakdown 411 V at 25 °C (p. 4); it moves by 0.78 V/°C (maker's catalogue KAPD0001E, p. 8). Gain and slope are taken at 20 °C only.
+  const breakdownVoltage = 411 - 5 * 0.78;
+  const cases = [
+    { bias: 330, gain: 17.79, below: 15.97, above: 19.96, measured: { 10: 21.35, 0: 26.2, [-10]: 31.99, [-20]: 39.0 } },
+    { bias: 350, gain: 28.79, below: 25.39, above: 32.83, measured: { 10: 35.89, 0: 46.37, [-10]: 61.28, [-20]: 81.39 } },
+    { bias: 370, gain: 51.5, below: 43.93, above: 61.18, measured: { 10: 69.26, 0: 100.2 } },
+  ];
+  for (const { bias, gain, below, above, measured } of cases)
+    for (const [t, expected] of Object.entries(measured)) {
+      // The slope is read from the gains 5 V below and above the bias.
+      const input = {
+        gainRef: gain, tempRef: 20, breakdownVoltage, margin: breakdownVoltage - bias, gainSlope: (100 * Math.log(above / below)) / 10, vbrCoeff: 0.78,
+        tempMin: Number(t), tempMax: 40,
+      };
+      near(run("/detectors/gain-temperature", input).gainAtMin, expected, 0.05 * expected, `at ${bias} V and ${t} °C`);
+    }
+  // Miller's law, without the slope, is up to 27 % low.
+  const miller = { gainCurve: "miller", gainRef: 17.79, tempRef: 20, breakdownVoltage, margin: breakdownVoltage - 330, vbrCoeff: 0.78, tempMin: -20, tempMax: 40 };
+  near(run("/detectors/gain-temperature", miller).gainAtMin, 28.4, 0.1, "");
+});
+
+test("gain of a second silicon avalanche photodiode from −20 to 60 °C: Alimenti et al. 2024, measured at a fixed 382.3 V (not counted as a comparison)", () => {
   // Their fit to the measured gains, eq. (2). At 25 °C it gives 54.5; the certificate of their reference diode says 50 ± 1.
   const c = 0.0367, d = -0.0265;
   const measured = (T: number) => 16.2 + 6.0e-5 * Math.exp(c * 382.3 + d * T);
-  // The bias that keeps the gain constant rises by −d/c = 0.72 V/°C. In the page's law it is a fixed share of V_br, which gives the drift of V_br.
-  const input = { gainRef: measured(25), tempRef: 25, breakdownVoltage: 433, margin: 433 - 382.3, vbrCoeff: (-d / c) * (433 / 382.3) };
-  const cold = run("/detectors/gain-temperature", { ...input, tempMin: -20, tempMax: 60 });
+  // The bias that keeps the gain constant rises by −d/c = 0.72 V/°C; the slope of the fit with bias is 2.58 %/V.
+  const input = { gainRef: measured(25), tempRef: 25, breakdownVoltage: 433, margin: 433 - 382.3, gainSlope: (100 * c * (measured(25) - 16.2)) / measured(25), vbrCoeff: -d / c };
   const cool = run("/detectors/gain-temperature", { ...input, tempMin: 0, tempMax: 60 });
   near(measured(0), 90.6, 0.1, "");
-  near(cool.gainAtMin, measured(0), 0.03 * measured(0), "");
-  near(cool.gainAtMax, measured(60), 0.16 * measured(60), "");
+  near(cool.gainAtMin, measured(0), 0.05 * measured(0), "");
+  near(cool.gainAtMax, measured(60), 0.01 * measured(60), "");
+  // Close to breakdown the law runs ahead of the diode.
   near(measured(-20), 143, 0.5, "");
-  near(cold.gainAtMin, 189, 1, "");
-  near((100 * d * (measured(25) - 16.2)) / measured(25), -1.86, 0.01, "%/°C");
-  near(cold.gainCoefficient, -1.5, 0.01, "%/°C");
+  near(run("/detectors/gain-temperature", { ...input, tempMin: -20, tempMax: 60 }).gainAtMin, 184, 0.5, "");
+  // Miller's law: in it the bias for a constant gain is a fixed share of V_br, which sets the drift of V_br.
+  const miller = { ...input, gainCurve: "miller", vbrCoeff: (-d / c) * (433 / 382.3), tempMin: -20, tempMax: 60 };
+  near(run("/detectors/gain-temperature", miller).gainAtMin, 189, 1, "");
 });
 
 test("optical section of a thin fluorescent film: Wang et al. 2021 at NA 1.4, Hagen et al. 2025 at NA 0.85 and 1.42", () => {
@@ -1716,8 +1781,29 @@ function ratios(pairs: [number, number][], lo: number, hi: number, label: string
   near(Math.max(...r), hi, 0.03 * hi, `${label}, highest ratio`);
 }
 
-test("bend loss of SMF-28 and of a 25 µm core: Schermer and Cole 2007, Figs. 7 and 8, measured (not counted as a comparison)", () => {
-  // Core radius 4.1 µm, NA 0.117 (p. 902 and Appendix B). Bend radius in mm, dB/m read from the plot to about 5 %.
+test("bend loss of cores of 6 to 25 µm: Schermer and Cole 2007, Fig. 10, beam propagation", () => {
+  // Cladding index 1.52 (p. 901), NA 0.1, 1064 nm, effective radius in mm, so the elasto-optic factor is off. dB/m read from the plot to
+  // about 5 %. Losses from 0.08 to 3900 dB/m, all within 6 %.
+  const points: [number, number, number][] = [
+    [3, 6.19, 3920], [3, 9.31, 1260], [3, 12.38, 448], [3, 18.59, 52.4], [3, 24.78, 6.38],
+    [4, 6.19, 1390], [4, 9.31, 192], [4, 12.38, 24.8], [4, 18.59, 0.423],
+    [6.25, 6.19, 422], [6.25, 9.31, 16.5], [6.25, 12.38, 0.573],
+    [12.5, 6.19, 254], [12.5, 9.31, 5.32], [12.5, 12.38, 0.082],
+  ];
+  const coreIndex = Math.hypot(1.52, 0.1);
+  const pairs = points.map(([coreRadius, bendRadius, dB]): [number, number] =>
+    [run("/fiber-optics/macro-bending-loss", { bendRadius, wavelength: 1064, coreRadius, coreNA: 0.1, coreIndex, elastoOptic: 0 }).dBPerMetre, dB]);
+  ratios(pairs, 0.96, 1.06, "macrobending loss");
+  // The bend-insensitive page gives the loss of one turn of the same fibre, for a design radius it accepts.
+  for (const [designRadius, radius, dB] of points.filter(([a]) => a < 5)) {
+    const turn = run("/fiber-optics/bend-insensitive", { radius, wavelength: 1064, designRadius, designNA: 0.1, coreIndex, elastoOptic: 0 });
+    near(turn.designLoss / (2 * Math.PI * radius * 1e-3), dB, 0.065 * dB, `bend-insensitive, ${designRadius} µm, ${radius} mm`);
+  }
+});
+
+test("bend loss of SMF-28 and of a 25 µm core: Schermer and Cole 2007, Figs. 7 and 8, measured points beside the page", () => {
+  // Core radius 4.1 µm, NA 0.117 (p. 902 and Appendix B). Bend radius in mm, dB/m read from the plot to about 5 %. The SMF-28 points scatter
+  // because light returns from the coating, which the page leaves out; its index is not printed.
   const smf: [number, [number, number][]][] = [
     [1320, [[5, 275], [7.5, 13.2], [8.73, 3.53], [10, 2.62], [11.24, 0.25]]],
     [1550, [[6.26, 509], [7.5, 89.8], [8.74, 43.4], [10, 30.1], [11.23, 24.4], [12.5, 3.42], [13.74, 1.54], [15, 1], [17.5, 0.121]]],
@@ -1726,22 +1812,16 @@ test("bend loss of SMF-28 and of a 25 µm core: Schermer and Cole 2007, Figs. 7 
     run("/fiber-optics/macro-bending-loss", { bendRadius, wavelength, coreRadius: 4.1, coreNA: 0.117, coreIndex: 1.4489 });
   near(site(1320, 10).V, 2.28, 0.005, "V at 1320 nm");
   near(site(1550, 10).V, 1.94, 0.005, "V at 1550 nm");
-  // Too high by up to 2 times at 1320 nm and 4 times at 1550 nm.
   const pairs = smf.map(([wavelength, points]) => points.map(([R, dB]): [number, number] => [site(wavelength, R).dBPerMetre, dB]));
-  ratios(pairs[0], 0.6, 1.98, "1320 nm");
-  ratios(pairs[1], 1.1, 4.2, "1550 nm");
-  // The other page gives the loss of one turn of the same fibre.
-  for (const [wavelength, points] of smf) for (const [radius] of points) {
-    const turn = run("/fiber-optics/bend-insensitive", { radius, wavelength, designRadius: 4.1, designNA: 0.117, coreIndex: 1.4489 });
-    near(turn.designLoss / (2 * Math.PI * radius * 1e-3) / site(wavelength, radius).dBPerMetre, 1, 1e-9, `${wavelength} nm, ${radius} mm`);
-  }
-  // LP01 of a 12.5 µm core, cladding index 1.46, NA 0.06: V is 7.44 and 5.67. The paper finds the same excess for this formula.
+  ratios(pairs[0], 0.5, 1.6, "1320 nm");
+  ratios(pairs[1], 0.9, 3, "1550 nm");
+  // LP01 of a 12.5 µm core, cladding index 1.46, NA 0.06, jacket removed: V is 7.44 and 5.67. Marcuse's formula gives 9 to 180 times too much.
   const thick = (wavelength: number, bendRadius: number) =>
     run("/fiber-optics/macro-bending-loss", { bendRadius, wavelength, coreRadius: 12.5, coreNA: 0.06, coreIndex: Math.hypot(1.46, 0.06) });
   near(thick(633, 16).V, 7.44, 0.01, "V at 633 nm");
   near(thick(830, 16).V, 5.67, 0.01, "V at 830 nm");
   ratios([[thick(633, 12.7).dBPerMetre, 101], [thick(633, 16).dBPerMetre, 25.6], [thick(633, 19.05).dBPerMetre, 2.11],
-    [thick(830, 16).dBPerMetre, 182], [thick(830, 19.06).dBPerMetre, 43.6]], 9.4, 183, "25 µm core");
+    [thick(830, 16).dBPerMetre, 182], [thick(830, 19.06).dBPerMetre, 43.6]], 0.7, 1.35, "25 µm core");
 });
 
 test("mode-field diameter of SMF-28: Schermer and Cole 2007, Table I, for three numerical apertures", () => {
@@ -1754,16 +1834,12 @@ test("mode-field diameter of SMF-28: Schermer and Cole 2007, Table I, for three 
   }
 });
 
-test("fused bundles of 3 to 19 pump fibres: Kosterin et al. 2004, pp. 3894 and 3898 (not counted as a comparison)", () => {
+test("fused bundles of 3 to 19 pump fibres: Kosterin et al. 2004, pp. 3894 and 3898", () => {
   // 105/125 µm fibres of NA 0.22 into a 105 µm core. Printed taper ratios R, waist over bundle.
   const bundle = (numPumpPorts: number) =>
     run("/fiber-optics/pump-combiner", { numPumpPorts, pumpCore: 105, pumpClad: 125, pumpNA: 0.22, outputDiameter: 105, outputNA: 0.22, signalPort: "no" });
-  // Printed: the glass area is kept when the bundle fuses to a round rod. Here: full hexagonal rings, corner to corner.
-  const rows: [number, number, number][] = [[3, 0.49, 0.28], [4, 0.42, 0.28], [7, 0.317, 0.28], [19, 0.193, 0.168]];
-  for (const [n, printed, site] of rows) {
-    near(105 / (125 * Math.sqrt(n)), printed, 0.006, `${n} fibres, area rule`);
-    near(1 / bundle(n).taperRatio, site, 1e-9, `${n} fibres, site`);
-  }
+  const rows: [number, number][] = [[3, 0.49], [4, 0.42], [7, 0.317], [19, 0.193]];
+  for (const [n, printed] of rows) near(1 / bundle(n).taperRatio, printed, 0.006, `${n} fibres`);
   // Sources that fill the fibre: 0.06 of each of 19 gets through, about one source in all.
   near(19 * 0.06, bundle(19).maxPorts, 0.15, "sources that fit");
 });
@@ -1826,15 +1902,15 @@ test("erbium amplifier pumped at 1480 nm: Giles and Desurvire 1991, Table I, Fig
 });
 
 test("visibility in dry snow: Rahm et al. 2021, Fig. 5, measured at 0.15 to 2.4 mm/h of water (not counted as a comparison)", () => {
-  // Precipitation in mm/h, visibility in km, and what the page gives for it.
+  // Precipitation in mm/h, visibility in km, and what the older dry-snow law on the page gives for it.
   const rows: [number, number, number][] = [
     [0.151, 2.5, 41.5], [0.244, 1.55, 21.4], [0.351, 1.86, 12.9], [0.523, 1.77, 7.45], [0.673, 1.2, 5.26], [0.898, 2, 3.53], [1.8, 1.35, 1.35], [2.44, 1.145, 0.889],
   ];
-  for (const [snowRate, , site] of rows)
-    near(run("/free-space-comms/snow-attenuation", { snowRate, type: "dry" }).visibility, site, 0.01 * site, `${snowRate} mm/h, km`);
-  // Agrees within 25 % above 1.8 mm/h. In light snow the page is 4 to 17 times too optimistic below 0.7 mm/h.
-  for (const [, measured, site] of rows.slice(6)) near(site / measured, 1, 0.25, "heavy");
-  for (const [, measured, site] of rows.slice(0, 5)) assert.ok(site / measured > 4 && site / measured < 17, `light: ${site / measured}`);
+  const visibility = (snowRate: number, type: string) => run("/free-space-comms/snow-attenuation", { snowRate, type }).visibility;
+  for (const [snowRate, , older] of rows) near(visibility(snowRate, "dry-graz"), older, 0.01 * older, `${snowRate} mm/h, km`);
+  // The older law is up to 17 times too optimistic in light snow. The disdrometer law stays within a factor of 2.8 both ways,
+  // which is the scatter from one snowfall to the next.
+  ratios(rows.map(([snowRate, measured]): [number, number] => [visibility(snowRate, "dry"), measured]), 0.463, 2.81, "disdrometer law");
 });
 
 test("heat mirror of 18 nm TiO₂, silver and TiO₂ on glass: Fan et al. 1974, Fig. 2, measured", () => {
@@ -1875,14 +1951,14 @@ test("STED resolution against the depletion intensity: Harke et al. 2008, Fig. 3
 });
 
 test("transit-time bandwidth of GaInAs photodiodes: Bowers and Burrus 1987, Fig. 17 and pp. 1340 and 1348, measured (not counted as a comparison)", () => {
-  // Hole velocity 4.8e4 m/s, relative permittivity 14.1. The page takes the depletion width from the capacitance per area.
+  // Electrons 6.5e4 and holes 4.8e4 m/s, relative permittivity 14.1, light through the n side. The page takes the depletion width from the capacitance per area.
   const transit = (micrometres: number) => run("/detectors/photodiode-speed", {
-    epsR: 14.1, capacitanceDensity: (8.8541878128 * 14.1) / micrometres, velocity: 4.8e4, wavelength: 1300, absorptionDepth: 1 / 1.16, diffusionLength: 0,
+    epsR: 14.1, capacitanceDensity: (8.8541878128 * 14.1) / micrometres, electronVelocity: 6.5e4, velocity: 4.8e4, illuminatedSide: "n", wavelength: 1300, absorptionDepth: 1 / 1.16, diffusionLength: 0,
   }).transitLimit / 1e9;
   // 0.5 µm: 36 GHz, held back by the bias network and "somewhat lower than expected" from the transit time.
-  near(transit(0.5), 42.5, 0.1, "GHz");
-  // 2.7 µm: 12 GHz. The page lets every carrier cross the full width at the speed of the slower one, and is a third lower.
-  near(transit(2.7), 7.9, 0.1, "GHz");
+  near(transit(0.5), 57.9, 0.1, "GHz");
+  // 2.7 µm: 12 GHz with an RC limit near 18 GHz. The mount's inductance raises the measured response; the page has no inductance.
+  near(transit(2.7), 9.26, 0.05, "GHz");
 });
 
 test("Raman gain of fused silica at 1064 nm: Stegeman et al. 2006, Table 1, (0.9 ± 0.2)e-13 m/W measured", () => {
@@ -1919,14 +1995,18 @@ test("cold mirror and infrared blocking filter of one stack: Macleod 2010, Fig. 
   near(hot.minTransmittance, 92, 2, "short-pass, lowest T, %");
 });
 
-test("band-pass filter of two edge filters: Macleod 2010, Table 8.1 and Fig. 8.2 (not counted as a comparison)", () => {
-  // 4 periods each of 2.30 and 1.38. Layers of 67.9° and 110.8° at 546 nm are quarter waves at 412 and 672 nm; zone edges drawn at 490 and 580 nm.
-  const filter = run("/thin-film/wide-bandpass", { nH: 2.3, nL: 1.38, cutOn: 490, cutOff: 580, pairs: 4 });
+test("band-pass filter of two edge filters on one face: Macleod 2010, Table 8.1 and Fig. 8.2, 482 to 565 nm", () => {
+  // 4 periods each of 2.30 and 1.38. Layers of 67.9° and 110.8° at 546 nm are quarter waves at 412 and 672 nm; zone edges drawn at 490
+  // and 580 nm. R = 50 % is read at 482 and 565 nm. Three layers of 67.3°, 134.5° and 67.3° match the stacks to the glass (1.52).
+  const inputs = { nH: 2.3, nL: 1.38, cutOn: 490, cutOff: 580, pairs: 4 };
+  const filter = run("/thin-film/wide-bandpass", { ...inputs, faces: "one" });
   near(filter.frontLambda0, (546 * 67.9) / 90, 2, "long-pass, nm");
   near(filter.backLambda0, (546 * 110.8) / 90, 2, "short-pass, nm");
-  // R = 50 % read at 482 and 565 nm, with both stacks on one face. The page puts them on two faces and takes half the peak: 24 nm narrower.
-  near(filter.passbandShort, 496.3, 0.1, "short side, nm");
-  near(filter.passbandLong, 554.9, 0.1, "long side, nm");
+  near(filter.passbandShort, 482, 3, "short side, nm");
+  near(filter.passbandLong, 565, 6, "long side, nm");
+  near(filter.width, 83, 8.3, "width, nm");
+  // One stack on each face takes half of the lower peak: 24 nm narrower than the book's filter.
+  near(run("/thin-film/wide-bandpass", inputs).width, 58.6, 0.2, "on two faces, nm");
 });
 
 test("51-layer stack at normal incidence and at 40°: Macleod 2010, p. 293, Figs. 7.29 and 7.30", () => {
@@ -2050,6 +2130,8 @@ test("diode-pumped Nd:YAG rods: Koechner 2006, pp. 139–147, measured (not coun
   near(rod(50).slopeEfficiency, 54, 0.5, "slope, %. The book fitted its beam overlap to it");
   near(rod(50).smallSignalGain, 15e-3 * 50, 0.02, "g₀l, eq. (3.88)");
   // Threshold 5.8 mJ measured. The page assumes a steady state, so its output is about 1 mJ high throughout. Points read from Fig. 3.24.
+  // An evenly pumped rod still filling during the pulse starts at t = −τ ln(1 − P_th/P) and needs P_th/(1 − e^(−200/230)) = 6.8 mJ: below
+  // the measured output throughout. The measurements lie between the two; the pump light had a hot spot inside the rod (Fig. 3.23).
   near(rod(50).thresholdPump * 0.2, 3.96, 0.01, "threshold, mJ");
   // Pumped with, measured output and output here, mJ.
   const rows: [number, number, number][] = [
@@ -2057,8 +2139,10 @@ test("diode-pumped Nd:YAG rods: Koechner 2006, pp. 139–147, measured (not coun
   ];
   for (const [mJ, measured, site] of rows) {
     near(rod(mJ).outputPower * 0.2, site, 0.01, `output at ${mJ} mJ, mJ`);
-    assert.ok(site > measured, `${mJ} mJ: above the measured output`);
+    const start = -230 * Math.log(1 - (rod(mJ).thresholdPump * 0.2) / mJ); // µs
+    assert.ok(site > measured && site * (1 - start / 200) < measured, `${mJ} mJ: measured output between the two`);
   }
+  near(rod(50).thresholdPump * 0.2 / (1 - Math.exp(-200 / 230)), 6.8, 0.05, "threshold with the filling counted, mJ");
 });
 
 test("Yb:YAG thin-disk laser, not counted as a comparison: 9 to 32 % more than measured by Jo et al. 2026, arXiv:2606.21798", () => {

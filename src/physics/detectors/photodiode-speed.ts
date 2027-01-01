@@ -1,6 +1,7 @@
 /**
  * Photodiode speed at 1 mm²: depletion width, transit and RC limits, their combination and the diffusion tail. SI units
- * (F/m², m, m/s, Ω, m²/s, Hz). C_j = C''·A, W = ε₀ε_r/C'', f_RC = 1/(2πRC), f_tr = 0.443·v/W, 1/f² = 1/f_RC² + 1/f_tr²
+ * (F/m², m, m/s, Ω, m²/s, Hz). C_j = C''·A, W = ε₀ε_r/C'', f_RC = 1/(2πRC), f_tr from the response of both carriers
+ * generated with e^(−αx) inside W (eq. (1)), 1/f² = 1/f_RC² + 1/f_tr²
  * (J. E. Bowers, C. A. Burrus, J. Lightwave Technol. 5, 1339 (1987), doi:10.1109/JLT.1987.1075419); drift share and
  * diffusion response after W. W. Gärtner, Phys. Rev. 116, 84 (1959). Composition of `photodiode-rc.ts`, `noise.ts` and
  * the silicon absorption table; kept apart so the pages that import those modules do not ship it.
@@ -9,7 +10,7 @@
 import { siliconAbsorption } from "../materials/silicon-absorption";
 import { responsivity as responsivityOf } from "./responsivity";
 import {
-  combinedBandwidth, depletionWidth, diffusionBandwidth, driftFraction, photodiodeBandwidth, rcBandwidth, transitBandwidth,
+  combinedBandwidth, depletionWidth, diffusionBandwidth, driftFraction, photodiodeBandwidth, rcBandwidth, twoCarrierBandwidth,
   type PhotodiodeResponseInputs,
 } from "./photodiode-rc";
 
@@ -22,8 +23,11 @@ export interface PhotodiodeSpeedParams {
   /** C'', F/m². */
   capacitanceDensity: number;
   epsR: number;
-  /** Slower-carrier velocity, m/s. */
-  velocity: number;
+  /** Electron and hole velocity in the depletion region, m/s. */
+  electronVelocity: number;
+  holeVelocity: number;
+  /** Side of the junction the light enters through; the substrate is of the other type. */
+  illuminatedSide: "n" | "p";
   loadResistance: number;
   /** 1/α in µm; 0 takes silicon at λ. */
   absorptionDepth_um: number;
@@ -40,6 +44,7 @@ export interface PhotodiodeSpeedSummary {
   alpha: number;
   /** m. */
   W: number;
+  /** Transit limit of the carriers generated inside W, Hz (NaN without α). */
   fTransit: number;
   /** C at the reference area, F. */
   capacitance1: number;
@@ -60,15 +65,17 @@ export interface PhotodiodeSpeedSummary {
 export function photodiodeSpeedSummary(p: PhotodiodeSpeedParams): PhotodiodeSpeedSummary {
   const responsivity = responsivityOf(p.qe, p.wavelength_nm * 1e-9);
   const W = depletionWidth(p.capacitanceDensity, p.epsR);
-  const fTransit = transitBandwidth(p.velocity, W);
   const capacitance1 = p.capacitanceDensity * REFERENCE_AREA;
   const fRC1 = rcBandwidth(p.loadResistance, capacitance1);
-  const f1 = combinedBandwidth(fRC1, fTransit);
   const alpha = p.absorptionDepth_um > 0 ? 1e6 / p.absorptionDepth_um : siliconAbsorption(p.wavelength_nm * 1e-9);
+  // Light through the n side: electrons go back to it, holes cross towards the p substrate, whose diffusing electrons arrive late.
+  const [returnVelocity, crossingVelocity] = p.illuminatedSide === "n" ? [p.electronVelocity, p.holeVelocity] : [p.holeVelocity, p.electronVelocity];
+  const fTransit = twoCarrierBandwidth(alpha, W, returnVelocity, crossingVelocity);
+  const f1 = combinedBandwidth(fRC1, fTransit);
   const driftShare = driftFraction(alpha, W, p.diffusionLength);
   const fDiffusion = diffusionBandwidth(alpha, W, p.diffusionLength, p.diffusivity);
   const response1: PhotodiodeResponseInputs = {
-    alpha, width: W, diffusionLength: p.diffusionLength, diffusivity: p.diffusivity, fTransit, fRC: fRC1,
+    alpha, width: W, diffusionLength: p.diffusionLength, diffusivity: p.diffusivity, returnVelocity, crossingVelocity, fRC: fRC1,
   };
   return {
     responsivity, alpha, W, fTransit, capacitance1, fRC1, f1, driftShare, fDiffusion,

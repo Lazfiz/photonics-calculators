@@ -6,7 +6,7 @@ export default defineExample({
   scenario:
     "A rangefinder uses an InGaAs avalanche photodiode at a gain of 10, biased 4 V below its 50 V breakdown at 22 °C. The breakdown voltage rises by 0.14 V per degree. " +
     "The bias is fixed. What happens to the gain in the field?",
-  inputs: { gainRef: 10, tempRef: 22, breakdownVoltage: 50, margin: 4, vbrCoeff: 0.14, tempMin: 10, tempMax: 40 },
+  inputs: { gainCurve: "miller", gainRef: 10, tempRef: 22, breakdownVoltage: 50, margin: 4, vbrCoeff: 0.14, tempMin: 10, tempMax: 40 },
   results: ["gainAtMin", "gainAtMax", "gainCoefficient", "breakdownTemp"],
   steps(c) {
     return [

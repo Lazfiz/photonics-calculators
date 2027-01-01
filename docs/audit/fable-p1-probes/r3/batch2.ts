@@ -104,7 +104,7 @@ row("Rayleigh 550nm /km (Bucholtz ~0.0116)", 0.0116, AT.rayleighExtinction(550e-
 row("Rayleigh 1550nm /km (x (550/1550)^4.08)", 0.0116 * (550 / 1550) ** 4.08, AT.rayleighExtinction(1550e-9) * 1e3);
 
 console.log("=== snow dB/km");
-row("dry 1 mm/h 1550", 5.42e-5 * 1550 + 5.4958776, PR.snowSpecificAttenuation(PR.MM_PER_HOUR, 1550e-9, "dry") * 1e3);
+row("dry 1 mm/h 1550", 5.42e-5 * 1550 + 5.4958776, PR.snowSpecificAttenuation(PR.MM_PER_HOUR, 1550e-9, "dry-graz") * 1e3);
 row("wet 5 mm/h 850", (1.023e-4 * 850 + 3.7855466) * 5 ** 0.72, PR.snowSpecificAttenuation(5 * PR.MM_PER_HOUR, 850e-9, "wet") * 1e3);
 console.log("=== rain sanity: Carbonneau 25 mm/h =", (1.076 * 25 ** 0.67).toFixed(3), "dB/km; code mu=0 specific", (PR.rainSpecificAttenuation(25 * PR.MM_PER_HOUR, 0) * 1e3).toFixed(3));
 for (const R of [0.5, 1, 50, 150]) { const r = PR.rainPathAttenuation(R * PR.MM_PER_HOUR, 5000, 0); console.log(`  R=${R} L=5km A=${r.attenuation.toFixed(3)} dB F=${r.reduction.toFixed(4)} G=${r.gain.toFixed(3)}`); }

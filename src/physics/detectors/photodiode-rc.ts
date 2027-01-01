@@ -7,8 +7,10 @@
  *   S₀·f_RC·atan(B/f_RC), which tends to S₀·f_RC·π/2 (k_B·T/C for Johnson noise of R).
  * - Transit-time limit: a charge sheet crossing W at speed v gives a rectangular current pulse of length τ = W/v,
  *   |H(f)| = |sin(πfτ)/(πfτ)|, so f_tr = 0.443·v/W (root of sin x/x = 1/√2, x = 1.3916). Uniform generation with equal
- *   electron and hole speeds gives a triangular pulse and 0.553·v/W. Combined bandwidth 1/f² = 1/f_RC² + 1/f_tr²:
- *   J. E. Bowers, C. A. Burrus, J. Lightwave Technol. 5, 1339 (1987), doi:10.1109/JLT.1987.1075419.
+ *   electron and hole speeds gives a triangular pulse and 0.553·v/W. Combined bandwidth 1/f² = 1/f_RC² + 1/f_tr².
+ * - Both carriers: a pair generated at depth x below the illuminated edge sends one carrier back over x at v₁ and the
+ *   other over W − x at v₂, each inducing the current q·v/W while it moves. Weighted with e^(−αx) this is the two-carrier
+ *   response of eq. (1) in J. E. Bowers, C. A. Burrus, J. Lightwave Technol. 5, 1339 (1987), doi:10.1109/JLT.1987.1075419.
  * - Diffusion tail: light absorbed below the depletion width W in a field-free substrate gives minority carriers that
  *   diffuse to the junction. Gärtner's DC split (W. W. Gärtner, Phys. Rev. 116, 84 (1959), doi:10.1103/PhysRev.116.84):
  *   drift 1 − e^(−αW), diffusion e^(−αW)·αL/(1 + αL). Under modulation e^(iωt) the continuity equation
@@ -19,7 +21,7 @@
  */
 
 import { epsilon_0 } from "../constants";
-import { abs as cabs, add, complex, div, sqrt as csqrt, type Complex } from "../complex";
+import { abs as cabs, add, complex, div, mul, sqrt as csqrt, type Complex } from "../complex";
 
 /** Grading exponent m of C ∝ (V_bi + V_R)^−m: abrupt 1/2, linearly graded 1/3 (Sze & Ng ch. 2). */
 export const GRADING_EXPONENT = { abrupt: 1 / 2, graded: 1 / 3 } as const;
@@ -133,6 +135,60 @@ export function diffusionBandwidth(alpha: number, width: number, diffusionLength
   return firstCrossing(g, center - 8, 16);
 }
 
+/** (1 − e^(−iθ))/(iθ): normalised response of a charge sheet whose crossing takes the phase θ = ωt. */
+function sheetResponse(theta: number): Complex {
+  if (theta === 0) return complex(1);
+  const s = Math.sin(theta / 2);
+  return complex(Math.sin(theta) / theta, (-2 * s * s) / theta);
+}
+
+/**
+ * ∫₀^a e^(−u)·(1 − e^(−iθ·u/a))/(iθ) du with a = αW: the carriers that run back over the depth x = uW/a. At θ → 0 it
+ * tends to the mean travelled share, ∫ e^(−u)·u/a du. Below θ = 1e-4 the first two terms of the series are exact to 1e-9.
+ */
+function returningCarriers(a: number, theta: number): Complex {
+  const e = Math.exp(-a);
+  const m0 = -Math.expm1(-a);
+  // ∫ uⁿ·e^(−u) du from 0 to a for n = 1, 2; for small a by the leading terms, where the closed form cancels.
+  const m1 = a < 1e-3 ? a ** 2 / 2 - a ** 3 / 3 + a ** 4 / 8 : m0 - a * e;
+  const m2 = a < 1e-2 ? a ** 3 / 3 - a ** 4 / 4 + a ** 5 / 10 - a ** 6 / 36 : 2 * m1 - a * a * e;
+  if (theta < 1e-4) return complex(m1 / a, (-theta * m2) / (2 * a * a));
+  // ∫ e^(−u(1 + iθ/a)) du = a·(1 − e^(−a − iθ))/(a + iθ)
+  const moved = div(complex(a * (1 - e * Math.cos(theta)), a * e * Math.sin(theta)), complex(a, theta));
+  return div(complex(m0 - moved.re, -moved.im), complex(0, theta));
+}
+
+/** The same integral for the carriers that cross the rest, W − x. */
+function crossingCarriers(a: number, theta: number): Complex {
+  const e = Math.exp(-a);
+  const m0 = -Math.expm1(-a);
+  const m1 = a < 1e-3 ? a ** 2 / 2 - a ** 3 / 3 + a ** 4 / 8 : m0 - a * e;
+  const m2 = a < 1e-2 ? a ** 3 / 3 - a ** 4 / 4 + a ** 5 / 10 - a ** 6 / 36 : 2 * m1 - a * a * e;
+  if (theta < 1e-4) return complex(m0 - m1 / a, (-theta * (m0 - (2 * m1) / a + m2 / (a * a))) / 2);
+  // ∫ e^(−u)·e^(−iθ(1 − u/a)) du = a·(e^(−iθ) − e^(−a))/(a − iθ)
+  const moved = div(complex(a * (Math.cos(theta) - e), -a * Math.sin(theta)), complex(a, -theta));
+  return div(complex(m0 - moved.re, -moved.im), complex(0, theta));
+}
+
+/**
+ * Photocurrent of the light absorbed inside W at frequency f, per absorbed-in-W-or-deeper photon (complex): 1 − e^(−αW) at
+ * f = 0. `returnVelocity` belongs to the carrier that leaves at the illuminated edge, `crossingVelocity` to the other.
+ */
+function driftResponse(f: number, alpha: number, width: number, returnVelocity: number, crossingVelocity: number): Complex {
+  const omega = 2 * Math.PI * f;
+  const a = alpha * width;
+  return add(returningCarriers(a, (omega * width) / returnVelocity), crossingCarriers(a, (omega * width) / crossingVelocity));
+}
+
+/** −3 dB frequency of the carriers generated inside W, both carriers moving (Bowers & Burrus 1987, eq. (1)), Hz. */
+export function twoCarrierBandwidth(alpha: number, width: number, returnVelocity: number, crossingVelocity: number): number {
+  if (!(alpha > 0) || alpha === Infinity || !(width > 0) || !(returnVelocity > 0) || !(crossingVelocity > 0)) return NaN;
+  const dc = -Math.expm1(-alpha * width);
+  const g = (f: number) => cabs(driftResponse(f, alpha, width, returnVelocity, crossingVelocity)) / dc - Math.SQRT1_2;
+  // The mean travel time is at most W/v of the slower carrier, and never below a fraction of W/v of the faster one.
+  return firstCrossing(g, Math.log10(Math.min(returnVelocity, crossingVelocity) / width) - 2, 6);
+}
+
 export interface PhotodiodeResponseInputs {
   /** Absorption coefficient α, 1/m. */
   alpha: number;
@@ -142,29 +198,38 @@ export interface PhotodiodeResponseInputs {
   diffusionLength: number;
   /** Minority-carrier diffusivity D, m²/s. */
   diffusivity: number;
-  /** Transit-limited −3 dB frequency 0.443·v/W, Hz. */
-  fTransit: number;
+  /** Velocity of the carrier that leaves at the illuminated edge, m/s. The carriers that diffuse in from the substrate are of this kind. */
+  returnVelocity: number;
+  /** Velocity of the carrier that crosses towards the substrate, m/s. */
+  crossingVelocity: number;
   /** RC-limited −3 dB frequency, Hz. */
   fRC: number;
 }
 
 /**
- * |H(f)| of the whole photodiode: intrinsic drift + diffusion response × transit |sin(πfτ)/(πfτ)| (τ = 0.443/f_tr,
- * a sheet crossing all of W, exact for diffusion carriers entering at one edge) × RC pole 1/√(1 + (f/f_RC)²).
+ * |H(f)| of the whole photodiode, 1 at DC: carriers generated inside W (both moving) + carriers that diffuse in from the
+ * substrate and then cross all of W as a sheet, × RC pole 1/√(1 + (f/f_RC)²).
  */
 export function photodiodeResponse(f: number, p: PhotodiodeResponseInputs): number {
-  if (!(p.fTransit > 0) || !(p.fRC > 0)) return NaN;
-  const x = (Math.PI * f * TRANSIT_FACTOR) / p.fTransit;
-  const transit = x === 0 ? 1 : Math.abs(Math.sin(x) / x);
-  return (cabs(diffusionResponse(f, p.alpha, p.width, p.diffusionLength, p.diffusivity)) * transit) / Math.hypot(1, f / p.fRC);
+  const share = driftFraction(p.alpha, p.width, p.diffusionLength);
+  if (!(f >= 0) || !(p.returnVelocity > 0) || !(p.crossingVelocity > 0) || !(p.fRC > 0) || !(p.diffusivity > 0) || !Number.isFinite(share)) return NaN;
+  const aL = p.alpha * p.diffusionLength;
+  const inside = -Math.expm1(-p.alpha * p.width);
+  const total = (aL + inside) / (1 + aL);
+  const s = csqrt(complex(1, (2 * Math.PI * f * p.diffusionLength ** 2) / p.diffusivity));
+  const arriving = div(complex(Math.exp(-p.alpha * p.width) * aL), add(complex(aL), s));
+  const late = mul(arriving, sheetResponse((2 * Math.PI * f * p.width) / p.returnVelocity));
+  const current = add(driftResponse(f, p.alpha, p.width, p.returnVelocity, p.crossingVelocity), late);
+  return cabs(current) / total / Math.hypot(1, f / p.fRC);
 }
 
-/** First −3 dB frequency of photodiodeResponse, Hz: scan from 1e-8 of the lowest corner up to 2× the highest. */
+/** First −3 dB frequency of photodiodeResponse, Hz: scan from 1e-8 of the lowest corner up to 4× the highest. */
 export function photodiodeBandwidth(p: PhotodiodeResponseInputs): number {
-  const corners = [p.fTransit, p.fRC, (p.diffusivity * (p.alpha ** 2 + p.diffusionLength ** -2)) / (2 * Math.PI)]
+  if (!Number.isFinite(photodiodeResponse(0, p))) return NaN;
+  const transit = TRANSIT_FACTOR / p.width;
+  const corners = [transit * p.returnVelocity, transit * p.crossingVelocity, p.fRC, (p.diffusivity * (p.alpha ** 2 + p.diffusionLength ** -2)) / (2 * Math.PI)]
     .filter(f => f > 0 && Number.isFinite(f));
-  if (!(p.fTransit > 0) || !(p.fRC > 0) || !Number.isFinite(driftFraction(p.alpha, p.width, p.diffusionLength))) return NaN;
   const log0 = Math.log10(Math.min(...corners)) - 8;
-  const decades = Math.ceil(Math.log10(2 * Math.max(...corners)) - log0);
+  const decades = Math.ceil(Math.log10(4 * Math.max(...corners)) - log0);
   return firstCrossing(f => photodiodeResponse(f, p) - Math.SQRT1_2, log0, decades);
 }

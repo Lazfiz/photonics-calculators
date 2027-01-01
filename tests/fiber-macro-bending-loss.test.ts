@@ -2,9 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  LP11_CUTOFF_V, MFD_FIT_V_RANGE, bendLossCoefficient, bendLossPerTurnDb, elastoOpticBendRadius, lp01Mode, lp11CutoffWavelength, modeFieldRadius,
+  LP11_CUTOFF_V, MFD_FIT_V_RANGE, elastoOpticBendRadius, lp01Mode, lp11CutoffWavelength, modeFieldRadius,
   vNumber,
 } from "../src/physics/fiber-optics/macro-bending-loss";
+import { bendLossCoefficient, bendLossPerTurnDb } from "../src/physics/fiber-optics/bent-fiber-mode";
 import { besselJ, besselK } from "../src/physics/math";
 
 function assertRel(actual: number, expected: number, tol: number, label: string) {
@@ -32,18 +33,14 @@ test("LP01 eigenvalue solves the characteristic equation and matches Rudolph–N
   }
 });
 
-test("Marcuse bend loss of an SMF-28-like fibre at 1550 nm", () => {
-  // Golden values from the session-17 physics review (an independent implementation of Marcuse,
-  // J. Opt. Soc. Am. 66, 216 (1976)), "Phase 2 findings" in docs/archive/roadmap-history.md:
-  // 16, 3.1 and 0.11 dB/turn.
+test("bend loss of an SMF-28-like fibre at 1550 nm: per turn, per metre and at the radius of a storage coil", () => {
   const V = vNumber(smf, lambda);
   assertRel(V, 2.0715, 1e-4, "V");
-  const mode = lp01Mode(V);
-  const cases: [number, number][] = [[7.5e-3, 16], [10e-3, 3.1], [15e-3, 0.11]];
-  for (const [R, dB] of cases) assertRel(bendLossPerTurnDb(smf, lambda, R, mode), dB, 0.035, `${R * 1e3} mm`);
   // dB/m × 2πR = dB/turn, and the default `mode` argument gives the same answer.
   const R = 10e-3;
-  assertRel((10 / Math.LN10) * bendLossCoefficient(smf, lambda, R) * 2 * Math.PI * R, 3.124, 1e-3, "dB/m → dB/turn");
+  assertRel(
+    (10 / Math.LN10) * bendLossCoefficient(smf, lambda, R) * 2 * Math.PI * R, bendLossPerTurnDb(smf, lambda, R, lp01Mode(V)), 1e-12, "dB/m → dB/turn",
+  );
   // Below the spec range of G.652 fibre: ≪ 0.05 dB per 100 turns at 25–30 mm.
   assert.ok(bendLossPerTurnDb(smf, lambda, 30e-3) * 100 < 0.05);
 });
@@ -78,15 +75,12 @@ test("bend loss domain edges", () => {
 
 test("page default: n₁ = 1.4494 over Malitson silica, not the group index 1.4682", () => {
   // Malitson, J. Opt. Soc. Am. 55, 1205 (1965): fused silica n(1550 nm) = 1.44402. With NA 0.1246,
-  // n₁ = √(1.44402² + 0.1246²) = 1.44939. Marcuse, J. Opt. Soc. Am. 66, 216 (1976), α as in macro-bending-loss.ts,
-  // evaluated by a second, independent script (quadrature Bessel functions, own eigenvalue solve: V = 2.0709,
-  // U = 1.5516): 2.622 dB/turn at R = 10 mm and 0.08519 dB/turn at R = 15 mm, 1550 nm.
+  // n₁ = √(1.44402² + 0.1246²) = 1.44939.
   assertRel(Math.sqrt(1.44402 ** 2 + 0.1246 ** 2), 1.4494, 1e-5, "n₁");
   const page = { a: 4.1e-6, n1: 1.4494, NA: 0.1246 };
-  assertRel(bendLossPerTurnDb(page, lambda, 10e-3), 2.62, 2e-3, "R = 10 mm");
-  assertRel(bendLossPerTurnDb(page, lambda, 15e-3), 0.0852, 2e-3, "R = 15 mm");
-  // The group index raised the loss ~20 % at 10 mm (3.16 dB/turn): β and so the decay exponent depend on n₁.
-  assertRel(bendLossPerTurnDb({ ...page, n1: 1.4682 }, lambda, 10e-3), 3.16, 5e-3, "with n₁ = 1.4682");
+  // The group index would raise the loss by about 18 % at 10 mm: the tilt of the bent fibre's index depends on n₁.
+  const excess = bendLossPerTurnDb({ ...page, n1: 1.4682 }, lambda, 10e-3) / bendLossPerTurnDb(page, lambda, 10e-3);
+  assert.ok(excess > 1.15 && excess < 1.22, `with n₁ = 1.4682: ${excess}`);
   // Edge: the fit range Marcuse (1977) states; the default fibre at 1550 nm sits inside it.
   assert.deepEqual([...MFD_FIT_V_RANGE], [1.2, 2.4]);
   const V = vNumber(page, lambda);
@@ -96,14 +90,14 @@ test("page default: n₁ = 1.4494 over Malitson silica, not the group index 1.46
 test("elasto-optic correction: R_eff = R/(1 − p_e)", () => {
   // Nagano, Kawakami & Nishida, Appl. Opt. 17, 2080 (1978); Bertholds & Dändliker p₁₁ = 0.113, p₁₂ = 0.252,
   // ν = 0.16. By hand at n₁ = 1.4494: p_e = (2.10076/2)(0.252 − 0.16·0.365) = 0.203354, 1/(1 − p_e) = 1.25526
-  // (Schermer & Cole, IEEE JQE 43, 899 (2007), fit 1.28 with their coefficients).
+  // (Schermer & Cole, IEEE JQE 43, 899 (2007), eq. 3: about 1.25).
   assertRel(elastoOpticBendRadius(1, 1.4494), 1.25526, 1e-5, "R_eff/R");
   const page = { a: 4.1e-6, n1: 1.4494, NA: 0.1246 };
   const lambda = 1550e-9, R = 10e-3, Reff = elastoOpticBendRadius(R, page.n1);
-  // α at R_eff, turn length 2πR: 2.62 dB/turn uncorrected → 0.367 dB/turn, inside G.657.A1 (0.75 dB at 10 mm).
+  // α at R_eff, turn length 2πR: 2.10 dB/turn uncorrected → 0.309 dB/turn, inside G.657.A1 (0.75 dB at 10 mm).
   const corrected = bendLossPerTurnDb(page, lambda, R, undefined, true);
   assertRel(corrected, (bendLossPerTurnDb(page, lambda, Reff) * R) / Reff, 1e-12, "α(R_eff)·2πR");
-  assertRel(corrected, 0.3669, 1e-3, "corrected dB/turn");
+  assertRel(corrected, 0.3090, 1e-3, "corrected dB/turn");
   // Edge: a non-positive radius stays NaN with the correction.
   assert.ok(Number.isNaN(bendLossPerTurnDb(page, lambda, 0, undefined, true)));
 });

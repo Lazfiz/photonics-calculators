@@ -576,10 +576,11 @@ export const spectroscopy: CalculatorEntry[] = [
     title: "Spectral Resolution Calculator",
     description: "Compare spectral resolution across grating, prism, and Fabry-Pérot spectrometers.",
     tier: "textbook",
-    modelNote: "The slit and diffraction limits are computed separately and the resolution is taken as the larger; the real line shape is their convolution. Aberrations and detector pixels are not modelled: with a 10 µm slit and 11 µm pixels, mercury lines were measured three times as wide as the slit's image (doi 10.1038/s41598-019-46792-7).",
+    modelNote: "The slit, diffraction and detector-pixel limits are computed separately and the resolution is taken as the largest; the real line shape is their convolution. Aberrations are not modelled.",
     references: [
       { citation: "Palmer C., Loewen E. (2005). Diffraction Grating Handbook, 6th ed., ch. 2. Newport." },
       { citation: "Hecht E. (2016). Optics, 5th ed., §9.6.1. Fabry-Pérot resolution δλ = FSR/ℱ." },
+      { citation: "Robertson J. G. (2017). Detector sampling of optical/IR spectra: how many pixels per FWHM? Publ. Astron. Soc. Aust. 34, e035.", url: "https://arxiv.org/abs/1707.06455" },
     ],
   },
   {
@@ -633,10 +634,10 @@ export const spectroscopy: CalculatorEntry[] = [
     keywords: ["SERS Enhancement Factor", "Plasmonic Enhancement", "Localized Surface Plasmon"],
     related: [{ href: "/spectroscopy/raman-shift" }],
     tier: "textbook",
-    modelNote: "Quasistatic (dipole) silver sphere with measured silver permittivity (Yang et al. 2015) and the |E|⁴ approximation, maximised over the polar angle and averaged over the surface. Not modelled: retardation and radiation damping (spheres above about λ/10), surface damping (with the resonance width measured on a silver sphere 31 nm across the maximum is about ten times lower), particle gaps (hot spots) and chemical enhancement.",
+    modelNote: "Mie theory for the field at a silver sphere, with measured silver permittivity (Yang et al. 2015), the extra electron damping at the surface of the sphere and the |E|⁴ approximation, maximised and averaged over the surface. Real colloids are lossier: with the resonance width measured on a silver sphere 31 nm across the maximum is about three times lower. Not modelled: particle gaps (hot spots), other shapes and chemical enhancement.",
     references: [
       {
-        citation: "Bohren C. F., Huffman D. R. (1983). Absorption and Scattering of Light by Small Particles, ch. 5. Wiley. Field of a sphere small compared with the wavelength.",
+        citation: "Bohren C. F., Huffman D. R. (1983). Absorption and Scattering of Light by Small Particles, ch. 4. Wiley. Field scattered by a sphere.",
         url: "https://doi.org/10.1002/9783527618156",
       },
       {
@@ -646,6 +647,10 @@ export const spectroscopy: CalculatorEntry[] = [
       {
         citation: "Le Ru E. C., Blackie E., Meyer M., Etchegoin P. G. (2007). Surface Enhanced Raman Scattering Enhancement Factors: A Comprehensive Study. J. Phys. Chem. C 111, 13794–13803. Maximum and surface-averaged enhancement factors.",
         url: "https://doi.org/10.1021/jp0687908",
+      },
+      {
+        citation: "Raza S., Bozhevolnyi S. I., Wubs M., Mortensen N. A. (2015). Nonlocal optical response in metallic nanostructures. J. Phys.: Condens. Matter 27, 183204. Damping at the surface of a sphere (eq. 33) and Fermi velocity of silver.",
+        url: "https://arxiv.org/abs/1412.0942",
       },
       {
         citation: "Yang H. U. et al. (2015). Optical dielectric function of silver. Phys. Rev. B 91, 235137. Silver permittivity.",
