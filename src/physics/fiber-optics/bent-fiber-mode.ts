@@ -18,7 +18,7 @@
  *   |Im λ| = V⁴ / (2 t^(1/3) ∬U²) ∫dq |∬_core U Ai[(λ + q² − t x)/t^(2/3)] cos(qy) dx dy|²,   α = |Im λ| / (β a²).
  *
  * Checked in tests/fiber-bent-mode.test.ts against the beam-propagation results of Schermer & Cole (cores of 6 to
- * 25 µm, within 10 %) and against a separate two-dimensional finite-difference solution with an absorbing edge.
+ * 25 µm, within 10 %) and against a separate two-dimensional finite-difference solution with an absorbing edge (within 5 %).
  * Not included: reflections from the cladding/coating boundary (ripples in R and λ) and the transition loss where a
  * bend starts and ends.
  */

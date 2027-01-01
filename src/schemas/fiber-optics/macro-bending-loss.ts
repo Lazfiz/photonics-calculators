@@ -3,9 +3,6 @@ import { LP11_CUTOFF_V, MFD_FIT_V_RANGE, MIN_V, elastoOpticBendRadius } from "..
 import { macroBendSummary } from "../../physics/fiber-optics/macro-bending-loss-summary";
 import { defineSchema } from "../types";
 
-const SCHERMER_2007 = "Schermer R. T., Cole J. H. (2007). Improved bend loss formula verified for optical fiber by simulation and experiment. " +
-  "IEEE J. Quantum Electron. 43, 899–909, doi:10.1109/JQE.2007.903364; equivalent straight fibre n′ = n(1 + x/R_eff) (eqs. 3 and 4); " +
-  "Fig. 10, beam propagation for a core radius of 4 µm, NA 0.1, n₂ = 1.52 at 1064 nm: 192 dB/m at R_eff = 9.31 mm, read from the plot.";
 const MARCUSE_1977 = "Marcuse D. (1977). Loss analysis of single-mode fiber splices. Bell Syst. Tech. J. 56, 703–718, " +
   "doi:10.1002/j.1538-7305.1977.tb00534.x; Gaussian fit w/a = 0.65 + 1.619 V^(−3/2) + 2.879 V^(−6), V = 2π a NA/λ; " +
   "LP11 cutoff at V = 2.405 (first zero of J₀).";
@@ -60,14 +57,6 @@ export default defineSchema({
     };
   },
   checks: [
-    {
-      // Schermer & Cole Fig. 10: n₁ = √(1.52² + 0.1²) = 1.523286, R is the effective radius (no elasto-optic factor).
-      source: SCHERMER_2007,
-      basis: "printed",
-      inputs: { elastoOptic: 0, bendRadius: 9.31, wavelength: 1064, coreRadius: 4, coreNA: 0.1, coreIndex: 1.523286 },
-      expect: { dBPerMetre: 192 },
-      tolerance: 0.1,
-    },
     {
       // V = 2π · 4.1e-6 · 0.1246/1.55e-6 = 2.0708568; λc = 2π a NA/2.4048256 = 1334.7446 nm;
       // w/a = 0.65 + 1.619/V^1.5 + 2.879/V^6 → MFD = 2 · 4.1 · w/a = 10.084209 µm.

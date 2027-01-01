@@ -1056,15 +1056,17 @@ test("two-photon spot: Opt. Express 18, 13720 (2010), 0.375 µm in theory, 0.55 
   near(r.axial, 1.87, 0.01, "µm deep");
 });
 
-test("single dye molecules: J. Cell Biol. 222 (2023), 38 ± 1.7 nm at 34 photons and 20 ± 0.7 nm at about 100; 41.6 and 23.7 here (not counted as a comparison)", () => {
-  // doi 10.1083/jcb.202110160. Cy3 on glass, spot σ 123 nm, 55.1 nm pixels, background 0.035 and 0.038 photons per pixel. The camera has an
-  // image intensifier with an excess noise factor of 1.2 to 1.4; the page's EMCCD setting is √2.
-  const at = (photons: number, background: number) => run("/imaging/palm-storm", {
-    wavelength: 570, na: (0.21 * 570) / 123, photons, background, pixelSize: 55.1, camera: "emccd", estimator: "ls",
+test("single dye molecules: J. Cell Biol. 222 (2023), 38 ± 1.7 nm at 34 photons and 20 ± 0.7 nm at about 100; 35 to 41 and 20 to 24 here (not counted as a comparison)", () => {
+  // doi 10.1083/jcb.202110160, Fig. S2. Cy3 on glass, spot σ 123 nm, 55.1 nm pixels, background 0.035 and 0.038 photons per pixel. The
+  // image intensifier has an excess noise factor of 1.2 to 1.4. It was fitted to these same measurements, so this is no independent check.
+  const at = (photons: number, background: number, excessNoise: number) => run("/imaging/palm-storm", {
+    wavelength: 570, na: (0.21 * 570) / 123, photons, background, pixelSize: 55.1, camera: "other", excessNoise, estimator: "ls",
   });
-  near(at(34, 0.035).psfSigma, 123, 0.01, "nm");
-  near(at(34, 0.035).sigmaLoc, 41.6, 0.1, "nm");
-  near(at(100, 0.038).sigmaLoc, 23.7, 0.1, "nm");
+  near(at(34, 0.035, 1.2).psfSigma, 123, 0.01, "nm");
+  near(at(34, 0.035, 1.2).sigmaLoc, 35.3, 0.1, "nm");
+  near(at(34, 0.035, 1.4).sigmaLoc, 41.2, 0.1, "nm");
+  near(at(100, 0.038, 1.2).sigmaLoc, 20.1, 0.1, "nm");
+  near(at(100, 0.038, 1.4).sigmaLoc, 23.5, 0.1, "nm");
 });
 
 test("seven coupled cores: Sci. Rep. 11 (2021), fringes 13.9, 13.6 and 12.3 nm apart; 12.4, 12.0 and 11.0 here", () => {

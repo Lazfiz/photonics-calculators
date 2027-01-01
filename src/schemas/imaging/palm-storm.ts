@@ -1,4 +1,4 @@
-import { palmStormSummary } from "../../physics/imaging/palm-storm";
+import { palmExcessNoise, palmStormSummary } from "../../physics/imaging/palm-storm";
 import { defineSchema } from "../types";
 
 const MORTENSEN = "Mortensen K. I., Churchman L. S., Spudich J. A., Flyvbjerg H. (2010). Optimized localization analysis for " +
@@ -22,6 +22,7 @@ export default defineSchema({
     { key: "density", label: "Label density (per µm^D, D = dim)", unit: "µm⁻ᴰ", toSI: 1, siUnit: "µm⁻ᴰ", default: 2500, min: 1e-3, max: 1e7 },
     { key: "numFrames", label: "Number of frames", unit: "", toSI: 1, siUnit: "", default: 20000, min: 100, max: 1e6 },
     { key: "fps", label: "Frame rate", unit: "frames/s", toSI: 1, siUnit: "1/s", default: 100, min: 1, max: 10000 },
+    { key: "excessNoise", label: "Excess noise factor F on the standard deviation (used with camera = other)", unit: "", toSI: 1, siUnit: "", default: 1.2, min: 1, max: 3 },
   ],
   choices: [
     {
@@ -30,7 +31,7 @@ export default defineSchema({
     },
     {
       key: "camera", label: "Camera", default: "scmos",
-      options: [{ value: "scmos", label: "sCMOS or CCD (no excess noise)" }, { value: "emccd", label: "EMCCD (excess noise doubles the variance)" }],
+      options: [{ value: "scmos", label: "sCMOS or CCD (no excess noise)" }, { value: "emccd", label: "EMCCD (excess noise doubles the variance)" }, { value: "other", label: "Image intensifier or other gain (enter the excess noise factor)" }],
     },
   ],
   outputs: [
@@ -52,7 +53,7 @@ export default defineSchema({
     const dim = si.dim === 1 ? 1 : si.dim === 3 ? 3 : 2;
     const r = palmStormSummary(
       si.wavelength, si.na, si.photons, si.background, si.pixelSize,
-      si.estimator === "mle" ? "mle" : "ls", si.camera === "emccd", si.density, dim, si.numFrames, si.fps,
+      si.estimator === "mle" ? "mle" : "ls", palmExcessNoise(si.camera === "other" ? "other" : si.camera === "emccd" ? "emccd" : "scmos", si.excessNoise), si.density, dim, si.numFrames, si.fps,
     );
     const warnings: string[] = [];
     if (r.undersampled) {

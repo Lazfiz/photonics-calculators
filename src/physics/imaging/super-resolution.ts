@@ -64,14 +64,18 @@ export function localizationPrecision(lambda: number, NA: number, photons: numbe
  * - eq. 5, maximum-likelihood fit of a Gaussian (MLEwG): Var = σ_a²/N · (1 + ∫₀¹ ln t / (1 + N a² t/(2π σ_a² b²)) dt)⁻¹;
  * - eq. 6, unweighted least-squares Gaussian fit (GME): Var = σ_a²/N · (16/9 + 8π σ_a² b²/(N a²)).
  * σ = 0.21 λ/NA, a is the pixel size in the sample plane, N the detected photons and b² the expected background
- * photons per pixel. An EMCCD's excess noise doubles the variance (their Supplementary Note). Returns m.
+ * photons per pixel. excessNoise is the factor F on the standard deviation from a camera that amplifies before it reads out:
+ * 1 without gain, √2 for an EMCCD (it doubles the variance, their Supplementary Note), 1.2 to 1.4 for an image intensifier
+ * (J. Cell Biol. 222, e202110160 (2023), doi:10.1083/jcb.202110160, Fig. S2, where F multiplies eq. 6). Returns m.
  */
 export function mortensenPrecision(
   lambda: number, NA: number, photons: number, pixel: number, background: number,
-  options: { estimator?: "mle" | "ls"; emccd?: boolean } = {},
+  options: { estimator?: "mle" | "ls"; excessNoise?: number } = {},
 ): number {
   if (!positive(lambda) || !positive(NA) || !positive(photons) || !positive(pixel)) return NaN;
   if (!(Number.isFinite(background) && background >= 0)) return NaN;
+  const excess = options.excessNoise ?? 1;
+  if (!(Number.isFinite(excess) && excess >= 1)) return NaN;
   const sigma = (PSF_SIGMA_COEFFICIENT * lambda) / NA;
   const sa2 = sigma * sigma + (pixel * pixel) / 12;
   let factor: number;
@@ -84,8 +88,7 @@ export function mortensenPrecision(
   } else {
     factor = 16 / 9 + (8 * Math.PI * sa2 * background) / (photons * pixel * pixel);
   }
-  const variance = (sa2 / photons) * factor * (options.emccd ? 2 : 1);
-  return Math.sqrt(variance);
+  return excess * Math.sqrt((sa2 / photons) * factor);
 }
 
 /**

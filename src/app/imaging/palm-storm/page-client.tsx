@@ -3,7 +3,7 @@
 import ChartPanel from "../../../components/chart-panel";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
-import { palmNyquist, palmStormSummary } from "../../../physics/imaging/palm-storm";
+import { palmExcessNoise, palmNyquist, palmStormSummary } from "../../../physics/imaging/palm-storm";
 import {
   GAUSSIAN_FWHM_PER_SIGMA, localizationPrecision, mortensenPrecision, smlmEffectiveResolution,
 } from "../../../physics/imaging/super-resolution";
@@ -28,6 +28,7 @@ export default function PALMSTORMPage() {
   const [pixelRaw, setPixel] = useURLState("pixelSize", 100); // nm in the sample plane
   const [estimator, setEstimator] = useURLState("estimator", "ls");
   const [camera, setCamera] = useURLState("camera", "scmos");
+  const [excessRaw, setExcess] = useURLState("excessNoise", 1.2); // on the standard deviation
   const [densityRaw, setDensity] = useURLState("density", 2500); // labels per µm^D
   const [dimRaw, setDim] = useURLState("dim", 2);
   const [framesRaw, setFrames] = useURLState("numFrames", 20000);
@@ -43,15 +44,16 @@ export default function PALMSTORMPage() {
   const frames = clamp(framesRaw, 100, 1e6, 20000);
   const fps = clamp(fpsRaw, 1, 10000, 100);
   const est = estimator === "mle" ? "mle" : "ls";
-  const emccd = camera === "emccd";
+  const cam = camera === "emccd" || camera === "other" ? camera : "scmos";
+  const excessNoise = palmExcessNoise(cam, clamp(excessRaw, 1, 3, 1.2));
   const lambda = wavelength * nm;
   const densityUnit = dim === 1 ? "µm⁻¹" : dim === 2 ? "µm⁻²" : "µm⁻³";
 
-  const precisionAt = (N: number, e: "ls" | "mle") => mortensenPrecision(lambda, na, N, pixel * nm, background, { estimator: e, emccd });
+  const precisionAt = (N: number, e: "ls" | "mle") => mortensenPrecision(lambda, na, N, pixel * nm, background, { estimator: e, excessNoise });
   const nyquistAt = (rho: number) => palmNyquist(rho, dim);
   const {
     psfSigma, sigmaLoc, shotLimit, nyquist, effective, diffraction, acquisitionTime: acqTime, undersampled,
-  } = palmStormSummary(lambda, na, photons, background, pixel * nm, est, emccd, density, dim, frames, fps);
+  } = palmStormSummary(lambda, na, photons, background, pixel * nm, est, excessNoise, density, dim, frames, fps);
 
   // Mortensen's formulas are correct to order a²/(12σ²); past a = 2σ that term exceeds 1/3.
   const note = undersampled
@@ -96,11 +98,15 @@ export default function PALMSTORMPage() {
           </div>
           <div>
             <label className="block text-sm text-legend-2 mb-1" htmlFor="palm-camera">Camera</label>
-            <select id="palm-camera" value={emccd ? "emccd" : "scmos"} onChange={(e) => setCamera(e.target.value)} className={selectClass}>
+            <select id="palm-camera" value={cam} onChange={(e) => setCamera(e.target.value)} className={selectClass}>
               <option value="scmos">sCMOS or CCD (no excess noise)</option>
               <option value="emccd">EMCCD (excess noise doubles the variance)</option>
+              <option value="other">Image intensifier or other gain</option>
             </select>
           </div>
+          {cam === "other" && (
+            <ValidatedNumberInput label="Excess noise factor F (on σ_loc)" value={excessRaw} onChange={setExcess} min={1} max={3} step="0.05" />
+          )}
           <div>
             <label className="block text-sm text-legend-2 mb-1" htmlFor="palm-dim">Label density counted in</label>
             <select id="palm-dim" value={dim} onChange={(e) => setDim(Number(e.target.value))} className={selectClass}>
@@ -129,7 +135,7 @@ export default function PALMSTORMPage() {
           {dim === 3 && <p className="text-sm text-legend-2">Axial precision is typically 2–3× worse (astigmatic or biplane 3D).</p>}
           <div className="text-xs text-legend-3 mt-2 space-y-1">
             <p>σ_a² = σ² + a²/12. Least squares: σ_loc² = σ_a²/N · (16/9 + 8π σ_a² b²/(N a²)) (Mortensen 2010, eq. 6).</p>
-            <p>Maximum likelihood: σ_loc² = σ_a²/N · [1 + ∫₀¹ ln t / (1 + N a² t/(2π σ_a² b²)) dt]⁻¹ (eq. 5). EMCCD: × 2.</p>
+            <p>Maximum likelihood: σ_loc² = σ_a²/N · [1 + ∫₀¹ ln t / (1 + N a² t/(2π σ_a² b²)) dt]⁻¹ (eq. 5). Gain in the camera: σ_loc × F, with F = √2 for an EMCCD.</p>
             <p>Effective resolution = √((2.355 σ_loc)² + (2/ρ^(1/D))²) (Legant 2016). It assumes every label is localized once.</p>
             <p>sCMOS pixel read noise is not modelled (Mortensen et al. cover EMCCD and CCD).</p>
           </div>

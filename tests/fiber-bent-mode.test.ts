@@ -40,6 +40,13 @@ test("beam-propagation results of Schermer and Cole 2007, Fig. 8: LP01 of a 25 �
   for (const [nm, R, dB] of points) within(dBPerMetre(fibre(12.5, 1.46, 0.06), nm, R * 1.253), dB, 0.19, `${nm} nm, R ${R} mm`);
 });
 
+test("a separate two-dimensional solution: 180.1 and 212.2 dB/m, 3 to 4 % below the loss here", () => {
+  // The wave equation of the tilted index on a square grid with an absorbing edge (finite differences, own script, grid 0.08 to 0.04 core
+  // radii: 180.0 to 180.2 and 212.1 to 212.4 dB/m). It needs no golden rule, so the difference is what that approximation costs at tight bends.
+  within(dBPerMetre(fibre(4, 1.52, 0.1), 1064, 9.31), 180.1, 0.045, "4 µm core, NA 0.1, 1064 nm, R_eff 9.31 mm");
+  within(dBPerMetre(smf, 1550, 7.5), 212.2, 0.035, "4.1 µm core, NA 0.1246, 1550 nm, R_eff 7.5 mm");
+});
+
 test("a finer grid changes the loss by less than 2 %, from V = 0.5 to the largest V solved", () => {
   for (const V of [0.5, 0.7, 1, 2.07, 4, 8, 14, MAX_BENT_V]) {
     const f = fibre((V * 1.064) / (2 * Math.PI * 0.1), 1.45, 0.1);

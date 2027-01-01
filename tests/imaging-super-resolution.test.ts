@@ -89,7 +89,7 @@ test("Mortensen localization precision (Nat. Methods 7, 377 (2010), eqs. 5–6)"
   // Eq. 6 (least squares): 9.14857 · (16/9 + 8π · 9148.57 · 10/(1000 · 10⁴)) = 18.3676 nm² → 4.2857 nm.
   const args = [647 * nm, 1.49, 1000, 100 * nm, 10] as const;
   assertRel(mortensenPrecision(...args), 4.2857 * nm, 1e-4, "LS");
-  assertRel(mortensenPrecision(...args, { emccd: true }) / mortensenPrecision(...args), Math.SQRT2, 1e-12, "EMCCD ×√2");
+  assertRel(mortensenPrecision(...args, { excessNoise: Math.SQRT2 }) / mortensenPrecision(...args), Math.SQRT2, 1e-12, "excess noise √2");
   // Eq. 5 (MLE): ∫₀¹ ln t/(1 + τt) dt = Li₂(−τ)/τ, τ = N a²/(2π σ_a² b²). Checked at τ = 17.4 and 1.7·10⁵.
   for (const b2 of [10, 0.001]) {
     const sa2 = (0.21 * 647 / 1.49) ** 2 + 1e4 / 12;
