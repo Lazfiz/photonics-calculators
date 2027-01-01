@@ -1,10 +1,10 @@
 {
   "note": "Built by lattice-sim apps/mcp/build.mjs; copy this directory unchanged to photonics-calculators vendor/lattice-mcp (docs/mcp-route.md).",
-  "commit": "b7053aca5c5e364536f16bbe9c0d30239c6eaba8",
+  "commit": "8ddb3bf6352ce230c2d8d5720db13913f6693019",
   "engineVersion": "0.1.0",
   "files": {
-    "lattice-mcp.mjs": "1093e55c032b2089c7b05fa7ff48c4504dc2f93ebcd4649a10a8f0e9ceaa4ff6",
-    "lattice-mcp-worker.mjs": "4bccefa7fe2b8f279886c68f5c5f09451dcf7066bd5c6457dc6cb63cd60534ec",
+    "lattice-mcp.mjs": "39d7f21773f9a319b9bb5cd923a6cb54e16d3e211dd6fe6faca6c0104e0d030e",
+    "lattice-mcp-worker.mjs": "78cebbee4e001df3c7baece32a93d0763990013953d412a5ebbd428f7f37e3e7",
     "lattice_kernel_bg.wasm": "2e70c6a6fba2aa0d3d9d7023f7579625399bbc522e9f7ca7fdd69990f523475b"
   }
 }
