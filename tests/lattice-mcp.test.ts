@@ -51,7 +51,7 @@ test("Lattice MCP: Node runtime with 60 s; initialize and tools/list round trip;
   assert.equal(names.length, 18);
   for (const name of ["bands", "gap_map", "design_crystal", "sheet_bands", "sheet_resonances", "defect_modes", "edge_modes", "slab_transmission", "list_measurements", "get_validation_report", "report_problem"]) assert.ok(names.includes(name), name);
   const { experiments } = (await call("list_measurements", {})).structuredContent as { experiments: { id: string; doi: string; comparisons: number }[] };
-  assert.equal(experiments.length, 8);
+  assert.equal(experiments.length, 11);
   assert.ok(experiments.every((e) => e.doi.startsWith("10.") && e.comparisons > 0), "each experiment names its paper and holds rows");
   assert.equal((await GET(new Request(URL_LATTICE))).status, 405);
   assert.equal((await OPTIONS(new Request(URL_LATTICE, { method: "OPTIONS" }))).status, 204);

@@ -11396,14 +11396,15 @@ function wasmKernelFromBytes(bytes) {
 
 // ../../data/measured/experiments.json
 var experiments_default = {
-  _note: "Measured numbers and this program's for the same crystals (SPEC \xA73.21). Tests compute every 'ours', some with fewer waves. A wavelength is in the chart if it has a group; 'a/\u03BB' counts as one. 'ours' and 'measured' may be ranges.",
+  _note: "Measured numbers and this program's for the same crystals (SPEC \xA73.21). Every 'ours' is for the sizes and indices the source gives, or those its note names; nothing is adjusted to fit, and 'why' says what could explain a difference. Tests compute every 'ours', some with fewer waves, except those of the silicon cavity, which take too long. A wavelength is in the chart if it has a group; 'a/\u03BB' counts as one. 'ours' and 'measured' may be ranges.",
   experiments: [
     {
       id: "pores",
       title: "Pores in silicon",
       made: "17 crystals of holes etched 100 \xB5m deep into silicon, 1.5 \xB5m apart, with holes of different width",
       groups: { thick: "Pores in silicon, r up to 0.44a", thin: "Pores in silicon, thin walls (r above 0.44a)" },
-      finding: "Close as long as the walls between the holes are thick. In the six crystals with the thinnest walls the lower edge of the TE gap is up to 15 % away. The authors put that down to the real size of the pores: there a small error in the radius moves this edge a lot.",
+      finding: "Close as long as the walls between the holes are thick. In the six crystals with the thinnest walls the lower edge of the TE gap is up to 15 % away.",
+      why: "Mostly the real size of the holes. In the crystal that is 15 % off, holes 20 nm smaller in radius than printed (712 nm instead of 732) bring all four edges within 2 %. One other radius per crystal, at most 20 nm away from the printed one, brings 14 of the 17 within 5 %. Three stay 6 to 10 % off at any radius (r/a = 0.456, 0.464 and 0.472): their TE gap asks for smaller holes and their TM gap for larger ones. The direction of the light and holes with flatter sides do not explain that. The authors call these samples very fragile and put the differences down to the real pore sizes.",
       citation: "Birner, Wehrspohn, G\xF6sele & Busch, Adv. Mater. 13, 377 (2001), Fig. 5, read to \xB1 0.002",
       doi: "10.1002/1521-4095(200103)13:6<377::AID-ADMA377>3.0.CO;2-X",
       open: [
@@ -11469,7 +11470,8 @@ var experiments_default = {
       title: "Silicon nitride in glass",
       made: "two crystals in a film 250 nm thick, between layers of silica; the gaps seen by a beam that runs through 32 and 40 rows",
       groups: { B: "Nitride in glass, a = 260 nm", A: "Nitride in glass, a = 300 nm" },
-      finding: "One crystal agrees within 2 %. The other is 7 to 9 % off for both polarisations, and we do not know why: its numbers would fit a period 7 to 10 % larger than the paper states. The short-wavelength ends are not in the chart: beyond them the light leaks out of the film, so a measurement goes on seeing little light.",
+      finding: "One crystal agrees within 2 %. The other is 7 to 9 % off for both polarisations. The short-wavelength ends are not in the chart: beyond them the light leaks out of the film, so a measurement goes on seeing little light.",
+      why: "Not explained, but it is not the size of the holes: even holes of 20 nm radius instead of 75 would put the end of the TE gap at 814 nm, not at 870. A period of 325 nm instead of 300 would give both polarisations within 2 %, and so would a film with an index of 2.24 instead of 2.02. But with such a film the other crystal would be 8 % off or more. So the printed description of this sample does not fit its measured gap, and we cannot tell which of the two is wrong.",
       citation: "Netti, Charlton, Parker & Baumberg, Appl. Phys. Lett. 76, 991 (2000)",
       doi: "10.1063/1.125916",
       note: "Calculated for that beam. The screen shows the gap for light in every direction, which is narrower.",
@@ -11493,7 +11495,8 @@ var experiments_default = {
       title: "Gallium arsenide on oxide",
       made: "three crystals with periods of 400, 430 and 460 nm, on aluminium oxide with air above: round holes of radius 0.3a in a sheet 0.5a thick that go on about 0.66a into the oxide, light through 9 rows",
       groups: { on: "Gallium arsenide on oxide" },
-      finding: "The upper edge of the TE gap agrees within 2 %. The lower edge was measured 7 % below ours, and we do not know why: the paper's own calculation lies 5 % above it as well. The two edges were seen in two different crystals, so one of them may differ from what the paper states.",
+      finding: "The upper edge of the TE gap agrees within 2 %. The lower edge was measured 7 % below ours, and the paper's own calculation lies 5 % above it as well.",
+      why: "Partly the real sizes: holes of 0.27a instead of 0.3a in a sheet 0.55a thick instead of 0.5a leave 2.5 %. About another 1 % is how the edge is read, where a tenth of the light passes. That these were the sizes is not shown. The two edges were seen in two different crystals, so one of them may differ from what the paper states.",
       citation: "Chow, Lin, Johnson et al., Nature 407, 983 (2000)",
       doi: "10.1038/35039583",
       note: "The paper gives both edges to two digits, and the depth of its holes as about 0.5 \xB5m: 0.66a into the oxide at a period of 430 nm. The last two rows show what the holes in the oxide do: they raise the upper edge by 2.5 % and leave the lower one where it is, so they do not explain it. Another paper of the group gives 0.255 and 0.325 for the same kind of crystal.",
@@ -11531,7 +11534,8 @@ var experiments_default = {
       title: "Silicon in glass",
       made: "holes with a radius of 90 nm, 380 nm apart, in silicon 200 nm thick between layers of glass; light from a guide 2 \xB5m wide through 10 rows",
       groups: { silicon: "Silicon in glass" },
-      finding: "The long end of the TE gap agrees within the reading of the paper's figure. A straight beam should be stopped down to 1329\xA0nm, but below about 1445\xA0nm more of it came through again. That is close to 1412\xA0nm, where our gap for light in every direction ends.",
+      finding: "The long end of the TE gap agrees within the reading of the paper's figure. A straight beam should be stopped down to 1329 nm, but below about 1445 nm more of it came through again.",
+      why: "Probably the beam was not straight: light from a guide 2 \xB5m wide spreads. Our gap for light in every direction ends at 1412 nm, 2 % from the measured end.",
       citation: "Huang et al., Chin. Opt. Lett. 6, 704 (2008)",
       doi: "10.3788/COL20080610.0704",
       note: "Both measured ends are read off the figure, halfway down the dip in decibels, to about 20 nm. The paper does not say whether the glass above fills the holes; here it does. With air in them our long end is 1535 nm.",
@@ -11549,7 +11553,8 @@ var experiments_default = {
       title: "Waveguides in silicon-rich nitride",
       made: "one row of holes left out of a film 300 nm thick, in air; holes with a radius of 170 nm",
       groups: { w1: "W1 waveguide, three periods", w07: "W0.7 waveguide" },
-      finding: "How much the narrow guide slows the light agrees within 7 %. The longest wavelength that a guide carries (its cut-off) does not agree as well: W1 is 0.3 to 2.3 % off, more for the larger periods, and W0.7 is 6 % off. The cause is not known. A second program (MPB) gives the W0.7 cut-off as we do.",
+      finding: "How much the narrow guide slows the light agrees within 7 %. The longest wavelength that a guide carries (its cut-off) does not agree as well: W1 is 0.3 to 2.3 % off, more for the larger periods, and W0.7 is 6 % off.",
+      why: "About half of it could be one and the same cause: holes of 187 nm radius instead of 170 would put W1 at 1584 nm, as measured, and W0.7 at 1649 nm, 3 % off. A thinner film or a lower index would move both in the same way. The other half is not explained. A second program (MPB) gives the W0.7 cut-off as we do, so it is not our calculation.",
       citation: "Debnath et al., Opt. Express 25, 3214 (2017), and its data",
       doi: "10.1364/OE.25.003214",
       open: [
@@ -11565,6 +11570,58 @@ var experiments_default = {
         { what: "W0.7, group index 55 nm before the cut-off", unit: "", measured: 4.22, ours: 4.2 },
         { what: "W0.7, group index 45 nm before the cut-off", unit: "", measured: 4.58, ours: 4.4 },
         { what: "W0.7, group index 35 nm before the cut-off", unit: "", measured: 5.15, ours: 4.8 }
+      ]
+    },
+    {
+      id: "silicon-waveguides",
+      title: "Waveguides in silicon, in glass and in air",
+      made: "one row of holes left out of silicon 210 nm thick, 0.98 of the normal width, holes 420 nm apart and 240 nm wide under the microscope: two guides in glass, and the second again after its glass was etched away",
+      groups: { glass: "W0.98 waveguides in silicon, in glass", air: "One of them with the glass removed" },
+      finding: "In glass the cut-off of both guides agrees within 1 %. With the glass taken away the same guide is 3 % off.",
+      why: "Not explained. Taking the glass away moved the measured cut-off by about 82 nm and ours by 50 nm, and a second program (MPB) gives the 50 nm as well. No other hole size or film thickness does both: what brings the guide in air closer takes the one in glass further away. So either the etching changed more than the glass, or the glass was not what we assume.",
+      citation: "Ooka, Tetsumoto, Fushimi, Yoshiki & Tanabe, Sci. Rep. 5, 11312 (2015)",
+      doi: "10.1038/srep11312",
+      note: "The cut-offs of the second guide are read off a figure, to about 1 nm. The holes were designed 246 nm wide; with that ours are 1591 nm in glass and 1541 nm in air.",
+      open: [
+        { label: "In glass", screen: "defect", state: { structure: { lattice: "hex", radius: 0.2857, epsIn: 2.0736, epsOut: 12.0409 }, polarisation: "TE", M: 7, latticeConstantNm: 420, defect: { type: "guide", radius: 0, size: 7, pol: "TE", thickness: 0.5, width: 0.98, cladding: 2.0736 } } },
+        { label: "In air", screen: "defect", state: { structure: { lattice: "hex", radius: 0.2857, epsIn: 1, epsOut: 12.0409 }, polarisation: "TE", M: 7, latticeConstantNm: 420, defect: { type: "guide", radius: 0, size: 7, pol: "TE", thickness: 0.5, width: 0.98 } } }
+      ],
+      comparisons: [
+        { group: "glass", what: "first guide, in glass, cut-off", unit: "nm", measured: 1615, ours: 1599 },
+        { group: "glass", what: "second guide, in glass, cut-off", unit: "nm", measured: 1588.5, ours: 1599 },
+        { group: "air", what: "second guide, glass removed, cut-off", unit: "nm", measured: 1506, ours: 1550 }
+      ]
+    },
+    {
+      id: "silicon-cavity",
+      title: "A cavity in silicon",
+      made: "21 copies of one cavity in a silicon sheet 220 nm thick in air, holes 200 nm wide and 400 nm apart: three holes in a row left out, five on each side moved",
+      groups: { cavity: "L3 cavity in silicon, in air" },
+      finding: "The mean wavelength of the 21 copies agrees within 0.2 %. The light stays in them for a shorter time than we calculate: a Q of 1.1 million at the median and 2.0 million at best, where we get 4.0 million.",
+      why: "The 0.2 % is partly luck: these copies are one of eight groups with slightly different holes, and holes 2 nm larger in radius make the wavelength 5 nm shorter. Our Q is for a perfect sample. It is the most such a cavity can reach, because light that is absorbed or scattered by rough holes is not in it. A calculated Q this high is itself only good to about 20 %.",
+      citation: "Lai, Pirotta, Urbinati, Gerace, Minkov, Savona, Badolato & Galli, Appl. Phys. Lett. 104, 241101 (2014)",
+      doi: "10.1063/1.4882860",
+      note: "Calculated once, in a block of 15 by 15 holes; the tests do not repeat it. There is nothing to open: the cavity screen takes three moved holes on each side, and this one has five.",
+      open: [],
+      comparisons: [
+        { group: "cavity", what: "wavelength, mean of 21", unit: "nm", measured: 1548.1, ours: 1545.5 },
+        { what: "Q in millions, median of 21", unit: "", measured: 1.06, ours: 3.98 },
+        { what: "Q in millions, the best", unit: "", measured: 1.96, ours: 3.98 }
+      ]
+    },
+    {
+      id: "nitride-membrane",
+      title: "A silicon nitride membrane seen from above",
+      made: "a free film of silicon nitride 50 nm thick with holes 290 nm wide on a square grid, 967 nm apart; light straight on",
+      groups: { dip: "Nitride membrane, dip for light straight on" },
+      finding: "The dip in the light that passes lies 2 % short of ours. The authors' own simulation has it where we do.",
+      why: "Probably the film: one 41 nm thick instead of 50, or one with an index of 2.0 instead of 2.15, would put the dip where it was measured. The holes do not explain it: 40 nm more in width move it by 4 nm only. The authors put the difference down to how the sample was made.",
+      citation: "Bui, Zheng, Hoch, Lee, Harris & Wong, Appl. Phys. Lett. 100, 021110 (2012)",
+      doi: "10.1063/1.3658731",
+      note: "1035 nm is the number in the paper's text; in its figure the dip is at 1032 nm. There is nothing to open: the site takes sheets from a tenth of the distance between the holes, and this film is half of that.",
+      open: [],
+      comparisons: [
+        { group: "dip", what: "dip, light straight on", unit: "nm", measured: 1035, ours: 1059 }
       ]
     },
     {
@@ -11589,7 +11646,8 @@ var experiments_default = {
       id: "glass-filters",
       title: "Filters written in glass",
       made: "layers written into glass by a laser, 3 \xB5m apart, that take one angle out of a beam of 633 nm",
-      finding: "We are 10 to 13 % above the measured angles. The paper does not say whether its angles are inside the glass or outside; these are outside. Inside they would be a quarter too small.",
+      finding: "We are 10 to 13 % above the measured angles.",
+      why: "Not explained. All three are off by nearly the same factor, so one cause for all three is likely. The paper does not say whether its angles are inside the glass or outside; these are outside. Inside they would be a quarter too small.",
       citation: "Gailevi\u010Dius, Purlys & Staliunas, Opt. Lett. 44, 4969 (2019)",
       doi: "10.1364/OL.44.004969",
       note: "The index of the glass, 1.515, is our assumption.",
@@ -14626,6 +14684,7 @@ var experimentSummary = (e) => ({
   title: e.title,
   made: `Measured on ${e.made}.`,
   finding: e.finding,
+  possible_explanation: e.why ?? null,
   citation: e.citation,
   doi: e.doi,
   comparisons: e.comparisons.length,
@@ -14634,7 +14693,7 @@ var experimentSummary = (e) => ({
 var measurementsTool = {
   name: "list_measurements",
   title: "Measured crystals beside this program's numbers",
-  description: "How far to trust a number here: what others measured on real photonic crystals, and what this program gives for the same ones (SPEC \xA73.21), with what does not agree and is not explained. Without an argument: every experiment with its source, its finding and how far its wavelengths are off. With experiment: every number of that one, measured and calculated, their difference, and for its crystals the permalink and the tool call. Stored numbers, computed beforehand and checked by the tests; nothing is computed in this call.",
+  description: "How far to trust a number here: what others measured on real photonic crystals, and what this program gives for the same ones (SPEC \xA73.21), with what does not agree and what could explain it. Without an argument: every experiment with its source, its finding and how far its wavelengths are off. With experiment: every number of that one, measured and calculated, their difference, and for its crystals the permalink and the tool call. Stored numbers, computed beforehand and checked by the tests; nothing is computed in this call.",
   inputSchema: {
     type: "object",
     properties: { experiment: { type: "string", enum: EXPERIMENTS.map((e) => e.id), description: "One experiment in full; leave it out for the overview of all." } }
@@ -14645,7 +14704,7 @@ var measurementsTool = {
     if (args2.experiment === void 0 || args2.experiment === null) {
       return {
         wavelengths: howFar(EXPERIMENTS),
-        note: "wavelengths: those at which a gap or a guided curve ends, the only numbers here that can be put together. An experiment with null has none of them; its finding says how far off it is.",
+        note: "wavelengths: where a gap or a guided curve ends, a cavity's resonance and the dip of a film, the only numbers here that can be put together. All of this program's are for the sizes the sources give: a possible_explanation is not built into them. An experiment with null has none of them; its finding says how far off it is.",
         experiments: EXPERIMENTS.map(experimentSummary)
       };
     }
