@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { c, h, q } from "../src/physics/constants";
 import {
   EARTH_ROTATION_RATE, angleRandomWalkDegPerRootHour, birefringentPhase, loopCombPeriod, loopMirrorReflectance,
-  loopMirrorTransmittance, noiseEquivalentRate, properFrequency, sagnacScaleFactor, shotNoisePhase, transitTime,
+  loopMirrorTransmittance, noiseEquivalentRate, properFrequency, sagnacScaleFactor, shotNoisePhase, sineModulationNoise, transitTime,
 } from "../src/physics/fiber-optics/sagnac";
 
 function assertRel(actual: number, expected: number, tol: number, label: string) {
@@ -77,4 +77,22 @@ test("birefringent loop mirror against a coupler-matrix field sum (Fang & Claus 
   const dphi = birefringentPhase(4e-4, 1, 1550e-9);
   assertRel(loopMirrorTransmittance(0.5, dphi), Math.sin((Math.PI * 4e-4) / 1550e-9) ** 2, 1e-9, "comb k = ½");
   assert.ok(Number.isNaN(loopCombPeriod(0, 1, 1550e-9)));
+});
+
+test("sine modulation: the Bessel forms equal the averages over one modulation period", () => {
+  for (const depth of [0.5, 1.84, 2.7, 3.3]) {
+    let shot = 0, source = 0, signal = 0;
+    const n = 4000;
+    for (let i = 0; i < n; i++) {
+      const s = Math.sin((2 * Math.PI * i) / n), light = (1 + Math.cos(depth * s)) / 2;
+      shot += (4 * light * s * s) / n;
+      source += (4 * light * light * s * s) / n;
+      signal += (Math.sin(depth * s) * s) / n;
+    }
+    // A ±π/2 square wave has signal 1/2, shot noise 1/2 and source noise 1/4 in the same units.
+    const r = sineModulationNoise(depth);
+    assert.ok(Math.abs(r.shot / (Math.sqrt(shot / 2) / signal) - 1) < 1e-9);
+    assert.ok(Math.abs(r.source / (Math.sqrt(source) / signal) - 1) < 1e-9);
+  }
+  assert.ok(Number.isNaN(sineModulationNoise(4).shot)); // J₁ < 0: the signal has changed sign
 });

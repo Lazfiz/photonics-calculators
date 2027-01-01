@@ -851,22 +851,19 @@ test("fibre gyroscope: Jaroszewicz et al., Sensors 19, 2699 (2019), measured noi
   near(2.45e-8 / arw(19.02, "broadband"), 1.52, 0.01, "measured/calculated with source noise, second unit");
 });
 
-test("source noise of a fibre gyroscope: Miranda et al., Sensors 23, 4442 (2023), Table 2, 8.09 µ°/√h; 8.28 here (not counted as a comparison)", () => {
-  // doi 10.3390/s23094442. 4920 m on a radius of 115 mm, 1544 nm, 52 nm wide; 0.15 of the noise amplitude is left after an amplifier.
-  // They modulate with a sine of depth 2.53, not at ±π/2: noise² ∝ 4⟨I² sin²⟩ and signal 2⟨I' sin⟩, with I = (1 + cos(φ sin t))/2.
-  const r = run("/fiber-optics/fiber-gyroscope", {
-    coilDiameter: 230, fiberLength: 4920, wavelength: 1544, sourceNoise: "broadband", sourceWidth: 52,
-  });
-  const n = 2000, depth = 2.53;
-  let noise = 0, signal = 0;
-  for (let i = 0; i < n; i++) {
-    const s = Math.sin((2 * Math.PI * i) / n);
-    noise += (2 * ((1 + Math.cos(depth * s)) / 2) ** 2 * s * s) / n;
-    signal += (Math.sin(depth * s) * s) / n;
-  }
-  const sine = Math.sqrt(noise) / (signal / Math.SQRT2);
-  const sourceArw = r.arw * (r.sourcePhaseNoise / r.phaseNoise);
-  near(0.15 * sine * sourceArw * 1e6, 8.28, 0.01, "µ°/√h; 8.09 printed, 8.5 ± 0.2 measured with all noise");
+test("source noise of a fibre gyroscope: Miranda et al., Sensors 23, 4442 (2023), Table 2, 8.09 µ°/√h; 8.28 here", () => {
+  // doi 10.3390/s23094442. 4920 m on a radius of 115 mm, 1544 nm, 52 nm wide, a sine of depth 2.53; the paper's measured factor of 0.15
+  // for the noise left after an amplifier. 8.5 ± 0.2 measured with all noise, of which the source is by far the largest part.
+  const gyro = (inputs: Record<string, number>) => {
+    const r = run("/fiber-optics/fiber-gyroscope", {
+      coilDiameter: 230, fiberLength: 4920, wavelength: 1544, sourceNoise: "broadband", sourceWidth: 52, modulation: "sine", ...inputs,
+    });
+    return r.arw * (r.sourcePhaseNoise / r.phaseNoise) * 1e6;
+  };
+  near(gyro({ sineDepth: 2.53, sourceNoiseLeft: 0.15 }), 8.28, 0.01, "µ°/√h from the source");
+  // Table 1: a depth of 2.70 gives the least noise.
+  const best = gyro({ sineDepth: 2.7 });
+  assert.ok(best < gyro({ sineDepth: 2.67 }) && best < gyro({ sineDepth: 2.73 }));
 });
 
 test("FRAP in cells: Kang et al., Traffic 13, 1589 (2012), Table 4: the nominal radius gives 4 to 24 times too little", () => {

@@ -479,7 +479,7 @@ export const fiberOptics: CalculatorEntry[] = [
     title: "Fiber Optic Gyroscope (FOG)",
     description: "Sagnac scale factor, shot-noise angle random walk, Earth-rate phase, transit time and proper frequency of an interferometric fiber optic gyroscope.",
     tier: "textbook",
-    modelNote: "Ideal reciprocal I-FOG at the ±π/2 bias point, shot noise, and on request the intensity noise 1/Δν of a broadband source. No thermal noise of the fibre, backscatter or Kerr bias: two measured gyroscopes with 5 km of fibre had 12 and 22 times the shot noise and 1.5 and 5.2 times the noise with the source included (Jaroszewicz et al. 2019). ARW is the Allan N: one-sided rate ASD/√2.",
+    modelNote: "Ideal reciprocal I-FOG with a ±π/2 square or a sine modulation, shot noise, and on request the intensity noise 1/Δν of a broadband source. No thermal noise of the fibre, backscatter or Kerr bias: two measured gyroscopes with 5 km of fibre had 12 and 22 times the shot noise and 1.5 and 5.2 times the noise with the source included (Jaroszewicz et al. 2019). ARW is the Allan N: one-sided rate ASD/√2.",
     references: [
       {
         citation: "Arditty H. J., Lefèvre H. C. (1981). Sagnac effect in fiber gyroscopes. Opt. Lett. 6, 401. Δφ = 2πLDΩ/(λc), independent of the index.",
