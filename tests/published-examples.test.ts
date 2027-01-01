@@ -2054,6 +2054,37 @@ test("diode-pumped Nd:YAG rods: Koechner 2006, pp. 139–147, measured", () => {
     near(rod(mJ).outputPower * 0.2, out, 1.4, `output at ${mJ} mJ, mJ`);
 });
 
+test("Yb:YAG thin-disk laser: Jo et al. 2026, arXiv:2606.21798, output of two disks; 9 to 32 % more here", () => {
+  // Table B1 and sections 3 and 4: 969 nm pump, 32 passes, radius 1.394 mm; V-shaped resonator, so the light meets the disk four times
+  // per round trip; coupler of 5 %, cavity and end mirror 0.1 % each; 0.95 ms. Measured power read from Fig. 2(c) to about 2 W.
+  // The cross-sections are printed at 27 and 100 °C; here they are taken on a straight line between the two, at the printed disk
+  // temperature of 9.29 K per kW/cm² + 290.14 K. The page leaves out amplified spontaneous emission and the loss of the pump mirrors.
+  const radius = 0.1394; // cm
+  const power = (thickness: number, density: number, intensity: number) => {
+    const share = (9.29 * intensity + 290.14 - 273.15 - 27) / (100 - 27);
+    const at = (cold: number, hot: number) => cold + (hot - cold) * share; // 1e-20 cm²
+    return run("/wave-optics/thin-disk-laser", {
+      diskThickness: thickness, Yb_concentration: density / 1.38, pumpSpotDiameter: 20 * radius, numPasses: 32, laserPasses: 4,
+      pump: 1e3 * intensity * Math.PI * radius ** 2, R_oc: 0.95, loss: 0.2, wavelength: 1030, pumpWavelength: 969, tau: 0.95,
+      sigmaAP: at(0.754, 0.511), sigmaEP: at(0.688, 0.466), sigmaA: at(0.125, 0.153), sigmaE: at(2.15, 1.49),
+    }).outputPower;
+  };
+  // Thickness in µm, ions in 1e20 cm⁻³; then pump in kW/cm², measured output and output here in W.
+  const disks: [number, number, number[][]][] = [
+    [189, 11.07, [[1.036, 29, 35.8], [1.32, 42, 50.9], [2.17, 84, 95.8], [3.04, 127.5, 141.3], [3.89, 170, 185.2], [4.47, 197.6, 214.7]]],
+    [215, 9.69, [[1.03, 26.9, 35.5], [1.887, 64.8, 80.9], [3.04, 124.6, 141.3], [3.61, 153, 170.8], [4.468, 195, 214.5]]],
+  ];
+  for (const [thickness, density, points] of disks) {
+    for (const [intensity, measured, here] of points) {
+      const p = power(thickness, density, intensity);
+      near(p, here, 0.06, `W here, ${thickness} µm at ${intensity} kW/cm²`);
+      near(p, measured, 20, `W measured, ${thickness} µm at ${intensity} kW/cm²`);
+    }
+    const [intensity, measured] = points[points.length - 1];
+    near(power(thickness, density, intensity) / measured, 1.09, 0.02, `${thickness} µm at full power, ratio to the measurement`);
+  }
+});
+
 test("laser output against coupler reflectance: Koechner 2006, Fig. 3.32, measured on Nd:YAG", () => {
   // g₀l = 1.4 and a round-trip loss of 0.03. Output relative to that at R = 0.8, read from the plot (260 mJ).
   const dB = 10 / Math.LN10;
