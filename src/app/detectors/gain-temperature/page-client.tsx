@@ -47,6 +47,9 @@ export default function GainTemperaturePage() {
   const chartData = [
     { x: temps, y: temps.map((T) => finite(gainAt(T))), type: "scatter" as const, mode: "lines" as const, name: "Gain", line: { color: "#60a5fa", width: 2 } },
   ];
+  // A log axis over less than a decade would carry one or two labels.
+  const drawn = chartData[0].y.filter((g): g is number => g != null && g > 0);
+  const gainAxis = Math.max(...drawn) > 10 * Math.min(...drawn) ? "log" as const : "linear" as const;
   const deltaT = Array.from({ length: 101 }, (_, i) => -10 + i * 0.2);
   const stabilityChart = [
     { x: deltaT, y: deltaT.map((dT) => finite(100 * (gainAt(tempRef + dT) / gainRef - 1))), type: "scatter" as const, mode: "lines" as const, name: "Gain change (%)", line: { color: "#f87171", width: 2 } },
@@ -121,7 +124,7 @@ export default function GainTemperaturePage() {
         )}
         <p>PMT: M(T) = M_ref·exp(β·ΔT), β entered</p>
       </div>
-      <ChartPanel data={chartData} layout={{ xaxis: { title: "Temperature (°C)", gridcolor: "#374151" }, yaxis: { title: "Gain", type: "log", gridcolor: "#374151" } }} title="Gain vs Temperature" />
+      <ChartPanel data={chartData} layout={{ xaxis: { title: "Temperature (°C)", gridcolor: "#374151" }, yaxis: { title: "Gain", type: gainAxis, gridcolor: "#374151" } }} title="Gain vs Temperature" />
       <ChartPanel data={stabilityChart} layout={{ xaxis: { title: "ΔT from Reference (°C)", gridcolor: "#374151" }, yaxis: { title: "Gain Change (%)", gridcolor: "#374151" } }} title="Gain Change vs ΔT" />
     </>
   );
