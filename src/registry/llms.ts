@@ -24,7 +24,7 @@ export function buildLlmsTxt(): string {
     `- Model tier: how far a page's model can be trusted, set by a physics audit (${SITE_URL}/about#model-tiers).`,
     ...tiers,
     `- How the calculators are checked (tests, comparisons, audits): ${SITE_URL}/about#verification`,
-    `- Compared with a published result so far: ${compared} of the ${compared + comparisons.notCompared} calculators where ` +
+    `- In agreement with a published result so far: ${compared} of the ${compared + comparisons.notCompared} calculators where ` +
       `that is possible (${comparisons.measured} with a measurement, ${comparisons.calculated} with a published ` +
       `calculation or table): ${REPO_URL}/blob/main/docs/published-comparisons.md. Cited sources known to be unread: ` +
       `${REPO_URL}/blob/main/docs/unverified-sources.md. No laser safety officer has reviewed the laser safety pages.`,

@@ -356,7 +356,7 @@ export const spectroscopy: CalculatorEntry[] = [
     lede: "Interferogram → spectrum via Fourier transform. Core of FTIR spectroscopy.",
     keywords: ["Interferometer Visibility"],
     tier: "exact",
-    modelNote: "Ideal two-beam interferometer with Gaussian lines, sampled single-sided from zero path difference; no beam divergence, phase error or detector response. Fringes: lossless splitters and plane waves, visibility from the beam powers and the line's coherence.",
+    modelNote: "Ideal two-beam interferometer with Gaussian lines, sampled single-sided from zero path difference; no beam divergence, phase error or detector response. Real instruments are worse: 0.55 nm was measured at 531.9 nm with 860 µm of path difference, against the ideal 0.33 nm (doi 10.3390/s16101611). Fringes: lossless splitters and plane waves, visibility from the beam powers and the line's coherence.",
     references: [
       { citation: "Griffiths P. R., de Haseth J. A. (2007). Fourier Transform Infrared Spectrometry, 2nd ed., chs. 2 and 4. Wiley." },
       { citation: "Born M., Wolf E. (1999). Principles of Optics, 7th ed., ch. 7 (two-beam interference) and ch. 10 (partial coherence). Cambridge University Press.", url: "https://doi.org/10.1017/CBO9781139644181" },

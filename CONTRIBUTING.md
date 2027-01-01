@@ -59,6 +59,8 @@ CI runs `npm ci`, `npm run check` and `npm run build` on every pull request; a P
    registry entry lists the references the page shows. Cite only what you have checked in the source.
 6. **Published comparisons:** a test that compares a result with a printed value also updates
    `docs/published-comparisons.md`, then `npx tsx scripts/comparison-stats.ts` for the counts the site quotes.
+   It counts only if the values agree within about 10 % or the error stated in the source, or if the cause of a larger
+   difference is known and explains it in numbers. Otherwise the page stays "not compared yet", with both values.
 7. Physics goes into `src/physics/`, not inline in a page.
 
 ## UI rules
