@@ -393,8 +393,20 @@ export const detectors: CalculatorEntry[] = [
     title: "Gain vs Temperature",
     description: "APD gain drift at fixed bias from the breakdown-voltage temperature coefficient, and PMT gain drift.",
     tier: "textbook",
-    modelNote: "APD at fixed bias: Miller's law with n fitted through the entered operating point and a breakdown voltage linear in temperature. The defaults are the Excelitas C30662 InGaAs APD (M = 10 at 4 V below a 50 V breakdown, 0.14 V/°C), which reaches breakdown below −6.6 °C; V_br(T) scales the whole Miller curve (M = 1/[1 − (V/V_br(T))^n]); a bias that tracks γ·ΔT still leaves a residual drift of order (V_br − V)/V_br. The law is a rough fit for silicon: an APD with a gain of about 50 at 25 °C and V_br = 433 V was measured to lose 1.9 % per °C where this page gives 1.5 %, and at −20 °C its gain was 143 where this page gives 189. The PMT branch applies an entered constant coefficient; the −0.3 %/°C default is a mid value between about −0.1 %/°C (CuBe dynodes, Photonis 2002) and −0.5 %/°C (nine Cs-Sb stages at −0.06 %/°C each, Burle 1980).",
+    modelNote: "APD at fixed bias, with a breakdown voltage linear in temperature. Two laws for the gain against bias. From the slope: McIntyre's gain with an ionisation integral linear in the bias, fixed by the gain, the breakdown voltage and the slope of the measured gain curve at the reference point; near the reference the drift is that slope times γ. The defaults are a silicon APD (Hamamatsu S8664-55) measured by Ikagawa et al. at 370 V and 20 °C, with the maker's 0.78 V/°C; from one point at 20 °C this law gives their measured gains between −20 and 10 °C within 5 %. For another silicon APD with a gain near 50 (Alimenti et al.) it stays within 5 % from 0 to 60 °C and gives 184 where 143 was measured at −20 °C: close to breakdown a real gain rises more slowly. Miller's law needs no slope and is rougher: up to 27 % too low for the first diode, and 189 instead of 143 for the second. A bias that tracks γ·ΔT keeps the gain constant in the slope law and leaves a small drift in Miller's. The PMT branch applies an entered constant coefficient; the −0.3 %/°C default is a mid value between about −0.1 %/°C (CuBe dynodes, Photonis 2002) and −0.5 %/°C (nine Cs-Sb stages at −0.06 %/°C each, Burle 1980).",
     references: [
+      {
+        citation: "McIntyre R. J. (1966). Multiplication noise in uniform avalanche diodes. IEEE Trans. Electron Devices ED-13, 164–168. Gain of a multiplication layer with two ionisation coefficients.",
+        url: "https://doi.org/10.1109/T-ED.1966.15651",
+      },
+      {
+        citation: "Ikagawa T. et al. (2006). An active gain-control system for avalanche photo-diodes under moderate temperature variations. Nucl. Instrum. Methods Phys. Res. A 564, 300–307. Fig. 1: gain of an S8664-55 from 200 to 400 V and −20 to 20 °C; breakdown at 411 V (25 °C).",
+        url: "https://arxiv.org/abs/astro-ph/0602392",
+      },
+      {
+        citation: "Hamamatsu Photonics (2026). Si APD, Cat. No. KAPD0001E15, p. 8. S8664 series: breakdown voltage rises by 0.78 V/°C.",
+        url: "https://www.hamamatsu.com/resources/pdf/ssd/si_apd_kapd0001e.pdf",
+      },
       {
         citation: "Miller S. L. (1955). Avalanche breakdown in germanium. Phys. Rev. 99, 1234–1241. Empirical gain M = 1/[1 − (V/V_br)^n].",
         url: "https://doi.org/10.1103/PhysRev.99.1234",

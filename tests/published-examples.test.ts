@@ -1700,21 +1700,44 @@ test("noise of an image sensor at 30 000 charges: Lalanne et al. 2018, 325 or 39
   near(run("/detectors/uniformity", { ...input, dsnu: 515, prnuPercent: 1.5 }).snrDb, 32, 0.3, "dB");
 });
 
-test("gain of a silicon avalanche photodiode from −20 to 60 °C: Alimenti et al. 2024, measured at a fixed 382.3 V (not counted as a comparison)", () => {
+test("gain of a silicon avalanche photodiode from −20 to 20 °C: Ikagawa et al. 2006, Fig. 1, one Hamamatsu S8664-55 at three fixed voltages", () => {
+  // Breakdown 411 V at 25 °C (p. 4); it moves by 0.78 V/°C (maker's catalogue KAPD0001E, p. 8). Gain and slope are taken at 20 °C only.
+  const breakdownVoltage = 411 - 5 * 0.78;
+  const cases = [
+    { bias: 330, gain: 17.79, below: 15.97, above: 19.96, measured: { 10: 21.35, 0: 26.2, [-10]: 31.99, [-20]: 39.0 } },
+    { bias: 350, gain: 28.79, below: 25.39, above: 32.83, measured: { 10: 35.89, 0: 46.37, [-10]: 61.28, [-20]: 81.39 } },
+    { bias: 370, gain: 51.5, below: 43.93, above: 61.18, measured: { 10: 69.26, 0: 100.2 } },
+  ];
+  for (const { bias, gain, below, above, measured } of cases)
+    for (const [t, expected] of Object.entries(measured)) {
+      // The slope is read from the gains 5 V below and above the bias.
+      const input = {
+        gainRef: gain, tempRef: 20, breakdownVoltage, margin: breakdownVoltage - bias, gainSlope: (100 * Math.log(above / below)) / 10, vbrCoeff: 0.78,
+        tempMin: Number(t), tempMax: 40,
+      };
+      near(run("/detectors/gain-temperature", input).gainAtMin, expected, 0.05 * expected, `at ${bias} V and ${t} °C`);
+    }
+  // Miller's law, without the slope, is up to 27 % low.
+  const miller = { gainCurve: "miller", gainRef: 17.79, tempRef: 20, breakdownVoltage, margin: breakdownVoltage - 330, vbrCoeff: 0.78, tempMin: -20, tempMax: 40 };
+  near(run("/detectors/gain-temperature", miller).gainAtMin, 28.4, 0.1, "");
+});
+
+test("gain of a second silicon avalanche photodiode from −20 to 60 °C: Alimenti et al. 2024, measured at a fixed 382.3 V (not counted as a comparison)", () => {
   // Their fit to the measured gains, eq. (2). At 25 °C it gives 54.5; the certificate of their reference diode says 50 ± 1.
   const c = 0.0367, d = -0.0265;
   const measured = (T: number) => 16.2 + 6.0e-5 * Math.exp(c * 382.3 + d * T);
-  // The bias that keeps the gain constant rises by −d/c = 0.72 V/°C. In the page's law it is a fixed share of V_br, which gives the drift of V_br.
-  const input = { gainRef: measured(25), tempRef: 25, breakdownVoltage: 433, margin: 433 - 382.3, vbrCoeff: (-d / c) * (433 / 382.3) };
-  const cold = run("/detectors/gain-temperature", { ...input, tempMin: -20, tempMax: 60 });
+  // The bias that keeps the gain constant rises by −d/c = 0.72 V/°C; the slope of the fit with bias is 2.58 %/V.
+  const input = { gainRef: measured(25), tempRef: 25, breakdownVoltage: 433, margin: 433 - 382.3, gainSlope: (100 * c * (measured(25) - 16.2)) / measured(25), vbrCoeff: -d / c };
   const cool = run("/detectors/gain-temperature", { ...input, tempMin: 0, tempMax: 60 });
   near(measured(0), 90.6, 0.1, "");
-  near(cool.gainAtMin, measured(0), 0.03 * measured(0), "");
-  near(cool.gainAtMax, measured(60), 0.16 * measured(60), "");
+  near(cool.gainAtMin, measured(0), 0.05 * measured(0), "");
+  near(cool.gainAtMax, measured(60), 0.01 * measured(60), "");
+  // Close to breakdown the law runs ahead of the diode.
   near(measured(-20), 143, 0.5, "");
-  near(cold.gainAtMin, 189, 1, "");
-  near((100 * d * (measured(25) - 16.2)) / measured(25), -1.86, 0.01, "%/°C");
-  near(cold.gainCoefficient, -1.5, 0.01, "%/°C");
+  near(run("/detectors/gain-temperature", { ...input, tempMin: -20, tempMax: 60 }).gainAtMin, 184, 0.5, "");
+  // Miller's law: in it the bias for a constant gain is a fixed share of V_br, which sets the drift of V_br.
+  const miller = { ...input, gainCurve: "miller", vbrCoeff: (-d / c) * (433 / 382.3), tempMin: -20, tempMax: 60 };
+  near(run("/detectors/gain-temperature", miller).gainAtMin, 189, 1, "");
 });
 
 test("optical section of a thin fluorescent film: Wang et al. 2021 at NA 1.4, Hagen et al. 2025 at NA 0.85 and 1.42", () => {
