@@ -399,6 +399,28 @@ var dudley_2008_pcf_default = {
   ]
 };
 
+// ../../data/fibres/kibler-2010-hnlf.json
+var kibler_2010_hnlf_default = {
+  id: "kibler-2010-hnlf",
+  name: "Kibler 2010 highly nonlinear fibre (Peregrine soliton)",
+  kind: "smf",
+  description: "The 900 m of highly nonlinear silica fibre in which Kibler et al. (2010) made the first Peregrine soliton: weak anomalous dispersion at 1554.53 nm, pumped by a continuous wave with one sideband.",
+  dispersion: {
+    type: "taylor",
+    wavelength_nm: 1554.53,
+    betas_ps_k_per_m: [-885e-6, 1331e-8],
+    valid_range_nm: [1530, 1590]
+  },
+  nonlinearity: { gamma_per_W_m: 0.01, wavelength_nm: 1554.53 },
+  raman: "hollenbeck",
+  loss_dB_per_km: 1,
+  sources: [
+    { citation: "B. Kibler, J. Fatome, C. Finot, G. Millot, F. Dias, G. Genty, N. Akhmediev and J. M. Dudley, Nature Phys. 6, 790 (2010)", doi: "10.1038/nphys1740", what_it_supports: "\u03B22 = \u22128.85e-28 s\xB2/m and \u03B23 = 1.331e-41 s\xB3/m at 1554.53 nm, \u03B3 = 0.01 /(W\xB7m), 1 dB/km, 900 m; Raman scattering in its generalised simulations, which gave essentially what the plain equation gives at these powers", verified: true, checked_on: "2026-12-31" },
+    { citation: "D. Hollenbeck and C. D. Cantrell, J. Opt. Soc. Am. B 19, 2886 (2002)", doi: "10.1364/JOSAB.19.002886", what_it_supports: "the form of silica's measured Raman response used here", verified: true, checked_on: "2026-12-26" },
+    { citation: "Continuum (assumption)", what_it_supports: "valid_range_nm: the paper states no fit range; 1530 to 1590 nm is the span of its spectra (Figs 4 and 5)", verified: false, assumption: true, checked_on: null }
+  ]
+};
+
 // ../../data/fibres/ideal-kerr-beta3.json
 var ideal_kerr_beta3_default = {
   id: "ideal-kerr-beta3",
@@ -1253,14 +1275,16 @@ var PRESETS = [
     id: "peregrine-soliton",
     title: "Peregrine soliton",
     references: ["kibler2010"],
-    shows: "a breather",
+    shows: "a breather: a continuous wave with a weak sideband gathers into a train of 0.3 ps pulses, 8 times as strong as the wave",
     parameters: [
-      { name: "Input", value: "continuous wave at 1554.53 nm, 0.30 W, with one sideband 241 GHz away at 0.225 of its amplitude", status: "verified", note: `Methods; ${READ_31}. The setting of strongest compression; the paper scans 0.2 to 0.4 W` },
-      { name: "Fibre", value: "900 m, \u03B22 = \u22120.885 ps\xB2/km, \u03B23 = 0.0133 ps\xB3/km, \u03B3 = 10 /(W\xB7km), 1 dB/km", status: "verified", note: `Methods; ${READ_31}` },
-      { name: "Modulated input", value: "not supported yet", status: "missing", note: "every run here starts from a pulse. In a separate trial script the paper's numbers give a peak of 2.4 W, 8 times the input power, after about 850 m" }
+      { name: "Input", value: "continuous wave at 1554.53 nm, 0.30 W, with one sideband 241 GHz to the red at 0.225 of its amplitude", status: "verified", note: `Methods; ${READ_31}. The setting of strongest compression; the paper scans 0.2 to 0.4 W` },
+      { name: "Fibre", value: "900 m, \u03B22 = \u22120.885 ps\xB2/km, \u03B23 = 0.01331 ps\xB3/km, \u03B3 = 10 /(W\xB7km), 1 dB/km", status: "verified", note: `Methods; ${READ_31}. This run peaks at 2.4 W, 8 times the pump's power, after about 850 m` }
     ],
-    request: null,
-    missing: "its numbers are known, but a continuous wave with a sideband cannot be launched here yet"
+    request: {
+      fibre: { id: "kibler-2010-hnlf", length_m: 900 },
+      pulse: { shape: "modulated-cw", wavelength_m: 155453e-11, fwhm_s: 207469e-17, peak_power_W: 0.3, modulation: { offset_Hz: -241e9, amplitude: 0.225 } },
+      numerics: { preset: "standard", frame: "centred", save_planes: 200 }
+    }
   },
   {
     id: "mid-infrared-chalcogenide",
@@ -1350,7 +1374,8 @@ var FIBRE_RECORDS = [
   mollenauer_1980_smf_default,
   tai_1986_smf_default,
   tomlinson_1985_smf_default,
-  dudley_2008_pcf_default
+  dudley_2008_pcf_default,
+  kibler_2010_hnlf_default
 ];
 var CRYSTAL_RECORDS = [gallium_phosphide_default, synthetic_chi2_crystal_default];
 
@@ -3834,6 +3859,37 @@ function findPulses(grid, spectrum, pumpOmega, o = {}, row2 = 0) {
   return out;
 }
 
+// ../../packages/engine/src/modulated-cw.ts
+var MODULATION_LIMITS = { offset_Hz: [1e9, 1e14], amplitude: [1e-6, 1] };
+var beatPeriodPs = (m) => 1e12 / Math.abs(m.offset_Hz);
+function breatherScales(m, p0, beta2, gamma) {
+  const w = 2 * Math.PI * Math.abs(m.offset_Hz) / 1e12, w2c = beta2 < 0 ? 4 * gamma * p0 / -beta2 : 0;
+  const x = w2c > 0 ? 1 - w * w / w2c : 0, gains = x > 0;
+  return {
+    offsetTHz: m.offset_Hz / 1e12,
+    amplitude: m.amplitude,
+    periodPs: beatPeriodPs(m),
+    averagePowerW: p0 * (1 + m.amplitude ** 2),
+    cutoffTHz: w2c > 0 ? Math.sqrt(w2c) / (2 * Math.PI) : null,
+    gainPerM: gains ? -beta2 * w * Math.sqrt(w2c - w * w) : 0,
+    breatherPeakW: gains ? p0 * (1 + 2 * Math.sqrt(x)) ** 2 : null
+  };
+}
+function wholePeriods(m, windowPs) {
+  const x = windowPs / beatPeriodPs(m), k = Math.round(x);
+  return k >= 1 && Math.abs(x - k) <= 1e-6 * k ? k : null;
+}
+function modulatedField(out, grid, m, p0, shift) {
+  const k = wholePeriods(m, grid.window);
+  if (k === null) throw new RangeError(`modulated wave: a ${grid.window} ps window does not hold whole periods of ${beatPeriodPs(m)} ps`);
+  const w = Math.sign(m.offset_Hz) * 2 * Math.PI * k / grid.window, amp = Math.sqrt(p0);
+  for (let j = 0; j < grid.n; j++) {
+    const t = grid.t[j], a = -shift * t, b = -(shift + w) * t;
+    out.re[j] = amp * (Math.cos(a) + m.amplitude * Math.cos(b));
+    out.im[j] = amp * (Math.sin(a) + m.amplitude * Math.sin(b));
+  }
+}
+
 // ../../packages/engine/src/noise.ts
 var HBAR = 1054571817e-43;
 function mulberry32(seed) {
@@ -3975,7 +4031,14 @@ function trustReport(grid, result, options = {}) {
       flag: grade(drift, 1e-4, 0.01),
       detail: `relative drift of the ${quantity}${c2.chi2 ? " (conserved by the \u03C7\u207D\xB2\u207E/\u03C7\u207D\xB3\u207E envelope equation, SPEC \xA71.11)" : c2.quantity === "energy" ? " (conserved without self-steepening)" : ""}`
     },
-    {
+    options.periods ? {
+      id: "time-edge",
+      label: "Energy in outer 10 % of the time window",
+      value: tEdge,
+      flag: "green",
+      applies: false,
+      detail: `does not apply: the input repeats in time and the window holds ${options.periods} whole period${options.periods > 1 ? "s" : ""} of it, so it has no edges`
+    } : {
       id: "time-edge",
       label: "Energy in outer 10 % of the time window",
       value: tEdge,
@@ -4299,7 +4362,88 @@ function ramanWalk(raman, c2, gamma, es, ts0, length, photons = false) {
   return { w: x0, ts: ts0, stopped: true, floored: false };
 }
 var FLOORED = ", 5 % of the pump's frequency: the estimate stops there, and is only a sign that the shift is large";
+var TAU1 = 0.0122;
+var N_MAX = 2 ** 18;
+var PERIODS = 4;
+function choosePeriodicGrid(input, wave) {
+  const preset = input.preset ?? "standard", c2 = continued(input.curve), w0 = c2.omega0, { t0Ps: t0, periodPs: tp, peakPowerW: p0, amplitude: a } = wave;
+  const gamma = input.gamma, L = input.lengthM, b2 = c2.beta2(w0), w = 2 * Math.PI / tp, reasons = [], warnings = [];
+  let lo, hi, redSol = null;
+  if (b2 < 0 && gamma > 0 && w * w < 4 * gamma * p0 / -b2) {
+    const ts0 = Math.max(2 * -b2 / (gamma * p0 * (1 + a * a) * tp), t0 / 3), es = 2 * -b2 / (gamma * ts0);
+    const { w: red, ts } = input.raman ? ramanWalk(input.raman, c2, gamma, es, ts0, L, true) : { w: w0, ts: ts0 };
+    const half = (x) => 2 * Math.acosh(1e3) / (Math.PI * x);
+    redSol = red;
+    lo = Math.min(red - half(ts), w0 - half(ts0), w0 - 8 * w);
+    hi = w0 + Math.max(half(ts0), 8 * w);
+    reasons.push(`Modulation instability: each period of the beat gathers into a pulse no shorter than about ${fmtFs(1.7627 * ts0)}; the band holds a soliton of that length${red < w0 - 1e-6 ? `, Raman-shifted to ${fmtNm(red)} at most` : ""}.`);
+  } else {
+    const lines = 8 + 2 * a * gamma * p0 * L, kept = Math.min(lines, 100);
+    lo = w0 - kept * w;
+    hi = w0 + kept * w;
+    reasons.push(`The sideband does not grow by itself: four-wave mixing adds more, held to ${Math.round(kept)} on each side.`);
+    if (lines > kept) warnings.push("The band prediction is capped at 100 sidebands; check the frequency-edge flag after the run.");
+  }
+  lo = Math.max(lo, LOWEST * w0);
+  reasons.push(`Predicted band ${fmtNm(hi)} to ${fmtNm(lo)} (\u221260 dB edges).`);
+  const dtRaman = input.raman && ramanSamplingFor(input.raman, "standard") === "sampled" ? TAU1 / 4 : Infinity, dtPositive = Math.PI / w0 * 1.0001;
+  const side = Math.max(w0 - lo, hi - w0);
+  let omegaRef = w0, dealias = false, dtMin = dtPositive, dtBand = Math.PI / side;
+  if (dtBand < dtPositive) {
+    omegaRef = (lo + hi) / 2;
+    dealias = true;
+    dtMin = Math.PI / omegaRef * 1.0001;
+    dtBand = 2 * Math.PI / (hi - lo);
+    reasons.push(`The band does not fit a grid centred on the pump with every bin at positive frequency: \u03C9_ref moved to ${fmtNm(omegaRef)}, exact dealiasing on (session 2, docs/session-2.md \xA74).`);
+  }
+  const dtMax = Math.max(dtMin, Math.min(dtBand, dtRaman));
+  const least = preset === "preview" ? 1024 : 8192, most = preset === "preview" ? 4096 : preset === "accurate" ? N_MAX / 2 : N_MAX;
+  let n = least, periods = 0;
+  for (; n <= most; n *= 2) {
+    const k = Math.max(PERIODS, Math.ceil(n * dtMin / tp));
+    if (k * tp <= n * dtMax) {
+      periods = k;
+      break;
+    }
+  }
+  if (!periods) {
+    n = most;
+    periods = Math.max(1, Math.ceil(n * dtMin / tp));
+  }
+  const windowPs = periods * tp;
+  if (preset === "accurate") {
+    n *= 2;
+    if (!dealias) omegaRef = Math.max(omegaRef, Math.PI / (windowPs / n) * 1.05);
+  }
+  const dt = windowPs / n, step = preset === "accurate" ? 2 * dt : dt;
+  omegaRef = w0 + Math.round((omegaRef - w0) / (2 * Math.PI / windowPs)) * (2 * Math.PI / windowPs);
+  if (step > dtRaman * 1.000001) warnings.push(`\u0394t = ${fmtFs(step)} is longer than \u03C41/4 = ${fmtFs(dtRaman)} (SPEC \xA72.4 rule 5): the Raman response is sampled more coarsely than intended.`);
+  if (step > dtBand * 1.000001) warnings.push(`\u0394t = ${fmtFs(step)} does not hold the predicted band: light outside it is missing.${preset === "preview" ? " Use Standard accuracy to see it." : ""}`);
+  if (omegaRef - Math.PI / dt <= 0) warnings.push("The grid reaches zero frequency (SPEC \xA72.4 rule 1).");
+  reasons.push(`The input repeats every ${fmtFs(tp)}: the window holds ${periods} whole period${periods > 1 ? "s" : ""} and has no edges, so it needs no room for walk-off and no absorber. It moves with the pump.`);
+  const spanLo = omegaRef - Math.PI / dt, spanHi = omegaRef + Math.PI / dt;
+  reasons.push(`N = ${n}, T_w = ${windowPs.toFixed(2)} ps, \u0394t = ${(dt * 1e3).toFixed(3)} fs: the grid spans ${fmtNm(spanHi)} to ${spanLo > 0 ? fmtNm(spanLo) : "zero frequency"}.`);
+  if (preset === "accurate") reasons.push("Accurate: half the time step, tol 1e-8, exact dealiasing, closed-form Raman response (docs/session-2.md \xA74).");
+  return {
+    n,
+    windowPs,
+    dtFs: dt * 1e3,
+    omegaRef,
+    refWavelengthNm: nm(omegaRef),
+    frameBeta1: 0,
+    dealias: dealias || preset === "accurate",
+    absorber: false,
+    ramanSampling: ramanSamplingFor(input.raman, preset),
+    tol: preset === "accurate" ? 1e-8 : 1e-6,
+    preset,
+    bandNm: [nm(hi), nm(lo)],
+    predictions: { solitonOrder: 1, fissionLengthM: Infinity, redSolitonNm: redSol === null ? null : nm(redSol), dispersiveWaveNm: null, trappedBlueNm: null },
+    reasons,
+    warnings
+  };
+}
 function chooseGrid(input) {
+  if (input.pulse.shape === "modulated-cw") return choosePeriodicGrid(input, input.pulse);
   const preset = input.preset ?? "standard";
   const frame = input.frame ?? "centred";
   const c2 = continued(input.curve);
@@ -4395,8 +4539,7 @@ function chooseGrid(input) {
     windowMin = dMax - dMin + pad;
     reasons.push(`Frame moved to centre the delays (rule 4): ${signed(dMin)} to ${signed(dMax)} ps, plus ten pulse widths.`);
   }
-  const tau1 = 0.0122;
-  const dtRaman = input.raman && ramanSamplingFor(input.raman, "standard") === "sampled" ? tau1 / 4 : Infinity;
+  const dtRaman = input.raman && ramanSamplingFor(input.raman, "standard") === "sampled" ? TAU1 / 4 : Infinity;
   const dtPositive = Math.PI / w0 * 1.0001;
   let omegaRef = w0, dealias = false, dtMax, dtMin;
   const side = Math.max(w0 - lo, hi - w0);
@@ -4433,7 +4576,6 @@ function chooseGrid(input) {
       warnings.push("The Preview grid cannot hold the predicted band and is centred on the pump: light outside it is missing. Use Standard accuracy to see it.");
     }
   }
-  const N_MAX = 2 ** 18;
   if (n > N_MAX) {
     warnings.push(`The request needs ${n} points; capped at ${N_MAX} (the browser's limit). Shorten the fibre or the pulse, or expect walk-off through the window edges.`);
     n = N_MAX;
@@ -4522,7 +4664,6 @@ function chooseSlabGrid(input) {
     warnings.push(`Preview grid: 4096 points where ${n} are needed; light that walks off leaves through the window's edges.`);
     n = 4096;
   }
-  const N_MAX = 2 ** 18;
   if (n > N_MAX) {
     warnings.push(`The request needs ${n} points; capped at ${N_MAX} (the browser's limit). Shorten the slab or the pulse.`);
     n = N_MAX;
@@ -5129,7 +5270,8 @@ function normalizeRequest(x) {
       }
     }
   }
-  let measured, fwhm = p.fwhm_s;
+  let measured, modulation, fwhm = p.fwhm_s;
+  if (p.shape !== "modulated-cw" && p.modulation !== void 0) e.push('pulse.modulation: needs pulse.shape "modulated-cw"');
   if (p.shape === "measured") {
     const m = readMeasuredPulse(p.measured);
     if ("problem" in m) e.push(`pulse.measured: ${m.problem}`);
@@ -5138,13 +5280,24 @@ function normalizeRequest(x) {
       fwhm = Number((measurePulse(measured).fwhmPs * 1e-12).toPrecision(6));
     }
     if (p.chirp) e.push("pulse.chirp: for a formula pulse; a measured pulse's phase holds its chirp");
-  } else if (p.shape !== "sech" && p.shape !== "gaussian") e.push("pulse.shape: sech, gaussian or measured");
+  } else if (p.shape === "modulated-cw") {
+    const m = isObj3(p.modulation) ? p.modulation : {};
+    if (!isNum3(m.offset_Hz) || !inRange(Math.abs(m.offset_Hz), MODULATION_LIMITS.offset_Hz)) e.push("pulse.modulation.offset_Hz: 1 GHz to 100 THz, negative for a sideband to the red");
+    else if (!inRange(m.amplitude, MODULATION_LIMITS.amplitude)) e.push("pulse.modulation.amplitude: 1e-6 to 1, of the pump's");
+    else {
+      modulation = { offset_Hz: m.offset_Hz, amplitude: m.amplitude };
+      fwhm = Number((beatPeriodPs(modulation) * 5e-13).toPrecision(6));
+    }
+    if (p.chirp) e.push("pulse.chirp: for a pulse; a modulated wave has none");
+    if (p.measured !== void 0) e.push('pulse.measured: needs pulse.shape "measured"');
+    if (p.energy_J !== void 0) e.push("pulse.energy_J: a continuous wave has no energy of its own; give peak_power_W, the pump's power");
+  } else if (p.shape !== "sech" && p.shape !== "gaussian") e.push("pulse.shape: sech, gaussian, measured or modulated-cw");
   else if (p.measured !== void 0) e.push('pulse.measured: needs pulse.shape "measured"');
   if (!inRange(p.wavelength_m, REQUEST_LIMITS.wavelength_m)) e.push("pulse.wavelength_m: 100 nm to 20 \xB5m");
   const fwhmOk = inRange(fwhm, REQUEST_LIMITS.fwhm_s);
-  if ((measured || p.shape !== "measured") && !fwhmOk) e.push("pulse.fwhm_s: 1 fs to 1 ns");
+  if ((measured || modulation || p.shape !== "measured" && p.shape !== "modulated-cw") && !fwhmOk) e.push("pulse.fwhm_s: 1 fs to 1 ns");
   const hasP = p.peak_power_W !== void 0, hasE = p.energy_J !== void 0;
-  if (hasP === hasE) e.push("pulse: exactly one of peak_power_W and energy_J");
+  if (p.shape === "modulated-cw" ? !hasP && !hasE : hasP === hasE) e.push(p.shape === "modulated-cw" ? "pulse.peak_power_W: required, the pump's power" : "pulse: exactly one of peak_power_W and energy_J");
   if (hasP && !inRange(p.peak_power_W, REQUEST_LIMITS.peak_power_W)) e.push("pulse.peak_power_W: 1 fW to 1 TW");
   if (hasE && !(isNum3(p.energy_J) && p.energy_J > 0)) e.push("pulse.energy_J: more than 0, for a peak power of 1 fW to 1 TW");
   else if (hasE && fwhmOk && (measured || p.shape === "sech" || p.shape === "gaussian")) {
@@ -5193,7 +5346,8 @@ function normalizeRequest(x) {
       fwhm_s: fwhm,
       ...hasP ? { peak_power_W: p.peak_power_W } : { energy_J: p.energy_J },
       ...p.chirp ? { chirp: p.chirp } : {},
-      ...measured ? { measured } : {}
+      ...measured ? { measured } : {},
+      ...modulation ? { modulation } : {}
     },
     numerics: { preset, frame, ...grid ? { grid } : {}, ...n.tol !== void 0 ? { tol: n.tol } : {}, save_planes: save },
     ...noise ? { noise } : {}
@@ -5277,6 +5431,7 @@ function decodeRequest(s) {
   return normalizeRequest(JSON.parse(fromBase64Url(s)));
 }
 function energyPerPeakPs(p) {
+  if (p.modulation) return (1 + p.modulation.amplitude ** 2) * beatPeriodPs(p.modulation);
   if (p.measured) return measurePulse(p.measured).durationPs;
   const t0 = p.fwhm_s * 1e12 / (p.shape === "sech" ? SECH_FWHM_FACTOR : GAUSS_FWHM_FACTOR);
   return p.shape === "sech" ? 2 * t0 : Math.sqrt(Math.PI) * t0;
@@ -5286,12 +5441,45 @@ function measuredNote(m) {
 }
 function launchedPulse(p, scales) {
   const { t0Ps, peakPowerW } = scales;
+  if (p.modulation) return { shape: "modulated-cw", t0Ps, peakPowerW, periodPs: beatPeriodPs(p.modulation), amplitude: p.modulation.amplitude };
   if (!p.measured) return { shape: p.shape, t0Ps, peakPowerW };
   const m = measurePulse(p.measured);
   return { shape: "measured", t0Ps, peakPowerW, half60: Math.max(-m.bandEdges[0], m.bandEdges[1]), reachPs: m.reachPs };
 }
+function modulatedScales(fibre, m, p0, lengthM) {
+  const b2 = fibre.curve.beta2(fibre.curve.omega0), g = fibre.gamma, lnl = 1 / (g * p0);
+  const s = breatherScales(m, p0, b2, g), ghz = (thz) => Math.abs(thz) < 1 ? `${Number((Math.abs(thz) * 1e3).toPrecision(3))} GHz` : `${Number(Math.abs(thz).toPrecision(3))} THz`;
+  const wave = `A continuous wave with a sideband ${ghz(s.offsetTHz)} to the ${s.offsetTHz < 0 ? "red" : "blue"}`;
+  let regime;
+  if (b2 === 0) regime = `${wave}, at the zero-dispersion wavelength (\u03B22 = 0): four-wave mixing adds more sidebands.`;
+  else if (b2 > 0) regime = `${wave}, in normal dispersion: there is no modulation instability; four-wave mixing adds more sidebands.`;
+  else if (s.breatherPeakW === null) regime = `${wave}, outside the gain band of modulation instability, which ends at ${ghz(s.cutoffTHz)}: it does not grow.`;
+  else {
+    regime = `${wave}, inside the gain band of modulation instability, which ends at ${ghz(s.cutoffTHz)}: the sideband grows and the wave gathers into a train of short pulses, one every ${Number(s.periodPs.toPrecision(3))} ps. Without loss, the breather of this frequency that grows from a very weak sideband peaks at ${(s.breatherPeakW / p0).toFixed(1)} times the pump's power (9 at the limit, the Peregrine soliton); a stronger sideband can take it higher.` + (lengthM < 1 / s.gainPerM ? " This fibre is too short for it to form." : "");
+  }
+  return {
+    t0Ps: b2 === 0 ? s.periodPs / (2 * Math.PI) : Math.sqrt(Math.abs(b2) * lnl),
+    peakPowerW: p0,
+    energyPJ: s.averagePowerW * s.periodPs,
+    beta2: b2,
+    gamma: g,
+    soliton: b2 < 0,
+    N: 1,
+    ldM: lnl,
+    lnlM: lnl,
+    lfissM: lnl,
+    firstSolitonPeakW: null,
+    firstSolitonT0Fs: null,
+    dispersiveWaveNm: null,
+    miFrequencyTHz: s.cutoffTHz === null ? null : s.cutoffTHz / Math.SQRT2,
+    miGainPerM: b2 < 0 ? 2 * g * p0 : null,
+    regime,
+    breather: s
+  };
+}
 function analyseScales(fibre, r) {
   const p = r.pulse;
+  if (p.modulation) return modulatedScales(fibre, p.modulation, p.peak_power_W, r.fibre.length_m);
   const f = p.shape === "gaussian" ? GAUSS_FWHM_FACTOR : SECH_FWHM_FACTOR;
   const t0 = p.fwhm_s * 1e12 / f;
   const norm = energyPerPeakPs(p);
@@ -5419,7 +5607,12 @@ function setupWithNoise(earlier, request) {
   if (quiet(r) !== quiet(earlier.request)) return null;
   return { ...earlier, request: r, input: inputPulse(r, earlier.grid, earlier.scales) };
 }
+function trustOptions(setup) {
+  const m = setup.request.pulse.modulation;
+  return { validRangeNm: setup.fibre.validRangeNm, ...m ? { periods: wholePeriods(m, setup.grid.window) ?? void 0 } : {} };
+}
 function checkInputEnergy(b, r, grid, scales) {
+  if (r.pulse.modulation) return;
   let e = 0;
   for (let j = 0; j < grid.n; j++) e += b.re[j] ** 2 + b.im[j] ** 2;
   e *= grid.dt;
@@ -5431,6 +5624,15 @@ function checkInputEnergy(b, r, grid, scales) {
   }
   const why = grid.dt > fwhm / 4 ? `its time step, ${fs(grid.dt)}, is too long for a ${fs(fwhm)} pulse` : `its window, ${fs(grid.window)}, or its band is too small for this ${fs(fwhm)} pulse`;
   throw new RangeError(`request: the grid cannot hold the pulse: ${why}, and ${scales.energyPJ.toPrecision(3)} pJ would enter the run as ${e.toPrecision(3)} pJ. ` + (r.numerics.grid ? "Change numerics.grid, or leave it out." : r.numerics.preset === "preview" ? "Use Standard accuracy, or a shorter fibre." : "Shorten the fibre, or use a longer pulse."));
+}
+function checkModulation(m, r, grid) {
+  const period = beatPeriodPs(m), n = Math.max(1, Math.round(grid.window / period));
+  if (wholePeriods(m, grid.window) === null) {
+    throw new RangeError(`request: a modulated wave needs a window of whole periods of its beat, ${period.toPrecision(12)} ps: numerics.grid.window_s is ${(grid.window / period).toPrecision(7)} of them. Use ${(n * period * 1e-12).toPrecision(14)} for ${n}, or leave numerics.grid out.`);
+  }
+  if (grid.dt > period / 8) {
+    throw new RangeError(`request: the grid's time step, ${grid.dt.toPrecision(3)} ps, is too long for a beat of ${period.toPrecision(3)} ps. ` + (r.numerics.grid ? "Change numerics.grid, or leave it out." : r.numerics.preset === "preview" ? "Use Standard accuracy, or a lower power." : "Lower the power."));
+  }
 }
 function inputPulse(r, grid, scales) {
   const noisy = (b) => {
@@ -5445,6 +5647,11 @@ function inputPulse(r, grid, scales) {
   const t0 = scales.t0Ps, amp = Math.sqrt(scales.peakPowerW), C = r.pulse.chirp ?? 0;
   const shift = omegaFromWavelengthNm(r.pulse.wavelength_m * 1e9) - grid.omegaRef;
   const pulse = createBatch(grid.n, 1);
+  if (r.pulse.modulation) {
+    checkModulation(r.pulse.modulation, r, grid);
+    modulatedField(pulse, grid, r.pulse.modulation, scales.peakPowerW, shift);
+    return noisy(pulse);
+  }
   for (let j = 0; j < grid.n; j++) {
     const t = grid.t[j];
     const env = r.pulse.shape === "sech" ? amp / Math.cosh(t / t0) : amp * Math.exp(-(t * t) / (2 * t0 * t0));
@@ -5487,6 +5694,7 @@ function slabRegime(s, r, scales) {
 function analyseSlab(request, rec) {
   const r = normalizeRequest(request);
   const f = r.fibre;
+  if (r.pulse.modulation) throw new RangeError(`request: pulse.shape "modulated-cw" runs in a fibre only; ${rec.id} is a crystal`);
   if (!f.slab) throw new RangeError(`request: ${rec.id} is a crystal: give fibre.slab { spot_radius_m, qpm_period_m?, duty? }`);
   const fibreOnly = ["params", "raman", "aeff_dispersion", "shock_time_fs"].filter((k) => f[k] !== void 0);
   if (fibreOnly.length) throw new RangeError(`request: ${fibreOnly.map((k) => `fibre.${k}`).join(", ")} ${fibreOnly.length > 1 ? "are fibre options" : "is a fibre option"}; ${rec.id} is a crystal`);
@@ -5508,6 +5716,7 @@ function analyseSlab(request, rec) {
     preset: r.numerics.preset,
     frame: r.numerics.frame,
     pulse: launchedPulse(r.pulse, scales)
+    // not a wave: refused above
   });
   return { slab, scales, choice: choice2 };
 }
@@ -6732,13 +6941,13 @@ function runSetup(setup, o = {}) {
     setup,
     result,
     outputHash: sha256Float64(result.output.re, result.output.im),
-    trust: trustReport(setup.grid, result, { validRangeNm: setup.fibre.validRangeNm }),
+    trust: trustReport(setup.grid, result, trustOptions(setup)),
     seconds: (Date.now() - t0) / 1e3,
     kernel: k.name
   };
 }
 function trustOut(t) {
-  return { worst: t.worst, checks: t.checks.map((c2) => ({ id: c2.id, label: c2.label, flag: c2.flag, value: sig(c2.value, 3), detail: c2.detail })) };
+  return { worst: t.worst, checks: t.checks.map((c2) => ({ id: c2.id, label: c2.label, flag: c2.flag, value: sig(c2.value, 3), detail: c2.detail, ...c2.applies === false ? { applies: false } : {} })) };
 }
 var deadlineFromNow = (seconds = LIMITS.timeoutSeconds) => Date.now() + seconds * 1e3;
 
@@ -6763,7 +6972,7 @@ var requestOf = (args2) => {
 };
 var REQUEST_SCHEMA = {
   type: "object",
-  description: `A simulation request in SI units (SPEC \xA71.1), as get_preset returns: {fibre: {id, length_m, params?, raman?, aeff_dispersion?, slab?}, pulse: {shape: "sech"|"gaussian"|"measured", wavelength_m, fwhm_s, peak_power_W | energy_J, chirp?}, numerics: {preset: "preview"|"standard"|"accurate", frame: "centred"|"auto", grid?: {n, window_s}, tol?, save_planes}, noise?: {model: "one-photon"|"half-photon", seed, power_rms_percent?}}. Missing numerics take their defaults. Ranges, ends included: length_m 1e-12 to 1e5, wavelength_m 1e-7 to 2e-5, fwhm_s 1e-15 to 1e-9, peak power (given, or from the energy) 1e-15 to 1e12 W, |chirp| to 1000, seed 0 to 1e15. A crystal slab (SPEC \xA71.11): fibre.id names a crystal from list_fibres and fibre.slab is {spot_radius_m (the 1/e\xB2 radius; A_eff = \u03C0w\xB2/2), qpm_period_m? (the QPM grating's period; none: a uniform crystal), duty? (0.001 to 0.999, default 0.5)}; params, raman, aeff_dispersion and shock_time_fs are for fibres only. aeff_dispersion is true or left out; past the end of a PCF's area fit the area goes on rising, an estimate (runs made before 24 Dec 2026 took the pump's area there, so an old request can give a new result). fibre.loss_table (fibres and crystals) is the user's own loss against wavelength, {wavelength_nm: [...], loss_dB_per_m: [...]}, 2 to 64 points; it replaces the record's loss. A measured pulse (SPEC \xA71.1): pulse.shape "measured" and pulse.measured = {step_fs, power: [...], phase_rad?: [...], start_fs?}, 8 to 512 even points in time, power relative (energy_J or peak_power_W sets the scale), phase with the frequency offset \u2212d\u03C6/dt, no fwhm_s or chirp. Never make up a phase: leave phase_rad out if it was not measured (the run takes it as flat and marks the request phase_assumed).`
+  description: `A simulation request in SI units (SPEC \xA71.1), as get_preset returns: {fibre: {id, length_m, params?, raman?, aeff_dispersion?, slab?}, pulse: {shape: "sech"|"gaussian"|"measured", wavelength_m, fwhm_s, peak_power_W | energy_J, chirp?}, numerics: {preset: "preview"|"standard"|"accurate", frame: "centred"|"auto", grid?: {n, window_s}, tol?, save_planes}, noise?: {model: "one-photon"|"half-photon", seed, power_rms_percent?}}. Missing numerics take their defaults. Ranges, ends included: length_m 1e-12 to 1e5, wavelength_m 1e-7 to 2e-5, fwhm_s 1e-15 to 1e-9, peak power (given, or from the energy) 1e-15 to 1e12 W, |chirp| to 1000, seed 0 to 1e15. A crystal slab (SPEC \xA71.11): fibre.id names a crystal from list_fibres and fibre.slab is {spot_radius_m (the 1/e\xB2 radius; A_eff = \u03C0w\xB2/2), qpm_period_m? (the QPM grating's period; none: a uniform crystal), duty? (0.001 to 0.999, default 0.5)}; params, raman, aeff_dispersion and shock_time_fs are for fibres only. aeff_dispersion is true or left out; past the end of a PCF's area fit the area goes on rising, an estimate (runs made before 24 Dec 2026 took the pump's area there, so an old request can give a new result). fibre.loss_table (fibres and crystals) is the user's own loss against wavelength, {wavelength_nm: [...], loss_dB_per_m: [...]}, 2 to 64 points; it replaces the record's loss. A measured pulse (SPEC \xA71.1): pulse.shape "measured" and pulse.measured = {step_fs, power: [...], phase_rad?: [...], start_fs?}, 8 to 512 even points in time, power relative (energy_J or peak_power_W sets the scale), phase with the frequency offset \u2212d\u03C6/dt, no fwhm_s or chirp. Never make up a phase: leave phase_rad out if it was not measured (the run takes it as flat and marks the request phase_assumed). A modulated wave (SPEC \xA71.1; fibres only): pulse.shape "modulated-cw" is a continuous wave with one sideband, no pulse, and pulse.modulation = {offset_Hz (from the pump, negative to the red; 1e9 to 1e14 by size), amplitude (the sideband's field over the pump's, 1e-6 to 1)}; peak_power_W is the pump's own power; no fwhm_s, energy_J or chirp. A numerics.grid must hold a whole number of beat periods: leave it out and the chooser sees to it.`
 };
 var nm2 = (w) => 2 * Math.PI * C_NM_PS / w;
 var db = (v, ref) => v > 0 && ref > 0 ? sig(10 * Math.log10(v / ref), 4) : -300;
@@ -6783,7 +6992,7 @@ function metricsOf(run, planePeaks) {
   for (let i = 1; i < planePeaks.length; i++) if (planePeaks[i] > planePeaks[iPk]) iPk = i;
   const edges = (lvl) => spectralEdges(grid, out, lvl).map((x) => sig(x, 6));
   const pulses = findPulses(grid, out, grid.omega0).map((p) => ({ centre_nm: sig(p.centreNm, 7), delay_ps: sig(p.delayPs, 6), peak_W: sig(p.peakW, 5), fwhm_fs: sig(p.fwhmFs, 4), red_share: sig(p.redShare, 3) }));
-  const canBeSolitons = anomalousWithin(run.setup.fibre.curve, spectralEdges(grid, out, -40));
+  const canBeSolitons = !run.setup.request.pulse.modulation && anomalousWithin(run.setup.fibre.curve, spectralEdges(grid, out, -40));
   return {
     edges_nm: { "-20dB": edges(-20), "-30dB": edges(-30), "-40dB": edges(-40) },
     highest_peak_power_W: sig(planePeaks[iPk], 6),
@@ -7034,7 +7243,7 @@ var getPreset = {
 var analyseScalesTool = {
   name: "analyse_scales",
   title: "Analytic scales of a request",
-  description: "Instant, without running: the soliton order N, L_D, L_NL, the fission length, the first soliton's peak and width, the phase-matched dispersive-wave wavelength, the modulation-instability frequency and gain, the regime in words, and the grid the chooser would use, with its reasons, its warnings (read them: they say what the grid cannot hold) and refused_because: why run_simulation would refuse the request, for its options or its grid, or null (SPEC \xA71.9, \xA72.4).",
+  description: "Instant, without running: the soliton order N, L_D, L_NL, the fission length, the first soliton's peak and width, the phase-matched dispersive-wave wavelength, the modulation-instability frequency and gain (for a modulated wave its beat, gain and breather peak instead), the regime in words, and the grid the chooser would use, with its reasons, its warnings (read them: they say what the grid cannot hold) and refused_because: why run_simulation would refuse the request, for its options or its grid, or null (SPEC \xA71.9, \xA72.4).",
   inputSchema: { type: "object", properties: { request: REQUEST_SCHEMA }, required: ["request"] },
   annotations: { readOnlyHint: true, openWorldHint: false },
   inline: true,
@@ -7069,7 +7278,25 @@ var analyseScalesTool = {
     const n = r.numerics.grid?.n ?? choice2.n, within = n <= LIMITS.maxPoints;
     return {
       request: r,
-      scales: {
+      scales: s.breather ? {
+        // a modulated wave: no soliton order, fission or dispersive wave (SPEC §1.9)
+        pump_power_W: sig(s.peakPowerW, 6),
+        average_power_W: sig(s.breather.averagePowerW, 6),
+        beta2_ps2_per_m: sig(s.beta2, 6),
+        gamma_per_W_m: sig(s.gamma, 6),
+        L_NL_m: sig(s.lnlM, 5),
+        beat_period_ps: sig(s.breather.periodPs, 6),
+        sideband_offset_THz: sig(s.breather.offsetTHz, 6),
+        sideband_amplitude: s.breather.amplitude,
+        gain_band_end_THz: s.breather.cutoffTHz === null ? null : sig(s.breather.cutoffTHz, 5),
+        sideband_gain_per_m: sig(s.breather.gainPerM, 5),
+        breather_peak_W: s.breather.breatherPeakW === null ? null : sig(s.breather.breatherPeakW, 5),
+        mi_frequency_THz: s.miFrequencyTHz === null ? null : sig(s.miFrequencyTHz, 5),
+        mi_gain_per_m: s.miGainPerM === null ? null : sig(s.miGainPerM, 5),
+        zero_dispersion_nm: zeroDispersionWavelengthsNm(fibre.curve).map((x) => sig(x, 6)),
+        regime: s.regime,
+        ...highPower({ fibre, scales: s })
+      } : {
         N: sig(s.N, 5),
         T0_ps: sig(s.t0Ps, 6),
         peak_power_W: sig(s.peakPowerW, 6),
@@ -7106,7 +7333,7 @@ var analyseScalesTool = {
 var runSimulation = {
   name: "run_simulation",
   title: "Run a simulation",
-  description: `Propagates a request with the engine (the app's WASM kernel) and returns the summary metrics (\u221220, \u221230 and \u221240 dB edges, the strongest pulses with their centre wavelengths (centre_nm counts only light red of the pump: it is the pulse's own centre when red_share, the part of the pulse's light there, is near 1; near 0.5 the pulse is still at the pump), listed as solitons, or as pulses with solitons empty where the dispersion is normal over the whole output, so that no soliton can form; energy and conservation checks, steps), the output spectrum on at most 512 points, the trust flags (read them: amber or red means a number may not mean what it seems), a permalink that opens the same run in the app, the SHA-256 of the output field (bit-reproducible on this server; the app's hash for the same request differs, because the browser's JavaScript engine rounds sin, exp and pow differently in the last bit) and a run_id for get_run_data. Limits: N \u2264 ${LIMITS.maxPoints}, ${LIMITS.maxSteps.toExponential(0)} steps, ${LIMITS.timeoutSeconds} s; over them the request is refused with the permalink.`,
+  description: `Propagates a request with the engine (the app's WASM kernel) and returns the summary metrics (\u221220, \u221230 and \u221240 dB edges, the strongest pulses with their centre wavelengths (centre_nm counts only light red of the pump: it is the pulse's own centre when red_share, the part of the pulse's light there, is near 1; near 0.5 the pulse is still at the pump), listed as solitons, or as pulses with solitons empty where the dispersion is normal over the whole output, so that no soliton can form, and for a modulated wave, whose crests are no solitons; energy and conservation checks, steps), the output spectrum on at most 512 points, the trust flags (read them: amber or red means a number may not mean what it seems), a permalink that opens the same run in the app, the SHA-256 of the output field (bit-reproducible on this server; the app's hash for the same request differs, because the browser's JavaScript engine rounds sin, exp and pow differently in the last bit) and a run_id for get_run_data. Limits: N \u2264 ${LIMITS.maxPoints}, ${LIMITS.maxSteps.toExponential(0)} steps, ${LIMITS.timeoutSeconds} s; over them the request is refused with the permalink.`,
   inputSchema: { type: "object", properties: { request: REQUEST_SCHEMA, spectrum_points: { type: "integer", minimum: 16, maximum: LIMITS.spectrumPoints, description: "Points of the output spectrum (default 512)." } }, required: ["request"] },
   annotations: { readOnlyHint: true, openWorldHint: false },
   requestOf,
@@ -7391,6 +7618,8 @@ var PARAMS = [
   "pulse.fwhm_s",
   "pulse.wavelength_m",
   "pulse.chirp",
+  "pulse.modulation.offset_Hz",
+  "pulse.modulation.amplitude",
   "fibre.length_m",
   "fibre.params.pitch_um",
   "fibre.params.d_over_pitch",
@@ -7416,6 +7645,9 @@ var METRICS = [
 ];
 function withParam(r, path, v) {
   if (r.pulse.shape === "measured" && (path === "pulse.fwhm_s" || path === "pulse.chirp")) throw new InputError(`${path} cannot be swept with a measured pulse: its points set it.`);
+  const wave = r.pulse.shape === "modulated-cw";
+  if (wave && (path === "pulse.fwhm_s" || path === "pulse.chirp" || path === "pulse.energy_J")) throw new InputError(`${path} cannot be swept with a modulated wave: it has none.`);
+  if (!wave && path.startsWith("pulse.modulation.")) throw new InputError(`${path}: needs pulse.shape "modulated-cw".`);
   const x = JSON.parse(JSON.stringify(r));
   const [a, b, c2] = path.split(".");
   if (c2) x[a][b] = { ...x[a][b], [c2]: v };

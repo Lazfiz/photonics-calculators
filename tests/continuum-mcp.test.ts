@@ -221,7 +221,7 @@ test("Continuum MCP: the highly nonlinear fibre has its maker's values, and assu
   const presets = (await call("list_presets", {})).structuredContent.presets as { id: string; unverified_parameters: number; assumed_parameters: number }[];
   const counts = (id: string) => { const p = presets.find((x) => x.id === id)!; return [p.unverified_parameters, p.assumed_parameters]; };
   assert.deepEqual(counts("soliton-trapping"), [0, 3]); // Dudley's values, read in the paper
-  assert.deepEqual(counts("peregrine-soliton"), [1, 0]); // its modulated input is still missing
+  assert.deepEqual(counts("peregrine-soliton"), [0, 0]); // all its values read in the paper
 });
 
 test("Continuum MCP: a fibre's stated range ends where its source's does, and a run past it is flagged", async () => {
@@ -361,6 +361,45 @@ test("Continuum MCP: with no Raman model named, a soliton in SMF-28 moves to the
   const own = (await shift()) / gordon, blowWood = (await shift("blowwood")) / gordon;
   assert.ok(Math.abs(own - 1) < 0.1, `${own} of Gordon's shift`);
   assert.ok(blowWood < 0.6, `${blowWood} of Gordon's shift with Blow–Wood`);
+});
+
+test("Continuum MCP: the Peregrine preset runs from its paper's numbers, and without loss its wave grows to the breather's peak", async () => {
+  // Kibler et al., Nat. Phys. 6, 790 (2010), Methods: 0.3 W at 1554.53 nm and one sideband 241 GHz away; β2 = −0.885 ps²/km,
+  // γ = 10 /(W·km), 1 dB/km, 900 m
+  const beta2 = 0.885e-3, gamma = 0.01, P0 = 0.3, offset_THz = 0.241;
+  const preset = (await call("get_preset", { id: "peregrine-soliton" })).structuredContent as unknown as {
+    runnable: boolean;
+    unverified_parameters: number;
+    assumed_parameters: number;
+    request: { fibre: Record<string, unknown>; pulse: { modulation: Record<string, unknown> } };
+  };
+  assert.deepEqual([preset.runnable, preset.unverified_parameters, preset.assumed_parameters], [true, 0, 0]);
+  // the breather's peak power over the pump's: (1 + 2√(2a))², 2a = 1 − (ω/ω_c)², ω_c² = 4γP0/|β2|
+  const a2 = 1 - ((2 * Math.PI * offset_THz) ** 2 * beta2) / (4 * gamma * P0);
+  const gain = (1 + 2 * Math.sqrt(a2)) ** 2;
+  const scales = (await call("analyse_scales", { request: preset.request })).structuredContent.scales as { breather_peak_W: number; soliton_order?: number };
+  assert.ok(Math.abs(scales.breather_peak_W / (gain * P0) - 1) < 1e-3, `${scales.breather_peak_W} W, closed form ${gain * P0}`);
+  assert.equal(scales.soliton_order, undefined);
+
+  type Metrics = { highest_peak_power_W: number; at_z_m: number; solitons: unknown[] };
+  const run = await call("run_simulation", { request: preset.request });
+  assert.notEqual(run.isError, true, run.content[0].text);
+  const m = run.structuredContent.metrics as Metrics;
+  // as the preset says: 2.4 W, 8 times the pump's power, after about 850 m
+  assert.ok(Math.abs(m.highest_peak_power_W - 2.44) < 0.05 && m.at_z_m > 800 && m.at_z_m < 900, `${m.highest_peak_power_W} W at ${m.at_z_m} m`);
+  assert.deepEqual(m.solitons, []);
+  assert.equal((run.structuredContent.trust as { worst: string }).worst, "green");
+
+  // a weak sideband and no loss: the closed form's own case; the weaker the sideband, the longer it takes to peak
+  const lossless = {
+    ...preset.request,
+    fibre: { ...preset.request.fibre, length_m: 2600, loss_table: { wavelength_nm: [1000, 2000], loss_dB_per_m: [0, 0] } },
+    pulse: { ...preset.request.pulse, modulation: { ...preset.request.pulse.modulation, amplitude: 0.005 } },
+  };
+  const weak = await call("run_simulation", { request: lossless });
+  assert.notEqual(weak.isError, true, weak.content[0].text);
+  const peak = (weak.structuredContent.metrics as Metrics).highest_peak_power_W;
+  assert.ok(Math.abs(peak / (gain * P0) - 1) < 0.01, `${peak} W, breather ${gain * P0} W`);
 });
 
 test("Continuum MCP: pulses are called solitons only where a soliton can form, and an ensemble's note counts its cases", async () => {
