@@ -903,7 +903,8 @@ function cholesky(a, n, scale = "times") {
   }
   return L;
 }
-function invertSpd(a, n) {
+function invertSpd(a, n, kernel) {
+  if (kernel?.invertSpd) return kernel.invertSpd(a, n);
   const L = cholesky(a, n);
   const W = new Float64Array(n * n);
   for (let i = 0; i < n; i++) {
@@ -2485,7 +2486,7 @@ function curvedLayout(s, M2, rows, slices = 16, cut = "GM") {
   const name = (rods, flip, move) => rods.filter((q2) => Math.abs(q2.z) < h2 * near2).map((q2) => `${move ? tidy((q2.x + 0.5) % 1) % 1 : q2.x}:${flip ? tidy(-q2.z) : q2.z}:${q2.there || Math.abs(q2.z) >= r ? 1 : 0}`).sort().join(",").replace(/:-0:/g, ":0:");
   const step = (j, [a, b], nodes) => {
     const at = nodes.map(({ u }) => seenFrom(j, u));
-    const layerOf = (which) => {
+    const layerOf2 = (which) => {
       const share = nodes.map(({ w }, i) => (i === which ? MOST : LEAST) * w);
       const scale = (b - a) / (nodes[0].w + nodes[1].w);
       const thickness = tidy(2 * (share[0] + share[1]) * scale);
@@ -2509,7 +2510,7 @@ function curvedLayout(s, M2, rows, slices = 16, cut = "GM") {
         })())
       };
     };
-    return [layerOf(0), layerOf(1)];
+    return [layerOf2(0), layerOf2(1)];
   };
   const [made, depth] = [/* @__PURE__ */ new Map(), /* @__PURE__ */ new Map()];
   const through3 = (j, from, to) => {
@@ -6951,7 +6952,7 @@ function kappaInverse(x, y, mixed, kernel) {
   const rowsOf2 = (a, rows, cols) => Array.from({ length: rows }, (_, i) => a.subarray(i * cols, (i + 1) * cols));
   const deltas = [x, y].map((p, w) => {
     const m = p.n;
-    const inverse2 = invertSpd(p.inv, m);
+    const inverse2 = invertSpd(p.inv, m, kernel);
     const delta = p.eps.map((v, i) => v - inverse2[i]);
     const at = w * nx;
     const t = timesRows(delta, m, m, rowsOf2(p.cos, m, m), kernel);
@@ -6965,7 +6966,7 @@ function kappaInverse(x, y, mixed, kernel) {
   const left = timesRows(deltas[0], nx, nx, rowsOf2(turned, ny, nx), kernel);
   const right = timesRows(deltas[1], ny, ny, rowsOf2(mixed, nx, ny), kernel);
   for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) full[i * size2 + nx + j] = full[(nx + j) * size2 + i] = -0.5 * (left[j * nx + i] + right[i * ny + j]);
-  return invertSpd(full, size2);
+  return invertSpd(full, size2, kernel);
 }
 function kappaOf(x, y, mixed, n, kernel) {
   const [nx, ny] = [x.n, y.n];
@@ -7490,30 +7491,37 @@ function levelsBetween(A, n, from, to, within, kernel) {
     return block3.map((_, i) => add3(all.subarray(i * n, (i + 1) * n)));
   };
   let block2 = step(Array.from({ length: BLOCK }, (_, c2) => Float64Array.from({ length: n }, (__, i) => Math.sin((i + 1) * 12.9898 + c2 * 78.233))));
+  const images = [];
+  const products2 = [];
   for (let steps = STEPS2; steps <= MOST3; steps += MORE) {
     while (basis.length < BLOCK * steps) block2 = step(block2);
-    const m = basis.length;
-    const image = timesRows(A, n, n, basis, kernel);
-    const small = new Float64Array(m * m);
-    for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) small[i * m + j] = dot2(image.subarray(i * n, (i + 1) * n), basis[j]);
-    const { values, vectors } = kernel.eigSym(small, m);
+    const [known, m] = [images.length, basis.length];
+    const fresh = timesRows(A, n, n, basis.slice(known), kernel);
+    for (let i = known; i < m; i++) images.push(fresh.subarray((i - known) * n, (i - known + 1) * n));
+    images.forEach((image, i) => {
+      const row = products2[i] ??= [];
+      for (let j = row.length; j < m; j++) row.push(dot2(image, basis[j]));
+    });
+    const { values, vectors } = kernel.eigSym(Float64Array.from(products2.flat()), m);
     const levels = [];
-    let worst = 0;
-    values.forEach((value, c2) => {
-      if (value < from || value > to) return;
+    let settled = true;
+    for (let c2 = 0; c2 < m && settled; c2++) {
+      const value = values[c2];
+      if (value < from || value > to) continue;
       const v = new Float64Array(n);
       const rest = new Float64Array(n);
       for (let i = 0; i < m; i++) {
         const z = vectors[i * m + c2];
+        const [b, image] = [basis[i], images[i]];
         for (let q2 = 0; q2 < n; q2++) {
-          v[q2] += z * basis[i][q2];
-          rest[q2] += z * (image[i * n + q2] - value * basis[i][q2]);
+          v[q2] += z * b[q2];
+          rest[q2] += z * (image[q2] - value * b[q2]);
         }
       }
-      worst = Math.max(worst, Math.sqrt(dot2(rest, rest)));
       levels.push({ value, vector: v });
-    });
-    if (worst < within) return levels;
+      settled = Math.sqrt(dot2(rest, rest)) < within;
+    }
+    if (settled) return levels;
   }
   throw new Error("the levels in the gap did not settle");
 }
@@ -7689,7 +7697,7 @@ function sectorOf(t, s, d, phase2, [sx, sy], leaves, kernel) {
     }));
     return out;
   };
-  const up = invertSpd(matrix(t.eps, false, iz, iz, ofZ), iz.length);
+  const up = invertSpd(matrix(t.eps, false, iz, iz, ofZ), iz.length, kernel);
   const eta = new Float64Array(n * n);
   iz.forEach((i, a) => iz.forEach((j, b) => {
     if (i < n && j < n) eta[i * n + j] = up[a * iz.length + b];
@@ -7712,8 +7720,12 @@ function sectorOf(t, s, d, phase2, [sx, sy], leaves, kernel) {
   return { strip, waves, weight, uniform };
 }
 var averageOf = (s) => s.epsOut + (s.epsIn - s.epsOut) * Math.PI * s.radius ** 2 / ROW2;
-var heldLevels = (levels) => levels.filter((l) => l.near > HELD && (l.mirror ?? 1) > 0);
 var GRID = 0.05;
+var layerOf = (set, sector, average) => {
+  const { n } = set;
+  const { xy } = sector.strip.kappa[0][0];
+  return { set, sector, average, yx: Float64Array.from(xy, (_, o) => xy[o % n * n + Math.floor(o / n)]) };
+};
 function displacement(set, v) {
   const n = set.n;
   const D = [0, 1, 2].map(() => new Float64Array(n * NQ));
@@ -7735,22 +7747,19 @@ function displacement(set, v) {
   }
   return D;
 }
-function insideOf(set, { strip, uniform }, v, nodesOf) {
+function insideOf({ set, sector: { strip, uniform }, yx }, v, waves, from, to) {
   const n = set.n;
   const { xx, yy, xy } = strip.kappa[0][0];
   const eta = strip.eta[0][0];
   const D = displacement(set, v);
   const E = [0, 1, 2].map(() => new Float64Array(n * NQ));
-  for (let i = 0; i < n; i++) {
-    const [from, to] = nodesOf(i);
-    for (let j = 0; j < n; j++) {
-      const [a, b, c2, e, z] = [xx[i * n + j], xy[i * n + j], xy[j * n + i], yy[i * n + j], eta[i * n + j]];
-      for (let q2 = from; q2 < to; q2++) {
-        const [o, u] = [j * NQ + q2, i * NQ + q2];
-        E[0][u] += a * D[0][o] + b * D[1][o];
-        E[1][u] += c2 * D[0][o] + e * D[1][o];
-        E[2][u] += z * D[2][o];
-      }
+  for (const i of waves) for (let j = 0; j < n; j++) {
+    const [a, b, c2, e, z] = [xx[i * n + j], xy[i * n + j], yx[i * n + j], yy[i * n + j], eta[i * n + j]];
+    for (let q2 = from; q2 < to; q2++) {
+      const [o, u] = [j * NQ + q2, i * NQ + q2];
+      E[0][u] += a * D[0][o] + b * D[1][o];
+      E[1][u] += c2 * D[0][o] + e * D[1][o];
+      E[2][u] += z * D[2][o];
     }
   }
   return {
@@ -7759,7 +7768,7 @@ function insideOf(set, { strip, uniform }, v, nodesOf) {
     uniform: uniform.map((row) => {
       if (!row) return null;
       const e = new Float64Array(NQ);
-      for (let j = 0; j < n; j++) for (let q2 = 0; q2 < NQ; q2++) e[q2] += row[0][j] * D[0][j * NQ + q2] + row[1][j] * D[1][j * NQ + q2];
+      for (let j = 0; j < n; j++) for (let q2 = from; q2 < to; q2++) e[q2] += row[0][j] * D[0][j * NQ + q2] + row[1][j] * D[1][j * NQ + q2];
       return e;
     })
   };
@@ -7831,7 +7840,7 @@ function fromFilm(average, h2, top, depth, under) {
   };
 }
 var cavityLeaves = ({ cladding, below }, { top }) => Math.max(LEAVES, cladding === void 0 && below === void 0 ? 0 : top * Math.sqrt(cladding ?? below));
-function levelsOf(t, m, d, gap, phase2, signs, rim, kernel) {
+function levelsOf(t, m, d, gap, phase2, signs, rim, held2, kernel) {
   const { s, n: index, glass: glass2 } = m;
   const [bottom, top] = [gap.bottom * index, gap.top * index];
   const leaves = cavityLeaves(d, gap);
@@ -7850,14 +7859,14 @@ function levelsOf(t, m, d, gap, phase2, signs, rim, kernel) {
   const set = l.sets[0];
   const [n, size2] = [set.n, set.size];
   const A = ownSheetModes(strip, l, 0, 0, kernel);
-  const layers = [{ set, sector, average }];
+  const layers = [layerOf(set, sector, average)];
   if (glass2?.under) {
     const below = sectorOf(t[1], glass2.under, d, phase2, signs, leaves, kernel);
     const layout = layerUnder(l, kernel);
     ownSheetModes(below.strip, layout, 0, 0, kernel).forEach((v, o) => {
       A[o] += v;
     });
-    layers.push({ set: layout.sets[0], sector: below, average: averageOf(glass2.under) });
+    layers.push(layerOf(layout.sets[0], below, averageOf(glass2.under)));
   }
   for (let i = 0; i < size2; i++) for (let j = 0; j < i; j++) A[j * size2 + i] = A[i * size2 + j];
   const mirror = glass2 ? mirrorMatrix(set) : null;
@@ -7874,12 +7883,13 @@ function levelsOf(t, m, d, gap, phase2, signs, rim, kernel) {
   const levels = mirror && rim ? withRim(found, { t: t[0], phase: phase2, signs, waves, weight, set, mirror, eps: s.epsOut, kernel }) : found.map(({ value, vector }) => ({ w0: Math.sqrt(value), sideways: 0, vectors: [vector] }));
   const turned = mirror ? timesRows(mirror, size2, size2, levels.flatMap((l2) => l2.vectors), kernel) : null;
   let before = 0;
-  return levels.map(({ w0, sideways, vectors }) => {
+  return levels.flatMap(({ w0, sideways, vectors }) => {
     const first = before;
     before += vectors.length;
-    const parts = vectors.map((v) => energyOf(v, w0));
-    const u = parts[0].u;
-    for (const more of parts.slice(1)) more.u.forEach((e, i) => {
+    const like = turned ? vectors.reduce((all, v, i) => all + dot(v, turned.subarray((first + i) * size2, (first + i + 1) * size2)), 0) : void 0;
+    if (held2 && like !== void 0 && !(like > 0)) return [];
+    const [u, ...more] = vectors.map(energyOf);
+    for (const other of more) other.forEach((e, i) => {
       u[i] += e;
     });
     let [most, near2, sum] = [0, 0, 0];
@@ -7888,37 +7898,42 @@ function levelsOf(t, m, d, gap, phase2, signs, rim, kernel) {
       sum += u[o];
       if (isNear[o]) near2 += u[o];
     }
+    if (held2 && !(near2 / sum > HELD)) return [];
     const omega = w0 / TAU8;
-    const [down, up] = [0, 1].map((k) => parts.reduce((all, { power }) => all + power[k], 0));
-    return {
+    const powers = vectors.map((v) => powerOf(v, w0));
+    const [down, up] = [0, 1].map((k) => powers.reduce((all, power) => all + power[k], 0));
+    return [{
       omega: index === 1 ? omega : omega / index,
       loss: 2 * (down + up) / (w0 * w0) + sideways,
       volume: w0 * w0 / most * (omega * Math.sqrt(s.epsOut)) ** 3,
       near: near2 / sum,
       hz: Float64Array.from({ length: n }, (_, i) => midplane(set, i, vectors[0])),
-      ...turned ? { mirror: vectors.reduce((all, v, i) => all + dot(v, turned.subarray((first + i) * size2, (first + i + 1) * size2)), 0), losses: { down: 2 * down / (w0 * w0), up: 2 * up / (w0 * w0), sideways } } : {}
-    };
+      ...like === void 0 ? {} : { mirror: like, losses: { down: 2 * down / (w0 * w0), up: 2 * up / (w0 * w0), sideways } }
+    }];
   });
-  function energyOf(v, w0) {
-    const inside = layers.map((layer, at) => insideOf(layer.set, layer.sector, v, (i) => set.g[i] < w0 ? [0, NQ] : at === 0 ? [middle, middle + 1] : [0, 0]));
+  function energyOf(v) {
+    const { D, E, uniform } = insideOf(layers[0], v, waves.map((_, i) => i), middle, middle + 1);
+    const scale = 1 / Math.sqrt(WQ[middle] * h2 * W * H);
+    const field = (F, [a, b], all) => onGrid(waves, weight, (i) => F[i * NQ + middle] * scale, [a, b], nx, ny, t[0]).map((f) => f + (all ? all[middle] * scale : 0));
+    const [ofX, ofY] = partsOf(signs);
+    const [ex, ey, dx, dy] = [field(E[0], ofX, uniform[0]), field(E[1], ofY, uniform[1]), field(D[0], ofX, null), field(D[1], ofY, null)];
+    return ex.map((_, i) => ex[i] * dx[i] + ey[i] * dy[i]);
+  }
+  function powerOf(v, w0) {
+    const out = waves.flatMap((_, i) => set.g[i] < w0 ? [i] : []);
+    const inside = layers.map((layer) => insideOf(layer, v, out, 0, NQ));
     const power = [0, 0];
     const leaves2 = ([down, up]) => {
       power[0] += down;
       power[1] += up;
     };
-    for (let i = 0; i < n; i++) {
-      if (set.g[i] >= w0) continue;
+    for (const i of out) {
       const [x, y] = [set.x[i], set.y[i]];
       const P = (at, k, q2) => inside[at].D[k][i * NQ + q2] - layers[at].average * inside[at].E[k][i * NQ + q2];
       leaves2(radiate(w0, set.g[i], (at, q2) => -y * P(at, 0, q2) + x * P(at, 1, q2), (at, q2) => x * P(at, 0, q2) + y * P(at, 1, q2), (at, q2) => P(at, 2, q2)));
     }
     for (const part of [0, 1]) if (inside[0].uniform[part]) leaves2(radiate(w0, 0, (at, q2) => -layers[at].average * inside[at].uniform[part][q2], () => 0, () => 0));
-    const { D, E, uniform } = inside[0];
-    const scale = 1 / Math.sqrt(WQ[middle] * h2 * W * H);
-    const field = (F, [a, b], all) => onGrid(waves, weight, (i) => F[i * NQ + middle] * scale, [a, b], nx, ny, t[0]).map((f) => f + (all ? all[middle] * scale : 0));
-    const [ofX, ofY] = partsOf(signs);
-    const [ex, ey, dx, dy] = [field(E[0], ofX, uniform[0]), field(E[1], ofY, uniform[1]), field(D[0], ofX, null), field(D[1], ofY, null)];
-    return { power, u: ex.map((_, i) => ex[i] * dx[i] + ey[i] * dy[i]) };
+    return power;
   }
 }
 var RIM2 = 1.5;
@@ -7991,7 +8006,7 @@ function cavityPieces(state, kernel) {
   if (!gap) return null;
   const medium = mediumOf(s, d);
   let tables;
-  return { gap, at: (i) => levelsOf(tables ??= mediumTables(medium, d), medium, d, gap, PHASES[Math.floor(i / SECTORS.length)], SECTORS[i % SECTORS.length], true, kernel) };
+  return { gap, at: (i) => levelsOf(tables ??= mediumTables(medium, d), medium, d, gap, PHASES[Math.floor(i / SECTORS.length)], SECTORS[i % SECTORS.length], true, true, kernel) };
 }
 var around = ({ cladding, below, etch }) => ({ ...cladding === void 0 ? {} : { cladding }, ...below === void 0 ? {} : { below }, ...etch === void 0 ? {} : { etch } });
 var crystalGap = (s, d, order, kernel) => guideGap(guideStrip(s, { type: "guide", pol: "TE", radius: 0, size: 5, thickness: d.thickness, ...around(d) }, order, kernel, true), kernel);
@@ -8030,8 +8045,7 @@ function solveTeCavity(state, opts = {}) {
   const trust = [fillFactorRow(s)];
   if (work) {
     const pieces = Array.from({ length: CAVITY_PIECES }, (_, i) => {
-      const levels = item(`c${i}`, () => work.at(i));
-      const held2 = heldLevels(levels);
+      const held2 = item(`c${i}`, () => work.at(i));
       opts.onProgress?.({ done: i + 1, total: CAVITY_PIECES, omegas: held2.map((l) => l.omega) });
       return held2;
     });
