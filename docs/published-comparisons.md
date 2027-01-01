@@ -9,6 +9,7 @@ Every calculator, and whether one of its results has been compared with a value 
 - **measurement**: a result, or the function that gives it, is compared with a measured value.
 - **published calculation**: the same with a worked example, a table of values, a data sheet or a standard.
 - **not compared yet**: tested by hand calculation, limits or a second method only. Inputs copied from a source do not count, and neither does a formula worked out again by us. Where a paper was read and could not be used, the row says why.
+- **checked by simulation**, in the row of a page that is not compared yet: `tests/checked-by-simulation.test.ts` follows single photons, electrons, molecules or tiles and gets the result of the page without its formula. This shows that the formula follows from its assumptions, not that a real device behaves like that, so the page stays "not compared yet" and is not counted.
 - **definition**: the page applies a definition or converts units, so a comparison would test arithmetic only.
 
 "Compared" does not mean "agrees". Where the two differ, the row gives both numbers. "Same … as" means the comparison was made on another page that uses the same function or data. One comparison covers one case, not the whole range of a page. For laser safety it is a check of the calculation, never a clearance for use.
@@ -190,7 +191,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/confocal-pin-hole` | measurement | Sci. Rep. 8, 13770 (2018), beads at 980 nm, 0.6 ± 0.1 µm deep; 0.56 µm here | published-examples |
 | `/imaging/confocal-resolution` | published calculation | Wilhelm, Carl Zeiss | api-schemas |
 | `/imaging/contrast-methods` | not compared yet | Mehta & Sheppard 2008, Opt. Express 16, 19462, was read: the contrast is shown only as pictures and curves | |
-| `/imaging/deconvolution` | not compared yet | | |
+| `/imaging/deconvolution` | not compared yet | Checked by simulation: the best linear restoration of 200 000 noisy gratings agrees within 0.3 % | |
 | `/imaging/denoising-algorithms` | published calculation | Teichroew 1956, Ann. Math. Stat. 27, 410, Table II, variance of the median of nine; the other filters are not compared | published-examples |
 | `/imaging/digital-holography` | measurement | Sensors 26, 2821 (2026), 11.05 µm lines resolved at 116 mm; 10.3 µm here | published-examples |
 | `/imaging/dof` | published calculation | Liang and Yang 2022, 0.65 µm at NA 0.95 | published-examples |
@@ -230,7 +231,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/imaging/spectral-unmixing` | published calculation | MATLAB lsqnonneg example | imaging-fluorophores-unmixing |
 | `/imaging/spinning-disk` | published calculation | Tanaami et al. 2002, 1 frame per ms | imaging-confocal |
 | `/imaging/stimulated-raman-microscopy` | measurement | Sci. Adv. 12, eaec0523 (2026), 80 nm beads at NA 1.2, 323 ± 34 nm wide; 288 nm here | published-examples |
-| `/imaging/stitching` | not compared yet | Chalfoun et al. 2017, Sci. Rep. 7, 4988, was read: the size of the stitched image is printed only in round numbers, and 51 584 × 69 054 pixels here against 50 000 × 70 000 tests only the arithmetic | |
+| `/imaging/stitching` | not compared yet | Checked by simulation: tiles placed 20 000 times from noisy offsets agree within 0.5 %. Chalfoun et al. 2017, Sci. Rep. 7, 4988, was read: the size of the stitched image is printed only in round numbers, and 51 584 × 69 054 pixels here against 50 000 × 70 000 tests only the arithmetic | |
 | `/imaging/strehl-ratio` | published calculation | Palomar adaptive optics, exp(−σ²) | published-examples |
 | `/imaging/structured-illumination` | measurement | J. Vis. Exp. 111, e53988 (2016), beads 89 nm wide at 488 nm; 85 to 87 nm here | published-examples |
 | `/imaging/sum-frequency-microscopy` | not compared yet | | |
@@ -283,7 +284,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/spectroscopy/sum-frequency-gen` | published calculation | PNAS 121, e2402550121 (2024), 445 and 617 nm from 532 and 800 nm with 3700 cm⁻¹ | published-examples |
 | `/spectroscopy/surface-enhanced-raman` | published calculation | Front. Chem. 7, 470 (2019), 2×10⁴ at a silver sphere with a measured resonance width; 2.7×10⁵ here with bulk silver | published-examples |
 | `/spectroscopy/terahertz-spectroscopy` | measurement | Liebe et al. 1991, Table I, water at 100 and 264 GHz | spectroscopy-molecular |
-| `/spectroscopy/time-resolved` | not compared yet | Gustafson & Lytle 1980, Appl. Spectrosc. 34 (2), and Isenberg & Dyson 1969, Biophys. J. 9, 1337, were read: both work out lifetimes from decay curves, here the lifetimes are inputs | |
+| `/spectroscopy/time-resolved` | not compared yet | Checked by simulation: two million molecules followed one by one agree within 0.3 %. Gustafson & Lytle 1980, Appl. Spectrosc. 34 (2), and Isenberg & Dyson 1969, Biophys. J. 9, 1337, were read: both work out lifetimes from decay curves, here the lifetimes are inputs | |
 | `/spectroscopy/two-dimensional` | published calculation | ACS Omega 11 (39) (2026), mixing angles of 31° and 11°; 31.7° and 11.5° here | published-examples |
 | `/spectroscopy/wavenumber-converter` | published calculation | NIST CODATA 2022 | api-schemas |
 
@@ -291,7 +292,7 @@ Every calculator, and whether one of its results has been compared with a value 
 
 | Page | Status | Source or reason | Test file |
 |---|---|---|---|
-| `/detectors/afterpulsing` | not compared yet | Yan et al. 2012, Rev. Sci. Instrum. 83, 073105, and Cova et al. 1991, IEEE Electron Device Lett. 12, 685, were read: the first does not print the starting level, the second does not say which trap density belongs to which lifetime | |
+| `/detectors/afterpulsing` | not compared yet | Checked by simulation: a counter followed avalanche by avalanche agrees within 1.6 %. In two cases where the page warns that its rate is no longer exact, the rate is 14 % higher and 6 % lower than the page says. Yan et al. 2012, Rev. Sci. Instrum. 83, 073105, and Cova et al. 1991, IEEE Electron Device Lett. 12, 685, were read: the first does not print the starting level, the second does not say which trap density belongs to which lifetime | |
 | `/detectors/amplifier-noise` | measurement | Janesick, Photon Transfer (2007), example 5.2, noise of a camera from 18 to 15 800 DN; within 6 % here | published-examples |
 | `/detectors/antiblooming` | not compared yet | | |
 | `/detectors/avalanche-gain` | published calculation | Saleh and Teich, Fundamentals of Photonics (1991), example 17.5-2, excess noise factor of 11.8 at a gain of 100; 11.8 here. The gain against voltage is not compared | published-examples |
@@ -314,7 +315,7 @@ Every calculator, and whether one of its results has been compared with a value 
 | `/detectors/gain-temperature` | measurement | Sensors 24, 8016 (2024), silicon APD at a fixed bias, −1.9 %/°C at 25 °C and a gain of 143 at −20 °C; −1.5 %/°C and 189 here | published-examples |
 | `/detectors/geiger-mode-avalanche` | measurement | Otte et al. 2017 (same dark-count law) | detectors-spad |
 | `/detectors/ingaas-parameters` | published calculation | Hamamatsu SD-12, cut-off at 1.7 µm | published-examples |
-| `/detectors/intensified-ccd` | not compared yet | Moran et al. 1997, Proc. SPIE 3173, 430, and Dussault & Hoess 2004, Proc. SPIE 5563, 195, were read: the measured noise factor of the first rises from about 4 to 67 as the gain falls, here it is an input that stays the same at every gain; the second calculates with the formula used here | |
+| `/detectors/intensified-ccd` | not compared yet | Checked by simulation: exposures built up electron by electron agree within 1.1 %. Moran et al. 1997, Proc. SPIE 3173, 430, and Dussault & Hoess 2004, Proc. SPIE 5563, 195, were read: the measured noise factor of the first rises from about 4 to 67 as the gain falls, here it is an input that stays the same at every gain; the second calculates with the formula used here | |
 | `/detectors/linear-mode-avalanche` | published calculation | Gray Cancer Institute note, p. 3 | published-examples |
 | `/detectors/lockin-amplifier` | published calculation | SR830 manual | published-examples |
 | `/detectors/microchannel-plate` | published calculation | DOE/NV/25946--400, gain 77 at 600 V and 1.2×10⁴ at 1000 V; 42 and 715 here with the usual constants | published-examples |
