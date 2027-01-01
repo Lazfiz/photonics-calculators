@@ -2054,7 +2054,9 @@ test("diode-pumped Nd:YAG rods: Koechner 2006, pp. 139–147, measured", () => {
     near(rod(mJ).outputPower * 0.2, out, 1.4, `output at ${mJ} mJ, mJ`);
 });
 
-test("Yb:YAG thin-disk laser: Jo et al. 2026, arXiv:2606.21798, output of two disks; 9 to 32 % more here", () => {
+test("Yb:YAG thin-disk laser, not counted as a comparison: 9 to 32 % more than measured by Jo et al. 2026, arXiv:2606.21798", () => {
+  // Two inputs do not describe the experiment: Appendix B prints the cross-sections for ideally monochromatic light, but the pump diode was
+  // about 1 nm wide (Fig. B2), and the resonator loss is assumed. This test only keeps the numbers in the note on the page right.
   // Table B1 and sections 3 and 4: 969 nm pump, 32 passes, radius 1.394 mm; V-shaped resonator, so the light meets the disk four times
   // per round trip; coupler of 5 %, cavity and end mirror 0.1 % each; 0.95 ms. Measured power read from Fig. 2(c) to about 2 W.
   // The cross-sections are printed at 27 and 100 °C; here they are taken on a straight line between the two, at the printed disk
@@ -2075,13 +2077,10 @@ test("Yb:YAG thin-disk laser: Jo et al. 2026, arXiv:2606.21798, output of two di
     [215, 9.69, [[1.03, 26.9, 35.5], [1.887, 64.8, 80.9], [3.04, 124.6, 141.3], [3.61, 153, 170.8], [4.468, 195, 214.5]]],
   ];
   for (const [thickness, density, points] of disks) {
-    for (const [intensity, measured, here] of points) {
-      const p = power(thickness, density, intensity);
-      near(p, here, 0.06, `W here, ${thickness} µm at ${intensity} kW/cm²`);
-      near(p, measured, 20, `W measured, ${thickness} µm at ${intensity} kW/cm²`);
-    }
-    const [intensity, measured] = points[points.length - 1];
-    near(power(thickness, density, intensity) / measured, 1.09, 0.02, `${thickness} µm at full power, ratio to the measurement`);
+    for (const [intensity, , here] of points) near(power(thickness, density, intensity), here, 0.06, `W here, ${thickness} µm at ${intensity} kW/cm²`);
+    const excess = ([intensity, measured]: number[]) => 100 * (power(thickness, density, intensity) / measured - 1);
+    near(excess(points[0]), 27.5, 5, `${thickness} µm at 63 W, % above the measurement`);
+    near(excess(points[points.length - 1]), 9.5, 1, `${thickness} µm at 273 W, % above the measurement`);
   }
 });
 
