@@ -576,10 +576,11 @@ export const spectroscopy: CalculatorEntry[] = [
     title: "Spectral Resolution Calculator",
     description: "Compare spectral resolution across grating, prism, and Fabry-Pérot spectrometers.",
     tier: "textbook",
-    modelNote: "The slit and diffraction limits are computed separately and the resolution is taken as the larger; the real line shape is their convolution. Aberrations and detector pixels are not modelled: with a 10 µm slit and 11 µm pixels, mercury lines were measured three times as wide as the slit's image (doi 10.1038/s41598-019-46792-7).",
+    modelNote: "The slit, diffraction and detector-pixel limits are computed separately and the resolution is taken as the largest; the real line shape is their convolution. Aberrations are not modelled.",
     references: [
       { citation: "Palmer C., Loewen E. (2005). Diffraction Grating Handbook, 6th ed., ch. 2. Newport." },
       { citation: "Hecht E. (2016). Optics, 5th ed., §9.6.1. Fabry-Pérot resolution δλ = FSR/ℱ." },
+      { citation: "Robertson J. G. (2017). Detector sampling of optical/IR spectra: how many pixels per FWHM? Publ. Astron. Soc. Aust. 34, e035.", url: "https://arxiv.org/abs/1707.06455" },
     ],
   },
   {

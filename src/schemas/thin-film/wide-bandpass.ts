@@ -5,16 +5,27 @@ const NM = 1e-9;
 /** The page rounds the (unchecked) URL value to an integer of periods in 1–40. */
 const clampInt = (x: number, lo: number, hi: number) => Math.round(Math.min(Math.max(x, lo), hi));
 
-/** A long-pass stack on the front face and a short-pass stack on the back face; the faces add in intensity. */
+/** A long-pass stack on the front face and a short-pass stack on the back face, added in intensity, or both on the front face. */
 export default defineSchema({
   href: "/thin-film/wide-bandpass",
   inputs: [
     { key: "nH", label: "High index nH", unit: "", toSI: 1, siUnit: "", default: 2.35, min: 1, max: 5 },
     { key: "nL", label: "Low index nL", unit: "", toSI: 1, siUnit: "", default: 1.45, min: 1, max: 5 },
     { key: "nSub", label: "Substrate index", unit: "", toSI: 1, siUnit: "", default: 1.52, min: 1, max: 5 },
-    { key: "cutOn", label: "Cut-on edge (front face, long-pass)", unit: "nm", toSI: NM, siUnit: "m", default: 500, min: 100, max: 20000 },
-    { key: "cutOff", label: "Cut-off edge (back face, short-pass)", unit: "nm", toSI: NM, siUnit: "m", default: 700, min: 100, max: 20000 },
+    { key: "cutOn", label: "Cut-on edge (long-pass stack)", unit: "nm", toSI: NM, siUnit: "m", default: 500, min: 100, max: 20000 },
+    { key: "cutOff", label: "Cut-off edge (short-pass stack)", unit: "nm", toSI: NM, siUnit: "m", default: 700, min: 100, max: 20000 },
     { key: "pairs", label: "Periods per stack (N)", unit: "", toSI: 1, siUnit: "", default: 8, min: 1, max: 40 },
+  ],
+  choices: [
+    {
+      key: "faces",
+      label: "Where the stacks are",
+      options: [
+        { value: "two", label: "Long-pass on the front face, short-pass on the back face" },
+        { value: "one", label: "Both on the front face, with a matching period on the substrate" },
+      ],
+      default: "two",
+    },
   ],
   outputs: [
     { key: "passbandShort", label: "Short-wavelength 50 % point", unit: "nm", toSI: NM, siUnit: "m" },
@@ -22,11 +33,11 @@ export default defineSchema({
     { key: "width", label: "Pass-band width between the 50 % points", unit: "nm", toSI: NM, siUnit: "m" },
     { key: "peakTransmittance", label: "Peak T in the pass band", unit: "%", toSI: 0.01, siUnit: "" },
     { key: "meanTransmittance", label: "Mean T between the 50 % points", unit: "%", toSI: 0.01, siUnit: "" },
-    { key: "frontLambda0", label: "Front stack design wavelength λ₀", unit: "nm", toSI: NM, siUnit: "m" },
-    { key: "backLambda0", label: "Back stack design wavelength λ₀", unit: "nm", toSI: NM, siUnit: "m" },
+    { key: "frontLambda0", label: "Long-pass stack design wavelength λ₀", unit: "nm", toSI: NM, siUnit: "m" },
+    { key: "backLambda0", label: "Short-pass stack design wavelength λ₀", unit: "nm", toSI: NM, siUnit: "m" },
   ],
-  compute({ nH, nL, nSub, cutOn, cutOff, pairs }) {
-    const design = wideBandpassDesign({ nH, nL, nSub, cutOn, cutOff, periods: clampInt(pairs, 1, 40) });
+  compute({ nH, nL, nSub, cutOn, cutOff, pairs, faces }) {
+    const design = wideBandpassDesign({ nH, nL, nSub, cutOn, cutOff, periods: clampInt(pairs, 1, 40), faces: faces === "one" ? "one" : "two" });
     const { on, off, pass } = wideBandpassPassBand(design);
     const warnings: string[] = [];
     const reasons: Partial<Record<"passbandShort" | "passbandLong" | "width" | "peakTransmittance" | "meanTransmittance", string>> = {};

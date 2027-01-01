@@ -1039,12 +1039,20 @@ test("tilted infrared filters: Pidgeon & Smith 1964, two filters near 15 µm mea
   near(shift(3.4, 36), 1.53, 0.005, "% (b) at 36°, here");
 });
 
-test("grating spectrometer: Sci. Rep. 9 (2019), 0.012 nm per pixel; mercury lines measured 0.034 to 0.035 nm wide (not counted as a comparison)", () => {
-  // doi 10.1038/s41598-019-46792-7. 1800 lines/mm, 500 mm, 11 µm pixels, 10 µm slit. The paper takes cos θ = 1. The lines cover
-  // three pixels, which the page does not model: it gives the image of the slit.
-  const at = (slitWidth: number) => run("/spectroscopy/spectral-resolution", { grooveDensity: 1800, focalLength: 500, slitWidth, gratingWL: 404.654, centralAngle: 0 });
-  near(at(11).slitLimit, 0.0122, 0.0001, "nm per pixel");
-  near(0.0345 / at(10).resolution, 3.1, 0.05, "measured/slit image");
+test("grating spectrometer: Sci. Rep. 9 (2019), mercury lines measured 0.034 to 0.035 nm wide on 11 µm pixels", () => {
+  // doi 10.1038/s41598-019-46792-7. 1800 lines/mm, 500 mm, 11 µm pixels, 10 µm slit, 18° between the beams (half is printed: 9°), and a
+  // line must cover at least three pixels. The paper does not say which beam is nearer the normal: both cases are within 10 %.
+  for (const gratingWL of [296.728, 312.567, 404.654]) {
+    const mean = (Math.asin((gratingWL * 1.8e-3) / 2 / Math.cos(Math.PI / 20)) * 180) / Math.PI;
+    for (const centralAngle of [mean + 9, mean - 9]) {
+      const r = run("/spectroscopy/spectral-resolution", {
+        grooveDensity: 1800, focalLength: 500, slitWidth: 10, gratingWL, centralAngle, pixelWidth: 11, pixelsPerLine: 3,
+      });
+      near(r.resolution, 0.0345, 0.0032, `width of the ${gratingWL} nm line, nm`);
+      near(r.resolution, r.pixelLimit, 1e-12, "set by the pixels");
+      near(r.pixelLimit / 3, 0.012, 0.0016, "nm per pixel; 0.012 printed");
+    }
+  }
 });
 
 test("two-photon spot: Opt. Express 18, 13720 (2010), 0.375 µm in theory, 0.55 × 0.58 µm and 1.9 µm deep measured", () => {
@@ -1953,14 +1961,18 @@ test("cold mirror and infrared blocking filter of one stack: Macleod 2010, Fig. 
   near(hot.minTransmittance, 92, 2, "short-pass, lowest T, %");
 });
 
-test("band-pass filter of two edge filters: Macleod 2010, Table 8.1 and Fig. 8.2 (not counted as a comparison)", () => {
-  // 4 periods each of 2.30 and 1.38. Layers of 67.9° and 110.8° at 546 nm are quarter waves at 412 and 672 nm; zone edges drawn at 490 and 580 nm.
-  const filter = run("/thin-film/wide-bandpass", { nH: 2.3, nL: 1.38, cutOn: 490, cutOff: 580, pairs: 4 });
+test("band-pass filter of two edge filters on one face: Macleod 2010, Table 8.1 and Fig. 8.2, 482 to 565 nm", () => {
+  // 4 periods each of 2.30 and 1.38. Layers of 67.9° and 110.8° at 546 nm are quarter waves at 412 and 672 nm; zone edges drawn at 490
+  // and 580 nm. R = 50 % is read at 482 and 565 nm. Three layers of 67.3°, 134.5° and 67.3° match the stacks to the glass (1.52).
+  const inputs = { nH: 2.3, nL: 1.38, cutOn: 490, cutOff: 580, pairs: 4 };
+  const filter = run("/thin-film/wide-bandpass", { ...inputs, faces: "one" });
   near(filter.frontLambda0, (546 * 67.9) / 90, 2, "long-pass, nm");
   near(filter.backLambda0, (546 * 110.8) / 90, 2, "short-pass, nm");
-  // R = 50 % read at 482 and 565 nm, with both stacks on one face. The page puts them on two faces and takes half the peak: 24 nm narrower.
-  near(filter.passbandShort, 496.3, 0.1, "short side, nm");
-  near(filter.passbandLong, 554.9, 0.1, "long side, nm");
+  near(filter.passbandShort, 482, 3, "short side, nm");
+  near(filter.passbandLong, 565, 6, "long side, nm");
+  near(filter.width, 83, 8.3, "width, nm");
+  // One stack on each face takes half of the lower peak: 24 nm narrower than the book's filter.
+  near(run("/thin-film/wide-bandpass", inputs).width, 58.6, 0.2, "on two faces, nm");
 });
 
 test("51-layer stack at normal incidence and at 40°: Macleod 2010, p. 293, Figs. 7.29 and 7.30", () => {
