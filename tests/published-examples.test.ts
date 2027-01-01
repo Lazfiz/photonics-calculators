@@ -2145,34 +2145,48 @@ test("diode-pumped Nd:YAG rods: Koechner 2006, pp. 139–147, measured (not coun
   near(rod(50).thresholdPump * 0.2 / (1 - Math.exp(-200 / 230)), 6.8, 0.05, "threshold with the filling counted, mJ");
 });
 
-test("Yb:YAG thin-disk laser, not counted as a comparison: 9 to 32 % more than measured by Jo et al. 2026, arXiv:2606.21798", () => {
-  // Two inputs do not describe the experiment: Appendix B prints the cross-sections for ideally monochromatic light, but the pump diode was
-  // about 1 nm wide (Fig. B2), and the resonator loss is assumed. This test only keeps the numbers in the note on the page right.
+test("Yb:YAG thin-disk laser, not counted as a comparison: 4 to 18 % more than measured by Jo et al. 2026, arXiv:2606.21798", () => {
   // Table B1 and sections 3 and 4: 969 nm pump, 32 passes, radius 1.394 mm; V-shaped resonator, so the light meets the disk four times
-  // per round trip; coupler of 5 %, cavity and end mirror 0.1 % each; 0.95 ms. Measured power read from Fig. 2(c) to about 2 W.
+  // per round trip; coupler of 5 %, cavity and end mirror 0.1 % each; pump mirrors 99.9 %; 0.95 ms. The mirror values are assumed there.
+  // The leftover pump is the one measured while lasing, read from Fig. 2(b); the output is read from Fig. 2(c) to about 2 W.
   // The cross-sections are printed at 27 and 100 °C; here they are taken on a straight line between the two, at the printed disk
-  // temperature of 9.29 K per kW/cm² + 290.14 K. The page leaves out amplified spontaneous emission and the loss of the pump mirrors.
+  // temperature of 9.29 K per kW/cm² + 290.14 K. They hold for ideally monochromatic light, but the pump diode was about 1 nm wide
+  // (Fig. B2), so without the measured leftover the calculated absorption is too high.
   const radius = 0.1394; // cm
-  const power = (thickness: number, density: number, intensity: number) => {
+  const power = (thickness: number, density: number, intensity: number, leftoverPump: number) => {
     const share = (9.29 * intensity + 290.14 - 273.15 - 27) / (100 - 27);
     const at = (cold: number, hot: number) => cold + (hot - cold) * share; // 1e-20 cm²
     return run("/wave-optics/thin-disk-laser", {
       diskThickness: thickness, Yb_concentration: density / 1.38, pumpSpotDiameter: 20 * radius, numPasses: 32, laserPasses: 4,
-      pump: 1e3 * intensity * Math.PI * radius ** 2, R_oc: 0.95, loss: 0.2, wavelength: 1030, pumpWavelength: 969, tau: 0.95,
+      pumpReflectivity: 0.999, leftoverPump, pump: 1e3 * intensity * Math.PI * radius ** 2, R_oc: 0.95, loss: 0.2,
+      wavelength: 1030, pumpWavelength: 969, tau: 0.95,
       sigmaAP: at(0.754, 0.511), sigmaEP: at(0.688, 0.466), sigmaA: at(0.125, 0.153), sigmaE: at(2.15, 1.49),
     }).outputPower;
   };
-  // Thickness in µm, ions in 1e20 cm⁻³; then pump in kW/cm², measured output and output here in W.
+  // Thickness in µm, ions in 1e20 cm⁻³; then pump in kW/cm², leftover pump in %, measured output, output here with the measured
+  // leftover, and with the calculated one, in W.
   const disks: [number, number, number[][]][] = [
-    [189, 11.07, [[1.036, 29, 35.8], [1.32, 42, 50.9], [2.17, 84, 95.8], [3.04, 127.5, 141.3], [3.89, 170, 185.2], [4.47, 197.6, 214.7]]],
-    [215, 9.69, [[1.03, 26.9, 35.5], [1.887, 64.8, 80.9], [3.04, 124.6, 141.3], [3.61, 153, 170.8], [4.468, 195, 214.5]]],
+    [189, 11.07, [
+      [1.036, 6.59, 29, 30.2, 33.4], [1.32, 6, 42, 44.8, 48.3], [2.17, 4.35, 84, 89.4, 92.8],
+      [3.04, 4.13, 127.5, 134.2, 137.8], [3.89, 4.35, 170, 177, 181.2], [4.47, 4.59, 197.6, 205.9, 210.3],
+    ]],
+    [215, 9.69, [
+      [1.03, 4.65, 26.9, 31.3, 33.3], [1.887, 3.41, 64.8, 76.4, 78.3], [3.04, 2.31, 124.6, 137.8, 138.1],
+      [3.61, 2.24, 153, 167.7, 167.2], [4.468, 2.35, 195, 212.1, 210.5],
+    ]],
   ];
+  const excess: number[][] = [];
   for (const [thickness, density, points] of disks) {
-    for (const [intensity, , here] of points) near(power(thickness, density, intensity), here, 0.06, `W here, ${thickness} µm at ${intensity} kW/cm²`);
-    const excess = ([intensity, measured]: number[]) => 100 * (power(thickness, density, intensity) / measured - 1);
-    near(excess(points[0]), 27.5, 5, `${thickness} µm at 63 W, % above the measurement`);
-    near(excess(points[points.length - 1]), 9.5, 1, `${thickness} µm at 273 W, % above the measurement`);
+    excess.push(points.map(([intensity, leftover, measured, here, calculated]) => {
+      near(power(thickness, density, intensity, leftover), here, 0.06, `W here, ${thickness} µm at ${intensity} kW/cm²`);
+      near(power(thickness, density, intensity, 0), calculated, 0.06, `W without the measured leftover, ${thickness} µm at ${intensity} kW/cm²`);
+      return 100 * (here / measured - 1);
+    }));
   }
+  // The note on the page: 4 to 7 % for the first disk; for the second 16 to 18 % at the two lowest pump powers and 9 to 11 % above them.
+  for (const x of excess[0]) near(x, 5.5, 1.5, "first disk, % above the measurement");
+  for (const x of excess[1].slice(0, 2)) near(x, 17, 1, "second disk at low power, % above the measurement");
+  for (const x of excess[1].slice(2)) near(x, 9.7, 1, "second disk, % above the measurement");
 });
 
 test("laser output against coupler reflectance: Koechner 2006, Fig. 3.32, measured on Nd:YAG", () => {

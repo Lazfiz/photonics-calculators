@@ -2,7 +2,7 @@ import { defineExample } from "../types";
 
 export default defineExample({
   href: "/wave-optics/thin-disk-laser",
-  title: "A 250 W thin-disk laser",
+  title: "A 240 W thin-disk laser",
   scenario:
     "A Yb:YAG disk, 0.2 mm thick, is pumped with 500 W at 940 nm on a spot of 5 mm. The pump light crosses the disk 24 times. The output coupler passes 3 %. " +
     "How much power comes out at 1030 nm, and how hot does the disk get?",
@@ -11,9 +11,9 @@ export default defineExample({
   steps(c) {
     return [
       `One pass through 0.2 mm absorbs little, but 24 passes take up ${c.output("pumpAbsorbed")} of the pump light.`,
-      `The threshold is ${c.output("thresholdPump")}. It is high because Yb:YAG absorbs its own laser light until ${c.output("transparencyInversion")} of the ions are excited.`,
+      `The threshold is ${c.output("thresholdPump")}. It is high because Yb:YAG absorbs its own laser light until ${c.output("transparencyInversion")} of the ions are excited. Light emitted along the disk is amplified across the pump spot and raises the threshold ${c.output("aseFactor")} times.`,
       `The output is ${c.output("outputPower")}, with a slope of ${c.output("slopeEfficiency")}.`,
-      `The front of the disk is ${c.output("temperatureRise")} warmer than its cooled back. The heat flows along the beam, so the lens it makes is weak. For more power the pump spot is made larger at the same intensity, and this rise stays the same.`,
+      `The front of the disk is ${c.output("temperatureRise")} warmer than its cooled back. The heat flows along the beam, so the lens it makes is weak. For more power the pump spot is made larger at the same intensity, and this rise stays the same, but more light is then lost along the disk.`,
     ];
   },
   check(c) {

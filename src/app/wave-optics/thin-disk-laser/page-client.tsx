@@ -6,7 +6,7 @@ import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
 import { pumpWavelengthWarning } from "../../../physics/wave-optics/pump-wavelength";
 import {
-  diskTemperatureRise, multipassAbsorption, thinDiskLaser,
+  aseWarning, diskTemperatureRise, multipassAbsorption, noThresholdReason, thinDiskLaser,
 } from "../../../physics/wave-optics/quasi-three-level";
 
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
@@ -19,6 +19,8 @@ export default function ThinDiskLaserPage() {
   const [spotRaw, setSpot] = useURLState("pumpSpotDiameter", 3); // mm
   const [dopingRaw, setDoping] = useURLState("Yb_concentration", 10); // at.%
   const [pumpPassesRaw, setPumpPasses] = useURLState("numPasses", 16);
+  const [pumpReflectivityRaw, setPumpReflectivity] = useURLState("pumpReflectivity", 0.999); // per pass, Jo 2026 Table B1
+  const [leftoverRaw, setLeftover] = useURLState("leftoverPump", 0); // %, measured; 0: from the cross-sections
   const [laserPassesRaw, setLaserPasses] = useURLState("laserPasses", 2);
   const [pumpRaw, setPump] = useURLState("pump", 200); // W incident
   const [rOcRaw, setROc] = useURLState("R_oc", 0.97);
@@ -38,6 +40,8 @@ export default function ThinDiskLaserPage() {
   const spotD = clamp(spotRaw, 0.01, 1000, 3) * 1e-3;
   const doping = clamp(dopingRaw, 0.01, 100, 10) * 0.01;
   const M = Math.round(clamp(pumpPassesRaw, 1, 100, 16));
+  const pumpReflectivity = clamp(pumpReflectivityRaw, 0.5, 1, 0.999);
+  const leftover = clamp(leftoverRaw, 0, 99, 0) / 100;
   const m = Math.round(clamp(laserPassesRaw, 1, 100, 2));
   const pump = clamp(pumpRaw, 0, 1e6, 200);
   const R_oc = clamp(rOcRaw, 0.01, 0.9999, 0.97);
@@ -54,14 +58,17 @@ export default function ThinDiskLaserPage() {
 
   const op = thinDiskLaser({
     thickness: d, spotDiameter: spotD, doping, pumpPasses: M, laserPasses: m, pump, R_oc, otherLoss, lambda, lambdaP,
+    pumpReflectivity, leftover,
     sigmaE, sigmaA, sigmaAP, sigmaEP, tau, heatFraction: heat, kappa,
   });
-  const { N, area, delta, beta, betaTr, betaBleach, alphaUnpumped, alphaTh, etaAbs, pTh, slope, pOut, absorbedIntensity, dT } = op;
+  const { N, area, delta, beta, betaTr, betaBleach, alphaUnpumped, alphaTh, etaAbs, left, ase, pTh, slope, pOut, absorbedIntensity, dT } = op;
   const pumpWarning = pumpWavelengthWarning(lambda, lambdaP);
+  const noThreshold = noThresholdReason(op, { leftover, pumpReflectivity });
+  const spontaneousWarning = aseWarning(ase);
   const reachable = Number.isFinite(pTh);
 
   const passCurve = (alpha: number) =>
-    Number.isFinite(alpha) ? Array.from({ length: 40 }, (_, i) => ({ x: i + 1, y: round6(multipassAbsorption(alpha, d, i + 1) * 100) })) : [];
+    Number.isFinite(alpha) ? Array.from({ length: 40 }, (_, i) => ({ x: i + 1, y: round6(multipassAbsorption(alpha, d, i + 1, pumpReflectivity) * 100) })) : [];
   const passSeries = [
     { name: "At the threshold inversion", color: "#60a5fa", points: passCurve(alphaTh) },
     { name: "Unpumped disk", color: "#9ca3af", dashed: true, points: passCurve(alphaUnpumped) },
@@ -93,6 +100,8 @@ export default function ThinDiskLaserPage() {
         <ValidatedNumberInput label="Pump spot diameter (mm, top hat)" value={spotRaw} onChange={setSpot} min={0.01} max={1000} step="any" />
         <ValidatedNumberInput label="Yb doping (at.%)" value={dopingRaw} onChange={setDoping} min={0.01} max={100} step="any" />
         <ValidatedNumberInput label="Pump passes through the disk M" value={pumpPassesRaw} onChange={setPumpPasses} min={1} max={100} step="1" />
+        <ValidatedNumberInput label="Pump mirror reflectance per pass" value={pumpReflectivityRaw} onChange={setPumpReflectivity} min={0.5} max={1} step="any" />
+        <ValidatedNumberInput label="Measured leftover pump while lasing (%; 0: calculate it)" value={leftoverRaw} onChange={setLeftover} min={0} max={99} step="any" />
         <ValidatedNumberInput label="Laser passes per round trip m (2: disk as end mirror)" value={laserPassesRaw} onChange={setLaserPasses} min={1} max={100} step="1" />
         <ValidatedNumberInput label="Incident pump power (W)" value={pumpRaw} onChange={setPump} min={0} max={1e6} step="any" />
         <ValidatedNumberInput label="Output coupler reflectance" value={rOcRaw} onChange={setROc} min={0.01} max={0.9999} step="any" />
@@ -113,8 +122,9 @@ export default function ThinDiskLaserPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-4">
         <ResultCard label="Threshold inversion β_th" value={`${fmt(beta * 100)} %`} subtext={`transparency ${fmt(betaTr * 100)} %; pump bleaches at ${fmt(betaBleach * 100)} %`} />
-        <ResultCard label="Pump absorbed" value={`${fmt(etaAbs * 100)} %`} subtext={`${M} passes at β_th; unpumped ${fmt(multipassAbsorption(alphaUnpumped, d, M) * 100)} %`} />
+        <ResultCard label="Pump absorbed" value={`${fmt(etaAbs * 100)} %`} subtext={`${M} passes at β_th, ${fmt(left * 100)} % left over; unpumped ${fmt(multipassAbsorption(alphaUnpumped, d, M, pumpReflectivity) * 100)} %`} />
         <ResultCard label="Threshold pump power" value={`${fmt(pTh)} W`} subtext={`${fmt(pTh / area / 1e7)} kW/cm² over the spot`} />
+        <ResultCard label="Amplified spontaneous emission" value={`× ${fmt(ase)}`} subtext="factor on the threshold pump power" />
         <ResultCard main label="Output power" value={`${fmt(pOut)} W`} subtext={`slope ${fmt(slope * 100)} %; δ = ${fmt(delta * 100)} %`} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6">
@@ -123,12 +133,9 @@ export default function ThinDiskLaserPage() {
         <ResultCard label="Temperature rise through the disk" value={`${fmt(dT)} K`} subtext="η_h I_abs d/(2κ), heat sink and solder not included" />
       </div>
 
-      {!reachable && (
-        <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">
-          Threshold needs an inversion above {fmt(betaBleach * 100)} %, where the pump is no longer absorbed: the laser cannot reach
-          threshold. Lower the loss, add laser passes or use a thicker or more heavily doped disk.
-        </p>
-      )}
+      {[noThreshold, spontaneousWarning].filter(Boolean).map((text) => (
+        <p key={text} className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">{text}</p>
+      ))}
       {spotD > diskD && (
         <p className="mb-6 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-legend">The pump spot is larger than the disk.</p>
       )}
@@ -140,8 +147,11 @@ export default function ThinDiskLaserPage() {
 
       <div className="rounded-xl border border-seam bg-module/80 p-4 mb-6 text-sm text-legend leading-6 space-y-1">
         <p>Threshold: m d N(βσ_e − (1 − β)σ_a) = δ = −ln R_oc − ln(1 − loss). Pump absorption α_p = N(σ_ap − β(σ_ap + σ_ep)), clamped at β_th
-          above threshold: η_abs = 1 − e^(−M α_p d).</p>
-        <p>P_th = h c N d β_th A/(λ_p τ η_abs); P_out = η_abs(λ_p/λ)(−ln R_oc/δ)(P − P_th) for a top-hat pump and mode of equal area.
+          above threshold, leaves t = e^(−α_p d) of the pump per pass. With pump mirrors of reflectance R, η_abs = (1 − t)(1 − (tR)^M)/(1 − tR), and
+          (tR)^M is left over. If you enter a measured leftover, t follows from it and not from the cross-sections at λ_p.</p>
+        <p>Amplified spontaneous emission along the disk raises the threshold by F = 1 + gL e^x(I₀(x) − I₁(x)), with x = gL/2,
+          g = N(β_th σ_e − (1 − β_th)σ_a) and L the pump radius, for a disk without an undoped cap (Jo et al. 2026, Eq. 9).</p>
+        <p>P_th = F h c N d β_th A/(λ_p τ η_abs); P_out = η_abs(λ_p/λ)(−ln R_oc/δ)(P − P_th) for a top-hat pump and mode of equal area.
           ΔT = η_h I_abs d/(2κ) for uniform heating with the back face cooled.</p>
         <p>Defaults: cross sections at 300 K from Chanteloup et al. 2014, Table 1 (σ_a measured; σ_e from Fan 2007 and Brown 2005);
           τ = 0.951 ms (Sumida &amp; Fan 1994, radiation trapping suppressed); heat fraction 1 − λ_p/λ = 0.087, Fan&apos;s thermal load
@@ -149,7 +159,8 @@ export default function ThinDiskLaserPage() {
           radiative efficiency η_r &lt; 0.98); κ ≈ 6.3 W/(m K) for the 10 at.% default, between 7 W/(m K) measured on 8 at.% Yb:YAG
           (11 W/(m K) undoped; Chénais et al. 2006, §II) and 5.7 W/(m K) at 12 at.% (Körner et al. 2012, Table 4). Published values near
           10 at.% span 5.7–7.7 W/(m K): Patel et al. (2001, Fig. 8) measured 7.8 at 5 at.% and 7.5 at 15 at.%, which interpolates to
-          ≈ 7.6–7.7 at 10 at.%, and note up to 30 % scatter in published data. The temperature rise scales as 1/κ.</p>
+          ≈ 7.6–7.7 at 10 at.%, and note up to 30 % scatter in published data. The temperature rise scales as 1/κ. Pump mirrors:
+          99.9 % per pass, the value assumed by Jo et al. 2026, Table B1.</p>
       </div>
 
       <div className="space-y-6">

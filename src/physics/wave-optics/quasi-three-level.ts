@@ -3,18 +3,22 @@
  * reabsorption at the laser wavelength, pump bleaching, multipass pump absorption, threshold pump power, slope efficiency
  * and the axial temperature rise of a disk cooled through its back face. SI units; cross-sections in m², N in 1/m³.
  * Model tier: textbook. Inversion uniform through the disk and clamped above threshold, cross-sections independent of
- * temperature, mean-field gain (small round-trip loss), no amplified spontaneous emission. T. Y. Fan, R. L. Byer, IEEE
+ * temperature, mean-field gain (small round-trip loss), amplified spontaneous emission as one effective path. T. Y. Fan, R. L. Byer, IEEE
  * J. Quantum Electron. 23, 605 (1987), doi 10.1109/JQE.1987.1073371; T. Taira, W. M. Tulloch, R. L. Byer, Appl. Opt.
  * 36, 1867 (1997), doi 10.1364/AO.36.001867; A. Giesen et al., Appl. Phys. B 58, 365 (1994), doi 10.1007/BF01081875.
+ * Spontaneous emission and pump mirrors: H. Jo et al., arXiv:2606.21798 (2026), Eqs. 4, 6 and 9.
  *
  *   β = N₂/N                         excited fraction
  *   m d N(β σ_e − (1 − β) σ_a) = δ   threshold, m laser passes through the disk of thickness d per round trip
- *   α_p = N(σ_ap − β(σ_ap + σ_ep))   pump absorption; η_abs = 1 − e^{−M α_p d} after M pump passes
- *   P_th = h c N d β_th A/(λ_p τ η_abs)
+ *   α_p = N(σ_ap − β(σ_ap + σ_ep))   pump absorption, t = e^{−α_p d} per pass
+ *   η_abs = (1 − t)(1 − (tR)^M)/(1 − tR)   after M pump passes with pump mirrors of reflectivity R; (tR)^M is left over
+ *   F = 1 + gL e^x (I₀(x) − I₁(x))   amplified spontaneous emission, x = gL/2, L = pump radius, g = N(β σ_e − (1 − β) σ_a)
+ *   P_th = F h c N d β_th A/(λ_p τ η_abs)
  *   dP_out/dP_p = η_abs (λ_p/λ) T_ln/δ,   T_ln = −ln R_oc
  *   ΔT = η_h η_abs P_p d/(2κA)       front-to-back rise, uniform heating, back face cooled
  */
 import { c, h } from "../constants";
+import { besselIScaled01 } from "../math";
 import { logarithmicLoss, roundTripLoss } from "./laser-resonator";
 
 /** Excited fraction at which the round-trip gain m d N(βσ_e − (1 − β)σ_a) equals the loss δ. */
@@ -29,10 +33,46 @@ export function pumpAbsorption(N: number, sigmaAP: number, sigmaEP: number, beta
   return N * (sigmaAP - beta * (sigmaAP + sigmaEP));
 }
 
-/** Pump fraction absorbed after M passes through thickness d, 1 − e^{−M α d}; 0 for a bleached medium. */
-export function multipassAbsorption(alpha: number, thickness: number, pumpPasses: number): number {
-  if (!(Number.isFinite(alpha) && thickness > 0 && pumpPasses > 0)) return NaN;
-  return alpha <= 0 ? 0 : -Math.expm1(-pumpPasses * alpha * thickness);
+/**
+ * Pump fraction absorbed in the disk after M passes, (1 − t)(1 − (tR)^M)/(1 − tR) with t = e^{−α d}; 0 for a bleached medium.
+ * R is the reflectivity of the pump optics per pass (Jo et al. 2026, Eq. 6); R = 1 gives 1 − e^{−M α d}.
+ */
+export function multipassAbsorption(alpha: number, thickness: number, pumpPasses: number, reflectivity = 1): number {
+  if (!(Number.isFinite(alpha) && thickness > 0 && pumpPasses > 0 && reflectivity > 0 && reflectivity <= 1)) return NaN;
+  if (alpha <= 0) return 0;
+  const perPass = -alpha * thickness + Math.log(reflectivity); // ln(tR)
+  return (Math.expm1(-alpha * thickness) * Math.expm1(pumpPasses * perPass)) / -Math.expm1(perPass);
+}
+
+/** Pump fraction left over after M passes, (tR)^M, 1 or less. */
+export function leftoverPump(alpha: number, thickness: number, pumpPasses: number, reflectivity = 1): number {
+  if (!(Number.isFinite(alpha) && thickness > 0 && pumpPasses > 0 && reflectivity > 0 && reflectivity <= 1)) return NaN;
+  return Math.exp(-pumpPasses * Math.max(0, alpha) * thickness) * reflectivity ** pumpPasses;
+}
+
+/** Pump absorption coefficient that leaves the fraction `leftover` of the pump after M passes, −ln(leftover^{1/M}/R)/d, 1/m. */
+export function absorptionFromLeftover(leftover: number, thickness: number, pumpPasses: number, reflectivity = 1): number {
+  if (!(leftover > 0 && leftover < 1 && thickness > 0 && pumpPasses > 0 && reflectivity > 0 && reflectivity <= 1)) return NaN;
+  return (Math.log(reflectivity) - Math.log(leftover) / pumpPasses) / thickness;
+}
+
+/** Small-signal gain coefficient N(β σ_e − (1 − β) σ_a) at the laser wavelength, 1/m. */
+export function gainCoefficient(N: number, beta: number, sigmaE: number, sigmaA: number): number {
+  return N * (beta * sigmaE - (1 - beta) * sigmaA);
+}
+
+/**
+ * Factor by which amplified spontaneous emission raises the loss of excited ions: 1 + gL e^x (I₀(x) − I₁(x)), x = gL/2.
+ * The photon flux of Jo et al. 2026, Eq. 9, for a disk without an undoped cap, (N₂/τ) L e^x (I₀ − I₁), removes ions at the
+ * rate g times the flux, next to the N₂/τ of plain spontaneous emission. L is the pump radius. Infinity above gL = 700.
+ */
+export function aseFactor(gain: number, length: number): number {
+  if (!(Number.isFinite(gain) && length > 0)) return NaN;
+  const gL = gain * length;
+  if (gL <= 0) return 1;
+  if (gL > 700) return Infinity;
+  const [i0, i1] = besselIScaled01(gL / 2);
+  return 1 + gL * Math.exp(gL) * (i0 - i1);
 }
 
 /** Incident pump power that holds the inversion β over a pumped area A, h c N d β A/(λ_p τ η_abs), W. */
@@ -75,6 +115,9 @@ export interface ThinDiskInputs {
   /** Laser and pump wavelength, m. */
   lambda: number;
   lambdaP: number;
+  /** Reflectivity of the pump optics per pump pass, and measured share of the pump left over while lasing (0: calculate it). */
+  pumpReflectivity: number;
+  leftover: number;
   /** Cross-sections at λ (emission, absorption) and at λ_p (absorption, emission), m². */
   sigmaE: number;
   sigmaA: number;
@@ -89,7 +132,8 @@ export interface ThinDiskInputs {
 /**
  * Yb:YAG thin-disk laser (the page's chain, kept in one place): threshold inversion with reabsorption, pump absorption at
  * the threshold inversion after M passes, threshold pump power, slope efficiency, output power and the front-to-back
- * temperature rise of the disk. `pTh` and `pOut` are NaN when the threshold inversion bleaches the pump (β ≥ β_bleach).
+ * temperature rise of the disk. `pTh` and `pOut` are NaN when the threshold inversion bleaches the pump (β ≥ β_bleach), when
+ * the measured leftover pump is more than the pump optics alone would leave, or when spontaneous emission prevents lasing.
  * Model tier: textbook (see the module header). The round-trip loss is δ = −ln R_oc plus the other loss.
  */
 export function thinDiskLaser(p: ThinDiskInputs) {
@@ -103,12 +147,35 @@ export function thinDiskLaser(p: ThinDiskInputs) {
   const betaTr = p.sigmaA / (p.sigmaA + p.sigmaE);
   const betaBleach = p.sigmaAP / (p.sigmaAP + p.sigmaEP);
   const alphaUnpumped = pumpAbsorption(N, p.sigmaAP, p.sigmaEP, 0);
-  const alphaTh = beta <= 1 ? pumpAbsorption(N, p.sigmaAP, p.sigmaEP, beta) : NaN;
-  const etaAbs = multipassAbsorption(alphaTh, p.thickness, M);
-  const pTh = quasiThreeLevelThreshold(N, p.thickness, beta, area, p.lambdaP, p.tau, etaAbs);
+  const atThreshold = p.leftover > 0 ? absorptionFromLeftover(p.leftover, p.thickness, M, p.pumpReflectivity) : pumpAbsorption(N, p.sigmaAP, p.sigmaEP, beta);
+  const alphaTh = beta <= 1 ? atThreshold : NaN;
+  const etaAbs = multipassAbsorption(alphaTh, p.thickness, M, p.pumpReflectivity);
+  const left = leftoverPump(alphaTh, p.thickness, M, p.pumpReflectivity);
+  const ase = beta <= 1 ? aseFactor(gainCoefficient(N, beta, p.sigmaE, p.sigmaA), p.spotDiameter / 2) : NaN;
+  const threshold = ase * quasiThreeLevelThreshold(N, p.thickness, beta, area, p.lambdaP, p.tau, etaAbs);
+  const pTh = Number.isFinite(threshold) ? threshold : NaN;
   const slope = quasiThreeLevelSlope(etaAbs, p.lambdaP, p.lambda, p.R_oc, delta);
   const pOut = Number.isFinite(pTh) ? Math.max(0, slope * (p.pump - pTh)) : NaN;
   const absorbedIntensity = (etaAbs * p.pump) / area;
   const dT = diskTemperatureRise(absorbedIntensity, p.heatFraction, p.thickness, p.kappa);
-  return { N, M, area, delta, beta, betaTr, betaBleach, alphaUnpumped, alphaTh, etaAbs, pTh, slope, pOut, absorbedIntensity, dT };
+  return { N, M, area, delta, beta, betaTr, betaBleach, alphaUnpumped, alphaTh, etaAbs, left, ase, pTh, slope, pOut, absorbedIntensity, dT };
+}
+
+/** Why `thinDiskLaser` gives no threshold, or null when it does. */
+export function noThresholdReason(op: ReturnType<typeof thinDiskLaser>, p: Pick<ThinDiskInputs, "leftover" | "pumpReflectivity">): string | null {
+  if (Number.isFinite(op.pTh)) return null;
+  const most = p.pumpReflectivity ** op.M;
+  if (op.beta <= 1 && p.leftover > 0 && p.leftover >= most) {
+    return `The pump mirrors alone leave at most ${(most * 100).toPrecision(4)} % of the pump after ${op.M} passes. The measured leftover pump is not below that, so the disk would absorb nothing.`;
+  }
+  if (op.ase === Infinity) {
+    return "The gain across the pump spot is so high that amplified spontaneous emission empties the upper level: the laser cannot reach threshold. Use a smaller pump spot, a lower loss or more laser passes.";
+  }
+  return `Threshold needs an inversion above ${(op.betaBleach * 100).toPrecision(4)} %, where the pump is no longer absorbed: the laser cannot reach threshold. Lower the loss, add laser passes or use a thicker or more heavily doped disk.`;
+}
+
+/** Warning when amplified spontaneous emission more than doubles the loss of excited ions, or null. */
+export function aseWarning(ase: number): string | null {
+  if (!(ase > 2 && ase < Infinity)) return null;
+  return `Amplified spontaneous emission raises the threshold ${ase.toPrecision(3)} times. With so much gain across the pump spot this is a rough estimate: it depends on the disk edge and on an undoped cap, which are not included.`;
 }
