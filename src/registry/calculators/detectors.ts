@@ -566,10 +566,14 @@ export const detectors: CalculatorEntry[] = [
     title: "Microchannel Plate",
     description: "MCP gain, spatial resolution, and effective QE for photon detectors.",
     tier: "textbook",
-    modelNote: "Schagen's model: secondaries leave the wall normally at V₀ and yield A·√V_c per strike. With A = 0.2 a 1 kV plate of L/d 50 gives 10³ where real plates give about 10⁴, so fit A and V₀ together to a measured curve: A alone gives too weak a rise with voltage. Stacks multiply unsaturated against the one-channel space-charge limit; chevrons saturate near 10⁷. Saturation is flagged against the one-channel limit. No ion feedback.",
+    modelNote: "Eberhardt's model: the channel acts as α/β stages at every voltage, so the gain is a power of the voltage. β and V_c depend on the glass and its treatment; the defaults are one plate in a finished tube. Gain varies tenfold between plates at the same voltage, so fit both to a measured curve: its slope on log scales is 0.75(α/β − 1). Fitted to one measured plate of L/d 42, the model gives 0.7 to 0.9 of the gain of another of L/d 80 at 800 to 1000 V. Stacks multiply unsaturated against the one-channel space-charge limit; chevrons saturate near 10⁷. Saturation is flagged against the one-channel limit. No ion feedback.",
     references: [
       {
-        citation: "Wiza J. L. (1979). Microchannel plate detectors. Nucl. Instrum. Methods 162, 587–601, eq. (1)–(4) and §2.2. Schagen's channel-gain model (eq. 1) with A ≈ 0.2 and V₀ ≈ 1 eV, exponential pulse heights below saturation, saturated gain proportional to the channel diameter (10⁸ for 1 mm).",
+        citation: "Eberhardt E. H. (1979). Gain model for microchannel plates. Appl. Opt. 18, 1418–1422, eq. (7), (13), (14) and (17). Constants of the defaults from Table I: β = 2.47, V_c = 29.4 V, 150 V electrons.",
+        url: "https://doi.org/10.1364/AO.18.001418",
+      },
+      {
+        citation: "Wiza J. L. (1979). Microchannel plate detectors. Nucl. Instrum. Methods 162, 587–601, §2.2. Exponential pulse heights below saturation, saturated gain proportional to the channel diameter (10⁸ for 1 mm).",
         url: "https://doi.org/10.1016/0029-554X(79)90734-1",
       },
       {

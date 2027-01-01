@@ -1534,17 +1534,26 @@ test("dispersion on a camera behind 1800 lines/mm and 750 mm: Tu et al. 2021, 0.
   near(at(478.35).incidence, 25.5, 0.005, "°");
 });
 
-test("gain of a microchannel plate at 600 and 1000 V: Wu et al., DOE/NV/25946--400, 77 and 1.2e4 simulated (not counted as a comparison)", () => {
-  // 10 µm channels, 0.46 mm long; their simulation, started with three electrons, is fitted to measured sensitivities.
-  // With the usual A = 0.2 and V₀ = 1 eV the page gives 42 and 715. A alone cannot repair both: the slope with voltage needs V₀ too.
-  const gain = (appliedVoltage: number, fit = {}) =>
-    run("/detectors/microchannel-plate", { numPlates: 1, channelDiameter: 10, channelLength: 0.46, appliedVoltage, ...fit }).plateGain;
-  near(gain(600), 42.4, 0.1, "");
-  near(gain(1000), 715, 1, "");
-  const both = { yieldConstant: 0.234, emissionEnergy: 1.57 };
-  near(gain(600, both), 77, 2, "");
-  near(gain(1000, both), 12000, 300, "");
-  assert.ok(gain(600, { yieldConstant: 0.28 }) > 4000 && Math.abs(gain(1000, { yieldConstant: 0.28 }) - 12000) < 500);
+test("gain of a microchannel plate in a finished tube: Eberhardt 1979, Tables I and II, 100, 300 and 1000 (not counted, his constants are fitted to it)", () => {
+  // α = 40, 12.5 µm channels; the page's defaults are his constants for this plate.
+  const gain = (appliedVoltage: number) => run("/detectors/microchannel-plate", { numPlates: 1, channelDiameter: 12.5, channelLength: 0.5, appliedVoltage });
+  for (const [volts, printed, perStage] of [[671, 100, 1.29], [738, 300, 1.39], [821, 1000, 1.51]]) {
+    ratios([[gain(volts).plateGain, printed]], 1, 1.02, "gain");
+    near(gain(volts).stageGain, perStage, 0.01, "");
+  }
+});
+
+test("gain of microchannel plates of L/d 42 and 80: MCPSim, arXiv:2310.05122, Table 3 and Fig. 13, measured (not counted as a comparison)", () => {
+  // With β and V_c fitted to the first plate the second follows from its length: 0.7 to 0.9 of the measured gain at 800 to 1000 V, less below.
+  // Schagen's formula, used here before, gave 0.04 to 0.16 of the first curve and less than a tenth of the second.
+  const gain = (channelDiameter: number, channelLength: number, appliedVoltage: number, fit = {}) =>
+    run("/detectors/microchannel-plate", { numPlates: 1, channelDiameter, channelLength, appliedVoltage, ...fit }).plateGain;
+  const fit = { stageSpacing: 3.16, crossover: 26.9 };
+  ratios([[700, 1060], [750, 2040], [800, 3650], [850, 6500], [900, 10600]].map(([v, g]) => [gain(10, 0.42, v, fit), g]), 0.97, 1.03, "fitted plate");
+  ratios([[800, 60], [900, 400], [1000, 3200]].map(([v, g]) => [gain(6, 0.48, v, fit), g]), 0.67, 0.89, "second plate");
+  ratios([[gain(6, 0.48, 700, fit), 7.8]], 0.46, 0.46, "second plate at 700 V");
+  // With the default constants, a plate after scrubbing and sealing, the first one comes out at 0.11 to 0.22 of the measured gain.
+  ratios([[gain(10, 0.42, 700), 1060], [gain(10, 0.42, 900), 10600]], 0.11, 0.22, "default constants");
 });
 
 test("effective read noise of 30 e⁻ behind a gain of 100: Stuurman and Vale 2016, 0.3 e⁻, noise factor about 1.41", () => {

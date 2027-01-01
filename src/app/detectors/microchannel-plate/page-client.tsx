@@ -10,16 +10,17 @@ import { microchannelPlateSummary } from "../../../physics/detectors/microchanne
 const clamp = (x: number, lo: number, hi: number, fallback: number) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : fallback);
 const fmt = (x: number, digits = 2) => (Number.isFinite(x) ? x.toExponential(digits) : "—");
 
-// Defaults: A = 0.2 V^−1/2 and V₀ = 1 eV from J. L. Wiza, Nucl. Instrum. Methods 162, 587 (1979), eq. (1)–(2); a
-// 10 µm, L/d = 50 chevron at 1 kV per plate; QE 25 % as in the Hamamatsu PMT handbook's worked example.
+// Defaults: β = 2.47, V_c = 29.4 V and 150 V input from E. H. Eberhardt, Appl. Opt. 18, 1418 (1979), Table I, a plate in its finished
+// tube; a 10 µm, L/d = 50 chevron at 1 kV per plate; QE 25 % as in the Hamamatsu PMT handbook's worked example.
 export default function MicrochannelPlatePage() {
   const [numPlatesRaw, setNumPlates] = useURLState("numPlates", 2);
   const [diameterRaw, setChannelDiameter] = useURLState("channelDiameter", 10); // µm
   const [lengthRaw, setChannelLength] = useURLState("channelLength", 0.5); // mm
   const [oarRaw, setOpenAreaRatio] = useURLState("openAreaRatio", 0.6);
   const [voltageRaw, setAppliedVoltage] = useURLState("appliedVoltage", 1000); // V per plate
-  const [aRaw, setYieldConstant] = useURLState("yieldConstant", 0.2); // V^-1/2
-  const [v0Raw, setEmissionEnergy] = useURLState("emissionEnergy", 1); // eV
+  const [spacingRaw, setStageSpacing] = useURLState("stageSpacing", 2.47); // channel diameters
+  const [crossoverRaw, setCrossover] = useURLState("crossover", 29.4); // V
+  const [inputEnergyRaw, setInputEnergy] = useURLState("inputEnergy", 150); // eV
   const [qeRaw, setQe] = useURLState("qe", 0.25);
 
   const numPlates = Math.round(clamp(numPlatesRaw, 1, 3, 2));
@@ -27,16 +28,17 @@ export default function MicrochannelPlatePage() {
   const length_mm = clamp(lengthRaw, 0.05, 5, 0.5);
   const oar = clamp(oarRaw, 0.05, 0.9, 0.6);
   const voltage = clamp(voltageRaw, 200, 2000, 1000);
-  const A = clamp(aRaw, 0.05, 1, 0.2);
-  const V0 = clamp(v0Raw, 0.1, 10, 1);
+  const stageSpacing = clamp(spacingRaw, 1, 10, 2.47);
+  const crossover = clamp(crossoverRaw, 10, 100, 29.4);
+  const inputEnergy = clamp(inputEnergyRaw, 50, 10000, 150);
   const qe = clamp(qeRaw, 0, 1, 0.25);
 
   const {
-    ld, strikes, yieldPerStrike, plateGain, stackGain, limit, saturated, outOfRange, optimumLd: ldOpt, peakPlateGain: gainOpt,
+    ld, stages, stageGain, inputGain, slope, plateGain, stackGain, limit, saturated, outOfRange, optimumLd: ldOpt, peakPlateGain: gainOpt,
     pitch, detection,
   } = microchannelPlateSummary({
-    plates: numPlates, diameter: diameter_um * 1e-6, length: length_mm * 1e-3, openAreaRatio: oar, voltage, yieldConstant: A,
-    emissionEnergy: V0, qe,
+    plates: numPlates, diameter: diameter_um * 1e-6, length: length_mm * 1e-3, openAreaRatio: oar, voltage, stageSpacing,
+    crossover, inputEnergy, qe,
   });
   const phdNote = numPlates === 1
     ? saturated
@@ -48,7 +50,7 @@ export default function MicrochannelPlatePage() {
   const pitch_um = pitch * 1e6;
 
   const volts = Array.from({ length: 151 }, (_, i) => 500 + i * 10);
-  const single = volts.map((v) => channelGain(v, ld, A, V0));
+  const single = volts.map((v) => channelGain(v, stages, crossover, inputGain));
   const stack = single.map((g) => stackedGain(g, numPlates));
   const chartData = [
     { x: volts, y: single, type: "scatter" as const, mode: "lines" as const, name: "Single plate", line: { color: "#60a5fa" } },
@@ -64,15 +66,16 @@ export default function MicrochannelPlatePage() {
         <ValidatedNumberInput label="Channel Length (mm)" value={lengthRaw} onChange={setChannelLength} min={0.05} max={5} step="0.05" />
         <ValidatedNumberInput label="Open Area Ratio" value={oarRaw} onChange={setOpenAreaRatio} min={0.05} max={0.9} step="0.01" />
         <ValidatedNumberInput label="Voltage per Plate (V)" value={voltageRaw} onChange={setAppliedVoltage} min={200} max={2000} step="50" />
-        <ValidatedNumberInput label="Yield Constant A (V^-1/2), δ = A·√V_c" value={aRaw} onChange={setYieldConstant} min={0.05} max={1} step="0.01" />
-        <ValidatedNumberInput label="Secondary Emission Energy V₀ (eV)" value={v0Raw} onChange={setEmissionEnergy} min={0.1} max={10} step="0.1" />
+        <ValidatedNumberInput label="Stage Length β (channel diameters)" value={spacingRaw} onChange={setStageSpacing} min={1} max={10} step="0.01" />
+        <ValidatedNumberInput label="Crossover Potential V_c (V)" value={crossoverRaw} onChange={setCrossover} min={10} max={100} step="0.1" />
+        <ValidatedNumberInput label="Energy of Arriving Electrons (eV)" value={inputEnergyRaw} onChange={setInputEnergy} min={50} max={10000} step="10" />
         <ValidatedNumberInput label="Photocathode QE" value={qeRaw} onChange={setQe} min={0} max={1} step="0.01" />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        <ResultCard label="L/d Ratio α" value={ld.toFixed(1)} subtext={`${strikes.toFixed(1)} wall strikes, δ = ${yieldPerStrike.toFixed(3)} per strike`} />
+        <ResultCard label="L/d Ratio α" value={ld.toFixed(1)} subtext={`${stages.toFixed(1)} stages, gain ${stageGain.toFixed(3)} per stage`} />
         <ResultCard label="Single-Plate Gain" value={fmt(plateGain)} status={outOfRange ? "orange" : "green"}
-          subtext={outOfRange ? "Outside the model's range (fewer than 2 strikes, δ > 4 or G < 1)" : "(A·V/(2α√V₀))^(4V₀α²/V)"} />
+          subtext={outOfRange ? "Outside the model's range (fewer than 2 stages, or a gain per stage below 1 or above 4)" : `Rises as voltage to the power ${slope.toFixed(1)}`} />
         <ResultCard label={`Total Gain, ${numPlates} Plate${numPlates > 1 ? "s" : ""}`} value={fmt(stackGain)} status={saturated ? "orange" : "green"}
           subtext={saturated ? "Unsaturated product, above the one-channel space-charge limit" : "Below the one-channel space-charge limit"} />
         <ResultCard label="Space-Charge Limit (one channel)" value={fmt(limit)} subtext="10⁸ × d / 1 mm" />
@@ -84,9 +87,10 @@ export default function MicrochannelPlatePage() {
 
       <h2 className="text-xl font-semibold mb-2">Key Formulas</h2>
       <div className="bg-module rounded p-4 mb-6 space-y-1 text-sm font-mono text-legend-2">
-        <p>α = L/d; wall strikes n = 4V₀α²/V; yield per strike δ = A·√V_c = A·V/(2α√V₀)</p>
-        <p>G<sub>plate</sub> = δ<sup>n</sup> = (A·V/(2α√V₀))^(4V₀α²/V)</p>
-        <p>α<sub>opt</sub> = A·V/(2√(e·V₀)), G<sub>max</sub> = exp(A²V/(2e))</p>
+        <p>α = L/d; stages n = α/β; gain per stage δ = (V/(n·V<sub>c</sub>))<sup>0.75</sup></p>
+        <p>First stage δ<sub>1</sub> = OAR·(V<sub>in</sub>/V<sub>c</sub>)<sup>0.75</sup></p>
+        <p>G<sub>plate</sub> = δ<sub>1</sub>·δ<sup>n−1</sup>, averaged over all electrons that arrive</p>
+        <p>Best L/d: ln(V/(n·V<sub>c</sub>)) = (n − 1)/n</p>
         <p>G<sub>sat</sub> ≈ 10⁸ × d/1 mm (space charge at the channel output)</p>
         <p>Pitch p = d·√(π/(2√3·OAR)); η = QE × OAR</p>
       </div>

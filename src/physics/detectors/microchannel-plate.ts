@@ -1,17 +1,17 @@
 /**
- * Microchannel plate page summary: wall strikes, yield and gain of one plate and of a stack, the one-channel space-charge
+ * Microchannel plate page summary: stages, gain per stage and gain of one plate and of a stack, the one-channel space-charge
  * limit, the optimum L/d and the geometry. SI units (m, V, eV); lengths are metres, the open-area ratio a fraction. The
- * physics is in `electron-multiplier.ts` (Wiza 1979); this module only combines it.
+ * physics is in `electron-multiplier.ts` (Eberhardt 1979, Wiza 1979); this module only combines it.
  */
 
 import {
-  channelGain, channelStrikes, channelYieldPerStrike, hexagonalPitch, maximumChannelGain, optimumLdRatio, saturatedChannelGain,
+  CHANNEL_YIELD_EXPONENT, channelGain, channelInputGain, channelStageGain, channelStages, hexagonalPitch, optimumChannelStages, saturatedChannelGain,
   stackedGain,
 } from "./electron-multiplier";
 
-/** Fewer wall strikes than this, a yield per strike above `MCP_MAX_YIELD` or a plate gain below 1 is outside the gain model. */
-export const MCP_MIN_STRIKES = 2;
-export const MCP_MAX_YIELD = 4;
+/** Fewer stages than this, or a gain per stage below 1 or above `MCP_MAX_STAGE_GAIN`, is outside the gain model. */
+export const MCP_MIN_STAGES = 2;
+export const MCP_MAX_STAGE_GAIN = 4;
 
 export interface MicrochannelPlateInput {
   plates: number;
@@ -22,18 +22,24 @@ export interface MicrochannelPlateInput {
   openAreaRatio: number;
   /** Voltage per plate, V. */
   voltage: number;
-  /** Yield constant A, V^−1/2. */
-  yieldConstant: number;
-  /** Secondary emission energy V₀, eV. */
-  emissionEnergy: number;
+  /** Stage length β in channel diameters. */
+  stageSpacing: number;
+  /** First crossover potential V_c, V: the impact energy at which one electron frees one. */
+  crossover: number;
+  /** Energy of the electrons that arrive at a plate, eV. */
+  inputEnergy: number;
   /** Photocathode QE. */
   qe: number;
 }
 
 export interface MicrochannelPlateSummary {
   ld: number;
-  strikes: number;
-  yieldPerStrike: number;
+  stages: number;
+  stageGain: number;
+  inputGain: number;
+  /** Exponent of the gain curve, d ln G/d ln V = k(n − 1). */
+  slope: number;
+  /** Mean gain over all electrons that arrive, those on the web between channels included. */
   plateGain: number;
   stackGain: number;
   /** One-channel space-charge limit, gain. */
@@ -49,17 +55,19 @@ export interface MicrochannelPlateSummary {
 
 export function microchannelPlateSummary(p: MicrochannelPlateInput): MicrochannelPlateSummary {
   const ld = p.length / p.diameter;
-  const strikes = channelStrikes(p.voltage, ld, p.emissionEnergy);
-  const yieldPerStrike = channelYieldPerStrike(p.voltage, ld, p.yieldConstant, p.emissionEnergy);
-  const plateGain = channelGain(p.voltage, ld, p.yieldConstant, p.emissionEnergy);
+  const stages = channelStages(ld, p.stageSpacing);
+  const stageGain = channelStageGain(p.voltage, stages, p.crossover);
+  const inputGain = channelInputGain(p.inputEnergy, p.crossover, p.openAreaRatio);
+  const plateGain = channelGain(p.voltage, stages, p.crossover, inputGain);
   const stackGain = stackedGain(plateGain, Math.round(p.plates));
   const limit = saturatedChannelGain(p.diameter);
+  const bestStages = optimumChannelStages(p.voltage, p.crossover);
   return {
-    ld, strikes, yieldPerStrike, plateGain, stackGain, limit,
+    ld, stages, stageGain, inputGain, slope: CHANNEL_YIELD_EXPONENT * (stages - 1), plateGain, stackGain, limit,
     saturated: !(stackGain <= limit), // an overflowing stack (NaN) is saturated too
-    outOfRange: strikes < MCP_MIN_STRIKES || yieldPerStrike > MCP_MAX_YIELD || plateGain < 1,
-    optimumLd: optimumLdRatio(p.voltage, p.yieldConstant, p.emissionEnergy),
-    peakPlateGain: maximumChannelGain(p.voltage, p.yieldConstant),
+    outOfRange: stages < MCP_MIN_STAGES || stageGain > MCP_MAX_STAGE_GAIN || stageGain < 1,
+    optimumLd: p.stageSpacing * bestStages,
+    peakPlateGain: channelGain(p.voltage, bestStages, p.crossover, inputGain),
     pitch: hexagonalPitch(p.diameter, p.openAreaRatio),
     detection: p.qe * p.openAreaRatio,
   };
