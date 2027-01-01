@@ -1,9 +1,12 @@
-import { SMF28_EQUIVALENT, bendLossPerTurnDb, lp11CutoffWavelength, modeFieldRadius, vNumber } from "../../physics/fiber-optics/macro-bending-loss";
+import { bendLossGap, bendLossPerTurnDb } from "../../physics/fiber-optics/bent-fiber-mode";
+import { SMF28_EQUIVALENT, elastoOpticBendRadius, lp11CutoffWavelength, modeFieldRadius, vNumber } from "../../physics/fiber-optics/macro-bending-loss";
 import { defineSchema } from "../types";
 
 const MARCUSE_1977 = "Marcuse D. (1977). Loss analysis of single-mode fiber splices. Bell Syst. Tech. J. 56, 703–718, " +
   "doi:10.1002/j.1538-7305.1977.tb00534.x; Gaussian fit w/a = 0.65 + 1.619 V^(−3/2) + 2.879 V^(−6), V = 2π a NA/λ; " +
   "LP11 cutoff at V = 2.405 (first zero of J₀).";
+
+const NO_EO = "The elasto-optic correction R/(1 − p_e) is undefined at this core index (p_e ≥ 1): switch it off.";
 
 export default defineSchema({
   href: "/fiber-optics/bend-insensitive",
@@ -37,11 +40,12 @@ export default defineSchema({
     const designLoss = bendLossPerTurnDb(design, wavelength, radius, undefined, eo);
     const warnings: string[] = [];
     const reasons: Partial<Record<"smfLoss" | "designLoss", string>> = {};
-    if (!Number.isFinite(smfLoss) || !Number.isFinite(designLoss)) {
-      const noResult = "No result: the model needs V ≥ 0.5 for both fibres and NA < n₁.";
-      warnings.push(noResult);
-      reasons.smfLoss = noResult;
-      reasons.designLoss = noResult;
+    if (eo && !(elastoOpticBendRadius(1, coreIndex) > 0)) {
+      reasons.smfLoss = reasons.designLoss = NO_EO;
+      warnings.push(NO_EO);
+    } else {
+      if (!Number.isFinite(smfLoss)) warnings.push(`Standard SMF: ${(reasons.smfLoss = bendLossGap(smf, wavelength))}`);
+      if (!Number.isFinite(designLoss)) warnings.push(`Design: ${(reasons.designLoss = bendLossGap(design, wavelength))}`);
     }
     return {
       values: {

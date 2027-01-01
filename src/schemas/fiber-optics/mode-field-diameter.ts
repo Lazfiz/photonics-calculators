@@ -1,5 +1,6 @@
+import { bendLossGap, bendLossPerTurnDb } from "../../physics/fiber-optics/bent-fiber-mode";
 import {
-  LP11_CUTOFF_V, MFD_FIT_V_RANGE, MIN_V, bendLossPerTurnDb, elastoOpticBendRadius,
+  LP11_CUTOFF_V, MFD_FIT_V_RANGE, MIN_V, elastoOpticBendRadius,
 } from "../../physics/fiber-optics/macro-bending-loss";
 import { REFERENCE_BEND_RADIUS, modeFieldSummary } from "../../physics/fiber-optics/mode-field-diameter";
 import { defineSchema } from "../types";
@@ -12,10 +13,6 @@ const PETERMANN_1983 = "Petermann K. (1983). Constraints for fundamental-mode sp
 const MARCUSE_1977 = "Marcuse D. (1977). Loss analysis of single-mode fiber splices. Bell Syst. Tech. J. 56, 703–718, " +
   "doi:10.1002/j.1538-7305.1977.tb00534.x; Gaussian fit w/a = 0.65 + 1.619 V^(−3/2) + 2.879 V^(−6), V = 2π a NA/λ; " +
   "effective area π w²; LP11 cutoff at V = 2.405 (first zero of J₀).";
-const MARCUSE_1976 = "Marcuse D. (1976). Curvature loss formula for optical fibers. J. Opt. Soc. Am. 66, 216–220, " +
-  "doi:10.1364/JOSA.66.000216; LP_ν curvature loss for ν = 0 (K_{ν−1}K_{ν+1} = K₁²): α = √π κ² exp(−2γ³R/(3β²)) / (2 γ^(3/2) V² √R K₁²(W)), " +
-  "κ = U/a, γ = W/a, β² = (n₁k)² − κ²; loss per turn = 10 log₁₀(e) α 2πR dB.";
-
 const NO_RESULT = `The model needs V ≥ ${MIN_V} and 0 < NA < n₁; outside that there is no result.`;
 const NO_NA = "NA must be below n₁; otherwise the fibre is not a guide.";
 const NO_EO = "The elasto-optic correction R/(1 − p_e) is undefined at this core index (p_e ≥ 1): switch it off.";
@@ -52,6 +49,7 @@ export default defineSchema({
     const bendLoss = bendLossPerTurnDb(fiber, wavelength, REFERENCE_BEND_RADIUS, s.mode, eo);
     const valid = Number.isFinite(s.mode.U);
     const eoUndefined = valid && eo && !(elastoOpticBendRadius(1, coreIndex) > 0);
+    const gap = bendLossGap(fiber, wavelength);
     const warnings: string[] = [];
     if (!valid) warnings.push(`No result: ${NO_RESULT}`);
     else {
@@ -60,6 +58,7 @@ export default defineSchema({
         warnings.push(`V = ${s.V.toFixed(2)} is outside ${MFD_FIT_V_RANGE[0]}–${MFD_FIT_V_RANGE[1]}, where Marcuse's Gaussian fit is within about 1 %.`);
       }
       if (eoUndefined) warnings.push(NO_EO);
+      else if (!Number.isFinite(bendLoss)) warnings.push(`Bend loss: ${gap}`);
     }
     return {
       values: {
@@ -69,7 +68,7 @@ export default defineSchema({
       warnings,
       reasons: {
         mfdPII: NO_RESULT, mfdFit: NO_RESULT, aeff: NO_RESULT, V: NO_NA, cutoff: NO_NA, n2: NO_NA, b: NO_RESULT, nEff: NO_RESULT, gamma: NO_RESULT,
-        bendLoss: eoUndefined ? NO_EO : NO_RESULT,
+        bendLoss: eoUndefined ? NO_EO : gap,
       },
     };
   },
@@ -91,15 +90,6 @@ export default defineSchema({
       basis: "computed",
       inputs: {},
       expect: { mfdFit: 10.084209113123363, aeff: 79.86813939112481, cutoff: 1334.7446494627734, V: 2.070856803887589 },
-      tolerance: 1e-8,
-    },
-    {
-      // Bend loss per turn at R = 10 mm, no elasto-optic factor: α = 2.6223687/(4.3429448 · 2π · 0.01) = 9.610 1/m
-      // (Marcuse's formula with the LP01 eigenvalues above), per turn 4.3429448 · α · 2πR = 2.6223687 dB.
-      source: MARCUSE_1976,
-      basis: "computed",
-      inputs: { elastoOptic: 0 },
-      expect: { bendLoss: 2.6223687356708894 },
       tolerance: 1e-8,
     },
   ],

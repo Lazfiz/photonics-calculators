@@ -2,7 +2,7 @@
 
 Every calculator, and whether one of its results has been compared with a value someone else printed. Update this list in each pull request that adds a comparison and run `npx tsx scripts/comparison-stats.ts`; `tests/published-comparisons.test.ts` checks that it is complete and that the totals are right.
 
-**319 of 381** calculators that can be compared have been compared: 78 with a measurement and 241 with a published calculation or table. 62 are not compared yet. The other 34 are definitions or conversions and are left out.
+**321 of 381** calculators that can be compared have been compared: 78 with a measurement and 243 with a published calculation or table. 60 are not compared yet. The other 34 are definitions or conversions and are left out.
 
 ## What the words mean
 
@@ -17,7 +17,7 @@ A comparison counts only if the two values agree within about 10 % or within the
 | Category | Measurement | Published calculation | Not compared yet | Definition | Pages |
 |---|---|---|---|---|---|
 | laser-safety | 0 | 37 | 1 | 2 | 40 |
-| fiber-optics | 11 | 24 | 10 | 2 | 47 |
+| fiber-optics | 11 | 26 | 8 | 2 | 47 |
 | thin-film | 11 | 27 | 5 | 2 | 45 |
 | imaging | 13 | 27 | 16 | 5 | 61 |
 | spectroscopy | 6 | 24 | 5 | 6 | 41 |
@@ -27,7 +27,7 @@ A comparison counts only if the two values agree within about 10 % or within the
 | polarization | 5 | 12 | 5 | 11 | 33 |
 | free-space-comms | 0 | 22 | 4 | 0 | 26 |
 | spatial-light-modulators | 0 | 4 | 0 | 0 | 4 |
-| all | 78 | 241 | 62 | 34 | 415 |
+| all | 78 | 243 | 60 | 34 | 415 |
 
 ## laser-safety
 
@@ -79,7 +79,7 @@ A comparison counts only if the two values agree within about 10 % or within the
 | Page | Status | Source or reason | Test file |
 |---|---|---|---|
 | `/fiber-optics/attenuation` | measurement | Humbach et al. 1996, OH bands | fiber-silica-attenuation |
-| `/fiber-optics/bend-insensitive` | not compared yet | Schermer & Cole 2007, IEEE J. Quantum Electron. 43, 899, measured SMF-28: this page uses the formula of the bending-loss page and gives up to 4 times the loss. It is not counted for the same reason | |
+| `/fiber-optics/bend-insensitive` | published calculation | same bend loss as `/fiber-optics/macro-bending-loss`, Schermer & Cole 2007 | published-examples |
 | `/fiber-optics/birefringence-fiber` | published calculation | Wu et al. 2020, beat length of 4.74 mm | published-examples |
 | `/fiber-optics/chromatic-dispersion` | measurement | Peral et al. 1998, −20 ps²/km at 1.54 µm | published-examples |
 | `/fiber-optics/connector-insertion-loss` | published calculation | Marcuse 1977, Bell Syst. Tech. J. 56, 703, offsets of 1.5 and 4.56 µm and tilts of 0.91 and 2.7°; the gap is not compared | published-examples |
@@ -104,7 +104,7 @@ A comparison counts only if the two values agree within about 10 % or within the
 | `/fiber-optics/fiber-taper` | published calculation | Birks and Li 1992 | fiber-taper |
 | `/fiber-optics/link-budget` | published calculation | Fiber Optic Association, loss budget example | api-schemas |
 | `/fiber-optics/low-water-peak` | published calculation | Humbach et al. 1996, Tables 2 and 3 | fiber-silica-attenuation |
-| `/fiber-optics/macro-bending-loss` | not compared yet | Schermer & Cole 2007, IEEE J. Quantum Electron. 43, 899, measured SMF-28 and a 25 µm core: this page gives up to 2 times the loss at 1320 nm, up to 4 times at 1550 nm and 9 to 180 times for the 25 µm core. It is not counted, because the formula itself is too simple for these fibres (see the note on the page) | |
+| `/fiber-optics/macro-bending-loss` | published calculation | Schermer & Cole 2007, IEEE J. Quantum Electron. 43, 899, Fig. 10, beam propagation for cores of 6 to 25 µm, within 6 %. Against the losses measured there this page gives 0.7 to 1.35 times the value for a 25 µm core, and for SMF-28 0.5 to 1.6 times at 1320 nm and 0.9 to 3 times at 1550 nm | published-examples |
 | `/fiber-optics/micro-bend` | not compared yet | Jin & Payne 2016, J. Lightwave Technol. 34, 1247, and Marcuse 1984, Appl. Opt. 23, 1082, were read: their fibres are bent at random, this page has one regular period. Probst et al. 1989, J. Lightwave Technol. 7, 55, was read: its regular bends give sharp peaks from single cladding modes, which this page does not model | |
 | `/fiber-optics/mode-coupling` | not compared yet | An et al. 2025, arXiv:2509.03965, was read: the measured coupling against length is shown only as curves. Kaplan et al. 2019, OSA Continuum 2, 2844, was read: the measured power is shown only in graphs, and the coupling strength is fitted to the same data | |
 | `/fiber-optics/mode-field-diameter` | published calculation | IEEE J. Quantum Electron. 43, 899 (2007), Table I, 9.29 and 10.66 µm at 1310 and 1550 nm | published-examples |

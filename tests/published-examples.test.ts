@@ -1716,8 +1716,29 @@ function ratios(pairs: [number, number][], lo: number, hi: number, label: string
   near(Math.max(...r), hi, 0.03 * hi, `${label}, highest ratio`);
 }
 
-test("bend loss of SMF-28 and of a 25 µm core: Schermer and Cole 2007, Figs. 7 and 8, measured (not counted as a comparison)", () => {
-  // Core radius 4.1 µm, NA 0.117 (p. 902 and Appendix B). Bend radius in mm, dB/m read from the plot to about 5 %.
+test("bend loss of cores of 6 to 25 µm: Schermer and Cole 2007, Fig. 10, beam propagation", () => {
+  // Cladding index 1.52 (p. 901), NA 0.1, 1064 nm, effective radius in mm, so the elasto-optic factor is off. dB/m read from the plot to
+  // about 5 %. Losses from 0.08 to 3900 dB/m, all within 6 %.
+  const points: [number, number, number][] = [
+    [3, 6.19, 3920], [3, 9.31, 1260], [3, 12.38, 448], [3, 18.59, 52.4], [3, 24.78, 6.38],
+    [4, 6.19, 1390], [4, 9.31, 192], [4, 12.38, 24.8], [4, 18.59, 0.423],
+    [6.25, 6.19, 422], [6.25, 9.31, 16.5], [6.25, 12.38, 0.573],
+    [12.5, 6.19, 254], [12.5, 9.31, 5.32], [12.5, 12.38, 0.082],
+  ];
+  const coreIndex = Math.hypot(1.52, 0.1);
+  const pairs = points.map(([coreRadius, bendRadius, dB]): [number, number] =>
+    [run("/fiber-optics/macro-bending-loss", { bendRadius, wavelength: 1064, coreRadius, coreNA: 0.1, coreIndex, elastoOptic: 0 }).dBPerMetre, dB]);
+  ratios(pairs, 0.96, 1.06, "macrobending loss");
+  // The bend-insensitive page gives the loss of one turn of the same fibre, for a design radius it accepts.
+  for (const [designRadius, radius, dB] of points.filter(([a]) => a < 5)) {
+    const turn = run("/fiber-optics/bend-insensitive", { radius, wavelength: 1064, designRadius, designNA: 0.1, coreIndex, elastoOptic: 0 });
+    near(turn.designLoss / (2 * Math.PI * radius * 1e-3), dB, 0.065 * dB, `bend-insensitive, ${designRadius} µm, ${radius} mm`);
+  }
+});
+
+test("bend loss of SMF-28 and of a 25 µm core: Schermer and Cole 2007, Figs. 7 and 8, measured points beside the page", () => {
+  // Core radius 4.1 µm, NA 0.117 (p. 902 and Appendix B). Bend radius in mm, dB/m read from the plot to about 5 %. The SMF-28 points scatter
+  // because light returns from the coating, which the page leaves out; its index is not printed.
   const smf: [number, [number, number][]][] = [
     [1320, [[5, 275], [7.5, 13.2], [8.73, 3.53], [10, 2.62], [11.24, 0.25]]],
     [1550, [[6.26, 509], [7.5, 89.8], [8.74, 43.4], [10, 30.1], [11.23, 24.4], [12.5, 3.42], [13.74, 1.54], [15, 1], [17.5, 0.121]]],
@@ -1726,22 +1747,16 @@ test("bend loss of SMF-28 and of a 25 µm core: Schermer and Cole 2007, Figs. 7 
     run("/fiber-optics/macro-bending-loss", { bendRadius, wavelength, coreRadius: 4.1, coreNA: 0.117, coreIndex: 1.4489 });
   near(site(1320, 10).V, 2.28, 0.005, "V at 1320 nm");
   near(site(1550, 10).V, 1.94, 0.005, "V at 1550 nm");
-  // Too high by up to 2 times at 1320 nm and 4 times at 1550 nm.
   const pairs = smf.map(([wavelength, points]) => points.map(([R, dB]): [number, number] => [site(wavelength, R).dBPerMetre, dB]));
-  ratios(pairs[0], 0.6, 1.98, "1320 nm");
-  ratios(pairs[1], 1.1, 4.2, "1550 nm");
-  // The other page gives the loss of one turn of the same fibre.
-  for (const [wavelength, points] of smf) for (const [radius] of points) {
-    const turn = run("/fiber-optics/bend-insensitive", { radius, wavelength, designRadius: 4.1, designNA: 0.117, coreIndex: 1.4489 });
-    near(turn.designLoss / (2 * Math.PI * radius * 1e-3) / site(wavelength, radius).dBPerMetre, 1, 1e-9, `${wavelength} nm, ${radius} mm`);
-  }
-  // LP01 of a 12.5 µm core, cladding index 1.46, NA 0.06: V is 7.44 and 5.67. The paper finds the same excess for this formula.
+  ratios(pairs[0], 0.5, 1.6, "1320 nm");
+  ratios(pairs[1], 0.9, 3, "1550 nm");
+  // LP01 of a 12.5 µm core, cladding index 1.46, NA 0.06, jacket removed: V is 7.44 and 5.67. Marcuse's formula gives 9 to 180 times too much.
   const thick = (wavelength: number, bendRadius: number) =>
     run("/fiber-optics/macro-bending-loss", { bendRadius, wavelength, coreRadius: 12.5, coreNA: 0.06, coreIndex: Math.hypot(1.46, 0.06) });
   near(thick(633, 16).V, 7.44, 0.01, "V at 633 nm");
   near(thick(830, 16).V, 5.67, 0.01, "V at 830 nm");
   ratios([[thick(633, 12.7).dBPerMetre, 101], [thick(633, 16).dBPerMetre, 25.6], [thick(633, 19.05).dBPerMetre, 2.11],
-    [thick(830, 16).dBPerMetre, 182], [thick(830, 19.06).dBPerMetre, 43.6]], 9.4, 183, "25 µm core");
+    [thick(830, 16).dBPerMetre, 182], [thick(830, 19.06).dBPerMetre, 43.6]], 0.7, 1.35, "25 µm core");
 });
 
 test("mode-field diameter of SMF-28: Schermer and Cole 2007, Table I, for three numerical apertures", () => {

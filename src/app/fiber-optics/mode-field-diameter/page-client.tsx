@@ -5,8 +5,9 @@ import ChartPanel from "../../../components/chart-panel";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
+import { bendLossGap, bendLossPerTurnDb, bendLossVsRadius } from "../../../physics/fiber-optics/bent-fiber-mode";
 import {
-  LP11_CUTOFF_V, MFD_FIT_V_RANGE, MIN_V, bendLossPerTurnDb, elastoOpticBendRadius, lp01Mode, modeFieldRadius, vNumber,
+  LP11_CUTOFF_V, MFD_FIT_V_RANGE, MIN_V, elastoOpticBendRadius, modeFieldRadius, vNumber,
 } from "../../../physics/fiber-optics/macro-bending-loss";
 import { REFERENCE_BEND_RADIUS, modeFieldSummary } from "../../../physics/fiber-optics/mode-field-diameter";
 import { lp01Field, petermannIIRadius } from "../../../physics/fiber-optics/step-index-modes";
@@ -90,12 +91,11 @@ export default function ModeFieldDiameterPage() {
     ];
   }, [fiber, wavelength, calc.mfdPII_um]);
 
+  const loss10mm = useMemo(() => bendLossPerTurnDb(fiber, wavelength * 1e-9, REFERENCE_BEND_RADIUS, undefined, eo), [fiber, wavelength, eo]);
+
   const bendData = useMemo(() => {
-    const lambda = wavelength * 1e-9;
-    const mode = lp01Mode(vNumber(fiber, lambda));
-    const radii_mm = Array.from({ length: 126 }, (_, i) => 5 + i * 0.2);
-    const loss = radii_mm.map((R) => bendLossPerTurnDb(fiber, lambda, R * 1e-3, mode, eo));
-    return [{ ...finitePairs(radii_mm, loss, MIN_PLOTTED_DB), type: "scatter" as const, mode: "lines" as const, name: "Bend loss", line: { color: "#ef4444", width: 2 } }];
+    const { R, dB } = bendLossVsRadius(fiber, wavelength * 1e-9, { from: 5e-3, to: 30e-3, points: 61 }, MIN_PLOTTED_DB, eo);
+    return [{ x: R.map((r) => r * 1e3), y: dB, type: "scatter" as const, mode: "lines" as const, name: "Bend loss", line: { color: "#ef4444", width: 2 } }];
   }, [fiber, wavelength, eo]);
 
   const layout = (x: string, y: string, logY = false) => ({
@@ -166,10 +166,12 @@ export default function ModeFieldDiameterPage() {
           <h2 className="text-lg font-semibold mb-3">Bend Loss per Turn vs Radius ({wavelength} nm)</h2>
           <ChartPanel bare data={bendData} layout={layout("Bend radius (mm)", "Loss per turn (dB)", true)} />
           <p className="mt-2 text-xs text-legend-3">
-            Marcuse 1976 curvature loss of LP01, as on the macrobending-loss page. {eo
-              ? `The elasto-optic correction R_eff = R/(1 − p_e) ≈ ${eoFactor > 0 ? eoFactor.toFixed(2) : "—"} R is on (Schermer & Cole 2007 fit 1.28 R to measured SMF-28).`
+            Loss of the LP01 mode of the bent fibre, as on the macrobending-loss page. {eo
+              ? `The elasto-optic correction R_eff = R/(1 − p_e) ≈ ${eoFactor > 0 ? eoFactor.toFixed(2) : "—"} R is on.`
               : "The elasto-optic correction is off (bare radius)."}{" "}
-            At 10 mm: {fmtDb(bendLossPerTurnDb(fiber, wavelength * 1e-9, REFERENCE_BEND_RADIUS, undefined, eo))} dB/turn.
+            {Number.isFinite(loss10mm) || !valid
+              ? `At 10 mm: ${fmtDb(loss10mm)} dB/turn.`
+              : `At 10 mm there is no result. ${eo && !(eoFactor > 0) ? "The correction is undefined at this core index." : bendLossGap(fiber, wavelength * 1e-9)}`}
           </p>
         </div>
         <div className="bg-module border border-seam rounded-lg p-4">

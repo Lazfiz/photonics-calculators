@@ -36,19 +36,15 @@ export const fiberOptics: CalculatorEntry[] = [
     description: "Compare the macrobend loss of standard single-mode fibre with a reduced-MFD step-index design and check the design against the ITU-T G.657 limits.",
     heading: "Bend-Insensitive Fiber Design",
     tier: "textbook",
-    modelNote: "Marcuse curvature loss of LP01 for two step-index fibres, checked against the G.657 (08/2024) macrobend limits, with an optional elasto-optic correction R_eff = R/(1 − p_e) ≈ 1.25R. Not modelled: trench profiles, coating, transitions. Measured losses of SMF-28 (Schermer and Cole 2007) are up to 4 times lower at 1550 nm; with V well above 2.4 the formula is far too high.",
+    modelNote: "Bend loss of LP01 for two step-index fibres, from a numerical solution of the bent fibre, checked against the G.657 (08/2024) macrobend limits, with an optional elasto-optic correction R_eff = R/(1 − p_e) ≈ 1.25R. Not modelled: trench profiles, coating reflections, transitions. Measured losses of SMF-28 at 1550 nm (Schermer and Cole 2007) lie between 1.1 times higher and 3 times lower.",
     references: [
       {
         citation: "Nagano K., Kawakami S., Nishida S. (1978). Change of the refractive index in an optical fiber due to external forces. Appl. Opt. 17, 2080. Elasto-optic equivalent bend radius.",
         url: "https://doi.org/10.1364/ao.17.002080",
       },
       {
-        citation: "Schermer R. T., Cole J. H. (2007). Improved bend loss formula verified for optical fiber by simulation and experiment. IEEE J. Quantum Electron. 43, 899. R_eff ≈ 1.28R for silica.",
+        citation: "Schermer R. T., Cole J. H. (2007). Improved bend loss formula verified for optical fiber by simulation and experiment. IEEE J. Quantum Electron. 43, 899. Equivalent straight fibre with a tilted index (eqs. 3 and 4); beam-propagation and measured losses (Figs. 7–10).",
         url: "https://doi.org/10.1109/jqe.2007.903364",
-      },
-      {
-        citation: "Marcuse D. (1976). Curvature loss formula for optical fibers. J. Opt. Soc. Am. 66, 216. Bend loss of LP01.",
-        url: "https://doi.org/10.1364/josa.66.000216",
       },
       {
         citation: "ITU-T G.657 (08/2024). Characteristics of a bending-loss insensitive single-mode optical fibre and cable. Tables 1 and 2: macrobend loss limits of A1, A2 and B3, MFD 8.6–9.2 µm ± 0.4 µm at 1310 nm.",
@@ -649,18 +645,11 @@ export const fiberOptics: CalculatorEntry[] = [
   {
     slug: "macro-bending-loss",
     title: "Macrobending Loss",
-    description: "Detailed macrobending loss calculation using the curvature radiation model for single-mode fiber.",
+    description: "Macrobending loss of a step-index fiber per turn and per metre, from the numerically solved mode of the bent fiber.",
     keywords: ["Macro Bending Loss", "Macro Bend Loss"],
     tier: "textbook",
-    modelNote: "Marcuse's asymptotic curvature loss (R much larger than a) for the LP01 mode of a step-index, weakly guiding fibre, with the elasto-optic correction R_eff = R/(1 − p_e) ≈ 1.25R on by default. Not modelled: coating reflections, transition loss. The formula overstates the loss of thick cores: against the measurements of Schermer and Cole (2007) it is up to 4 times too high for SMF-28 at 1550 nm (V = 1.94), and 9 to 180 times too high for a 25 µm core with V = 5.7 to 7.4.",
+    modelNote: "LP01 mode of a bent step-index, weakly guiding fibre, solved numerically, and its leakage into the cladding; elasto-optic correction R_eff = R/(1 − p_e) ≈ 1.25R on by default. Within 6 % of the beam-propagation results of Schermer and Cole (2007, Fig. 10) for cores of 6 to 25 µm. Not modelled: coating reflections, transition loss. Against the losses measured there it gives 0.7 to 1.35 times the value for a 25 µm core and 0.9 to 3 times for SMF-28 at 1550 nm. No result above V = 20 or where the bend is too tight to hold the mode.",
     references: [
-      {
-        citation: "Marcuse D. (1976). Curvature loss formula for optical fibers. J. Opt. Soc. Am. 66, 216. Curvature loss formula for an LP_ν mode, used here for LP01.",
-        url: "https://doi.org/10.1364/josa.66.000216",
-      },
-      {
-        citation: "Snyder A. W., Love J. D. (1983). Optical Waveguide Theory, bend-loss chapter. Chapman and Hall. Normalized power attenuation coefficient of the fundamental mode of a step profile.",
-      },
       {
         citation: "Gloge D. (1971). Weakly Guiding Fibers. Appl. Opt. 10, 2252. Eigenvalue equation of the LP01 mode (U and W).",
         url: "https://doi.org/10.1364/ao.10.002252",
@@ -674,7 +663,7 @@ export const fiberOptics: CalculatorEntry[] = [
         url: "https://doi.org/10.1364/ao.17.002080",
       },
       {
-        citation: "Schermer R. T., Cole J. H. (2007). Improved bend loss formula verified for optical fiber by simulation and experiment. IEEE J. Quantum Electron. 43, 899. R_eff ≈ 1.28R for silica.",
+        citation: "Schermer R. T., Cole J. H. (2007). Improved bend loss formula verified for optical fiber by simulation and experiment. IEEE J. Quantum Electron. 43, 899. Equivalent straight fibre with a tilted index (eqs. 3 and 4); beam-propagation and measured losses (Figs. 7–10).",
         url: "https://doi.org/10.1109/jqe.2007.903364",
       },
     ],
@@ -720,7 +709,7 @@ export const fiberOptics: CalculatorEntry[] = [
     heading: "Mode Field Diameter",
     description: "Mode field diameter (MFD) of a step-index single-mode fiber, Petermann II and Gaussian fit, with effective area, V number, b, confinement and bend loss.",
     tier: "textbook",
-    modelNote: "Exact LP01 of a weakly guiding step-index fibre: Petermann II MFD in closed form, Marcuse's Gaussian-fit MFD and πw² area, Marcuse bend loss with the elasto-optic R_eff ≈ 1.25R (on by default). Graded and trench profiles need a mode solver.",
+    modelNote: "Exact LP01 of a weakly guiding step-index fibre: Petermann II MFD in closed form, Marcuse's Gaussian-fit MFD and πw² area, bend loss from a numerical solution of the bent fibre with the elasto-optic R_eff ≈ 1.25R (on by default). Graded and trench profiles need a mode solver.",
     references: [
       {
         citation: "Gloge D. (1971). Weakly Guiding Fibers. Appl. Opt. 10, 2252. LP modes, eigenvalue equation and core power fraction.",
@@ -735,15 +724,11 @@ export const fiberOptics: CalculatorEntry[] = [
         url: "https://doi.org/10.1002/j.1538-7305.1977.tb00534.x",
       },
       {
-        citation: "Marcuse D. (1976). Curvature loss formula for optical fibers. J. Opt. Soc. Am. 66, 216. Bend loss of LP01.",
-        url: "https://doi.org/10.1364/josa.66.000216",
-      },
-      {
         citation: "Nagano K., Kawakami S., Nishida S. (1978). Change of the refractive index in an optical fiber due to external forces. Appl. Opt. 17, 2080. Elasto-optic equivalent bend radius.",
         url: "https://doi.org/10.1364/ao.17.002080",
       },
       {
-        citation: "Schermer R. T., Cole J. H. (2007). Improved bend loss formula verified for optical fiber by simulation and experiment. IEEE J. Quantum Electron. 43, 899. R_eff ≈ 1.28R for silica.",
+        citation: "Schermer R. T., Cole J. H. (2007). Improved bend loss formula verified for optical fiber by simulation and experiment. IEEE J. Quantum Electron. 43, 899. Equivalent straight fibre with a tilted index (eqs. 3 and 4); beam-propagation and measured losses (Figs. 7–10).",
         url: "https://doi.org/10.1109/jqe.2007.903364",
       },
     ],

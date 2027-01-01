@@ -5,8 +5,9 @@ import ChartPanel from "../../../components/chart-panel";
 import ResultCard from "../../../components/result-card";
 import ValidatedNumberInput from "../../../components/validated-number-input";
 import { useURLState } from "../../../hooks/use-url-state";
+import { bendLossGap, bendLossPerTurnDb, bendLossVsRadius } from "../../../physics/fiber-optics/bent-fiber-mode";
 import {
-  LP11_CUTOFF_V, MFD_FIT_V_RANGE, MIN_V, bendLossPerTurnDb, elastoOpticBendRadius, lp01Mode, vNumber,
+  LP11_CUTOFF_V, MFD_FIT_V_RANGE, elastoOpticBendRadius,
 } from "../../../physics/fiber-optics/macro-bending-loss";
 import { macroBendSummary } from "../../../physics/fiber-optics/macro-bending-loss-summary";
 
@@ -32,7 +33,7 @@ export default function MacrobendingLossPage() {
   // 1.4682 is SMF-28's group index, not a core index.
   const [coreIndex, setCoreIndex] = useURLState("coreIndex", 1.4494, { min: 1, max: 4 });
   const [numBends, setNumBends] = useURLState("numBends", 1, { min: 1, max: 10000 }); // turns
-  // On by default, as on bend-insensitive: Schermer & Cole 2007 fit measured SMF-28 loss with R_eff ≈ 1.28 R.
+  // On by default, as on bend-insensitive: a bent silica fibre is strained, and acts as if R were about 1.25 times larger.
   const [elastoOptic, setElastoOptic] = useURLState("elastoOptic", 1, { min: 0, max: 1 });
   const eo = elastoOptic === 1;
   const eoFactor = elastoOpticBendRadius(1, coreIndex);
@@ -46,12 +47,9 @@ export default function MacrobendingLossPage() {
     // 5–30 mm, widened to keep the input radius on the chart.
     const lo = Math.min(5, 0.8 * bendRadius);
     const hi = Math.max(30, 1.25 * bendRadius);
-    const radii_mm = Array.from({ length: 126 }, (_, i) => lo + (i * (hi - lo)) / 125);
     return CHART_WAVELENGTHS_NM.map((wl) => {
-      const lambda = wl * 1e-9;
-      const mode = lp01Mode(vNumber(fiber, lambda));
-      const loss = radii_mm.map((r) => bendLossPerTurnDb(fiber, lambda, r * 1e-3, mode, eo));
-      return { ...plottable(radii_mm, loss), type: "scatter" as const, mode: "lines" as const, name: `${wl} nm`, line: { width: 2 } };
+      const curve = bendLossVsRadius(fiber, wl * 1e-9, { from: lo * 1e-3, to: hi * 1e-3, points: 61 }, MIN_PLOTTED_DB, eo);
+      return { x: curve.R.map((r) => r * 1e3), y: curve.dB, type: "scatter" as const, mode: "lines" as const, name: `${wl} nm`, line: { width: 2 } };
     });
   }, [fiber, bendRadius, eo]);
 
@@ -59,7 +57,7 @@ export default function MacrobendingLossPage() {
     // 1100–1700 nm, widened to keep the input wavelength on the chart.
     const lo = Math.min(1100, wavelength - 50);
     const hi = Math.max(1700, wavelength + 50);
-    const wavelengths_nm = Array.from({ length: 61 }, (_, i) => lo + (i * (hi - lo)) / 60);
+    const wavelengths_nm = Array.from({ length: 41 }, (_, i) => lo + (i * (hi - lo)) / 40);
     const loss = wavelengths_nm.map((wl) => bendLossPerTurnDb(fiber, wl * 1e-9, bendRadius * 1e-3, undefined, eo));
     return [{ ...plottable(wavelengths_nm, loss), type: "scatter" as const, mode: "lines" as const, name: "Bend loss", line: { color: "#f97316", width: 2 } }];
   }, [fiber, bendRadius, wavelength, eo]);
@@ -86,7 +84,9 @@ export default function MacrobendingLossPage() {
 
       {!valid && (
         <p className="mb-6 text-sm text-signal" role="status">
-          No result: the model needs V ≥ {MIN_V} (here V = {Number.isFinite(calc.V) ? calc.V.toFixed(3) : "—"}) and NA &lt; n₁.
+          {eo && !(eoFactor > 0)
+            ? "No result: the elasto-optic correction is undefined at this core index. Switch it off."
+            : `No result. ${bendLossGap(fiber, wavelength * 1e-9)}`}
         </p>
       )}
       {valid && calc.V > LP11_CUTOFF_V && (
@@ -137,10 +137,10 @@ export default function MacrobendingLossPage() {
       <div className="bg-module border border-seam rounded-lg p-4">
         <h2 className="text-lg font-semibold mb-2">Model</h2>
         <div className="text-sm text-legend space-y-2">
-          <p className="font-mono">α = √π κ² exp(−2γ³R / 3β²) / (2 γ^(3/2) V² √R K₁²(W))   [1/m, power]</p>
-          <p className="font-mono">κ = U/a, γ = W/a, β² = (n₁k)² − κ², U J₁(U)/J₀(U) = W K₁(W)/K₀(W)</p>
-          <p>Marcuse&apos;s curvature-loss formula for the LP01 mode of a step-index fibre (J. Opt. Soc. Am. 66, 216, 1976), with the exact LP01 eigenvalues. Loss per turn = 4.343 α · 2πR dB.</p>
-          <p>Textbook approximation. The elasto-optic correction is on by default: bending strains the glass, so silica acts as if R were larger (R/(1 − p_e) ≈ 1.25 R with the Bertholds–Dändliker photo-elastic constants; Schermer &amp; Cole 2007 fit 1.28 R to measured SMF-28 loss). The loss falls by about 18× at the defaults; untick it for Marcuse&apos;s formula as published. The model leaves out reflections from the cladding and coating (ripples in R and λ), and the transition loss where each bend starts and ends. ITU-T G.657 (08/2024) specifies bend loss at R = 5, 7.5, 10 and 15 mm.</p>
+          <p className="font-mono">n′(x, y) = n(x, y) (1 + x/R_eff),  ∇²E + k² n′² E = β² E</p>
+          <p>A bent fibre guides like a straight one whose index rises towards the outside of the bend (Schermer &amp; Cole, IEEE J. Quantum Electron. 43, 899, 2007, eqs. 3 and 4). The page solves the LP01 mode of that tilted step-index fibre numerically: the bend pushes the mode outwards. The loss is the rate at which this mode leaks into the cladding beyond the point where the tilted index exceeds the mode&apos;s own. Loss per turn = 4.343 α · 2πR dB.</p>
+          <p>Against the beam-propagation results in the same paper (cores of 6 to 25 µm) it is within 6 %. Measured loss scatters much more: for SMF-28 at 1550 nm the page gives 0.9 to 3 times the values measured there, because light reflected at the cladding and coating makes the loss ripple with radius and wavelength. Those reflections are left out, and so is the transition loss where each bend starts and ends.</p>
+          <p>The elasto-optic correction is on by default: bending strains the glass, so silica acts as if R were larger, R/(1 − p_e) ≈ 1.25 R with the Bertholds–Dändliker photo-elastic constants. It lowers the loss by about 17× at the defaults. ITU-T G.657 (08/2024) specifies bend loss at R = 5, 7.5, 10 and 15 mm.</p>
         </div>
       </div>
     </>
