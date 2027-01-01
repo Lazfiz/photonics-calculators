@@ -23,6 +23,14 @@ const TABLE: Record<RakicMetal, [number, number, number][]> = {
     [2.9935, 4.3326, 29.332],
     [9.9771, 22.201, 82.602],
   ],
+  Au: [
+    [0.30109, 1.5247, 1.6757],
+    [0.55672, 0.4729, 2.4364],
+    [0.80762, 0.22906, 4.5673],
+    [1.0129, 0.2597, 6.0788],
+    [3.0426, 1.7932, 19.004],
+    [5.9056, 4.6623, 36.369],
+  ],
   Cr: [
     [0.29923, 1.0923, 2.6846],
     [0.5496, 2.8979, 4.2302],
@@ -31,10 +39,18 @@ const TABLE: Record<RakicMetal, [number, number, number][]> = {
     [2.9988, 3.5993, 9.1939],
     [10.005, 7.51, 32.848],
   ],
+  Cu: [
+    [0.30548, 1.3636, 1.6405],
+    [0.55477, 0.53052, 2.8106],
+    [0.80344, 0.24149, 4.9706],
+    [1.0075, 0.25557, 6.5372],
+    [3.0602, 1.6332, 20.6],
+    [12.398, 11.985, 79.048],
+  ],
 };
 
 test("Rakić LD: n and k match the refractiveindex.info tables", () => {
-  for (const metal of ["Ag", "Al", "Cr"] as const) {
+  for (const metal of ["Ag", "Al", "Au", "Cr", "Cu"] as const) {
     for (const [um, n, k] of TABLE[metal]) {
       const N = rakicIndex(metal, um * 1e-6);
       assert.ok(Math.abs(N.n / n - 1) < 5e-4, `${metal} ${um} µm: n ${N.n} vs ${n}`);

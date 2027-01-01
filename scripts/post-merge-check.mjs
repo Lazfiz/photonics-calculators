@@ -1,6 +1,6 @@
 // After a merge: wait for Vercel's status on the merge commit, check that each page's prerendered HTML holds its
 // default values, then load the pages in headless Chrome (ui-check). Prints a short summary; exit 1 on any failure.
-//   node scripts/post-merge-check.mjs <merge sha> polarization/wire-grid=23.9 polarization/glans-prism=5.61 laser-safety/nohd
+//   node scripts/post-merge-check.mjs <merge sha> polarization/wire-grid=28.8 polarization/glans-prism=5.61 laser-safety/nohd
 // Give pages without a leading slash, so Git Bash doesn't turn them into Windows paths. An argument without "=" is only
 // loaded. Repeat a page to check several values. BASE overrides the production URL.
 import { execFileSync } from "node:child_process";

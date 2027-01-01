@@ -114,6 +114,14 @@ const marcuvitz: Reference = {
   citation: "Marcuvitz N. (1951; IET reprint 1986). Waveguide Handbook, ch. 5 Four-terminal structures, pp. 217–335: inductive and capacitive strip gratings.",
   url: "https://doi.org/10.1049/PBEW021E_ch5",
 };
+const rakic1998: Reference = {
+  citation: "Rakić A. D., Djurišić A. B., Elazar J. M., Majewski M. L. (1998). Optical properties of metallic films for vertical-cavity optoelectronic devices. Appl. Opt. 37, 5271–5283.",
+  url: "https://doi.org/10.1364/AO.37.005271",
+};
+const moharam1995: Reference = {
+  citation: "Moharam M. G., Gaylord T. K., Grann E. B., Pommet D. A. (1995). Stable implementation of the rigorous coupled-wave analysis for surface-relief gratings. J. Opt. Soc. Am. A 12, 1068–1076.",
+  url: "https://doi.org/10.1364/JOSAA.12.001068",
+};
 const ulrich1967: Reference = {
   citation: "Ulrich R. (1967). Far-infrared properties of metallic mesh and its complementary structure. Infrared Phys. 7, 37–55.",
   url: "https://doi.org/10.1016/0020-0891(67)90028-0",
@@ -493,10 +501,10 @@ export const polarization: CalculatorEntry[] = [
   {
     slug: "wire-grid",
     title: "Wire Grid Polarizer Calculator",
-    description: "Wire-grid polarizers as a grating of metal strips finer than the wavelength: transmission for E across and along the strips, reflection, ohmic loss, extinction.",
-    lede: "Model wire-grid polarizers as a grating of metal strips much finer than the wavelength: transmission for E across and along the strips, reflection, ohmic loss and extinction ratio.",
+    description: "Wire-grid polarizers from the full field in the grating: transmission for E across and along the strips, reflection, absorption, extinction ratio.",
+    lede: "Work out a wire-grid polarizer from the full field in the grating: transmission for E across and along the metal strips, reflection, absorption and extinction ratio, with the strip height, the substrate and the metal.",
     tier: "textbook",
-    modelNote: "Quasi-static shunt sheet for p ≪ λ: Marcuvitz strip reactances (capacitive by Babinet), normal incidence, free-standing; loss from DC conductivity. Not modelled: strip height, and the substrate, which can lower the extinction ratio several times (gold strips on sapphire: doi 10.1039/d2na00679k).",
-    references: [marcuvitz, ulrich1967],
+    modelNote: "Maxwell's equations solved numerically for rectangular strips on a substrate at normal incidence; agrees with a separate coupled-wave program. Metal data: Rakić et al. (1998). Not modelled: tilt, rounded or rough strips, the back face of the substrate. Gold strips on sapphire at 3.5 µm (doi 10.1039/d2na00679k): extinction 90 measured, 32 here at the nominal strip size; 20 nm wider and higher strips would give 90.",
+    references: [rakic1998, moharam1995, marcuvitz, ulrich1967],
   },
 ];

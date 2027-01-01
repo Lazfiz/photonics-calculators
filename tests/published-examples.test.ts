@@ -1160,12 +1160,16 @@ test("sharpness at the Nyquist frequency: Ultramicroscopy 109, 1126 (2009), 63.7
   near(at(8.1 / 25), 49, 0.5, "%");
 });
 
-test("gold wire grid at 3.5 µm: Nanoscale Adv. (2023), 0.91 % of the blocked light and a ratio of 90; 0.90 % and 111 here (not counted as a comparison)", () => {
-  // doi 10.1039/d2na00679k. Strips 200 nm wide and 50 nm thick every 400 nm, on sapphire. The page has no substrate: the
-  // paper simulates 17 for the strips straight on sapphire and 158 with 650 nm of silica in between.
-  const r = run("/polarization/wire-grid", { wavelength: 3.5, wireSpacing: 0.4, stripWidth: 0.2, stripThickness: 0.05 });
-  near(100 * r.tPar, 0.896, 0.001, "%");
-  near(r.tPerp / r.tPar, 110.9, 0.1, "extinction ratio");
+test("gold wire grid on sapphire at 3.5 µm: Nanoscale Adv. 5, 633 (2023), a measured ratio of 90; 32 here at the nominal size (not counted)", () => {
+  // doi 10.1039/d2na00679k. Nominal strips 200 nm wide and 50 nm high every 400 nm; the real size isn't printed. Sapphire:
+  // ordinary index 1.6953. The ratio is that sensitive to the strips: 20 nm wider and 20 nm higher gives the measured 90.
+  const grid = { metal: "Au", wavelength: 3.5, wireSpacing: 0.4, stripWidth: 0.2, stripThickness: 0.05 };
+  const at = (inputs: Record<string, number>) => { const r = run("/polarization/wire-grid", { ...grid, ...inputs }); return r.tPerp / r.tPar; };
+  near(at({ substrateIndex: 1.6953 }), 31.6, 0.1, "sapphire, nominal strips");
+  near(at({ substrateIndex: 1.6953, stripWidth: 0.22, stripThickness: 0.07 }), 90.1, 0.3, "strips 20 nm wider and higher");
+  // The paper's own simulation is for gallium antimonide, n = 3.7: 17 at 3.5 µm and 29 at 4.5 µm, with about 65 % passed.
+  near(at({ substrateIndex: 3.7 }), 11.5, 0.1, "gallium antimonide, 3.5 µm");
+  near(at({ substrateIndex: 3.7, wavelength: 4.5 }), 18.3, 0.1, "gallium antimonide, 4.5 µm");
 });
 
 test("calcite beam displacer: Sci. Rep. 4, 4825 (2014), 3 mm in 28.165 mm at 800 nm; 2.99 mm here", () => {

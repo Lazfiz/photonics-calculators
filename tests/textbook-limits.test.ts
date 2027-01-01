@@ -174,7 +174,7 @@ test("Fresnel, wire grid and film on a substrate: R + T + A = 1", () => {
     assert.ok(close(Rs + Ts, 1) && close(Rp + Tp, 1), `${thetaIDeg}°`);
   }
   const w = run("/polarization/wire-grid", {}).outputs as Record<string, number>;
-  assert.ok(close(w.tPar + w.rPar + w.aPar, 1) && close(w.tPerp + w.rPerp, 1));
+  assert.ok(close(w.tPar + w.rPar + w.aPar, 1) && close(w.tPerp + w.rPerp + w.aPerp, 1));
   const f = run("/thin-film/spectrophotometry", { kFilm: 0.2, thickness: 300 }).outputs as Record<string, number>;
   assert.ok(close(f.R + f.T + f.A, 1) && f.A > 0);
   assert.ok(close(run("/thin-film/hard-coating", { nSub: 1.7 }).outputs.bare as number, 100 * fresnel(1, 1.7)));
