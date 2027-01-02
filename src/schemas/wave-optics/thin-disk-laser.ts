@@ -9,7 +9,9 @@ const SOURCE =
   "P_th = F h c N d β A/(λ_p τ η_abs), slope η_abs (λ_p/λ) T/δ); Giesen A. et al. (1994). Scalable concept for " +
   "diode-pumped high-power solid-state lasers. Appl. Phys. B 58, 365–372, doi:10.1007/BF01081875 (thin-disk geometry, ΔT = η_h I_abs d/(2κ)); " +
   "Jo H. et al. (2026). Residual pump diagnostics of lasing-state absorption in multipass pumped Yb:YAG thin-disk lasers. arXiv:2606.21798 " +
-  "(pump passes with mirror loss, Eq. 6; amplified spontaneous emission F, Eq. 9; pump mirrors 99.9 %, Table B1)";
+  "(pump passes with mirror loss, Eq. 6; amplified spontaneous emission F, Eq. 9; pump mirrors 99.9 %, Table B1); " +
+  "Deppe B. et al. (2015). High-intracavity-power thin-disk laser for the alignment of molecules. arXiv:1508.03489 (slope with the " +
+  "overlap of pump and laser beam, Eq. 2)";
 
 export default defineSchema({
   href: "/wave-optics/thin-disk-laser",
@@ -25,6 +27,7 @@ export default defineSchema({
     { key: "pump", label: "Incident pump power", unit: "W", toSI: 1, siUnit: "W", default: 200, min: 0, max: 1e6 },
     { key: "R_oc", label: "Output coupler reflectance", unit: "", toSI: 1, siUnit: "", default: 0.97, min: 0.01, max: 0.9999 },
     { key: "loss", label: "Other loss per round trip", unit: "%", toSI: 0.01, siUnit: "", default: 1, min: 0, max: 50 },
+    { key: "overlap", label: "Share of the pump light the laser beam collects (100 = all of it)", unit: "%", toSI: 0.01, siUnit: "", default: 100, min: 1, max: 100 },
     { key: "wavelength", label: "Laser wavelength λ", unit: "nm", toSI: 1e-9, siUnit: "m", default: 1030, min: 300, max: 5000 },
     { key: "pumpWavelength", label: "Pump wavelength λ_p", unit: "nm", toSI: 1e-9, siUnit: "m", default: 940, min: 200, max: 5000 },
     { key: "sigmaE", label: "Emission cross-section σ_e at λ", unit: "1e-20 cm²", toSI: 1e-24, siUnit: "m²", default: 2.4, min: 1e-4, max: 1e4 },
@@ -55,7 +58,7 @@ export default defineSchema({
     const op = thinDiskLaser({
       ...pumpOptics,
       thickness: p.diskThickness, spotDiameter: p.pumpSpotDiameter, doping: p.Yb_concentration, pumpPasses: p.numPasses,
-      laserPasses: p.laserPasses, pump: p.pump, R_oc: p.R_oc, otherLoss: p.loss, lambda: p.wavelength, lambdaP: p.pumpWavelength,
+      laserPasses: p.laserPasses, pump: p.pump, R_oc: p.R_oc, otherLoss: p.loss, overlap: p.overlap, lambda: p.wavelength, lambdaP: p.pumpWavelength,
       sigmaE: p.sigmaE, sigmaA: p.sigmaA, sigmaAP: p.sigmaAP, sigmaEP: p.sigmaEP, tau: p.tau, heatFraction: p.heatFraction, kappa: p.kappa,
     });
     const warnings: string[] = [];

@@ -12,7 +12,7 @@ export default defineExample({
     return [
       `One pass through 0.2 mm absorbs little, but 24 passes take up ${c.output("pumpAbsorbed")} of the pump light.`,
       `The threshold is ${c.output("thresholdPump")}. It is high because Yb:YAG absorbs its own laser light until ${c.output("transparencyInversion")} of the ions are excited. Light emitted along the disk is amplified across the pump spot and raises the threshold ${c.output("aseFactor")} times.`,
-      `The output is ${c.output("outputPower")}, with a slope of ${c.output("slopeEfficiency")}.`,
+      `The output is ${c.output("outputPower")}, with a slope of ${c.output("slopeEfficiency")}, if the laser beam collects all of the pump light. Real disks give less.`,
       `The front of the disk is ${c.output("temperatureRise")} warmer than its cooled back. The heat flows along the beam, so the lens it makes is weak. For more power the pump spot is made larger at the same intensity, and this rise stays the same, but more light is then lost along the disk.`,
     ];
   },
