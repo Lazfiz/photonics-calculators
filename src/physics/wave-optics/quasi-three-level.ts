@@ -6,7 +6,7 @@
  * temperature, mean-field gain (small round-trip loss), amplified spontaneous emission as one effective path. T. Y. Fan, R. L. Byer, IEEE
  * J. Quantum Electron. 23, 605 (1987), doi 10.1109/JQE.1987.1073371; T. Taira, W. M. Tulloch, R. L. Byer, Appl. Opt.
  * 36, 1867 (1997), doi 10.1364/AO.36.001867; A. Giesen et al., Appl. Phys. B 58, 365 (1994), doi 10.1007/BF01081875.
- * Spontaneous emission and pump mirrors: H. Jo et al., arXiv:2606.21798 (2026), Eqs. 4, 6 and 9.
+ * Share η_o of the pump light: B. Deppe et al., arXiv:1508.03489 (2015), Eq. 2. Spontaneous emission and pump mirrors: H. Jo et al., arXiv:2606.21798 (2026), Eqs. 4, 6 and 9.
  *
  *   β = N₂/N                         excited fraction
  *   m d N(β σ_e − (1 − β) σ_a) = δ   threshold, m laser passes through the disk of thickness d per round trip
@@ -14,7 +14,7 @@
  *   η_abs = (1 − t)(1 − (tR)^M)/(1 − tR)   after M pump passes with pump mirrors of reflectivity R; (tR)^M is left over
  *   F = 1 + gL e^x (I₀(x) − I₁(x))   amplified spontaneous emission, x = gL/2, L = pump radius, g = N(β σ_e − (1 − β) σ_a)
  *   P_th = F h c N d β_th A/(λ_p τ η_abs)
- *   dP_out/dP_p = η_abs (λ_p/λ) T_ln/δ,   T_ln = −ln R_oc
+ *   dP_out/dP_p = η_o η_abs (λ_p/λ) T_ln/δ,   T_ln = −ln R_oc, η_o = share of the pump light the laser beam collects
  *   ΔT = η_h η_abs P_p d/(2κA)       front-to-back rise, uniform heating, back face cooled
  */
 import { c, h } from "../constants";
@@ -112,6 +112,8 @@ export interface ThinDiskInputs {
   /** Output-coupler reflectance (the disk is the rear mirror) and other loss per round trip as a fraction of power. */
   R_oc: number;
   otherLoss: number;
+  /** Share of the pump light that the laser beam collects, 0 to 1 (1: the beam uses the whole pumped area). Scales the slope only. */
+  overlap: number;
   /** Laser and pump wavelength, m. */
   lambda: number;
   lambdaP: number;
@@ -154,7 +156,7 @@ export function thinDiskLaser(p: ThinDiskInputs) {
   const ase = beta <= 1 ? aseFactor(gainCoefficient(N, beta, p.sigmaE, p.sigmaA), p.spotDiameter / 2) : NaN;
   const threshold = ase * quasiThreeLevelThreshold(N, p.thickness, beta, area, p.lambdaP, p.tau, etaAbs);
   const pTh = Number.isFinite(threshold) ? threshold : NaN;
-  const slope = quasiThreeLevelSlope(etaAbs, p.lambdaP, p.lambda, p.R_oc, delta);
+  const slope = p.overlap * quasiThreeLevelSlope(etaAbs, p.lambdaP, p.lambda, p.R_oc, delta);
   const pOut = Number.isFinite(pTh) ? Math.max(0, slope * (p.pump - pTh)) : NaN;
   const absorbedIntensity = (etaAbs * p.pump) / area;
   const dT = diskTemperatureRise(absorbedIntensity, p.heatFraction, p.thickness, p.kappa);
