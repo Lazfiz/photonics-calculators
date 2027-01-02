@@ -11114,11 +11114,24 @@ function differenceOf(c2) {
   if (off === null) return null;
   return c2.unit === "%" ? { by: c2.ours - c2.measured, in: "points" } : { by: off, in: "%" };
 }
+function offRange(c2) {
+  const off = offBy(c2);
+  if (off === null || !c2.shift) return null;
+  const all = [c2.shift.radius, c2.shift.thickness ?? [0, 0]];
+  const end = (sign) => sign * Math.hypot(...all.map((pair2) => Math.max(0, ...pair2.map((v) => sign * v))));
+  const at = (shift) => 100 * ((1 + off / 100) * (1 + shift / 100) - 1);
+  return [at(end(-1)), at(end(1))];
+}
+function withinSizes(c2) {
+  const range = offRange(c2);
+  return range !== null && range[0] <= 0 && range[1] >= 0;
+}
 function wavelengthSummary(experiments) {
-  const off = experiments.flatMap((e) => e.comparisons.filter((c2) => c2.group !== void 0).map((c2) => Math.abs(offBy(c2)))).sort((a, b) => a - b);
-  if (!off.length) return null;
+  const all = experiments.flatMap((e) => e.comparisons.filter((c2) => c2.group !== void 0));
+  if (!all.length) return null;
+  const off = all.map((c2) => Math.abs(offBy(c2))).sort((a, b) => a - b);
   const mid = off.length / 2;
-  return { count: off.length, median: off.length % 2 ? off[Math.floor(mid)] : (off[mid - 1] + off[mid]) / 2, worst: off[off.length - 1] };
+  return { count: off.length, median: off.length % 2 ? off[Math.floor(mid)] : (off[mid - 1] + off[mid]) / 2, worst: off[off.length - 1], within: all.filter(withinSizes).length };
 }
 function openedExperiment(o, presets2, from = DEFAULT_STATE) {
   return presetState(o.preset ? presets2.find((p) => p.id === o.preset) : { screen: o.screen, state: o.state }, from);
@@ -11396,7 +11409,8 @@ function wasmKernelFromBytes(bytes) {
 
 // ../../data/measured/experiments.json
 var experiments_default = {
-  _note: "Measured numbers and this program's for the same crystals (SPEC \xA73.21). Every 'ours' is for the sizes and indices the source gives, or those its note names; nothing is adjusted to fit, and 'why' says what could explain a difference. Tests compute every 'ours', some with fewer waves, except those of the silicon cavity, which take too long. A wavelength is in the chart if it has a group; 'a/\u03BB' counts as one. 'ours' and 'measured' may be ranges.",
+  _note: "Measured numbers and this program's for the same crystals (SPEC \xA73.21). Every 'ours' is for the sizes and indices the source gives, or those its note names; nothing is adjusted to fit, and 'why' says what could explain a difference. Tests compute every 'ours', some with fewer waves, except those of the silicon cavity, which take too long. A wavelength is in the chart if it has a group; 'a/\u03BB' counts as one. 'ours' and 'measured' may be ranges. 'shift' is how far our wavelength moves, in per cent, when the radius or the thickness is smaller and when it is larger by 'size_error_percent'. That size is our assumption for what is usual in making such crystals, not the sources' (SPEC \xA73.21). Pores that would overlap are taken where they touch.",
+  size_error_percent: 3,
   experiments: [
     {
       id: "pores",
@@ -11411,58 +11425,58 @@ var experiments_default = {
         { label: "Gap map", preset: "measured-silicon-pores" }
       ],
       comparisons: [
-        { group: "thick", what: "r = 0.360a, TE lower edge", unit: "a/\u03BB", measured: 0.22, ours: 0.2271 },
-        { group: "thick", what: "r = 0.360a, TE upper edge", unit: "a/\u03BB", measured: 0.341, ours: 0.3462 },
-        { group: "thick", what: "r = 0.368a, TE lower edge", unit: "a/\u03BB", measured: 0.229, ours: 0.2306 },
-        { group: "thick", what: "r = 0.368a, TE upper edge", unit: "a/\u03BB", measured: 0.356, ours: 0.3576 },
-        { group: "thick", what: "r = 0.376a, TE lower edge", unit: "a/\u03BB", measured: 0.239, ours: 0.2344 },
-        { group: "thick", what: "r = 0.376a, TE upper edge", unit: "a/\u03BB", measured: 0.375, ours: 0.3696 },
-        { group: "thick", what: "r = 0.384a, TE lower edge", unit: "a/\u03BB", measured: 0.246, ours: 0.2386 },
-        { group: "thick", what: "r = 0.384a, TE upper edge", unit: "a/\u03BB", measured: 0.397, ours: 0.3822 },
-        { group: "thick", what: "r = 0.392a, TE lower edge", unit: "a/\u03BB", measured: 0.246, ours: 0.2433 },
-        { group: "thick", what: "r = 0.392a, TE upper edge", unit: "a/\u03BB", measured: 0.409, ours: 0.3952 },
-        { group: "thick", what: "r = 0.400a, TE lower edge", unit: "a/\u03BB", measured: 0.26, ours: 0.2485 },
-        { group: "thick", what: "r = 0.400a, TE upper edge", unit: "a/\u03BB", measured: 0.417, ours: 0.4087 },
-        { group: "thick", what: "r = 0.408a, TE lower edge", unit: "a/\u03BB", measured: 0.252, ours: 0.2544 },
-        { group: "thick", what: "r = 0.408a, TE upper edge", unit: "a/\u03BB", measured: 0.427, ours: 0.4224 },
-        { group: "thick", what: "r = 0.416a, TE lower edge", unit: "a/\u03BB", measured: 0.253, ours: 0.261 },
-        { group: "thick", what: "r = 0.416a, TE upper edge", unit: "a/\u03BB", measured: 0.434, ours: 0.4364 },
-        { group: "thick", what: "r = 0.424a, TE lower edge", unit: "a/\u03BB", measured: 0.265, ours: 0.2686 },
-        { group: "thick", what: "r = 0.424a, TE upper edge", unit: "a/\u03BB", measured: 0.449, ours: 0.4503 },
-        { group: "thick", what: "r = 0.424a, TM lower edge", unit: "a/\u03BB", measured: 0.38, ours: 0.3791 },
-        { group: "thick", what: "r = 0.424a, TM upper edge", unit: "a/\u03BB", measured: 0.391, ours: 0.3941 },
-        { group: "thick", what: "r = 0.432a, TE lower edge", unit: "a/\u03BB", measured: 0.269, ours: 0.2771 },
-        { group: "thick", what: "r = 0.432a, TE upper edge", unit: "a/\u03BB", measured: 0.46, ours: 0.4642 },
-        { group: "thick", what: "r = 0.432a, TM lower edge", unit: "a/\u03BB", measured: 0.382, ours: 0.3853 },
-        { group: "thick", what: "r = 0.432a, TM upper edge", unit: "a/\u03BB", measured: 0.403, ours: 0.4072 },
-        { group: "thick", what: "r = 0.440a, TE lower edge", unit: "a/\u03BB", measured: 0.272, ours: 0.287 },
-        { group: "thick", what: "r = 0.440a, TE upper edge", unit: "a/\u03BB", measured: 0.476, ours: 0.4777 },
-        { group: "thick", what: "r = 0.440a, TM lower edge", unit: "a/\u03BB", measured: 0.394, ours: 0.3925 },
-        { group: "thick", what: "r = 0.440a, TM upper edge", unit: "a/\u03BB", measured: 0.41, ours: 0.422 },
-        { group: "thin", what: "r = 0.448a, TE lower edge", unit: "a/\u03BB", measured: 0.28, ours: 0.2986 },
-        { group: "thin", what: "r = 0.448a, TE upper edge", unit: "a/\u03BB", measured: 0.487, ours: 0.4906 },
-        { group: "thin", what: "r = 0.448a, TM lower edge", unit: "a/\u03BB", measured: 0.405, ours: 0.4008 },
-        { group: "thin", what: "r = 0.448a, TM upper edge", unit: "a/\u03BB", measured: 0.427, ours: 0.4387 },
-        { group: "thin", what: "r = 0.456a, TE lower edge", unit: "a/\u03BB", measured: 0.289, ours: 0.3124 },
-        { group: "thin", what: "r = 0.456a, TE upper edge", unit: "a/\u03BB", measured: 0.492, ours: 0.5029 },
-        { group: "thin", what: "r = 0.456a, TM lower edge", unit: "a/\u03BB", measured: 0.427, ours: 0.4105 },
-        { group: "thin", what: "r = 0.456a, TM upper edge", unit: "a/\u03BB", measured: 0.488, ours: 0.458 },
-        { group: "thin", what: "r = 0.464a, TE lower edge", unit: "a/\u03BB", measured: 0.292, ours: 0.3292 },
-        { group: "thin", what: "r = 0.464a, TE upper edge", unit: "a/\u03BB", measured: 0.503, ours: 0.5141 },
-        { group: "thin", what: "r = 0.464a, TM lower edge", unit: "a/\u03BB", measured: 0.415, ours: 0.4219 },
-        { group: "thin", what: "r = 0.464a, TM upper edge", unit: "a/\u03BB", measured: 0.518, ours: 0.4803 },
-        { group: "thin", what: "r = 0.472a, TE lower edge", unit: "a/\u03BB", measured: 0.323, ours: 0.3503 },
-        { group: "thin", what: "r = 0.472a, TE upper edge", unit: "a/\u03BB", measured: 0.508, ours: 0.5243 },
-        { group: "thin", what: "r = 0.472a, TM lower edge", unit: "a/\u03BB", measured: 0.447, ours: 0.4355 },
-        { group: "thin", what: "r = 0.472a, TM upper edge", unit: "a/\u03BB", measured: 0.53, ours: 0.5063 },
-        { group: "thin", what: "r = 0.480a, TE lower edge", unit: "a/\u03BB", measured: 0.351, ours: 0.3779 },
-        { group: "thin", what: "r = 0.480a, TE upper edge", unit: "a/\u03BB", measured: 0.528, ours: 0.5332 },
-        { group: "thin", what: "r = 0.480a, TM lower edge", unit: "a/\u03BB", measured: 0.446, ours: 0.4518 },
-        { group: "thin", what: "r = 0.480a, TM upper edge", unit: "a/\u03BB", measured: 0.552, ours: 0.5364 },
-        { group: "thin", what: "r = 0.488a, TE lower edge", unit: "a/\u03BB", measured: 0.352, ours: 0.4159 },
-        { group: "thin", what: "r = 0.488a, TE upper edge", unit: "a/\u03BB", measured: 0.524, ours: 0.5411 },
-        { group: "thin", what: "r = 0.488a, TM lower edge", unit: "a/\u03BB", measured: 0.448, ours: 0.4715 },
-        { group: "thin", what: "r = 0.488a, TM upper edge", unit: "a/\u03BB", measured: 0.525, ours: 0.57 }
+        { group: "thick", what: "r = 0.360a, TE lower edge", unit: "a/\u03BB", measured: 0.22, ours: 0.2271, shift: { radius: [1.86, -2.04] } },
+        { group: "thick", what: "r = 0.360a, TE upper edge", unit: "a/\u03BB", measured: 0.341, ours: 0.3462, shift: { radius: [4.4, -4.31] } },
+        { group: "thick", what: "r = 0.368a, TE lower edge", unit: "a/\u03BB", measured: 0.229, ours: 0.2306, shift: { radius: [2.06, -2.27] } },
+        { group: "thick", what: "r = 0.368a, TE upper edge", unit: "a/\u03BB", measured: 0.356, ours: 0.3576, shift: { radius: [4.58, -4.46] } },
+        { group: "thick", what: "r = 0.376a, TE lower edge", unit: "a/\u03BB", measured: 0.239, ours: 0.2344, shift: { radius: [2.3, -2.53] } },
+        { group: "thick", what: "r = 0.376a, TE upper edge", unit: "a/\u03BB", measured: 0.375, ours: 0.3696, shift: { radius: [4.75, -4.6] } },
+        { group: "thick", what: "r = 0.384a, TE lower edge", unit: "a/\u03BB", measured: 0.246, ours: 0.2386, shift: { radius: [2.55, -2.82] } },
+        { group: "thick", what: "r = 0.384a, TE upper edge", unit: "a/\u03BB", measured: 0.397, ours: 0.3822, shift: { radius: [4.91, -4.71] } },
+        { group: "thick", what: "r = 0.392a, TE lower edge", unit: "a/\u03BB", measured: 0.246, ours: 0.2433, shift: { radius: [2.85, -3.16] } },
+        { group: "thick", what: "r = 0.392a, TE upper edge", unit: "a/\u03BB", measured: 0.409, ours: 0.3952, shift: { radius: [5.05, -4.79] } },
+        { group: "thick", what: "r = 0.400a, TE lower edge", unit: "a/\u03BB", measured: 0.26, ours: 0.2485, shift: { radius: [3.18, -3.53] } },
+        { group: "thick", what: "r = 0.400a, TE upper edge", unit: "a/\u03BB", measured: 0.417, ours: 0.4087, shift: { radius: [5.15, -4.83] } },
+        { group: "thick", what: "r = 0.408a, TE lower edge", unit: "a/\u03BB", measured: 0.252, ours: 0.2544, shift: { radius: [3.56, -3.96] } },
+        { group: "thick", what: "r = 0.408a, TE upper edge", unit: "a/\u03BB", measured: 0.427, ours: 0.4224, shift: { radius: [5.22, -4.81] } },
+        { group: "thick", what: "r = 0.416a, TE lower edge", unit: "a/\u03BB", measured: 0.253, ours: 0.261, shift: { radius: [3.99, -4.45] } },
+        { group: "thick", what: "r = 0.416a, TE upper edge", unit: "a/\u03BB", measured: 0.434, ours: 0.4364, shift: { radius: [5.23, -4.75] } },
+        { group: "thick", what: "r = 0.424a, TE lower edge", unit: "a/\u03BB", measured: 0.265, ours: 0.2686, shift: { radius: [4.48, -5.03] } },
+        { group: "thick", what: "r = 0.424a, TE upper edge", unit: "a/\u03BB", measured: 0.449, ours: 0.4503, shift: { radius: [5.19, -4.63] } },
+        { group: "thick", what: "r = 0.424a, TM lower edge", unit: "a/\u03BB", measured: 0.38, ours: 0.3791, shift: { radius: [2.23, -2.65] } },
+        { group: "thick", what: "r = 0.424a, TM upper edge", unit: "a/\u03BB", measured: 0.391, ours: 0.3941, shift: { radius: [4.84, -5.19] } },
+        { group: "thick", what: "r = 0.432a, TE lower edge", unit: "a/\u03BB", measured: 0.269, ours: 0.2771, shift: { radius: [5.06, -5.73] } },
+        { group: "thick", what: "r = 0.432a, TE upper edge", unit: "a/\u03BB", measured: 0.46, ours: 0.4642, shift: { radius: [5.09, -4.45] } },
+        { group: "thick", what: "r = 0.432a, TM lower edge", unit: "a/\u03BB", measured: 0.382, ours: 0.3853, shift: { radius: [2.57, -3.07] } },
+        { group: "thick", what: "r = 0.432a, TM upper edge", unit: "a/\u03BB", measured: 0.403, ours: 0.4072, shift: { radius: [5.31, -5.75] } },
+        { group: "thick", what: "r = 0.440a, TE lower edge", unit: "a/\u03BB", measured: 0.272, ours: 0.287, shift: { radius: [5.75, -6.59] } },
+        { group: "thick", what: "r = 0.440a, TE upper edge", unit: "a/\u03BB", measured: 0.476, ours: 0.4777, shift: { radius: [4.94, -4.21] } },
+        { group: "thick", what: "r = 0.440a, TM lower edge", unit: "a/\u03BB", measured: 0.394, ours: 0.3925, shift: { radius: [2.97, -3.55] } },
+        { group: "thick", what: "r = 0.440a, TM upper edge", unit: "a/\u03BB", measured: 0.41, ours: 0.422, shift: { radius: [5.87, -6.42] } },
+        { group: "thin", what: "r = 0.448a, TE lower edge", unit: "a/\u03BB", measured: 0.28, ours: 0.2986, shift: { radius: [6.59, -7.68] } },
+        { group: "thin", what: "r = 0.448a, TE upper edge", unit: "a/\u03BB", measured: 0.487, ours: 0.4906, shift: { radius: [4.72, -3.91] } },
+        { group: "thin", what: "r = 0.448a, TM lower edge", unit: "a/\u03BB", measured: 0.405, ours: 0.4008, shift: { radius: [3.44, -4.13] } },
+        { group: "thin", what: "r = 0.448a, TM upper edge", unit: "a/\u03BB", measured: 0.427, ours: 0.4387, shift: { radius: [6.55, -7.21] } },
+        { group: "thin", what: "r = 0.456a, TE lower edge", unit: "a/\u03BB", measured: 0.289, ours: 0.3124, shift: { radius: [7.65, -9.1] } },
+        { group: "thin", what: "r = 0.456a, TE upper edge", unit: "a/\u03BB", measured: 0.492, ours: 0.5029, shift: { radius: [4.44, -3.56] } },
+        { group: "thin", what: "r = 0.456a, TM lower edge", unit: "a/\u03BB", measured: 0.427, ours: 0.4105, shift: { radius: [3.99, -4.82] } },
+        { group: "thin", what: "r = 0.456a, TM upper edge", unit: "a/\u03BB", measured: 0.488, ours: 0.458, shift: { radius: [7.36, -8.11] } },
+        { group: "thin", what: "r = 0.464a, TE lower edge", unit: "a/\u03BB", measured: 0.292, ours: 0.3292, shift: { radius: [9.03, -11.01] } },
+        { group: "thin", what: "r = 0.464a, TE upper edge", unit: "a/\u03BB", measured: 0.503, ours: 0.5141, shift: { radius: [4.09, -3.18] } },
+        { group: "thin", what: "r = 0.464a, TM lower edge", unit: "a/\u03BB", measured: 0.415, ours: 0.4219, shift: { radius: [4.65, -5.65] } },
+        { group: "thin", what: "r = 0.464a, TM upper edge", unit: "a/\u03BB", measured: 0.518, ours: 0.4803, shift: { radius: [8.31, -9.06] } },
+        { group: "thin", what: "r = 0.472a, TE lower edge", unit: "a/\u03BB", measured: 0.323, ours: 0.3503, shift: { radius: [10.88, -13.69] } },
+        { group: "thin", what: "r = 0.472a, TE upper edge", unit: "a/\u03BB", measured: 0.508, ours: 0.5243, shift: { radius: [3.7, -2.8] } },
+        { group: "thin", what: "r = 0.472a, TM lower edge", unit: "a/\u03BB", measured: 0.447, ours: 0.4355, shift: { radius: [5.45, -6.66] } },
+        { group: "thin", what: "r = 0.472a, TM upper edge", unit: "a/\u03BB", measured: 0.53, ours: 0.5063, shift: { radius: [9.4, -9.91] } },
+        { group: "thin", what: "r = 0.480a, TE lower edge", unit: "a/\u03BB", measured: 0.351, ours: 0.3779, shift: { radius: [13.47, -17.79] } },
+        { group: "thin", what: "r = 0.480a, TE upper edge", unit: "a/\u03BB", measured: 0.528, ours: 0.5332, shift: { radius: [3.29, -2.46] } },
+        { group: "thin", what: "r = 0.480a, TM lower edge", unit: "a/\u03BB", measured: 0.446, ours: 0.4518, shift: { radius: [6.43, -7.9] } },
+        { group: "thin", what: "r = 0.480a, TM upper edge", unit: "a/\u03BB", measured: 0.552, ours: 0.5364, shift: { radius: [10.55, -10.29] } },
+        { group: "thin", what: "r = 0.488a, TE lower edge", unit: "a/\u03BB", measured: 0.352, ours: 0.4159, shift: { radius: [17.33, -19.66] } },
+        { group: "thin", what: "r = 0.488a, TE upper edge", unit: "a/\u03BB", measured: 0.524, ours: 0.5411, shift: { radius: [2.89, -1.86] } },
+        { group: "thin", what: "r = 0.488a, TM lower edge", unit: "a/\u03BB", measured: 0.448, ours: 0.4715, shift: { radius: [7.63, -7.58] } },
+        { group: "thin", what: "r = 0.488a, TM upper edge", unit: "a/\u03BB", measured: 0.525, ours: 0.57, shift: { radius: [11.51, -8.25] } }
       ]
     },
     {
@@ -11480,10 +11494,10 @@ var experiments_default = {
         { label: "a = 300 nm", screen: "bands", state: { structure: { lattice: "hex", radius: 0.25, epsIn: 1, epsOut: 4.0804 }, polarisation: "both", M: 7, latticeConstantNm: 300, sheet: { thickness: 0.8333, cladding: 2.1316 } } }
       ],
       comparisons: [
-        { group: "B", what: "a = 260 nm, TE gap, long end", unit: "nm", measured: 682, ours: 684 },
-        { group: "B", what: "a = 260 nm, TM gap, long end", unit: "nm", measured: 641, ours: 650 },
-        { group: "A", what: "a = 300 nm, TE gap, long end", unit: "nm", measured: 870, ours: 793 },
-        { group: "A", what: "a = 300 nm, TM gap, long end", unit: "nm", measured: 806, ours: 750 },
+        { group: "B", what: "a = 260 nm, TE gap, long end", unit: "nm", measured: 682, ours: 684, shift: { radius: [0.5, -0.54], thickness: [-0.29, 0.28] } },
+        { group: "B", what: "a = 260 nm, TM gap, long end", unit: "nm", measured: 641, ours: 650, shift: { radius: [0.46, -0.49], thickness: [-0.38, 0.36] } },
+        { group: "A", what: "a = 300 nm, TE gap, long end", unit: "nm", measured: 870, ours: 793, shift: { radius: [0.28, -0.3], thickness: [-0.32, 0.31] } },
+        { group: "A", what: "a = 300 nm, TM gap, long end", unit: "nm", measured: 806, ours: 750, shift: { radius: [0.3, -0.31], thickness: [-0.41, 0.39] } },
         { what: "a = 260 nm, TE gap, short end", unit: "nm", measured: 488, ours: 599 },
         { what: "a = 260 nm, TM gap, short end", unit: "nm", measured: 529, ours: 572 },
         { what: "a = 300 nm, TE gap, short end", unit: "nm", measured: 780, ours: 707 },
@@ -11505,8 +11519,8 @@ var experiments_default = {
         { label: "With holes only in the sheet", screen: "bands", state: { structure: { lattice: "hex", radius: 0.3, epsIn: 1, epsOut: 11.56 }, polarisation: "both", M: 7, latticeConstantNm: 430, sheet: { thickness: 0.5, below: 2.25 } } }
       ],
       comparisons: [
-        { group: "on", what: "Lower edge of the TE gap", unit: "a/\u03BB", measured: 0.25, ours: 0.268 },
-        { group: "on", what: "Upper edge of the TE gap", unit: "a/\u03BB", measured: 0.34, ours: 0.346 },
+        { group: "on", what: "Lower edge of the TE gap", unit: "a/\u03BB", measured: 0.25, ours: 0.268, shift: { radius: [0.76, -0.83], thickness: [-0.69, 0.67] } },
+        { group: "on", what: "Upper edge of the TE gap", unit: "a/\u03BB", measured: 0.34, ours: 0.346, shift: { radius: [2.55, -2.57], thickness: [-0.57, 0.55] } },
         { what: "TE gap, lower edge, with holes only in the sheet", unit: "a/\u03BB", measured: 0.25, ours: 0.268 },
         { what: "TE gap, upper edge, with holes only in the sheet", unit: "a/\u03BB", measured: 0.34, ours: 0.338 }
       ]
@@ -11524,7 +11538,7 @@ var experiments_default = {
         { label: "The rods", screen: "bands", state: { structure: { lattice: "square", radius: 0.285, epsIn: 11.56, epsOut: 1 }, polarisation: "both", M: 7, latticeConstantNm: 500, sheet: { thickness: 1, below: 2.25, etch: 1.6 } } }
       ],
       comparisons: [
-        { group: "rods", what: "TM gap of a straight beam, long end", unit: "nm", measured: 1482, ours: 1537 },
+        { group: "rods", what: "TM gap of a straight beam, long end", unit: "nm", measured: 1482, ours: 1537, shift: { radius: [-1, 1.02], thickness: [-0.97, 0.97] } },
         { what: "TM gap of a straight beam, short end", unit: "nm", measured: 1448, ours: 1408 },
         { what: "TM gap for light in every direction, long end", unit: "nm", measured: 1482, ours: 1364 }
       ]
@@ -11543,8 +11557,8 @@ var experiments_default = {
         { label: "The crystal", screen: "bands", state: { structure: { lattice: "hex", radius: 0.2368, epsIn: 2.085, epsOut: 12.11 }, polarisation: "both", M: 7, latticeConstantNm: 380, sheet: { thickness: 0.5263, cladding: 2.085 } } }
       ],
       comparisons: [
-        { group: "silicon", what: "TE gap of a straight beam, long end", unit: "nm", measured: 1540, ours: 1539 },
-        { group: "silicon", what: "TE gap of a straight beam, short end", unit: "nm", measured: 1445, ours: 1329 },
+        { group: "silicon", what: "TE gap of a straight beam, long end", unit: "nm", measured: 1540, ours: 1539, shift: { radius: [0.26, -0.29], thickness: [-0.66, 0.64] } },
+        { group: "silicon", what: "TE gap of a straight beam, short end", unit: "nm", measured: 1445, ours: 1329, shift: { radius: [1.03, -1.05], thickness: [-0.59, 0.57] } },
         { what: "TE gap for light in every direction, short end", unit: "nm", measured: 1445, ours: 1412 }
       ]
     },
@@ -11562,10 +11576,10 @@ var experiments_default = {
         { label: "W0.7", screen: "defect", state: { structure: { lattice: "hex", radius: 0.2931, epsIn: 1, epsOut: 6.4516 }, polarisation: "TE", M: 7, latticeConstantNm: 580, defect: { type: "guide", radius: 0, size: 7, pol: "TE", thickness: 0.5172, width: 0.7 } } }
       ],
       comparisons: [
-        { group: "w1", what: "W1, a = 560 nm, cut-off", unit: "nm", measured: 1560, ours: 1564 },
-        { group: "w1", what: "W1, a = 570 nm, cut-off", unit: "nm", measured: 1572, ours: 1593 },
-        { group: "w1", what: "W1, a = 580 nm, cut-off", unit: "nm", measured: 1584.5, ours: 1621 },
-        { group: "w07", what: "W0.7, a = 580 nm, cut-off", unit: "nm", measured: 1600, ours: 1703 },
+        { group: "w1", what: "W1, a = 560 nm, cut-off", unit: "nm", measured: 1560, ours: 1564, shift: { radius: [0.69, -0.71], thickness: [-0.64, 0.62] } },
+        { group: "w1", what: "W1, a = 570 nm, cut-off", unit: "nm", measured: 1572, ours: 1593, shift: { radius: [0.67, -0.68], thickness: [-0.65, 0.63] } },
+        { group: "w1", what: "W1, a = 580 nm, cut-off", unit: "nm", measured: 1584.5, ours: 1621, shift: { radius: [0.65, -0.66], thickness: [-0.66, 0.63] } },
+        { group: "w07", what: "W0.7, a = 580 nm, cut-off", unit: "nm", measured: 1600, ours: 1703, shift: { radius: [0.9, -0.93], thickness: [-0.66, 0.64] } },
         { what: "W0.7, group index 65 nm before the cut-off", unit: "", measured: 4.01, ours: 4 },
         { what: "W0.7, group index 55 nm before the cut-off", unit: "", measured: 4.22, ours: 4.2 },
         { what: "W0.7, group index 45 nm before the cut-off", unit: "", measured: 4.58, ours: 4.4 },
@@ -11587,9 +11601,9 @@ var experiments_default = {
         { label: "In air", screen: "defect", state: { structure: { lattice: "hex", radius: 0.2857, epsIn: 1, epsOut: 12.0409 }, polarisation: "TE", M: 7, latticeConstantNm: 420, defect: { type: "guide", radius: 0, size: 7, pol: "TE", thickness: 0.5, width: 0.98 } } }
       ],
       comparisons: [
-        { group: "glass", what: "first guide, in glass, cut-off", unit: "nm", measured: 1615, ours: 1599 },
-        { group: "glass", what: "second guide, in glass, cut-off", unit: "nm", measured: 1588.5, ours: 1599 },
-        { group: "air", what: "second guide, glass removed, cut-off", unit: "nm", measured: 1506, ours: 1550 }
+        { group: "glass", what: "first guide, in glass, cut-off", unit: "nm", measured: 1615, ours: 1599, shift: { radius: [0.63, -0.64], thickness: [-0.65, 0.63] } },
+        { group: "glass", what: "second guide, in glass, cut-off", unit: "nm", measured: 1588.5, ours: 1599, shift: { radius: [0.63, -0.64], thickness: [-0.65, 0.63] } },
+        { group: "air", what: "second guide, glass removed, cut-off", unit: "nm", measured: 1506, ours: 1550, shift: { radius: [0.65, -0.66], thickness: [-0.72, 0.69] } }
       ]
     },
     {
@@ -11604,7 +11618,7 @@ var experiments_default = {
       note: "Calculated once, in a block of 15 by 15 holes; the tests do not repeat it. There is nothing to open: the cavity screen takes three moved holes on each side, and this one has five.",
       open: [],
       comparisons: [
-        { group: "cavity", what: "wavelength, mean of 21", unit: "nm", measured: 1548.1, ours: 1545.5 },
+        { group: "cavity", what: "wavelength, mean of 21", unit: "nm", measured: 1548.1, ours: 1545.5, shift: { radius: [0.51, -0.5], thickness: [-0.69, 0.67] } },
         { what: "Q in millions, median of 21", unit: "", measured: 1.06, ours: 3.98 },
         { what: "Q in millions, the best", unit: "", measured: 1.96, ours: 3.98 }
       ]
@@ -11621,7 +11635,7 @@ var experiments_default = {
       note: "1035 nm is the number in the paper's text; in its figure the dip is at 1032 nm. There is nothing to open: the site takes sheets from a tenth of the distance between the holes, and this film is half of that.",
       open: [],
       comparisons: [
-        { group: "dip", what: "dip, light straight on", unit: "nm", measured: 1035, ours: 1059 }
+        { group: "dip", what: "dip, light straight on", unit: "nm", measured: 1035, ours: 1059, shift: { radius: [0.09, -0.09], thickness: [-0.4, 0.4] } }
       ]
     },
     {
@@ -14688,7 +14702,8 @@ var experimentSummary = (e) => ({
   citation: e.citation,
   doi: e.doi,
   comparisons: e.comparisons.length,
-  wavelengths: howFar([e])
+  wavelengths: howFar([e]),
+  differences_within_size_error: wavelengthSummary([e])?.within ?? null
 });
 var measurementsTool = {
   name: "list_measurements",
@@ -14705,6 +14720,11 @@ var measurementsTool = {
       return {
         wavelengths: howFar(EXPERIMENTS),
         note: "wavelengths: where a gap or a guided curve ends, a cavity's resonance and the dip of a film, the only numbers here that can be put together. All of this program's are for the sizes the sources give: a possible_explanation is not built into them. An experiment with null has none of them; its finding says how far off it is.",
+        size_error: {
+          percent: experiments_default.size_error_percent,
+          differences_within: wavelengthSummary(EXPERIMENTS).within,
+          note: "How many of the differences a radius and a thickness that are this far off could make up, each difference taken by itself. The size of the error is an assumption of this program, the same for every sample, not a figure of the sources. Errors in the period, in the refractive index and in reading the measurement are not included."
+        },
         experiments: EXPERIMENTS.map(experimentSummary)
       };
     }
@@ -14715,16 +14735,18 @@ var measurementsTool = {
       note: e.note ?? null,
       numbers: e.comparisons.map((c2) => {
         const d = differenceOf(c2);
+        const range = offRange(c2);
         return {
           what: c2.what,
           unit: c2.unit || null,
           measured: c2.measured,
           calculated: c2.ours,
           ...d?.in === "points" ? { difference_points: round(d.by, 1) } : { difference_percent: d && round(d.by, 1) },
-          counted: c2.group !== void 0
+          counted: c2.group !== void 0,
+          ...c2.shift && range ? { size_error: { radius_shifts_percent: c2.shift.radius, ...c2.shift.thickness ? { thickness_shifts_percent: c2.shift.thickness } : {}, difference_percent_range: range.map((v) => round(v, 1)), could_be_the_cause: withinSizes(c2) } } : {}
         };
       }),
-      reading: "difference: calculated minus measured, in per cent of the measured number, or in percentage points where that is itself in per cent; of a frequency a/\u03BB it is that of the wavelength, so negative means a shorter wavelength here; null where either is a range. counted: among the wavelengths of the summary. request: the call for the same crystal. A call computes light in every direction with this server's number of waves, so it can differ a little from a number here, and more from one for a straight beam (see note and what).",
+      reading: `difference: calculated minus measured, in per cent of the measured number, or in percentage points where that is itself in per cent; of a frequency a/\u03BB it is that of the wavelength, so negative means a shorter wavelength here; null where either is a range. counted: among the wavelengths of the summary. size_error: how far the calculated wavelength moves with the radius ${experiments_default.size_error_percent} % smaller and ${experiments_default.size_error_percent} % larger, and with such a thickness; where the difference could lie with both off; and whether that alone could be its cause. request: the call for the same crystal. A call computes light in every direction with this server's number of waves, so it can differ a little from a number here, and more from one for a straight beam (see note and what).`,
       crystals: e.open.map((o) => {
         const s = openedExperiment(o, presets());
         const request = requestOf(s, s.view);
