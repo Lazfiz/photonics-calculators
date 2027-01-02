@@ -216,12 +216,12 @@ test("thin disk: pump mirrors, measured leftover pump and amplified spontaneous 
   // The calculated leftover entered as a measured one changes nothing.
   const base = page({});
   assertRel(page({ leftoverPump: base.outputs.pumpLeft! }).outputs.outputPower!, base.outputs.outputPower!, 1e-9, "P_out");
-  // Collecting 80 % of the pump light takes a fifth off slope and output and leaves the threshold; the default is all of it.
-  const part = page({ overlap: 80 }).outputs;
-  assertRel(part.slopeEfficiency!, 0.8 * base.outputs.slopeEfficiency!, 1e-12, "slope at 80 %");
-  assertRel(part.outputPower!, 0.8 * base.outputs.outputPower!, 1e-12, "P_out at 80 %");
-  assert.equal(part.thresholdPump, base.outputs.thresholdPump);
-  assert.deepEqual(page({ overlap: 100 }).outputs, base.outputs);
+  // Collecting 80 % of the pump light, the default, takes a fifth off slope and output and leaves the threshold.
+  const all = page({ overlap: 100 }).outputs;
+  assertRel(base.outputs.slopeEfficiency!, 0.8 * all.slopeEfficiency!, 1e-12, "slope at 80 %");
+  assertRel(base.outputs.outputPower!, 0.8 * all.outputPower!, 1e-12, "P_out at 80 %");
+  assert.equal(base.outputs.thresholdPump, all.thresholdPump);
+  assert.deepEqual(page({ overlap: 80 }).outputs, base.outputs);
   // A leftover above what the mirrors alone would leave, 0.999^16 = 98.41 %, is refused with the reason.
   const tooMuch = page({ leftoverPump: 98.9 });
   assert.equal(tooMuch.outputs.outputPower, null);

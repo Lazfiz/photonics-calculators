@@ -27,7 +27,7 @@ export default defineSchema({
     { key: "pump", label: "Incident pump power", unit: "W", toSI: 1, siUnit: "W", default: 200, min: 0, max: 1e6 },
     { key: "R_oc", label: "Output coupler reflectance", unit: "", toSI: 1, siUnit: "", default: 0.97, min: 0.01, max: 0.9999 },
     { key: "loss", label: "Other loss per round trip", unit: "%", toSI: 0.01, siUnit: "", default: 1, min: 0, max: 50 },
-    { key: "overlap", label: "Share of the pump light the laser beam collects (100 = all of it)", unit: "%", toSI: 0.01, siUnit: "", default: 100, min: 1, max: 100 },
+    { key: "overlap", label: "Share of the pump light the laser beam collects (100 = all of it)", unit: "%", toSI: 0.01, siUnit: "", default: 80, min: 1, max: 100 },
     { key: "wavelength", label: "Laser wavelength λ", unit: "nm", toSI: 1e-9, siUnit: "m", default: 1030, min: 300, max: 5000 },
     { key: "pumpWavelength", label: "Pump wavelength λ_p", unit: "nm", toSI: 1e-9, siUnit: "m", default: 940, min: 200, max: 5000 },
     { key: "sigmaE", label: "Emission cross-section σ_e at λ", unit: "1e-20 cm²", toSI: 1e-24, siUnit: "m²", default: 2.4, min: 1e-4, max: 1e4 },
@@ -111,8 +111,8 @@ export default defineSchema({
       // β_tr = σ_a/(σ_a + σ_e) = 0.16/2.56 = 6.25 %, β_bleach = σ_ap/(σ_ap + σ_ep) = 0.76/0.98 = 77.55102 %;
       // α_p = N(σ_ap − β(σ_ap + σ_ep)), t = e^(−α_p d); adding up 16 passes that each absorb 1 − t and lose 0.1 % at the mirrors: η_abs = 94.444188 %, 5.091348 % left;
       // g = N(βσ_e − (1 − β)σ_a) = 1.0127/cm, gL = 0.1519 with L = 1.5 mm, F = 1 + gL e^x(I₀(x) − I₁(x)) = 1.157906 at x = gL/2;
-      // A = π(1.5 mm)², P_th = F h c N d β A/(λ_p τ η_abs) = 48.455649 W; slope = η_abs (λ_p/λ)(−ln R_oc)/δ = 64.807776 %;
-      // P_out = slope (200 W − P_th) = 98.212524 W; I_abs = η_abs P/A = 2.672224 kW/cm²; ΔT = η_h I_abs d/(2κ) = 36.902139 K.
+      // A = π(1.5 mm)², P_th = F h c N d β A/(λ_p τ η_abs) = 48.455649 W; slope = 0.8 η_abs (λ_p/λ)(−ln R_oc)/δ = 51.846221 %;
+      // P_out = slope (200 W − P_th) = 78.570019 W; I_abs = η_abs P/A = 2.672224 kW/cm²; ΔT = η_h I_abs d/(2κ) = 36.902139 K.
       source: SOURCE,
       basis: "computed",
       inputs: {},
@@ -120,7 +120,7 @@ export default defineSchema({
         thresholdInversion: 9.116673979436287, transparencyInversion: 6.25, bleachInversion: 77.55102040816327,
         pumpAbsorbed: 94.4441880092899, pumpLeft: 5.091348145703014, aseFactor: 1.157906233893525, roundTripLoss: 4.050954333821003,
         thresholdPump: 48.45564891641,
-        outputPower: 98.2125235313797, slopeEfficiency: 64.80777596071982, ionDensity: 13.8,
+        outputPower: 78.57001882510379, slopeEfficiency: 51.84622076857587, ionDensity: 13.8,
         absorbedIntensity: 2.6722238876406754, temperatureRise: 36.90213940075218,
       },
       tolerance: 1e-8,

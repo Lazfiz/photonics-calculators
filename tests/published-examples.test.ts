@@ -2160,7 +2160,7 @@ test("Yb:YAG thin-disk laser: measured by Beil et al. 2010, Opt. Express 18, 207
   let best = { error: Infinity, loss: 0, overlap: 0 };
   for (let i = 0; i <= 100; i++) {
     const loss = i * 0.004;
-    const full = series.map(([T]) => laser({ ...LuAG, diskThickness: 220, R_oc: 1 - T / 100, loss }).slopeEfficiency);
+    const full = series.map(([T]) => laser({ ...LuAG, diskThickness: 220, R_oc: 1 - T / 100, loss, overlap: 100 }).slopeEfficiency);
     const share = series.reduce((s, [, slope], j) => s + full[j] * slope, 0) / full.reduce((s, x) => s + x * x, 0);
     const error = series.reduce((s, [, slope], j) => s + (slope - share * full[j]) ** 2, 0);
     if (error < best.error) best = { error, loss, overlap: 100 * share };
@@ -2177,7 +2177,7 @@ test("Yb:YAG thin-disk laser: measured by Beil et al. 2010, Opt. Express 18, 207
   near(laser({ ...LuAG, diskThickness: 170, R_oc: 0.97, loss, overlap, pump: 40.4 }).outputPower, 25.2, 0.6, "Yb:LuAG 170 µm, output at 40.4 W");
   near(laser({ ...LuAG, diskThickness: 170, R_oc: 0.97, loss, overlap }).slopeEfficiency, 71, 1.6, "Yb:LuAG 170 µm, slope, %");
   // With all of the pump light collected the output would be a fifth too high.
-  near(laser({ ...YAG, loss, pump: 39.8 }).outputPower / 24.8, 1.2, 0.01, "without the share");
+  near(laser({ ...YAG, loss, overlap: 100, pump: 39.8 }).outputPower / 24.8, 1.2, 0.01, "all pump light collected");
   // The same share from the total efficiency of 71 % in Deppe et al. 2015, arXiv:1508.03489: 24 passes, more than 99 % absorbed, λ_p/λ about 0.9.
   near(0.71 / (0.9 * 0.99), 0.8, 0.005, "share in Deppe et al. 2015");
 });
@@ -2205,11 +2205,14 @@ test("Yb:YAG thin-disk laser, not counted: two disks of Jo et al. 2026, arXiv:26
     [215, 9.69, [[1.03, 4.65, 26.39], [1.32, 4.18, 39.54], [1.89, 3.37, 65.03], [2.46, 2.52, 94.63], [3.04, 2.23, 123.73], [3.61, 2.22, 152.53], [4.47, 2.43, 193.87]]],
   ];
   const excess = disks.map(([thickness, density, points]) => points.map(([intensity, leftover, measured]) => {
-    assert.ok(disk(thickness, density, intensity, leftover, 80).outputPower < measured, `${thickness} µm at ${intensity} kW/cm²: 80 % collected gives less`);
     return 100 * (disk(thickness, density, intensity, leftover).outputPower / measured - 1);
   }));
+  const collected80 = disks.map(([thickness, density, points]) => points.map(([intensity, leftover, measured]) =>
+    100 * (disk(thickness, density, intensity, leftover, 80).outputPower / measured - 1)));
   for (const x of excess[0]) near(x, 5.3, 2.8, "first disk, all pump light collected, % above the measurement");
   for (const x of excess[1]) near(x, 14, 5, "second disk, all pump light collected, % above the measurement");
+  for (const x of collected80[0]) near(x, -16, 2.2, "first disk, 80 % collected, % from the measurement");
+  for (const x of collected80[1]) near(x, -8.8, 3.9, "second disk, 80 % collected, % from the measurement");
 
   // The calculation in that paper, at 2, 3 and 5 kW/cm²: nearly the same output for both disks. It adds up the pump light after each
   // pass (Eq. 7), so the share x/(eˣ − 1) of the absorbed light is counted, x = α d. With that share here too, the two agree.

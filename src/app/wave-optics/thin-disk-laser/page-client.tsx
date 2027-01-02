@@ -25,7 +25,7 @@ export default function ThinDiskLaserPage() {
   const [pumpRaw, setPump] = useURLState("pump", 200); // W incident
   const [rOcRaw, setROc] = useURLState("R_oc", 0.97);
   const [lossRaw, setLoss] = useURLState("loss", 1); // % per round trip
-  const [overlapRaw, setOverlap] = useURLState("overlap", 100); // % of the pump light the laser beam collects
+  const [overlapRaw, setOverlap] = useURLState("overlap", 80); // % of the pump light the laser beam collects
   const [wavelengthRaw, setWavelength] = useURLState("wavelength", 1030); // nm
   const [pumpWavelengthRaw, setPumpWavelength] = useURLState("pumpWavelength", 940); // nm
   const [sigmaERaw, setSigmaE] = useURLState("sigmaE", 2.4); // 1e-20 cm² at λ; σ defaults: Chanteloup 2014 Table 1, 300 K
@@ -47,7 +47,7 @@ export default function ThinDiskLaserPage() {
   const pump = clamp(pumpRaw, 0, 1e6, 200);
   const R_oc = clamp(rOcRaw, 0.01, 0.9999, 0.97);
   const otherLoss = clamp(lossRaw, 0, 50, 1) / 100; // fraction of power per round trip
-  const overlap = clamp(overlapRaw, 1, 100, 100) / 100;
+  const overlap = clamp(overlapRaw, 1, 100, 80) / 100;
   const lambda = clamp(wavelengthRaw, 300, 5000, 1030) * 1e-9;
   const lambdaP = clamp(pumpWavelengthRaw, 200, 5000, 940) * 1e-9;
   const sigmaE = clamp(sigmaERaw, 1e-4, 1e4, 2.4) * 1e-24; // m²
@@ -157,7 +157,7 @@ export default function ThinDiskLaserPage() {
         <p>P_th = F h c N d β_th A/(λ_p τ η_abs); P_out = η_o η_abs(λ_p/λ)(−ln R_oc/δ)(P − P_th) for a top-hat pump.
           ΔT = η_h I_abs d/(2κ) for uniform heating with the back face cooled.</p>
         <p>η_o is the share of the pump light the laser beam collects. At 100 % the beam uses the whole pumped area, which gives the most power
-          the disk could reach. Real disks stay below that. Two experiments with 24 pump passes and a 1.2 mm spot give about 80 %: 82 % from the
+          the disk could reach. Real disks stay below that. Two experiments with 24 pump passes and a 1.2 mm spot give about 80 %, the default here: 82 % from the
           slopes of Beil et al. 2010 (Fig. 4b) with this model, and 80 % from the total efficiency of 71 % in Deppe et al. 2015. To find it and
           the loss for your laser, measure the slope with several output couplers and choose the two values that fit all of them.</p>
         <p>Defaults: cross sections at 300 K from Chanteloup et al. 2014, Table 1 (σ_a measured; σ_e from Fan 2007 and Brown 2005);
