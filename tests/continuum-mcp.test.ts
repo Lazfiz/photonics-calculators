@@ -442,6 +442,63 @@ test("Continuum MCP: the gallium phosphide crystal has its papers' values, check
   assert.deepEqual([slab.unverified_parameters, slab.assumed_parameters], [0, 9]);
 });
 
+test("Continuum MCP: a crystal run warns when its beam would collapse inside the crystal, at the distance the formula gives", async () => {
+  const { request } = (await call("get_preset", { id: "op-gap-supercontinuum" })).structuredContent as unknown as {
+    request: { fibre: { length_m: number; slab: { spot_radius_m: number } }; pulse: { wavelength_m: number; fwhm_s: number; energy_J: number } };
+  };
+  const crystal = (await call("get_fibre", { id: "gallium-phosphide", wavelength_m: request.pulse.wavelength_m })).structuredContent as { n2_m2_per_W: number; n_at_pump: number };
+  // Marburger, Prog. Quantum Electron. 4, 35 (1975): P_cr = 3.77 λ²/(8π n n2) for a Gaussian beam, and the collapse distance
+  const l = request.pulse.wavelength_m, n = crystal.n_at_pump;
+  const ratio = (peak: number) => peak / ((3.77 * l * l) / (8 * Math.PI * n * crystal.n2_m2_per_W));
+  const peak = (0.8813736 * request.pulse.energy_J) / request.pulse.fwhm_s; // sech²
+  const distance_mm = (1e3 * 0.367 * Math.PI * n * request.fibre.slab.spot_radius_m ** 2) / l / Math.sqrt((Math.sqrt(ratio(peak)) - 0.852) ** 2 - 0.0219);
+  const warning = async (energy_J: number) =>
+    ((await call("analyse_scales", { request: { ...request, pulse: { ...request.pulse, energy_J } } })).structuredContent.scales as { high_power_warning?: string }).high_power_warning;
+  const said = (await warning(request.pulse.energy_J)) ?? "";
+  assert.ok(Math.abs(Number(/after about ([\d.]+) mm/.exec(said)?.[1]) / distance_mm - 1) < 0.02, `${said} (formula: ${distance_mm} mm)`);
+  assert.equal(await warning(request.pulse.energy_J / 100), undefined); // the beam survives a hundredth of the energy
+});
+
+test("Continuum MCP: a fibre of the user's own carries a soliton as its closed form says, with one strength or a table of them", async () => {
+  // β2 = −20 ps²/km at every wavelength, as D = −2πc β2/λ²; γ = 2 /(W·m); a 1 ps pulse at the N = 1 power |β2|/(γ T0²)
+  const beta2 = -20e-27, gamma = 2, fwhm_s = 1e-12, t0 = fwhm_s / 1.762747, power = -beta2 / (gamma * t0 * t0);
+  const nm = Array.from({ length: 41 }, (_, i) => 1350 + 10 * i);
+  const own = { name: "test chip", loss_dB_per_m: 0, wavelength_nm: nm, d_ps_per_nm_km: nm.map((l) => (-2 * Math.PI * 299792458 * beta2 * 1e6) / (l * 1e-9) ** 2) };
+  const request = (strength: Record<string, unknown>) => ({
+    fibre: { id: "own", length_m: (5 * t0 * t0) / -beta2, own: { ...own, ...strength } },
+    pulse: { shape: "sech", wavelength_m: 1.55e-6, fwhm_s, peak_power_W: power },
+    numerics: { preset: "standard", save_planes: 5 },
+  });
+  type Run = { metrics: { highest_peak_power_W: number; energy_out_over_in: number }; trust: { checks: { id: string }[] }; output_hash: string };
+  const run = async (strength: Record<string, unknown>) => {
+    const r = await call("run_simulation", { request: request(strength) });
+    assert.notEqual(r.isError, true, r.content[0].text);
+    return r.structuredContent as unknown as Run;
+  };
+  const analysed = await call("analyse_scales", { request: request({ gamma_per_W_m: gamma }) });
+  assert.notEqual(analysed.isError, true, analysed.content[0].text);
+  const scales = analysed.structuredContent.scales as { N: number; L_NL_m: number };
+  assert.ok(Math.abs(scales.N - 1) < 1e-3, `N = ${scales.N}`);
+  assert.ok(Math.abs(scales.L_NL_m * gamma * power - 1) < 1e-4, `L_NL ${scales.L_NL_m} m, 1/γP ${1 / (gamma * power)} m`);
+  const one = await run({ gamma_per_W_m: gamma });
+  assert.ok(Math.abs(one.metrics.highest_peak_power_W / power - 1) < 0.01, `a soliton keeps its ${power} W: ${one.metrics.highest_peak_power_W}`);
+  // γ ∝ 1/λ is what one value of γ already means (a constant n2 and area), so a table of it changes nothing
+  const at = [1350, 1550, 1750], table = (f: (l: number) => number) => ({ gamma_table: { wavelength_nm: at, gamma_per_W_m: at.map(f) } });
+  const same = await run(table((l) => (gamma * 1550) / l));
+  assert.ok(Math.abs(same.metrics.highest_peak_power_W / one.metrics.highest_peak_power_W - 1) < 1e-5);
+  // a strength that falls faster changes the run, and the trust report then covers the table's range
+  const steep = await run(table((l) => gamma * (1550 / l) ** 6));
+  assert.notEqual(steep.output_hash, same.output_hash);
+  assert.ok(steep.trust.checks.some((c) => c.id === "strength-range") && !one.trust.checks.some((c) => c.id === "strength-range"));
+  // what cannot be run is refused with its reason
+  const refused = async (strength: Record<string, unknown>, reason: RegExp) => {
+    const r = await call("run_simulation", { request: request(strength) });
+    assert.ok(r.isError && reason.test(r.content[0].text), r.content[0].text);
+  };
+  await refused({}, /gamma/);
+  await refused({ gamma_table: { wavelength_nm: [1600, 1700], gamma_per_W_m: [2, 1.8] } }, /1550|pump/);
+});
+
 test("Continuum MCP: when the solver's file does not load the tools say so and compute nothing, and the next call tries again", async () => {
   // A slower kernel used to take its place without a word (CONTRIBUTING.md, "No fallbacks").
   const dir = mkdtempSync(join(tmpdir(), "continuum-mcp-")), wasm = "continuum_kernel_bg.wasm";
