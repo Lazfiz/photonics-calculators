@@ -53,7 +53,7 @@ var as2s3_default = {
   n2_m2_per_W: 3e-18,
   raman: { fR: 0.1, tau1_fs: 15.2, tau2_fs: 230.5 },
   sources: [
-    { citation: "W. S. Rodney, I. H. Malitson and T. A. King, J. Opt. Soc. Am. 48, 633 (1958)", doi: "10.1364/JOSA.48.000633", what_it_supports: "Sellmeier formula, 0.57 to 11.8 \xB5m (as transcribed in photonics-calculators sellmeier-data.ts, with this DOI)", verified: false, checked_on: null },
+    { citation: "W. S. Rodney, I. H. Malitson and T. A. King, J. Opt. Soc. Am. 48, 633 (1958)", doi: "10.1364/JOSA.48.000633", what_it_supports: "Sellmeier formula at 25 \xB0C: all ten constants (Table I, p. 634). The 26 measured points run from 0.57 to 11.8 \xB5m, and the formula is within 2.6e-4 of each", verified: true, checked_on: "2027-01-01" },
     { citation: "SPEC \xA74.5 (no citation given there; marked verify)", what_it_supports: "n2 \u2248 3e-18 m\xB2/W; Raman fR \u2248 0.1, \u03C41 = 15.2 fs, \u03C42 = 230.5 fs", verified: false, checked_on: null },
     { citation: "Continuum source check, docs/source-check-constants.md, rows 7 and 8", what_it_supports: "n2 and the Raman values: printed in papers that take them from elsewhere; n2 ranges from 1.5e-18 to about 6e-18 m\xB2/W between papers", verified: false, checked_on: null }
   ]
@@ -70,7 +70,8 @@ var as40se60_default = {
   sources: [
     { citation: "H. G. Dantanarayana et al., Opt. Mater. Express 4, 1444 (2014)", doi: "10.1364/OME.4.001444", what_it_supports: "the index: Eq. (4) and Table 1, Sellmeier II (1,1), within 0.1 % over the glass's transparent window, about 0.7 to 30 \xB5m (section 4.1)", verified: true, checked_on: "2026-12-27" },
     { citation: "SPEC \xA74.5; docs/as2se3-and-hnlf-2026-12-27.md", what_it_supports: "n2 = 1.1e-17 m\xB2/W, the top of the range measured near 1.5 \xB5m, known to a factor of about two", verified: false, checked_on: null },
-    { citation: "B. Ung and M. Skorobogatiy, Opt. Express 18, 8647 (2010)", doi: "10.1364/OE.18.008647", what_it_supports: "Raman \u03C41 = 23.1 fs, \u03C42 = 195 fs; fR = 0.1, which they quote from Hu et al. (2008), not opened (their own is 0.115)", verified: false, checked_on: null }
+    { citation: "B. Ung and M. Skorobogatiy, Opt. Express 18, 8647 (2010)", doi: "10.1364/OE.18.008647", what_it_supports: "Raman \u03C41 = 23.1 fs, \u03C42 = 195 fs (p. 8655)", verified: true, checked_on: "2027-01-01" },
+    { citation: "J. Hu et al., CLEO 2008, paper CMDD2 (not opened)", what_it_supports: "Raman fR = 0.1, as quoted by Ung and Skorobogatiy, whose own value is 0.115", verified: false, checked_on: null }
   ]
 };
 
@@ -116,7 +117,8 @@ var silicon_default = {
   n2_m2_per_W: 45e-19,
   raman: { fR: 0.043, tau1_fs: 10.2, tau2_fs: 3030 },
   sources: [
-    { citation: "C. D. Salzberg and J. J. Villa, J. Opt. Soc. Am. 47, 244 (1957); fit by B. Tatian, Appl. Opt. 23, 4477 (1984)", what_it_supports: "Sellmeier formula, 1.357 to 11.04 \xB5m (as transcribed in photonics-calculators sellmeier-data.ts)", verified: false, checked_on: null },
+    { citation: "B. Tatian, Appl. Opt. 23, 4477 (1984)", doi: "10.1364/AO.23.004477", what_it_supports: "Sellmeier formula at 26 \xB0C: all six constants (Table III, p. 4481), a fit to the points of Salzberg and Villa", verified: true, checked_on: "2027-01-01" },
+    { citation: "C. D. Salzberg and J. J. Villa, J. Opt. Soc. Am. 47, 244 (1957)", doi: "10.1364/JOSA.47.000244", what_it_supports: "the 30 points behind that formula, 1.357 to 11.04 \xB5m at 26 \xB0C (Table II), stated to \xB1 2e-4. The formula is within 3.6e-4 of each", verified: true, checked_on: "2027-01-01" },
     { citation: "M. Dinu, F. Quochi and H. Garcia, Appl. Phys. Lett. 82, 2954 (2003)", doi: "10.1063/1.1571665", what_it_supports: "n2 = 4.5e-18 m\xB2/W along \u27E8110\u27E9 (4.3e-18 along \u27E8111\u27E9), Z-scan in bulk silicon at 1540 nm, \xB1 15 %", verified: true, checked_on: "2026-12-26" },
     { citation: "Q. Lin, O. J. Painter and G. P. Agrawal, Opt. Express 15, 16604 (2007), as cited in SPEC \xA74.5", what_it_supports: "Raman \u03C41 = 10.2 fs and \u03C42 = 3.03 ps, by our arithmetic from its shift of 15.6 THz and width of 105 GHz. Two-photon absorption and free carriers are not modelled (SPEC \xA76 session 7), so no silicon waveguide record ships yet", verified: true, checked_on: "2026-12-26" },
     { citation: "SPEC \xA74.5 (no source found)", what_it_supports: "Raman fR = 0.043: not found in the parts of Lin 2007 that were read. With n2 = 4.5e-18 m\xB2/W it means a gain of about 24 cm/GW, inside the 4.3 to 76 cm/GW that paper quotes", verified: false, checked_on: null },
@@ -321,7 +323,8 @@ var chalcogenide_step_index_default = {
     { citation: "C. R. Petersen et al., Nat. Photonics 8, 830 (2014)", doi: "10.1038/nphoton.2014.213", what_it_supports: "the two glasses, a core of 15.67 by 16.48 \xB5m (p. 2), n2 = 4.893e-18 m\xB2/W (p. 3); their D = 3.24 ps/(nm\xB7km) and \u03B3 = 0.04 /(W\xB7m) at 6.3 \xB5m and zero dispersion at 5.83 \xB5m, which this record gives as 3.21, 0.0398 and 5.80", verified: true, checked_on: "2026-12-27" },
     { citation: "H. G. Dantanarayana et al., Opt. Mater. Express 4, 1444 (2014)", doi: "10.1364/OME.4.001444", what_it_supports: "the index of both glasses (the material records)", verified: true, checked_on: "2026-12-27" },
     { citation: "LP01 eigenvalue equation, weak guidance (textbook; solved by photonics-calculators macro-bending-loss.ts lp01Mode)", what_it_supports: "n_eff(\u03BB) from V; effective area (\u222B\u03C8\xB2dA)\xB2/\u222B\u03C8\u2074dA of the same mode. NA is about 1, so the mode is approximate", verified: false, checked_on: null },
-    { citation: "B. Ung and M. Skorobogatiy, Opt. Express 18, 8647 (2010)", doi: "10.1364/OE.18.008647", what_it_supports: "Raman \u03C41 = 23.1 fs, \u03C42 = 195 fs for As\u2082Se\u2083; fR = 0.1, which they quote from Hu et al. (2008), not opened (their own is 0.115)", verified: false, checked_on: null },
+    { citation: "B. Ung and M. Skorobogatiy, Opt. Express 18, 8647 (2010)", doi: "10.1364/OE.18.008647", what_it_supports: "Raman \u03C41 = 23.1 fs, \u03C42 = 195 fs for As\u2082Se\u2083 (p. 8655)", verified: true, checked_on: "2027-01-01" },
+    { citation: "J. Hu et al., CLEO 2008, paper CMDD2 (not opened)", what_it_supports: "Raman fR = 0.1, as quoted by Ung and Skorobogatiy, whose own value is 0.115", verified: false, checked_on: null },
     { citation: "Continuum, 27 Dec 2026 (assumption)", what_it_supports: "a round core of radius 8 \xB5m for the paper's slightly oval one; loss 0; one fixed mode, though the fibre guides several; valid_range_nm 700 to 13300 nm, inside the glasses' formulas, which reach 30 \xB5m", verified: false, assumption: true, checked_on: null }
   ]
 };
@@ -2658,24 +2661,50 @@ function dTableCurve(wavelengthNm, dPsPerNmKm, omega0) {
   const valid = [xs[0], xs[xs.length - 1]];
   const GX = [-0.906179845938664, -0.5384693101056831, 0, 0.5384693101056831, 0.906179845938664];
   const GW = [0.2369268850561891, 0.4786286704993665, 0.5688888888888889, 0.4786286704993665, 0.2369268850561891];
-  const integrate = (w, g) => {
-    if (w === omega0) return 0;
-    const lo = Math.min(w, omega0), hi = Math.max(w, omega0);
-    const cuts = [lo, ...xs.filter((x) => x > lo && x < hi), hi];
-    let sum = 0;
-    for (let i = 0; i + 1 < cuts.length; i++) {
-      const a = cuts[i], b = cuts[i + 1], half = (b - a) / 2, mid = (a + b) / 2;
-      for (let q2 = 0; q2 < 5; q2++) sum += GW[q2] * half * g(mid + half * GX[q2]);
-    }
-    return w > omega0 ? sum : -sum;
-  };
   const b2 = (x) => s.evalAt(x).y;
+  const addSegment = (out, a, b) => {
+    const half = (b - a) / 2, mid = (a + b) / 2;
+    for (let q2 = 0; q2 < 5; q2++) {
+      const x = mid + half * GX[q2];
+      out.x.push(x);
+      out.weight.push(GW[q2] * half);
+      out.b2.push(b2(x));
+    }
+    return out;
+  };
+  const along = (cuts) => {
+    const out = { x: [], weight: [], b2: [] };
+    for (let i = 0; i + 1 < cuts.length; i++) addSegment(out, cuts[i], cuts[i + 1]);
+    return out;
+  };
+  const above = [omega0, ...xs.filter((x) => x > omega0)], below = [...xs.filter((x) => x < omega0), omega0];
+  const nodesAbove = along(above), nodesBelow = along(below);
+  const integrate = (w, moment) => {
+    if (w === omega0) return 0;
+    let sum = 0;
+    const add = (n, from, to) => {
+      for (let i = from; i < to; i++) sum += n.weight[i] * (moment ? (w - n.x[i]) * n.b2[i] : n.b2[i]);
+    };
+    const own = { x: [], weight: [], b2: [] };
+    if (w > omega0) {
+      let k2 = 0;
+      while (k2 + 1 < above.length && above[k2 + 1] < w) k2++;
+      add(nodesAbove, 0, 5 * k2);
+      add(addSegment(own, above[k2], w), 0, 5);
+      return sum;
+    }
+    let k = below.length - 1;
+    while (k > 0 && below[k - 1] > w) k--;
+    add(addSegment(own, w, below[k]), 0, 5);
+    add(nodesBelow, 5 * k, nodesBelow.x.length);
+    return -sum;
+  };
   return {
     omega0,
     validOmega: valid,
     beta2: b2,
-    relativeBeta1: (w) => integrate(w, b2),
-    relativeBeta: (w) => integrate(w, (x) => (w - x) * b2(x))
+    relativeBeta1: (w) => integrate(w, false),
+    relativeBeta: (w) => integrate(w, true)
     // ∫∫β2 = ∫ (ω − ω′) β2(ω′) dω′
   };
 }
@@ -3659,7 +3688,7 @@ function createModelFromCurve(grid, curve, fibre, numerics = {}) {
 function buildModel(grid, dispersion, fibre, numerics = {}) {
   const shock = fibre.shock ?? false;
   const tau = shock ? fibre.shockTime ?? null : null;
-  if (tau !== null && fibre.aeff) throw new RangeError("createModel: a fixed shock time cannot be combined with frequency-dependent Aeff (SPEC \xA71.6 sets \u03B3\u0304(\u03C9) itself)");
+  if (tau !== null && fibre.aeff) throw new RangeError("createModel: a fixed shock time cannot be combined with frequency-dependent Aeff or a table of \u03B3 (SPEC \xA71.6 sets \u03B3\u0304(\u03C9) itself)");
   const dealias = numerics.dealias ?? false;
   const linear = linearOperator(dispersion, fibre.alpha ?? 0);
   const raman = fibre.raman ? ramanSpectrumOn(fibre.raman, dealias ? 2 * grid.n : grid.n, dealias ? grid.dt / 2 : grid.dt, numerics.ramanSampling ?? "sampled") : null;
@@ -4079,6 +4108,16 @@ function trustReport(grid, result, options = {}) {
       detail: "no validity range given for the dispersion model"
     });
   }
+  if (options.strengthRangeNm) {
+    const [lo, hi] = options.strengthRangeNm, lvl = max(levelOutsideRangeDb(grid, out, [lo, hi]));
+    checks.push({
+      id: "strength-range",
+      label: "Nonlinear strength used outside its table",
+      value: lvl,
+      flag: lvl > -20 ? "red" : lvl > -40 ? "amber" : "green",
+      detail: `highest level outside ${lo} to ${hi} nm, dB of the peak (reaches it above \u221240 dB); \u03B3 goes as the frequency there`
+    });
+  }
   checks.push({
     id: "rejected-steps",
     label: "Rejected steps",
@@ -4090,11 +4129,184 @@ function trustReport(grid, result, options = {}) {
   return { checks, worst };
 }
 
+// ../../packages/engine/src/aeff.ts
+var AEFF_CONTINUED_TO = 1.3;
+function areaFitEndNm(mode, pumpNm) {
+  const has = (nm3) => mode.aeff(nm3 * 1e-9) > 0;
+  let lo = pumpNm, hi = mode.validNm[1];
+  if (!Number.isFinite(hi) || !has(lo) || has(hi)) return null;
+  while (hi - lo > 1e-6) {
+    const m = (lo + hi) / 2;
+    if (has(m)) lo = m;
+    else hi = m;
+  }
+  return lo;
+}
+function continuedArea(mode, pumpNm) {
+  const end = areaFitEndNm(mode, pumpNm), step = 5;
+  if (end === null) return mode;
+  const aEnd = mode.aeff(end * 1e-9);
+  const slope = Math.log(aEnd / mode.aeff((end - step) * 1e-9)) / step;
+  if (!Number.isFinite(slope)) return mode;
+  const edge = mode.validNm[1] * 1e-9;
+  return {
+    n2: mode.n2,
+    validNm: [mode.validNm[0], AEFF_CONTINUED_TO * end],
+    neff: (l) => mode.neff(Math.min(l, edge)),
+    aeff: (l) => l * 1e9 <= end ? mode.aeff(l) : aEnd * Math.exp(slope * (l * 1e9 - end))
+  };
+}
+function aeffTerms(grid, mode, pumpNm) {
+  const from = Math.min(mode.validNm[0], pumpNm), to = Math.max(mode.validNm[1], pumpNm);
+  const at = (nm3) => {
+    const l = Math.min(Math.max(nm3, from), Number.isFinite(to) ? to : nm3) * 1e-9;
+    return { n: mode.neff(l), a: mode.aeff(l) };
+  };
+  const p = at(pumpNm);
+  if (!(p.n > 0 && p.a > 0)) throw new RangeError("aeffTerms: the mode is not defined at the pump");
+  const cMs = C_NM_PS * 1e-9 * 1e12;
+  const n = grid.n, gammaBar = new Float64Array(n), scale = new Float64Array(n), weights = new Float64Array(n);
+  for (let k = 0; k < n; k++) {
+    const w = grid.w[k];
+    if (!(w > 0)) {
+      gammaBar[k] = 0;
+      scale[k] = 1;
+      weights[k] = 0;
+      continue;
+    }
+    let m = at(2 * Math.PI * C_NM_PS / w);
+    if (!(m.n > 0 && m.a > 0)) m = p;
+    gammaBar[k] = mode.n2 * p.n * w * 1e12 / (cMs * m.n * Math.sqrt(m.a * p.a));
+    scale[k] = Math.pow(p.a / m.a, 0.25);
+    weights[k] = m.n * Math.sqrt(m.a) / w;
+  }
+  return { gammaBar, scale, weights, n0: p.n, aeff0Um2: p.a * 1e12 };
+}
+function strengthAt(t, nm3) {
+  const l = t.wavelength_nm, g = t.gamma_per_W_m, last = l.length - 1;
+  if (nm3 <= l[0]) return g[0] * l[0] / nm3;
+  if (nm3 >= l[last]) return g[last] * l[last] / nm3;
+  let i = 0;
+  while (l[i + 1] < nm3) i++;
+  const a = Math.log(g[i] * l[i]), b = Math.log(g[i + 1] * l[i + 1]);
+  return Math.exp(a + (b - a) * (nm3 - l[i]) / (l[i + 1] - l[i])) / nm3;
+}
+function strengthTerms(grid, t, pumpNm) {
+  const n = grid.n, gammaBar = new Float64Array(n), scale = new Float64Array(n), weights = new Float64Array(n);
+  const ref = strengthAt(t, pumpNm) * pumpNm;
+  for (let k = 0; k < n; k++) {
+    const w = grid.w[k];
+    if (!(w > 0)) {
+      scale[k] = 1;
+      continue;
+    }
+    const nm3 = 2 * Math.PI * C_NM_PS / w, g = strengthAt(t, nm3), root = Math.sqrt(g * nm3 / ref);
+    gammaBar[k] = g / root;
+    scale[k] = Math.sqrt(root);
+    weights[k] = 1 / gammaBar[k];
+  }
+  return { gammaBar, scale, weights };
+}
+
+// ../../packages/engine/src/own-fibre.ts
+var OWN_FIBRE_ID = "own";
+var OWN_POINTS = [4, 500];
+var STRENGTH_POINTS = [2, 100];
+var MAX_OWN_NAME = 60;
+var isNum = (v) => typeof v === "number" && Number.isFinite(v);
+var isList = (v) => Array.isArray(v) && v.every(isNum);
+var within = (v, lo, hi) => isNum(v) && v >= lo && v <= hi;
+var KEYS = ["name", "wavelength_nm", "d_ps_per_nm_km", "n_eff", "gamma_per_W_m", "gamma_table", "n2_m2_per_W", "aeff_um2", "loss_dB_per_m", "raman"];
+function readStrengthTable(x) {
+  const t = typeof x === "object" && x !== null && !Array.isArray(x) ? x : {};
+  const l = t.wavelength_nm, y = t.gamma_per_W_m;
+  if (!isList(l) || !isList(y) || Object.keys(t).length !== 2) return { problem: "gamma_table: { wavelength_nm: [...], gamma_per_W_m: [...] }" };
+  if (y.length !== l.length) return { problem: "gamma_table: one gamma_per_W_m for each wavelength" };
+  if (l.length < STRENGTH_POINTS[0] || l.length > STRENGTH_POINTS[1]) return { problem: `gamma_table: ${STRENGTH_POINTS[0]} to ${STRENGTH_POINTS[1]} points, not ${l.length}` };
+  if (l.some((v) => v < 50 || v > 1e5)) return { problem: "gamma_table.wavelength_nm: 50 nm to 100 \xB5m" };
+  const order = l.map((_, i) => i).sort((i, j) => l[i] - l[j]);
+  if (order.some((i, k) => k > 0 && l[i] === l[order[k - 1]])) return { problem: "gamma_table.wavelength_nm: each wavelength once" };
+  if (y.some((v) => !(v >= 1e-9 && v <= 1e6))) return { problem: "gamma_table.gamma_per_W_m: 1e-9 to 1e6 /(W m), above zero at every wavelength" };
+  return { table: { wavelength_nm: order.map((i) => l[i]), gamma_per_W_m: order.map((i) => y[i]) } };
+}
+function readOwnFibre(x) {
+  if (typeof x !== "object" || x === null || Array.isArray(x)) return { problems: ["{ wavelength_nm, d_ps_per_nm_km or n_eff, gamma_per_W_m, gamma_table or n2_m2_per_W with aeff_um2, loss_dB_per_m }"] };
+  const o = x, e = [];
+  const unknown = Object.keys(o).filter((k) => !KEYS.includes(k));
+  if (unknown.length) e.push(`${unknown.join(", ")}: not a field of an own fibre (${KEYS.join(", ")})`);
+  const name2 = typeof o.name === "string" ? o.name.trim() : o.name;
+  if (name2 !== void 0 && (typeof name2 !== "string" || name2.length > MAX_OWN_NAME || /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(name2))) e.push(`name: one line of at most ${MAX_OWN_NAME} characters`);
+  const l = o.wavelength_nm, hasD = o.d_ps_per_nm_km !== void 0, hasN = o.n_eff !== void 0;
+  const key = hasD ? "d_ps_per_nm_km" : "n_eff", y = o[key];
+  let order = [];
+  if (hasD === hasN) e.push("dispersion: d_ps_per_nm_km or n_eff, one of the two");
+  else if (!isList(l)) e.push("wavelength_nm: a list of numbers");
+  else if (!isList(y) || y.length !== l.length) e.push(`${key}: one number for each wavelength`);
+  else if (l.length < OWN_POINTS[0] || l.length > OWN_POINTS[1]) e.push(`wavelength_nm: ${OWN_POINTS[0]} to ${OWN_POINTS[1]} points, not ${l.length}`);
+  else if (l.some((v) => v < 50 || v > 1e5)) e.push("wavelength_nm: 50 nm to 100 \xB5m");
+  else {
+    order = l.map((_, i) => i).sort((i, j) => l[i] - l[j]);
+    if (order.some((i, k) => k > 0 && l[i] === l[order[k - 1]])) e.push("wavelength_nm: each wavelength once");
+    if (hasD ? y.some((v) => Math.abs(v) > 1e6) : y.some((v) => v < 1 || v > 10)) e.push(hasD ? "d_ps_per_nm_km: -1e6 to 1e6 ps/(nm km)" : "n_eff: 1 to 10");
+  }
+  const hasG = o.gamma_per_W_m !== void 0, hasN2 = o.n2_m2_per_W !== void 0 || o.aeff_um2 !== void 0;
+  const hasT = o.gamma_table !== void 0;
+  let strength = null;
+  if (Number(hasG) + Number(hasN2) + Number(hasT) !== 1) e.push("nonlinearity: gamma_per_W_m, gamma_table, or n2_m2_per_W with aeff_um2, one of the three");
+  else if (hasT) {
+    const t = readStrengthTable(o.gamma_table);
+    if ("problem" in t) e.push(t.problem);
+    else strength = t.table;
+  } else if (hasG) {
+    if (!within(o.gamma_per_W_m, 0, 1e6)) e.push("gamma_per_W_m: 0 to 1e6 /(W m)");
+  } else {
+    if (!within(o.n2_m2_per_W, 1e-24, 1e-12)) e.push("n2_m2_per_W: 1e-24 to 1e-12 m\xB2/W");
+    if (!within(o.aeff_um2, 1e-4, 1e6)) e.push("aeff_um2: 1e-4 to 1e6 \xB5m\xB2");
+  }
+  if (!within(o.loss_dB_per_m, 0, 1e9)) e.push("loss_dB_per_m: 0 to 1e9 dB/m (0 for none)");
+  const r = o.raman;
+  if (r !== void 0) {
+    if (typeof r !== "object" || r === null) e.push("raman: { fR, tau1_fs, tau2_fs }");
+    else {
+      if (!(within(r.fR, 0, 1) && r.fR > 0 && r.fR < 1)) e.push("raman.fR: between 0 and 1");
+      if (!within(r.tau1_fs, 0.1, 1e5)) e.push("raman.tau1_fs: 0.1 to 1e5 fs");
+      if (!within(r.tau2_fs, 0.1, 1e5)) e.push("raman.tau2_fs: 0.1 to 1e5 fs");
+    }
+  }
+  if (e.length) return { problems: e };
+  const sorted = (v) => order.map((i) => v[i]);
+  return {
+    own: {
+      ...name2 ? { name: name2 } : {},
+      wavelength_nm: sorted(l),
+      ...hasD ? { d_ps_per_nm_km: sorted(y) } : { n_eff: sorted(y) },
+      ...hasG ? { gamma_per_W_m: o.gamma_per_W_m } : strength ? { gamma_table: strength } : { n2_m2_per_W: o.n2_m2_per_W, aeff_um2: o.aeff_um2 },
+      loss_dB_per_m: o.loss_dB_per_m,
+      ...r ? { raman: { fR: r.fR, tau1_fs: r.tau1_fs, tau2_fs: r.tau2_fs } } : {}
+    }
+  };
+}
+function ownRecord(o) {
+  return {
+    id: OWN_FIBRE_ID,
+    name: o.name ?? "Your own fibre or chip",
+    kind: "waveguide",
+    dispersion: o.n_eff ? { type: "neff_table", wavelength_nm: o.wavelength_nm, n_eff: o.n_eff } : { type: "d_table", wavelength_nm: o.wavelength_nm, d_ps_per_nm_km: o.d_ps_per_nm_km },
+    nonlinearity: o.gamma_table ? { gamma_table: o.gamma_table } : o.gamma_per_W_m !== void 0 ? { gamma_per_W_m: o.gamma_per_W_m } : { n2_m2_per_W: o.n2_m2_per_W, aeff_um2: o.aeff_um2 },
+    raman: o.raman ?? null,
+    loss_dB_per_km: o.loss_dB_per_m * 1e3,
+    sources: [{ citation: "Entered by the user", what_it_supports: "dispersion, nonlinearity, loss and Raman response", verified: false, checked_on: null }]
+  };
+}
+function fibreRecordOf(fibre, fibres) {
+  return fibre.own ? ownRecord(fibre.own) : fibres.find((f) => f.id === fibre.id);
+}
+
 // ../../packages/engine/src/fibre-record.ts
-var isNum = (x) => typeof x === "number" && Number.isFinite(x);
-var isPos = (x) => isNum(x) && x > 0;
+var isNum2 = (x) => typeof x === "number" && Number.isFinite(x);
+var isPos = (x) => isNum2(x) && x > 0;
 var isRange = (x) => Array.isArray(x) && x.length === 2 && isPos(x[0]) && isPos(x[1]) && x[0] < x[1];
-var isNumArray = (x, min = 1) => Array.isArray(x) && x.length >= min && x.every(isNum);
+var isNumArray = (x, min = 1) => Array.isArray(x) && x.length >= min && x.every(isNum2);
 var isObj = (x) => typeof x === "object" && x !== null && !Array.isArray(x);
 var KINDS = ["pcf", "smf", "zblan", "chalcogenide", "waveguide", "bulk"];
 var RAMAN_NAMES = ["blowwood", "linagrawal", "hollenbeck"];
@@ -4165,7 +4377,7 @@ function validateFibreRecord(x, materials = {}) {
         break;
       case "pcf_saitoh_koshiba":
         if (!isPos(d.pitch_um)) e.push("dispersion.pitch_um: positive");
-        if (!(isNum(d.d_over_pitch) && d.d_over_pitch >= 0.2 && d.d_over_pitch <= 0.8)) e.push("dispersion.d_over_pitch: 0.2 to 0.8 (the fits' range)");
+        if (!(isNum2(d.d_over_pitch) && d.d_over_pitch >= 0.2 && d.d_over_pitch <= 0.8)) e.push("dispersion.d_over_pitch: 0.2 to 0.8 (the fits' range)");
         break;
       case "neff_table":
       case "d_table": {
@@ -4182,16 +4394,19 @@ function validateFibreRecord(x, materials = {}) {
   const nl = x.nonlinearity;
   if (!isObj(nl)) e.push("nonlinearity: required");
   else if ("gamma_per_W_m" in nl) {
-    if (!isNum(nl.gamma_per_W_m) || nl.gamma_per_W_m < 0) e.push("nonlinearity.gamma_per_W_m: \u2265 0");
+    if (!isNum2(nl.gamma_per_W_m) || nl.gamma_per_W_m < 0) e.push("nonlinearity.gamma_per_W_m: \u2265 0");
   } else if ("n2_m2_per_W" in nl) {
     if (!isPos(nl.n2_m2_per_W)) e.push("nonlinearity.n2_m2_per_W: positive");
     if (!(isPos(nl.aeff_um2) || nl.aeff_um2 === "from_model" && isObj(d) && (d.type === "step_index" || d.type === "pcf_saitoh_koshiba"))) {
       e.push('nonlinearity.aeff_um2: positive, or "from_model" for step-index and PCF dispersion');
     }
-  } else e.push("nonlinearity: { gamma_per_W_m } or { n2_m2_per_W, aeff_um2 }");
+  } else if ("gamma_table" in nl) {
+    const t = readStrengthTable(nl.gamma_table);
+    if ("problem" in t) e.push(`nonlinearity.${t.problem}`);
+  } else e.push("nonlinearity: { gamma_per_W_m }, { gamma_table } or { n2_m2_per_W, aeff_um2 }");
   validateRaman(x.raman, e, "raman");
-  if (x.shock_time_fs !== void 0 && !(isNum(x.shock_time_fs) && x.shock_time_fs > 0 && x.shock_time_fs < 100)) e.push("shock_time_fs: positive, fs (absent: 1/\u03C90)");
-  if (!isNum(x.loss_dB_per_km) || x.loss_dB_per_km < 0) e.push("loss_dB_per_km: \u2265 0");
+  if (x.shock_time_fs !== void 0 && !(isNum2(x.shock_time_fs) && x.shock_time_fs > 0 && x.shock_time_fs < 100)) e.push("shock_time_fs: positive, fs (absent: 1/\u03C90)");
+  if (!isNum2(x.loss_dB_per_km) || x.loss_dB_per_km < 0) e.push("loss_dB_per_km: \u2265 0");
   validateSources(x.sources, e);
   return e;
 }
@@ -4217,11 +4432,19 @@ function rangeOf(c2) {
   const nm3 = (w) => 2 * Math.PI * C_NM_PS / w;
   return [nm3(c2.validOmega[1]), Number.isFinite(c2.validOmega[0]) && c2.validOmega[0] > 0 ? nm3(c2.validOmega[0]) : Infinity];
 }
+var criticalPowerW = (lambdaM, n, n2) => 0.149 * lambdaM ** 2 / (n * n2);
 function resolveFibre(record, materials, pumpNm) {
   const errors = validateFibreRecord(record, materials);
   if (errors.length) throw new RangeError(`fibre ${record.id}: ${errors.join("; ")}`);
   const w0 = omegaFromWavelengthNm(pumpNm);
-  const d = record.dispersion;
+  const d = record.dispersion, nl = record.nonlinearity;
+  const holdsPump = (nm3, what) => {
+    const lo = Math.min(...nm3), hi = Math.max(...nm3);
+    if (pumpNm < lo * (1 - 1e-9) || pumpNm > hi * (1 + 1e-9)) throw new RangeError(`fibre ${record.id}: the pump, ${Number(pumpNm.toPrecision(6))} nm, is outside its ${what} table, ${lo} to ${hi} nm`);
+  };
+  if (record.id === OWN_FIBRE_ID && (d.type === "neff_table" || d.type === "d_table")) holdsPump(d.wavelength_nm, "dispersion");
+  const strength = "gamma_table" in nl ? nl.gamma_table : null;
+  if (strength) holdsPump(strength.wavelength_nm, "nonlinear strength");
   let curve;
   let aeffModel = null;
   let neffModel = null;
@@ -4283,9 +4506,9 @@ function resolveFibre(record, materials, pumpNm) {
   const measured = glasses.map((g) => materials[g]?.index_range_nm).filter((r2) => r2 !== void 0);
   const fitEnd = d.type === "pcf_saitoh_koshiba" ? pcfFitEndNm(d.pitch_um * 1e-6, d.d_over_pitch) : Infinity;
   const supported = [Math.max(range[0], ...measured.map((r2) => r2[0])), Math.min(range[1], ...measured.map((r2) => r2[1]), fitEnd)];
-  const nl = record.nonlinearity;
   let gamma;
-  if ("gamma_per_W_m" in nl) gamma = nl.gamma_per_W_m;
+  if ("gamma_table" in nl) gamma = strengthAt(nl.gamma_table, pumpNm);
+  else if ("gamma_per_W_m" in nl) gamma = nl.gamma_per_W_m;
   else {
     const aeff = nl.aeff_um2 === "from_model" ? aeffModel(pumpNm * 1e-9) : nl.aeff_um2 * 1e-12;
     gamma = nl.n2_m2_per_W * omegaFromWavelengthNm(pumpNm) * 1e12 / (C_NM_PS * 1e-9 * 1e12 * aeff);
@@ -4294,7 +4517,7 @@ function resolveFibre(record, materials, pumpNm) {
   const r = record.raman;
   const raman = r === null ? null : typeof r === "string" ? r : "gain_bands" in r ? { kind: "bands", fR: r.fR, bands: r.gain_bands.map((b) => ({ shiftTHz: b.shift_THz, widthTHz: b.width_THz, gain: b.gain })) } : { kind: "oscillator", fR: r.fR, tau1: r.tau1_fs * 1e-3, tau2: r.tau2_fs * 1e-3 };
   const nPump = neffModel?.(pumpNm * 1e-9) ?? NaN;
-  const collapsePowerW = "n2_m2_per_W" in nl && nPump > 0 ? 0.149 * (pumpNm * 1e-9) ** 2 / (nPump * nl.n2_m2_per_W) : null;
+  const collapsePowerW = "n2_m2_per_W" in nl && nPump > 0 ? criticalPowerW(pumpNm * 1e-9, nPump, nl.n2_m2_per_W) : null;
   const mode = "n2_m2_per_W" in nl && nl.aeff_um2 === "from_model" && aeffModel && neffModel ? { neff: neffModel, aeff: aeffModel, n2: nl.n2_m2_per_W, validNm: range } : null;
   return {
     record,
@@ -4306,7 +4529,8 @@ function resolveFibre(record, materials, pumpNm) {
     validRangeNm: supported,
     verified: isVerified(record),
     collapsePowerW,
-    mode
+    mode,
+    strength
   };
 }
 
@@ -4695,8 +4919,8 @@ function chooseSlabGrid(input) {
 }
 
 // ../../packages/engine/src/crystal-record.ts
-var isNum2 = (x) => typeof x === "number" && Number.isFinite(x);
-var isPos2 = (x) => isNum2(x) && x > 0;
+var isNum3 = (x) => typeof x === "number" && Number.isFinite(x);
+var isPos2 = (x) => isNum3(x) && x > 0;
 var isObj2 = (x) => typeof x === "object" && x !== null && !Array.isArray(x);
 function validateCrystalRecord(x) {
   const e = [];
@@ -4716,17 +4940,17 @@ function validateCrystalRecord(x) {
   if (!isObj2(d)) e.push("index: required");
   else if (d.type === "taylor") {
     if (!isPos2(d.wavelength_nm)) e.push("index.wavelength_nm: positive");
-    if (!(isNum2(d.n_phase) && d.n_phase >= 1)) e.push("index.n_phase: at least 1");
-    if (!(isNum2(d.n_group) && d.n_group >= 1)) e.push("index.n_group: at least 1");
-    if (!(Array.isArray(d.betas_ps_k_per_m) && d.betas_ps_k_per_m.every(isNum2))) e.push("index.betas_ps_k_per_m: [\u03B22, \u03B23, \u2026] (may be empty)");
+    if (!(isNum3(d.n_phase) && d.n_phase >= 1)) e.push("index.n_phase: at least 1");
+    if (!(isNum3(d.n_group) && d.n_group >= 1)) e.push("index.n_group: at least 1");
+    if (!(Array.isArray(d.betas_ps_k_per_m) && d.betas_ps_k_per_m.every(isNum3))) e.push("index.betas_ps_k_per_m: [\u03B22, \u03B23, \u2026] (may be empty)");
   } else if (d.type === "n_table") {
     const w = d.wavelength_nm, n = d.n;
     if (!(Array.isArray(w) && w.length >= 4 && w.every(isPos2))) e.push("index.wavelength_nm: at least 4 positive values");
-    else if (!(Array.isArray(n) && n.length === w.length && n.every((v) => isNum2(v) && v >= 1))) e.push("index.n: one value (\u2265 1) per wavelength");
+    else if (!(Array.isArray(n) && n.length === w.length && n.every((v) => isNum3(v) && v >= 1))) e.push("index.n: one value (\u2265 1) per wavelength");
     else if (new Set(w).size !== w.length) e.push("index.wavelength_nm: distinct values");
     else if (span && (span[0] < Math.min(...w) || span[1] > Math.max(...w))) e.push("valid_range_nm and model_range_nm: within the table's wavelengths");
   } else if (d.type === "sellmeier") {
-    const poly = (c2) => Array.isArray(c2) && c2.length >= 1 && c2.every(isNum2);
+    const poly = (c2) => Array.isArray(c2) && c2.length >= 1 && c2.every(isNum3);
     const terms2 = d.terms;
     if (!isPos2(d.temperature_K)) e.push("index.temperature_K: positive");
     if (!poly(d.a)) e.push("index.a: [a0, a1, \u2026] (polynomial in T)");
@@ -4749,8 +4973,8 @@ function validateCrystalRecord(x) {
       }
     }
   } else e.push("index.type: taylor, n_table or sellmeier");
-  if (!(isNum2(x.d_eff_pm_per_V) && x.d_eff_pm_per_V >= 0)) e.push("d_eff_pm_per_V: \u2265 0");
-  if (!(isNum2(x.n2_m2_per_W) && x.n2_m2_per_W >= 0)) e.push("n2_m2_per_W: \u2265 0");
+  if (!(isNum3(x.d_eff_pm_per_V) && x.d_eff_pm_per_V >= 0)) e.push("d_eff_pm_per_V: \u2265 0");
+  if (!(isNum3(x.n2_m2_per_W) && x.n2_m2_per_W >= 0)) e.push("n2_m2_per_W: \u2265 0");
   if (x.third_harmonic !== void 0 && typeof x.third_harmonic !== "boolean") e.push("third_harmonic: true or false");
   if (!Array.isArray(x.sources) || x.sources.length === 0) e.push("sources: at least one source");
   else x.sources.forEach((s, i) => {
@@ -4954,66 +5178,12 @@ function sha256Float64(...arrays) {
   return sha256Hex(bytes);
 }
 
-// ../../packages/engine/src/aeff.ts
-var AEFF_CONTINUED_TO = 1.3;
-function areaFitEndNm(mode, pumpNm) {
-  const has = (nm3) => mode.aeff(nm3 * 1e-9) > 0;
-  let lo = pumpNm, hi = mode.validNm[1];
-  if (!Number.isFinite(hi) || !has(lo) || has(hi)) return null;
-  while (hi - lo > 1e-6) {
-    const m = (lo + hi) / 2;
-    if (has(m)) lo = m;
-    else hi = m;
-  }
-  return lo;
-}
-function continuedArea(mode, pumpNm) {
-  const end = areaFitEndNm(mode, pumpNm), step = 5;
-  if (end === null) return mode;
-  const aEnd = mode.aeff(end * 1e-9);
-  const slope = Math.log(aEnd / mode.aeff((end - step) * 1e-9)) / step;
-  if (!Number.isFinite(slope)) return mode;
-  const edge = mode.validNm[1] * 1e-9;
-  return {
-    n2: mode.n2,
-    validNm: [mode.validNm[0], AEFF_CONTINUED_TO * end],
-    neff: (l) => mode.neff(Math.min(l, edge)),
-    aeff: (l) => l * 1e9 <= end ? mode.aeff(l) : aEnd * Math.exp(slope * (l * 1e9 - end))
-  };
-}
-function aeffTerms(grid, mode, pumpNm) {
-  const from = Math.min(mode.validNm[0], pumpNm), to = Math.max(mode.validNm[1], pumpNm);
-  const at = (nm3) => {
-    const l = Math.min(Math.max(nm3, from), Number.isFinite(to) ? to : nm3) * 1e-9;
-    return { n: mode.neff(l), a: mode.aeff(l) };
-  };
-  const p = at(pumpNm);
-  if (!(p.n > 0 && p.a > 0)) throw new RangeError("aeffTerms: the mode is not defined at the pump");
-  const cMs = C_NM_PS * 1e-9 * 1e12;
-  const n = grid.n, gammaBar = new Float64Array(n), scale = new Float64Array(n), weights = new Float64Array(n);
-  for (let k = 0; k < n; k++) {
-    const w = grid.w[k];
-    if (!(w > 0)) {
-      gammaBar[k] = 0;
-      scale[k] = 1;
-      weights[k] = 0;
-      continue;
-    }
-    let m = at(2 * Math.PI * C_NM_PS / w);
-    if (!(m.n > 0 && m.a > 0)) m = p;
-    gammaBar[k] = mode.n2 * p.n * w * 1e12 / (cMs * m.n * Math.sqrt(m.a * p.a));
-    scale[k] = Math.pow(p.a / m.a, 0.25);
-    weights[k] = m.n * Math.sqrt(m.a) / w;
-  }
-  return { gammaBar, scale, weights, n0: p.n, aeff0Um2: p.a * 1e12 };
-}
-
 // ../../packages/engine/src/loss.ts
 var MAX_LOSS_POINTS = 64;
 function readLossTable(x) {
-  const isList = (v) => Array.isArray(v) && v.every((n) => typeof n === "number" && Number.isFinite(n));
+  const isList2 = (v) => Array.isArray(v) && v.every((n) => typeof n === "number" && Number.isFinite(n));
   const t = x;
-  if (typeof t !== "object" || t === null || !isList(t.wavelength_nm) || !isList(t.loss_dB_per_m)) return { problem: "{ wavelength_nm: [...], loss_dB_per_m: [...] }" };
+  if (typeof t !== "object" || t === null || !isList2(t.wavelength_nm) || !isList2(t.loss_dB_per_m)) return { problem: "{ wavelength_nm: [...], loss_dB_per_m: [...] }" };
   const l = t.wavelength_nm, a = t.loss_dB_per_m;
   if (l.length !== a.length) return { problem: "one loss for each wavelength" };
   if (l.length < 2 || l.length > MAX_LOSS_POINTS) return { problem: `2 to ${MAX_LOSS_POINTS} points` };
@@ -5045,9 +5215,9 @@ var wrap = (p) => Math.abs(p) > 3.1416 ? p - 2 * Math.PI * Math.round(p / (2 * M
 var digits = (x, n) => Number(x.toPrecision(n));
 var decimals = (x, n) => Number(x.toFixed(n)) || 0;
 function readMeasuredPulse(x) {
-  const isList = (v) => Array.isArray(v) && v.every((n2) => typeof n2 === "number" && Number.isFinite(n2));
+  const isList2 = (v) => Array.isArray(v) && v.every((n2) => typeof n2 === "number" && Number.isFinite(n2));
   const m = x;
-  if (typeof m !== "object" || m === null || !isList(m.power) || m.phase_rad !== void 0 && !isList(m.phase_rad)) return { problem: "{ step_fs, power: [...], phase_rad?: [...], start_fs? }" };
+  if (typeof m !== "object" || m === null || !isList2(m.power) || m.phase_rad !== void 0 && !isList2(m.phase_rad)) return { problem: "{ step_fs, power: [...], phase_rad?: [...], start_fs? }" };
   const n = m.power.length, step = m.step_fs;
   if (n < MIN_PULSE_POINTS || n > MAX_PULSE_POINTS) return { problem: `${MIN_PULSE_POINTS} to ${MAX_PULSE_POINTS} points` };
   if (m.phase_rad && m.phase_rad.length !== n) return { problem: "one phase for each power" };
@@ -5216,8 +5386,8 @@ var REQUEST_LIMITS = {
   tol: [1e-14, 1e-6],
   tol_preview: [1e-14, 0.01]
 };
-var isNum3 = (x) => typeof x === "number" && Number.isFinite(x);
-var inRange = (x, [lo, hi]) => isNum3(x) && x >= lo - 1e-9 * Math.abs(lo) && x <= hi + 1e-9 * Math.abs(hi);
+var isNum4 = (x) => typeof x === "number" && Number.isFinite(x);
+var inRange = (x, [lo, hi]) => isNum4(x) && x >= lo - 1e-9 * Math.abs(lo) && x <= hi + 1e-9 * Math.abs(hi);
 var isObj3 = (x) => typeof x === "object" && x !== null && !Array.isArray(x);
 function normalizeRequest(x) {
   const e = [];
@@ -5228,6 +5398,13 @@ function normalizeRequest(x) {
   const n = isObj3(x.numerics) ? x.numerics : {};
   if (typeof f.id !== "string" || !f.id) e.push("fibre.id: required");
   if (!inRange(f.length_m, REQUEST_LIMITS.length_m)) e.push("fibre.length_m: 1 pm to 100 km");
+  let own;
+  if (f.own !== void 0) {
+    if (f.id !== OWN_FIBRE_ID) e.push(`fibre.own: needs fibre.id "${OWN_FIBRE_ID}"`);
+    const t = readOwnFibre(f.own);
+    if ("problems" in t) e.push(...t.problems.map((q2) => `fibre.own: ${q2}`));
+    else own = t.own;
+  } else if (f.id === OWN_FIBRE_ID) e.push(`fibre.own: required with fibre.id "${OWN_FIBRE_ID}"`);
   let params;
   if (f.params !== void 0) {
     if (!isObj3(f.params)) e.push("fibre.params: object");
@@ -5236,7 +5413,7 @@ function normalizeRequest(x) {
       for (const k of ["pitch_um", "d_over_pitch", "core_radius_um", "na"]) {
         const v = f.params[k];
         if (v === void 0) continue;
-        if (k === "pitch_um" || k === "core_radius_um" ? !inRange(v, REQUEST_LIMITS.geometry_um) : !(isNum3(v) && v > 0 && v < 1)) e.push(`fibre.params.${k}: ${k.endsWith("_um") ? "0.001 to 1000 \xB5m" : "between 0 and 1"}`);
+        if (k === "pitch_um" || k === "core_radius_um" ? !inRange(v, REQUEST_LIMITS.geometry_um) : !(isNum4(v) && v > 0 && v < 1)) e.push(`fibre.params.${k}: ${k.endsWith("_um") ? "0.001 to 1000 \xB5m" : "between 0 and 1"}`);
         else params[k] = v;
       }
       if (Object.keys(params).length === 0) params = void 0;
@@ -5282,7 +5459,7 @@ function normalizeRequest(x) {
     if (p.chirp) e.push("pulse.chirp: for a formula pulse; a measured pulse's phase holds its chirp");
   } else if (p.shape === "modulated-cw") {
     const m = isObj3(p.modulation) ? p.modulation : {};
-    if (!isNum3(m.offset_Hz) || !inRange(Math.abs(m.offset_Hz), MODULATION_LIMITS.offset_Hz)) e.push("pulse.modulation.offset_Hz: 1 GHz to 100 THz, negative for a sideband to the red");
+    if (!isNum4(m.offset_Hz) || !inRange(Math.abs(m.offset_Hz), MODULATION_LIMITS.offset_Hz)) e.push("pulse.modulation.offset_Hz: 1 GHz to 100 THz, negative for a sideband to the red");
     else if (!inRange(m.amplitude, MODULATION_LIMITS.amplitude)) e.push("pulse.modulation.amplitude: 1e-6 to 1, of the pump's");
     else {
       modulation = { offset_Hz: m.offset_Hz, amplitude: m.amplitude };
@@ -5299,7 +5476,7 @@ function normalizeRequest(x) {
   const hasP = p.peak_power_W !== void 0, hasE = p.energy_J !== void 0;
   if (p.shape === "modulated-cw" ? !hasP && !hasE : hasP === hasE) e.push(p.shape === "modulated-cw" ? "pulse.peak_power_W: required, the pump's power" : "pulse: exactly one of peak_power_W and energy_J");
   if (hasP && !inRange(p.peak_power_W, REQUEST_LIMITS.peak_power_W)) e.push("pulse.peak_power_W: 1 fW to 1 TW");
-  if (hasE && !(isNum3(p.energy_J) && p.energy_J > 0)) e.push("pulse.energy_J: more than 0, for a peak power of 1 fW to 1 TW");
+  if (hasE && !(isNum4(p.energy_J) && p.energy_J > 0)) e.push("pulse.energy_J: more than 0, for a peak power of 1 fW to 1 TW");
   else if (hasE && fwhmOk && (measured || p.shape === "sech" || p.shape === "gaussian")) {
     const peak = p.energy_J * 1e12 / energyPerPeakPs({ shape: p.shape, wavelength_m: 1, fwhm_s: fwhm, ...measured ? { measured } : {} });
     if (!inRange(peak, REQUEST_LIMITS.peak_power_W)) e.push(`pulse.energy_J: this pulse's peak power would be ${peak > 1 ? "over" : "under"} the range that can run, 1 fW to 1 TW`);
@@ -5312,17 +5489,17 @@ function normalizeRequest(x) {
   let grid;
   if (n.grid !== void 0) {
     const g = n.grid;
-    if (!isObj3(g) || !(isNum3(g.n) && Number.isInteger(g.n) && g.n >= 256 && g.n <= 2 ** 18 && (g.n & g.n - 1) === 0) || !inRange(g.window_s, REQUEST_LIMITS.window_s)) e.push("numerics.grid: { n: power of two 256 to 2^18, window_s: 1e-15 to 1e-6 }");
+    if (!isObj3(g) || !(isNum4(g.n) && Number.isInteger(g.n) && g.n >= 256 && g.n <= 2 ** 18 && (g.n & g.n - 1) === 0) || !inRange(g.window_s, REQUEST_LIMITS.window_s)) e.push("numerics.grid: { n: power of two 256 to 2^18, window_s: 1e-15 to 1e-6 }");
     else grid = { n: g.n, window_s: g.window_s };
   }
   if (n.tol !== void 0 && !inRange(n.tol, preset === "preview" ? REQUEST_LIMITS.tol_preview : REQUEST_LIMITS.tol)) e.push("numerics.tol: 1e-14 to 1e-6, on preview to 1e-2 (SPEC \xA72.2)");
   const save = n.save_planes ?? 200;
-  if (!(isNum3(save) && Number.isInteger(save) && save >= 1 && save <= 2e3)) e.push("numerics.save_planes: 1 to 2000");
+  if (!(isNum4(save) && Number.isInteger(save) && save >= 1 && save <= 2e3)) e.push("numerics.save_planes: 1 to 2000");
   let noise;
   if (x.noise !== void 0 && x.noise !== null) {
     const z = x.noise;
-    if (!isObj3(z) || z.model !== "one-photon" && z.model !== "half-photon" || !(isNum3(z.seed) && Number.isInteger(z.seed) && z.seed >= 0 && z.seed <= MAX_SEED)) e.push("noise: { model: one-photon or half-photon, seed: integer from 0 to 1e15 }");
-    else if (z.power_rms_percent !== void 0 && !(isNum3(z.power_rms_percent) && z.power_rms_percent >= 0 && z.power_rms_percent <= MAX_POWER_RMS_PERCENT)) e.push(`noise.power_rms_percent: 0 to ${MAX_POWER_RMS_PERCENT}`);
+    if (!isObj3(z) || z.model !== "one-photon" && z.model !== "half-photon" || !(isNum4(z.seed) && Number.isInteger(z.seed) && z.seed >= 0 && z.seed <= MAX_SEED)) e.push("noise: { model: one-photon or half-photon, seed: integer from 0 to 1e15 }");
+    else if (z.power_rms_percent !== void 0 && !(isNum4(z.power_rms_percent) && z.power_rms_percent >= 0 && z.power_rms_percent <= MAX_POWER_RMS_PERCENT)) e.push(`noise.power_rms_percent: 0 to ${MAX_POWER_RMS_PERCENT}`);
     else noise = { model: z.model, seed: z.seed, ...z.power_rms_percent ? { power_rms_percent: z.power_rms_percent } : {} };
   }
   if (e.length) throw new RangeError(`request: ${e.join("; ")}`);
@@ -5331,6 +5508,7 @@ function normalizeRequest(x) {
     fibre: {
       id: f.id,
       length_m: f.length_m,
+      ...own ? { own } : {},
       ...params ? { params } : {},
       ...f.raman ? { raman: f.raman } : {},
       // Only `true` is kept, so every request without it keeps its canonical form (and permalink and hash).
@@ -5352,9 +5530,9 @@ function normalizeRequest(x) {
     numerics: { preset, frame, ...grid ? { grid } : {}, ...n.tol !== void 0 ? { tol: n.tol } : {}, save_planes: save },
     ...noise ? { noise } : {}
   };
-  if (measured) {
-    const chars = Math.ceil(canonicalJson(out).length * 4 / 3);
-    if (chars > MAX_REQUEST_CHARS) throw new RangeError(`request: pulse.measured: the run's link would take ${chars} characters, at most ${MAX_REQUEST_CHARS}; use fewer points`);
+  if (measured || own) {
+    const chars = Math.ceil(utf8Encode(canonicalJson(out)).length * 4 / 3);
+    if (chars > MAX_REQUEST_CHARS) throw new RangeError(`request: ${[...own ? ["fibre.own"] : [], ...measured ? ["pulse.measured"] : []].join(" and ")}: the run's link would take ${chars} characters, at most ${MAX_REQUEST_CHARS}; use fewer points`);
   }
   return out;
 }
@@ -5548,14 +5726,26 @@ function unusedGeometry(record, r) {
   if (!unused.length) return null;
   return `${unused.map((k) => `fibre.params.${k}`).join(" and ")} ${unused.length > 1 ? "have" : "has"} no effect on ${record.id}: ${own.length ? `its geometry is ${own.join(" and ")}` : "it is not given by a geometry"}`;
 }
-function collapseWarning(fibre, scales) {
-  const limit = fibre.collapsePowerW, p = scales.peakPowerW;
-  if (limit === null || !(p > limit)) return null;
+function collapseDistanceM(peakPowerW, criticalPowerW2, rayleighM) {
+  const p = peakPowerW / criticalPowerW2, d = (Math.sqrt(p) - 0.852) ** 2 - 0.0219;
+  return p > 1 && d > 0 ? 0.367 * rayleighM / Math.sqrt(d) : null;
+}
+function collapseWarning(medium, scales, lengthM) {
+  const p = scales.peakPowerW;
   const show = (w) => w >= 995e3 ? `${Number((w / 1e6).toPrecision(2))} MW` : `${Number((w / 1e3).toPrecision(2))} kW`;
+  if ("slab" in medium) {
+    const lambda = 2 * Math.PI * C_M_PS / medium.curve.omega0, w = medium.slab.spot_radius_m;
+    const z = collapseDistanceM(p, criticalPowerW(lambda, medium.n0, medium.n2), Math.PI * medium.n0 * w * w / lambda);
+    if (z === null || z >= lengthM) return null;
+    return `High power: at a peak of ${show(p)} the beam is expected to collapse by self-focusing after about ${Number((z * 1e3).toPrecision(2))} mm, inside this ${Number((lengthM * 1e3).toPrecision(3))} mm crystal (an estimate for a steady beam; a short pulse collapses somewhat later). The model keeps the spot's size fixed and leaves this out: a real spectrum can be much broader, so do not rely on this run's spectrum.`;
+  }
+  const limit = medium.collapsePowerW;
+  if (limit === null || !(p > limit)) return null;
   return `High power: the pulse's peak, ${show(p)}, is above about ${show(limit)}, where a beam in this glass is expected to collapse by self-focusing (an estimate, 0.149 \u03BB\xB2/(n\xB7n2)). The model keeps the light in one mode and leaves this out, so do not rely on this run's spectrum.`;
 }
 function aeffRefusal(fibre, r) {
   const { aeff_dispersion: on, shock_time_fs: st } = r.fibre, id = fibre.record.id;
+  if (fibre.strength && typeof st === "number") return "request: fibre.shock_time_fs cannot be combined with fibre.own.gamma_table: the table's own slope sets self-steepening (SPEC \xA71.6)";
   if (!on) return null;
   if (!fibre.mode) return `request: fibre.aeff_dispersion needs a step-index or PCF record with n2 and Aeff "from_model"; ${id} has none`;
   if (st === null || st === void 0 && fibre.shockTimePs === null) return null;
@@ -5566,7 +5756,7 @@ function setupRequest(request, records) {
   const r = normalizeRequest(request);
   const crystal = records.crystals?.find((c2) => c2.id === r.fibre.id);
   if (crystal) return setupSlab(r, crystal);
-  const rec = records.fibres.find((f) => f.id === r.fibre.id);
+  const rec = fibreRecordOf(r.fibre, records.fibres);
   if (!rec) throw new RangeError(`request: unknown fibre ${r.fibre.id}`);
   if (r.fibre.slab) throw new RangeError(`request: fibre.slab is for crystal records; ${rec.id} is a fibre`);
   const pumpNm = r.pulse.wavelength_m * 1e9;
@@ -5589,7 +5779,7 @@ function setupRequest(request, records) {
   const absorber = !explicit && choice2.absorber ? { length: r.fibre.length_m } : null;
   const refused = aeffRefusal(fibre, r);
   if (refused) throw new RangeError(refused);
-  const aeff = r.fibre.aeff_dispersion && fibre.mode ? aeffTerms(grid, continuedArea(fibre.mode, pumpNm), pumpNm) : null;
+  const aeff = r.fibre.aeff_dispersion && fibre.mode ? aeffTerms(grid, continuedArea(fibre.mode, pumpNm), pumpNm) : fibre.strength ? strengthTerms(grid, fibre.strength, pumpNm) : null;
   const st = r.fibre.shock_time_fs;
   const shockTime = st === null ? null : st !== void 0 ? fsToPs(st) : fibre.shockTimePs;
   const model = buildModel(grid, disp, { gamma: fibre.gamma, shock: true, shockTime, raman: fibre.raman, alpha: r.fibre.loss_table ? lossOnGrid(grid, r.fibre.loss_table) : fibre.alphaPerM, aeff }, {
@@ -5609,7 +5799,8 @@ function setupWithNoise(earlier, request) {
 }
 function trustOptions(setup) {
   const m = setup.request.pulse.modulation;
-  return { validRangeNm: setup.fibre.validRangeNm, ...m ? { periods: wholePeriods(m, setup.grid.window) ?? void 0 } : {} };
+  const s = "strength" in setup.fibre ? setup.fibre.strength?.wavelength_nm : void 0;
+  return { validRangeNm: setup.fibre.validRangeNm, ...s ? { strengthRangeNm: [s[0], s[s.length - 1]] } : {}, ...m ? { periods: wholePeriods(m, setup.grid.window) ?? void 0 } : {} };
 }
 function checkInputEnergy(b, r, grid, scales) {
   if (r.pulse.modulation) return;
@@ -6886,7 +7077,7 @@ function readRequest(raw) {
   } catch (e) {
     throw new InputError(e instanceof Error ? e.message : String(e));
   }
-  const rec = FIBRE_RECORDS.find((f) => f.id === r.fibre.id), unused = rec && unusedGeometry(rec, r);
+  const rec = fibreRecordOf(r.fibre, FIBRE_RECORDS), unused = rec && unusedGeometry(rec, r);
   if (unused) throw new InputError(`request: ${unused}; leave it out.`);
   if (!rec && !CRYSTAL_RECORDS.some((c2) => c2.id === r.fibre.id)) {
     throw new InputError(`request: unknown fibre "${r.fibre.id}"; list_fibres gives the ids (fibres and crystals).`);
@@ -6972,7 +7163,7 @@ var requestOf = (args2) => {
 };
 var REQUEST_SCHEMA = {
   type: "object",
-  description: `A simulation request in SI units (SPEC \xA71.1), as get_preset returns: {fibre: {id, length_m, params?, raman?, aeff_dispersion?, slab?}, pulse: {shape: "sech"|"gaussian"|"measured", wavelength_m, fwhm_s, peak_power_W | energy_J, chirp?}, numerics: {preset: "preview"|"standard"|"accurate", frame: "centred"|"auto", grid?: {n, window_s}, tol?, save_planes}, noise?: {model: "one-photon"|"half-photon", seed, power_rms_percent?}}. Missing numerics take their defaults. Ranges, ends included: length_m 1e-12 to 1e5, wavelength_m 1e-7 to 2e-5, fwhm_s 1e-15 to 1e-9, peak power (given, or from the energy) 1e-15 to 1e12 W, |chirp| to 1000, seed 0 to 1e15. A crystal slab (SPEC \xA71.11): fibre.id names a crystal from list_fibres and fibre.slab is {spot_radius_m (the 1/e\xB2 radius; A_eff = \u03C0w\xB2/2), qpm_period_m? (the QPM grating's period; none: a uniform crystal), duty? (0.001 to 0.999, default 0.5)}; params, raman, aeff_dispersion and shock_time_fs are for fibres only. aeff_dispersion is true or left out; past the end of a PCF's area fit the area goes on rising, an estimate (runs made before 24 Dec 2026 took the pump's area there, so an old request can give a new result). fibre.loss_table (fibres and crystals) is the user's own loss against wavelength, {wavelength_nm: [...], loss_dB_per_m: [...]}, 2 to 64 points; it replaces the record's loss. A measured pulse (SPEC \xA71.1): pulse.shape "measured" and pulse.measured = {step_fs, power: [...], phase_rad?: [...], start_fs?}, 8 to 512 even points in time, power relative (energy_J or peak_power_W sets the scale), phase with the frequency offset \u2212d\u03C6/dt, no fwhm_s or chirp. Never make up a phase: leave phase_rad out if it was not measured (the run takes it as flat and marks the request phase_assumed). A modulated wave (SPEC \xA71.1; fibres only): pulse.shape "modulated-cw" is a continuous wave with one sideband, no pulse, and pulse.modulation = {offset_Hz (from the pump, negative to the red; 1e9 to 1e14 by size), amplitude (the sideband's field over the pump's, 1e-6 to 1)}; peak_power_W is the pump's own power; no fwhm_s, energy_J or chirp. A numerics.grid must hold a whole number of beat periods: leave it out and the chooser sees to it.`
+  description: `A simulation request in SI units (SPEC \xA71.1), as get_preset returns: {fibre: {id, length_m, own?, params?, raman?, aeff_dispersion?, slab?}, pulse: {shape: "sech"|"gaussian"|"measured", wavelength_m, fwhm_s, peak_power_W | energy_J, chirp?}, numerics: {preset: "preview"|"standard"|"accurate", frame: "centred"|"auto", grid?: {n, window_s}, tol?, save_planes}, noise?: {model: "one-photon"|"half-photon", seed, power_rms_percent?}}. Missing numerics take their defaults. Ranges, ends included: length_m 1e-12 to 1e5, wavelength_m 1e-7 to 2e-5, fwhm_s 1e-15 to 1e-9, peak power (given, or from the energy) 1e-15 to 1e12 W, |chirp| to 1000, seed 0 to 1e15. A crystal slab (SPEC \xA71.11): fibre.id names a crystal from list_fibres and fibre.slab is {spot_radius_m (the 1/e\xB2 radius; A_eff = \u03C0w\xB2/2), qpm_period_m? (the QPM grating's period; none: a uniform crystal), duty? (0.001 to 0.999, default 0.5)}; params, raman, aeff_dispersion and shock_time_fs are for fibres only. aeff_dispersion is true or left out; past the end of a PCF's area fit the area goes on rising, an estimate (runs made before 24 Dec 2026 took the pump's area there, so an old request can give a new result). fibre.loss_table (fibres and crystals) is the user's own loss against wavelength, {wavelength_nm: [...], loss_dB_per_m: [...]}, 2 to 64 points; it replaces the record's loss. A fibre or chip that is not in list_fibres (SPEC \xA71.3): fibre.id "own" and fibre.own = {name?, wavelength_nm: [...], d_ps_per_nm_km: [...] | n_eff: [...], gamma_per_W_m | gamma_table | n2_m2_per_W with aeff_um2, loss_dB_per_m, raman?: {fR, tau1_fs, tau2_fs}}, 4 to 500 points that hold the pump's wavelength. Every value is the user's: never fill one in by guessing; ask, or say where it came from. No raman means none; gamma_table is \u03B3 against wavelength, {wavelength_nm: [...], gamma_per_W_m: [...]}, 2 to 100 points that hold the pump's wavelength; it sets self-steepening too, so no shock_time_fs goes with it. fibre.raman "blowwood" adds silica's. fibre.shock_time_fs sets the self-steepening time (left out: 1/\u03C90). A measured pulse (SPEC \xA71.1): pulse.shape "measured" and pulse.measured = {step_fs, power: [...], phase_rad?: [...], start_fs?}, 8 to 512 even points in time, power relative (energy_J or peak_power_W sets the scale), phase with the frequency offset \u2212d\u03C6/dt, no fwhm_s or chirp. Never make up a phase: leave phase_rad out if it was not measured (the run takes it as flat and marks the request phase_assumed). A modulated wave (SPEC \xA71.1; fibres only): pulse.shape "modulated-cw" is a continuous wave with one sideband, no pulse, and pulse.modulation = {offset_Hz (from the pump, negative to the red; 1e9 to 1e14 by size), amplitude (the sideband's field over the pump's, 1e-6 to 1)}; peak_power_W is the pump's own power; no fwhm_s, energy_J or chirp. A numerics.grid must hold a whole number of beat periods: leave it out and the chooser sees to it.`
 };
 var nm2 = (w) => 2 * Math.PI * C_NM_PS / w;
 var db = (v, ref) => v > 0 && ref > 0 ? sig(10 * Math.log10(v / ref), 4) : -300;
@@ -7025,8 +7216,8 @@ function runWithPeaks(setup, deadline, extra) {
   return { run, peaks };
 }
 var inputPhase = (r) => r.pulse.measured?.phase_assumed ? { input_phase: "not measured: taken as flat" } : {};
-var highPower = ({ fibre, scales }) => {
-  const w = "collapsePowerW" in fibre ? collapseWarning(fibre, scales) : null;
+var highPower = (fibre, scales, r) => {
+  const w = collapseWarning(fibre, scales, r.fibre.length_m);
   return w ? { high_power_warning: w } : {};
 };
 var runIdOf = (r) => `run1.${encodeRequest(r)}`;
@@ -7136,6 +7327,7 @@ var getFibre = {
     if (CRYSTAL_RECORDS.some((c3) => c3.id === id)) {
       return crystalOut(id, args2.wavelength_m === void 0 || args2.wavelength_m === null ? void 0 : num(args2, "wavelength_m", { min: 2e-7, max: 2e-5 }) * 1e9);
     }
+    if (id === OWN_FIBRE_ID) throw new InputError(`"${OWN_FIBRE_ID}" is a fibre given inside a request (fibre.own), not a record: analyse_scales with that request gives its dispersion and scales.`);
     const rec = FIBRE_RECORDS.find((f2) => f2.id === id);
     if (!rec) throw new InputError(`unknown fibre "${id}"; list_fibres gives the ids.`);
     const d = rec.dispersion;
@@ -7250,19 +7442,19 @@ var analyseScalesTool = {
   call: guarded((args2) => {
     const r = readRequest(args2.request);
     const crystal = CRYSTAL_RECORDS.find((c2) => c2.id === r.fibre.id);
-    let fibre, s, choice2, slab, refused = null;
+    let fibre, medium, s, choice2, slab, refused = null;
     if (crystal) {
       try {
         ({ slab, scales: s, choice: choice2 } = analyseSlab(r, crystal));
-        fibre = slab;
+        fibre = medium = slab;
       } catch (e) {
         throw new InputError(e instanceof Error ? e.message : String(e));
       }
     } else {
       if (r.fibre.slab) throw new InputError(`request: fibre.slab is for crystal records; ${r.fibre.id} is a fibre`);
-      const rec = FIBRE_RECORDS.find((f2) => f2.id === r.fibre.id);
+      const rec = fibreRecordOf(r.fibre, FIBRE_RECORDS);
       const f = asInput(() => resolveFibre(applyParams(rec, r), RECORDS.materials, r.pulse.wavelength_m * 1e9));
-      fibre = f;
+      fibre = medium = f;
       refused = aeffRefusal(f, r);
       s = asInput(() => analyseScales(f, r));
       choice2 = chooseGrid({
@@ -7275,7 +7467,7 @@ var analyseScalesTool = {
         pulse: launchedPulse(r.pulse, s)
       });
     }
-    const n = r.numerics.grid?.n ?? choice2.n, within = n <= LIMITS.maxPoints;
+    const n = r.numerics.grid?.n ?? choice2.n, within2 = n <= LIMITS.maxPoints;
     return {
       request: r,
       scales: s.breather ? {
@@ -7295,7 +7487,7 @@ var analyseScalesTool = {
         mi_gain_per_m: s.miGainPerM === null ? null : sig(s.miGainPerM, 5),
         zero_dispersion_nm: zeroDispersionWavelengthsNm(fibre.curve).map((x) => sig(x, 6)),
         regime: s.regime,
-        ...highPower({ fibre, scales: s })
+        ...highPower(medium, s, r)
       } : {
         N: sig(s.N, 5),
         T0_ps: sig(s.t0Ps, 6),
@@ -7313,7 +7505,7 @@ var analyseScalesTool = {
         mi_gain_per_m: s.miGainPerM === null ? null : sig(s.miGainPerM, 5),
         zero_dispersion_nm: zeroDispersionWavelengthsNm(fibre.curve).map((x) => sig(x, 6)),
         regime: s.regime,
-        ...slab ? {} : highPower({ fibre, scales: s })
+        ...highPower(medium, s, r)
       },
       suggested_grid: {
         n: choice2.n,
@@ -7323,8 +7515,8 @@ var analyseScalesTool = {
         reasons: choice2.reasons,
         warnings: choice2.warnings,
         explicit_grid_in_request: r.numerics.grid ?? null,
-        within_limits: within,
-        refused_because: within ? refused ?? gridRefusal(r, s, choice2, slab) : `the grid needs N = ${n} points; the limit here is ${LIMITS.maxPoints}. The permalink runs it in the app.`
+        within_limits: within2,
+        refused_because: within2 ? refused ?? gridRefusal(r, s, choice2, slab) : `the grid needs N = ${n} points; the limit here is ${LIMITS.maxPoints}. The permalink runs it in the app.`
       },
       permalink: permalink(r, "bench")
     };
@@ -7355,7 +7547,7 @@ var runSimulation = {
       },
       ...run.request.noise?.power_rms_percent ? { pump_power_factor: sig(powerFactor(run.request.noise.seed, run.request.noise.power_rms_percent / 100), 6) } : {},
       ...inputPhase(run.request),
-      ...highPower(run.setup),
+      ...highPower(run.setup.slab ?? run.setup.fibre, run.setup.scales, run.request),
       metrics: metricsOf(run, peaks),
       output_spectrum: { unit: "dB of its peak, per unit wavelength", ...spectrumOut(grid, run.result.output, rangeOf2(run), points) },
       trust: trustOut(run.trust),
@@ -7605,7 +7797,7 @@ var runEnsemble = {
       trust: { worst, per_realisation: flags },
       model_limit: "One polarisation is modelled. In fibre that does not hold the polarisation, the real light can be less coherent than this.",
       ...inputPhase(base),
-      ...highPower(setup),
+      ...highPower(setup.slab ?? setup.fibre, setup.scales, base),
       ensemble_hash: sha256Float64(acc.sumRe, acc.sumIm),
       permalink: link,
       ...m === APP_REALISATIONS ? {} : { permalink_note: `The app opens with ${APP_REALISATIONS} realisations: set ${m} realisations there for this ensemble.` }
@@ -7705,7 +7897,7 @@ var sweepTool = {
         steps: m.steps
       };
       const share = metric === "soliton_centre_nm" ? { soliton_red_share: m.solitons[0]?.red_share ?? null } : {};
-      return { [parameter]: values[i], [metric]: value[metric], ...share, trust: run.trust.worst, ...highPower(run.setup), grid_n: run.setup.grid.n, permalink: permalink(r) };
+      return { [parameter]: values[i], [metric]: value[metric], ...share, trust: run.trust.worst, ...highPower(run.setup.slab ?? run.setup.fibre, run.setup.scales, run.request), grid_n: run.setup.grid.n, permalink: permalink(r) };
     });
     return { request: base, ...inputPhase(base), parameter, metric, kernel: getKernel().name, seconds: sig((Date.now() - t0) / 1e3, 3), table: rows };
   })
