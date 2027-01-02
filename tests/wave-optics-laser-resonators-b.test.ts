@@ -10,9 +10,11 @@ import {
 } from "../src/physics/wave-optics/diode-laser";
 import { fourLevelSlopeEfficiency, fourLevelThreshold, laserOutput, roundTripLoss, saturationIntensity } from "../src/physics/wave-optics/laser-resonator";
 import {
-  diskTemperatureRise, multipassAbsorption, pumpAbsorption, quasiThreeLevelSlope, quasiThreeLevelThreshold, thresholdInversion,
+  absorptionFromLeftover, aseFactor, diskTemperatureRise, leftoverPump, multipassAbsorption, pumpAbsorption, quasiThreeLevelSlope, quasiThreeLevelThreshold, thresholdInversion,
 } from "../src/physics/wave-optics/quasi-three-level";
 import { slabTemperatureRise, slabThermalLens, totalInternalReflection, zigzagAngle } from "../src/physics/wave-optics/slab-laser";
+import { findSchema } from "../src/schemas";
+import { parseInputs, runSchema } from "../src/schemas/run";
 
 function assertRel(actual: number, expected: number, tol: number, label: string) {
   assert.ok(Math.abs(actual / expected - 1) < tol, `${label}: ${actual} vs ${expected}`);
@@ -185,6 +187,41 @@ test("thin disk: quasi-three-level threshold and slope at the page defaults (Fan
   assertRel(diskTemperatureRise((eta * 200) / A, 0.087, 200e-6, 6.3), 37.051, 1e-4, "ΔT (K)");
   // No absorbed pump: no threshold.
   assert.ok(Number.isNaN(quasiThreeLevelThreshold(N, 200e-6, beta, A, 940e-9, 0.951e-3, 0)));
+});
+
+test("thin disk: pump mirrors, measured leftover pump and amplified spontaneous emission (Jo et al. 2026, Eqs. 6 and 9)", () => {
+  // Pass by pass: absorb 1 − t, then lose 1 − R at the mirrors.
+  const [alpha, d, M, R] = [925.51, 200e-6, 16, 0.999];
+  const t = Math.exp(-alpha * d);
+  let [left, absorbed] = [1, 0];
+  for (let i = 0; i < M; i++) {
+    absorbed += left * (1 - t);
+    left *= t * R;
+  }
+  assertRel(multipassAbsorption(alpha, d, M, R), absorbed, 1e-12, "η_abs");
+  assertRel(leftoverPump(alpha, d, M, R), left, 1e-12, "left over");
+  // The absorption found from the leftover pump is the one that leaves it.
+  assertRel(absorptionFromLeftover(left, d, M, R), alpha, 1e-9, "α_p from the leftover");
+  // Small gain: F → 1 + gL. At gL = 2: 1 + 2e(I₀(1) − I₁(1)) = 1 + 2 · 2.718282 · (1.266066 − 0.565159) = 4.810520 (DLMF tables of I₀, I₁).
+  assertRel(aseFactor(1e-3, 1) - 1, 1e-3, 1e-3, "F − 1 at small gain");
+  assertRel(aseFactor(2, 1), 4.81052, 1e-5, "F at gL = 2");
+  assert.equal(aseFactor(-5, 1), 1);
+
+  const schema = findSchema("/wave-optics/thin-disk-laser")!;
+  const page = (inputs: Record<string, number>) => {
+    const parsed = parseInputs(schema, new URLSearchParams(Object.entries(inputs).map(([key, value]) => [key, String(value)])));
+    assert.ok(parsed.ok);
+    return runSchema(schema, parsed.values);
+  };
+  // The calculated leftover entered as a measured one changes nothing.
+  const base = page({});
+  assertRel(page({ leftoverPump: base.outputs.pumpLeft! }).outputs.outputPower!, base.outputs.outputPower!, 1e-9, "P_out");
+  // A leftover above what the mirrors alone would leave, 0.999^16 = 98.41 %, is refused with the reason.
+  const tooMuch = page({ leftoverPump: 98.9 });
+  assert.equal(tooMuch.outputs.outputPower, null);
+  assert.ok(tooMuch.warnings.some((w) => w.includes("98.41 %")));
+  // A spot of 30 mm with 10 % coupling: spontaneous emission takes over, and the page says so.
+  assert.ok(page({ pumpSpotDiameter: 30, diskDiameter: 40, R_oc: 0.9 }).warnings.some((w) => w.startsWith("Amplified spontaneous emission")));
 });
 
 test("fiber laser: V number and mode count of the merged resonator page's fibre (Gloge 1971)", () => {
